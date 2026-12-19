@@ -47,6 +47,8 @@ const CONNS: Record<string, any> = {
   'c-rep': { connectionId: 'c-rep', provider: 'replicate', apiKey: 'r8-key', caps: ['image', 'video'] },
   'c-oai': { connectionId: 'c-oai', provider: 'openai', baseUrl: 'https://api.openai.com/v1', apiKey: 'sk-test', caps: ['image', 'audio_tts', 'stt'] },
   'c-gem': { connectionId: 'c-gem', provider: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', apiKey: 'AIza-test', caps: ['image', 'video', 'audio_tts'] },
+  // as a real connection from the preset is stored: "Bearer" for the OpenAI-compatible text endpoint
+  'c-gem-bearer': { connectionId: 'c-gem-bearer', provider: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', apiKey: 'AIza-bearer', authStyle: 'bearer', caps: ['audio_tts'] },
   'c-http': { connectionId: 'c-http', provider: 'custom_http', baseUrl: 'https://api.custom.test', apiKey: 'cust-key', authStyle: 'header:x-api-key', caps: ['image', 'video', 'audio_tts', 'audio_music', 'stt'] },
 };
 let allowed = new Set<string>();
@@ -390,6 +392,15 @@ describe('Gemini', () => {
     expect(j.results[0].mime).toBe('audio/wav');
     expect(last(':generateContent')!.body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe('Puck');
     expect(sniff(pcmToWav(pcm))).toBe('audio/wav');
+  });
+
+  it('sends the key of a preset Gemini connection (stored as Bearer) in x-goog-api-key, not as an OAuth token', async () => {
+    routes = [(u: URL) => (u.pathname.endsWith(':generateContent') ? json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: Buffer.alloc(480, 3).toString('base64') } }] } }] }) : undefined)];
+    const r = await create({ capability: 'audio_tts', connection_id: 'c-gem-bearer', model: 'gemini-2.5-flash-preview-tts', prompt: 'Hello there', voice: 'Kore' });
+    expect((await settle(r.data.id)).status).toBe('succeeded');
+    const sent = last(':generateContent')!;
+    expect(sent.headers['x-goog-api-key']).toBe('AIza-bearer');
+    expect(sent.headers.authorization).toBeUndefined();
   });
 });
 

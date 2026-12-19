@@ -21,8 +21,17 @@ function base(ctx: Pick<AdapterCtx, 'conn'>): string {
   return /generativelanguage\.googleapis\.com$/.test(b) ? `${b}/v1beta` : b;
 }
 
+/**
+ * The key for the native API. A Gemini connection is stored with "Bearer" (what the OpenAI-compatible text endpoint takes), but
+ * the native endpoints read a Bearer value as an OAuth token and answer 401 – so an API key goes in x-goog-api-key there.
+ */
+export function geminiAuth(conn: AdapterCtx['conn']) {
+  const style = String(conn.authStyle ?? '').trim().toLowerCase();
+  return authFor(!style || style === 'bearer' ? { ...conn, authStyle: 'header:x-goog-api-key' } : conn, 'header:x-goog-api-key');
+}
+
 const call = (ctx: AdapterCtx, path: string, body: unknown, timeoutMs = 180_000) => {
-  const { headers } = authFor(ctx.conn, 'header:x-goog-api-key');
+  const { headers } = geminiAuth(ctx.conn);
   return jsonCall(ctx.fetch, 'POST', `${base(ctx)}/${path}`, headers, body, timeoutMs, 'Gemini');
 };
 
@@ -147,7 +156,7 @@ export const geminiAdapter: Adapter = {
     throw new ProviderError('Gemini kann das nicht');
   },
   async poll(ctx, state): Promise<Step> {
-    const { headers } = authFor(ctx.conn, 'header:x-goog-api-key');
+    const { headers } = geminiAuth(ctx.conn);
     const name = String(state.name).replace(/^\/+/, '');
     if (!/^[\w./-]+$/.test(name) || name.includes('..')) throw new ProviderError('Ungültige Operation');
     const op = await jsonCall(ctx.fetch, 'GET', `${base(ctx)}/${name}`, headers, undefined, 30_000, 'Gemini');
