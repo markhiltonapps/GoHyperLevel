@@ -1,10 +1,10 @@
 import { escapeHtml } from './template.js';
 
 /** Shell for the public, server-rendered pages (booking, forms, funnels, invoices, reviews). */
-export function publicPage(opts: { title: string; body: string; head?: string; color?: string; embed?: boolean; description?: string }): string {
+export function publicPage(opts: { title: string; body: string; head?: string; color?: string; embed?: boolean; description?: string; lang?: string }): string {
   const color = /^#[0-9a-f]{3,8}$/i.test(opts.color ?? '') ? opts.color : '#2563eb';
   return `<!doctype html>
-<html lang="de">
+<html lang="${/^[a-z]{2}(-[A-Za-z]{2})?$/.test(opts.lang ?? '') ? opts.lang : 'de'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

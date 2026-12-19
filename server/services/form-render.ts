@@ -1,4 +1,5 @@
 import { escapeHtml } from '../core/template.js';
+import { FORM_PARTS_EN, swapParts } from '../i18n/content-lang.js';
 import type { FormField } from './form-fields.js';
 import { buildScreens, clientSpec, leanSpec, type FormMode } from './form-logic.js';
 import { formScript, formStyle, planRuntime } from './form-runtime.js';
@@ -111,10 +112,16 @@ function question(f: FormField, rt: FormRuntime, tf: boolean): string {
 export interface RenderOptions {
   /** The form is the whole page (/f/<id>): the first question takes the focus, the screen is full height. */
   standalone?: boolean;
+  /** The language of the page around it: English swaps the form's own labels and messages (FORM_PARTS_EN). */
+  lang?: string;
 }
 
 /** The form as an HTML fragment (used on its own page and inside funnel pages). */
 export function renderForm(form: any, opts: RenderOptions = {}): string {
+  const out = renderFormDe(form, opts);
+  return String(opts.lang ?? '').startsWith('en') ? swapParts(out, FORM_PARTS_EN) : out;
+}
+function renderFormDe(form: any, opts: RenderOptions): string {
   const s = form.settings ?? {};
   const mode: FormMode = s.mode === 'typeform' ? 'typeform' : 'classic';
   const tf = mode === 'typeform';

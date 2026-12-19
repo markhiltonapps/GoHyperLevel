@@ -87,6 +87,17 @@ function Company() {
       <Field label={t('Adresse (Impressum, Rechnungen, E-Mail-Fuß)')}>
         <Textarea value={l.address} onChange={(v) => setL({ ...l, address: v })} rows={3} />
       </Field>
+      <Field label={t('Sprache neuer Inhalte')} hint={t('Für Website-Vorlagen, Chat-Fenster, Formulare und Stimme: in dieser Sprache legt HyperLevel neue Inhalte an und zeigt sie Besuchern. Bestehende Inhalte bleiben, wie sie sind.')}>
+        <Select
+          value={l.settings?.content_language ?? ''}
+          onChange={(v) => setL({ ...l, settings: { ...(l.settings ?? {}), content_language: v } })}
+          options={[
+            ['', t('Automatisch (Standard der Installation)')],
+            ['en', 'English'], // i18n-ignore (each language by its own name)
+            ['de', 'Deutsch'], // i18n-ignore
+          ]}
+        />
+      </Field>
       <MoreFields id="settings-company" values={[l.website, l.logo_url]}>
         <div className="grid2">
           <Field label={t('Webseite')}>
@@ -97,7 +108,7 @@ function Company() {
           </Field>
         </div>
       </MoreFields>
-      <button className="btn" onClick={() => save({ name: l.name, timezone: l.timezone, email: l.email, phone: l.phone, website: l.website, logo_url: l.logo_url, address: l.address }).then(session.reload)}>
+      <button className="btn" onClick={() => save({ name: l.name, timezone: l.timezone, email: l.email, phone: l.phone, website: l.website, logo_url: l.logo_url, address: l.address, settings: { content_language: l.settings?.content_language ?? '' } }).then(session.reload)}>
         {t('Speichern')}
       </button>
     </div>

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { contentLang } from '../i18n/content-lang.js';
 import { extname, join } from 'node:path';
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
@@ -409,12 +410,13 @@ export const formsModule: Module = {
       const theme = themeOf(s);
       const tf = s.mode === 'typeform';
       const vars = `${themeVars(theme)};font-family:${FONTS[theme.font]?.stack ?? FONTS.system.stack}`;
-      const form = renderForm(f, { standalone: !embed });
+      const lang = contentLang(app, f.location_id);
+      const form = renderForm(f, { standalone: !embed, lang });
       const body = tf
         ? `${form}${embed ? RESIZE_SCRIPT : ''}`
         : `<div class="wrap"><div class="card" style="${escapeHtml(vars)};background:var(--pf-card);color:var(--pf-text);border-radius:var(--pf-radius);border-color:var(--pf-line)">${s.title ? `<h1>${escapeHtml(s.title)}</h1>` : ''}${s.description ? `<p style="color:var(--pf-muted)">${escapeHtml(s.description)}</p>` : ''}${form}</div></div>${embed ? RESIZE_SCRIPT : ''}`;
       const head = `${pageStyle(s)}<style>body{font-family:${FONTS[theme.font]?.stack ?? FONTS.system.stack};color:${theme.text}}</style>`;
-      return html(publicPage({ title: s.title || f.name, body, head, color: theme.color, embed }));
+      return html(publicPage({ title: s.title || f.name, body, head, color: theme.color, embed, lang }));
     });
     router.post('/api/public/forms/:id/submit', 'public', async (ctx) => {
       if (rateLimited(ctx.ip)) throw new HttpError(429, 'Zu viele Anfragen');

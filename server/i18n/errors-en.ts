@@ -4775,6 +4775,14 @@ export const ERRORS_EN: Record<string, string> = {
   "Team-Chat": "Team chat",
   "Office (Dokumente, Tabellen, Präsentationen, PDF)": "Office (documents, spreadsheets, presentations, PDF)",
   "Einstellungen des Sub-Accounts": "Sub-account settings",
+  // provider answers with a hint (genmedia/http.ts, voice-stream-tts.ts) and voice choices
+  "{v0}: {v1} (HTTP {v2}) – Schlüssel prüfen": "{v0}: {v1} (HTTP {v2}) – check the API key",
+  "{v0}: {v1} (HTTP {v2}) – Guthaben beim Anbieter aufladen": "{v0}: {v1} (HTTP {v2}) – top up your credit with the provider",
+  "{v0}: {v1} (HTTP {v2}) – Limit beim Anbieter erreicht, später erneut": "{v0}: {v1} (HTTP {v2}) – provider limit reached, try again later",
+  "{v0}: {v1} (HTTP {v2}) – Guthaben aufladen": "{v0}: {v1} (HTTP {v2}) – top up your credit",
+  "{v0}: {v1} (HTTP {v2}) – Limit erreicht": "{v0}: {v1} (HTTP {v2}) – limit reached",
+  "Bitte eine Stimme wählen (Cartesia braucht eine Stimmen-ID aus der Stimmenliste)": "Please choose a voice (Cartesia needs a voice ID from the voice list)",
+  "Cartesia braucht eine Stimmen-ID – bitte unter „Stimme“ eine wählen": "Cartesia needs a voice ID – please choose one under “Voice”",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

@@ -154,6 +154,7 @@ export const SITE_TEMPLATE_TEXTS: DataDict = {
     'Wähle im Block „Produkt“ das Produkt, das hier verkauft wird (Rechnungen → Produkte; Stripe verbinden, damit der Kauf-Button erscheint).': 'In the “Product” block, choose the product sold here (Invoices → Products; connect Stripe so the buy button appears).',
     'Das Formular konnte nicht angelegt werden ({v0}): wähle in den Formular-Blöcken ein Formular aus.': 'The form could not be created ({v0}): choose a form in the form blocks.',
     'Impressum und Datenschutz enthalten noch Platzhalter: trage unter „Einwilligung & Recht“ die Firmendaten ein und erzeuge die Texte dort mit einem Klick.': 'The imprint and privacy policy still contain placeholders: enter the company details under “Consent & legal” and generate the texts there with one click.',
+    'Die Seiten für Impressum, Datenschutz und Widerruf enthalten nur Platzhalter: ersetze sie durch die Rechtstexte, die für dich gelten.': 'The legal notice, privacy policy and cancellation policy pages only contain placeholders: replace them with the legal texts that apply to you.',
   },
   es: {
     // categories
@@ -302,5 +303,6 @@ export const SITE_TEMPLATE_TEXTS: DataDict = {
     'Wähle im Block „Produkt“ das Produkt, das hier verkauft wird (Rechnungen → Produkte; Stripe verbinden, damit der Kauf-Button erscheint).': 'En el bloque “Producto”, elige el producto que se vende aquí (Facturas → Productos; conecta Stripe para que aparezca el botón de compra).',
     'Das Formular konnte nicht angelegt werden ({v0}): wähle in den Formular-Blöcken ein Formular aus.': 'No se pudo crear el formulario ({v0}): elige un formulario en los bloques de formulario.',
     'Impressum und Datenschutz enthalten noch Platzhalter: trage unter „Einwilligung & Recht“ die Firmendaten ein und erzeuge die Texte dort mit einem Klick.': 'El aviso legal y la política de privacidad aún contienen marcadores de posición: introduce los datos de la empresa en “Consentimiento y legal” y genera los textos allí con un clic.',
+    'Die Seiten für Impressum, Datenschutz und Widerruf enthalten nur Platzhalter: ersetze sie durch die Rechtstexte, die für dich gelten.': 'Las páginas de aviso legal, privacidad y desistimiento solo contienen marcadores de posición: sustitúyelos por los textos legales que se apliquen a ti.',
   },
 };

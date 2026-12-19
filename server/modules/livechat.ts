@@ -7,6 +7,7 @@ import { VOICE_CHAT_SOURCE } from '../services/ai-context.js';
 import { logActivity, upsertContact } from '../services/contacts.js';
 import { getOrCreateConversation, notifyTeam } from '../services/messaging.js';
 import { MAX_TTS_CHARS, asHttp, loadVoiceSettings, peekConnection, synthesize, transcribe } from '../services/voice-engine.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Live chat for any website: a bubble (widget.js) opens a small chat window (an iframe from this
@@ -60,6 +61,10 @@ export function speakable(s: string): string {
     .trim();
 }
 
+/** The chat window's default title and greeting in each content language (server/i18n/content-lang.ts). */
+const CHAT_TITLE = { de: 'Fragen? Schreib uns!', en: 'Questions? Message us!' } as const;
+const CHAT_GREETING = { de: 'Hallo 👋 Wie können wir helfen?', en: 'Hi 👋 How can we help?' } as const;
+
 const speechCache = new Map<string, { mime: string; data: Buffer }>();
 
 export const livechatModule: Module = {
@@ -80,11 +85,15 @@ export const livechatModule: Module = {
     const settingsOf = (locId: string) => {
       const loc = app.location(locId);
       if (!loc) return undefined;
-      const chat = { enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, voice: false, voice_output: 'auto', voice_lang: '', ...(loc.settings.chat ?? {}) };
+      const lang = contentLang(app, locId);
+      const chat = { enabled: false, title: CHAT_TITLE.de, greeting: CHAT_GREETING.de, color: '#2563eb', ask_email: true, voice: false, voice_output: 'auto', voice_lang: '', ...(loc.settings.chat ?? {}) };
+      // The defaults follow the content language – also when they were saved unchanged from the settings form.
+      if (!chat.title || chat.title === CHAT_TITLE.de || chat.title === CHAT_TITLE.en) chat.title = CHAT_TITLE[lang];
+      if (!chat.greeting || chat.greeting === CHAT_GREETING.de || chat.greeting === CHAT_GREETING.en) chat.greeting = CHAT_GREETING[lang];
       chat.voice = chat.voice === true;
       if (chat.voice_output !== 'browser') chat.voice_output = 'auto';
       chat.voice_lang = langOf(chat.voice_lang);
-      return { loc, chat };
+      return { loc, chat, lang };
     };
     /** Which of the sub-account's own speech providers are set up (Einstellungen → Stimme / KI-Anbieter). */
     const voiceProviders = (locId: string): { tts: boolean; stt: boolean } => {
@@ -112,14 +121,15 @@ export const livechatModule: Module = {
       const s = settingsOf(ctx.params.loc);
       if (!s || !s.chat.enabled) return text('/* chat off */', 'text/javascript; charset=utf-8');
       const color = /^#[0-9a-f]{6}$/i.test(s.chat.color) ? s.chat.color : '#2563eb';
+      const [openL, closeL] = s.lang === 'en' ? ['Open chat', 'Close chat'] : ['Chat öffnen', 'Chat schließen'];
       const js = `(function(){if(window.__pghlChat)return;window.__pghlChat=1;
 var cur=document.currentScript,base=cur?new URL(cur.src).origin:location.origin,loc=${jsonForScript(ctx.params.loc)};
-var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Chat öffnen');b.setAttribute('aria-expanded','false');b.innerHTML='💬';
+var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',${jsonForScript(openL)});b.setAttribute('aria-expanded','false');b.innerHTML='💬';
 b.style.cssText='position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:${color};color:#fff;font-size:26px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:2147483646';
 var f=document.createElement('iframe');f.title='Chat';f.setAttribute('allow','microphone; autoplay');
 var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+encodeURIComponent(location.href)+'&a='+encodeURIComponent(window.pghlAttr||'')+'&r='+encodeURIComponent(document.referrer||'')+'&l='+encodeURIComponent(document.documentElement.lang||'')};
 f.style.cssText='position:fixed;right:20px;bottom:90px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
-b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';b.innerHTML=open?'✕':'💬';b.setAttribute('aria-label',open?'Chat schließen':'Chat öffnen');b.setAttribute('aria-expanded',String(open))};
+b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';b.innerHTML=open?'✕':'💬';b.setAttribute('aria-label',open?${jsonForScript(closeL)}:${jsonForScript(openL)});b.setAttribute('aria-expanded',String(open))};
 document.body.appendChild(f);document.body.appendChild(b);})();`;
       const r = text(js, 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=300';
@@ -128,7 +138,7 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
 
     router.get('/chat/:loc/frame', 'public', (ctx) => {
       const s = settingsOf(ctx.params.loc);
-      if (!s || !s.chat.enabled) return html('<p>Chat ist aus.</p>', 404);
+      if (!s || !s.chat.enabled) return html(s?.lang === 'en' ? '<p>Chat is off.</p>' : '<p>Chat ist aus.</p>', 404);
       const cfg = {
         loc: ctx.params.loc,
         greeting: s.chat.greeting,
@@ -136,7 +146,7 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
         page: ctx.query.get('page') ?? '',
         attr: ctx.query.get('a') ?? '',
         ref: ctx.query.get('r') ?? '',
-        lang: s.chat.voice_lang || langOf(ctx.query.get('l')),
+        lang: s.chat.voice_lang || langOf(ctx.query.get('l')) || s.lang,
         voice: voiceOf(s.loc.id, s.chat),
       };
       const body = `
@@ -225,7 +235,7 @@ var vv=(s.getVoices()||[]).filter(function(v){return v.lang&&v.lang.toLowerCase(
 var best=vv.filter(function(v){return /natural|neural|online|premium|enhanced/i.test(v.name)})[0]||vv[0];if(best)u.voice=best;
 u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
 </script>`;
-      return html(publicPage({ title: s.chat.title, body, color: s.chat.color, embed: true, head: '<style>.wrap{padding:0!important;max-width:none}#who input,#f input{padding:9px 11px}#f button{padding:9px 14px;min-width:44px;min-height:44px}</style>' }));
+      return html(publicPage({ title: s.chat.title, body, color: s.chat.color, embed: true, lang: String(cfg.lang).split('-')[0] === 'en' ? 'en' : 'de', head: '<style>.wrap{padding:0!important;max-width:none}#who input,#f input{padding:9px 11px}#f button{padding:9px 14px;min-width:44px;min-height:44px}</style>' }));
     });
 
     router.post('/api/public/chat/:loc/messages', 'public', (ctx) => {

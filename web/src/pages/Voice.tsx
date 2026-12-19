@@ -89,7 +89,8 @@ function VoiceField({ value, onChange, connectionId, language, tour, hint }: { v
 
 function TtsTest({ s, d }: { s: any; d: any }) {
   const tx = useT('calls');
-  const [text, setText] = useState('Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?'); // i18n-ignore (sample text, spoken in the chosen voice language)
+  // i18n-ignore-next (sample text in the voice's own language, not the app's)
+  const [text, setText] = useState(String(s?.tts?.language ?? 'de').startsWith('de') ? 'Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?' : 'Hello, this is your digital assistant. How can I help you today?');
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<any>(null);
   const run = async () => {

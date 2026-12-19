@@ -38,10 +38,11 @@ export interface VoiceSettings {
   call_summary: boolean;
 }
 
-export function defaultVoiceSettings(): VoiceSettings {
+/** Defaults; `lang` is the sub-account's content language (server/i18n/content-lang.ts) for speaking and recognising. */
+export function defaultVoiceSettings(lang = 'de'): VoiceSettings {
   return {
-    tts: { connection_id: '', model: '', voice: '', language: 'de', speed: 1, instructions: '' },
-    stt: { connection_id: '', model: '', language: 'de' },
+    tts: { connection_id: '', model: '', voice: '', language: lang, speed: 1, instructions: '' },
+    stt: { connection_id: '', model: '', language: lang },
     phone: { engine: 'twilio', transport: 'auto', tts_connection_id: '', tts_model: '', tts_voice: '', stt_connection_id: '', stt_model: '', tts_ws: false, endpoint_ms: 700, barge_in: true, filler: true },
     agent: { read_aloud: false, auto_send: false },
     voicemail_transcribe: false,
@@ -52,8 +53,8 @@ export function defaultVoiceSettings(): VoiceSettings {
 const obj = (v: unknown): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, any>) : {});
 
 /** Stored JSON over the defaults (unknown keys dropped, wrong types replaced by the default). */
-export function withVoiceDefaults(stored: unknown): VoiceSettings {
-  const d = defaultVoiceSettings();
+export function withVoiceDefaults(stored: unknown, lang = 'de'): VoiceSettings {
+  const d = defaultVoiceSettings(lang);
   const s = obj(stored);
   const pick = <T extends Record<string, any>>(def: T, v: unknown): T => {
     const o = obj(v);

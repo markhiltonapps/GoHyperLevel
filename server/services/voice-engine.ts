@@ -1,4 +1,5 @@
 import type { App } from '../core/app.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { HttpError } from '../core/http.js';
 import { adapterCtx, registry } from './genmedia/engine.js';
 import { checkUrl, gmFetch, sleep } from './genmedia/http.js';
@@ -51,9 +52,9 @@ export const asHttp = (e: unknown): HttpError => {
 export function loadVoiceSettings(app: App, locationId: string): VoiceSettings {
   try {
     const row = app.db.get<{ data: string }>('SELECT data FROM voice_settings WHERE location_id = ?', locationId);
-    return withVoiceDefaults(row ? JSON.parse(row.data) : null);
+    return withVoiceDefaults(row ? JSON.parse(row.data) : null, contentLang(app, locationId));
   } catch {
-    return withVoiceDefaults(null);
+    return withVoiceDefaults(null, contentLang(app, locationId));
   }
 }
 
@@ -147,7 +148,7 @@ export function ttsDefaults(app: App, locationId: string, o: Pick<SpeakIn, 'conn
     connectionId: o.connectionId || s.connection_id || null,
     model: o.model || (own ? s.model : ''),
     voice: o.voice || (own ? s.voice : ''),
-    language: o.language || s.language || 'de',
+    language: o.language || s.language || contentLang(app, locationId),
     speed: o.speed ?? s.speed,
     instructions: o.instructions ?? (own ? s.instructions : ''),
   };
@@ -212,7 +213,7 @@ export async function transcribe(app: App, o: ListenIn): Promise<ListenOut> {
   const s = loadVoiceSettings(app, o.locationId).stt;
   const conn = await voiceConnection(app, o.locationId, 'stt', o.connectionId || s.connection_id || null);
   const model = o.model || s.model || conn.model || '';
-  const language = o.language || s.language || 'de';
+  const language = o.language || s.language || contentLang(app, o.locationId);
   const fileMime = mime;
   const ext = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/mp4': 'm4a', 'audio/flac': 'flac', 'audio/aac': 'aac' }[fileMime] ?? 'bin';
   const started = Date.now();

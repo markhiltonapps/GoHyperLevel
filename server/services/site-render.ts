@@ -1,4 +1,5 @@
 import type { App } from '../core/app.js';
+import { SITE_PARTS_EN, swapParts } from '../i18n/content-lang.js';
 import { parseRows } from '../core/db.js';
 import type { Ctx } from '../core/http.js';
 import { publicPage } from '../core/page.js';
@@ -249,7 +250,9 @@ export function renderPage(app: App, funnel: any, page: any, isFirst = false, o:
   const doc = publicPage({ title: seo.title || page.name, description: seo.description || s.description, body, head, color: env.tokens.colors.brand });
   // The editor's preview cannot run the page's script (the app's policy covers its frames): it shows the page the way scripts leave it – menu folded on phones.
   // The shared page shell's own rules (forms, buttons) are minified like the rest.
-  return doc.replace('<html lang="de">', `<html lang="${env.lang}"${o.preview ? ' class="js"' : ''}>`).replace(/<style>([\s\S]*?)<\/style>/, (_m, css) => `<style>${minify(css)}</style>`);
+  const out = doc.replace('<html lang="de">', `<html lang="${env.lang}"${o.preview ? ' class="js"' : ''}>`).replace(/<style>([\s\S]*?)<\/style>/, (_m, css) => `<style>${minify(css)}</style>`);
+  // An English page: the fixed labels of header, footer and blocks in English (forms swap their own, see renderForm).
+  return env.lang.startsWith('en') ? swapParts(out, SITE_PARTS_EN) : out;
 }
 
 /** Tokens, base rules, the CSS of the block types the page uses, its per-element rules – minified, in this order. */

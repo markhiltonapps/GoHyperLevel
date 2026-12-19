@@ -3,6 +3,8 @@ import { cleanSiteSettings } from './site-settings.js';
 import { FUNNEL_TEMPLATES } from './site-templates-funnels.js';
 import { SITE_TEMPLATES } from './site-templates-sites.js';
 import type { FormKind, SiteTemplate } from './site-templates-kit.js';
+import type { ContentLang } from '../i18n/content-lang.js';
+import { SITE_CONTENT_EN, SITE_SLUGS_EN } from '../i18n/site-content-en.js';
 
 /**
  * Template gallery (pure): the list of templates, what the gallery shows about each, and how a template is turned into a site –
@@ -13,6 +15,36 @@ import type { FormKind, SiteTemplate } from './site-templates-kit.js';
 export const TEMPLATES: SiteTemplate[] = [...SITE_TEMPLATES, ...FUNNEL_TEMPLATES];
 export const CATEGORIES = ['Dienstleistung', 'Handwerk & Lokal', 'Gesundheit', 'Immobilien', 'Verkauf & Kurse', 'Events & Webinare', 'Lead-Funnel', 'Persönlich'];
 export const templateOf = (id: unknown) => TEMPLATES.find((t) => t.id === id);
+
+/** Fields whose values are ids, kinds or paths – never a text to translate. */
+const NOT_TEXT = new Set(['id', 'type', 'slug', 'preset', 'kind', 'needs', 'legal', 'form', 'icon', 'thanks', 'collection_id', 'form_id', 'calendar_slug', 'product_id', 'url', 'href', 'src', 'image', 'cta_url', 'button_url', 'link', 'video_url', 'valign', 'stack', 'align', 'variant', 'style']);
+/** Fields (and menu/link tuples) that point at a page or collection by its path. */
+const PATHS = new Set(['slug', 'thanks', 'cta_url', 'url', 'href', 'button_url', 'link', 'menu', 'links']);
+const english = new Map<string, SiteTemplate>();
+
+/**
+ * The template in the content language: for English a copy with every known text from SITE_CONTENT_EN and the page paths from
+ * SITE_SLUGS_EN (in fields, menus and `page:<path>` links alike, so they keep pointing at each other). German: the template itself.
+ */
+export function templateIn(t: SiteTemplate, lang: ContentLang): SiteTemplate {
+  if (lang !== 'en') return t;
+  const hit = english.get(t.id);
+  if (hit) return hit;
+  const path = (v: string) => SITE_SLUGS_EN[v] ?? v;
+  const walk = (v: any, key: string): any => {
+    if (typeof v === 'string') {
+      if (v.startsWith('page:')) return `page:${path(v.slice(5))}`;
+      if (PATHS.has(key) && SITE_SLUGS_EN[v]) return path(v);
+      return NOT_TEXT.has(key) ? v : (SITE_CONTENT_EN[v] ?? v);
+    }
+    if (Array.isArray(v)) return v.map((x) => walk(x, key));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
+    return v;
+  };
+  const out = { ...(walk(t, '') as SiteTemplate), id: t.id };
+  english.set(t.id, out);
+  return out;
+}
 
 export function templateMeta(t: SiteTemplate) {
   return {
@@ -36,9 +68,36 @@ export interface FormSpec {
   fields: Record<string, any>[];
   settings: Record<string, any>;
 }
-const consent = { id: 'f9', type: 'consent', label: 'Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.', name: 'consent', required: true };
-/** Fields of the form the apply step creates when the account has none to use. */
-export function formSpec(kind: FormKind | undefined, siteName: string): FormSpec {
+const consentDe = { id: 'f9', type: 'consent', label: 'Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.', name: 'consent', required: true };
+const consentEn = { ...consentDe, label: 'I agree to the processing of my data as described in the privacy policy.' };
+/** The labels and texts of formSpec in English. */
+const FORM_EN: Record<string, string> = {
+  Anmeldung: 'Sign-up',
+  Bewerbung: 'Application',
+  Kontakt: 'Contact',
+  Vorname: 'First name',
+  Nachname: 'Last name',
+  'E-Mail': 'Email',
+  Telefon: 'Phone',
+  'Was ist dein Ziel? Was beschäftigt dich gerade?': 'What is your goal? What is on your mind right now?',
+  'Ihre Nachricht': 'Your message',
+  'Jetzt kostenlos sichern': 'Get it free now',
+  'Danke! Schau in dein Postfach.': 'Thank you! Check your inbox.',
+  'Kostenlos anmelden': 'Sign up for free',
+  'Danke! Du bekommst gleich eine E-Mail.': 'Thank you! An email is on its way.',
+  'Bewerbung absenden': 'Send application',
+  'Danke für deine Bewerbung!': 'Thank you for your application!',
+  'Nachricht senden': 'Send message',
+  'Danke! Wir melden uns in Kürze.': 'Thank you! We will get back to you shortly.',
+};
+/** Fields of the form the apply step creates when the account has none to use (in the content language). */
+export function formSpec(kind: FormKind | undefined, siteName: string, lang: ContentLang = 'de'): FormSpec {
+  const tr = (s: string) => (lang === 'en' ? (FORM_EN[s] ?? s) : s);
+  const consent = lang === 'en' ? consentEn : consentDe;
+  const spec = formSpecDe(kind, siteName, consent);
+  return { name: `${siteName} – ${tr(spec.name.slice(siteName.length + 3))}`, fields: spec.fields.map((f) => (f.type === 'consent' ? f : { ...f, label: tr(f.label) })), settings: { submit_text: tr(spec.settings.submit_text), thank_you: tr(spec.settings.thank_you) } };
+}
+function formSpecDe(kind: FormKind | undefined, siteName: string, consent: Record<string, any>): FormSpec {
   const field = (id: string, type: string, label: string, name: string, required = false, extra: Record<string, any> = {}) => ({ id, type, label, name, required, ...extra });
   switch (kind) {
     case 'optin':
@@ -69,7 +128,7 @@ export interface Wiring {
 }
 
 /** The site's `settings` from the template (tokens, header, footer, menus); menus point at pages by id. */
-export function settingsOf(t: SiteTemplate, w: Pick<Wiring, 'firma' | 'pages'>): Record<string, any> {
+export function settingsOf(t: SiteTemplate, w: Pick<Wiring, 'firma' | 'pages'>, lang: ContentLang = 'de'): Record<string, any> {
   const link = (to: string) => (w.pages.has(to) ? `page:${w.pages.get(to)}` : to.startsWith('#') || to.startsWith('http') ? to : '#');
   const items = (list: [string, string][] = []) => list.map(([label, to]) => ({ label, url: link(to) }));
   const brand = t.tokens.colors?.brand;
@@ -80,6 +139,7 @@ export function settingsOf(t: SiteTemplate, w: Pick<Wiring, 'firma' | 'pages'>):
     footer: { enabled: true, text: (t.footer?.text ?? '© {{firma}}').replace('{{firma}}', w.firma), columns: (t.footer?.columns ?? []).map((c) => ({ title: c.title, links: items(c.links) })) },
     menus: t.menu ? { main: items(t.menu) } : {},
     search: { enabled: !!t.search },
+    ...(lang === 'en' ? { languages: { default: 'en', list: [{ code: 'en', label: 'English' }] } } : {}),
   };
   const s = cleanSiteSettings(patch, {});
   if (brand) s.color = brand;

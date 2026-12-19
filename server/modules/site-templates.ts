@@ -3,10 +3,12 @@ import { HttpError, bad, html, notFound, str, type Ctx } from '../core/http.js';
 import { id, now, slugify } from '../core/util.js';
 import { cleanBlocks } from '../services/site-layout.js';
 import { pageUrl, renderPage } from '../services/site-render.js';
-import { CATEGORIES, TEMPLATES, formSpec, settingsOf, templateMeta, templateOf, wireBlocks, type Wiring } from '../services/site-templates.js';
+import { CATEGORIES, TEMPLATES, formSpec, settingsOf, templateIn, templateMeta, templateOf, wireBlocks, type Wiring } from '../services/site-templates.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { callRoute } from '../services/route-call.js';
 import { dataLang, localizeData } from '../i18n/data.js';
 import { SITE_TEMPLATE_TEXTS } from '../i18n/data/templates-sites.js';
+import { SITE_SLUGS_EN } from '../i18n/site-content-en.js';
 import type { Tool } from './mcp.js';
 
 /** What the gallery shows of a template (categories, names, descriptions, search tags, page names) in the web app's language. */
@@ -42,11 +44,14 @@ export const siteTemplatesModule: Module = {
 
     /** The template as a visitor would see it (no site is created): with example content, mock form and calendar. */
     router.get('/api/site-templates/:id/preview', 'location', (ctx) => {
-      const t = tplOr404(ctx.params.id);
-      const slug = String(ctx.query.get('page') || t.pages[0].slug);
+      const lang = contentLang(app, ctx.locationId, ctx.req);
+      const t = templateIn(tplOr404(ctx.params.id), lang);
+      // The gallery asks for a page by its German path; the English template has its own.
+      const asked = String(ctx.query.get('page') || t.pages[0].slug);
+      const slug = lang === 'en' ? (SITE_SLUGS_EN[asked] ?? asked) : asked;
       const page = t.pages.find((p) => p.slug === slug) ?? t.pages[0];
-      const w: Wiring = { firma: 'Ihr Unternehmen', form_id: '', calendar_slug: '', product_id: '', collections: new Map((t.collections ?? []).map((c) => [c.preset, `preset:${c.preset}`])), pages: new Map(t.pages.map((p) => [p.slug, p.slug])), now: new Date() };
-      const funnel = { id: '', location_id: ctx.locationId, slug: 'vorschau', domain: null, kind: t.kind, name: t.name, settings: settingsOf(t, w) };
+      const w: Wiring = { firma: lang === 'en' ? 'Your Company' : 'Ihr Unternehmen', form_id: '', calendar_slug: '', product_id: '', collections: new Map((t.collections ?? []).map((c) => [c.preset, `preset:${c.preset}`])), pages: new Map(t.pages.map((p) => [p.slug, p.slug])), now: new Date() };
+      const funnel = { id: '', location_id: ctx.locationId, slug: 'vorschau', domain: null, kind: t.kind, name: t.name, settings: settingsOf(t, w, lang) };
       const pages = t.pages.map((p, i) => ({ id: p.slug, name: p.name, slug: p.slug, position: i, seo: p.seo ?? {}, layout: p.layout ?? {} }));
       const full = renderPage(app, funnel, { id: page.slug, name: page.name, slug: page.slug, seo: page.seo ? wireSeo(page.seo, w.firma) : {}, layout: page.layout ?? {}, blocks: cleanBlocks(wireBlocks(page.blocks as any, w)) }, page.slug === t.pages[0].slug, { preview: true, pages });
       // Links lead nowhere in a preview (the frame would show the app's 404).
@@ -67,7 +72,8 @@ export const siteTemplatesModule: Module = {
     /** Creates a site from a template. Everything the template needs from the account is created or taken from the request. */
     router.post('/api/site-templates/:id/apply', 'location', async (ctx) => {
       writable(ctx);
-      const t = tplOr404(ctx.params.id);
+      const lang = contentLang(app, ctx.locationId, ctx.req);
+      const t = templateIn(tplOr404(ctx.params.id), lang);
       const b = ctx.body ?? {};
       const firma = str(b.name, 'Name', { max: 120 }) || (app.location(ctx.locationId)?.name ?? t.name);
       const fid = id();
@@ -101,7 +107,7 @@ export const siteTemplatesModule: Module = {
       try {
         if (t.needs.includes('form') && !wiring.form_id) {
           try {
-            const spec = formSpec(t.form, firma);
+            const spec = formSpec(t.form, firma, lang);
             const form = await callRoute(app, ctx, 'POST', '/api/forms', { name: spec.name, fields: spec.fields, settings: { ...spec.settings, tags: [`vorlage:${t.id}`] } });
             wiring.form_id = form.id;
             createdForm = true;
@@ -116,7 +122,7 @@ export const siteTemplatesModule: Module = {
           const created = await callRoute(app, ctx, 'POST', `/api/funnels/${fid}/collections`, { preset: c.preset, name: c.name, slug: c.slug, singular: c.singular, with_samples: b.samples !== false && c.samples !== false });
           wiring.collections.set(c.preset, created.id);
         }
-        const settings = settingsOf(t, wiring);
+        const settings = settingsOf(t, wiring, lang);
         db.update('funnels', fid, { settings });
         db.tx(() => {
           pageIds.forEach((p, i) => {
@@ -131,7 +137,9 @@ export const siteTemplatesModule: Module = {
         }
         // Legal pages: the generator fills them from the company data; without it the placeholders stay and say so.
         let legal: { applied: boolean; kinds: string[]; message: string } = { applied: false, kinds: [], message: '' };
-        if (b.legal !== false && t.legal.length) {
+        // The generator writes German legal texts (Impressum, DSGVO): an English site keeps its placeholder pages instead.
+        if (lang === 'en' && b.legal !== false && t.legal.length) notes.push('Die Seiten für Impressum, Datenschutz und Widerruf enthalten nur Platzhalter: ersetze sie durch die Rechtstexte, die für dich gelten.');
+        else if (b.legal !== false && t.legal.length) {
           try {
             const r = await callRoute(app, ctx, 'POST', `/api/legal/funnels/${fid}/apply`, { kinds: t.legal, overwrite: true });
             legal = { applied: Array.isArray(r?.pages) && r.pages.length > 0, kinds: (r?.pages ?? []).map((x: any) => x.kind), message: '' };

@@ -57,12 +57,15 @@ describe('website and funnel template gallery in English and Spanish', () => {
     expect(one).toMatchObject({ id: 'restaurant', name: 'Restaurant & café', category: 'Trades & local' });
   });
 
-  it('translates the notes after building a site but keeps the site itself German', async () => {
+  it('translates the notes after building a site; the site follows the content language (English app → English site)', async () => {
     const other = (await t.api.post('/api/locations', { name: 'Leere Firma' })).data.id;
     const r = await t.api.post('/api/site-templates/kurs-verkauf/apply', {}, { ...EN, 'x-location-id': other });
     expect(r.status).toBe(200);
     expect(r.data.notes).toContain('In the “Product” block, choose the product sold here (Invoices → Products; connect Stripe so the buy button appears).');
-    expect(r.data.pages.map((p: any) => p.name)).toContain('Verkaufsseite');
+    expect(r.data.pages.map((p: any) => p.name)).toContain('Sales page');
+    // Spanish has no site content: the pages stay German
+    const es = await t.api.post('/api/site-templates/kurs-verkauf/apply', { name: 'Curso' }, { ...ES, 'x-location-id': other });
+    expect(es.data.pages.map((p: any) => p.name)).toContain('Verkaufsseite');
     const coach = await t.api.post('/api/site-templates/coach/apply', { name: 'Ohne Kalender' }, { ...ES, 'x-location-id': other });
     expect(coach.data.notes).toContain('Aún no tienes ningún calendario: crea uno en “Calendarios” y elígelo en el bloque “Calendario”.');
     expect(coach.data.name).toBe('Ohne Kalender');

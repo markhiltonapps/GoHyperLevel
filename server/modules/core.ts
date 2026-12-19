@@ -370,6 +370,8 @@ export const coreModule: Module = {
       if (ctx.body.settings) {
         // The client's branding (incl. its login domain) is set by the agency only.
         const { branding: _b, ...rest } = ctx.body.settings;
+        // The language of new content (server/i18n/content-lang.ts): "" = the installation's default.
+        if (rest.content_language !== undefined && !['', 'de', 'en'].includes(rest.content_language)) throw bad('Sprache neuer Inhalte: de, en oder leer');
         patch.settings = sealSettings(app, mergeSettings(cur.settings, rest)).value;
       }
       db.update('locations', ctx.locationId, patch);

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { contentLang } from '../i18n/content-lang.js';
 import { join } from 'node:path';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, clampLimit, notFound, str, type Ctx } from '../core/http.js';
@@ -186,7 +187,7 @@ export const voiceModule: Module = {
     router.post('/api/voice/test', 'location', async (ctx) => {
       throttle(ctx, 'test');
       const b = ctx.body ?? {};
-      const text = str(b.text, 'Text', { max: 300 }) || 'Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?';
+      const text = str(b.text, 'Text', { max: 300 }) || (contentLang(app, ctx.locationId) === 'en' ? 'Hello, this is your digital assistant. How can I help you today?' : 'Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?');
       const connectionId = str(b.connection_id, 'Verbindung', { max: 120 });
       if (connectionId && !connectionsOf(ctx.locationId, 'audio_tts').some((c) => c.id === connectionId)) throw notFound('Verbindung nicht gefunden');
       try {
