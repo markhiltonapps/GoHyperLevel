@@ -48,7 +48,7 @@ const CONNS: Record<string, any> = {
   'c-oai': { connectionId: 'c-oai', provider: 'openai', baseUrl: 'https://api.openai.com/v1', apiKey: 'sk-test', caps: ['image', 'audio_tts', 'stt'] },
   'c-gem': { connectionId: 'c-gem', provider: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', apiKey: 'AIza-test', caps: ['image', 'video', 'audio_tts'] },
   // as a real connection from the preset is stored: "Bearer" for the OpenAI-compatible text endpoint
-  'c-gem-bearer': { connectionId: 'c-gem-bearer', provider: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', apiKey: 'AIza-bearer', authStyle: 'bearer', caps: ['audio_tts'] },
+  'c-gem-bearer': { connectionId: 'c-gem-bearer', provider: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', apiKey: 'AIza-bearer', authStyle: 'bearer', headers: { authorization: 'Bearer AIza-bearer', 'x-extra': 'kept' }, caps: ['audio_tts'] },
   'c-http': { connectionId: 'c-http', provider: 'custom_http', baseUrl: 'https://api.custom.test', apiKey: 'cust-key', authStyle: 'header:x-api-key', caps: ['image', 'video', 'audio_tts', 'audio_music', 'stt'] },
 };
 let allowed = new Set<string>();
@@ -401,6 +401,7 @@ describe('Gemini', () => {
     const sent = last(':generateContent')!;
     expect(sent.headers['x-goog-api-key']).toBe('AIza-bearer');
     expect(sent.headers.authorization).toBeUndefined();
+    expect(sent.headers['x-extra']).toBe('kept');
   });
 });
 

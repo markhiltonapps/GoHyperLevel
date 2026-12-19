@@ -27,7 +27,10 @@ function base(ctx: Pick<AdapterCtx, 'conn'>): string {
  */
 export function geminiAuth(conn: AdapterCtx['conn']) {
   const style = String(conn.authStyle ?? '').trim().toLowerCase();
-  return authFor(!style || style === 'bearer' ? { ...conn, authStyle: 'header:x-goog-api-key' } : conn, 'header:x-goog-api-key');
+  if (style && style !== 'bearer') return authFor(conn, 'header:x-goog-api-key');
+  // The registry's ready-made headers already hold "Authorization: Bearer <key>" – Google would read that first.
+  const headers = Object.fromEntries(Object.entries(conn.headers ?? {}).filter(([k, v]) => !(k.toLowerCase() === 'authorization' && /^bearer\s/i.test(String(v)))));
+  return authFor({ ...conn, headers, authStyle: 'header:x-goog-api-key' }, 'header:x-goog-api-key');
 }
 
 const call = (ctx: AdapterCtx, path: string, body: unknown, timeoutMs = 180_000) => {
