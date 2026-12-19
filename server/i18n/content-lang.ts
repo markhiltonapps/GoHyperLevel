@@ -49,6 +49,25 @@ export function swapParts(html: string, parts: readonly (readonly [string | RegE
   return out;
 }
 
+/** The messages of the form scripts (server/assets/forms/*.js) in English. */
+const FORM_SCRIPT_EN: readonly (readonly [string, string])[] = [
+  ['Bitte ausfüllen.', 'Please fill this in.'],
+  ['Bitte eine gültige E-Mail-Adresse angeben.', 'Please enter a valid email address.'],
+  ['Bitte eine Zahl angeben.', 'Please enter a number.'],
+  ['Mindestens ', 'At least '],
+  ['Höchstens ', 'At most '],
+  ['Fehler', 'Error'],
+  [' ist größer als 5 MB', ' is larger than 5 MB'],
+  ['Frage ', 'Question '],
+  ['Schritt ', 'Step '],
+  [' von ', ' of '],
+  ['Absenden', 'Submit'],
+  ['Weiter', 'Next'],
+  ['Dein Ergebnis', 'Your result'],
+  ['Bitte kurz die Sicherheitsprüfung abwarten.', 'Please wait a moment for the security check.'],
+  ['Die Sicherheitsprüfung konnte nicht geladen werden. Bitte die Seite neu laden.', 'The security check could not be loaded. Please reload the page.'],
+];
+
 /** A public form (form-render.ts and its scripts in server/assets/forms) in English. */
 export const FORM_PARTS_EN: readonly (readonly [string | RegExp, string])[] = [
   ['>Zurück<', '>Back<'],
@@ -74,22 +93,8 @@ export const FORM_PARTS_EN: readonly (readonly [string | RegExp, string])[] = [
   ['>Bringe die Punkte mit den Pfeilen in deine Reihenfolge (oben = am wichtigsten).<', '>Use the arrows to put the items in your order (top = most important).<'],
   ['>Nach dem Absenden geht es weiter zur sicheren Zahlung über Stripe.<', '>After you submit, you will continue to secure payment with Stripe.<'],
   ['>Die Zahlung ist gerade nicht eingerichtet.<', '>Payment is not set up right now.<'],
-  // the scripts' messages
-  ["'Bitte ausfüllen.'", "'Please fill this in.'"],
-  ["'Bitte eine gültige E-Mail-Adresse angeben.'", "'Please enter a valid email address.'"],
-  ["'Bitte eine Zahl angeben.'", "'Please enter a number.'"],
-  ["'Mindestens '", "'At least '"],
-  ["'Höchstens '", "'At most '"],
-  ["'Fehler'", "'Error'"],
-  ["' ist größer als 5 MB'", "' is larger than 5 MB'"],
-  ["'Frage '", "'Question '"],
-  ["'Schritt '", "'Step '"],
-  ["' von '", "' of '"],
-  ["'Absenden'", "'Submit'"],
-  ["'Weiter'", "'Next'"],
-  ["'Dein Ergebnis'", "'Your result'"],
-  ["'Bitte kurz die Sicherheitsprüfung abwarten.'", "'Please wait a moment for the security check.'"],
-  ["'Die Sicherheitsprüfung konnte nicht geladen werden. Bitte die Seite neu laden.'", "'The security check could not be loaded. Please reload the page.'"],
+  // the scripts' messages, in single quotes (source) and double quotes (the minified build)
+  ...FORM_SCRIPT_EN.flatMap(([de, en]) => [[`'${de}'`, `'${en}'`] as const, [`"${de}"`, `"${en}"`] as const]),
 ];
 
 /** A website page (site-render.ts, the blocks in site-blocks.ts and the modules that add blocks) in English. */

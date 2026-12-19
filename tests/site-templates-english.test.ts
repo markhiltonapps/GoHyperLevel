@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp } from './helpers.js';
 import { TEMPLATES, formSpec, templateIn } from '../server/services/site-templates.js';
-import { contentLang, installContentLang } from '../server/i18n/content-lang.js';
+import { FORM_PARTS_EN, contentLang, installContentLang, swapParts } from '../server/i18n/content-lang.js';
 
 /** Texts a visitor sees in an English template: everything but ids, kinds, paths, colours and fonts. */
 const SKIP = /^(id|type|slug|preset|kind|needs|legal|form|icon|thanks|collection_id|form_id|calendar_slug|product_id|url|href|src|image|cta_url|button_url|link|video_url|valign|stack|align|variant|style|colors|color|font|fonts|bg|background|radius|shadow|width|height|size|ratio|position|animation|target|layout)$/i;
@@ -139,5 +139,12 @@ describe('building a site from a template in the content language', () => {
     const body = String(r.data);
     expect(body).toContain('<html lang="en"');
     expect(body).toContain('Your Company');
+  });
+});
+
+describe('English form scripts', () => {
+  it('swaps the messages in the source and in the minified build alike', () => {
+    const src = "e('Bitte ausfüllen.');x=\"Bitte ausfüllen.\";n=\"Mindestens \"+3;b=['Weiter',\"Absenden\"]";
+    expect(swapParts(src, FORM_PARTS_EN)).toBe("e('Please fill this in.');x=\"Please fill this in.\";n=\"At least \"+3;b=['Next',\"Submit\"]");
   });
 });
