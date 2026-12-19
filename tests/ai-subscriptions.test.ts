@@ -116,6 +116,16 @@ describe('sign-in state machine', () => {
     expect(rowOf(annaId)?.status ?? 'none').not.toBe('connected');
   });
 
+  it('says plainly when OpenAI no longer accepts the code in the pasted address – in the web app’s language', async () => {
+    await login('anna@example.com');
+    const start = await t.api.post('/api/ai-subscriptions/chatgpt/start');
+    const pasted = ai.consent(start.data.authorize_url).replace(/code=[^&]+/, 'code=expired-code');
+    const r = await t.api.post('/api/ai-subscriptions/chatgpt/complete', { callback: pasted }, { 'x-pghl-lang': 'en' });
+    expect(r.status).toBe(400);
+    expect(r.data.error).toContain('expires after a few minutes and works only once');
+    expect(rowOf(annaId)?.status ?? 'none').not.toBe('connected');
+  });
+
   it('refuses a foreign address, an empty paste and an expired attempt – and connects with the right one', async () => {
     await login('anna@example.com');
     const start = await t.api.post('/api/ai-subscriptions/chatgpt/start');

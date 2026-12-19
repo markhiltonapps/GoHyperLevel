@@ -29,7 +29,7 @@ import {
 } from '../services/chatgpt-oauth.js';
 import type { Tool } from './mcp.js';
 import type { Usage } from '../services/anthropic.js';
-import { dataLang, localizeData } from '../i18n/data.js';
+import { dataLang, dataText, localizeData } from '../i18n/data.js';
 import { AI_SETTINGS_TEXTS } from '../i18n/data/ai-settings.js';
 
 /**
@@ -55,6 +55,8 @@ import { AI_SETTINGS_TEXTS } from '../i18n/data/ai-settings.js';
  */
 
 export const SUB_ID = 'sub:chatgpt';
+/** The one-time code in the pasted address was refused (see the complete route). */
+const CODE_SPENT = 'Der Code aus dieser Adresse gilt nicht mehr – er läuft nach wenigen Minuten ab und funktioniert nur einmal. Bitte „Abbrechen“, die Anmeldung neu starten und die Adresse gleich nach dem Erlauben hier einfügen.';
 const KIND = 'chatgpt';
 const AGENCY_KEY = 'ai_subscriptions';
 const PENDING_MS = 15 * 60_000;
@@ -364,8 +366,9 @@ export const aiSubscriptionsModule: Module = {
       if (!ctx.user || ctx.via !== 'session') throw new HttpError(403, 'Die Abo-Anmeldung ist persönlich und geht nur angemeldet im Browser (nicht mit einem API-Schlüssel).');
       return ctx.user;
     };
-    const wrap = (e: unknown): never => {
-      if (e instanceof OAuthError) throw new HttpError(e.reauth && e.status === 401 ? 409 : e.status, e.message);
+    /** An OAuthError as an HTTP error, its message in the web app's language (server/i18n/data/ai-settings.ts). */
+    const wrap = (e: unknown, ctx?: Ctx): never => {
+      if (e instanceof OAuthError) throw new HttpError(e.reauth && e.status === 401 ? 409 : e.status, dataText(e.message, dataLang(ctx?.req), AI_SETTINGS_TEXTS));
       throw e;
     };
     const features = () => {
@@ -418,7 +421,7 @@ export const aiSubscriptionsModule: Module = {
       try {
         url = await buildAuthorizeUrl(http(), { clientId: prev?.client_id || undefined, hostId: hostId(), appName: String(app.services.brandName?.() ?? 'HyperLevel'), pkce, loginHint: prev?.email || undefined, reconsent: prev?.status === 'plan_disabled' });
       } catch (e) {
-        return wrap(e);
+        return wrap(e, ctx);
       }
       const secret: Pending = { state: pkce.state, nonce: pkce.nonce, verifier: pkce.verifier };
       const expires = new Date(Date.now() + PENDING_MS).toISOString();
@@ -449,7 +452,10 @@ export const aiSubscriptionsModule: Module = {
         const rowId = prev?.id ?? newId();
         if (!prev) db.insert('ai_subscriptions', { id: rowId, user_id: u.id, kind: KIND, client_id: clientId, status: 'pending', created_at: now(), updated_at: now() });
         else if (prev.client_id !== clientId) patchRow(rowId, { client_id: clientId });
-        const { data, credentials } = await exchangeCode(f, { clientId, code, verifier: secret.verifier });
+        // A code OpenAI no longer accepts (expired after a few minutes, or already used) is not an expired saved sign-in.
+        const { data, credentials } = await exchangeCode(f, { clientId, code, verifier: secret.verifier }).catch((e) => {
+          throw e instanceof OAuthError && e.reauth && e.code !== 'invalid_client' ? new OAuthError(CODE_SPENT, e.code, 400) : e;
+        });
         if (typeof data.id_token !== 'string') throw new OAuthError('ChatGPT hat keine überprüfbare Identität geschickt. Bitte erneut anmelden.', 'invalid_id_token', 400);
         const who = await verifyIdToken(f, data.id_token, { clientId, nonce: secret.nonce });
         if (prev?.subject && prev.client_id === clientId && prev.subject !== who.subject) throw new OAuthError('Diese Anmeldung gehört zu einem anderen ChatGPT-Konto als die bisherige. Bitte zuerst trennen.', 'account_mismatch', 400);
@@ -487,7 +493,7 @@ export const aiSubscriptionsModule: Module = {
         ctx.skipAfterWrite = true;
         return { ok: true, chatgpt: mine(u.id) };
       } catch (e) {
-        return wrap(e);
+        return wrap(e, ctx);
       }
     });
 
@@ -527,7 +533,7 @@ export const aiSubscriptionsModule: Module = {
         modelCache.set(u.id, { at: Date.now(), models });
         return { models, cached: false };
       } catch (e) {
-        return wrap(e);
+        return wrap(e, ctx);
       }
     });
 
@@ -554,7 +560,7 @@ export const aiSubscriptionsModule: Module = {
         ctx.skipAfterWrite = true;
         return localized(ctx, out);
       } catch (e) {
-        if (e instanceof OAuthError || e instanceof HttpError) return wrap(e);
+        if (e instanceof OAuthError || e instanceof HttpError) return wrap(e, ctx);
         throw new HttpError(502, (e as Error).message);
       }
     });
