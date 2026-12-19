@@ -454,6 +454,7 @@ export const aiSubscriptionsModule: Module = {
         else if (prev.client_id !== clientId) patchRow(rowId, { client_id: clientId });
         // A code OpenAI no longer accepts (expired after a few minutes, or already used) is not an expired saved sign-in.
         const { data, credentials } = await exchangeCode(f, { clientId, code, verifier: secret.verifier }).catch((e) => {
+          if (e instanceof OAuthError) console.warn('[chatgpt] code exchange refused:', e.detail || e.code);
           throw e instanceof OAuthError && e.reauth && e.code !== 'invalid_client' ? new OAuthError(CODE_SPENT, e.code, 400) : e;
         });
         if (typeof data.id_token !== 'string') throw new OAuthError('ChatGPT hat keine überprüfbare Identität geschickt. Bitte erneut anmelden.', 'invalid_id_token', 400);

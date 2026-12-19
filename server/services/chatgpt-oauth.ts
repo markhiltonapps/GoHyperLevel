@@ -41,6 +41,8 @@ export class OAuthError extends Error {
     public status = 502,
     /** The saved sign-in can no longer be used – the person has to sign in again. */
     public reauth = false,
+    /** OpenAI's own explanation (error_description and request id), for the server log – never codes or tokens. */
+    public detail = '',
   ) {
     super(message);
   }
@@ -215,7 +217,8 @@ async function tokenRequest(f: Fetch, body: Record<string, string>): Promise<any
   const data: any = await res.json().catch(() => null);
   if (!res.ok) {
     const { code, message } = errorOf(data);
-    if (REAUTH_CODES.has(code)) throw new OAuthError('Deine ChatGPT-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte melde dich neu an.', code, 401, true);
+    const detail = `${res.status} ${code}${message && message !== code ? `: ${message.slice(0, 300)}` : ''}${res.headers.get('x-request-id') ? ` (request ${res.headers.get('x-request-id')})` : ''}`;
+    if (REAUTH_CODES.has(code)) throw new OAuthError('Deine ChatGPT-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte melde dich neu an.', code, 401, true, detail);
     if (code === 'invalid_client') throw new OAuthError('OpenAI kennt diese Registrierung nicht mehr. Bitte trenne die Verbindung und melde dich neu an.', code, 401, true);
     throw new OAuthError(`OpenAI hat die Anmeldung abgelehnt${message ? `: ${message.slice(0, 200)}` : ` (${res.status})`}`, code || 'token_error', res.status >= 500 ? 503 : 400);
   }
