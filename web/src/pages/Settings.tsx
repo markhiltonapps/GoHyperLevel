@@ -319,7 +319,7 @@ function LiveChat() {
         <Field label={t('Farbe')}>
           <input type="color" value={s.color ?? d.color} onChange={(e) => setS({ ...s, color: e.target.value })} aria-label={t('Farbe')} />
         </Field>
-        <Check checked={s.ask_email ?? d.ask_email} onChange={(v) => setS({ ...s, ask_email: v })} label={t('Vor der ersten Nachricht nach Name und E-Mail fragen')} />
+        <Check checked={s.ask_email ?? d.ask_email} onChange={(v) => setS({ ...s, ask_email: v })} label={t('Vor der ersten Nachricht nach Name und E-Mail fragen (nur ohne KI-Bot – der Bot fragt selbst im Gespräch)')} />
       </MoreFields>
       <h3>{t('Sprachmodus')}</h3>
       <Check checked={s.voice ?? false} onChange={(v) => setS({ ...s, voice: v })} label={t('Besucher können mit dem Chat sprechen (Mikrofon-Knopf)')} />

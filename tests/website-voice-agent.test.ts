@@ -55,6 +55,16 @@ describe('website voice agent', () => {
     expect(frame).toContain("className='m out typing'");
   });
 
+  it('opens talking with a talk/type toggle, and leaves name and email to the bot', async () => {
+    await t.api.patch('/api/location', { settings: { chat: { enabled: true, ask_email: true, voice: true } } });
+    const page = await (await t.api.raw(`/p/${site.slug}`)).text();
+    const loc = /\/chat\/([^/"']+)\/widget\.js/.exec(page)?.[1];
+    const frame = await (await t.api.raw(`/chat/${loc}/frame`)).text();
+    expect(frame).toContain('"askEmail":false');
+    expect(frame).toContain('id="mode"');
+    expect(frame).toContain("mType:'⌨️ Type'");
+  });
+
   it('names the sites when there are several and none is given', async () => {
     await t.api.post('/api/funnels', { name: 'Second site', template: 'blank' });
     const r = await t.api.post('/api/livechat/voice-agent', {});

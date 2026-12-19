@@ -194,7 +194,8 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
       const cfg = {
         loc: ctx.params.loc,
         greeting: s.chat.greeting,
-        askEmail: !!s.chat.ask_email,
+        // While the AI bot answers, it asks for name and email itself in the conversation, so the form stays away.
+        askEmail: !!s.chat.ask_email && !(app.services.aiChatBot as { answering?: (l: string) => boolean } | undefined)?.answering?.(s.loc.id),
         page: ctx.query.get('page') ?? '',
         attr: ctx.query.get('a') ?? '',
         ref: ctx.query.get('r') ?? '',
@@ -211,6 +212,7 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
   <form id="who" style="padding:10px;border-top:1px solid var(--line)" hidden>
     <input name="name" placeholder="Dein Name" aria-label="Dein Name" autocomplete="name" style="margin-bottom:6px"><input name="email" type="email" placeholder="E-Mail (für die Antwort)" aria-label="E-Mail (für die Antwort)" autocomplete="email" style="margin-bottom:6px">
   </form>
+  <div id="mode" role="group" hidden><button type="button" id="mTalk" aria-pressed="true"></button><button type="button" id="mType" aria-pressed="false"></button></div>
   <button type="button" id="go" hidden></button>
   <div id="vs" role="status" aria-live="polite" hidden><span class="dot" aria-hidden="true"></span><span id="vt"></span><button type="button" id="vx"></button></div>
   <form id="f" style="display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)"><input id="t" placeholder="Nachricht…" aria-label="Nachricht" autocomplete="off" required><button type="button" id="mic" hidden aria-pressed="false">🎤</button><button aria-label="Senden">➤</button></form>
@@ -218,7 +220,8 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
 <style>.m{max-width:80%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:14px}.in{align-self:flex-end;background:var(--brand);color:#fff}.out{align-self:flex-start;background:#fff;border:1px solid var(--line)}.ui{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
 #mic{background:#fff;color:var(--brand);border:1px solid var(--line)}#mic.on{background:#dc2626;border-color:#dc2626;color:#fff}
 #vs{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:#fff}#vs[hidden]{display:none}#vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#go{margin:10px;padding:14px;font-size:16px;font-weight:600;border-radius:12px}#go[hidden]{display:none}
+#go{margin:0 10px 10px;padding:14px;font-size:16px;font-weight:600;border-radius:12px}#go[hidden],#f[hidden],#mode[hidden]{display:none!important}
+#mode{display:flex;gap:4px;margin:10px 10px 8px;padding:3px;border-radius:10px;background:#eef0f3}#mode button{flex:1;padding:7px;min-height:34px;font-size:13px;font-weight:600;border-radius:8px;background:transparent;color:var(--muted);border:0}#mode button[aria-pressed=true]{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 #vx{padding:4px 10px;min-height:32px;font-size:13px;background:#fff;color:var(--text);border:1px solid var(--line)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}#vs.listening .dot{background:#dc2626;animation:p 1.2s infinite}#vs.speaking .dot{background:var(--brand);animation:p 1.2s infinite}#vs.thinking .dot{background:#f59e0b}
 .typing{display:flex;gap:4px;align-items:center;padding:12px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
@@ -230,9 +233,9 @@ var C=${jsonForScript(cfg)},key='pghl_chat_'+C.loc,vis=null,last='';
 try{vis=localStorage.getItem(key)}catch(e){}
 if(C.talk&&C.visitor){vis=C.visitor;try{localStorage.setItem(key,vis)}catch(e){}}
 var lang=C.lang||navigator.language||'de',ui2=lang.slice(0,2).toLowerCase();
-var TX={connecting:'Verbinde …',liveSpeaking:'Spricht – einfach reinreden, um zu unterbrechen',de:{start:'🎤 Tippen und losreden',popup:'Das Gespräch läuft im kleinen Fenster weiter.',blocked:'Bitte Pop-ups für diese Seite erlauben, um mit uns zu sprechen.',typing:'Schreibt …',msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
-en:{connecting:'Connecting …',liveSpeaking:'Speaking – just talk to interrupt',start:'🎤 Tap to start talking',popup:'The conversation continues in the small window.',blocked:'Please allow pop-ups for this page to talk with us.',typing:'Typing …',msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
-es:{connecting:'Conectando …',liveSpeaking:'Hablando – habla para interrumpir',start:'🎤 Toca para empezar a hablar',popup:'La conversación sigue en la ventana pequeña.',blocked:'Permite las ventanas emergentes de esta página para hablar con nosotros.',typing:'Escribiendo …',msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
+var TX={connecting:'Verbinde …',liveSpeaking:'Spricht – einfach reinreden, um zu unterbrechen',de:{mTalk:'🎤 Sprechen',mType:'⌨️ Schreiben',start:'🎤 Tippen und losreden',popup:'Das Gespräch läuft im kleinen Fenster weiter.',blocked:'Bitte Pop-ups für diese Seite erlauben, um mit uns zu sprechen.',typing:'Schreibt …',msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
+en:{mTalk:'🎤 Talk',mType:'⌨️ Type',connecting:'Connecting …',liveSpeaking:'Speaking – just talk to interrupt',start:'🎤 Tap to start talking',popup:'The conversation continues in the small window.',blocked:'Please allow pop-ups for this page to talk with us.',typing:'Typing …',msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
+es:{mTalk:'🎤 Hablar',mType:'⌨️ Escribir',connecting:'Conectando …',liveSpeaking:'Hablando – habla para interrumpir',start:'🎤 Toca para empezar a hablar',popup:'La conversación sigue en la ventana pequeña.',blocked:'Permite las ventanas emergentes de esta página para hablar con nosotros.',typing:'Escribiendo …',msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
 var T=TX[ui2]||TX.en;
 var box=document.getElementById('msgs'),who=document.getElementById('who'),inp=document.getElementById('t');
 inp.placeholder=T.msg;inp.setAttribute('aria-label',T.msg);document.querySelector('#f button[aria-label="Senden"]').setAttribute('aria-label',T.send);
@@ -263,7 +266,7 @@ var vMode=false,phase='',rec=null,stream=null,audio=null,queue=[],idle=0,waitFro
 var mic=document.getElementById('mic'),vs=document.getElementById('vs'),vt=document.getElementById('vt'),vx=document.getElementById('vx');
 var AC0=window.AudioContext||window.webkitAudioContext,liveOk=!!(C.voice.live&&AC0&&window.WebSocket&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);if(!liveOk)C.voice.live=false;
 if(C.voice.on&&(liveOk||SR||(C.voice.stt&&canRec))){mic.hidden=false;mic.setAttribute('aria-label',T.talk);mic.title=T.talk;vx.textContent=T.stop}
-function show(p,msg){phase=p;vs.className=p;vs.hidden=!msg;vt.textContent=msg||'';mic.classList.toggle('on',vMode);mic.setAttribute('aria-pressed',String(vMode))}
+function show(p,msg){phase=p;vs.className=p;vs.hidden=!msg;vt.textContent=msg||'';mic.classList.toggle('on',vMode);mic.setAttribute('aria-pressed',String(vMode));if(go)syncGo()}
 function once(fn){var done=false;return function(){if(!done){done=true;fn()}}}
 function stopSpeaking(){try{if(audio){audio.onended=audio.onerror=null;audio.pause()}}catch(e){}audio=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function stopListening(){var r=rec;rec=null;try{if(r&&r.abort)r.abort();else if(r&&r.state&&r.state!=='inactive')r.stop()}catch(e){}}
@@ -275,8 +278,15 @@ var boxed=String(self.origin)==='null';
 function talkWindow(){var u=location.pathname+location.search.replace(/[?&](talk|v)=[^&]*/g,'');u+=(u.indexOf('?')<0?'?':'&')+'talk=1&v='+encodeURIComponent(vis||'');
 var w=null,W=420,H=640;try{w=window.open(u,'pghl_talk','popup,width='+W+',height='+H+',left='+Math.round((window.screenX||0)+Math.max(0,(window.outerWidth||W)-W-30))+',top='+Math.round((window.screenY||0)+Math.max(0,((window.outerHeight||H)-H)/2)))}catch(e){}
 show('',w?T.popup:T.blocked)}
-var go=document.getElementById('go');
-if(C.talk&&!mic.hidden){go.textContent=T.start;go.hidden=false;go.onclick=function(){go.hidden=true;mic.onclick()}}
+// Talk or type: with voice on, the widget opens talking (one big button) and a toggle switches to the keyboard. The choice is kept.
+var go=document.getElementById('go'),modeBox=document.getElementById('mode'),mTalk=document.getElementById('mTalk'),mType=document.getElementById('mType'),fm=document.getElementById('f'),mode='';
+function setMode(m,keep){mode=m;if(keep)try{localStorage.setItem('pghl_chat_mode',m)}catch(e){}
+mTalk.setAttribute('aria-pressed',String(mode==='talk'));mType.setAttribute('aria-pressed',String(mode==='type'));fm.hidden=mode==='talk';who.hidden=mode==='talk'||!(C.askEmail&&!vis);
+if(mode==='type'&&vMode)endVoice();syncGo();if(mode==='type'&&keep)inp.focus()}
+function syncGo(){go.hidden=!(mode==='talk'&&!vMode)}
+go.textContent=T.start;go.onclick=function(){go.hidden=true;mic.onclick()};
+if(!mic.hidden){mic.hidden=true;modeBox.hidden=false;mTalk.textContent=T.mTalk;mType.textContent=T.mType;mTalk.onclick=function(){setMode('talk',true)};mType.onclick=function(){setMode('type',true)};
+var saved='';try{saved=localStorage.getItem('pghl_chat_mode')||''}catch(e){}setMode(C.talk?'talk':(saved==='type'?'type':'talk'))}
 mic.onclick=function(){if(!vMode&&boxed)return talkWindow();if(lv)return endVoice();if(!vMode&&C.voice.live)return startLive();if(!vMode){if(!SR&&!(C.voice.stt&&canRec))return;vMode=true;idle=0;listen()}else if(phase==='speaking'){queue=[];stopSpeaking();listen()}else endVoice()};
 vx.onclick=function(){endVoice()};
 function noSpeech(){idle++;if(idle>=2)endVoice(T.noSpeech);else listen()}

@@ -106,7 +106,7 @@ export default {
   Titel: 'Title',
   Begrüßung: 'Greeting',
   Farbe: 'Colour',
-  'Vor der ersten Nachricht nach Name und E-Mail fragen': 'Ask for name and email before the first message',
+  'Vor der ersten Nachricht nach Name und E-Mail fragen (nur ohne KI-Bot – der Bot fragt selbst im Gespräch)': 'Ask for name and email before the first message (only without the AI bot – the bot asks during the conversation)',
   'z. B. de-DE': 'e.g. en-US',
   'Sprache neuer Inhalte': 'Language of new content',
   'Für Website-Vorlagen, Chat-Fenster, Formulare und Stimme: in dieser Sprache legt HyperLevel neue Inhalte an und zeigt sie Besuchern. Bestehende Inhalte bleiben, wie sie sind.': 'For website templates, the chat window, forms and voice: HyperLevel creates new content in this language and shows it to visitors. Existing content stays as it is.',
