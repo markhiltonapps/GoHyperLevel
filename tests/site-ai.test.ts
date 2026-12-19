@@ -278,6 +278,15 @@ describe('generating a site', () => {
     expect((await t.api.raw(`/p/${f.slug}`)).status).toBe(404);
     expect((await t.api.raw(`/p/${f.slug}/danke`)).status).toBe(404);
     expect((await t.api.raw(`/p/${f.slug}/sitemap.xml`)).status).toBe(404);
+    // the signed-in team sees the draft through the same link, marked, never cached or indexed
+    const team = await t.api.raw(`/p/${f.slug}`, { headers: { cookie: t.api.cookie } });
+    expect(team.status).toBe(200);
+    expect(team.headers.get('cache-control')).toBe('no-store');
+    expect(team.headers.get('x-robots-tag')).toBe('noindex');
+    const teamHtml = await team.text();
+    expect(teamHtml).toContain('Frische Wände in Köln');
+    expect(teamHtml).toContain('Entwurfsvorschau');
+    expect((await t.api.raw(`/p/${f.slug}`, { headers: { cookie: 'pghl_session=nope' } })).status).toBe(404);
     expect((await t.api.get(`/api/site-ai/drafts/${f.id}`)).data).toMatchObject({ draft: true, ai: true });
     expect((await t.api.get('/api/site-ai/drafts')).data.map((d: any) => d.funnel_id)).toContain(f.id);
     // the editor's preview works for the draft
@@ -288,6 +297,16 @@ describe('generating a site', () => {
     const live = await t.api.raw(`/p/${f.slug}`);
     expect(live.status).toBe(200);
     expect(await live.text()).toContain('Frische Wände in Köln');
+  });
+
+  it('writes in English for an English web app and builds an English draft', async () => {
+    queue = [JSON.stringify({ ...PLAN, site_name: 'Bright Smiles Dental', pages: [{ slug: 'home', name: 'Home', purpose: 'Bookings', sections: ['hero', 'form'] }] })];
+    const plan = await t.api.post('/api/site-ai/plan', { brief: { business: 'Dentist', offer: 'Checkups', page_type: 'landing' } }, { 'x-pghl-lang': 'en' });
+    expect(plan.status, JSON.stringify(plan.data)).toBe(200);
+    expect(systemText() + lastUser()).toContain('All page texts in English');
+    queue = [JSON.stringify(PLAN)];
+    await t.api.post('/api/site-ai/plan', { brief: { business: 'Zahnarzt', offer: 'Kontrolle', page_type: 'landing' } });
+    expect(systemText() + lastUser()).toContain('Alle Texte auf Deutsch');
   });
 
   it('respects the monthly limit before asking', async () => {

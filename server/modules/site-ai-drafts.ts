@@ -1,8 +1,9 @@
-import type { Module } from '../core/app.js';
+import { SESSION_COOKIE, type Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, html, notFound, type Ctx } from '../core/http.js';
 import { messagePage } from '../core/page.js';
-import { id, now } from '../core/util.js';
+import { id, now, sha256 } from '../core/util.js';
+import { installContentLang } from '../i18n/content-lang.js';
 import { auditLog, json, limiter } from '../services/creator-kit.js';
 import { callRoute } from '../services/route-call.js';
 import { askChecked, estimate } from '../services/site-ai-kit.js';
@@ -60,15 +61,34 @@ export const siteAiDraftsModule: Module = {
     // --- drafts stay off the public web --------------------------------------------------------------------------------
     // The page pipeline asks app.services.siteRedirect first (modules/site-routing.ts) – a draft answers 404 there, for every path.
     const previous = app.services.siteRedirect as ((ctx: Ctx, f: any, segments: string[]) => unknown) | undefined;
+    /** A signed-in team member of the site's sub-account: they see the draft (the link in the AI chat and the editor's "Live"). */
+    const teamMember = (ctx: Ctx, locationId: string) => {
+      const sid = ctx.cookies?.[SESSION_COOKIE];
+      if (!sid) return false;
+      const u = db.get<{ role: string; locations: string }>('SELECT u.role, u.locations FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?', sha256(sid), new Date().toISOString());
+      return !!u && (u.role === 'admin' || (JSON.parse(u.locations || '[]') as string[]).includes(locationId));
+    };
     app.services.siteRedirect = (ctx: Ctx, f: any, segments: string[]) => {
-      if (f?.id && isDraft(f.id)) {
-        const r = html(messagePage('Noch nicht veröffentlicht', 'Diese Seite wird gerade vorbereitet.'), 404);
+      if (f?.id && isDraft(f.id) && !teamMember(ctx, String(f.location_id))) {
+        const en = installContentLang() === 'en';
+        const r = html(en ? messagePage('Not published yet', 'This page is being prepared.') : messagePage('Noch nicht veröffentlicht', 'Diese Seite wird gerade vorbereitet.'), 404);
         r.headers['cache-control'] = 'no-store';
         r.headers['x-robots-tag'] = 'noindex';
         return r;
       }
       return previous?.(ctx, f, segments);
     };
+
+    // The team's preview of a draft: never cached or indexed, with a bar saying only the team sees it.
+    app.services.pageServe = [
+      ...(app.services.pageServe ?? []),
+      (_ctx: Ctx, f: any) => {
+        if (!f?.id || !isDraft(f.id)) return undefined;
+        const note = installContentLang() === 'en' ? 'Draft preview: only your team sees this page until it is published.' : 'Entwurfsvorschau: nur dein Team sieht diese Seite, bis sie veröffentlicht ist.';
+        const bar = `<div style="position:sticky;top:0;z-index:9999;background:#5b21b6;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">${note}</div>`;
+        return { transform: (h: string) => h.replace(/<body([^>]*)>/i, (m) => `${m}${bar}`), headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } };
+      },
+    ];
 
     router.get('/api/site-ai/drafts', 'location', (ctx) => db.all('SELECT funnel_id, run_id, created_at FROM site_ai_drafts WHERE location_id = ? AND published_at IS NULL ORDER BY created_at DESC', ctx.locationId));
     router.get('/api/site-ai/drafts/:funnelId', 'location', (ctx) => {

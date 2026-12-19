@@ -55,7 +55,7 @@ A failed check goes back to the AI with the list of problems – **up to three a
 
 ## Drafts, restore points, undo
 
-- **New sites are drafts.** While a site is an AI draft, every public address answers 404 – `/p/<site>`, its pages, deeper paths, `sitemap.xml`, a connected domain. The editor and its preview work as usual. *Veröffentlichen* (banner, or `POST /api/site-ai/drafts/:funnelId/publish`) takes it live; the audit log records who did.
+- **New sites are drafts.** While a site is an AI draft, every public address answers 404 – `/p/<site>`, its pages, deeper paths, `sitemap.xml`, a connected domain. The editor and its preview work as usual, and a **signed-in team member** of the sub-account who opens the draft link sees the site with a *draft preview* bar (never cached or indexed). *Veröffentlichen* (banner, or `POST /api/site-ai/drafts/:funnelId/publish`) takes it live; the audit log records who did.
 - **Page and section changes never save themselves.** They land in the editor; the editor's own undo (Ctrl/⌘ + Z) works on them, and a **restore point** with the editor's state before the change is stored on the server (the last 20 per page, kept 30 days). Restoring puts it back into the editor (or, via the API with `save: true`, saves it – then the undo journal records that as a page edit).
 
 ## Model, cost and the monthly limit

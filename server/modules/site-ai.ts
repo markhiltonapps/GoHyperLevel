@@ -42,6 +42,7 @@ import { siteBlocks, type Block } from '../services/site-blocks.js';
 import { cleanBlocks } from '../services/site-layout.js';
 import { pageUrl, renderPage } from '../services/site-render.js';
 import { formSpec, settingsOf, wireBlocks, type Wiring } from '../services/site-templates.js';
+import { contentLang, type ContentLang } from '../i18n/content-lang.js';
 import { PURPOSES } from './ai-assistant.js';
 import { dataLang, dataText, localizeData } from '../i18n/data.js';
 import { SITE_AI_STATUS_TEXTS } from '../i18n/data/site-ai-status.js';
@@ -137,7 +138,7 @@ const TOOLS: Tool[] = [
         attempts: r.attempts,
         cost_usd: r.cost_usd,
         applied,
-        hint: applied ? 'Als Entwurf angelegt – nicht öffentlich. Im Editor prüfen und „Veröffentlichen“ klicken.' : 'Nur eine Vorschau. Mit apply=true (oder in der Oberfläche) als Entwurf anlegen.',
+        hint: applied ? 'Als Entwurf angelegt – nicht öffentlich. Im Editor prüfen und „Veröffentlichen“ klicken. Der Link (applied.url) zeigt angemeldeten Teammitgliedern schon jetzt eine Vorschau.' : 'Nur eine Vorschau. Mit apply=true (oder in der Oberfläche) als Entwurf anlegen.',
       };
     },
   },
@@ -207,6 +208,8 @@ export const siteAiModule: Module = {
       // without a choice, a page in a language the AI writes (English, Spanish …) is written in that language
       const pageLang = page?.layout?.lang;
       if (!b?.language && (LANGS as readonly string[]).includes(pageLang)) brief.language = pageLang;
+      // otherwise the language of new content (sub-account setting, the install's PGHL_CONTENT_LANGUAGE, the web app's language)
+      else if (!b?.language) brief.language = contentLang(app, ctx.locationId, ctx.req);
       if (!brief.business) brief.business = app.location(ctx.locationId)?.name ?? '';
       return brief;
     };
@@ -483,9 +486,9 @@ export const siteAiModule: Module = {
 
     // --- apply: a new site as a draft, or a page change into the editor (after a restore point) -----------------------------
     /** Design, header (with the pages as menu on websites) and footer of a new site – the gallery template's tokens. */
-    function siteSettings(t: NonNullable<ReturnType<typeof styleOf>>, w: Pick<Wiring, 'firma' | 'pages'>, pages: DraftPage[], kind: string) {
+    function siteSettings(t: NonNullable<ReturnType<typeof styleOf>>, w: Pick<Wiring, 'firma' | 'pages'>, pages: DraftPage[], kind: string, lang: ContentLang = 'de') {
       const tpl = kind === 'website' ? { ...t, menu: pages.map((p) => [p.name, p.slug] as [string, string]), header: { ...(t.header ?? {}), cta_text: t.header?.cta_text ?? '', cta_url: t.header?.cta_url && w.pages.has(t.header.cta_url) ? t.header.cta_url : '#' }, footer: { text: '© {{firma}}' } } : { ...t, menu: undefined, header: undefined, footer: { text: '© {{firma}}' } };
-      return settingsOf(tpl as any, w);
+      return settingsOf(tpl as any, w, lang);
     }
 
     router.post('/api/site-ai/runs/:id/apply', 'location', async (ctx) => {
@@ -510,7 +513,12 @@ export const siteAiModule: Module = {
       const needs = { form: /"type":"form"/.test(json1), calendar: /"type":"calendar"/.test(json1), product: /"type":"product"/.test(json1) };
       if (needs.calendar) wiring.calendar_slug = db.get<{ slug: string }>('SELECT slug FROM calendars WHERE location_id = ? ORDER BY created_at LIMIT 1', loc)?.slug ?? '';
       const legalKinds = ['impressum', 'datenschutz', ...(brief.goal === 'sale' || needs.product ? ['widerruf'] : [])];
-      const LEGAL_PLACEHOLDER: Record<string, { name: string; blocks: Block[] }> = {
+      const en = brief.language === 'en';
+      const LEGAL_PLACEHOLDER: Record<string, { name: string; blocks: Block[] }> = en ? {
+        impressum: { name: 'Legal notice', blocks: [{ id: id(8), type: 'heading', text: 'Legal notice', level: 1 }, { id: id(8), type: 'text', text: 'Company name\nStreet\nCity, ZIP code\nEmail and phone' }] },
+        datenschutz: { name: 'Privacy policy', blocks: [{ id: id(8), type: 'heading', text: 'Privacy policy', level: 1 }, { id: id(8), type: 'text', text: 'Add your privacy policy here.' }] },
+        widerruf: { name: 'Cancellation policy', blocks: [{ id: id(8), type: 'heading', text: 'Cancellation policy', level: 1 }, { id: id(8), type: 'text', text: 'Add your cancellation and refund policy here.' }] },
+      } : {
         impressum: { name: 'Impressum', blocks: [{ id: id(8), type: 'heading', text: 'Impressum', level: 1 }, { id: id(8), type: 'text', text: 'Angaben gemäß § 5 DDG\n\nName\nStraße\nPLZ Ort' }] },
         datenschutz: { name: 'Datenschutz', blocks: [{ id: id(8), type: 'heading', text: 'Datenschutzerklärung', level: 1 }, { id: id(8), type: 'text', text: 'Hier deine Datenschutzerklärung einfügen.' }] },
         widerruf: { name: 'Widerruf', blocks: [{ id: id(8), type: 'heading', text: 'Widerrufsbelehrung', level: 1 }, { id: id(8), type: 'text', text: 'Hier deine Widerrufsbelehrung einfügen.' }] },
@@ -528,15 +536,15 @@ export const siteAiModule: Module = {
       try {
         if (needs.form) {
           try {
-            const spec = formSpec(brief.goal === 'leads' && kind !== 'website' ? 'optin' : 'contact', plan.site_name);
+            const spec = formSpec(brief.goal === 'leads' && kind !== 'website' ? 'optin' : 'contact', plan.site_name, en ? 'en' : 'de');
             const form = await callRoute(app, ctx, 'POST', '/api/forms', { name: spec.name, fields: spec.fields, settings: { ...spec.settings, tags: ['ki-website'] } });
             wiring.form_id = form.id;
             createdForm = true;
           } catch (e) {
-            notes.push(`Das Formular konnte nicht angelegt werden (${(e as Error).message}): wähle in den Formular-Blöcken ein Formular aus.`);
+            notes.push(en ? `The form could not be created (${(e as Error).message}): choose a form in the form blocks.` : `Das Formular konnte nicht angelegt werden (${(e as Error).message}): wähle in den Formular-Blöcken ein Formular aus.`);
           }
         }
-        db.update('funnels', fid, { settings: siteSettings(t, wiring, pages, kind) });
+        db.update('funnels', fid, { settings: siteSettings(t, wiring, pages, kind, en ? 'en' : 'de') });
         db.tx(() => {
           pageIds.forEach((p, i) => db.insert('funnel_pages', { id: p.pid, location_id: loc, funnel_id: fid, name: p.name, slug: p.slug, position: i, blocks: cleanBlocks(wireBlocks(withRefSlots(p.blocks), wiring)), seo: { title: p.seo?.title || p.name, ...(p.seo?.description ? { description: p.seo.description } : {}) }, layout: {}, created_at: now(), updated_at: now() }));
           legalKinds.forEach((k, i) => {
@@ -551,14 +559,16 @@ export const siteAiModule: Module = {
           await callRoute(app, ctx, 'PATCH', `/api/forms/${wiring.form_id}`, { settings: { redirect_url: pageUrl(app, { ...f, settings: {} }, thanks) } });
         }
         let legal = { applied: false, kinds: [] as string[] };
-        try {
+        // the legal generator writes German law texts: an English site keeps its placeholders
+        if (!en) try {
           const lr = await callRoute(app, ctx, 'POST', `/api/legal/funnels/${fid}/apply`, { kinds: legalKinds, overwrite: true });
           legal = { applied: Array.isArray(lr?.pages) && lr.pages.length > 0, kinds: (lr?.pages ?? []).map((x: any) => x.kind) };
         } catch (e) {
           notes.push((e as Error).message);
         }
-        if (!legal.applied) notes.push('Impressum und Datenschutz enthalten noch Platzhalter: trage unter „Einwilligung & Recht“ die Firmendaten ein und erzeuge die Texte dort mit einem Klick.');
-        if (needs.calendar && !wiring.calendar_slug) notes.push('Lege unter „Kalender“ einen Kalender an und wähle ihn im Block „Kalender“.');
+        if (en) notes.push('The legal notice and privacy policy pages only contain placeholders: replace them with the legal texts that apply to you.');
+        else if (!legal.applied) notes.push('Impressum und Datenschutz enthalten noch Platzhalter: trage unter „Einwilligung & Recht“ die Firmendaten ein und erzeuge die Texte dort mit einem Klick.');
+        if (needs.calendar && !wiring.calendar_slug) notes.push(en ? 'Create a calendar under “Calendars” and select it in the “Calendar” block.' : 'Lege unter „Kalender“ einen Kalender an und wähle ihn im Block „Kalender“.');
         db.run(`UPDATE site_ai_runs SET status = 'applied', applied_funnel_id = ?, applied_at = ? WHERE id = ?`, fid, now(), r.id);
         auditLog(app, ctx, loc, 'site_ai.apply', `KI-Entwurf „${plan.site_name}“ als unveröffentlichte ${kind === 'website' ? 'Website' : 'Funnel'} angelegt`, fid);
         const out = db.get('SELECT * FROM funnels WHERE id = ?', fid)!;
@@ -571,7 +581,7 @@ export const siteAiModule: Module = {
           wiring: { form_id: wiring.form_id, form_created: createdForm, calendar_slug: wiring.calendar_slug },
           legal,
           notes: [...(res.notes ?? []), ...notes],
-          message: 'Als Entwurf angelegt – nicht öffentlich, bis du im Editor „Veröffentlichen“ klickst.',
+          message: en ? 'Created as a draft: not public until you click “Publish” in the editor. Signed in, you can open the draft link to preview it.' : 'Als Entwurf angelegt – nicht öffentlich, bis du im Editor „Veröffentlichen“ klickst. Angemeldet kannst du den Entwurfslink zur Vorschau öffnen.',
         };
       } catch (e) {
         db.run('DELETE FROM funnels WHERE id = ?', fid);
