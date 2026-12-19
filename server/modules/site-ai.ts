@@ -50,6 +50,7 @@ import { AI_PROBLEM_TEXTS } from '../i18n/data/status.js';
 import { SITE_TEMPLATE_TEXTS } from '../i18n/data/templates-sites.js';
 import type { Tool } from './mcp.js';
 import { siteAiDraftsModule } from './site-ai-drafts.js';
+import { makeImagesNow, queueSiteImages } from '../services/site-ai-images.js';
 
 /**
  * Funnel & Website AI (HighLevel's "Funnel & Website AI"): a brief – business, offer, audience, tone, language, page type
@@ -568,6 +569,10 @@ export const siteAiModule: Module = {
         }
         if (en) notes.push('The legal notice and privacy policy pages only contain placeholders: replace them with the legal texts that apply to you.');
         else if (!legal.applied) notes.push('Impressum und Datenschutz enthalten noch Platzhalter: trage unter „Einwilligung & Recht“ die Firmendaten ein und erzeuge die Texte dort mit einem Klick.');
+        // the pictures the AI described: made in the background, each lands in its block when ready
+        const pics = await queueSiteImages(app, loc, ctx.user?.id ?? null, db.all('SELECT id, blocks FROM funnel_pages WHERE funnel_id = ?', fid).map((p) => ({ id: p.id, blocks: JSON.parse(p.blocks || '[]') })));
+        if (pics.queued) notes.push(en ? `${pics.queued} picture(s) are being created with AI – they appear on the pages within a minute or two (reload the editor).` : `${pics.queued} Bild(er) werden mit KI erstellt – sie erscheinen in ein bis zwei Minuten auf den Seiten (Editor neu laden).`);
+        if (pics.pending > pics.queued) notes.push(en ? `${pics.pending - pics.queued} picture(s) could not be created${pics.error ? ` (${pics.error})` : ''}: connect an image provider under Marketing → AI Studio, then use “Generate AI image” on each empty picture.` : `${pics.pending - pics.queued} Bild(er) konnten nicht erstellt werden${pics.error ? ` (${pics.error})` : ''}: verbinde unter Marketing → KI-Studio einen Bild-Anbieter und nutze dann „KI-Bild generieren“ bei jedem leeren Bild.`);
         if (needs.calendar && !wiring.calendar_slug) notes.push(en ? 'Create a calendar under “Calendars” and select it in the “Calendar” block.' : 'Lege unter „Kalender“ einen Kalender an und wähle ihn im Block „Kalender“.');
         db.run(`UPDATE site_ai_runs SET status = 'applied', applied_funnel_id = ?, applied_at = ? WHERE id = ?`, fid, now(), r.id);
         auditLog(app, ctx, loc, 'site_ai.apply', `KI-Entwurf „${plan.site_name}“ als unveröffentlichte ${kind === 'website' ? 'Website' : 'Funnel'} angelegt`, fid);
@@ -590,7 +595,7 @@ export const siteAiModule: Module = {
     }
 
     /** A page or section run: a restore point of what the editor shows now, then the new blocks for the editor (unsaved). */
-    function applyToPage(ctx: Ctx, r: RunRow) {
+    async function applyToPage(ctx: Ctx, r: RunRow) {
       const res = json<any>(r.result, {});
       const page = r.page_id ? pageOf(ctx, r.page_id) : null;
       if (!page) throw new HttpError(409, 'Die Seite gibt es nicht mehr.');
@@ -601,9 +606,11 @@ export const siteAiModule: Module = {
         blocks = applySectionAnswer(current, String(r.section_id), res.sections ?? [], mergeSection);
       }
       blocks = cleanBlocks(blocks);
+      // pictures the AI described: made now, because these blocks go into the editor unsaved
+      const pics = await makeImagesNow(app, ctx.locationId, ctx.user?.id ?? null, blocks);
       const point = app.services.siteAiDrafts?.restorePoint(ctx, { page, blocks: current, runId: r.id, label: r.mode === 'section' ? `Vor KI: ${r.prompt.slice(0, 60)}` : 'Vor KI-Seitenentwurf' });
       db.run(`UPDATE site_ai_runs SET status = 'applied', applied_at = ? WHERE id = ?`, now(), r.id);
-      return { ok: true, mode: r.mode, page_id: page.id, blocks, restore_point_id: point?.id ?? null, diff: diffPage(current, blocks), message: 'Im Editor übernommen – noch nicht gespeichert. „Speichern“ macht die Änderung live, der Wiederherstellungspunkt holt den alten Stand zurück.' };
+      return { ok: true, mode: r.mode, page_id: page.id, blocks, images: pics, restore_point_id: point?.id ?? null, diff: diffPage(current, blocks), message: 'Im Editor übernommen – noch nicht gespeichert. „Speichern“ macht die Änderung live, der Wiederherstellungspunkt holt den alten Stand zurück.' };
     }
 
     // --- the HyperLevel Agent ---------------------------------------------------------------------------------------------------

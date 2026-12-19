@@ -311,6 +311,7 @@ export default {
   'Text (**fett**, *kursiv*, [Link](https://…), - Liste)': 'Text (**bold**, *italic*, [link](https://…), - list)',
   'Dein Text hier.': 'Your text here.',
   Bild: 'Image',
+  'KI-Bildbeschreibung (daraus hat die KI das Bild erstellt)': 'AI picture description (what the AI made the picture from)',
   'Alt-Text (was ist zu sehen?)': 'Alt text (what can be seen?)',
   'Breite in %': 'Width in %',
   'Beim Hochladen entstehen kleinere Fassungen für Handys (srcset); Breite und Höhe verhindern Springen.':

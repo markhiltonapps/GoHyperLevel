@@ -88,7 +88,8 @@ export const RULES_COMMON = [
   'Du baust Seiten für den Website-Baukasten von HyperLevel. Antworte ausschließlich mit EINEM JSON-Objekt, ohne Erklärungen.',
   'Erfinde keine Fakten: keine Preise, Zahlen, Auszeichnungen, Kundennamen oder Zitate, die nicht in der Beschreibung stehen. Fehlt etwas, schreibe einen klar erkennbaren Platzhalter in eckigen Klammern, z. B. „[Preis]“, „[Kundenstimme einfügen]“.',
   'Keine Rechtstexte (Impressum, Datenschutz, Widerruf, AGB) – die erzeugt HyperLevel selbst aus den Firmendaten.',
-  'Keine Bilder, Videos, HTML oder Skripte. Kurze, konkrete Sätze; Nutzen vor Merkmalen; jede Seite hat genau eine H1 (der Hero oder eine Überschrift mit level 1).',
+  'Bilder: 1–3 Blöcke „image“ je Seite mit „prompt“ (englische Fotobeschreibung) und „alt“ – HyperLevel erzeugt die Fotos mit KI. Ein Bild steht in einer eigenen Spalte neben Text oder Hero (layout 7-5 oder 5-7), nie allein in einer vollen Zeile.',
+  'Keine Videos, HTML oder Skripte. Kurze, konkrete Sätze; Nutzen vor Merkmalen; jede Seite hat genau eine H1 (der Hero oder eine Überschrift mit level 1).',
 ].join('\n');
 
 export const RULES_PLAN = `${RULES_COMMON}

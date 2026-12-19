@@ -6,6 +6,8 @@ import { parseJson } from '../../core/db.js';
 import { HttpError, bad, notFound } from '../../core/http.js';
 import { id, now, sha256, slugify, token } from '../../core/util.js';
 import { isPrivateIp } from '../net.js';
+import { walkBlocks } from '../site-layout.js';
+import { imageUrlOf } from '../site-ai-images.js';
 import { adapterFor, supports } from './index.js';
 import { authFor, baseOf, checkUrl, ensureOk, gmFetch, hostIn } from './http.js';
 import { ASPECTS, EXT, MAX_INPUT_BYTES, accepts, kindOf, maxBytesFor, sniff } from './media.js';
@@ -40,7 +42,7 @@ import {
 export const TERMINAL = ['succeeded', 'failed', 'canceled'];
 const MAX_ACTIVE_PER_LOCATION = 10;
 const MAX_ATTEMPTS = 5;
-const SOURCES = ['studio', 'builder', 'workflow', 'mcp', 'mobile', 'api'];
+const SOURCES = ['studio', 'builder', 'workflow', 'mcp', 'mobile', 'api', 'website'];
 
 export const genDir = (app: App) => join(app.config.dataDir, 'genmedia');
 const uploadsDir = (app: App) => join(app.config.dataDir, 'uploads');
@@ -595,6 +597,21 @@ async function applyTarget(app: App, job: any) {
       const body = job.capability === 'stt' ? `Transkript (KI):\n${value}` : `${label} (KI, ${job.model || job.provider}): ${String(job.input?.prompt ?? '').slice(0, 200)}\n${links}`;
       db.insert('notes', { id: id(), location_id: job.location_id, contact_id: t.contactId, body: body.slice(0, 10_000), user_id: null, created_at: now() });
       result = 'Notiz mit Anhang angelegt';
+    } else if (t.type === 'site_image' && t.pageId && t.blockId) {
+      // A picture of an AI-written site (services/site-ai-images.ts): into its image block, unless someone filled it meanwhile.
+      const page = db.get('SELECT blocks FROM funnel_pages WHERE id = ? AND location_id = ?', t.pageId, job.location_id);
+      if (!page) throw new Error('Seite nicht gefunden');
+      const blocks = JSON.parse(page.blocks || '[]');
+      const src = imageUrlOf(out);
+      let hit = false;
+      walkBlocks(blocks, (b) => {
+        if (b.id === t.blockId && b.type === 'image' && !b.src && src) {
+          b.src = src;
+          hit = true;
+        }
+      });
+      if (hit) db.run('UPDATE funnel_pages SET blocks = ?, updated_at = ? WHERE id = ?', JSON.stringify(blocks), now(), t.pageId);
+      result = hit ? 'Bild auf der Website eingesetzt' : 'Der Bildblock ist nicht mehr leer oder nicht mehr da';
     } else if (t.type === 'social_draft') {
       if (!app.services.socialPost) throw new Error('Social Planner ist nicht verfügbar');
       const video = job.capability === 'video';

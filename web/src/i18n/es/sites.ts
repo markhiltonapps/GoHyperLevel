@@ -311,6 +311,7 @@ export default {
   'Text (**fett**, *kursiv*, [Link](https://…), - Liste)': 'Texto (**negrita**, *cursiva*, [enlace](https://…), - lista)',
   'Dein Text hier.': 'Tu texto aquí.',
   Bild: 'Imagen',
+  'KI-Bildbeschreibung (daraus hat die KI das Bild erstellt)': 'Descripción de imagen IA (de la que la IA creó la imagen)',
   'Alt-Text (was ist zu sehen?)': 'Texto alternativo (¿qué se ve?)',
   'Breite in %': 'Ancho en %',
   'Beim Hochladen entstehen kleinere Fassungen für Handys (srcset); Breite und Höhe verhindern Springen.':

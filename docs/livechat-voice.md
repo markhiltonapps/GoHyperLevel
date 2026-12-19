@@ -37,8 +37,13 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
    On a page of a HyperLevel website the page is served sandboxed (`content-security-policy: sandbox`, so its scripts never
    reach the app's cookies), and the widget's frame inherits that sandbox. Browsers refuse the microphone in such a frame, so
    there the button opens a small **talk window** (`/chat/:loc/frame?talk=1&v=<visitor>`, a top-level window that the
-   sandbox's `allow-popups-to-escape-sandbox` lets out). It continues the same chat; the visitor taps *Tap to start talking*
-   once and talks there. On other websites that embed `widget.js`, voice runs right in the widget.
+   sandbox's `allow-popups-to-escape-sandbox` lets out). It continues exactly the chat it was opened from – or, before the
+   first message, starts a new one; it never picks up an older chat this browser kept. A chat the talk window starts is
+   reported back to the widget (`postMessage` from that window only), so the transcript shows in the widget afterwards. The
+   visitor taps *Tap to start talking* once and talks there. On other websites that embed `widget.js`, voice runs right in
+   the widget.
+   With voice on, the widget opens with a **Talk | Type** switch: *Talk* shows one big button, *Type* the message box; the
+   choice is kept per browser. While the AI bot answers, there is no name and e-mail form – the bot asks in the conversation.
 2. **Listening:** the browser's own speech recognition (Chrome, Edge, Safari) turns speech into text. Where there is none and a
    speech-to-text provider is set up, the window records until the visitor pauses and sends the recording to
    `POST /api/public/chat/:loc/transcribe` instead.

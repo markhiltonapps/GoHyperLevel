@@ -8,6 +8,7 @@ import { replicateSignature, resetReplicateSecrets } from '../server/services/ge
 import { kieRecord } from '../server/services/genmedia/kie.js';
 import { pcmToWav, sniff } from '../server/services/genmedia/media.js';
 import { setPostizFetch } from '../server/services/postiz.js';
+import { makeImagesNow, queueSiteImages } from '../server/services/site-ai-images.js';
 
 /** Media generation (KI-Studio): every adapter against a fake provider, storage, scoping, hooks. */
 
@@ -568,6 +569,51 @@ describe('scoping', () => {
     await t.api.post('/api/auth/login', { email: 'chef@example.com', password: 'geheim123' });
     expect(t.api.cookie).not.toBe('');
     void admin;
+  });
+});
+
+describe('pictures for AI-written sites', () => {
+  const page = (blocks: any[]) => {
+    const fid = `f${Math.random().toString(36).slice(2, 10)}`;
+    const pid = `p${Math.random().toString(36).slice(2, 10)}`;
+    const ts = new Date().toISOString();
+    t.app.db.insert('funnels', { id: fid, location_id: locA, name: 'Praxis', slug: fid, kind: 'website', settings: {}, created_at: ts, updated_at: ts });
+    t.app.db.insert('funnel_pages', { id: pid, location_id: locA, funnel_id: fid, name: 'Start', slug: 'start', position: 0, blocks, seo: {}, layout: {}, created_at: ts, updated_at: ts });
+    return pid;
+  };
+  // the site's pictures go to the default image connection – here the OpenAI fake
+  beforeEach(() => {
+    t.app.services.aiConnections = { ...registry, resolve: (loc: string, cap: string, id?: string) => registry.resolve(loc, cap, id ?? 'c-oai') };
+  });
+  const section = (img: any) => [{ id: 'sec1', type: 'section', rows: [{ id: 'r1', cols: [{ id: 'c1', span: 7, blocks: [{ id: 'h1', type: 'hero', heading: 'Hi' }] }, { id: 'c2', span: 5, blocks: [img] }] }] }];
+
+  it('a new site: one background job per described picture, each lands in its block', async () => {
+    routes = [(u: URL) => (u.pathname === '/v1/images/generations' ? json({ data: [{ b64_json: PNG.toString('base64') }] }) : undefined)];
+    const pid = page(section({ id: 'img1', type: 'image', prompt: 'A bright dental office', alt: 'Our practice' }));
+    const r = await queueSiteImages(t.app, locA, null, [{ id: pid, blocks: JSON.parse(t.app.db.get('SELECT blocks FROM funnel_pages WHERE id = ?', pid).blocks) }]);
+    expect(r).toMatchObject({ queued: 1, pending: 1, error: '' });
+    const job = t.app.db.get(`SELECT id, input FROM genmedia_jobs WHERE source = 'website' ORDER BY created_at DESC LIMIT 1`);
+    expect(JSON.parse(job.input)).toMatchObject({ aspect_ratio: '4:3' });
+    expect(JSON.parse(job.input).prompt).toMatch(/^A bright dental office\. Professional, photorealistic/);
+    expect((await settle(job.id)).target_result).toBe('Bild auf der Website eingesetzt');
+    const img = JSON.parse(t.app.db.get('SELECT blocks FROM funnel_pages WHERE id = ?', pid).blocks)[0].rows[0].cols[1].blocks[0];
+    expect(img.src).toMatch(/^\/uploads\//);
+    // without an image provider: nothing queued, and the reason
+    allowed = new Set();
+    const none = await queueSiteImages(t.app, locA, null, [{ id: pid, blocks: section({ id: 'img2', type: 'image', prompt: 'x', alt: 'y' }) }]);
+    expect(none.queued).toBe(0);
+    expect(none.pending).toBe(1);
+    expect(none.error).toBeTruthy();
+  });
+
+  it('a page or section command waits for its pictures and puts them into the blocks', async () => {
+    routes = [(u: URL) => (u.pathname === '/v1/images/generations' ? json({ data: [{ b64_json: PNG.toString('base64') }] }) : undefined)];
+    const blocks = section({ id: 'img3', type: 'image', prompt: 'A smiling patient', alt: 'Patient' });
+    const r = await makeImagesNow(t.app, locA, null, blocks, 20_000);
+    expect(r).toMatchObject({ made: 1, pending: 1 });
+    expect(blocks[0].rows[0].cols[1].blocks[0].src).toMatch(/^\/uploads\//);
+    // a picture that is there stays
+    expect((await makeImagesNow(t.app, locA, null, blocks)).pending).toBe(0);
   });
 });
 

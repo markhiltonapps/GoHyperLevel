@@ -40,7 +40,7 @@ const MD = (max: number, required = false): FieldSpec => ({ kind: 'md', max, req
 const L = (required = false): FieldSpec => ({ kind: 'link', max: 300, required });
 const ALIGN: FieldSpec = { kind: 'enum', options: ['left', 'center', 'right'] };
 
-/** The blocks the AI may use – no pictures, videos or custom code (it cannot know real ones). */
+/** The blocks the AI may use – no videos or custom code (it cannot know real ones); pictures it describes, HyperLevel makes them (services/site-images.ts). */
 export const AI_BLOCKS: Record<string, AiBlockSpec> = {
   hero: { label: 'Hero', use: 'Seitenanfang: H1-Überschrift, Unterzeile, ein Button', fields: { heading: T(110, true, 'die H1 der Seite'), subheading: T(320), button_text: T(40), button_url: L(), align: ALIGN } },
   heading: { label: 'Überschrift', use: 'Zwischenüberschrift', fields: { text: T(120, true), level: { kind: 'int', options: [1, 2, 3], hint: '1 nur, wenn die Seite keinen Hero hat' }, align: ALIGN } },
@@ -56,6 +56,7 @@ export const AI_BLOCKS: Record<string, AiBlockSpec> = {
   form: { label: 'Formular', use: 'das Formular des Sub-Accounts (Anfrage, Anmeldung)', fields: { heading: T(110), form_id: { kind: 'ref', ref: 'form', hint: 'leer = HyperLevel setzt das passende Formular ein' } } },
   calendar: { label: 'Kalender', use: 'Terminbuchung', fields: { calendar_slug: { kind: 'ref', ref: 'calendar', hint: 'leer = der erste Kalender' } } },
   product: { label: 'Produkt / Kasse', use: 'Produkt mit Preis und Button zur Kaufseite', fields: { product_id: { kind: 'ref', ref: 'product', hint: 'leer = später wählen' }, heading: T(110), text: T(400), button_text: T(40), badge: T(30) } },
+  image: { label: 'Bild', use: 'ein Foto, das HyperLevel mit KI aus „prompt“ erzeugt – z. B. neben dem Hero (layout 7-5) oder neben einem Text', fields: { prompt: T(400, false, 'Fotobeschreibung auf Englisch: Motiv, Umgebung, Stimmung – keine Schrift, keine Logos, keine echten Personen'), alt: T(140, true, 'Alternativtext in der Sprache der Seite') } },
   divider: { label: 'Trennlinie', use: 'Linie', fields: {} },
   spacer: { label: 'Abstand', use: 'Leerraum', fields: { height: { kind: 'int', min: 8, max: 160 } } },
 };

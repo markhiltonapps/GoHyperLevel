@@ -230,8 +230,9 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
 <script src="/a2ui-renderer.js"></script>
 <script>
 var C=${jsonForScript(cfg)},key='pghl_chat_'+C.loc,vis=null,last='';
-try{vis=localStorage.getItem(key)}catch(e){}
-if(C.talk&&C.visitor){vis=C.visitor;try{localStorage.setItem(key,vis)}catch(e){}}
+// The talk window continues exactly the chat it was opened from – never an older one this browser kept – or starts a new one.
+if(C.talk)vis=C.visitor||null;else try{vis=localStorage.getItem(key)}catch(e){}
+function adopt(v){vis=v;try{if(!C.talk)localStorage.setItem(key,v)}catch(e){}try{if(C.talk&&window.opener)window.opener.postMessage({pghl:'chat-visitor',loc:C.loc,v:v},'*')}catch(e){}}
 var lang=C.lang||navigator.language||'de',ui2=lang.slice(0,2).toLowerCase();
 var TX={connecting:'Verbinde …',liveSpeaking:'Spricht – einfach reinreden, um zu unterbrechen',de:{mTalk:'🎤 Sprechen',mType:'⌨️ Schreiben',start:'🎤 Tippen und losreden',popup:'Das Gespräch läuft im kleinen Fenster weiter.',blocked:'Bitte Pop-ups für diese Seite erlauben, um mit uns zu sprechen.',typing:'Schreibt …',msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
 en:{mTalk:'🎤 Talk',mType:'⌨️ Type',connecting:'Connecting …',liveSpeaking:'Speaking – just talk to interrupt',start:'🎤 Tap to start talking',popup:'The conversation continues in the small window.',blocked:'Please allow pop-ups for this page to talk with us.',typing:'Typing …',msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
@@ -252,7 +253,7 @@ function poll(wait){if(inflight)return inflight;if(!vis)return Promise.resolve()
 async function send(txt,voice){var data={body:txt,visitor:vis,page:C.page,attr:C.attr,ref:C.ref,voice:!!voice};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
 var r=await fetch('/api/public/chat/'+C.loc+'/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});var j=await r.json().catch(function(){return{}});
 if(!r.ok){add('out',j.error||T.err);return false}
-if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;return j.bot?'bot':true}
+if(j.visitor&&!vis)adopt(j.visitor);who.hidden=true;return j.bot?'bot':true}
 // While the bot writes its answer: three dots, and the reply is fetched the moment it is saved (long poll) instead of on
 // the next 4-second tick.
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var txt=inp.value.trim();if(!txt)return;inp.value='';var ok=await send(txt,false);if(!ok)return;
@@ -275,8 +276,10 @@ function endVoice(msg){liveStop();vMode=false;armed=false;queue=[];stopListening
 // browsers refuse the microphone there whatever Permissions-Policy says. So on such a page the conversation moves to a small
 // top-level window (allow-popups-to-escape-sandbox lets it out), continuing the same chat via the visitor token.
 var boxed=String(self.origin)==='null';
+// A conversation the talk window started shows here too: it reports its visitor token back (only that window is listened to).
+var tw=null;window.addEventListener('message',function(e){var d=e.data;if(!tw||e.source!==tw||!d||d.pghl!=='chat-visitor'||d.loc!==C.loc||typeof d.v!=='string'||vis)return;vis=d.v;poll()});
 function talkWindow(){var u=location.pathname+location.search.replace(/[?&](talk|v)=[^&]*/g,'');u+=(u.indexOf('?')<0?'?':'&')+'talk=1&v='+encodeURIComponent(vis||'');
-var w=null,W=420,H=640;try{w=window.open(u,'pghl_talk','popup,width='+W+',height='+H+',left='+Math.round((window.screenX||0)+Math.max(0,(window.outerWidth||W)-W-30))+',top='+Math.round((window.screenY||0)+Math.max(0,((window.outerHeight||H)-H)/2)))}catch(e){}
+var w=null,W=420,H=640;try{w=tw=window.open(u,'pghl_talk','popup,width='+W+',height='+H+',left='+Math.round((window.screenX||0)+Math.max(0,(window.outerWidth||W)-W-30))+',top='+Math.round((window.screenY||0)+Math.max(0,((window.outerHeight||H)-H)/2)))}catch(e){}
 show('',w?T.popup:T.blocked)}
 // Talk or type: with voice on, the widget opens talking (one big button) and a toggle switches to the keyboard. The choice is kept.
 var go=document.getElementById('go'),modeBox=document.getElementById('mode'),mTalk=document.getElementById('mTalk'),mType=document.getElementById('mType'),fm=document.getElementById('f'),mode='';
@@ -341,7 +344,7 @@ async function startLive(){vMode=true;armed=false;queue=[];show('thinking',T.con
 try{L.outC=new AC0({sampleRate:24000})}catch(e){L.outC=new AC0()}try{L.inC=new AC0({sampleRate:16000})}catch(e){L.inC=new AC0()}
 var j;try{var data={visitor:vis,page:C.page,attr:C.attr,ref:C.ref};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
 var r=await fetch('/api/public/chat/'+C.loc+'/live',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'')}catch(e){if(lv===L)liveFallback();return}
-if(lv!==L)return;if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;
+if(lv!==L)return;if(j.visitor&&!vis)adopt(j.visitor);who.hidden=true;
 try{L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){if(lv===L)endVoice(T.denied);return}
 if(lv!==L)return liveStop(L);
 var ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+j.path);ws.binaryType='arraybuffer';L.ws=ws;

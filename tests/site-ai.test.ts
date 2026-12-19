@@ -110,7 +110,12 @@ describe('block schema', () => {
     expect(checkBlock({ type: 'text', text: '<script>x</script>' }, env(), 'B7').errors[0]).toContain('enthält HTML');
     expect(checkBlock({ type: 'faq', items: [{ q: 'nur eine', a: 'x' }] }, env(), 'B8').errors[0]).toContain('erlaubt 2–10');
     expect(checkBlock({ type: 'heading', text: 'x', level: 4 }, env(), 'B9').errors[0]).toContain('1 oder 2 oder 3');
-    expect(checkBlock({ type: 'image', src: 'https://x.de/a.png' }, env(), 'B10').errors[0]).toContain('unbekannter Block-Typ');
+    // pictures: the AI describes them (HyperLevel makes them) – it never sets an address itself, and the alt text is required
+    expect(checkBlock({ type: 'image', src: 'https://x.de/a.png' }, env(), 'B10').errors[0]).toContain('„alt“ fehlt');
+    const pic = checkBlock({ type: 'image', prompt: 'A bright modern dental office', alt: 'Our practice', src: 'https://x.de/a.png' }, env(), 'B11');
+    expect(pic.errors).toEqual([]);
+    expect(pic.block).toMatchObject({ type: 'image', prompt: 'A bright modern dental office', alt: 'Our practice' });
+    expect(pic.block?.src).toBeUndefined();
   });
 
   it('compiles the simple section format into the real layout and back; a rewrite keeps the styling', () => {
@@ -220,14 +225,14 @@ describe('generating a site', () => {
     expect(systemText(0)).toContain('SEITENPLAN');
     expect(systemText(0)).toContain('handwerk = Handwerksbetrieb');
     expect(systemText(1)).toContain('- faq · FAQ');
-    expect(systemText(1)).not.toContain('- image');
+    expect(systemText(1)).toContain('- image');
     expect(systemText(1)).toContain('Formulare (form_id): keine vorhanden');
     expect(calls[1].body.messages[0].content).toContain('1. start „Start“');
     expect(calls[1].body.messages[0].content).toContain('Sprich Besucher mit „du“ an');
     // the retry names the problems
     expect(lastUser()).toContain('DEINE LETZTE ANTWORT WAR NICHT GÜLTIG');
     expect(lastUser()).toContain('die es im Plan nicht gibt');
-    expect(lastUser()).toContain('unbekannter Block-Typ „image“');
+    expect(lastUser()).toContain('(image): „alt“ fehlt');
     // logged under its own purpose
     const usage = (await t.api.get('/api/ai/usage')).data;
     expect(usage.purposes.site_builder).toBe('Funnel & Website AI');
