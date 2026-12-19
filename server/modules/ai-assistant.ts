@@ -9,6 +9,7 @@ import {
   SUMMARY_SCHEMA,
   SUMMARY_TASK,
   botActive,
+  liveVoiceInstructions,
   botTask,
   budgetProblem,
   buildSystem,
@@ -461,6 +462,21 @@ export const aiAssistantModule: Module = {
      */
     app.services.aiChatBot = {
       ready: (locId: string) => hasKey(locId),
+      /**
+       * Realtime voice of the website chat (modules/livechat-live.ts): may the bot talk in this conversation now (bot on and
+       * answering, key set, not handed over to the team), and the system instruction with its knowledge.
+       */
+      liveAllowed: (locId: string, convId?: string) => botActive(load(locId).settings, tzOf(locId)) && (!convId || stateOf(locId, convId).bot_status === 'active'),
+      liveSystem: (locId: string, lang: 'de' | 'en') => {
+        const { settings } = load(locId);
+        return `${liveVoiceInstructions(settings, lang)}\n\n${knowledgeFor(locId, settings)}`;
+      },
+      /** A spoken turn of the realtime voice is stored: the bot's answer as its chat message, and the visitor's words count as answered. */
+      liveSaid: async (locId: string, contactId: string, convId: string, answeredUntil: string, reply: string) => {
+        stateOf(locId, convId);
+        db.run('UPDATE ai_conversations SET answered_until = ?, bot_replies = bot_replies + 1, updated_at = ? WHERE conversation_id = ?', answeredUntil, now(), convId);
+        if (reply.trim()) await botSay(locId, contactId, reply.trim());
+      },
       /** Will the bot answer a chat message right now? The website chat shows "typing…" while it does. */
       answering: (locId: string) => botActive(load(locId).settings, tzOf(locId)) && hasKey(locId),
       get: (locId: string) => load(locId).settings,

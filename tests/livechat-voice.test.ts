@@ -82,7 +82,7 @@ describe('speakable text', () => {
 describe('voice mode switch', () => {
   it('is off by default: no microphone, spoken flags are ignored', async () => {
     const cfg = await frameConfig();
-    expect(cfg.voice).toEqual({ on: false, tts: false, stt: false });
+    expect(cfg.voice).toEqual({ on: false, tts: false, stt: false, live: false });
     expect(cfg.lang).toBe('en-US'); // the page's language from widget.js
     const v = await chat({ body: 'Hallo', voice: true });
     await flush();
@@ -97,7 +97,7 @@ describe('voice mode switch', () => {
     expect(js).toContain("setAttribute('allow','microphone; autoplay')");
     expect(js).toContain("'&l='+encodeURIComponent(document.documentElement.lang||'')");
     const cfg = await frameConfig();
-    expect(cfg.voice).toEqual({ on: true, tts: false, stt: false }); // no speech provider yet: the browser speaks
+    expect(cfg.voice).toEqual({ on: true, tts: false, stt: false, live: false }); // no speech provider yet: the browser speaks
     expect(cfg.lang).toBe('de-DE'); // the setting wins over the page
     const info = (await t.api.get('/api/livechat')).data;
     expect(info).toMatchObject({ voice: true, voice_output: 'auto', voice_lang: 'de-DE', voice_providers: { tts: false, stt: false } });
@@ -167,9 +167,9 @@ describe('own speech provider', () => {
   });
 
   it('says in the frame that the server speaks and transcribes', async () => {
-    expect((await frameConfig()).voice).toEqual({ on: true, tts: true, stt: true });
+    expect((await frameConfig()).voice).toEqual({ on: true, tts: true, stt: true, live: false });
     await setChat({ voice: true, voice_output: 'browser' });
-    expect((await frameConfig()).voice).toEqual({ on: true, tts: false, stt: true });
+    expect((await frameConfig()).voice).toEqual({ on: true, tts: false, stt: true, live: false });
     await setChat({ voice: true, voice_output: 'auto' });
   });
 

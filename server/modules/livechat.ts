@@ -2,7 +2,7 @@ import type { Module } from '../core/app.js';
 import type { Tool } from './mcp.js';
 import { callRoute } from '../services/route-call.js';
 import { pageUrl } from '../services/site-render.js';
-import { HttpError, bad, html, notFound, str, text, clampLimit } from '../core/http.js';
+import { HttpError, bad, html, notFound, str, text, clampLimit, type Ctx } from '../core/http.js';
 import { jsonForScript, publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, token } from '../core/util.js';
@@ -11,6 +11,7 @@ import { logActivity, upsertContact } from '../services/contacts.js';
 import { getOrCreateConversation, notifyTeam } from '../services/messaging.js';
 import { MAX_TTS_CHARS, asHttp, loadVoiceSettings, peekConnection, synthesize, transcribe } from '../services/voice-engine.js';
 import { contentLang } from '../i18n/content-lang.js';
+import { installChatLive } from './livechat-live.js';
 
 /**
  * Live chat for any website: a bubble (widget.js) opens a small chat window (an iframe from this
@@ -135,12 +136,14 @@ export const livechatModule: Module = {
       const loc = app.location(locId);
       if (!loc) return undefined;
       const lang = contentLang(app, locId);
-      const chat = { enabled: false, title: CHAT_TITLE.de, greeting: CHAT_GREETING.de, color: '#2563eb', ask_email: true, voice: false, voice_output: 'auto', voice_lang: '', ...(loc.settings.chat ?? {}) };
+      const chat = { enabled: false, title: CHAT_TITLE.de, greeting: CHAT_GREETING.de, color: '#2563eb', ask_email: true, voice: false, voice_output: 'auto', voice_engine: 'realtime', voice_lang: '', ...(loc.settings.chat ?? {}) };
       // The defaults follow the content language – also when they were saved unchanged from the settings form.
       if (!chat.title || chat.title === CHAT_TITLE.de || chat.title === CHAT_TITLE.en) chat.title = CHAT_TITLE[lang];
       if (!chat.greeting || chat.greeting === CHAT_GREETING.de || chat.greeting === CHAT_GREETING.en) chat.greeting = CHAT_GREETING[lang];
       chat.voice = chat.voice === true;
       if (chat.voice_output !== 'browser') chat.voice_output = 'auto';
+      // "realtime": Gemini Live when a Gemini connection exists (modules/livechat-live.ts), else the classic voice; "classic": always the classic one.
+      if (chat.voice_engine !== 'classic') chat.voice_engine = 'realtime';
       chat.voice_lang = langOf(chat.voice_lang);
       return { loc, chat, lang };
     };
@@ -196,7 +199,7 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
         attr: ctx.query.get('a') ?? '',
         ref: ctx.query.get('r') ?? '',
         lang: s.chat.voice_lang || langOf(ctx.query.get('l')) || s.lang,
-        voice: voiceOf(s.loc.id, s.chat),
+        voice: { ...voiceOf(s.loc.id, s.chat), live: s.chat.voice && live.available(s.loc.id) },
         // The talk window (see "voice mode" below): continues the visitor's chat from the embedded widget.
         talk: ctx.query.get('talk') === '1',
         visitor: (ctx.query.get('v') ?? '').slice(0, 64),
@@ -227,9 +230,9 @@ var C=${jsonForScript(cfg)},key='pghl_chat_'+C.loc,vis=null,last='';
 try{vis=localStorage.getItem(key)}catch(e){}
 if(C.talk&&C.visitor){vis=C.visitor;try{localStorage.setItem(key,vis)}catch(e){}}
 var lang=C.lang||navigator.language||'de',ui2=lang.slice(0,2).toLowerCase();
-var TX={de:{start:'🎤 Tippen und losreden',popup:'Das Gespräch läuft im kleinen Fenster weiter.',blocked:'Bitte Pop-ups für diese Seite erlauben, um mit uns zu sprechen.',typing:'Schreibt …',msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
-en:{start:'🎤 Tap to start talking',popup:'The conversation continues in the small window.',blocked:'Please allow pop-ups for this page to talk with us.',typing:'Typing …',msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
-es:{start:'🎤 Toca para empezar a hablar',popup:'La conversación sigue en la ventana pequeña.',blocked:'Permite las ventanas emergentes de esta página para hablar con nosotros.',typing:'Escribiendo …',msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
+var TX={connecting:'Verbinde …',liveSpeaking:'Spricht – einfach reinreden, um zu unterbrechen',de:{start:'🎤 Tippen und losreden',popup:'Das Gespräch läuft im kleinen Fenster weiter.',blocked:'Bitte Pop-ups für diese Seite erlauben, um mit uns zu sprechen.',typing:'Schreibt …',msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
+en:{connecting:'Connecting …',liveSpeaking:'Speaking – just talk to interrupt',start:'🎤 Tap to start talking',popup:'The conversation continues in the small window.',blocked:'Please allow pop-ups for this page to talk with us.',typing:'Typing …',msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
+es:{connecting:'Conectando …',liveSpeaking:'Hablando – habla para interrumpir',start:'🎤 Toca para empezar a hablar',popup:'La conversación sigue en la ventana pequeña.',blocked:'Permite las ventanas emergentes de esta página para hablar con nosotros.',typing:'Escribiendo …',msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
 var T=TX[ui2]||TX.en;
 var box=document.getElementById('msgs'),who=document.getElementById('who'),inp=document.getElementById('t');
 inp.placeholder=T.msg;inp.setAttribute('aria-label',T.msg);document.querySelector('#f button[aria-label="Senden"]').setAttribute('aria-label',T.send);
@@ -258,12 +261,13 @@ poll();setInterval(function(){if(!vMode)poll()},4000);
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 var vMode=false,phase='',rec=null,stream=null,audio=null,queue=[],idle=0,waitFrom=0;
 var mic=document.getElementById('mic'),vs=document.getElementById('vs'),vt=document.getElementById('vt'),vx=document.getElementById('vx');
-if(C.voice.on&&(SR||(C.voice.stt&&canRec))){mic.hidden=false;mic.setAttribute('aria-label',T.talk);mic.title=T.talk;vx.textContent=T.stop}
+var AC0=window.AudioContext||window.webkitAudioContext,liveOk=!!(C.voice.live&&AC0&&window.WebSocket&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);if(!liveOk)C.voice.live=false;
+if(C.voice.on&&(liveOk||SR||(C.voice.stt&&canRec))){mic.hidden=false;mic.setAttribute('aria-label',T.talk);mic.title=T.talk;vx.textContent=T.stop}
 function show(p,msg){phase=p;vs.className=p;vs.hidden=!msg;vt.textContent=msg||'';mic.classList.toggle('on',vMode);mic.setAttribute('aria-pressed',String(vMode))}
 function once(fn){var done=false;return function(){if(!done){done=true;fn()}}}
 function stopSpeaking(){try{if(audio){audio.onended=audio.onerror=null;audio.pause()}}catch(e){}audio=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function stopListening(){var r=rec;rec=null;try{if(r&&r.abort)r.abort();else if(r&&r.state&&r.state!=='inactive')r.stop()}catch(e){}}
-function endVoice(msg){vMode=false;armed=false;queue=[];stopListening();stopSpeaking();if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}show('',msg||'')}
+function endVoice(msg){liveStop();vMode=false;armed=false;queue=[];stopListening();stopSpeaking();if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}show('',msg||'')}
 // A website page is served sandboxed (modules/funnels.ts), and the widget's frame inherits that sandbox: its origin is opaque and
 // browsers refuse the microphone there whatever Permissions-Policy says. So on such a page the conversation moves to a small
 // top-level window (allow-popups-to-escape-sandbox lets it out), continuing the same chat via the visitor token.
@@ -273,7 +277,7 @@ var w=null,W=420,H=640;try{w=window.open(u,'pghl_talk','popup,width='+W+',height
 show('',w?T.popup:T.blocked)}
 var go=document.getElementById('go');
 if(C.talk&&!mic.hidden){go.textContent=T.start;go.hidden=false;go.onclick=function(){go.hidden=true;mic.onclick()}}
-mic.onclick=function(){if(!vMode&&boxed)return talkWindow();if(!vMode){vMode=true;idle=0;listen()}else if(phase==='speaking'){queue=[];stopSpeaking();listen()}else endVoice()};
+mic.onclick=function(){if(!vMode&&boxed)return talkWindow();if(lv)return endVoice();if(!vMode&&C.voice.live)return startLive();if(!vMode){if(!SR&&!(C.voice.stt&&canRec))return;vMode=true;idle=0;listen()}else if(phase==='speaking'){queue=[];stopSpeaking();listen()}else endVoice()};
 vx.onclick=function(){endVoice()};
 function noSpeech(){idle++;if(idle>=2)endVoice(T.noSpeech);else listen()}
 function listen(){if(!vMode)return;show('listening',T.listening);if(SR)recognize();else record()}
@@ -306,24 +310,68 @@ function browserSay(txt,done){var s=window.speechSynthesis;if(!s||!window.Speech
 var vv=(s.getVoices()||[]).filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(ui2)===0});
 var best=vv.filter(function(v){return /natural|neural|online|premium|enhanced/i.test(v.name)})[0]||vv[0];if(best)u.voice=best;
 u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
+
+// --- realtime voice: audio both ways through the server to Gemini Live (modules/livechat-live.ts) ------------------------------------
+// The microphone goes out as 16 kHz PCM16 frames, the answer comes back as 24 kHz PCM16 and plays as it arrives; when the visitor
+// talks over it, the service says "interrupted" and what is still queued stops. Each finished turn is stored in the chat, so the
+// window shows it after the turn. When anything fails, the classic voice mode takes over.
+var lv=null;
+function pcm16(f){var o=new Int16Array(f.length);for(var i=0;i<f.length;i++){var x=Math.max(-1,Math.min(1,f[i]));o[i]=x<0?x*32768:x*32767}return o.buffer}
+function down(f,from,to){var r=from/to,n=Math.floor(f.length/r),o=new Float32Array(n);for(var i=0;i<n;i++){var a=Math.floor(i*r),b=Math.min(f.length,Math.floor((i+1)*r)),sum=0;for(var k=a;k<b;k++)sum+=f[k];o[i]=sum/Math.max(1,b-a)}return o}
+function lplay(L,p){var c=L.outC;if(!c||!p.length)return;if(c.state==='suspended')c.resume();var b=c.createBuffer(1,p.length,24000),d=b.getChannelData(0);for(var i=0;i<p.length;i++)d[i]=p[i]/32768;
+var n=c.createBufferSource();n.buffer=b;n.connect(c.destination);var at=Math.max(c.currentTime+0.03,L.at);n.start(at);L.at=at+b.duration;L.srcs.push(n);if(phase!=='speaking'){show('speaking',T.liveSpeaking);if(L.said)vt.textContent=L.said}
+n.onended=function(){L.srcs=L.srcs.filter(function(x){return x!==n});if(!L.srcs.length&&lv===L&&!L.done)show('listening',T.listening)}}
+function lflush(L){L.srcs.forEach(function(n){try{n.stop()}catch(e){}});L.srcs=[];L.at=0;if(lv===L)show('listening',T.listening)}
+function liveStop(L){L=L||lv;if(!L)return;if(lv===L)lv=null;try{if(L.ws&&L.ws.readyState===1)L.ws.send(JSON.stringify({type:'bye'}))}catch(e){}try{if(L.ws)L.ws.close()}catch(e){}
+L.srcs.forEach(function(n){try{n.stop()}catch(e){}});L.srcs=[];try{if(L.proc)L.proc.disconnect()}catch(e){}if(L.stream)L.stream.getTracks().forEach(function(t){t.stop()});
+try{if(L.inC)L.inC.close()}catch(e){}try{if(L.outC)L.outC.close()}catch(e){}setTimeout(poll,600)}
+function liveFallback(){liveStop();C.voice.live=false;if(!vMode)return;if(SR||(C.voice.stt&&canRec)){idle=0;listen()}else endVoice(T.err)}
+async function startLive(){vMode=true;armed=false;queue=[];show('thinking',T.connecting);var L={ws:null,stream:null,inC:null,outC:null,proc:null,srcs:[],at:0,said:'',heard:'',done:false};lv=L;
+// Both audio contexts are made inside the tap, so the browser lets them play.
+try{L.outC=new AC0({sampleRate:24000})}catch(e){L.outC=new AC0()}try{L.inC=new AC0({sampleRate:16000})}catch(e){L.inC=new AC0()}
+var j;try{var data={visitor:vis,page:C.page,attr:C.attr,ref:C.ref};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
+var r=await fetch('/api/public/chat/'+C.loc+'/live',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'')}catch(e){if(lv===L)liveFallback();return}
+if(lv!==L)return;if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;
+try{L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){if(lv===L)endVoice(T.denied);return}
+if(lv!==L)return liveStop(L);
+var ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+j.path);ws.binaryType='arraybuffer';L.ws=ws;
+ws.onmessage=function(ev){if(lv!==L)return;if(typeof ev.data!=='string')return lplay(L,new Int16Array(ev.data,0,ev.data.byteLength>>1));var m;try{m=JSON.parse(ev.data)}catch(e){return}
+if(m.type==='ready')show('listening',T.listening);
+else if(m.type==='transcript'){if(m.who==='user'){L.said='';L.heard+=m.text;if(phase!=='speaking')vt.textContent=L.heard}else{L.said+=m.text;if(phase==='speaking')vt.textContent=L.said}}
+else if(m.type==='interrupted')lflush(L);
+else if(m.type==='turn_complete'){L.heard='';setTimeout(poll,500);if(!L.srcs.length)show('listening',T.listening)}
+else if(m.type==='end'){L.done=true;setTimeout(function(){if(lv===L)endVoice()},Math.max(300,(L.at-L.outC.currentTime)*1000+200))}
+else if(m.type==='error'){if(m.fallback)liveFallback();else endVoice(m.message||T.err)}};
+ws.onclose=function(){if(lv===L&&!L.done)liveFallback()};
+var src=L.inC.createMediaStreamSource(L.stream),proc=L.inC.createScriptProcessor(4096,1,1),rate=L.inC.sampleRate;L.proc=proc;
+proc.onaudioprocess=function(e){if(ws.readyState!==1)return;var f=e.inputBuffer.getChannelData(0);ws.send(pcm16(rate===16000?f:down(f,rate,16000)))};
+src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.connect(L.inC.destination)}
 </script>`;
       return html(publicPage({ title: s.chat.title, body, color: s.chat.color, embed: true, lang: String(cfg.lang).split('-')[0] === 'en' ? 'en' : 'de', head: '<style>.wrap{padding:0!important;max-width:none}#who input,#f input{padding:9px 11px}#f button{padding:9px 14px;min-width:44px;min-height:44px}</style>' }));
     });
+
+    /** The visitor of this request (`body.visitor`), or a new one with a contact (name and e-mail from the body, when given). */
+    const ensureVisitor = (ctx: Ctx, locId: string) => {
+      let visitor = visitorOf(locId, ctx.body.visitor);
+      if (!visitor) {
+        const email = str(ctx.body.email, 'E-Mail', { max: 200 });
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Bitte eine gültige E-Mail angeben');
+        const { contact } = upsertContact(app, locId, { name: str(ctx.body.name, 'Name', { max: 120 }) || (email ? '' : 'Website-Besucher'), email }, { source: 'Live-Chat', tags: ['live-chat'], publicInput: true });
+        visitor = { token: token(18), location_id: locId, contact_id: contact.id, page: str(ctx.body.page, 'Seite', { max: 500 }), created_at: now() };
+        db.insert('chat_visitors', visitor);
+        app.services.attribution?.capture(ctx, locId, contact.id, 'chat', { attr: ctx.body.attr, page: ctx.body.page, referrer: ctx.body.ref });
+      }
+      return visitor;
+    };
+
+    const live = installChatLive(app, { settingsOf, ensureVisitor, visitorOf, limited, overDailyCap });
 
     router.post('/api/public/chat/:loc/messages', 'public', (ctx) => {
       if (limited(ctx.ip)) throw new HttpError(429, 'Zu viele Nachrichten – kurz warten');
       const s = settingsOf(ctx.params.loc);
       if (!s || !s.chat.enabled) throw notFound();
       const body = str(ctx.body.body, 'Nachricht', { required: true, max: 4000 });
-      let visitor = visitorOf(s.loc.id, ctx.body.visitor);
-      if (!visitor) {
-        const email = str(ctx.body.email, 'E-Mail', { max: 200 });
-        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Bitte eine gültige E-Mail angeben');
-        const { contact } = upsertContact(app, s.loc.id, { name: str(ctx.body.name, 'Name', { max: 120 }) || (email ? '' : 'Website-Besucher'), email }, { source: 'Live-Chat', tags: ['live-chat'], publicInput: true });
-        visitor = { token: token(18), location_id: s.loc.id, contact_id: contact.id, page: str(ctx.body.page, 'Seite', { max: 500 }), created_at: now() };
-        db.insert('chat_visitors', visitor);
-        app.services.attribution?.capture(ctx, s.loc.id, contact.id, 'chat', { attr: ctx.body.attr, page: ctx.body.page, referrer: ctx.body.ref });
-      }
+      const visitor = ensureVisitor(ctx, s.loc.id);
       const conversationId = getOrCreateConversation(app, s.loc.id, visitor.contact_id);
       const wasQuiet = !db.get(`SELECT id FROM messages WHERE conversation_id = ? AND channel = 'chat' AND created_at > ?`, conversationId, new Date(Date.now() - 3600_000).toISOString());
       // Spoken in the voice mode: the bot keeps its answer short and speakable (modules/ai-assistant.ts).
@@ -476,7 +524,7 @@ u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
 
     router.get('/api/livechat', 'location', (ctx) => {
       const s = settingsOf(ctx.locationId)!;
-      return { ...s.chat, embed: `<script src="${app.baseUrl()}/chat/${ctx.locationId}/widget.js" async></script>`, voice_providers: voiceProviders(ctx.locationId) };
+      return { ...s.chat, embed: `<script src="${app.baseUrl()}/chat/${ctx.locationId}/widget.js" async></script>`, voice_providers: voiceProviders(ctx.locationId), realtime_ready: live.hasGemini(ctx.locationId) };
     });
   },
 };

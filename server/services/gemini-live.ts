@@ -20,8 +20,8 @@ import type { WsClientFactory, WsClientLike } from './voice-ws.js';
 
 export const LIVE_HOST = 'wss://generativelanguage.googleapis.com';
 export const LIVE_PATH = '/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
-/** Half-cascade Live model with native tool use; the connection's own model is used when it names a Live model. */
-export const DEFAULT_LIVE_MODEL = 'gemini-live-2.5-flash-preview';
+/** Gemini Live 1 (GA, BidiGenerateContent, fast default thinking); the connection's own model is used when it names a Live model. */
+export const DEFAULT_LIVE_MODEL = 'gemini-live-1';
 /** A deep, calm prebuilt voice for "Jarvis". */
 export const DEFAULT_LIVE_VOICE = 'Charon';
 export const INPUT_RATE = 16000;

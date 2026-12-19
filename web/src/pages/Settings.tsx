@@ -330,6 +330,9 @@ function LiveChat() {
       </p>
       {(s.voice ?? false) && (
         <div className="row">
+          <Field label={t('Gesprächsart')} hint={d.realtime_ready ? t('Echtzeit: Besucher und Bot sprechen wie am Telefon, Unterbrechen inklusive (Google Gemini Live).') : t('Für Echtzeit eine Verbindung „Google Gemini“ unter KI-Anbieter anlegen – bis dahin klassisch.')}>
+            <Select value={s.voice_engine ?? 'realtime'} onChange={(v) => setS({ ...s, voice_engine: v })} aria={t('Gesprächsart')} options={[['realtime', t('Echtzeit (Gemini Live)')], ['classic', t('Klassisch (Text → KI → Stimme)')]]} />
+          </Field>
           <Field label={t('Vorlesen mit')}>
             <Select value={s.voice_output ?? 'auto'} onChange={(v) => setS({ ...s, voice_output: v })} aria={t('Vorlesen mit')} options={[['auto', t('Eigener Anbieter, sonst Browser')], ['browser', t('Immer Stimme des Browsers')]]} />
           </Field>

@@ -56,6 +56,30 @@ hours), and the window then long-polls for the reply.
 
 If the bot hands the conversation over to the team, the team's typed replies are read aloud too while voice mode is on.
 
+## Realtime conversation
+
+With a **Google Gemini** connection (Settings → AI providers; the same key as Gemini speech is enough) the voice mode talks in
+**realtime** by default: audio streams both ways, the bot answers within about a second, and the visitor can interrupt it
+mid-sentence, like a phone call. Settings → Live chat → *Conversation type* switches between *Realtime (Gemini Live)* and
+*Classic (text → AI → voice)*; without a Gemini connection, while the AI assistant's bot is off or outside its hours, or after a
+handover to the team, the window uses the classic mode.
+
+1. The window asks for a one-time ticket: `POST /api/public/chat/:loc/live` `{visitor?, name?, email?, page?}` →
+   `{ticket, path, visitor}` (creates the visitor and contact like a first chat message; 409 when realtime is not available,
+   503 when too many conversations run, 429 over the daily voice cap).
+2. It opens the WebSocket `/ws/chat-live?t=<ticket>` and streams the microphone as 16 kHz PCM16 frames. The server relays to
+   Gemini Live (`gemini-live-1`, fast default mode) with the Gemini key, which never reaches the browser, and sends the 24 kHz
+   audio back as it arrives.
+3. The bot knows what the chat bot knows: name, tone & persona, company facts, questions & answers, more knowledge, the
+   website pages, FAQ blocks and the project profile (Settings → AI assistant). The voice is the one chosen under Settings →
+   Voice when it is a Gemini voice name (e.g. *Puck*), else *Charon*.
+4. Each turn is stored in the visitor's chat like a typed one – the visitor's words (source *Live-Chat (Sprache)*) and the
+   answer as the AI assistant's message – so the team reads the conversation in Conversations.
+5. It ends when the visitor taps *End* or says goodbye, after 10 minutes, or when the service fails (then the classic mode
+   takes over). At most 5 realtime conversations run per sub-account at a time.
+
+Gemini Live is billed by Google per token on the connection's key.
+
 ## Limits and privacy
 
 - Speech is generated only for answers in the visitor's own chat, at most 15 minutes old; answers are named by their time, so
