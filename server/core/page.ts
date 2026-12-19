@@ -1,4 +1,7 @@
 import { escapeHtml } from './template.js';
+import { installContentLang } from '../i18n/content-lang.js';
+import { errorText } from '../i18n/errors-en.js';
+import { PUBLIC_EN } from '../i18n/public-en.js';
 
 /** Shell for the public, server-rendered pages (booking, forms, funnels, invoices, reviews). */
 export function publicPage(opts: { title: string; body: string; head?: string; color?: string; embed?: boolean; description?: string; lang?: string }): string {
@@ -42,7 +45,9 @@ ${opts.body}
 }
 
 export function messagePage(title: string, message: string): string {
-  return publicPage({ title, body: `<div class="wrap"><div class="card"><h1>${escapeHtml(title)}</h1><p class="muted">${escapeHtml(message)}</p></div></div>` });
+  // an English install: the message in English (visitor texts, then the error catalogue with its templates)
+  if (installContentLang() === 'en') [title, message] = [title, message].map((s) => PUBLIC_EN[s] ?? errorText(s));
+  return publicPage({ lang: installContentLang() === 'en' ? 'en' : undefined, title, body: `<div class="wrap"><div class="card"><h1>${escapeHtml(title)}</h1><p class="muted">${escapeHtml(message)}</p></div></div>` });
 }
 
 /** For public pages that only work with JavaScript (booking, webinar, review): a short hint for visitors without it, like the forms have. */

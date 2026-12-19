@@ -15,6 +15,7 @@ import { ROUTE_RE, externalTools, makeCaller, toolCatalog, toolsFor, withExterna
 import { resolveRecord, routeRecord } from '../services/agent-context.js';
 import { dataLang, dataText } from '../i18n/data.js';
 import { errorText } from '../i18n/errors-en.js';
+import { installContentLang } from '../i18n/content-lang.js';
 import { toolTitleEn } from '../i18n/tool-titles-en.js';
 import { AGENT_TEXTS } from '../i18n/data/agent.js';
 import { PURPOSES } from './ai-assistant.js';
@@ -476,7 +477,7 @@ export const agentModule: Module = {
         conversationId: o.conv.id,
         automatic: o.automatic,
         ui,
-        system: systemPrompt({ brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
+        system: systemPrompt({ lang: (dataLang(o.baseCtx?.req) ?? installContentLang()) === 'en' ? 'en' : 'de', brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
         contextNote,
         emit: (ev) => {
           if (ev.type === 'tool_result') toolLog.push({ name: String(ev.name ?? ''), status: String(ev.status) });

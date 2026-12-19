@@ -24,6 +24,8 @@ import { openSettings, sealSettings } from './secrets.js';
 import { serveStatic } from './static.js';
 import { sha256 } from './util.js';
 import { errorText } from '../i18n/errors-en.js';
+import { installContentLang } from '../i18n/content-lang.js';
+import { publicEn } from '../i18n/public-en.js';
 import { errorTextEs } from '../i18n/errors-es.js';
 import { dataText, type DataLang } from '../i18n/data.js';
 import { AI_PROBLEM_TEXTS } from '../i18n/data/status.js';
@@ -278,7 +280,8 @@ const bodylessMethod = (m: string) => m === 'GET' || m === 'HEAD' || m === 'OPTI
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
   // Error texts in the web app's language (header x-pghl-lang: server/i18n/errors-en.ts, errors-es.ts). Other clients keep German.
-  const lang = String((res.req as IncomingMessage | undefined)?.headers['x-pghl-lang'] ?? '');
+  // An install whose content language is English (PGHL_CONTENT_LANGUAGE=en) answers its visitors' pages in English too.
+  const lang = String((res.req as IncomingMessage | undefined)?.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
   const translate = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : undefined;
   if (translate && body && typeof body === 'object' && typeof (body as { error?: unknown }).error === 'string') {
     body = { ...(body as object), error: translate((body as { error: string }).error) };
@@ -495,6 +498,11 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
     // Public pages as they leave the server: modules may rewrite the HTML for this visitor or answer in its place (the cookie
     // banner blocks third-party code until consent). app.services.htmlTransforms = [(ctx, result) => void]; they only see
     // GET pages with a 200 and a string body, and may set cookies and replace the result.
+    // Visitor pages of an English install (PGHL_CONTENT_LANGUAGE=en): the German texts of the page code in English, every status.
+    if (found.route.auth === 'public' && installContentLang() === 'en' && result && typeof result === 'object' && (result as RawResult).__raw) {
+      const r = result as RawResult;
+      if (typeof r.body === 'string' && String(r.headers['content-type'] ?? '').startsWith('text/html')) r.body = publicEn(r.body);
+    }
     if (found.route.auth === 'public' && method === 'GET' && result && typeof result === 'object' && (result as RawResult).__raw) {
       const r = result as RawResult;
       if (r.status === 200 && typeof r.body === 'string' && String(r.headers['content-type'] ?? '').startsWith('text/html')) {
