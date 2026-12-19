@@ -461,6 +461,8 @@ export const aiAssistantModule: Module = {
      */
     app.services.aiChatBot = {
       ready: (locId: string) => hasKey(locId),
+      /** Will the bot answer a chat message right now? The website chat shows "typing…" while it does. */
+      answering: (locId: string) => botActive(load(locId).settings, tzOf(locId)) && hasKey(locId),
       get: (locId: string) => load(locId).settings,
       set: (locId: string, patch: { bot_mode?: string; assistant_name?: string; persona?: string; facts?: string; use_site_pages?: boolean; use_faq_blocks?: boolean; use_project_profile?: boolean }) => {
         const cur = load(locId);

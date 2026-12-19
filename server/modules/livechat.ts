@@ -195,6 +195,9 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
         ref: ctx.query.get('r') ?? '',
         lang: s.chat.voice_lang || langOf(ctx.query.get('l')) || s.lang,
         voice: voiceOf(s.loc.id, s.chat),
+        // The talk window (see "voice mode" below): continues the visitor's chat from the embedded widget.
+        talk: ctx.query.get('talk') === '1',
+        visitor: (ctx.query.get('v') ?? '').slice(0, 64),
       };
       const body = `
 <div id="app" style="display:flex;flex-direction:column;height:100vh">
@@ -203,28 +206,35 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
   <form id="who" style="padding:10px;border-top:1px solid var(--line)" hidden>
     <input name="name" placeholder="Dein Name" aria-label="Dein Name" autocomplete="name" style="margin-bottom:6px"><input name="email" type="email" placeholder="E-Mail (für die Antwort)" aria-label="E-Mail (für die Antwort)" autocomplete="email" style="margin-bottom:6px">
   </form>
+  <button type="button" id="go" hidden></button>
   <div id="vs" role="status" aria-live="polite" hidden><span class="dot" aria-hidden="true"></span><span id="vt"></span><button type="button" id="vx"></button></div>
   <form id="f" style="display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)"><input id="t" placeholder="Nachricht…" aria-label="Nachricht" autocomplete="off" required><button type="button" id="mic" hidden aria-pressed="false">🎤</button><button aria-label="Senden">➤</button></form>
 </div>
 <style>.m{max-width:80%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:14px}.in{align-self:flex-end;background:var(--brand);color:#fff}.out{align-self:flex-start;background:#fff;border:1px solid var(--line)}.ui{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
 #mic{background:#fff;color:var(--brand);border:1px solid var(--line)}#mic.on{background:#dc2626;border-color:#dc2626;color:#fff}
 #vs{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:#fff}#vs[hidden]{display:none}#vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#go{margin:10px;padding:14px;font-size:16px;font-weight:600;border-radius:12px}#go[hidden]{display:none}
 #vx{padding:4px 10px;min-height:32px;font-size:13px;background:#fff;color:var(--text);border:1px solid var(--line)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}#vs.listening .dot{background:#dc2626;animation:p 1.2s infinite}#vs.speaking .dot{background:var(--brand);animation:p 1.2s infinite}#vs.thinking .dot{background:#f59e0b}
-@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.dot{animation:none!important}}</style>
+.typing{display:flex;gap:4px;align-items:center;padding:12px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.dot,.typing i{animation:none!important}}</style>
 <script src="/a2ui-renderer.js"></script>
 <script>
 var C=${jsonForScript(cfg)},key='pghl_chat_'+C.loc,vis=null,last='';
 try{vis=localStorage.getItem(key)}catch(e){}
+if(C.talk&&C.visitor){vis=C.visitor;try{localStorage.setItem(key,vis)}catch(e){}}
 var lang=C.lang||navigator.language||'de',ui2=lang.slice(0,2).toLowerCase();
-var TX={de:{msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
-en:{msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
-es:{msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
+var TX={de:{start:'🎤 Tippen und losreden',popup:'Das Gespräch läuft im kleinen Fenster weiter.',blocked:'Bitte Pop-ups für diese Seite erlauben, um mit uns zu sprechen.',typing:'Schreibt …',msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
+en:{start:'🎤 Tap to start talking',popup:'The conversation continues in the small window.',blocked:'Please allow pop-ups for this page to talk with us.',typing:'Typing …',msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
+es:{start:'🎤 Toca para empezar a hablar',popup:'La conversación sigue en la ventana pequeña.',blocked:'Permite las ventanas emergentes de esta página para hablar con nosotros.',typing:'Escribiendo …',msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
 var T=TX[ui2]||TX.en;
 var box=document.getElementById('msgs'),who=document.getElementById('who'),inp=document.getElementById('t');
 inp.placeholder=T.msg;inp.setAttribute('aria-label',T.msg);document.querySelector('#f button[aria-label="Senden"]').setAttribute('aria-label',T.send);
 who.elements.name.placeholder=T.name;who.elements.name.setAttribute('aria-label',T.name);who.elements.email.placeholder=T.email;who.elements.email.setAttribute('aria-label',T.email);
-function add(dir,txt){var d=document.createElement('div');d.className='m '+dir;d.textContent=txt;box.appendChild(d);box.scrollTop=box.scrollHeight}
+var dots=null;
+function typing(on){if(on&&!dots){dots=document.createElement('div');dots.className='m out typing';dots.setAttribute('role','status');dots.setAttribute('aria-label',T.typing);dots.innerHTML='<i></i><i></i><i></i>';box.appendChild(dots);box.scrollTop=box.scrollHeight}else if(!on&&dots){dots.remove();dots=null}}
+function add(dir,txt){if(dir==='out')typing(false);var d=document.createElement('div');d.className='m '+dir;d.textContent=txt;if(dots)box.insertBefore(d,dots);else box.appendChild(d);box.scrollTop=box.scrollHeight}
 async function a2(msg){var r=await fetch('/api/public/chat/'+C.loc+'/a2ui',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visitor:vis,message:msg})});var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'Das ging gerade nicht.');return j}
 function ui(msgs){if(!window.HLA2UI)return;var d=document.createElement('div');d.className='ui';box.appendChild(d);window.HLA2UI.mount(d,msgs,{send:function(m){return a2(m).then(function(j){setTimeout(poll,300);return j.messages||[]})},callAgent:function(m){return a2(m).then(function(j){return j.message})}});box.scrollTop=box.scrollHeight}
 add('out',C.greeting);
@@ -234,8 +244,12 @@ function poll(wait){if(inflight)return inflight;if(!vis)return Promise.resolve()
 async function send(txt,voice){var data={body:txt,visitor:vis,page:C.page,attr:C.attr,ref:C.ref,voice:!!voice};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
 var r=await fetch('/api/public/chat/'+C.loc+'/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});var j=await r.json().catch(function(){return{}});
 if(!r.ok){add('out',j.error||T.err);return false}
-if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;return true}
-document.getElementById('f').onsubmit=async function(e){e.preventDefault();var txt=inp.value.trim();if(!txt)return;inp.value='';if(await send(txt,false))await poll()};
+if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;return j.bot?'bot':true}
+// While the bot writes its answer: three dots, and the reply is fetched the moment it is saved (long poll) instead of on
+// the next 4-second tick.
+document.getElementById('f').onsubmit=async function(e){e.preventDefault();var txt=inp.value.trim();if(!txt)return;inp.value='';var ok=await send(txt,false);if(!ok)return;
+if(ok!=='bot')return poll();var n=box.querySelectorAll('.m.out').length,from=Date.now();typing(true);
+try{while(dots&&Date.now()-from<45000){await poll(20);if(box.querySelectorAll('.m.out').length>n)break;await new Promise(function(r){setTimeout(r,200)})}}finally{typing(false)}};
 poll();setInterval(function(){if(!vMode)poll()},4000);
 
 // --- voice mode ---------------------------------------------------------------------------------------------------
@@ -248,7 +262,16 @@ function once(fn){var done=false;return function(){if(!done){done=true;fn()}}}
 function stopSpeaking(){try{if(audio){audio.onended=audio.onerror=null;audio.pause()}}catch(e){}audio=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function stopListening(){var r=rec;rec=null;try{if(r&&r.abort)r.abort();else if(r&&r.state&&r.state!=='inactive')r.stop()}catch(e){}}
 function endVoice(msg){vMode=false;armed=false;queue=[];stopListening();stopSpeaking();if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}show('',msg||'')}
-mic.onclick=function(){if(!vMode){vMode=true;idle=0;listen()}else if(phase==='speaking'){queue=[];stopSpeaking();listen()}else endVoice()};
+// A website page is served sandboxed (modules/funnels.ts), and the widget's frame inherits that sandbox: its origin is opaque and
+// browsers refuse the microphone there whatever Permissions-Policy says. So on such a page the conversation moves to a small
+// top-level window (allow-popups-to-escape-sandbox lets it out), continuing the same chat via the visitor token.
+var boxed=String(self.origin)==='null';
+function talkWindow(){var u=location.pathname+location.search.replace(/[?&](talk|v)=[^&]*/g,'');u+=(u.indexOf('?')<0?'?':'&')+'talk=1&v='+encodeURIComponent(vis||'');
+var w=null,W=420,H=640;try{w=window.open(u,'pghl_talk','popup,width='+W+',height='+H+',left='+Math.max(0,(screen.availWidth||W)-W-40)+',top='+Math.max(0,((screen.availHeight||H)-H)/2))}catch(e){}
+show('',w?T.popup:T.blocked)}
+var go=document.getElementById('go');
+if(C.talk&&!mic.hidden){go.textContent=T.start;go.hidden=false;go.onclick=function(){go.hidden=true;mic.onclick()}}
+mic.onclick=function(){if(!vMode&&boxed)return talkWindow();if(!vMode){vMode=true;idle=0;listen()}else if(phase==='speaking'){queue=[];stopSpeaking();listen()}else endVoice()};
 vx.onclick=function(){endVoice()};
 function noSpeech(){idle++;if(idle>=2)endVoice(T.noSpeech);else listen()}
 function listen(){if(!vMode)return;show('listening',T.listening);if(SR)recognize();else record()}
@@ -309,7 +332,8 @@ u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
       logActivity(app, s.loc.id, visitor.contact_id, 'chat.received', 'Chat-Nachricht');
       if (wasQuiet) void notifyTeam(app, s.loc.id, 'Neue Chat-Nachricht', `${body}\n\nAntworten: ${app.baseUrl()}/app/conversations`);
       app.events.emit(s.loc.id, 'message.inbound', { contactId: visitor.contact_id, contact: db.get('SELECT * FROM contacts WHERE id = ?', visitor.contact_id), message: msg });
-      return { ok: true, visitor: visitor.token };
+      const bot = app.services.aiChatBot as { answering?: (l: string) => boolean } | undefined;
+      return { ok: true, visitor: visitor.token, bot: !!bot?.answering?.(s.loc.id) };
     });
 
     router.get('/api/public/chat/:loc/messages', 'public', async (ctx) => {

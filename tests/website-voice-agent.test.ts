@@ -43,6 +43,18 @@ describe('website voice agent', () => {
     expect(page).toContain('/widget.js');
   });
 
+  it('says when the bot answers (typing dots) and moves voice out of the sandboxed page into a talk window', async () => {
+    const page = await (await t.api.raw(`/p/${site.slug}`)).text();
+    const loc = /\/chat\/([^/"']+)\/widget\.js/.exec(page)?.[1];
+    expect(loc).toBeTruthy();
+    const r = await t.api.post(`/api/public/chat/${loc}/messages`, { body: 'Hello' });
+    expect(r.data).toMatchObject({ ok: true, bot: true });
+    const frame = await (await t.api.raw(`/chat/${loc}/frame?talk=1&v=${r.data.visitor}`)).text();
+    expect(frame).toContain('talk=1&v=');
+    expect(frame).toContain(`"visitor":"${r.data.visitor}"`);
+    expect(frame).toContain("className='m out typing'");
+  });
+
   it('names the sites when there are several and none is given', async () => {
     await t.api.post('/api/funnels', { name: 'Second site', template: 'blank' });
     const r = await t.api.post('/api/livechat/voice-agent', {});

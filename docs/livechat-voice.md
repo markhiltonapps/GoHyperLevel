@@ -34,6 +34,11 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
 
 1. The visitor presses the microphone button; the browser asks once for microphone access (the widget's iframe is allowed
    `microphone; autoplay`).
+   On a page of a HyperLevel website the page is served sandboxed (`content-security-policy: sandbox`, so its scripts never
+   reach the app's cookies), and the widget's frame inherits that sandbox. Browsers refuse the microphone in such a frame, so
+   there the button opens a small **talk window** (`/chat/:loc/frame?talk=1&v=<visitor>`, a top-level window that the
+   sandbox's `allow-popups-to-escape-sandbox` lets out). It continues the same chat; the visitor taps *Tap to start talking*
+   once and talks there. On other websites that embed `widget.js`, voice runs right in the widget.
 2. **Listening:** the browser's own speech recognition (Chrome, Edge, Safari) turns speech into text. Where there is none and a
    speech-to-text provider is set up, the window records until the visitor pauses and sends the recording to
    `POST /api/public/chat/:loc/transcribe` instead.
@@ -44,6 +49,10 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
    text-to-speech provider (`GET /api/public/chat/:loc/speech`) or the browser's voice – and listens again.
 5. Voice mode ends when the visitor presses the button again, after two silent turns, or when no answer arrives in time. Typing
    works at any moment; typed messages get the normal chat rules.
+
+While the bot writes an answer to a typed message, the chat shows three "typing" dots and fetches the answer the moment it is
+saved: `POST /api/public/chat/:loc/messages` returns `bot: true` when the bot answers right now (bot on, AI key set, inside its
+hours), and the window then long-polls for the reply.
 
 If the bot hands the conversation over to the team, the team's typed replies are read aloud too while voice mode is on.
 
