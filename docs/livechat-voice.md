@@ -16,6 +16,15 @@ question and answer also lands in **Conversations** as normal chat messages, so 
 4. Optional: add a speech provider under **Settings → Voice** (OpenAI, ElevenLabs …, see [AI providers](ai-providers.md))
    with *text-to-speech* for natural voices and *speech-to-text* for recognition in browsers without their own (Firefox).
 
+### In one step with the AI assistant
+
+Ask the AI assistant for it – *"make a voice agent for my dentist website"* – and it uses the tool `ghl_website_voice_agent`
+(after your confirmation): the chat bot on *Always* with the website pages, FAQ blocks and project profile as knowledge, an
+optional name, instructions (role, flow, limits) and facts, the live chat with voice mode on, and the chat shown on the chosen
+website. No phone line or Twilio is involved; that is only for [phone calls](voice.md). The same step as an API call:
+`POST /api/livechat/voice-agent` with `site` (ID, path or `/p/<slug>` link), `bot_name`, `instructions`, `facts`, `title`,
+`greeting`, `voice_lang` and `color`, all optional; the model, the key and the monthly limits of the AI assistant stay as they are.
+
 | Setting | Effect |
 | --- | --- |
 | Read aloud with | *Own provider, otherwise the browser* (default) or *Always the browser's voice* (no provider costs) |

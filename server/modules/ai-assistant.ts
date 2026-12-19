@@ -455,6 +455,27 @@ export const aiAssistantModule: Module = {
       return { since, calls: u.calls, cost_usd: u.cost / 1e6, tokens: u.tokens, limit_usd: settings.monthly_limit_usd, token_limit: settings.monthly_token_limit };
     };
 
+    /**
+     * The website chat bot's part of the settings, for the website voice agent setup (modules/livechat.ts): bot on, knowledge
+     * sources, name, instructions and facts – never the model, the key or the monthly limits.
+     */
+    app.services.aiChatBot = {
+      ready: (locId: string) => hasKey(locId),
+      get: (locId: string) => load(locId).settings,
+      set: (locId: string, patch: { bot_mode?: string; assistant_name?: string; persona?: string; facts?: string; use_site_pages?: boolean; use_faq_blocks?: boolean; use_project_profile?: boolean }) => {
+        const cur = load(locId);
+        const next = cleanSettings({ ...patch, enabled: true }, cur.settings);
+        db.run(
+          'INSERT INTO ai_settings (location_id, data, api_key, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at',
+          locId,
+          JSON.stringify(next),
+          cur.sealed,
+          now(),
+        );
+        return next;
+      },
+    };
+
     /** Whether the inbox should offer AI buttons (readable for everyone with access to the sub-account). */
     router.get('/api/ai/status', 'location', (ctx) => {
       const { settings } = load(ctx.locationId);

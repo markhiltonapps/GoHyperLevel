@@ -4811,6 +4811,10 @@ export const ERRORS_EN: Record<string, string> = {
   "Zeitüberschreitung": "Timed out",
   "Antwort zu groß": "Response too large",
   "S3: keine Antwort von {v0}": "S3: no response from {v0}",
+  "Für den Sprach-Bot fehlt ein KI-Schlüssel: bitte unter Einstellungen → KI-Assistent einen Claude- oder OpenAI-Schlüssel eintragen.": "The voice bot needs an AI key: please add a Claude or OpenAI key under Settings → AI assistant.",
+  "Website „{v0}“ nicht gefunden": "Website “{v0}” not found",
+  "Bitte die Website wählen: {v0}": "Please choose the website: {v0}",
+  "Der KI-Assistent fehlt in dieser Installation": "The AI assistant is missing in this installation",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

@@ -1,4 +1,7 @@
 import type { Module } from '../core/app.js';
+import type { Tool } from './mcp.js';
+import { callRoute } from '../services/route-call.js';
+import { pageUrl } from '../services/site-render.js';
 import { HttpError, bad, html, notFound, str, text, clampLimit } from '../core/http.js';
 import { jsonForScript, publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
@@ -22,6 +25,38 @@ import { contentLang } from '../i18n/content-lang.js';
  */
 
 /** A recording a visitor may send for transcription (browsers without speech recognition): about a minute of Opus. */
+/** The AI assistant's tool: a talking bot on a website, without phone or Twilio. */
+const TOOLS: Tool[] = [
+  {
+    name: 'ghl_website_voice_agent',
+    title: 'Sprach-Bot für die Website einrichten',
+    description:
+      'Richtet einen KI-Sprach-Bot im Browser für eine Website/einen Funnel ein – ohne Telefon und ohne Twilio: Besucher tippen im Chat-Fenster auf das Mikrofon, sprechen und hören die Antwort. Schaltet den Chat-Bot des KI-Assistenten dauerhaft ein (Wissen: Texte der Website-Seiten, FAQ-Blöcke, Projektprofil, optional Fakten), den Live-Chat mit Sprachmodus an und zeigt den Chat auf der gewählten Website. Name, Anweisungen (Rolle, Ablauf, Grenzen), Begrüßung und Erkennungssprache optional. Ergebnis: Website-Link, Stimme (eigener Anbieter oder Browser) und die nächsten Schritte.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        location_id: { type: 'string', description: 'Sub-Account/Projekt-ID (aus ghl_list_projects)' },
+        site: { type: 'string', description: 'Website/Funnel: ID, Pfad (slug) oder Link /p/<slug>; leer, wenn es nur eine gibt' },
+        bot_name: { type: 'string', description: 'Name des Bots, z. B. „Sam“' },
+        instructions: { type: 'string', description: 'Rolle, Ablauf und Grenzen des Bots in der Sprache der Besucher (z. B. keine Diagnosen, keine Preise erfinden, bei Notfällen …)' },
+        facts: { type: 'string', description: 'Feste Fakten: Öffnungszeiten, Adresse, Leistungen …' },
+        title: { type: 'string', description: 'Titel des Chat-Fensters' },
+        greeting: { type: 'string', description: 'Begrüßung im Chat-Fenster' },
+        voice_lang: { type: 'string', description: 'Erkennungssprache, z. B. en-US oder de-DE; leer = Sprache der Website' },
+        color: { type: 'string', description: 'Farbe des Chat-Buttons als #rrggbb' },
+      },
+      required: ['location_id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    klassFor: () => 'write',
+    run: async (call, a: any) => {
+      const { location_id, ...body } = a;
+      return call.api('POST', '/api/livechat/voice-agent', { body, location: location_id });
+    },
+  },
+];
+
 export const MAX_VOICE_BYTES = 2 * 1024 * 1024;
 /** Spoken answers plus transcriptions per sub-account and day: the providers bill per use and the visitors are anonymous. */
 export const VOICE_DAILY_CAP = 1500;
@@ -82,6 +117,18 @@ export const livechatModule: Module = {
   ],
   register(app) {
     const { db, router } = app;
+    app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
+    // The HyperLevel Agent: a talking bot for a website is this tool, not the phone agent.
+    app.services.agentPromptExtras = [
+      ...(app.services.agentPromptExtras ?? []),
+      (i: { automatic: boolean }) =>
+        i.automatic
+          ? ''
+          : [
+              '# Sprach-Bot für Websites (Voice-Agent im Browser)',
+              'Will die Person einen KI-Sprach-Bot/Voice-Agent für ihre Website („Besucher sollen mit der Website sprechen“): das ist der Live-Chat mit Sprachmodus und dem Chat-Bot des KI-Assistenten – kein Telefon, kein Twilio, keine Telefon-KI (voice-ai), kein eigener KI-Agent. Richte ihn mit ghl_website_voice_agent ein (Website, Name, Anweisungen mit Rolle, Ablauf und Grenzen, Fakten, Begrüßung, Erkennungssprache), nachdem du die Website gefunden hast. Für Terminbuchung zusätzlich einen Kalender und den Kalender-Block/Buchungslink auf der Website. Twilio braucht es nur für Anrufe per Telefon.',
+            ].join('\n'),
+    ];
     const settingsOf = (locId: string) => {
       const loc = app.location(locId);
       if (!loc) return undefined;
@@ -341,6 +388,48 @@ u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
       } catch (e) {
         throw asHttp(e);
       }
+    });
+
+    // --- the website voice agent in one step (the AI assistant's tool ghl_website_voice_agent) ------------------------------------
+    // Chat bot on with the website pages as knowledge, the live chat with voice mode on, the chat on one website.
+    router.post('/api/livechat/voice-agent', 'location', async (ctx) => {
+      const b = ctx.body ?? {};
+      const loc = ctx.locationId;
+      const bot = app.services.aiChatBot as { ready: (l: string) => boolean; set: (l: string, p: Record<string, unknown>) => unknown } | undefined;
+      if (!bot) throw new HttpError(501, 'Der KI-Assistent fehlt in dieser Installation');
+      if (!bot.ready(loc)) throw new HttpError(409, 'Für den Sprach-Bot fehlt ein KI-Schlüssel: bitte unter Einstellungen → KI-Assistent einen Claude- oder OpenAI-Schlüssel eintragen.');
+      const sites = db.all<any>("SELECT id, name, slug, settings, domain FROM funnels WHERE location_id = ? ORDER BY updated_at DESC", loc).map((f) => ({ ...f, settings: JSON.parse(f.settings || '{}') }));
+      const wanted = str(b.site, 'Website', { max: 200 }).replace(/^.*\/p\//, '').replace(/[/?#].*$/, '');
+      const site = wanted ? sites.find((f) => f.id === wanted || f.slug === wanted || f.name.toLowerCase() === wanted.toLowerCase()) : sites.length === 1 ? sites[0] : undefined;
+      if (wanted && !site) throw notFound(`Website „${wanted}“ nicht gefunden`);
+      if (!site && sites.length) throw bad(`Bitte die Website wählen: ${sites.map((f) => f.slug).join(', ')}`);
+      const patch: Record<string, unknown> = { bot_mode: 'always', use_site_pages: true, use_faq_blocks: true, use_project_profile: true };
+      if (b.bot_name) patch.assistant_name = str(b.bot_name, 'Name', { max: 60 });
+      if (b.instructions) patch.persona = str(b.instructions, 'Anweisungen', { max: 4000 });
+      if (b.facts) patch.facts = str(b.facts, 'Fakten', { max: 20_000 });
+      bot.set(loc, patch);
+      const chat: Record<string, unknown> = { enabled: true, voice: true };
+      if (b.title) chat.title = str(b.title, 'Titel', { max: 60 });
+      if (b.greeting) chat.greeting = str(b.greeting, 'Begrüßung', { max: 500 });
+      if (b.voice_lang !== undefined) chat.voice_lang = langOf(b.voice_lang);
+      if (b.color && /^#[0-9a-f]{6}$/i.test(String(b.color))) chat.color = String(b.color);
+      await callRoute(app, ctx, 'PATCH', '/api/location', { settings: { chat } });
+      if (site) db.update('funnels', site.id, { settings: { ...site.settings, chat_widget: true }, updated_at: now() });
+      const draft = site ? !!app.services.siteAiDrafts?.isDraft(site.id) : false;
+      const s2 = settingsOf(loc)!;
+      return {
+        ok: true,
+        bot: { mode: 'always', knowledge: ['website pages', 'FAQ blocks', 'project profile', ...(b.facts ? ['facts'] : [])] },
+        chat: { title: s2.chat.title, greeting: s2.chat.greeting, voice: true, voice_lang: s2.chat.voice_lang || null },
+        voice: voiceOf(loc, s2.chat),
+        site: site ? { id: site.id, name: site.name, url: pageUrl(app, site), draft } : null,
+        embed: `<script src="${app.baseUrl()}/chat/${loc}/widget.js" async></script>`,
+        next: [
+          ...(draft ? ['Die Website ist noch ein Entwurf: im Editor „Veröffentlichen“ klicken, damit Besucher den Sprach-Bot sehen (angemeldet geht die Vorschau schon).'] : []),
+          'Website öffnen, unten rechts den Chat öffnen, auf das Mikrofon tippen und eine Frage stellen.',
+          ...(voiceOf(loc, s2.chat).tts ? [] : ['Für eine natürliche Stimme unter Einstellungen → Stimme einen Anbieter für Sprachausgabe einrichten (sonst liest der Browser vor).']),
+        ],
+      };
     });
 
     router.get('/api/livechat', 'location', (ctx) => {

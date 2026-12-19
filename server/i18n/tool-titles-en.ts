@@ -3,6 +3,7 @@
  * Shown when the request asks for English (x-pghl-lang: en); a title not listed stays as it is.
  */
 export const TOOL_TITLES_EN: Record<string, string> = {
+  "Sprach-Bot für die Website einrichten": "Set up the website voice agent",
   "A/B-Test einer Kampagne": "A/B test a campaign",
   "A/B-Test-Ergebnisse": "A/B test results",
   "API-Aufruf über Nango": "API call via Nango",
