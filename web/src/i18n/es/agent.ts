@@ -147,4 +147,6 @@ export default {
   'Bitte zuerst eine Zeit wählen.': 'Elige primero una hora.',
   'Bitte buche den Termin am {slot} Uhr im Kalender „{calendar}“.': 'Reserva la cita el {slot} en el calendario “{calendar}”.',
   'Gewählt: {slot} Uhr': 'Elegido: {slot}',
+  'Klicken: Änderungen ohne Rückfrage ausführen (Versenden, Löschen und Zahlungen fragen weiter)': 'Clic: ejecutar cambios sin preguntar (enviar, borrar y pagos siguen preguntando)',
+  'Klicken: vor jeder Änderung wieder fragen': 'Clic: volver a preguntar antes de cada cambio',
 } satisfies Catalog;

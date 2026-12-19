@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Bot, Check, ChevronDown, ChevronRight, CircleX, Clock, History, LoaderCircle, Lock, Maximize2, Mic, MicOff, Minimize2, Paperclip, Plus, Send, ShieldAlert, Square, Trash2, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { ago, api } from '../api';
-import { useSession } from '../session';
+import { can, useSession } from '../session';
 import { act, navigate, toast, useRoute } from '../ui';
 import { CARD_TOOLS } from '../../../server/services/werkstatt/names';
 import { lazyPages } from '../lazy';
@@ -778,9 +778,22 @@ export function AgentPanel() {
             {t('Dein ChatGPT-Abo · Nutzung ↗')}
           </a>
         )}
-        <span className={`agent-mode m-${agent?.mode ?? 'ask'}`} title={t('Sicherheitsmodus')}>
-          {t(MODE_LABEL[agent?.mode ?? 'ask'] ?? '')}
-        </span>
+        {!agentId && boot?.default_agent && can(session, 'settings') && (agent?.mode === 'ask' || agent?.mode === 'auto') ? (
+          // The built-in assistant: one click switches between asking before changes and running them (the sub-account's default).
+          <button
+            type="button"
+            className={`agent-mode m-${agent.mode}`}
+            data-tour="agent-mode-toggle"
+            title={agent.mode === 'ask' ? t('Klicken: Änderungen ohne Rückfrage ausführen (Versenden, Löschen und Zahlungen fragen weiter)') : t('Klicken: vor jeder Änderung wieder fragen')}
+            onClick={() => void act(() => api.put('/api/agent/settings', { default_mode: agent.mode === 'ask' ? 'auto' : 'ask' })).then(loadBoot)}
+          >
+            {t(MODE_LABEL[agent.mode] ?? '')} ⇄
+          </button>
+        ) : (
+          <span className={`agent-mode m-${agent?.mode ?? 'ask'}`} title={t('Sicherheitsmodus')}>
+            {t(MODE_LABEL[agent?.mode ?? 'ask'] ?? '')}
+          </span>
+        )}
       </div>
       {ui.route && (
         <div className="agent-context" data-tour="agent-context">
