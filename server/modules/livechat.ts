@@ -100,7 +100,9 @@ export function speakable(s: string): string {
 const CHAT_TITLE = { de: 'Fragen? Schreib uns!', en: 'Questions? Message us!' } as const;
 const CHAT_GREETING = { de: 'Hallo 👋 Wie können wir helfen?', en: 'Hi 👋 How can we help?' } as const;
 
-const speechCache = new Map<string, { mime: string; data: Buffer }>();
+// Spoken answers by message id. A promise, so the bot can start the synthesis the moment it writes a spoken answer
+// (app.services.chatSpeech.prewarm) and the widget's request just waits for it.
+const speechCache = new Map<string, Promise<{ mime: string; data: Buffer }>>();
 
 export const livechatModule: Module = {
   name: 'livechat',
@@ -267,7 +269,7 @@ function endVoice(msg){vMode=false;armed=false;queue=[];stopListening();stopSpea
 // top-level window (allow-popups-to-escape-sandbox lets it out), continuing the same chat via the visitor token.
 var boxed=String(self.origin)==='null';
 function talkWindow(){var u=location.pathname+location.search.replace(/[?&](talk|v)=[^&]*/g,'');u+=(u.indexOf('?')<0?'?':'&')+'talk=1&v='+encodeURIComponent(vis||'');
-var w=null,W=420,H=640;try{w=window.open(u,'pghl_talk','popup,width='+W+',height='+H+',left='+Math.max(0,(screen.availWidth||W)-W-40)+',top='+Math.max(0,((screen.availHeight||H)-H)/2))}catch(e){}
+var w=null,W=420,H=640;try{w=window.open(u,'pghl_talk','popup,width='+W+',height='+H+',left='+Math.round((window.screenX||0)+Math.max(0,(window.outerWidth||W)-W-30))+',top='+Math.round((window.screenY||0)+Math.max(0,((window.outerHeight||H)-H)/2)))}catch(e){}
 show('',w?T.popup:T.blocked)}
 var go=document.getElementById('go');
 if(C.talk&&!mic.hidden){go.textContent=T.start;go.hidden=false;go.onclick=function(){go.hidden=true;mic.onclick()}}
@@ -366,6 +368,27 @@ u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
     });
 
     /** An answer in this visitor's chat (named by its time), read aloud by the sub-account's own text-to-speech provider (voice mode). */
+    /** The synthesis of one spoken answer, started once and shared; undefined over the daily cap. */
+    const speakJob = (locId: string, msgId: string, body: string, language?: string) => {
+      let job = speechCache.get(msgId);
+      if (job) return job;
+      const words = speakable(body).slice(0, MAX_TTS_CHARS);
+      if (!words || overDailyCap(locId)) return undefined;
+      job = synthesize(app, { locationId: locId, text: words, language }).then((r) => ({ mime: r.mime, data: r.data }));
+      job.catch(() => speechCache.delete(msgId));
+      if (speechCache.size >= 40) speechCache.delete(speechCache.keys().next().value as string);
+      speechCache.set(msgId, job);
+      return job;
+    };
+    app.services.chatSpeech = {
+      /** Starts speaking a bot answer of the voice mode right away (modules/ai-assistant.ts). */
+      prewarm: (locId: string, msgId: string, body: string) => {
+        const s = settingsOf(locId);
+        if (!s || !s.chat.enabled || !s.chat.voice || !voiceOf(s.loc.id, s.chat).tts) return;
+        speakJob(s.loc.id, msgId, body, langOf(s.chat.voice_lang) || undefined)?.catch(() => {});
+      },
+    };
+
     router.get('/api/public/chat/:loc/speech', 'public', async (ctx) => {
       if (limited(`speech:${ctx.ip}`, 30)) throw new HttpError(429, 'Zu viele Anfragen – kurz warten');
       const s = settingsOf(ctx.params.loc);
@@ -380,19 +403,14 @@ u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
         v.created_at,
       );
       if (!m || Date.parse(m.created_at) < Date.now() - SPEECH_MAX_AGE_MS) throw notFound();
-      let out = speechCache.get(m.id);
-      if (!out) {
-        const words = speakable(m.body).slice(0, MAX_TTS_CHARS);
-        if (!words) throw notFound();
-        if (overDailyCap(s.loc.id)) throw new HttpError(429, 'Tageslimit für Sprachausgabe erreicht');
-        try {
-          const r = await synthesize(app, { locationId: s.loc.id, text: words, language: langOf(ctx.query.get('lang')) || undefined });
-          out = { mime: r.mime, data: r.data };
-        } catch (e) {
-          throw asHttp(e);
-        }
-        if (speechCache.size >= 40) speechCache.delete(speechCache.keys().next().value as string);
-        speechCache.set(m.id, out);
+      if (!speechCache.has(m.id) && !speakable(m.body).slice(0, MAX_TTS_CHARS)) throw notFound();
+      const job = speakJob(s.loc.id, m.id, m.body, langOf(ctx.query.get('lang')) || undefined);
+      if (!job) throw new HttpError(429, 'Tageslimit für Sprachausgabe erreicht');
+      let out: { mime: string; data: Buffer };
+      try {
+        out = await job;
+      } catch (e) {
+        throw asHttp(e);
       }
       return { __raw: true, status: 200, headers: { 'content-type': out.mime, 'content-length': String(out.data.length), 'cache-control': 'private, max-age=600', 'x-content-type-options': 'nosniff' }, body: out.data };
     });

@@ -84,6 +84,10 @@ knowledge by hand.
 With **Settings → Live chat → Voice mode** on, visitors can talk to the chat bot: it hears the question and answers out loud,
 in short spoken sentences. Details in [livechat-voice.md](livechat-voice.md).
 
+**Speed.** A visitor waits for every chat answer, so the bot always asks the model for a *low* reasoning effort, whatever
+the Denkstufe set under AI providers (which stays for drafts, summaries and the other texts). For a spoken answer the server
+starts the text-to-speech audio the moment the answer is written, so it is usually ready when the widget asks for it.
+
 ## E-mail drafts
 
 With **“Create a reply draft for incoming e-mails”**, every e-mail that arrives through a webhook gets a draft in the conversation (at most 30 per hour). E-mails are **never sent automatically** – check the draft, then **Send** or **Discard**. Mails picked up through IMAP sync or import don't trigger drafts.

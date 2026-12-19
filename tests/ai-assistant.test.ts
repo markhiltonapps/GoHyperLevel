@@ -247,6 +247,8 @@ describe('live-chat bot', () => {
     await flush();
     expect(calls).toHaveLength(1);
     expect(calls[0].body.output_config.format.schema.required).toContain('buying_intent');
+    // A live chat waits for the answer: the bot thinks briefly (docs/ai-assistant.md).
+    expect(calls[0].body.output_config.effort).toBe('low');
     expect(calls[0].body.messages[0].content).toContain('Was kostet eine Website?');
     const log = await chatLog(v.visitor);
     expect(log.at(-1)).toMatchObject({ direction: 'out', body: '🤖 Eine Website kostet ab 990 €.' });

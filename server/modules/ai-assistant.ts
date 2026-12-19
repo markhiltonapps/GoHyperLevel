@@ -699,7 +699,8 @@ export const aiAssistantModule: Module = {
       let pick: { calendar_id: string; date: string } | undefined;
       try {
         const contactId = contact.id;
-        const ask = (user: string, schema: Record<string, unknown>) => runAi({ locationId: locId, purpose: 'chat_bot', user, schema, contactId, conversationId: convId });
+        // A live chat waits for the answer: the bot thinks briefly instead of at the global default (xhigh), which took seconds.
+        const ask = (user: string, schema: Record<string, unknown>) => runAi({ locationId: locId, purpose: 'chat_bot', user, schema, contactId, conversationId: convId, effort: 'low' });
         const prompt = `${visitorContext(locId, contact, messages, settings)}\n\n${botTask(settings, missingLead(contact), { voice })}`;
         // "Termin buchen" (modules/ai-booking.ts): with calendars released for the AI the bot may look up free times and book one.
         const turn = app.services.chatBotTurn as
@@ -719,6 +720,8 @@ export const aiAssistantModule: Module = {
       const post = handoffAfter(out, settings.min_confidence);
       if (post) return handoff(locId, conv, contact, post, settings, lastText);
       const said = await botSay(locId, contact.id, out.reply);
+      // Spoken turn: the audio is made while the widget is still fetching the text (modules/livechat.ts).
+      if (voice && said?.id && said.status !== 'failed') (app.services.chatSpeech as { prewarm?: (l: string, m: string, b: string) => void } | undefined)?.prewarm?.(locId, said.id, said.body ?? `🤖 ${out.reply}`);
       // The bot looked up free times: tappable times under its answer (A2UI appointment picker, modules/a2ui.ts).
       if (pick && said?.id && said.status !== 'failed') {
         try {

@@ -152,6 +152,7 @@ describe('spoken messages', () => {
 describe('own speech provider', () => {
   let visitor = '';
   let answerAt = '';
+  let prewarmed: string[] = [];
 
   beforeAll(async () => {
     await t.api.post('/api/ai-connections', { provider: 'openai', api_key: 'sk-test-voice-key-1234567890', capabilities: ['audio_tts', 'stt'], models: { audio_tts: 'gpt-4o-mini-tts', stt: 'gpt-4o-transcribe' } });
@@ -161,6 +162,8 @@ describe('own speech provider', () => {
     await flush();
     visitor = v.visitor;
     answerAt = (await log(visitor)).find((m) => m.direction === 'out').created_at;
+    // The bot starts the audio of a spoken answer as soon as it writes it, so the widget does not wait for it later.
+    prewarmed = speech.filter((s) => s.url.endsWith('/audio/speech')).map((s) => s.body.input);
   });
 
   it('says in the frame that the server speaks and transcribes', async () => {
@@ -176,22 +179,21 @@ describe('own speech provider', () => {
     expect(r.status).toBe(200);
     expect(r.headers.get('content-type')).toBe('audio/mpeg');
     expect(Buffer.from(await r.arrayBuffer()).subarray(0, 3).toString()).toBe('ID3');
-    const calls = speech.filter((s) => s.url.endsWith('/audio/speech'));
-    expect(calls).toHaveLength(1);
-    expect(calls[0].body.input).toBe('Eine Website kostet ab 990 Euro. Details:');
+    expect(prewarmed).toEqual(['Eine Website kostet ab 990 Euro. Details:']);
     expect((await t.api.raw(url)).status).toBe(200);
-    expect(speech.filter((s) => s.url.endsWith('/audio/speech'))).toHaveLength(1);
+    expect(speech.filter((s) => s.url.endsWith('/audio/speech'))).toHaveLength(0);
   });
 
   it('speaks nothing but the answers of the visitor’s own chat', async () => {
     const other = await chat({ body: 'Hallo', voice: true });
     await flush();
+    const before = speech.length;
     const at = encodeURIComponent(answerAt);
     const ownQuestion = encodeURIComponent((await log(visitor)).find((m) => m.direction === 'in').created_at);
     for (const q of [`visitor=${other.visitor}&at=${at}`, `visitor=nope&at=${at}`, `visitor=${visitor}&at=${ownQuestion}`, `visitor=${visitor}&at=2020-01-01T00:00:00.000Z`, `visitor=${visitor}`]) {
       expect((await t.api.raw(`/api/public/chat/${loc()}/speech?${q}`)).status, q).toBe(404);
     }
-    expect(speech).toHaveLength(0);
+    expect(speech).toHaveLength(before);
   });
 
   it('transcribes a recording for browsers without speech recognition – within limits', async () => {
