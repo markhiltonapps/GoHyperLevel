@@ -5,6 +5,8 @@ import type { Tool } from './mcp.js';
 import { simplifySchema, type AgentTool } from '../services/agent-tools.js';
 import { bodyLocation } from '../services/mobile.js';
 import { uiItems, userFromRow } from './agent.js';
+import { dataLang } from '../i18n/data.js';
+import { toolTitleEn } from '../i18n/tool-titles-en.js';
 
 /**
  * The agent outside the web chat:
@@ -111,7 +113,7 @@ export const agentConnectModule: Module = {
       const u = userOf(ctx);
       return db.all('SELECT * FROM agent_gpt_keys WHERE location_id = ? ORDER BY created_at DESC', ctx.locationId).filter((k) => u.role === 'admin' || k.user_id === u.id).map(keyOut);
     });
-    router.get('/api/agent/gpt-actions/tools', 'location', () => actionTools().map((t) => ({ name: t.name, title: t.title, group: t.group, klass: t.klass, default: DEFAULT_ACTIONS.includes(t.name) })));
+    router.get('/api/agent/gpt-actions/tools', 'location', (ctx) => actionTools().map((t) => ({ name: t.name, title: dataLang(ctx.req) === 'en' ? toolTitleEn(t.title) : t.title, group: dataLang(ctx.req) === 'en' ? toolTitleEn(t.group) : t.group, klass: t.klass, default: DEFAULT_ACTIONS.includes(t.name) })));
     router.post('/api/agent/gpt-actions/keys', 'location', (ctx) => {
       const u = ctx.user;
       if (!u || ctx.via !== 'session') throw new HttpError(403, 'Schlüssel bitte angemeldet im Browser anlegen.');
@@ -234,7 +236,7 @@ export const agentConnectModule: Module = {
       const loc = bodyLocation(app, ctx, ctx.query.get('location'));
       const c = db.get('SELECT * FROM agent_conversations WHERE id = ? AND user_id = ? AND location_id = ?', ctx.params.id, userOf(ctx).id, loc.id);
       if (!c) throw notFound('Unterhaltung nicht gefunden');
-      return { id: c.id, title: c.title, status: c.status, items: uiItems(JSON.parse(c.messages || '[]')) };
+      return { id: c.id, title: c.title, status: c.status, items: uiItems(JSON.parse(c.messages || '[]'), dataLang(ctx.req) === 'en') };
     });
     router.post('/api/mobile/agent', 'user', async (ctx) => {
       const b = ctx.body ?? {};

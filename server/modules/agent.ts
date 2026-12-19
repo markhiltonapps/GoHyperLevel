@@ -14,6 +14,8 @@ import { MODES, agentForbidden, argsHash, type Klass, type Mode } from '../servi
 import { ROUTE_RE, externalTools, makeCaller, toolCatalog, toolsFor, withExternal, type AgentTool, type MemoryNote, type UiContext } from '../services/agent-tools.js';
 import { resolveRecord, routeRecord } from '../services/agent-context.js';
 import { dataLang, dataText } from '../i18n/data.js';
+import { errorText } from '../i18n/errors-en.js';
+import { toolTitleEn } from '../i18n/tool-titles-en.js';
 import { AGENT_TEXTS } from '../i18n/data/agent.js';
 import { PURPOSES } from './ai-assistant.js';
 
@@ -132,10 +134,21 @@ function agentCtx(base: Ctx | undefined, user: User, locationId: string): Ctx {
   return { ...b, user: { ...user, name: `KI-Agent (im Auftrag von ${user.name})`.slice(0, 200) }, via: 'agent' as Ctx['via'], viaApiKey: false, scope: undefined, locationId, skipAfterWrite: false };
 }
 
+/** An event with English tool labels and messages, for a browser that asked for English. */
+function agentEventEn(ev: AgentEvent): AgentEvent {
+  const e = { ...ev } as AgentEvent & { title?: unknown; message?: unknown; error?: unknown };
+  if (typeof e.title === 'string') e.title = toolTitleEn(e.title);
+  if (typeof e.message === 'string') e.message = errorText(e.message);
+  if (typeof e.error === 'string') e.error = errorText(e.error);
+  return e;
+}
+
 /** Server-sent events as a streamed response; the run goes on if the browser goes away. */
 export function sseResponse(ctx: Ctx, start: (emit: (ev: AgentEvent) => void) => Promise<void>): RawResult {
   const stream = new PassThrough();
+  const english = dataLang(ctx.req) === 'en';
   const emit = (ev: AgentEvent) => {
+    if (english) ev = agentEventEn(ev);
     if (!stream.destroyed && !stream.writableEnded) stream.write(`data: ${JSON.stringify(ev)}\n\n`);
   };
   ctx.skipAfterWrite = true;
@@ -820,9 +833,10 @@ export const agentModule: Module = {
           db.run('UPDATE agent_pending SET token_hash = ? WHERE id = ?', sha256(tok), row.id);
           const call = state.awaiting.calls[state.awaiting.index];
           confirmCard = { pending_id: row.id, token: tok, call_id: row.call_id, tool: row.tool, klass: row.klass, args: call?.args ?? JSON.parse(row.args), args_hash: row.args_hash, summary: row.summary, target: row.target, title: toolCatalog(app, userOf(ctx), { webFetch: true }).find((t) => t.name === row.tool)?.title ?? row.tool };
+          if (dataLang(ctx.req) === 'en') confirmCard.title = toolTitleEn(confirmCard.title);
         }
       }
-      return { id: conv.id, agent_id: conv.agent_id, connection: conv.connection, title: conv.title, status: active.has(conv.id) ? 'running' : conv.status, error: conv.error, source: conv.source, cost_usd: conv.cost_micros / 1e6, items: uiItems(JSON.parse(conv.messages || '[]')), confirm: confirmCard };
+      return { id: conv.id, agent_id: conv.agent_id, connection: conv.connection, title: conv.title, status: active.has(conv.id) ? 'running' : conv.status, error: conv.error, source: conv.source, cost_usd: conv.cost_micros / 1e6, items: uiItems(JSON.parse(conv.messages || '[]'), dataLang(ctx.req) === 'en'), confirm: confirmCard };
     });
     router.delete('/api/agent/conversations/:id', 'location', (ctx) => {
       const conv = getConv(ctx.params.id, ctx.user?.id ?? '', ctx.locationId);
@@ -863,7 +877,10 @@ export const agentModule: Module = {
 
     // --- routes: misc ----------------------------------------------------------------------------------------------
     router.get('/api/agent/tools', 'location', async (ctx) =>
-      withExternal(toolCatalog(app, userOf(ctx), { webFetch: true }), await externalTools(app, userOf(ctx), ctx.locationId)).map((t) => ({ name: t.name, title: t.title, description: t.description.slice(0, 300), group: t.group, klass: t.klass, source: t.source })),
+      withExternal(toolCatalog(app, userOf(ctx), { webFetch: true }), await externalTools(app, userOf(ctx), ctx.locationId)).map((t) => {
+        const en = dataLang(ctx.req) === 'en';
+        return { name: t.name, title: en ? toolTitleEn(t.title) : t.title, description: t.description.slice(0, 300), group: en ? toolTitleEn(t.group) : t.group, klass: t.klass, source: t.source };
+      }),
     );
     router.get('/api/agent/bootstrap', 'location', (ctx) => {
       const u = userOf(ctx);
@@ -920,7 +937,8 @@ export const agentModule: Module = {
 };
 
 /** Conversation history → what the chat shows (messages, tool cards with status and links). */
-export function uiItems(history: Msg[]) {
+/** The conversation as the chat panel shows it; `english` gives tool labels and errors in English. */
+export function uiItems(history: Msg[], english = false) {
   const results = new Map<string, Extract<Part, { type: 'tool_result' }>>();
   for (const m of history) for (const p of m.content) if (p.type === 'tool_result') results.set(p.id, p);
   const items: any[] = [];
@@ -940,7 +958,9 @@ export function uiItems(history: Msg[]) {
         const meta = (r?.meta ?? {}) as Record<string, any>;
         const raw = r?.content ?? '';
         const inner = raw.replace(/^<tool_output[^>]*>\n?/, '').replace(/\n?<\/tool_output>$/, '');
-        return { id: c.id, name: c.name, title: meta.title ?? c.name, klass: meta.klass, args: c.args, status: r ? (meta.status ?? (r.isError ? 'error' : 'ok')) : 'pending', links: meta.links ?? [], preview: inner.slice(0, 2000), error: meta.error, undo: meta.undo, ...(meta.ui ? { ui: meta.ui } : {}) };
+        const title = String(meta.title ?? c.name);
+        const error = english && typeof meta.error === 'string' ? errorText(meta.error) : meta.error;
+        return { id: c.id, name: c.name, title: english ? toolTitleEn(title) : title, klass: meta.klass, args: c.args, status: r ? (meta.status ?? (r.isError ? 'error' : 'ok')) : 'pending', links: meta.links ?? [], preview: inner.slice(0, 2000), error, undo: meta.undo, ...(meta.ui ? { ui: meta.ui } : {}) };
       });
     // A call still waiting for its confirmation is shown as the confirmation card, not as a tool card.
     const shown = tools.filter((t) => t.status !== 'pending');
