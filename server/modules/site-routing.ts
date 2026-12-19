@@ -1,6 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, html, notFound, str, type Ctx, type RawResult } from '../core/http.js';
+import { sandboxSitePage } from '../core/domains.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, slugify } from '../core/util.js';
 import { isBot } from '../services/ab-stats.js';
@@ -321,8 +322,7 @@ export const siteRoutingModule: Module = {
       };
       const r = html(renderPage(app, f, page, false, { ctx, noindex: true }));
       r.headers['cache-control'] = 'private, no-cache';
-      r.headers['content-security-policy'] = serve().sandbox;
-      return r;
+      return sandboxSitePage(r, ctx.req, f);
     }
     app.services.sitePaths = [...(app.services.sitePaths ?? []), (f: any, path: string, _q: URLSearchParams, ctx: Ctx) => (path === 'search' && f.settings?.search?.enabled && !db.get(`SELECT id FROM funnel_pages WHERE funnel_id = ? AND slug = 'search'`, f.id) ? searchPage(ctx, f) : undefined)];
 

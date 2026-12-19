@@ -8,7 +8,7 @@ import { PUSH_KINDS } from './push.js';
 import { callCost, describeAi, modelInfo } from '../services/werkstatt/aicost.js';
 import { SCOPES, newScopes, riskOf, type Manifest } from '../services/werkstatt/manifest.js';
 import { NAMES, STAGE_LABELS } from '../services/werkstatt/names.js';
-import { PLAN_SCHEMA, PLAN_SYSTEM, PLUGIN_SCHEMA, PLUGIN_SYSTEM, changeUser, parsePlan, parsePluginOutput, planUser, pluginUser, type ParsedPlan, type PluginDraft } from '../services/werkstatt/generate.js';
+import { PLAN_SCHEMA, PLAN_SYSTEM, PLUGIN_SCHEMA, PLUGIN_SYSTEM, changeUser, langRule, parsePlan, parsePluginOutput, planUser, pluginUser, type ParsedPlan, type PluginDraft } from '../services/werkstatt/generate.js';
 import { activateVersion, storeVersion, upsertInstall } from '../services/werkstatt/lifecycle.js';
 import { verificationText, verify } from '../services/werkstatt/logic.js';
 import { tell, type Tell } from '../services/werkstatt/notify.js';
@@ -23,6 +23,7 @@ import { probeSandbox } from '../services/werkstatt/sandbox.js';
 import { canManage, createPlugin, getPlugin, getVersion, nextVersion, setVersionMeta, versionsOf } from '../services/werkstatt/store.js';
 import { diffVersions } from '../services/werkstatt/diff.js';
 import { dataLang, dataText, type DataLang } from '../i18n/data.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { AI_SETTINGS_TEXTS } from '../i18n/data/ai-settings.js';
 import { AI_PROBLEM_TEXTS } from '../i18n/data/status.js';
 import { sandboxReason, werkstattEffort, werkstattScopes, werkstattText } from '../i18n/data/werkstatt.js';
@@ -298,7 +299,7 @@ export const werkstattModule: Module = {
         const u = owner(b);
         const loc = app.location(b.location_id);
         const [title, ...rest] = String(b.text).split('\n');
-        const system: SystemBlock[] = [{ text: PLAN_SYSTEM, cache: true }];
+        const system: SystemBlock[] = [{ text: PLAN_SYSTEM, cache: true }, { text: langRule(contentLang(app, b.location_id)) }];
         let repair: string | undefined;
         let plan: ParsedPlan | undefined;
         const rounds = 1 + loadPolicy(app).repair_rounds;
@@ -356,7 +357,7 @@ export const werkstattModule: Module = {
         log(id, attempt ? `Die KI überarbeitet das Plugin (Versuch ${attempt + 1} von ${rounds}) …` : 'Die KI schreibt das Plugin …');
         progress(id, attempt ? `Plugin wird überarbeitet (Versuch ${attempt + 1} von ${rounds})` : 'Die KI schreibt das Plugin', attempt + 1, rounds);
         const b = get(id)!;
-        const r = await ask(b, 'werkstatt_build', [{ text: PLUGIN_SYSTEM, cache: true }], input(repair).user, PLUGIN_SCHEMA, 14_000);
+        const r = await ask(b, 'werkstatt_build', [{ text: PLUGIN_SYSTEM, cache: true }, { text: langRule(contentLang(app, b.location_id)) }], input(repair).user, PLUGIN_SCHEMA, 14_000);
         const parsed = parsePluginOutput(r.text, version, keep);
         if (!parsed.ok) {
           repair = `Die Ausgabe war unbrauchbar: ${parsed.error}`;
@@ -702,7 +703,7 @@ export const werkstattModule: Module = {
       const problems = [...(can.ok ? [] : [can.reason]), ...(ai ? [ai] : []), ...(gatePlan ? [gatePlan] : []), ...(budget ? [budget] : []), ...(text && text.length < 8 ? ['Der Wunsch ist zu kurz (mindestens ein Satz).'] : [])];
       const [title, ...rest] = (text || 'Beispielwunsch').split('\n');
       const loc = app.location(ctx.locationId);
-      const sys = PLAN_SYSTEM;
+      const sys = `${PLAN_SYSTEM}\n\n${langRule(contentLang(app, ctx.locationId))}`;
       const usr = planUser({ title, body: rest.join('\n').trim(), locationName: loc?.name ?? '', inventory: inventory(ctx.locationId) });
       const sandbox = await probeSandbox();
       const gh = app.services.githubIssues as { hasToken?: (l: string) => boolean; defaultRepo?: (l: string) => string } | undefined;

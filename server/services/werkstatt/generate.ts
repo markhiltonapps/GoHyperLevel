@@ -73,10 +73,21 @@ Felder: name, slug, icon, description, category (${CATEGORY_KEYS.join('|')}), sc
 ${opsReference()}
 
 ## Regeln
-- title: kurzer Name der Lösung; summary: 1–3 Sätze, was der Nutzer danach hat (Deutsch, ohne Fachjargon); rationale: warum diese Stufe.
+- title: kurzer Name der Lösung; summary: 1–3 Sätze, was der Nutzer danach hat (in der Sprache aus „SPRACHE“, ohne Fachjargon); rationale: warum diese Stufe.
 - Wenn der Wunsch Dinge verlangt, die nicht möglich sind (Nachrichten versenden, Daten löschen, Zahlungen, externe Dienste, Netzwerkzugriff), lass sie weg und nenne es in notes. Plugins können keine Nachrichten senden.
 - Workflows werden als Entwurf angelegt, Agenten privat – erwähne in notes, was der Nutzer danach noch prüfen oder einschalten muss.
-- Höchstens 12 Schritte. Namen und Texte auf Deutsch.`;
+- Höchstens 12 Schritte. Namen und Texte in der Sprache, die der Abschnitt „SPRACHE“ nennt.`;
+
+/**
+ * The language the Werkstatt writes what it builds in (names, labels, choices, button and thank-you texts, messages, notes):
+ * the sub-account's content language (i18n/content-lang.ts). A separate system block after the cached rules, so both
+ * languages share the cache.
+ */
+export function langRule(lang: 'de' | 'en'): string {
+  return lang === 'en'
+    ? 'SPRACHE: Englisch (US). Schreibe ALLES, was du anlegst oder dem Nutzer zeigst, auf Englisch: Namen von Formularen, Workflows, Agenten, Tags, Feldern und Pipelines, Feldbezeichnungen, Auswahlwerte, Button- und Danke-Texte, Nachrichten- und Aufgabentexte, Prompts von Agenten, Oberflächentexte eines Plugins sowie title, summary, notes und changelog. Diese Regel geht jeder anderen Sprachangabe vor.'
+    : 'SPRACHE: Deutsch.';
+}
 
 export const PLAN_SCHEMA = {
   type: 'object',
@@ -154,7 +165,7 @@ export const PLUGIN_SYSTEM = `Du bist Entwickler:in in der ${NAMES.werkstatt} ei
 ${AUTHORING_GUIDE}
 
 ## Ausgabe
-Liefere das Manifest (Felder wie beschrieben; version setzt der Server), ui_html (leer, wenn es keine Oberfläche gibt), server_js (nur bei server_mode "script"), steps_json (nur bei "declarative", sonst ""), changelog (ein Satz, Deutsch) und notes (Hinweise für den Nutzer). Größenlimits: ui_html ${SIZE_LIMITS.ui / 1000} KB, server_js ${SIZE_LIMITS.server / 1000} KB.`;
+Liefere das Manifest (Felder wie beschrieben; version setzt der Server), ui_html (leer, wenn es keine Oberfläche gibt), server_js (nur bei server_mode "script"), steps_json (nur bei "declarative", sonst ""), changelog (ein Satz, in der Sprache aus „SPRACHE“) und notes (Hinweise für den Nutzer). Größenlimits: ui_html ${SIZE_LIMITS.ui / 1000} KB, server_js ${SIZE_LIMITS.server / 1000} KB.`;
 
 const entryProps = {
   id: str,

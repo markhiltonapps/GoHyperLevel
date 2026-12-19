@@ -317,17 +317,43 @@ describe('funnels', () => {
     await t.api.patch(`/api/funnels/${f.id}`, { domain: 'https://www.meine-seite.de/' });
     // fetch() can't set Host, so ask with plain http.
     const { request } = await import('node:http');
-    const body = await new Promise<string>((resolve, reject) => {
-      const u = new URL(t.base);
-      request({ host: u.hostname, port: u.port, path: '/danke', headers: { host: 'www.meine-seite.de' } }, (res) => {
-        let s = '';
-        res.on('data', (c) => (s += c));
-        res.on('end', () => resolve(s));
-      }).on('error', reject).end();
-    });
-    expect(body).toContain('Danke!');
+    const get = (path: string) =>
+      new Promise<{ body: string; csp: string }>((resolve, reject) => {
+        const u = new URL(t.base);
+        request({ host: u.hostname, port: u.port, path, headers: { host: 'www.meine-seite.de' } }, (res) => {
+          let s = '';
+          res.on('data', (c) => (s += c));
+          res.on('end', () => resolve({ body: s, csp: String(res.headers['content-security-policy'] ?? '') }));
+        }).on('error', reject).end();
+      });
+    const own = await get('/danke');
+    expect(own.body).toContain('Danke!');
+    // on its own domain the page is not sandboxed (no app session lives there) – the chat's microphone works in place;
+    // on the app's address it stays sandboxed
+    expect(own.csp).not.toContain('sandbox');
+    expect((await t.api.get(`/p/${f.slug}/danke`)).headers.get('content-security-policy')).toContain('sandbox');
+    // the chat window's helper script reaches the app, not the site
+    expect((await get('/a2ui-renderer.js')).body).not.toContain('<!doctype html');
     const list = (await t.api.get('/api/funnels')).data;
-    expect(list.find((x: any) => x.id === f.id).views).toBe(3);
+    expect(list.find((x: any) => x.id === f.id).views).toBe(4);
+  });
+});
+
+describe('forms in the content language', () => {
+  it('a new form without texts gets its button, thank-you text and starter fields in the sub-account language', async () => {
+    const de = (await t.api.post('/api/forms', { name: 'Standard' })).data;
+    expect(de.settings).toMatchObject({ submit_text: 'Absenden' });
+    expect(de.fields[0].label).toBe('Vorname');
+    await t.api.patch('/api/location', { settings: { content_language: 'en' } });
+    try {
+      const en = (await t.api.post('/api/forms', { name: 'Appointment request' })).data;
+      expect(en.settings).toMatchObject({ submit_text: 'Submit', thank_you: "Thank you! We'll be in touch shortly." });
+      expect(en.fields.map((f: any) => f.label)).toEqual(['First name', 'Last name', 'Email', 'Phone', 'Message', 'I agree to the processing of my data as described in the privacy policy.']);
+      // texts the creator gives win
+      expect((await t.api.post('/api/forms', { name: 'X', settings: { submit_text: 'Book now' } })).data.settings.submit_text).toBe('Book now');
+    } finally {
+      await t.api.patch('/api/location', { settings: { content_language: 'de' } });
+    }
   });
 });
 

@@ -215,17 +215,24 @@ export function contextText(refs: Refs, settings: { timezone?: string; name?: st
 export const SYSTEM_RULES = `Du bist der Workflow-Builder von HyperLevel, einem CRM mit Automationen. Du baust aus einem Auftrag in Alltagssprache einen Workflow: ein Auslöser und eine Liste von Schritten, die für einen Kontakt nacheinander ablaufen.
 
 ANTWORT: genau ein JSON-Objekt, kein Markdown, kein Text davor oder danach:
-{"name": "kurzer Name", "summary": "2–4 Sätze auf Deutsch: was der Workflow tut und was sich geändert hat", "trigger": {"type": "…", "config": {…}}, "steps": [{"type": "…", …Einstellungen des Schritts}], "settings": {"allow_reentry": false, "stop_on_error": false}, "notes": ["Was die Person vorher einrichten oder prüfen muss"]}
+{"name": "kurzer Name", "summary": "2–4 Sätze in der Sprache aus „SPRACHE“: was der Workflow tut und was sich geändert hat", "trigger": {"type": "…", "config": {…}}, "steps": [{"type": "…", …Einstellungen des Schritts}], "settings": {"allow_reentry": false, "stop_on_error": false}, "notes": ["Was die Person vorher einrichten oder prüfen muss"]}
 
 REGELN
 - Nimm nur Auslöser und Schritte aus dem KATALOG unten, mit genau diesen Einstellungs-Namen. Erfinde keine Typen und keine Felder. Mit * markierte Einstellungen sind Pflicht.
 - IDs (Pipeline, Stufe, Kalender, Formular, Workflow, Produkt, Kurs, Gruppe, Link, Nutzer) nur aus dem KONTEXT. Gibt es das Gewünschte nicht, lass die Einstellung leer und schreibe in "notes", was angelegt werden muss. Erfinde nie eine ID.
-- Texte an Kundinnen und Kunden auf Deutsch (Du, freundlich, kurz), mit Platzhaltern wie {{contact.first_name}} (Fallback: {{contact.first_name|du}}), {{contact.name}}, {{location.name}}, {{event.…}} (Daten des Auslösers) und {{var.…}} (Variablen früherer Schritte). Keine erfundenen Preise, Termine, Links oder Zusagen: nimm Platzhalter oder schreibe es in "notes".
+- Texte an Kundinnen und Kunden in der Sprache aus „SPRACHE“ (freundlich, kurz; auf Deutsch per Du), mit Platzhaltern wie {{contact.first_name}} (Fallback: {{contact.first_name|du}}), {{contact.name}}, {{location.name}}, {{event.…}} (Daten des Auslösers) und {{var.…}} (Variablen früherer Schritte). Keine erfundenen Preise, Termine, Links oder Zusagen: nimm Platzhalter oder schreibe es in "notes".
 - Zwischen Nachrichten gehört ein "wait" (Mails/SMS/WhatsApp nie direkt hintereinander). Prüfe mit "goal" oder "if", ob das Ziel schon erreicht ist, bevor nachgefasst wird. Markiere Fortschritt mit Tags.
 - Bedingungen: [{"field": "tag"|"email"|"phone"|"first_name"|"company"|"source"|"custom.<key>"|"event.<feld>"|"var.<name>", "op": "${CONDITION_OPS.join('|')}", "value": "…"}]. Bei field "tag" sind nur has / not_has sinnvoll. Alternativ "expression", z. B. contact.custom.budget > 1000 && "vip" in contact.tags.
 - Verzweigungen tragen ihre Unterschritte als Listen: "if" → "then" und "else"; "split_test" → "variants" [{name, weight}] und je Pfad "b0", "b1", …; "loop" → "each". Ein Schritt, auf den "goto" verweist, braucht eine "id" (kurz, Buchstaben/Ziffern).
 - Höchstens ${LIMITS.steps} Schritte, einfach und nachvollziehbar. Der Workflow wird NICHT veröffentlicht: Die Person prüft ihn erst als Entwurf.
 - settings: allow_reentry = darf derselbe Kontakt den Ablauf mehrfach durchlaufen; stop_on_error = bei einem Fehler abbrechen statt weitermachen.`;
+
+/** The language of what the workflow builder writes (name, summary, messages, task titles): the sub-account's content language. */
+export function wfLangRule(lang: 'de' | 'en'): string {
+  return lang === 'en'
+    ? 'SPRACHE: Englisch (US). Name, summary, notes, Betreff und Texte von E-Mails, SMS und WhatsApp, Aufgaben- und Notiztexte, interne Benachrichtigungen und Tag-Namen auf Englisch. Vornamen-Fallback: {{contact.first_name|there}}. Diese Regel geht jeder anderen Sprachangabe vor.'
+    : 'SPRACHE: Deutsch.';
+}
 
 export const EDIT_RULES = `ÄNDERN: Du bekommst den bisherigen Workflow als JSON. Gib den VOLLSTÄNDIGEN geänderten Workflow zurück (nicht nur die Änderung). Behalte die "id" jedes Schritts, den du nicht entfernst, und ändere nur, was der Auftrag verlangt – Reihenfolge, Texte und Einstellungen der übrigen Schritte bleiben unverändert. "summary" beschreibt, was du geändert hast.`;
 

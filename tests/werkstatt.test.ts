@@ -236,6 +236,20 @@ describe('stage 1 „Einrichtung“: built from existing blocks, only in the req
     expect((await member('GET', `/api/werkstatt/wishes/${w.data.wish.id}`)).data).toHaveLength(1);
     expect((await member('POST', '/api/werkstatt/builds', { wish_id: 'nope' })).status).toBe(404);
   });
+
+  it('builds in the content language of the sub-account (names, labels, texts)', async () => {
+    const sys = () => (aiCalls.at(-1).system as { text: string }[]).map((x) => x.text).join('\n');
+    await planned(admin);
+    expect(sys()).toContain('SPRACHE: Deutsch.');
+    expect((await admin('PATCH', '/api/location', { settings: { content_language: 'en' } })).status).toBe(200);
+    try {
+      await planned(admin, 'I want to manage call-back requests from my customers.');
+      expect(sys()).toContain('SPRACHE: Englisch (US)');
+      expect(sys()).not.toContain('Namen und Texte auf Deutsch');
+    } finally {
+      await admin('PATCH', '/api/location', { settings: { content_language: 'de' } });
+    }
+  });
 });
 
 describe('stage 2 „Mini-App“: a sandboxed plugin, private for the requester first', () => {

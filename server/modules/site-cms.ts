@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { sandboxSitePage } from '../core/domains.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, html, notFound, str, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
@@ -224,11 +225,9 @@ export const siteCmsModule: Module = {
       },
     });
 
-    const SANDBOX = () => (app.services.siteServe as { sandbox: string }).sandbox;
-    const done = (r: RawResult): RawResult => {
-      r.headers['content-security-policy'] = SANDBOX();
+    const done = (r: RawResult, ctx: Ctx, f: { domain?: string | null }): RawResult => {
       r.headers['cache-control'] = 'private, no-cache';
-      return r;
+      return sandboxSitePage(r, ctx.req, f) as RawResult;
     };
 
     function listPage(ctx: Ctx, f: any, c: Coll): RawResult {
@@ -244,7 +243,7 @@ export const siteCmsModule: Module = {
       // The collection's own intro text goes above the list.
       if (s.intro) (page.blocks[0] as any).intro = s.intro;
       const canonical = collUrl(f, c);
-      return done(html(renderPage(app, f, page as any, false, { ctx, url: canonical })));
+      return done(html(renderPage(app, f, page as any, false, { ctx, url: canonical })), ctx, f);
     }
 
     function detailPage(ctx: Ctx, f: any, c: Coll, it: Item, preview = false): RawResult {
@@ -263,7 +262,7 @@ export const siteCmsModule: Module = {
         layout: {},
         blocks: fill(tpl) as Block[],
       };
-      return done(html(renderPage(app, f, page as any, false, { ctx, url: itemUrl(f, c, it), item: it.data, preview })));
+      return done(html(renderPage(app, f, page as any, false, { ctx, url: itemUrl(f, c, it), item: it.data, preview })), ctx, f);
     }
 
     /** `app.services.siteResolve`: /<collection> and /<collection>/<record>. */

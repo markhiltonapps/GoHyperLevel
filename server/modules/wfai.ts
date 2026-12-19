@@ -8,6 +8,7 @@ import {
   EDIT_RULES,
   LIMITS,
   SYSTEM_RULES,
+  wfLangRule,
   catalogText,
   checkWorkflow,
   contextText,
@@ -21,6 +22,7 @@ import {
   type WorkflowDraft,
 } from '../services/wfai.js';
 import type { Tool } from './mcp.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * KI-Workflow-Builder: "Wenn jemand … dann …" in Alltagssprache → ein Workflow. The AI (BYOK, routed under the use "Workflows",
@@ -180,7 +182,7 @@ export const wfaiModule: Module = {
       const l = app.location(loc);
       const system = [
         { text: `${SYSTEM_RULES}${base ? `\n\n${EDIT_RULES}` : ''}\n\nKATALOG\n${catalogText(actions, triggers)}`, cache: true },
-        { text: `KONTEXT DES SUB-ACCOUNTS\n${contextText(refs, { name: l?.name, timezone: l?.timezone })}` },
+        { text: `${wfLangRule(contentLang(app, loc, ctx.req))}\n\nKONTEXT DES SUB-ACCOUNTS\n${contextText(refs, { name: l?.name, timezone: l?.timezone })}` },
       ];
       const first = `AUFTRAG:\n${input.prompt}${base ? `\n\nBISHERIGER WORKFLOW (JSON):\n${baseJson}` : ''}`;
       let user = first;

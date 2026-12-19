@@ -34,8 +34,11 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
 
 1. The visitor presses the microphone button; the browser asks once for microphone access (the widget's iframe is allowed
    `microphone; autoplay`).
-   On a page of a HyperLevel website the page is served sandboxed (`content-security-policy: sandbox`, so its scripts never
-   reach the app's cookies), and the widget's frame inherits that sandbox. Browsers refuse the microphone in such a frame, so
+   On a page of a HyperLevel website **at the app's address** (`/p/<site>`) the page is served sandboxed
+   (`content-security-policy: sandbox`, so its scripts never reach the app's cookies), and the widget's frame inherits that
+   sandbox. **On the site's own connected domain** there is no sandbox (no app session lives there: the app's cookies are
+   host-only and a site domain is never a login domain, `core/domains.ts`), so voice runs right in the chat window – connect
+   the domain under *Funnels & Websites → the site → Domain* for the best experience. Browsers refuse the microphone in such a frame, so
    there the button opens a small **talk window** (`/chat/:loc/frame?talk=1&v=<visitor>`, a top-level window that the
    sandbox's `allow-popups-to-escape-sandbox` lets out). It continues exactly the chat it was opened from – or, before the
    first message, starts a new one; it never picks up an older chat this browser kept. A chat the talk window starts is

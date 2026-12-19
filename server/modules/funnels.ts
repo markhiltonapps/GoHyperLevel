@@ -3,7 +3,7 @@ import { parseJson, parseRows } from '../core/db.js';
 import { bad, html, notFound, num, str, text, type Ctx } from '../core/http.js';
 import { messagePage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
-import { domainAlias, normalizeDomain } from '../core/domains.js';
+import { SITE_SANDBOX, domainAlias, normalizeDomain, sandboxSitePage } from '../core/domains.js';
 import { id, now, slugify } from '../core/util.js';
 import { cleanBlocks } from '../services/site-layout.js';
 import { pageUrl, renderPage, renderBlock } from '../services/site-render.js';
@@ -20,7 +20,7 @@ import { cleanPageLayout, cleanSiteSettings } from '../services/site-settings.js
 export { cleanBlocks, miniMarkdown, pageUrl, renderBlock, renderPage };
 export type { Block };
 
-const SANDBOX = 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation allow-modals';
+const SANDBOX = SITE_SANDBOX;
 
 const TEMPLATES: Record<string, { name: string; slug: string; blocks: Omit<Block, 'id'>[] }[]> = {
   leadmagnet: [
@@ -212,8 +212,7 @@ export const funnelsModule: Module = {
       app.services.siteMissed?.(ctx, f);
       const r = html(renderPage(app, f, page, false, { ctx, noindex: true }), 404);
       r.headers['cache-control'] = 'private, no-cache';
-      r.headers['content-security-policy'] = SANDBOX;
-      return r;
+      return sandboxSitePage(r, ctx.req, f);
     };
     app.services.siteNotFound = (ctx: Ctx, f: any) => notFoundPage(ctx, f, pagesOf(f.id));
 
@@ -271,10 +270,9 @@ export const funnelsModule: Module = {
         for (const fn of app.services.pageVisit) r.body = fn(ctx, f, page, String(r.body)) ?? r.body;
         if (!/no-store/.test(r.headers['cache-control'] ?? '')) r.headers['cache-control'] = 'private, no-cache';
       }
-      // Pages can carry the owner's custom code; sandboxing gives them an opaque origin so that
-      // code can never use a visiting admin's session against the API.
-      r.headers['content-security-policy'] = SANDBOX;
-      return r;
+      // Pages can carry the owner's custom code; on the app's address sandboxing gives them an opaque origin so that
+      // code can never use a visiting admin's session against the API – on the site's own domain there is none (core/domains.ts).
+      return sandboxSitePage(r, ctx.req, f);
     };
     const bySlug = (slug: string) => parseJson(db.get('SELECT * FROM funnels WHERE slug = ?', slug), ['settings']);
     const gone = () => html(messagePage('Nicht gefunden', 'Diese Seite gibt es nicht.'), 404);
@@ -295,7 +293,7 @@ export const funnelsModule: Module = {
       // Both halves of a www pair reach the funnel (example.de and www.example.de).
       const f = db.get('SELECT slug FROM funnels WHERE domain = ? OR domain = ?', host, domainAlias(host) ?? host);
       if (!f) return undefined;
-      if (path.startsWith('/api/') || /^\/(f|book|uploads|uploads-opt|i|r|u|chat|l|t|s)\//.test(path)) return path;
+      if (path.startsWith('/api/') || path === '/a2ui-renderer.js' || /^\/(f|book|uploads|uploads-opt|i|r|u|chat|l|t|s)\//.test(path)) return path;
       return `/p/${f.slug}${path === '/' ? '' : path}`;
     });
   },

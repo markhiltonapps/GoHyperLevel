@@ -34,6 +34,20 @@ export const DEFAULT_FIELDS: FormField[] = [
   { id: 'f5', type: 'textarea', label: 'Nachricht', name: 'message' },
   { id: 'f6', type: 'consent', label: 'Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.', name: 'consent', required: true },
 ];
+/** The same starter fields for a sub-account whose content language is English (i18n/content-lang.ts). */
+const DEFAULT_FIELDS_EN: FormField[] = [
+  { id: 'f1', type: 'text', label: 'First name', name: 'first_name', required: true },
+  { id: 'f2', type: 'text', label: 'Last name', name: 'last_name' },
+  { id: 'f3', type: 'email', label: 'Email', name: 'email', required: true },
+  { id: 'f4', type: 'phone', label: 'Phone', name: 'phone' },
+  { id: 'f5', type: 'textarea', label: 'Message', name: 'message' },
+  { id: 'f6', type: 'consent', label: 'I agree to the processing of my data as described in the privacy policy.', name: 'consent', required: true },
+];
+/** Button and thank-you text of a new form when its creator gives none – in the sub-account's content language. */
+const FORM_DEFAULTS = {
+  de: { submit_text: 'Absenden', thank_you: 'Danke! Wir melden uns in Kürze.' },
+  en: { submit_text: 'Submit', thank_you: "Thank you! We'll be in touch shortly." },
+};
 
 const RESIZE_SCRIPT = `<script>new ResizeObserver(()=>parent.postMessage({pghlHeight:document.documentElement.scrollHeight},'*')).observe(document.body);</script>`;
 
@@ -315,8 +329,9 @@ export const formsModule: Module = {
       return { ...withUrls(f), capabilities: { captcha: !!captchaKeys(app, f.location_id), stripe: !!app.services.stripeKey?.(f.location_id) } };
     });
     router.post('/api/forms', 'location', (ctx) => {
-      const settingsIn = { submit_text: 'Absenden', thank_you: 'Danke! Wir melden uns in Kürze.', tags: [], notify_team: true, ...(ctx.body.settings ?? {}) };
-      const fields = ctx.body.fields ? cleanFields(ctx.body.fields, { productOk: productOk(ctx.locationId), mode: modeOf(settingsIn) }) : DEFAULT_FIELDS;
+      const lang = contentLang(app, ctx.locationId, ctx.req);
+      const settingsIn = { ...FORM_DEFAULTS[lang], tags: [], notify_team: true, ...(ctx.body.settings ?? {}) };
+      const fields = ctx.body.fields ? cleanFields(ctx.body.fields, { productOk: productOk(ctx.locationId), mode: modeOf(settingsIn) }) : lang === 'en' ? DEFAULT_FIELDS_EN : DEFAULT_FIELDS;
       checkContactFields(fields);
       const settings = cleanFormSettings(settingsIn, fields);
       if (settings.theme !== undefined) settings.theme = cleanTheme(settings.theme);
