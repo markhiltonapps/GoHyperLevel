@@ -70,6 +70,20 @@ Technically, the JSON object of the reply then carries a field `booking` (`actio
 
 Technically, the model answers every chat message with a fixed JSON object (`reply`, `confidence`, `handoff`, `handoff_reason`, `lead {first_name, last_name, email, phone}`, `buying_intent`, `intent_summary`). The API enforces the schema (Structured Outputs), and the server also checks it strictly: unknown or missing fields, wrong types, invalid e-mail/phone number → no reply but a handover.
 
+### Website pages as knowledge
+
+**AI assistant → Knowledge → Include the text of your website pages** (on by default): the bot also gets the visible text of
+the pages of this sub-account's funnels and websites – headings, paragraphs, buttons, FAQ and price blocks; no custom HTML or
+scripts, no link targets, and no AI drafts that haven't been accepted yet. At most 80 pages (the most recently changed sites
+first), 3,000 characters per page and 12,000 in total. The badge shows how many pages are sent. So the chat bot – typed or
+[spoken](livechat-voice.md) – can answer questions about what the website says without the text being copied into the
+knowledge by hand.
+
+### Voice mode
+
+With **Settings → Live chat → Voice mode** on, visitors can talk to the chat bot: it hears the question and answers out loud,
+in short spoken sentences. Details in [livechat-voice.md](livechat-voice.md).
+
 ## E-mail drafts
 
 With **“Create a reply draft for incoming e-mails”**, every e-mail that arrives through a webhook gets a draft in the conversation (at most 30 per hour). E-mails are **never sent automatically** – check the draft, then **Send** or **Discard**. Mails picked up through IMAP sync or import don't trigger drafts.

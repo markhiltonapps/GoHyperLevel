@@ -310,6 +310,23 @@ function LiveChat() {
         </Field>
         <Check checked={s.ask_email ?? d.ask_email} onChange={(v) => setS({ ...s, ask_email: v })} label={t('Vor der ersten Nachricht nach Name und E-Mail fragen')} />
       </MoreFields>
+      <h3>{t('Sprachmodus')}</h3>
+      <Check checked={s.voice ?? false} onChange={(v) => setS({ ...s, voice: v })} label={t('Besucher können mit dem Chat sprechen (Mikrofon-Knopf)')} />
+      <p className="muted" style={{ marginTop: 4 }}>
+        {t('Der KI-Assistent antwortet kurz und gesprochen – er muss unter KI-Assistent für den Live-Chat eingeschaltet sein.')}{' '}
+        {d.voice_providers?.tts ? t('Vorlesen: eigener Sprach-Anbieter.') : t('Vorlesen: Stimme des Browsers (für natürlichere Stimmen einen Anbieter unter Stimme hinterlegen).')}{' '}
+        {d.voice_providers?.stt ? t('Spracherkennung: eigener Anbieter, auch in Firefox.') : t('Spracherkennung: im Browser (Chrome, Edge, Safari).')}
+      </p>
+      {(s.voice ?? false) && (
+        <div className="row">
+          <Field label={t('Vorlesen mit')}>
+            <Select value={s.voice_output ?? 'auto'} onChange={(v) => setS({ ...s, voice_output: v })} aria={t('Vorlesen mit')} options={[['auto', t('Eigener Anbieter, sonst Browser')], ['browser', t('Immer Stimme des Browsers')]]} />
+          </Field>
+          <Field label={t('Sprache der Erkennung')} hint={t('Leer: Sprache der Website bzw. des Browsers')}>
+            <Input value={s.voice_lang ?? ''} onChange={(v) => setS({ ...s, voice_lang: v })} placeholder={t('z. B. de-DE')} />
+          </Field>
+        </div>
+      )}
       <p>
         <button className="btn" onClick={() => save({ settings: { chat: s } })}>
           {t('Speichern')}

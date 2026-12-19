@@ -27,6 +27,7 @@ import {
   transcript,
   withDefaults,
   workflowTask,
+  VOICE_CHAT_SOURCE,
   type AiSettings,
   type BotLead,
   type BotOutput,
@@ -39,6 +40,7 @@ import { dataLang, dataText, localizeData } from '../i18n/data.js';
 import { AI_SETTINGS_TEXTS } from '../i18n/data/ai-settings.js';
 import type { Tool } from './mcp.js';
 import { getProfile } from './projects.js';
+import { pageText } from '../services/site-layout.js';
 
 /**
  * KI-Assistent (Conversation AI) per sub-account, on the Claude API with the customer's own key:
@@ -77,6 +79,9 @@ export const PURPOSES: Record<string, string> = {
 const BOT_SOURCE = 'KI-Assistent';
 const DRAFT_SOURCE = 'KI-Entwurf';
 const BOT_HOURLY_CAP = 120;
+/** How much website text goes into the knowledge: per page and in all (the knowledge block is cached by the model). */
+const SITE_PAGE_CHARS = 3000;
+const SITE_TEXT_CHARS = 12_000;
 const DRAFTS_HOURLY_CAP = 30;
 const KEY_RE = /^sk-ant-[A-Za-z0-9_-]{20,}$/;
 
@@ -301,6 +306,34 @@ export const aiAssistantModule: Module = {
       }
       return [...out.values()].slice(0, 60);
     };
+    /** The text of the website pages – newest sites first, unpublished AI drafts left out – as one knowledge section. */
+    const sitePages = (locId: string): { text: string; count: number } => {
+      let rows: { funnel_id: string; site: string; page: string; blocks: string }[] = [];
+      try {
+        rows = db.all('SELECT f.id AS funnel_id, f.name AS site, p.name AS page, p.blocks FROM funnel_pages p JOIN funnels f ON f.id = p.funnel_id WHERE p.location_id = ? ORDER BY f.updated_at DESC, p.position LIMIT 80', locId);
+      } catch {
+        return { text: '', count: 0 };
+      }
+      const isDraft = app.services.siteAiDrafts?.isDraft as ((funnelId: string) => boolean) | undefined;
+      const parts: string[] = [];
+      let used = 0;
+      for (const r of rows) {
+        if (isDraft?.(r.funnel_id)) continue;
+        let text = '';
+        try {
+          text = pageText(JSON.parse(r.blocks || '[]'));
+        } catch {
+          continue;
+        }
+        if (!text) continue;
+        if (text.length > SITE_PAGE_CHARS) text = `${text.slice(0, SITE_PAGE_CHARS).replace(/\s+\S*$/, '')} …`;
+        const part = `## ${r.site} – ${r.page}\n${text}`;
+        if (used + part.length > SITE_TEXT_CHARS) break;
+        parts.push(part);
+        used += part.length + 2;
+      }
+      return { text: parts.length ? `# Inhalte der Website-Seiten\n${parts.join('\n\n')}` : '', count: parts.length };
+    };
     const profileOf = (locId: string) => {
       try {
         return getProfile(app, locId);
@@ -318,7 +351,7 @@ export const aiAssistantModule: Module = {
           return '';
         }
       });
-      return knowledgeBlock({ locationName: loc.name, website: loc.website, settings: s, profile: s.use_project_profile ? profileOf(locId) : null, faqs: s.use_faq_blocks ? faqBlocks(locId) : [], extra });
+      return knowledgeBlock({ locationName: loc.name, website: loc.website, settings: s, profile: s.use_project_profile ? profileOf(locId) : null, faqs: s.use_faq_blocks ? faqBlocks(locId) : [], sitePages: s.use_site_pages ? sitePages(locId).text : '', extra });
     };
     const openOpps = (contactId: string) =>
       db
@@ -412,7 +445,7 @@ export const aiAssistantModule: Module = {
         open_now: isOpenAt(settings.business_hours, tz),
         bot_active_now: botActive(settings, tz) && hasKey(locId),
         provider: altProvider(locId) ? { id: altProvider(locId)!.provider ?? 'openai', label: altProvider(locId)!.label, model: altProvider(locId)!.model } : { id: 'anthropic', label: 'Anthropic', model: settings.model },
-        sources: { profile: !!(profileOf(locId)?.description || profileOf(locId)?.tagline), faq_count: faqBlocks(locId).length },
+        sources: { profile: !!(profileOf(locId)?.description || profileOf(locId)?.tagline), faq_count: faqBlocks(locId).length, page_count: sitePages(locId).count },
         usage: usageOut(locId, settings),
       };
     };
@@ -629,6 +662,8 @@ export const aiAssistantModule: Module = {
       const pending = messages.filter((m) => m.direction === 'in' && m.channel === 'chat' && (!st.answered_until || m.created_at > st.answered_until));
       if (!pending.length) return;
       const lastText = pending.map((m) => m.body).join('\n');
+      // Spoken in the widget's voice mode: the answer is read aloud, so it must be short and speakable.
+      const voice = pending[pending.length - 1].source === VOICE_CHAT_SOURCE;
       // Someone from the team wrote here recently: the person handles it.
       if (messages.some((m) => m.direction === 'out' && m.user_id && Date.parse(m.created_at) > Date.now() - 2 * 3600_000)) return;
       let contact = getContact(app, locId, conv.contact_id);
@@ -642,7 +677,7 @@ export const aiAssistantModule: Module = {
       try {
         const contactId = contact.id;
         const ask = (user: string, schema: Record<string, unknown>) => runAi({ locationId: locId, purpose: 'chat_bot', user, schema, contactId, conversationId: convId });
-        const prompt = `${visitorContext(locId, contact, messages, settings)}\n\n${botTask(settings, missingLead(contact))}`;
+        const prompt = `${visitorContext(locId, contact, messages, settings)}\n\n${botTask(settings, missingLead(contact), { voice })}`;
         // "Termin buchen" (modules/ai-booking.ts): with calendars released for the AI the bot may look up free times and book one.
         const turn = app.services.chatBotTurn as
           | undefined

@@ -3,13 +3,33 @@ import { HttpError, bad, html, notFound, str, text, clampLimit } from '../core/h
 import { jsonForScript, publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, token } from '../core/util.js';
+import { VOICE_CHAT_SOURCE } from '../services/ai-context.js';
 import { logActivity, upsertContact } from '../services/contacts.js';
 import { getOrCreateConversation, notifyTeam } from '../services/messaging.js';
+import { MAX_TTS_CHARS, asHttp, loadVoiceSettings, peekConnection, synthesize, transcribe } from '../services/voice-engine.js';
 
 /**
  * Live chat for any website: a bubble (widget.js) opens a small chat window (an iframe from this
  * server). Visitors' messages land in Konversationen; replies there (channel „Chat“) appear in the window.
+ *
+ * Voice mode (docs/livechat-voice.md): with `chat.voice` on, the window gets a microphone button. The visitor talks, the
+ * words become an ordinary chat message (source „Live-Chat (Sprache)“), the KI-Assistent's chat bot answers it as usual –
+ * knowledge, lead capture, booking, handoff – but briefly and speakable, and the window reads the answer aloud and listens
+ * again. Recognition runs in the browser (Web Speech API) or, where the browser has none, on the sub-account's own
+ * speech-to-text provider; the answer is spoken by the sub-account's own text-to-speech provider (Einstellungen → Stimme)
+ * or by the browser's voice.
  */
+
+/** A recording a visitor may send for transcription (browsers without speech recognition): about a minute of Opus. */
+export const MAX_VOICE_BYTES = 2 * 1024 * 1024;
+/** Spoken answers plus transcriptions per sub-account and day: the providers bill per use and the visitors are anonymous. */
+export const VOICE_DAILY_CAP = 1500;
+/** A spoken answer is fetched while the conversation is live – not for old messages. */
+const SPEECH_MAX_AGE_MS = 15 * 60_000;
+/** How long one "wait for the answer" request may be held open. */
+const MAX_WAIT_S = 25;
+const LANG_RE = /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/;
+const langOf = (v: unknown): string => (typeof v === 'string' && LANG_RE.test(v.trim()) ? v.trim() : '');
 
 const recent = new Map<string, number[]>();
 function limited(key: string, max = 30) {
@@ -19,6 +39,28 @@ function limited(key: string, max = 30) {
   recent.set(key, list);
   return list.length > max;
 }
+
+const daily = new Map<string, number>();
+/** Counts one paid voice call for the sub-account today; true when today's cap is used up. */
+function overDailyCap(locId: string): boolean {
+  const key = `${locId}:${new Date().toISOString().slice(0, 10)}`;
+  const n = (daily.get(key) ?? 0) + 1;
+  if (daily.size > 5000) daily.clear();
+  daily.set(key, n);
+  return n > VOICE_DAILY_CAP;
+}
+
+/** Chat text → what should be read aloud: no links, no markup, no emoji. */
+export function speakable(s: string): string {
+  return String(s ?? '')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[*_#`>|~]+/g, ' ')
+    .replace(/\p{Extended_Pictographic}\uFE0F?/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const speechCache = new Map<string, { mime: string; data: Buffer }>();
 
 export const livechatModule: Module = {
   name: 'livechat',
@@ -38,8 +80,33 @@ export const livechatModule: Module = {
     const settingsOf = (locId: string) => {
       const loc = app.location(locId);
       if (!loc) return undefined;
-      return { loc, chat: { enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, ...(loc.settings.chat ?? {}) } };
+      const chat = { enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, voice: false, voice_output: 'auto', voice_lang: '', ...(loc.settings.chat ?? {}) };
+      chat.voice = chat.voice === true;
+      if (chat.voice_output !== 'browser') chat.voice_output = 'auto';
+      chat.voice_lang = langOf(chat.voice_lang);
+      return { loc, chat };
     };
+    /** Which of the sub-account's own speech providers are set up (Einstellungen → Stimme / KI-Anbieter). */
+    const voiceProviders = (locId: string): { tts: boolean; stt: boolean } => {
+      try {
+        const v = loadVoiceSettings(app, locId);
+        return { tts: !!peekConnection(app, locId, 'audio_tts', v.tts.connection_id || null), stt: !!peekConnection(app, locId, 'stt', v.stt.connection_id || null) };
+      } catch {
+        return { tts: false, stt: false };
+      }
+    };
+    /** Voice mode of the widget: on, and whether the server speaks (else the browser) and transcribes (else only the browser). */
+    const voiceOf = (locId: string, chat: { voice: boolean; voice_output: string }) => {
+      if (!chat.voice) return { on: false, tts: false, stt: false };
+      const p = voiceProviders(locId);
+      return { on: true, tts: chat.voice_output !== 'browser' && p.tts, stt: p.stt };
+    };
+    const visitorOf = (locId: string, tok: unknown) => (tok ? db.get('SELECT * FROM chat_visitors WHERE token = ? AND location_id = ?', String(tok), locId) : undefined);
+
+    // A visitor's recording for transcription arrives as raw bytes (no session: the window is public).
+    const prevLimit = app.services.rawBodyLimit;
+    app.services.rawBodyLimit = (method: string, path: string, req: any, cookies: Record<string, string>): number | undefined =>
+      method === 'POST' && /^\/api\/public\/chat\/[^/]+\/transcribe$/.test(path) ? MAX_VOICE_BYTES + 1024 : prevLimit?.(method, path, req, cookies);
 
     router.get('/chat/:loc/widget.js', 'public', (ctx) => {
       const s = settingsOf(ctx.params.loc);
@@ -49,8 +116,8 @@ export const livechatModule: Module = {
 var cur=document.currentScript,base=cur?new URL(cur.src).origin:location.origin,loc=${jsonForScript(ctx.params.loc)};
 var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Chat öffnen');b.setAttribute('aria-expanded','false');b.innerHTML='💬';
 b.style.cssText='position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:${color};color:#fff;font-size:26px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:2147483646';
-var f=document.createElement('iframe');f.title='Chat';
-var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+encodeURIComponent(location.href)+'&a='+encodeURIComponent(window.pghlAttr||'')+'&r='+encodeURIComponent(document.referrer||'')};
+var f=document.createElement('iframe');f.title='Chat';f.setAttribute('allow','microphone; autoplay');
+var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+encodeURIComponent(location.href)+'&a='+encodeURIComponent(window.pghlAttr||'')+'&r='+encodeURIComponent(document.referrer||'')+'&l='+encodeURIComponent(document.documentElement.lang||'')};
 f.style.cssText='position:fixed;right:20px;bottom:90px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
 b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';b.innerHTML=open?'✕':'💬';b.setAttribute('aria-label',open?'Chat schließen':'Chat öffnen');b.setAttribute('aria-expanded',String(open))};
 document.body.appendChild(f);document.body.appendChild(b);})();`;
@@ -62,7 +129,16 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
     router.get('/chat/:loc/frame', 'public', (ctx) => {
       const s = settingsOf(ctx.params.loc);
       if (!s || !s.chat.enabled) return html('<p>Chat ist aus.</p>', 404);
-      const cfg = { loc: ctx.params.loc, greeting: s.chat.greeting, askEmail: !!s.chat.ask_email, page: ctx.query.get('page') ?? '', attr: ctx.query.get('a') ?? '', ref: ctx.query.get('r') ?? '' };
+      const cfg = {
+        loc: ctx.params.loc,
+        greeting: s.chat.greeting,
+        askEmail: !!s.chat.ask_email,
+        page: ctx.query.get('page') ?? '',
+        attr: ctx.query.get('a') ?? '',
+        ref: ctx.query.get('r') ?? '',
+        lang: s.chat.voice_lang || langOf(ctx.query.get('l')),
+        voice: voiceOf(s.loc.id, s.chat),
+      };
       const body = `
 <div id="app" style="display:flex;flex-direction:column;height:100vh">
   <div style="background:var(--brand);color:#fff;padding:14px 16px"><strong>${escapeHtml(s.chat.title)}</strong><div style="font-size:12px;opacity:.85">${escapeHtml(s.loc.name)}</div></div>
@@ -70,26 +146,84 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
   <form id="who" style="padding:10px;border-top:1px solid var(--line)" hidden>
     <input name="name" placeholder="Dein Name" aria-label="Dein Name" autocomplete="name" style="margin-bottom:6px"><input name="email" type="email" placeholder="E-Mail (für die Antwort)" aria-label="E-Mail (für die Antwort)" autocomplete="email" style="margin-bottom:6px">
   </form>
-  <form id="f" style="display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)"><input id="t" placeholder="Nachricht…" aria-label="Nachricht" autocomplete="off" required><button aria-label="Senden">➤</button></form>
+  <div id="vs" role="status" aria-live="polite" hidden><span class="dot" aria-hidden="true"></span><span id="vt"></span><button type="button" id="vx"></button></div>
+  <form id="f" style="display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)"><input id="t" placeholder="Nachricht…" aria-label="Nachricht" autocomplete="off" required><button type="button" id="mic" hidden aria-pressed="false">🎤</button><button aria-label="Senden">➤</button></form>
 </div>
-<style>.m{max-width:80%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:14px}.in{align-self:flex-end;background:var(--brand);color:#fff}.out{align-self:flex-start;background:#fff;border:1px solid var(--line)}.ui{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}</style>
+<style>.m{max-width:80%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:14px}.in{align-self:flex-end;background:var(--brand);color:#fff}.out{align-self:flex-start;background:#fff;border:1px solid var(--line)}.ui{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+#mic{background:#fff;color:var(--brand);border:1px solid var(--line)}#mic.on{background:#dc2626;border-color:#dc2626;color:#fff}
+#vs{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:#fff}#vs[hidden]{display:none}#vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vx{padding:4px 10px;min-height:32px;font-size:13px;background:#fff;color:var(--text);border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}#vs.listening .dot{background:#dc2626;animation:p 1.2s infinite}#vs.speaking .dot{background:var(--brand);animation:p 1.2s infinite}#vs.thinking .dot{background:#f59e0b}
+@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.dot{animation:none!important}}</style>
 <script src="/a2ui-renderer.js"></script>
 <script>
 var C=${jsonForScript(cfg)},key='pghl_chat_'+C.loc,vis=null,last='';
 try{vis=localStorage.getItem(key)}catch(e){}
-var box=document.getElementById('msgs'),who=document.getElementById('who');
+var lang=C.lang||navigator.language||'de',ui2=lang.slice(0,2).toLowerCase();
+var TX={de:{msg:'Nachricht…',name:'Dein Name',email:'E-Mail (für die Antwort)',send:'Senden',talk:'Sprechen',listening:'Ich höre zu …',thinking:'Einen Moment …',speaking:'Antwort wird gesprochen – tippen zum Unterbrechen',stop:'Beenden',denied:'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.',noSpeech:'Nichts gehört. Tippe aufs Mikrofon, um es noch mal zu versuchen.',noReply:'Das Team antwortet hier im Chat.',err:'Das ging gerade nicht. Bitte schreib uns.'},
+en:{msg:'Message…',name:'Your name',email:'Email (for our reply)',send:'Send',talk:'Talk',listening:'Listening …',thinking:'One moment …',speaking:'Speaking – tap to interrupt',stop:'End',denied:'No access to the microphone. Please allow it in your browser.',noSpeech:'I didn\\'t hear anything. Tap the microphone to try again.',noReply:'The team will answer here in the chat.',err:'That didn\\'t work. Please type your message.'},
+es:{msg:'Mensaje…',name:'Tu nombre',email:'Email (para responderte)',send:'Enviar',talk:'Hablar',listening:'Te escucho …',thinking:'Un momento …',speaking:'Respondiendo – toca para interrumpir',stop:'Terminar',denied:'Sin acceso al micrófono. Permítelo en tu navegador.',noSpeech:'No he oído nada. Toca el micrófono para intentarlo de nuevo.',noReply:'El equipo te responderá aquí en el chat.',err:'No ha funcionado. Escríbenos, por favor.'}};
+var T=TX[ui2]||TX.en;
+var box=document.getElementById('msgs'),who=document.getElementById('who'),inp=document.getElementById('t');
+inp.placeholder=T.msg;inp.setAttribute('aria-label',T.msg);document.querySelector('#f button[aria-label="Senden"]').setAttribute('aria-label',T.send);
+who.elements.name.placeholder=T.name;who.elements.name.setAttribute('aria-label',T.name);who.elements.email.placeholder=T.email;who.elements.email.setAttribute('aria-label',T.email);
 function add(dir,txt){var d=document.createElement('div');d.className='m '+dir;d.textContent=txt;box.appendChild(d);box.scrollTop=box.scrollHeight}
 async function a2(msg){var r=await fetch('/api/public/chat/'+C.loc+'/a2ui',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visitor:vis,message:msg})});var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'Das ging gerade nicht.');return j}
 function ui(msgs){if(!window.HLA2UI)return;var d=document.createElement('div');d.className='ui';box.appendChild(d);window.HLA2UI.mount(d,msgs,{send:function(m){return a2(m).then(function(j){setTimeout(poll,300);return j.messages||[]})},callAgent:function(m){return a2(m).then(function(j){return j.message})}});box.scrollTop=box.scrollHeight}
 add('out',C.greeting);
 if(C.askEmail&&!vis)who.hidden=false;
-async function poll(){if(!vis)return;try{var r=await fetch('/api/public/chat/'+C.loc+'/messages?visitor='+encodeURIComponent(vis)+'&after='+encodeURIComponent(last));var j=await r.json();(j.messages||[]).forEach(function(m){last=m.created_at;add(m.direction==='in'?'in':'out',m.body);if(m.ui)ui(m.ui)})}catch(e){}}
-document.getElementById('f').onsubmit=async function(e){e.preventDefault();var t=document.getElementById('t'),txt=t.value.trim();if(!txt)return;t.value='';
-var data={body:txt,visitor:vis,page:C.page,attr:C.attr,ref:C.ref};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
-var r=await fetch('/api/public/chat/'+C.loc+'/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});var j=await r.json();
-if(!r.ok){add('out',j.error||'Senden ging nicht.');return}
-if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;await poll()};
-poll();setInterval(poll,4000);
+var inflight=null,armed=false;
+function poll(wait){if(inflight)return inflight;if(!vis)return Promise.resolve();inflight=(async function(){try{var r=await fetch('/api/public/chat/'+C.loc+'/messages?visitor='+encodeURIComponent(vis)+'&after='+encodeURIComponent(last)+(wait?'&wait='+wait:''));var j=await r.json();(j.messages||[]).forEach(function(m){last=m.created_at;add(m.direction==='in'?'in':'out',m.body);if(m.ui)ui(m.ui);if(armed&&m.direction!=='in')say(m)})}catch(e){}finally{inflight=null}})();return inflight}
+async function send(txt,voice){var data={body:txt,visitor:vis,page:C.page,attr:C.attr,ref:C.ref,voice:!!voice};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
+var r=await fetch('/api/public/chat/'+C.loc+'/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});var j=await r.json().catch(function(){return{}});
+if(!r.ok){add('out',j.error||T.err);return false}
+if(j.visitor&&!vis){vis=j.visitor;try{localStorage.setItem(key,vis)}catch(e){}}who.hidden=true;return true}
+document.getElementById('f').onsubmit=async function(e){e.preventDefault();var txt=inp.value.trim();if(!txt)return;inp.value='';if(await send(txt,false))await poll()};
+poll();setInterval(function(){if(!vMode)poll()},4000);
+
+// --- voice mode ---------------------------------------------------------------------------------------------------
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+var vMode=false,phase='',rec=null,stream=null,audio=null,queue=[],idle=0,waitFrom=0;
+var mic=document.getElementById('mic'),vs=document.getElementById('vs'),vt=document.getElementById('vt'),vx=document.getElementById('vx');
+if(C.voice.on&&(SR||(C.voice.stt&&canRec))){mic.hidden=false;mic.setAttribute('aria-label',T.talk);mic.title=T.talk;vx.textContent=T.stop}
+function show(p,msg){phase=p;vs.className=p;vs.hidden=!msg;vt.textContent=msg||'';mic.classList.toggle('on',vMode);mic.setAttribute('aria-pressed',String(vMode))}
+function once(fn){var done=false;return function(){if(!done){done=true;fn()}}}
+function stopSpeaking(){try{if(audio){audio.onended=audio.onerror=null;audio.pause()}}catch(e){}audio=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function stopListening(){var r=rec;rec=null;try{if(r&&r.abort)r.abort();else if(r&&r.state&&r.state!=='inactive')r.stop()}catch(e){}}
+function endVoice(msg){vMode=false;armed=false;queue=[];stopListening();stopSpeaking();if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}show('',msg||'')}
+mic.onclick=function(){if(!vMode){vMode=true;idle=0;listen()}else if(phase==='speaking'){queue=[];stopSpeaking();listen()}else endVoice()};
+vx.onclick=function(){endVoice()};
+function noSpeech(){idle++;if(idle>=2)endVoice(T.noSpeech);else listen()}
+function listen(){if(!vMode)return;show('listening',T.listening);if(SR)recognize();else record()}
+function recognize(){var r=new SR(),heard='';rec=r;r.lang=lang;r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+r.onresult=function(e){var live='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)heard+=e.results[i][0].transcript;else live+=e.results[i][0].transcript}vt.textContent=(heard+live)||T.listening};
+r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){rec=null;endVoice(T.denied)}};
+r.onend=function(){if(rec!==r||!vMode)return;rec=null;var txt=heard.trim();if(txt)talk(txt);else noSpeech()};
+try{r.start()}catch(e){endVoice(T.err)}}
+async function record(){try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return endVoice(T.denied)}
+if(!vMode)return;var AC=window.AudioContext||window.webkitAudioContext,ac=AC?new AC():null,an=null,buf=null;
+if(ac){an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);buf=new Uint8Array(an.fftSize)}
+var mr=new MediaRecorder(stream),chunks=[],heard=!ac,quiet=Date.now(),start=Date.now();rec=mr;
+mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+var iv=setInterval(function(){var t=Date.now();if(an){an.getByteTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++){var x=(buf[i]-128)/128;sum+=x*x}if(Math.sqrt(sum/buf.length)>0.04){heard=true;quiet=t}}
+if((heard&&an&&t-quiet>1300)||t-start>20000||(!heard&&t-start>8000)){clearInterval(iv);if(mr.state!=='inactive')mr.stop()}},100);
+mr.onstop=async function(){clearInterval(iv);if(ac)ac.close();if(rec!==mr||!vMode)return;rec=null;if(!heard||!chunks.length)return noSpeech();
+show('thinking',T.thinking);var blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+try{var r=await fetch('/api/public/chat/'+C.loc+'/transcribe?language='+encodeURIComponent(lang),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});var j=await r.json().catch(function(){return{}});
+if(!r.ok)throw new Error(j.error||'');if(j.text&&j.text.trim())talk(j.text.trim());else noSpeech()}catch(e){endVoice(T.err)}};
+mr.start(250)}
+async function talk(txt){if(!vMode)return;idle=0;show('thinking',T.thinking);if(!(await send(txt,true)))return endVoice(T.err);armed=true;waitFrom=Date.now();
+while(vMode&&phase==='thinking'&&Date.now()-waitFrom<30000){await poll(20);if(phase==='thinking')await new Promise(function(r){setTimeout(r,250)})}
+if(vMode&&phase==='thinking')endVoice(T.noReply)}
+function say(m){queue.push(m);if(phase!=='speaking')next()}
+function next(){if(!vMode)return;var m=queue.shift();if(!m)return listen();show('speaking',T.speaking);var txt=String(m.body||'').replace(/https?:\\/\\/\\S+/g,' ').replace(/[*_#\`>|~]+/g,' ').trim();
+if(!txt)return next();var go=once(next);
+if(C.voice.tts&&vis&&m.created_at){var a=new Audio('/api/public/chat/'+C.loc+'/speech?visitor='+encodeURIComponent(vis)+'&at='+encodeURIComponent(m.created_at)+'&lang='+encodeURIComponent(lang));audio=a;
+var fallback=once(function(){if(audio===a){audio=null;browserSay(txt,go)}});a.onended=go;a.onerror=fallback;a.play().catch(fallback)}else browserSay(txt,go)}
+function browserSay(txt,done){var s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance)return done();var u=new SpeechSynthesisUtterance(txt);u.lang=lang;
+var vv=(s.getVoices()||[]).filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(ui2)===0});
+var best=vv.filter(function(v){return /natural|neural|online|premium|enhanced/i.test(v.name)})[0]||vv[0];if(best)u.voice=best;
+u.onend=done;u.onerror=done;s.cancel();s.speak(u)}
 </script>`;
       return html(publicPage({ title: s.chat.title, body, color: s.chat.color, embed: true, head: '<style>.wrap{padding:0!important;max-width:none}#who input,#f input{padding:9px 11px}#f button{padding:9px 14px;min-width:44px;min-height:44px}</style>' }));
     });
@@ -99,7 +233,7 @@ poll();setInterval(poll,4000);
       const s = settingsOf(ctx.params.loc);
       if (!s || !s.chat.enabled) throw notFound();
       const body = str(ctx.body.body, 'Nachricht', { required: true, max: 4000 });
-      let visitor = ctx.body.visitor ? db.get('SELECT * FROM chat_visitors WHERE token = ? AND location_id = ?', String(ctx.body.visitor), s.loc.id) : undefined;
+      let visitor = visitorOf(s.loc.id, ctx.body.visitor);
       if (!visitor) {
         const email = str(ctx.body.email, 'E-Mail', { max: 200 });
         if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Bitte eine gültige E-Mail angeben');
@@ -110,7 +244,9 @@ poll();setInterval(poll,4000);
       }
       const conversationId = getOrCreateConversation(app, s.loc.id, visitor.contact_id);
       const wasQuiet = !db.get(`SELECT id FROM messages WHERE conversation_id = ? AND channel = 'chat' AND created_at > ?`, conversationId, new Date(Date.now() - 3600_000).toISOString());
-      const msg = { id: id(), location_id: s.loc.id, conversation_id: conversationId, contact_id: visitor.contact_id, channel: 'chat', direction: 'in', subject: '', body, status: 'received', error: '', source: 'Live-Chat', created_at: now() };
+      // Spoken in the voice mode: the bot keeps its answer short and speakable (modules/ai-assistant.ts).
+      const source = ctx.body.voice === true && s.chat.voice ? VOICE_CHAT_SOURCE : 'Live-Chat';
+      const msg = { id: id(), location_id: s.loc.id, conversation_id: conversationId, contact_id: visitor.contact_id, channel: 'chat', direction: 'in', subject: '', body, status: 'received', error: '', source, created_at: now() };
       db.insert('messages', msg);
       db.run('UPDATE conversations SET last_message_at = ?, last_message = ?, unread = unread + 1 WHERE id = ?', msg.created_at, body.slice(0, 140), conversationId);
       logActivity(app, s.loc.id, visitor.contact_id, 'chat.received', 'Chat-Nachricht');
@@ -119,27 +255,87 @@ poll();setInterval(poll,4000);
       return { ok: true, visitor: visitor.token };
     });
 
-    router.get('/api/public/chat/:loc/messages', 'public', (ctx) => {
-      const v = db.get('SELECT * FROM chat_visitors WHERE token = ? AND location_id = ?', String(ctx.query.get('visitor') ?? ''), ctx.params.loc);
+    router.get('/api/public/chat/:loc/messages', 'public', async (ctx) => {
+      const v = visitorOf(ctx.params.loc, ctx.query.get('visitor') ?? '');
       if (!v) return { messages: [] };
       const after = ctx.query.get('after') || '';
-      const rows = db.all<{ id: string; direction: string; body: string; created_at: string }>(
-        // Only from this visitor's own start: somebody who types a known address into the widget joins that contact, but never
-        // reads the chats that happened before (docs/security-review-2026-10.md, O-2).
-        `SELECT id, direction, body, created_at FROM messages WHERE contact_id = ? AND channel = 'chat' AND created_at > ? AND created_at >= ? ORDER BY created_at LIMIT ?`,
-        v.contact_id,
-        after,
-        v.created_at,
-        clampLimit(ctx.query.get('limit'), 200, 500),
-      );
+      const limit = clampLimit(ctx.query.get('limit'), 200, 500);
+      const load = () =>
+        db.all<{ id: string; direction: string; body: string; created_at: string }>(
+          // Only from this visitor's own start: somebody who types a known address into the widget joins that contact, but never
+          // reads the chats that happened before (docs/security-review-2026-10.md, O-2).
+          `SELECT id, direction, body, created_at FROM messages WHERE contact_id = ? AND channel = 'chat' AND created_at > ? AND created_at >= ? ORDER BY created_at LIMIT ?`,
+          v.contact_id,
+          after,
+          v.created_at,
+          limit,
+        );
+      let rows = load();
+      // `wait` (seconds): the voice mode holds the request open until the answer is there, instead of polling every few seconds.
+      const wait = Math.min(MAX_WAIT_S, Math.max(0, Math.floor(Number(ctx.query.get('wait')) || 0)));
+      const until = Date.now() + wait * 1000;
+      while (!rows.length && Date.now() < until && !ctx.req.destroyed) {
+        await new Promise((r) => setTimeout(r, 350));
+        rows = load();
+      }
       // Interfaces under the bot's answers (A2UI 1.0, modules/a2ui.ts), e.g. the appointment picker.
       const ui: Map<string, unknown[]> = app.services.a2ui?.forMessages(rows.map((r) => r.id)) ?? new Map();
+      // Message ids stay on the server; the voice mode names an answer by its time (GET …/speech?at=).
       return { messages: rows.map(({ id: mid, ...m }) => (ui.has(mid) ? { ...m, ui: ui.get(mid) } : m)) };
+    });
+
+    /** An answer in this visitor's chat (named by its time), read aloud by the sub-account's own text-to-speech provider (voice mode). */
+    router.get('/api/public/chat/:loc/speech', 'public', async (ctx) => {
+      if (limited(`speech:${ctx.ip}`, 30)) throw new HttpError(429, 'Zu viele Anfragen – kurz warten');
+      const s = settingsOf(ctx.params.loc);
+      if (!s || !s.chat.enabled || !voiceOf(s.loc.id, s.chat).tts) throw notFound();
+      const v = visitorOf(s.loc.id, ctx.query.get('visitor'));
+      if (!v) throw notFound();
+      const m = db.get<{ id: string; body: string; created_at: string }>(
+        `SELECT id, body, created_at FROM messages WHERE created_at = ? AND location_id = ? AND contact_id = ? AND channel = 'chat' AND direction = 'out' AND created_at >= ? ORDER BY id LIMIT 1`,
+        String(ctx.query.get('at') ?? ''),
+        s.loc.id,
+        v.contact_id,
+        v.created_at,
+      );
+      if (!m || Date.parse(m.created_at) < Date.now() - SPEECH_MAX_AGE_MS) throw notFound();
+      let out = speechCache.get(m.id);
+      if (!out) {
+        const words = speakable(m.body).slice(0, MAX_TTS_CHARS);
+        if (!words) throw notFound();
+        if (overDailyCap(s.loc.id)) throw new HttpError(429, 'Tageslimit für Sprachausgabe erreicht');
+        try {
+          const r = await synthesize(app, { locationId: s.loc.id, text: words, language: langOf(ctx.query.get('lang')) || undefined });
+          out = { mime: r.mime, data: r.data };
+        } catch (e) {
+          throw asHttp(e);
+        }
+        if (speechCache.size >= 40) speechCache.delete(speechCache.keys().next().value as string);
+        speechCache.set(m.id, out);
+      }
+      return { __raw: true, status: 200, headers: { 'content-type': out.mime, 'content-length': String(out.data.length), 'cache-control': 'private, max-age=600', 'x-content-type-options': 'nosniff' }, body: out.data };
+    });
+
+    /** A visitor's recording → text, for browsers without their own speech recognition (voice mode, own STT provider). */
+    router.post('/api/public/chat/:loc/transcribe', 'public', async (ctx) => {
+      if (limited(`stt:${ctx.ip}`, 20)) throw new HttpError(429, 'Zu viele Anfragen – kurz warten');
+      const s = settingsOf(ctx.params.loc);
+      if (!s || !s.chat.enabled || !voiceOf(s.loc.id, s.chat).stt) throw notFound();
+      const audio = ctx.rawBuffer;
+      if (!audio?.length) throw bad('Aufnahme fehlt');
+      if (audio.length > MAX_VOICE_BYTES) throw new HttpError(413, 'Aufnahme ist zu lang');
+      if (overDailyCap(s.loc.id)) throw new HttpError(429, 'Tageslimit für Spracherkennung erreicht');
+      try {
+        const r = await transcribe(app, { locationId: s.loc.id, audio, hint: String(ctx.req.headers['content-type'] ?? ''), language: langOf(ctx.query.get('language')) || undefined });
+        return { text: r.text.slice(0, 4000) };
+      } catch (e) {
+        throw asHttp(e);
+      }
     });
 
     router.get('/api/livechat', 'location', (ctx) => {
       const s = settingsOf(ctx.locationId)!;
-      return { ...s.chat, embed: `<script src="${app.baseUrl()}/chat/${ctx.locationId}/widget.js" async></script>` };
+      return { ...s.chat, embed: `<script src="${app.baseUrl()}/chat/${ctx.locationId}/widget.js" async></script>`, voice_providers: voiceProviders(ctx.locationId) };
     });
   },
 };

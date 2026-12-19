@@ -206,6 +206,7 @@ export function AiSettings() {
           </Field>
           <Check checked={s.use_project_profile} onChange={(v) => set({ use_project_profile: v })} label={<>{t('Projekt-Steckbrief mitschicken')} {d.sources.profile ? <Badge tone="green">vorhanden</Badge> : <Badge>leer</Badge>}</>} />
           <Check checked={s.use_faq_blocks} onChange={(v) => set({ use_faq_blocks: v })} label={<>{t('FAQ-Blöcke aus Funnels & Websites mitschicken')} <Badge tone={d.sources.faq_count ? 'green' : 'gray'}>{d.sources.faq_count} {t('Fragen')}</Badge></>} />
+          <Check checked={s.use_site_pages ?? true} onChange={(v) => set({ use_site_pages: v })} label={<>{t('Texte der Website-Seiten mitschicken')} <Badge tone={d.sources.page_count ? 'green' : 'gray'}>{d.sources.page_count ?? 0} {t('Seiten')}</Badge></>} />
           <p className="muted small">{t('Kontaktdaten, die letzten 20 Nachrichten und dieses Wissen gehen bei jeder Anfrage an Claude; Schlüssel, Passwörter, Kartennummern und IBANs werden vorher entfernt. Das Wissen wird zwischengespeichert (Prompt-Caching), wiederholte Anfragen kosten dafür nur einen Bruchteil.')}</p>
           {saveBtn}
         </div>

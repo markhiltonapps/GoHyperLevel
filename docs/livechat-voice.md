@@ -1,0 +1,49 @@
+# Live chat voice mode
+
+Visitors of a website or funnel can **talk** to the live chat instead of typing: they press the microphone button, ask their
+question out loud, and the [AI assistant's chat bot](ai-assistant.md#live-chat-bot) answers with a short spoken reply – the
+same bot, the same knowledge (questions & answers, free text, FAQ blocks and
+[the text of the website pages](ai-assistant.md#website-pages-as-knowledge)), the same handover to the team. Every spoken
+question and answer also lands in **Conversations** as normal chat messages, so the team sees the whole talk.
+
+## Setup
+
+1. **Settings → AI assistant:** add an AI key (Claude or OpenAI) and set **Live chat bot** to *Always* (or *Outside business
+   hours*). Without the bot, voice mode has nobody to talk to.
+2. **Settings → Live chat:** turn on the live chat and, under **Voice mode**, *Visitors can talk to the chat*.
+3. Put the chat on the website: tick **Show live chat** in the funnel settings, or paste the embed code before `</body>` of
+   any other site.
+4. Optional: add a speech provider under **Settings → Voice** (OpenAI, ElevenLabs …, see [AI providers](ai-providers.md))
+   with *text-to-speech* for natural voices and *speech-to-text* for recognition in browsers without their own (Firefox).
+
+| Setting | Effect |
+| --- | --- |
+| Read aloud with | *Own provider, otherwise the browser* (default) or *Always the browser's voice* (no provider costs) |
+| Recognition language | A language tag such as `en-US` or `de-DE`; empty = the website's `<html lang>`, then the browser's language |
+
+## How a conversation runs
+
+1. The visitor presses the microphone button; the browser asks once for microphone access (the widget's iframe is allowed
+   `microphone; autoplay`).
+2. **Listening:** the browser's own speech recognition (Chrome, Edge, Safari) turns speech into text. Where there is none and a
+   speech-to-text provider is set up, the window records until the visitor pauses and sends the recording to
+   `POST /api/public/chat/:loc/transcribe` instead.
+3. The text is sent as a chat message marked as spoken (source *Live-Chat (Sprache)*). The bot then gets an extra rule: answer
+   in one or two short spoken sentences in the visitor's language, without links, lists or emoji, and spell out numbers and
+   times.
+4. The window waits for the answer (`GET …/messages?wait=25`, a long poll), reads it aloud – through the sub-account's
+   text-to-speech provider (`GET /api/public/chat/:loc/speech`) or the browser's voice – and listens again.
+5. Voice mode ends when the visitor presses the button again, after two silent turns, or when no answer arrives in time. Typing
+   works at any moment; typed messages get the normal chat rules.
+
+If the bot hands the conversation over to the team, the team's typed replies are read aloud too while voice mode is on.
+
+## Limits and privacy
+
+- Speech is generated only for answers in the visitor's own chat, at most 15 minutes old; answers are named by their time, so
+  message ids stay on the server. Generated audio is cached briefly in memory.
+- Rate limits per IP address: 30 spoken answers and 20 transcriptions a minute; recordings up to 2 MB (about a minute). Per
+  sub-account at most 1,500 spoken answers or transcriptions a day.
+- Recordings are not stored – only the recognized text, as a chat message. Provider costs run through the sub-account's own
+  keys, like every other voice feature.
+- Links, markdown and emoji are removed before an answer is read aloud; the chat shows the full text.

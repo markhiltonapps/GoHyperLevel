@@ -29,6 +29,8 @@ export interface AiSettings {
   knowledge_text: string;
   use_project_profile: boolean;
   use_faq_blocks: boolean;
+  /** The text of the sub-account's own website pages (Funnels & Websites) as knowledge. */
+  use_site_pages: boolean;
   business_hours: Record<DayKey, DayHours>;
   monthly_limit_usd: number;
   monthly_token_limit: number;
@@ -58,6 +60,7 @@ export function defaultSettings(): AiSettings {
     knowledge_text: '',
     use_project_profile: true,
     use_faq_blocks: true,
+    use_site_pages: true,
     business_hours: { mon: weekday(true), tue: weekday(true), wed: weekday(true), thu: weekday(true), fri: weekday(true), sat: weekday(false), sun: weekday(false) },
     monthly_limit_usd: 20,
     monthly_token_limit: 0,
@@ -107,6 +110,7 @@ export function cleanSettings(b: any, cur: AiSettings): AiSettings {
   }
   if (b.use_project_profile !== undefined) out.use_project_profile = bool(b.use_project_profile);
   if (b.use_faq_blocks !== undefined) out.use_faq_blocks = bool(b.use_faq_blocks);
+  if (b.use_site_pages !== undefined) out.use_site_pages = bool(b.use_site_pages);
   if (b.business_hours !== undefined) {
     if (!b.business_hours || typeof b.business_hours !== 'object') throw bad('Geschäftszeiten ungültig');
     for (const d of DAYS) {
@@ -371,7 +375,7 @@ export interface ProfileLike {
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max)} …` : s);
 
 /** The sub-account's knowledge: persona, facts, Q&A, free text, project profile, website FAQ. */
-export function knowledgeBlock(input: { locationName: string; website?: string; settings: AiSettings; profile?: ProfileLike | null; faqs?: { q: string; a: string }[]; extra?: string[] }): string {
+export function knowledgeBlock(input: { locationName: string; website?: string; settings: AiSettings; profile?: ProfileLike | null; faqs?: { q: string; a: string }[]; sitePages?: string; extra?: string[] }): string {
   const s = input.settings;
   const parts: string[] = [`# Unternehmen\nName: ${input.locationName}${input.website ? `\nWebsite: ${input.website}` : ''}\nDein Name im Chat: ${s.assistant_name}`];
   if (s.persona.trim()) parts.push(`# Tonfall und Persona\n${s.persona.trim()}`);
@@ -384,6 +388,7 @@ export function knowledgeBlock(input: { locationName: string; website?: string; 
     if (lines.length) parts.push(`# Projekt-Steckbrief\n${lines.join('\n')}`);
   }
   if (s.use_faq_blocks && input.faqs?.length) parts.push(`# FAQ von der Website\n${input.faqs.slice(0, 60).map((f) => `F: ${f.q}\nA: ${clip(f.a, 1500)}`).join('\n\n')}`);
+  if (s.use_site_pages && input.sitePages?.trim()) parts.push(input.sitePages.trim());
   // Knowledge other modules add (e.g. published help-center articles), each a ready "# …" section.
   for (const x of input.extra ?? []) if (x?.trim()) parts.push(clip(x.trim(), 30_000));
   return redactSecrets(parts.join('\n\n'));
@@ -475,9 +480,16 @@ export function suggestTask(channel: string, locationName: string, hint: string)
 export const SUMMARY_TASK =
   'Aufgabe: Fasse das Gespräch für das Team zusammen. "summary": 2–4 Sätze (Anliegen, Stand, offene Punkte). "next_step": der sinnvollste nächste Schritt für das Team in einem Satz (leer, wenn nichts zu tun ist).';
 
-export function botTask(s: AiSettings, missing: string[]): string {
+/** Source of a visitor's chat message spoken in the widget's voice mode (modules/livechat.ts): the bot answers for reading aloud. */
+export const VOICE_CHAT_SOURCE = 'Live-Chat (Sprache)';
+
+/** Extra rule when the visitor talks to the bot in the chat's voice mode: the answer is read aloud. */
+export const VOICE_RULE =
+  'Der Besucher spricht mit dir (Sprachmodus des Chats) – deine Antwort wird vorgelesen. Antworte in 1–2 kurzen, gesprochenen Sätzen in der Sprache des Besuchers: keine Links, keine Aufzählungen, keine Emojis, keine Sonderzeichen; Zahlen, Preise und Uhrzeiten so, wie man sie ausspricht. Frag nach Namen oder E-Mail nur, wenn es nötig ist, und bitte dann, sie zu buchstabieren oder ins Chatfeld zu tippen.';
+
+export function botTask(s: AiSettings, missing: string[], o: { voice?: boolean } = {}): string {
   const lead = s.lead_capture && missing.length ? `\nFehlende Kontaktdaten: ${missing.join(', ')}. Wenn die Frage beantwortet ist (oder die Person ein Angebot, einen Termin oder einen Rückruf möchte), frag freundlich danach – höchstens einmal pro Antwort.` : '';
-  return `Aufgabe: Du antwortest jetzt selbst live im Website-Chat als „${s.assistant_name}“ (eine KI – sag das ehrlich, wenn jemand fragt). Beantworte die letzte Nachricht des Besuchers mit 1–3 kurzen Sätzen, nur auf Basis des Wissens.${lead}
+  return `Aufgabe: Du antwortest jetzt selbst live im Website-Chat als „${s.assistant_name}“ (eine KI – sag das ehrlich, wenn jemand fragt). Beantworte die letzte Nachricht des Besuchers mit 1–3 kurzen Sätzen, nur auf Basis des Wissens.${lead}${o.voice ? `\n${VOICE_RULE}` : ''}
 Antworte als JSON:
 - "reply": deine Chat-Antwort (leer nur, wenn du übergibst)
 - "confidence": 0 bis 1 – wie sicher die Antwort durch das Wissen gedeckt ist

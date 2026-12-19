@@ -160,6 +160,8 @@ export default {
   'Projekt-Steckbrief mitschicken': 'Include the project profile',
   'FAQ-Blöcke aus Funnels & Websites mitschicken': 'Include FAQ blocks from funnels & websites',
   'Fragen': 'Questions',
+  'Texte der Website-Seiten mitschicken': 'Include the text of your website pages',
+  'Seiten': 'pages',
   'Kontaktdaten, die letzten 20 Nachrichten und dieses Wissen gehen bei jeder Anfrage an Claude; Schlüssel, Passwörter, Kartennummern und IBANs werden vorher entfernt. Das Wissen wird zwischengespeichert (Prompt-Caching), wiederholte Anfragen kosten dafür nur einen Bruchteil.': 'Contact details, the last 20 messages and this knowledge are sent to Claude with every request; keys, passwords, card numbers and IBANs are removed first. The knowledge is cached (prompt caching), so repeated requests cost only a fraction.',
   'Website-Chat': 'Website chat',
   'Der Bot antwortet im Live-Chat (Einstellungen → Live-Chat). Seine Nachrichten sind im Posteingang lila markiert und beginnen mit 🤖.': 'The bot replies in the live chat (Settings → Live chat). Its messages are marked purple in the inbox and start with 🤖.',

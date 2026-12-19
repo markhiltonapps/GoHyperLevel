@@ -128,7 +128,9 @@ describe('reply suggestions and summaries', () => {
     expect(req.body.system.at(-1).cache_control).toEqual({ type: 'ephemeral' });
     for (const part of ['Locker und per du.', 'Webdesign-Agentur in Leipzig.', 'Was kostet eine Website?', 'Websites für Handwerker']) expect(system).toContain(part);
     expect(system).toContain('Wie lange dauert ein Projekt?');
-    expect((await t.api.get('/api/ai/settings')).data.sources).toEqual({ profile: true, faq_count: 1 });
+    expect((await t.api.get('/api/ai/settings')).data.sources).toEqual({ profile: true, faq_count: 1, page_count: 1 });
+    // The text of the website pages is knowledge too (docs/ai-assistant.md#website-pages-as-knowledge).
+    expect(system).toContain('# Inhalte der Website-Seiten\n## Start – ');
     // The volatile part (time, conversation) stays out of the cached system prompt.
     expect(system).not.toContain('Frage Nummer');
     expect(system).not.toMatch(/Jetzt: /);

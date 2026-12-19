@@ -160,6 +160,8 @@ export default {
   'Projekt-Steckbrief mitschicken': 'Incluir la ficha del proyecto',
   'FAQ-Blöcke aus Funnels & Websites mitschicken': 'Incluir los bloques de preguntas frecuentes de embudos y sitios web',
   'Fragen': 'Preguntas',
+  'Texte der Website-Seiten mitschicken': 'Incluir los textos de las páginas del sitio web',
+  'Seiten': 'páginas',
   'Kontaktdaten, die letzten 20 Nachrichten und dieses Wissen gehen bei jeder Anfrage an Claude; Schlüssel, Passwörter, Kartennummern und IBANs werden vorher entfernt. Das Wissen wird zwischengespeichert (Prompt-Caching), wiederholte Anfragen kosten dafür nur einen Bruchteil.': 'Los datos de contacto, los últimos 20 mensajes y este conocimiento se envían a Claude en cada solicitud; antes se eliminan claves, contraseñas, números de tarjeta e IBAN. El conocimiento se guarda en caché (prompt caching), así que las solicitudes repetidas cuestan solo una fracción.',
   'Website-Chat': 'Chat del sitio web',
   'Der Bot antwortet im Live-Chat (Einstellungen → Live-Chat). Seine Nachrichten sind im Posteingang lila markiert und beginnen mit 🤖.': 'El bot responde en el chat en vivo (Configuración → Chat en vivo). Sus mensajes aparecen en morado en la bandeja de entrada y empiezan con 🤖.',
