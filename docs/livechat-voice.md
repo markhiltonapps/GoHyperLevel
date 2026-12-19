@@ -38,7 +38,8 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
    (`content-security-policy: sandbox`, so its scripts never reach the app's cookies), and the widget's frame inherits that
    sandbox. **On the site's own connected domain** there is no sandbox (no app session lives there: the app's cookies are
    host-only and a site domain is never a login domain, `core/domains.ts`), so voice runs right in the chat window – connect
-   the domain under *Funnels & Websites → the site → Domain* for the best experience. Browsers refuse the microphone in such a frame, so
+   the domain under *Funnels & Websites → the site → Domain* for the best experience. **Without a domain** (demo sites), the
+   same works on the **websites-only address** (`PGHL_SITES_URL`, below). Browsers refuse the microphone in such a frame, so
    there the button opens a small **talk window** (`/chat/:loc/frame?talk=1&v=<visitor>`, a top-level window that the
    sandbox's `allow-popups-to-escape-sandbox` lets out). It continues exactly the chat it was opened from – or, before the
    first message, starts a new one; it never picks up an older chat this browser kept. A chat the talk window starts is
@@ -97,3 +98,21 @@ Gemini Live is billed by Google per token on the connection's key.
 - Recordings are not stored – only the recognized text, as a chat message. Provider costs run through the sub-account's own
   keys, like every other voice feature.
 - Links, markdown and emoji are removed before an answer is read aloud; the chat shows the full text.
+
+## Websites-only address (`PGHL_SITES_URL`)
+
+Sites without a domain of their own (demos for prospects, for example) can live on a second hostname of the same app, set as
+`PGHL_SITES_URL` (e.g. `https://hyperlevel-sites-production.up.railway.app`). There:
+
+- **nobody signs in**: the app's session cookie and API keys are ignored, a session is never set, and only website paths are
+  served – `/p/…`, `/chat/…`, forms and booking pages, uploads, `/api/public/…`, `/api/site-unlock` and the realtime voice
+  socket `/ws/chat-live`. Everything else (the app, `/api/…`, `/mcp`, `/hooks/…`, other WebSockets) answers 404.
+- pages run **without the sandbox** – no session lives on that host, just as on a connected domain – so voice runs right in
+  the chat window, no talk window.
+- the app shows sites under that address, and a visitor of `/p/<site>` on the app's own address is sent there (302, path
+  and query kept). **AI drafts** stay on the app's address, where only the team sees them; publish the site first.
+
+On Railway, where a service has one `*.up.railway.app` name, the second name comes from a tiny forwarding service in the same
+project: `deploy/sites-proxy` (no dependencies; root directory `deploy/sites-proxy`, variables
+`TARGET_HOST=${{<app service>.RAILWAY_PRIVATE_DOMAIN}}` and `TARGET_PORT=${{<app service>.PORT}}`). Generate its domain and set
+`PGHL_SITES_URL` on the app to it. Any reverse proxy that keeps the `Host` header (Caddy, Traefik, nginx) does the same.

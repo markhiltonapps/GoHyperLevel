@@ -36,9 +36,42 @@ export function onSiteDomain(req: { headers: Record<string, unknown> } | undefin
   return !!host && (host === site.domain || host === domainAlias(site.domain));
 }
 
-/** Sets the site sandbox on a page response – unless the page is served on the site's own domain. */
+/**
+ * The websites-only address (PGHL_SITES_URL): a second hostname in front of the same app, for sites without a domain of their own
+ * (demos). Nobody signs in there – core/app.ts drops the session cookie and API keys, refuses to set a session, and serves only
+ * SITES_PATHS – so, as on a connected domain, there is no session for page code to misuse and pages run without the sandbox.
+ */
+export function sitesHost(config: { sitesUrl?: string; baseUrl: string }): string {
+  if (!config.sitesUrl) return '';
+  try {
+    const h = new URL(config.sitesUrl).hostname.toLowerCase();
+    return h && h !== new URL(config.baseUrl).hostname.toLowerCase() ? h : '';
+  } catch {
+    return '';
+  }
+}
+
+export function onSitesHost(config: { sitesUrl?: string; baseUrl: string }, hostHeader: unknown): boolean {
+  const h = sitesHost(config);
+  return !!h && String(hostHeader ?? '').split(':')[0].toLowerCase() === h;
+}
+
+/** What the websites-only address serves: site pages and everything a visitor of one uses. All else answers 404. */
+export const SITES_PATHS = /^\/(p|chat|f|book|uploads|uploads-opt|genmedia|i|r|u|l|t|s)(\/|$)|^\/api\/public\/|^\/api\/site-unlock$|^\/(a2ui-renderer\.js|favicon\.ico|robots\.txt)$/;
+/** The only WebSocket there: the website chat's realtime voice. */
+export const SITES_WS = /^\/ws\/chat-live(\?|$)/;
+
+const SITES_MARK = Symbol('pghl.sitesHost');
+export function markSitesRequest(req: object): void {
+  (req as Record<symbol, boolean>)[SITES_MARK] = true;
+}
+function onSitesRequest(req: object | undefined): boolean {
+  return !!req && (req as Record<symbol, boolean>)[SITES_MARK] === true;
+}
+
+/** Sets the site sandbox on a page response – unless the page is served on the site's own domain or the websites-only address. */
 export function sandboxSitePage<R extends { headers: Record<string, string> }>(r: R, req: { headers: Record<string, unknown> } | undefined, site: { domain?: string | null }): R {
-  if (onSiteDomain(req, site)) delete r.headers['content-security-policy'];
+  if (onSiteDomain(req, site) || onSitesRequest(req)) delete r.headers['content-security-policy'];
   else r.headers['content-security-policy'] = SITE_SANDBOX;
   return r;
 }

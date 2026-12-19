@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { siteRoot } from '../services/site-url.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, html, notFound, str, type Ctx, type RawResult } from '../core/http.js';
 import { publicPage } from '../core/page.js';
@@ -212,7 +213,7 @@ export const legalPagesModule: Module = {
     /** Name and one way to reach the company: the least a legal page can start from. */
     const ready = (p: LegalProfile) => !!p.company.trim() && (!!p.email || !!p.street);
     const PLACEHOLDER = /Hier deine Datenschutzerklärung einfügen|Angaben gemäß § 5 DDG\s*\n+\s*Name\s*\n\s*Straße/;
-    const urlOf = (f: any, slug: string) => (f.domain ? `https://${f.domain}/${slug}` : `${app.baseUrl()}/p/${f.slug}/${slug}`);
+    const urlOf = (f: any, slug: string) => `${siteRoot(app, f)}/${slug}`;
 
     function applyToFunnel(locationId: string, funnelId: string, kinds: string[], overwrite: boolean) {
       const f = parseJson(db.get('SELECT * FROM funnels WHERE id = ? AND location_id = ?', funnelId, locationId), ['settings']);

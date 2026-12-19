@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { siteRoot } from '../services/site-url.js';
 import type { App, Module } from '../core/app.js';
 import { domainAlias, normalizeDomain } from '../core/domains.js';
 import { HttpError, bad, notFound, str, text } from '../core/http.js';
@@ -206,7 +207,7 @@ export const agencyModule: Module = {
         for (const f of db.all('SELECT id, name, slug, domain, kind, location_id FROM funnels ORDER BY name')) {
           const { location_id, ...rest } = f;
           const list = funnels.get(location_id) ?? [];
-          list.push({ ...rest, url: f.domain ? `https://${f.domain}` : `${app.baseUrl()}/p/${f.slug}`, domain_status: f.domain ? domainStatus(f.domain) : undefined });
+          list.push({ ...rest, url: siteRoot(app, f), domain_status: f.domain ? domainStatus(f.domain) : undefined });
           funnels.set(location_id, list);
         }
         return db.all('SELECT id, name, timezone, created_at FROM locations ORDER BY name').map((l) => {

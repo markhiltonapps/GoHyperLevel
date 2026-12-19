@@ -3,6 +3,7 @@ import { performance } from 'node:perf_hooks';
 import type { Duplex } from 'node:stream';
 import { compressBuffer, headerValue, isCompressible, MIN_COMPRESS_BYTES, pickEncoding, varyAcceptEncoding } from './compress.js';
 import { Db } from './db.js';
+import { markSitesRequest, onSitesHost, SITES_PATHS, SITES_WS } from './domains.js';
 import { EventBus } from './events.js';
 import {
   HttpError,
@@ -37,6 +38,12 @@ export interface Config {
   dbFile: string;
   /** Public address used in links (booking confirmations, invoices, review requests). */
   baseUrl: string;
+  /**
+   * Second public address for websites only (PGHL_SITES_URL, e.g. a free *.up.railway.app name in front of the app): no logins
+   * there, only website paths, and pages run without the sandbox – so demo sites get voice in the chat box without a domain.
+   * See core/domains.ts (sitesHost) and docs/livechat-voice.md.
+   */
+  sitesUrl?: string;
   webDir: string;
   behindProxy: boolean;
   /** Proxies in front of the app that append to X-Forwarded-For (PGHL_PROXY_HOPS, default 1). */
@@ -222,6 +229,12 @@ export function createApp(config: Config, modules: Module[]) {
   server.on('upgrade', (req, socket, head) => {
     // A client that vanishes during the handshake must not crash the process (no listener = uncaught 'error').
     socket.on('error', () => undefined);
+    // The websites-only address carries no sessions: only the website chat's voice socket is served there.
+    if (onSitesHost(app.config, req.headers.host)) {
+      delete req.headers.cookie;
+      delete req.headers.authorization;
+      if (!SITES_WS.test(String(req.url ?? ''))) return void socket.destroy();
+    }
     try {
       for (const h of (app.services.upgradeHandlers ?? []) as ((req: IncomingMessage, socket: Duplex, head: Buffer) => boolean)[]) if (h(req, socket, head)) return;
     } catch (e) {
@@ -402,7 +415,17 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
   let path = url.pathname.replace(/\/{2,}/g, '/');
   if (path.length > 5 && path.startsWith('/api/') && path.endsWith('/')) path = path.slice(0, -1);
   const host = String(req.headers.host ?? '').split(':')[0].toLowerCase();
-  if (host && host !== new URL(app.config.baseUrl).hostname && host !== 'localhost' && host !== '127.0.0.1') {
+  // The websites-only address (PGHL_SITES_URL): no session or API key ever counts there, and only what a website needs is served.
+  const onSites = onSitesHost(app.config, host);
+  if (onSites) {
+    markSitesRequest(req);
+    delete req.headers.authorization;
+    if (!SITES_PATHS.test(path)) {
+      res.setHeader('x-content-type-options', 'nosniff');
+      return void res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }).end('Not found');
+    }
+  }
+  if (!onSites && host && host !== new URL(app.config.baseUrl).hostname && host !== 'localhost' && host !== '127.0.0.1') {
     for (const rw of app.rewrites) {
       const next = rw(host, path);
       if (next) {
@@ -445,6 +468,7 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
   }
 
   const cookies = parseCookies(req.headers.cookie);
+  if (onSites) delete cookies[SESSION_COOKIE];
   const outCookies: string[] = [];
   const bodyless = method === 'GET' || method === 'HEAD';
   const ctx: Ctx = {
@@ -463,6 +487,7 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
     ip,
     cookies,
     setCookie(name, value, opts = {}) {
+      if (onSites && name === SESSION_COOKIE) return;
       const secure = app.config.baseUrl.startsWith('https://') ? '; Secure' : '';
       const age = opts.maxAge !== undefined ? `; Max-Age=${opts.maxAge}` : '';
       const httpOnly = opts.httpOnly === false ? '' : '; HttpOnly';

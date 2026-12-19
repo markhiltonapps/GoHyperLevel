@@ -1,4 +1,5 @@
 import type { LocationRow, Module } from '../core/app.js';
+import { siteOrigin } from '../services/site-url.js';
 import { bad, html, notFound, num, redirect, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
 import { addDaysYmd } from '../core/time.js';
@@ -149,7 +150,7 @@ export const affiliatesModule: Module = {
     const portalUrl = (p: any) => `${app.baseUrl()}/affiliate/${encodeURIComponent(p.slug)}`;
     const linkFor = (p: any, a: any) => {
       const f = db.get('SELECT slug FROM funnels WHERE location_id = ? ORDER BY created_at LIMIT 1', p.location_id);
-      const base = p.landing_url || (f ? `${app.baseUrl()}/p/${f.slug}` : app.baseUrl());
+      const base = p.landing_url || (f ? `${siteOrigin(app, f)}/p/${f.slug}` : app.baseUrl());
       return `${base}${base.includes('?') ? '&' : '?'}ref=${encodeURIComponent(a.code)}`;
     };
     const uniqueCode = (locationId: string, wanted: string) => {

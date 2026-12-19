@@ -1,9 +1,10 @@
 import type { Module } from '../core/app.js';
+import { siteOrigin, siteRoot } from '../services/site-url.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { bad, html, notFound, num, str, text, type Ctx } from '../core/http.js';
 import { messagePage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
-import { SITE_SANDBOX, domainAlias, normalizeDomain, sandboxSitePage } from '../core/domains.js';
+import { SITE_SANDBOX, domainAlias, normalizeDomain, onSitesHost, sandboxSitePage, sitesHost } from '../core/domains.js';
 import { id, now, slugify } from '../core/util.js';
 import { cleanBlocks } from '../services/site-layout.js';
 import { pageUrl, renderPage, renderBlock } from '../services/site-render.js';
@@ -95,7 +96,7 @@ export const funnelsModule: Module = {
       for (let i = 2; db.get('SELECT id FROM funnels WHERE slug = ? AND id != ?', slug, except); i++) slug = `${slugify(base)}-${i}`;
       return slug;
     };
-    const urlOf = (f: any, p?: any) => `${f.domain ? `https://${f.domain}` : `${app.baseUrl()}/p/${f.slug}`}${p ? `/${p.slug}` : ''}`;
+    const urlOf = (f: any, p?: any) => `${siteRoot(app, f)}${p ? `/${p.slug}` : ''}`;
     const withDomain = (f: any) => ({ ...f, domain_status: f.domain ? app.services.domainStatus?.(f.domain) : undefined });
 
     router.get('/api/funnels', 'location', (ctx) =>
@@ -222,6 +223,11 @@ export const funnelsModule: Module = {
       // Redirect rules of the site (modules/site-routing.ts): app.services.siteRedirect = (ctx, funnel, segments) => RawResult | undefined.
       const moved = app.services.siteRedirect?.(ctx, f, segments);
       if (moved) return moved;
+      // A site without a domain of its own lives on the websites-only address when there is one (PGHL_SITES_URL, core/domains.ts):
+      // visitors of /p/<site> on the app's address are sent there, where the page runs without the sandbox. Drafts stay here.
+      if (!f.domain && (ctx.method === 'GET' || ctx.method === 'HEAD') && sitesHost(app.config) && !onSitesHost(app.config, ctx.req.headers.host) && siteOrigin(app, f) !== app.baseUrl()) {
+        return { __raw: true, status: 302, headers: { location: `${app.config.sitesUrl}${ctx.path}${ctx.url.search}`, 'cache-control': 'no-store' }, body: '' };
+      }
       const pages = pagesOf(f.id);
       if (pageSlug === 'sitemap.xml') {
         const urls = pages

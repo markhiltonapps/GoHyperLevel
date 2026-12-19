@@ -1,8 +1,24 @@
 import type { App } from '../core/app.js';
+import { sitesHost } from '../core/domains.js';
+
+/**
+ * Where a site without a domain of its own lives: the websites-only address (PGHL_SITES_URL) when there is one, else the app's
+ * address. AI drafts stay on the app's address – only the team sees them, and only there (modules/site-ai-drafts.ts).
+ */
+export function siteOrigin(app: App, funnel: { id?: string }): string {
+  if (!sitesHost(app.config)) return app.baseUrl();
+  if (funnel?.id && app.services.siteAiDrafts?.isDraft?.(funnel.id)) return app.baseUrl();
+  return String(app.config.sitesUrl);
+}
+
+/** Root address of a site: https://<domain> when connected, else <origin>/p/<slug> (no trailing slash). */
+export function siteRoot(app: App, funnel: any): string {
+  return funnel.domain ? `https://${funnel.domain}` : `${siteOrigin(app, funnel)}/p/${funnel.slug}`;
+}
 
 /** Public address of a funnel page: its own domain when connected, else /p/<funnel>/<page>. */
 export function pageUrl(app: App, funnel: any, page?: any, first = false): string {
-  const root = funnel.domain ? `https://${funnel.domain}` : `${app.baseUrl()}/p/${funnel.slug}`;
+  const root = siteRoot(app, funnel);
   return page && !first ? `${root}/${page.slug}` : funnel.domain ? `${root}/` : root;
 }
 

@@ -33,6 +33,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir,
     dbFile: join(dataDir, 'pghl.db'),
     baseUrl: (env.PGHL_BASE_URL ?? `http://localhost:${port}`).replace(/\/$/, ''),
+    sitesUrl: (env.PGHL_SITES_URL ?? '').trim().replace(/\/$/, ''),
     webDir: resolve(env.PGHL_WEB_DIR ?? './dist-web'),
     behindProxy,
     proxyHops: Math.max(1, Number(env.PGHL_PROXY_HOPS ?? 1) || 1),
