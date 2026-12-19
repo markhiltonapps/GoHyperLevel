@@ -14,7 +14,7 @@ if (!TARGET_HOST) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/proxy-healthz') return void res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+  if (req.url === '/proxy_healthz') return void res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
   // The headers go on unchanged: Railway's edge already appended the visitor's address to X-Forwarded-For.
   const up = http.request({ host: TARGET_HOST, port: TARGET_PORT, method: req.method, path: req.url, headers: req.headers, timeout: 300_000 }, (r) => {
     res.writeHead(r.statusCode ?? 502, r.headers);
