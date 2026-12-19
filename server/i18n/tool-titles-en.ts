@@ -3,6 +3,15 @@
  * Shown when the request asks for English (x-pghl-lang: en); a title not listed stays as it is.
  */
 export const TOOL_TITLES_EN: Record<string, string> = {
+  // the links under a tool card (services/agent-tools.ts linksFor)
+  "Öffnen": "Open",
+  "Kontakt öffnen": "Open contact",
+  "Konversation öffnen": "Open conversation",
+  "Firma öffnen": "Open company",
+  "Ticket öffnen": "Open ticket",
+  "Rechnung öffnen": "Open invoice",
+  "Deals öffnen": "Open deals",
+  "Aufgaben öffnen": "Open tasks",
   "Sprach-Bot für die Website einrichten": "Set up the website voice agent",
   "A/B-Test einer Kampagne": "A/B test a campaign",
   "A/B-Test-Ergebnisse": "A/B test results",

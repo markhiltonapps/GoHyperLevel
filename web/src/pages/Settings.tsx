@@ -450,11 +450,9 @@ function Team() {
       </div>
       {edit && (
         <Modal title={edit.id ? t('Benutzer bearbeiten') : t('Neuer Benutzer')} onClose={() => setEdit(null)} footer={<button className="btn" onClick={save}>{t('Speichern')}</button>}>
-          {!edit.id && (
-            <Field label={t('E-Mail')}>
-              <Input value={edit.email} onChange={(v) => setEdit({ ...edit, email: v })} />
-            </Field>
-          )}
+          <Field label={t('E-Mail')}>
+            <Input value={edit.email} onChange={(v) => setEdit({ ...edit, email: v })} autoComplete="email" />
+          </Field>
           <Field label={t('Name')}>
             <Input value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} />
           </Field>

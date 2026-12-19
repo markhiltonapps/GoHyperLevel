@@ -296,6 +296,13 @@ export const coreModule: Module = {
     router.patch('/api/users/:id', 'admin', async (ctx) => {
       const patch: Record<string, any> = {};
       if (ctx.body.name !== undefined) patch.name = str(ctx.body.name, 'Name');
+      // The login e-mail (an admin changes it, also their own – e.g. the placeholder address of the first setup).
+      if (ctx.body.email !== undefined) {
+        const email = str(ctx.body.email, 'E-Mail', { required: true, max: 254 }).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad('Bitte eine gültige E-Mail-Adresse eingeben');
+        if (db.get('SELECT id FROM users WHERE email = ? AND id != ?', email, ctx.params.id)) throw bad('E-Mail schon vergeben');
+        patch.email = email;
+      }
       if (ctx.body.role !== undefined) patch.role = ctx.body.role === 'admin' ? 'admin' : 'member';
       if (Array.isArray(ctx.body.locations)) patch.locations = ctx.body.locations.map(String);
       // null (or omitted list) = access to every area.

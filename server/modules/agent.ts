@@ -141,6 +141,8 @@ function agentEventEn(ev: AgentEvent): AgentEvent {
   if (typeof e.title === 'string') e.title = toolTitleEn(e.title);
   if (typeof e.message === 'string') e.message = errorText(e.message);
   if (typeof e.error === 'string') e.error = errorText(e.error);
+  const links = (e as { links?: unknown }).links;
+  if (Array.isArray(links)) (e as { links?: unknown }).links = links.map((l: any) => (l && typeof l.label === 'string' ? { ...l, label: toolTitleEn(l.label) } : l));
   return e;
 }
 
@@ -961,7 +963,7 @@ export function uiItems(history: Msg[], english = false) {
         const inner = raw.replace(/^<tool_output[^>]*>\n?/, '').replace(/\n?<\/tool_output>$/, '');
         const title = String(meta.title ?? c.name);
         const error = english && typeof meta.error === 'string' ? errorText(meta.error) : meta.error;
-        return { id: c.id, name: c.name, title: english ? toolTitleEn(title) : title, klass: meta.klass, args: c.args, status: r ? (meta.status ?? (r.isError ? 'error' : 'ok')) : 'pending', links: meta.links ?? [], preview: inner.slice(0, 2000), error, undo: meta.undo, ...(meta.ui ? { ui: meta.ui } : {}) };
+        return { id: c.id, name: c.name, title: english ? toolTitleEn(title) : title, klass: meta.klass, args: c.args, status: r ? (meta.status ?? (r.isError ? 'error' : 'ok')) : 'pending', links: english ? (meta.links ?? []).map((l: any) => ({ ...l, label: toolTitleEn(String(l.label)) })) : (meta.links ?? []), preview: inner.slice(0, 2000), error, undo: meta.undo, ...(meta.ui ? { ui: meta.ui } : {}) };
       });
     // A call still waiting for its confirmation is shown as the confirmation card, not as a tool card.
     const shown = tools.filter((t) => t.status !== 'pending');
