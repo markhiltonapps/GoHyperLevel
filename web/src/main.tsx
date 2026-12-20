@@ -408,6 +408,8 @@ function Page({ route, session }: { route: string[]; session: Session }) {
       return <AppsHub tab={id} />;
     case 'umzug':
       return <UmzugAssistent />;
+    case 'ai-agents':
+      return <AiAgentsPage />;
     case 'agents':
       return <AgentsPage tab={id} />;
     case 'settings':
