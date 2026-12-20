@@ -353,7 +353,8 @@ export const blogModule: Module = {
       const bs = blogSettings(f);
       const header = `<header class="bh"><div class="in"><a class="site" href="${escapeHtml(home)}">${s.favicon ? `<img src="${escapeHtml(safeUrl(s.favicon))}" alt="" style="max-height:26px">` : ''}${escapeHtml(site)}</a><nav><a href="${escapeHtml(home)}">Start</a><a class="on" href="${escapeHtml(blogUrl(f))}">${escapeHtml(bs.title || 'Blog')}</a></nav></div></header>`;
       const footer = `<footer class="bf">${s.footer_text ? miniMarkdown(s.footer_text) : `© ${new Date().getFullYear()} ${escapeHtml(site)}`}</footer>`;
-      const chat = s.chat_widget ? `<script src="/chat/${encodeURIComponent(f.location_id)}/widget.js" async></script>` : '';
+      // The website's own AI agent (modules/chat-agents.ts) when one is chosen, else the sub-account's main agent.
+      const chat = s.chat_widget ? `<script src="/chat/${encodeURIComponent(f.location_id)}/widget.js${/^[\w-]{1,40}$/.test(String(s.chat_agent_id ?? '')) ? `?agent=${s.chat_agent_id}` : ''}" async></script>` : '';
       const font = s.font ? `body{font-family:${escapeHtml(String(s.font)).replace(/[;{}]/g, '')}, system-ui, sans-serif}` : '';
       const head = `${opts.head}<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${site} – ${bs.title || 'Blog'}`)}" href="${escapeHtml(`${blogUrl(f)}/rss.xml`)}"><style>${BLOG_CSS}${font}</style>${s.favicon ? `<link rel="icon" href="${escapeHtml(safeUrl(s.favicon))}">` : ''}${s.head_code ? `<!--pghl:owner-->${s.head_code}<!--/pghl:owner-->` : ''}`;
       const r = html(publicPage({ title: opts.title, description: opts.description, head, color: s.color, body: chat + header + opts.body + footer }), opts.status ?? 200);

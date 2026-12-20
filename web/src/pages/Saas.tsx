@@ -18,6 +18,7 @@ const LIMIT_LABELS: [string, string][] = [
   ['users', 'Nutzer'],
   ['funnels', 'Funnels & Websites'],
   ['courses', 'Kurse'],
+  ['agents', 'Website-KI-Agenten'],
   ['emails', 'E-Mails / Monat'],
   ['sms', 'SMS / Monat'],
   ['ai', 'KI-Aufrufe / Monat'],

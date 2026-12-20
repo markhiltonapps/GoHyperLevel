@@ -116,6 +116,8 @@ export function cleanSiteSettings(patch: Record<string, any>, current: Record<st
     out.analytics = { enabled: a.enabled !== false && a.enabled !== 'false', respect_dnt: a.respect_dnt !== false, retention_days: Number.isFinite(days) ? Math.min(730, Math.max(30, days)) : 180 };
   }
   if ('color' in patch && patch.color && !isColor(patch.color)) out.color = current.color;
+  // the website AI agent (server/modules/chat-agents.ts) – '' = the sub-account's main agent
+  if ('chat_agent_id' in patch) out.chat_agent_id = /^[\w-]{1,40}$/.test(String(patch.chat_agent_id ?? '')) ? String(patch.chat_agent_id) : '';
   return out;
 }
 

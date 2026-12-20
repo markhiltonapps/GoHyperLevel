@@ -6,7 +6,7 @@ import { safeFetch } from './net.js';
 /**
  * Pulls a Votel.ai account (or a white-label copy of it) into a sub-account: custom fields, contacts with their notes,
  * pipelines with their stages (a Votel contact sits in a pipeline column itself – here that becomes an opportunity), tasks,
- * and one AI agent as the sub-account's website chat/voice bot. Votel's public API takes a secret key (sk_…) in X-API-Key.
+ * and its AI agents as the sub-account's website AI agents (server/modules/chat-agents.ts), one each. Votel's public API takes a secret key (sk_…) in X-API-Key.
  * Idempotent: what was imported is remembered in votel_import_map, so a second run updates instead of duplicating.
  * The key is only held in memory for the run.
  */
@@ -100,6 +100,43 @@ function agentInfo(a: any): VotelAgentInfo {
   };
 }
 
+/**
+ * All agents of the account. GET /api/agents is not in Votel's public reference and answers with at most a page of
+ * agents (200 seen), so when a full page comes back the next pages are asked for (page/limit, then offset) until a
+ * page brings no new agent.
+ */
+export async function listVotelAgents(client: VotelClient): Promise<any[]> {
+  const first = arr(await client.get('/api/agents'));
+  const byId = new Map<string, any>();
+  const addAll = (list: any[]) => {
+    let fresh = 0;
+    for (const a of list) {
+      const k = s(a?.agent_id ?? a?.id, 100);
+      if (k && !byId.has(k)) (byId.set(k, a), fresh++);
+    }
+    return fresh;
+  };
+  addAll(first);
+  const size = first.length;
+  if (size < 50) return [...byId.values()];
+  for (const q of [(n: number) => ({ page: n + 1, limit: size }), (n: number) => ({ offset: n * size, limit: size })]) {
+    let gained = 0;
+    for (let n = 1; n < 50; n++) {
+      let page: any[];
+      try {
+        page = arr(await client.get('/api/agents', q(n)));
+      } catch {
+        break;
+      }
+      const fresh = addAll(page);
+      gained += fresh;
+      if (!fresh || page.length < size) break;
+    }
+    if (gained) break;
+  }
+  return [...byId.values()];
+}
+
 /** What the key can see, without writing anything. A rejected key throws. */
 export async function probeVotel(client: VotelClient) {
   const out: { contacts?: number; pipelines?: number; agents: VotelAgentInfo[]; checks: Record<string, true | string> } = { agents: [], checks: {} };
@@ -118,7 +155,7 @@ export async function probeVotel(client: VotelClient) {
     out.checks.pipelines = (e as Error).message;
   }
   try {
-    out.agents = arr(await client.get('/api/agents')).map(agentInfo).filter((a) => a.id);
+    out.agents = (await listVotelAgents(client)).map(agentInfo).filter((a) => a.id);
     out.checks.agents = true;
   } catch (e) {
     out.checks.agents = (e as Error).message;
@@ -132,8 +169,8 @@ export interface VotelProgress {
   total?: number;
   log: string[];
   counts: Record<string, number>;
-  /** After the agent part: the bot's name and what is left to do. */
-  agent?: { name: string; next: string[] };
+  /** After the agent part: the imported agents and what is left to do. */
+  agent?: { name: string; names: string[]; next: string[] };
 }
 
 function mapFieldType(t: string): string {
@@ -205,7 +242,7 @@ export async function importFromVotel(
   app: App,
   locationId: string,
   client: VotelClient,
-  opts: { parts: VotelPart[]; agentId?: string },
+  opts: { parts: VotelPart[]; agentIds?: string[] | 'all'; agentId?: string },
   progress: VotelProgress = { part: '', done: 0, log: [], counts: {} },
 ) {
   const db = app.db;
@@ -435,73 +472,89 @@ export async function importFromVotel(
     }
   }
 
-  if (want('agent') && opts.agentId) {
+  const wantedAgents = opts.agentIds ?? (opts.agentId ? [opts.agentId] : []);
+  if (want('agent') && (wantedAgents === 'all' || wantedAgents.length)) {
     progress.part = 'agent';
     try {
-      const a = arr(await client.get('/api/agents')).find((x) => String(x?.agent_id ?? x?.id) === opts.agentId);
-      if (!a) throw new Error('agent not found in this Votel account');
-      const info = agentInfo(a);
-      const bot = app.services.aiChatBot as { set: (l: string, p: Record<string, unknown>) => unknown; ready: (l: string) => boolean } | undefined;
-      if (!bot) throw new Error('the AI assistant is missing in this installation');
-      const { persona, facts } = splitPrompt(a.system_prompt);
-      const sources = [
-        ...arr(a.ai_training?.websites)
-          .map((w: any) => s(typeof w === 'string' ? w : (w?.url ?? w?.website), 300))
-          .filter(Boolean)
-          .map((u: string) => `Website: ${u}`),
-        ...arr(a.ai_training?.files)
-          .map((f: any) => s(typeof f === 'string' ? f : (f?.name ?? f?.filename), 200))
-          .filter(Boolean)
-          .map((n: string) => `File: ${n}`),
-      ];
-      const widget = arr(a.widgets)[0] ?? {};
-      const botName =
-        s(widget.agentName, 60) ||
-        info.name
-          .replace(/^.*?–\s*/, '')
-          .replace(/\s*\([^)]*\)\s*$/, '')
-          .slice(0, 60) ||
-        'AI assistant';
-      bot.set(locationId, {
-        bot_mode: 'always',
-        assistant_name: botName,
-        ...(persona ? { persona } : {}),
-        facts: [facts, sources.length ? `Sources of the imported agent:\n${sources.join('\n')}` : ''].filter(Boolean).join('\n\n').slice(0, 20_000),
-        use_site_pages: true,
-        use_faq_blocks: true,
-        use_project_profile: true,
-      });
-      const opening = arr(a.conversation_flow?.opening_messages);
-      const greeting = s((opening.find((m: any) => m?.channel === 'web') ?? opening[0])?.message, 500);
-      const lang = s(a.transcription_settings?.language, 10);
-      const color = String(widget.primaryColor ?? widget.color ?? '');
-      // Only the chat block changes; the rest of the stored settings stays as it is (sealed credentials included).
-      const raw = db.get<{ settings: string | null }>('SELECT settings FROM locations WHERE id = ?', locationId);
-      const settings = raw?.settings ? JSON.parse(raw.settings) : {};
-      settings.chat = {
-        ...(settings.chat ?? {}),
-        enabled: true,
-        voice: true,
-        title: s(widget.title ?? widget.headerTitle, 60) || `Talk to ${botName}`.slice(0, 60),
-        ...(greeting ? { greeting } : {}),
-        ...(/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(lang) ? { voice_lang: lang } : {}),
-        ...(/^#[0-9a-f]{6}$/i.test(color) ? { color } : {}),
-      };
-      db.run('UPDATE locations SET settings = ? WHERE id = ?', JSON.stringify(settings), locationId);
-      remember('agent', info.id, locationId);
-      count('agent');
+      const agents = app.services.chatAgents as import('../modules/chat-agents.js').ChatAgentsService | undefined;
+      const bot = app.services.aiChatBot as { ready: (l: string) => boolean } | undefined;
+      if (!agents) throw new Error('website AI agents are missing in this installation');
+      const all = await listVotelAgents(client);
+      const pick = wantedAgents === 'all' ? all.filter((a) => !agentInfo(a).preview) : all.filter((a) => wantedAgents.includes(String(a?.agent_id ?? a?.id)));
+      if (!pick.length) throw new Error('agent not found in this Votel account');
+      progress.total = pick.length;
+      progress.done = 0;
+      const names: string[] = [];
+      let voices = 0;
+      let files = 0;
+      for (const a of pick) {
+        const info = agentInfo(a);
+        try {
+          const { persona, facts } = splitPrompt(a.system_prompt);
+          const sources = [
+            ...arr(a.ai_training?.websites)
+              .map((w: any) => s(typeof w === 'string' ? w : (w?.url ?? w?.website), 300))
+              .filter(Boolean)
+              .map((u: string) => `Website: ${u}`),
+            ...arr(a.ai_training?.files)
+              .map((f: any) => s(typeof f === 'string' ? f : (f?.name ?? f?.filename), 200))
+              .filter(Boolean)
+              .map((n: string) => `File: ${n}`),
+          ];
+          const widget = arr(a.widgets)[0] ?? {};
+          const botName =
+            s(widget.agentName, 60) ||
+            info.name
+              .replace(/^.*?–\s*/, '')
+              .replace(/\s*\([^)]*\)\s*$/, '')
+              .slice(0, 60) ||
+            'AI assistant';
+          const opening = arr(a.conversation_flow?.opening_messages);
+          const greeting = s((opening.find((m: any) => m?.channel === 'web') ?? opening[0])?.message, 500);
+          const lang = s(a.transcription_settings?.language, 10);
+          const color = String(widget.primaryColor ?? widget.color ?? '');
+          const input = {
+            name: info.name.slice(0, 120) || botName,
+            assistant_name: botName,
+            enabled: info.enabled,
+            voice: true,
+            persona,
+            facts: [facts, sources.length ? `Sources of the imported agent:\n${sources.join('\n')}` : ''].filter(Boolean).join('\n\n').slice(0, 20_000),
+            title: s(widget.title ?? widget.headerTitle, 60) || `Talk to ${botName}`.slice(0, 60),
+            greeting,
+            voice_lang: /^[a-z]{2}(-[A-Za-z]{2})?$/.test(lang) ? lang : '',
+            color: /^#[0-9a-f]{6}$/i.test(color) ? color : '',
+            use_site_pages: true,
+            use_faq_blocks: true,
+            use_project_profile: true,
+            source: 'votel',
+          };
+          const known = mapped('chat_agent', info.id);
+          const existing = known ? agents.get(locationId, known) : undefined;
+          const saved = agents.save(locationId, input, existing?.id);
+          remember('chat_agent', info.id, saved.id);
+          names.push(info.name);
+          count('agent');
+          if (info.voice) voices++;
+          if (arr(a.ai_training?.files).length) files++;
+        } catch (e) {
+          say(`AI agent "${info.name}" skipped: ${(e as Error).message}`);
+        }
+        progress.done++;
+      }
       progress.agent = {
-        name: botName,
+        name: names[0] ?? '',
+        names,
         next: [
-          ...(bot.ready(locationId) ? [] : ['Add an AI key under Settings → AI assistant, otherwise the bot cannot answer.']),
-          'Turn on "Show live chat" in the settings of the website the bot should appear on, then publish it.',
-          ...(info.voice ? [`The Votel voice (${info.voice}) does not carry over: talking uses Gemini Live; pick a voice under Settings → Live chat.`] : []),
-          ...(arr(a.ai_training?.files).length ? ['Knowledge files stay in Votel: upload them again under Settings → AI assistant.'] : []),
+          ...(bot?.ready(locationId) ? [] : ['Add an AI key under Settings → AI assistant and turn it on, otherwise the agents cannot answer.']),
+          'Put each agent on its website: Settings → Live chat → Website AI agents → "Put on a website" (or paste its embed code into an outside site).',
+          ...(voices ? ['Votel voices do not carry over: talking uses Gemini Live.'] : []),
+          ...(files ? ['Knowledge files stay in Votel: paste what matters into each agent\'s facts.'] : []),
         ],
       };
-      say(`AI agent "${info.name}" is now this sub-account's chat and voice bot "${botName}"`);
+      say(`AI agents: ${names.length} imported as website AI agents`);
     } catch (e) {
-      say(`AI agent skipped: ${(e as Error).message}`);
+      say(`AI agents skipped: ${(e as Error).message}`);
     }
   }
 

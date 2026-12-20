@@ -1,6 +1,7 @@
 import type { Module } from '../core/app.js';
 import { agencyModule } from './agency.js';
 import { aiAssistantModule } from './ai-assistant.js';
+import { chatAgentsModule } from './chat-agents.js';
 import { backupsModule } from './backups.js';
 import { trackingModule } from './tracking.js';
 import { calendarSyncModule } from './calendar-sync.js';
@@ -408,6 +409,7 @@ export const MODULES: Module[] = [
   supabaseMirrorModule,
   emailImportModule,
   aiAssistantModule,
+  chatAgentsModule,
   metaChannelsModule,
   stripeModule,
   pushModule,

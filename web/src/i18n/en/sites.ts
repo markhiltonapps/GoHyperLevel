@@ -955,4 +955,6 @@ export default {
   'besser ✓': 'better ✓',
   schlechter: 'worse',
   'kein klarer Unterschied': 'no clear difference',
+  "KI-Agent dieser Website": "AI agent of this website",
+  "Eigene Agenten anlegen unter Einstellungen → Live-Chat → Website-KI-Agenten.": "Create your own agents under Settings → Live chat → Website AI agents.",
 } satisfies Catalog;

@@ -637,4 +637,5 @@ export default {
   'SMS diesen Monat': 'SMS este mes',
   'KI-Aufrufe diesen Monat': 'Llamadas de IA este mes',
   'Alle': 'Todos',
+  "Website-KI-Agenten": "Agentes de IA para webs",
 } satisfies Catalog;

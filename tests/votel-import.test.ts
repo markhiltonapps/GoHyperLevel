@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { votelTest } from '../server/modules/votel-import.js';
-import { splitPrompt, tasksOf, votelHost } from '../server/services/votel-import.js';
+import { listVotelAgents, splitPrompt, tasksOf, votelHost, type VotelClient } from '../server/services/votel-import.js';
 import { startTestApp } from './helpers.js';
 
 const KEY = 'sk_test_votel_123';
@@ -163,19 +163,40 @@ describe('Votel.ai import', () => {
     expect(db.get<any>('SELECT first_name FROM contacts WHERE id = ?', ava.id).first_name).toBe('Avery');
   });
 
-  it('turns the chosen AI agent into the sub-account’s chat and voice bot', async () => {
+  it('brings the chosen AI agents over as website AI agents, each its own', async () => {
     expect((await t.api.post('/api/import/votel', { api_key: KEY, parts: ['agent'] })).status).toBe(400);
-    const job = await runImport({ parts: ['agent'], agent_id: 'A1' });
+    const job = await runImport({ parts: ['agent'], agent_ids: ['A1', 'A2'] });
     expect(job.status).toBe('done');
-    expect(job.progress.counts.agent).toBe(1);
-    expect(job.progress.agent.name).toBe('Skylar');
+    expect(job.progress.counts.agent).toBe(2);
+    expect(job.progress.agent.names).toHaveLength(2);
     expect(job.progress.agent.next.join(' ')).toMatch(/Gemini Live/);
-    const ai = JSON.parse(t.app.db.get<any>('SELECT data FROM ai_settings WHERE location_id = ?', t.api.location).data);
-    expect(ai.assistant_name).toBe('Skylar');
-    expect(ai.bot_mode).toBe('always');
-    expect(ai.persona).toContain('You are Skylar');
-    expect(ai.facts).toContain('https://example.com/pine');
-    const chat = (await t.api.get('/api/livechat')).data;
-    expect(chat).toMatchObject({ enabled: true, voice: true, greeting: 'Hi! Ask me anything about this home.', voice_lang: 'en-US', title: 'Talk to Skylar' });
+    const list = (await t.api.get('/api/chat-agents')).data.agents;
+    const sky = list.find((a: any) => a.name.includes('Pine Tree Lane'));
+    expect(sky).toMatchObject({ source: 'votel', enabled: true, voice: true });
+    const full = (await t.api.get(`/api/chat-agents/${sky.id}`)).data;
+    expect(full).toMatchObject({ assistant_name: 'Skylar', greeting: 'Hi! Ask me anything about this home.', voice_lang: 'en-US', title: 'Talk to Skylar' });
+    expect(full.persona).toContain('You are Skylar');
+    expect(full.facts).toContain('https://example.com/pine');
+    // the sub-account's own bot stays as it was
+    expect(t.app.db.get<any>('SELECT data FROM ai_settings WHERE location_id = ?', t.api.location)?.data ?? '{}').not.toContain('Skylar');
+    // a second run updates instead of duplicating; 'all' skips the builder's preview copies
+    const again = await runImport({ parts: ['agent'], agent_ids: 'all' });
+    expect(again.progress.counts.agent).toBe(1);
+    expect((await t.api.get('/api/chat-agents')).data.agents).toHaveLength(list.length);
+  });
+
+  it('pages through long agent lists', async () => {
+    const all = Array.from({ length: 250 }, (_, i) => ({ agent_id: `X${i}`, metadata: { name: `Agent ${i}` } }));
+    const asked: any[] = [];
+    const client = {
+      get: async (_path: string, q: Record<string, any> = {}) => {
+        asked.push(q);
+        if (q.offset !== undefined) return all.slice(q.offset, q.offset + q.limit);
+        return all.slice(0, 100); // ignores page – like an API that only knows offset
+      },
+    } as unknown as VotelClient;
+    const got = await listVotelAgents(client);
+    expect(got).toHaveLength(250);
+    expect(new Set(got.map((a) => a.agent_id)).size).toBe(250);
   });
 });

@@ -14,6 +14,7 @@ export const LIMITS = {
   users: 'Nutzer',
   funnels: 'Funnels & Websites',
   courses: 'Kurse',
+  agents: 'Website-KI-Agenten',
   emails: 'E-Mails pro Monat',
   sms: 'SMS pro Monat',
   ai: 'KI-Aufrufe pro Monat',
@@ -21,11 +22,11 @@ export const LIMITS = {
 export type LimitKey = keyof typeof LIMITS;
 export const USAGE_KEYS = ['emails', 'sms', 'ai'] as const;
 export type UsageKey = (typeof USAGE_KEYS)[number];
-export const STOCK_KEYS = ['contacts', 'users', 'funnels', 'courses'] as const;
+export const STOCK_KEYS = ['contacts', 'users', 'funnels', 'courses', 'agents'] as const;
 export type StockKey = (typeof STOCK_KEYS)[number];
 
 /** Short unit names for messages ("500 E-Mails", "3 Nutzer"). */
-const UNIT: Record<LimitKey, string> = { contacts: 'Kontakte', users: 'Nutzer', funnels: 'Funnels/Websites', courses: 'Kurse', emails: 'E-Mails', sms: 'SMS', ai: 'KI-Aufrufe' };
+const UNIT: Record<LimitKey, string> = { contacts: 'Kontakte', users: 'Nutzer', funnels: 'Funnels/Websites', courses: 'Kurse', agents: 'KI-Agenten', emails: 'E-Mails', sms: 'SMS', ai: 'KI-Aufrufe' };
 
 /** Areas that are always on: the customer must always reach "Abo & Rechnung". */
 export const ALWAYS_ON: Permission[] = ['settings'];

@@ -35,9 +35,9 @@ const LIVE_MAX_TOTAL = 40;
 
 const TOOLS: FunctionDecl[] = [{ name: 'end_conversation', description: 'Ends the voice conversation after the visitor said goodbye or is done.', parameters: { type: 'object', properties: {} } }];
 
-type Settings = { loc: { id: string; name: string }; chat: { enabled: boolean; voice: boolean; voice_engine?: string; voice_lang: string }; lang: 'de' | 'en' };
+type Settings = { loc: { id: string; name: string }; chat: { enabled: boolean; voice: boolean; voice_engine?: string; voice_lang: string }; lang: 'de' | 'en'; agent?: { id: string } };
 interface Deps {
-  settingsOf: (locId: string) => Settings | undefined;
+  settingsOf: (locId: string, agentId?: unknown) => Settings | undefined;
   /** chat_visitors rows ({token, contact_id, …}) */
   ensureVisitor: (ctx: Ctx, locId: string) => any;
   visitorOf: (locId: string, tok: unknown) => any;
@@ -46,8 +46,8 @@ interface Deps {
 }
 
 interface Bot {
-  liveAllowed: (locId: string, convId?: string) => boolean;
-  liveSystem: (locId: string, lang: 'de' | 'en') => string;
+  liveAllowed: (locId: string, convId?: string, agentId?: string) => boolean;
+  liveSystem: (locId: string, lang: 'de' | 'en', agentId?: string) => string;
   liveSaid: (locId: string, contactId: string, convId: string, answeredUntil: string, reply: string) => Promise<void>;
 }
 
@@ -69,30 +69,33 @@ function geminiOf(app: App, locId: string): { id: string; apiKey: string; option
 export function installChatLive(app: App, d: Deps) {
   const { db, router } = app;
   const bot = () => app.services.aiChatBot as Bot | undefined;
-  const tickets = new Map<string, { loc: string; visitor: string; exp: number }>();
+  const tickets = new Map<string, { loc: string; visitor: string; agent: string; exp: number }>();
   const running = new Map<string, number>();
   const total = () => [...running.values()].reduce((a, b) => a + b, 0);
 
   /** Is the realtime voice on for this sub-account's chat (for the window's config)? */
-  const available = (locId: string) => {
-    const s = d.settingsOf(locId);
-    return !!s && s.chat.enabled && s.chat.voice && s.chat.voice_engine !== 'classic' && !!bot()?.liveAllowed(locId) && !!geminiOf(app, locId);
+  const available = (locId: string, agentId?: string) => {
+    const s = d.settingsOf(locId, agentId);
+    return !!s && s.chat.enabled && s.chat.voice && s.chat.voice_engine !== 'classic' && !!bot()?.liveAllowed(locId, undefined, s.agent?.id) && !!geminiOf(app, locId);
   };
 
   router.post('/api/public/chat/:loc/live', 'public', (ctx) => {
     if (d.limited(`live:${ctx.ip}`, 6)) throw new HttpError(429, 'Zu viele Anfragen – kurz warten');
-    const s = d.settingsOf(ctx.params.loc);
+    const s = d.settingsOf(ctx.params.loc, ctx.body?.agent);
     if (!s || !s.chat.enabled || !s.chat.voice) throw notFound();
+    const agentId = s.agent?.id;
     if (s.chat.voice_engine === 'classic') throw new HttpError(409, 'Echtzeit-Stimme ist aus');
     if (!geminiOf(app, s.loc.id)) throw new HttpError(409, 'Für die Echtzeit-Stimme eine Verbindung „Google Gemini“ mit API-Schlüssel anlegen (Einstellungen → KI-Anbieter).');
-    if (!bot()?.liveAllowed(s.loc.id)) throw new HttpError(409, 'Der Chat-Bot antwortet gerade nicht');
+    if (!bot()?.liveAllowed(s.loc.id, undefined, agentId)) throw new HttpError(409, 'Der Chat-Bot antwortet gerade nicht');
     if ((running.get(s.loc.id) ?? 0) >= LIVE_MAX_PER_LOCATION || total() >= LIVE_MAX_TOTAL) throw new HttpError(503, 'Gerade zu viele Gespräche – bitte gleich noch einmal.');
     const visitor = d.ensureVisitor(ctx, s.loc.id);
-    if (!bot()?.liveAllowed(s.loc.id, getOrCreateConversation(app, s.loc.id, visitor.contact_id))) throw new HttpError(409, 'Der Chat-Bot antwortet gerade nicht');
+    const convId = getOrCreateConversation(app, s.loc.id, visitor.contact_id);
+    (app.services.chatAgents as { attach?: (l: string, c: string, a: string | null) => void } | undefined)?.attach?.(s.loc.id, convId, agentId ?? null);
+    if (!bot()?.liveAllowed(s.loc.id, convId, agentId)) throw new HttpError(409, 'Der Chat-Bot antwortet gerade nicht');
     if (d.overDailyCap(s.loc.id)) throw new HttpError(429, 'Tageslimit für Sprachausgabe erreicht');
     for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k);
     const t = randomBytes(24).toString('base64url');
-    tickets.set(t, { loc: s.loc.id, visitor: visitor.token, exp: Date.now() + TICKET_MS });
+    tickets.set(t, { loc: s.loc.id, visitor: visitor.token, agent: agentId ?? '', exp: Date.now() + TICKET_MS });
     return { ticket: t, path: `/ws/chat-live?t=${t}`, visitor: visitor.token };
   });
 
@@ -108,7 +111,7 @@ export function installChatLive(app: App, d: Deps) {
     const t = tickets.get(key);
     if (t) tickets.delete(key);
     if (!t || t.exp < Date.now()) return refuse(socket, 403, 'Forbidden'), true;
-    const s = d.settingsOf(t.loc);
+    const s = d.settingsOf(t.loc, t.agent || undefined);
     const v = d.visitorOf(t.loc, t.visitor);
     const conn = geminiOf(app, t.loc);
     if (!s || !v || !conn) return refuse(socket, 403, 'Forbidden'), true;
@@ -179,7 +182,7 @@ export function installChatLive(app: App, d: Deps) {
     const session = new GeminiLiveSession({
       url: liveUrl(conn.apiKey, String(app.services.chatLiveBase ?? LIVE_HOST)),
       ws: make,
-      setup: setupMessage({ model: liveModel(String(app.services.chatLiveModel ?? '')), voice, system: bot()?.liveSystem(locId, s.lang) ?? '', tools: TOOLS }),
+      setup: setupMessage({ model: liveModel(String(app.services.chatLiveModel ?? '')), voice, system: bot()?.liveSystem(locId, s.lang, s.agent?.id) ?? '', tools: TOOLS }),
       timeoutMs: Number(app.services.chatLiveTimeoutMs ?? 8000),
       onEvent: (e) => {
         if (e.type === 'audio') ws.send(new Uint8Array(e.pcm));

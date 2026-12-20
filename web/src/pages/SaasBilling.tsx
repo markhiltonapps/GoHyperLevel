@@ -94,6 +94,7 @@ const METERS: [key: string, label: string, monthly: boolean][] = [
   ['users', 'Nutzer', false],
   ['funnels', 'Funnels & Websites', false],
   ['courses', 'Kurse', false],
+  ['agents', 'Website-KI-Agenten', false],
   ['emails', 'E-Mails diesen Monat', true],
   ['sms', 'SMS diesen Monat', true],
   ['ai', 'KI-Aufrufe diesen Monat', true],

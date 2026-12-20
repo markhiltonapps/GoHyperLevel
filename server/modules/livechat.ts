@@ -130,9 +130,13 @@ export const livechatModule: Module = {
           : [
               '# Sprach-Bot für Websites (Voice-Agent im Browser)',
               'Will die Person einen KI-Sprach-Bot/Voice-Agent für ihre Website („Besucher sollen mit der Website sprechen“): das ist der Live-Chat mit Sprachmodus und dem Chat-Bot des KI-Assistenten – kein Telefon, kein Twilio, keine Telefon-KI (voice-ai), kein eigener KI-Agent. Richte ihn mit ghl_website_voice_agent ein (Website, Name, Anweisungen mit Rolle, Ablauf und Grenzen, Fakten, Begrüßung, Erkennungssprache), nachdem du die Website gefunden hast. Für Terminbuchung zusätzlich einen Kalender und den Kalender-Block/Buchungslink auf der Website. Twilio braucht es nur für Anrufe per Telefon.',
+              'Mehrere Agenten: Ein Sub-Account kann beliebig viele Website-KI-Agenten haben, jeder mit eigenen Anweisungen, Fakten, Begrüßung und Stimme auf seinen eigenen Websites. Soll eine Website einen eigenen Agenten bekommen (z. B. einer je Immobilie oder je Kunden-Website), lege ihn mit ghl_save_chat_agent an und setze ihn per site auf die Website; ghl_list_chat_agents zeigt die vorhandenen. ghl_website_voice_agent richtet den Haupt-Agenten des Sub-Accounts ein.',
             ].join('\n'),
     ];
-    const settingsOf = (locId: string) => {
+    type Agent = { id: string; enabled: boolean; title: string; greeting: string; color: string; voice: boolean; voice_lang: string };
+    const agentOf = (locId: string, agentId: unknown): Agent | undefined => (agentId ? (app.services.chatAgents as { get: (l: string, a: unknown) => Agent | undefined } | undefined)?.get(locId, agentId) : undefined);
+    /** The chat window's settings – for one website AI agent (modules/chat-agents.ts) its own title, greeting, colour and voice. */
+    const settingsOf = (locId: string, agentId?: unknown) => {
       const loc = app.location(locId);
       if (!loc) return undefined;
       const lang = contentLang(app, locId);
@@ -145,7 +149,9 @@ export const livechatModule: Module = {
       // "realtime": Gemini Live when a Gemini connection exists (modules/livechat-live.ts), else the classic voice; "classic": always the classic one.
       if (chat.voice_engine !== 'classic') chat.voice_engine = 'realtime';
       chat.voice_lang = langOf(chat.voice_lang);
-      return { loc, chat, lang };
+      const agent = agentOf(locId, agentId);
+      if (agent) Object.assign(chat, { enabled: agent.enabled, voice: agent.voice, title: agent.title || chat.title, greeting: agent.greeting || chat.greeting, color: agent.color || chat.color, voice_lang: langOf(agent.voice_lang) || chat.voice_lang });
+      return { loc, chat, lang, agent };
     };
     /** Which of the sub-account's own speech providers are set up (Einstellungen → Stimme / KI-Anbieter). */
     const voiceProviders = (locId: string): { tts: boolean; stt: boolean } => {
@@ -170,16 +176,16 @@ export const livechatModule: Module = {
       method === 'POST' && /^\/api\/public\/chat\/[^/]+\/transcribe$/.test(path) ? MAX_VOICE_BYTES + 1024 : prevLimit?.(method, path, req, cookies);
 
     router.get('/chat/:loc/widget.js', 'public', (ctx) => {
-      const s = settingsOf(ctx.params.loc);
+      const s = settingsOf(ctx.params.loc, ctx.query.get('agent'));
       if (!s || !s.chat.enabled) return text('/* chat off */', 'text/javascript; charset=utf-8');
       const color = /^#[0-9a-f]{6}$/i.test(s.chat.color) ? s.chat.color : '#2563eb';
       const [openL, closeL] = s.lang === 'en' ? ['Open chat', 'Close chat'] : ['Chat öffnen', 'Chat schließen'];
       const js = `(function(){if(window.__pghlChat)return;window.__pghlChat=1;
-var cur=document.currentScript,base=cur?new URL(cur.src).origin:location.origin,loc=${jsonForScript(ctx.params.loc)};
+var cur=document.currentScript,base=cur?new URL(cur.src).origin:location.origin,loc=${jsonForScript(ctx.params.loc)},ag=${jsonForScript(s.agent?.id ?? '')};
 var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',${jsonForScript(openL)});b.setAttribute('aria-expanded','false');b.innerHTML='💬';
 b.style.cssText='position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:${color};color:#fff;font-size:26px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:2147483646';
 var f=document.createElement('iframe');f.title='Chat';f.setAttribute('allow','microphone; autoplay');
-var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+encodeURIComponent(location.href)+'&a='+encodeURIComponent(window.pghlAttr||'')+'&r='+encodeURIComponent(document.referrer||'')+'&l='+encodeURIComponent(document.documentElement.lang||'')};
+var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+encodeURIComponent(location.href)+'&a='+encodeURIComponent(window.pghlAttr||'')+'&r='+encodeURIComponent(document.referrer||'')+'&l='+encodeURIComponent(document.documentElement.lang||'')+(ag?'&ag='+encodeURIComponent(ag):'')};
 f.style.cssText='position:fixed;right:20px;bottom:90px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
 b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';b.innerHTML=open?'✕':'💬';b.setAttribute('aria-label',open?${jsonForScript(closeL)}:${jsonForScript(openL)});b.setAttribute('aria-expanded',String(open))};
 document.body.appendChild(f);document.body.appendChild(b);})();`;
@@ -189,18 +195,19 @@ document.body.appendChild(f);document.body.appendChild(b);})();`;
     });
 
     router.get('/chat/:loc/frame', 'public', (ctx) => {
-      const s = settingsOf(ctx.params.loc);
+      const s = settingsOf(ctx.params.loc, ctx.query.get('ag'));
       if (!s || !s.chat.enabled) return html(s?.lang === 'en' ? '<p>Chat is off.</p>' : '<p>Chat ist aus.</p>', 404);
       const cfg = {
         loc: ctx.params.loc,
+        agent: s.agent?.id ?? '',
         greeting: s.chat.greeting,
         // While the AI bot answers, it asks for name and email itself in the conversation, so the form stays away.
-        askEmail: !!s.chat.ask_email && !(app.services.aiChatBot as { answering?: (l: string) => boolean } | undefined)?.answering?.(s.loc.id),
+        askEmail: !!s.chat.ask_email && !(app.services.aiChatBot as { answering?: (l: string, a?: string) => boolean } | undefined)?.answering?.(s.loc.id, s.agent?.id),
         page: ctx.query.get('page') ?? '',
         attr: ctx.query.get('a') ?? '',
         ref: ctx.query.get('r') ?? '',
         lang: s.chat.voice_lang || langOf(ctx.query.get('l')) || s.lang,
-        voice: { ...voiceOf(s.loc.id, s.chat), live: s.chat.voice && live.available(s.loc.id) },
+        voice: { ...voiceOf(s.loc.id, s.chat), live: s.chat.voice && live.available(s.loc.id, s.agent?.id) },
         // The talk window (see "voice mode" below): continues the visitor's chat from the embedded widget.
         talk: ctx.query.get('talk') === '1',
         visitor: (ctx.query.get('v') ?? '').slice(0, 64),
@@ -250,7 +257,7 @@ add('out',C.greeting);
 if(C.askEmail&&!vis)who.hidden=false;
 var inflight=null,armed=false;
 function poll(wait){if(inflight)return inflight;if(!vis)return Promise.resolve();inflight=(async function(){try{var r=await fetch('/api/public/chat/'+C.loc+'/messages?visitor='+encodeURIComponent(vis)+'&after='+encodeURIComponent(last)+(wait?'&wait='+wait:''));var j=await r.json();(j.messages||[]).forEach(function(m){last=m.created_at;add(m.direction==='in'?'in':'out',m.body);if(m.ui)ui(m.ui);if(armed&&m.direction!=='in')say(m)})}catch(e){}finally{inflight=null}})();return inflight}
-async function send(txt,voice){var data={body:txt,visitor:vis,page:C.page,attr:C.attr,ref:C.ref,voice:!!voice};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
+async function send(txt,voice){var data={body:txt,visitor:vis,page:C.page,attr:C.attr,ref:C.ref,voice:!!voice,agent:C.agent};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
 var r=await fetch('/api/public/chat/'+C.loc+'/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});var j=await r.json().catch(function(){return{}});
 if(!r.ok){add('out',j.error||T.err);return false}
 if(j.visitor&&!vis)adopt(j.visitor);who.hidden=true;return j.bot?'bot':true}
@@ -308,7 +315,7 @@ var iv=setInterval(function(){var t=Date.now();if(an){an.getByteTimeDomainData(b
 if((heard&&an&&t-quiet>1300)||t-start>20000||(!heard&&t-start>8000)){clearInterval(iv);if(mr.state!=='inactive')mr.stop()}},100);
 mr.onstop=async function(){clearInterval(iv);if(ac)ac.close();if(rec!==mr||!vMode)return;rec=null;if(!heard||!chunks.length)return noSpeech();
 show('thinking',T.thinking);var blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
-try{var r=await fetch('/api/public/chat/'+C.loc+'/transcribe?language='+encodeURIComponent(lang),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});var j=await r.json().catch(function(){return{}});
+try{var r=await fetch('/api/public/chat/'+C.loc+'/transcribe?language='+encodeURIComponent(lang)+'&ag='+encodeURIComponent(C.agent),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});var j=await r.json().catch(function(){return{}});
 if(!r.ok)throw new Error(j.error||'');if(j.text&&j.text.trim())talk(j.text.trim());else noSpeech()}catch(e){endVoice(T.err)}};
 mr.start(250)}
 async function talk(txt){if(!vMode)return;idle=0;show('thinking',T.thinking);if(!(await send(txt,true)))return endVoice(T.err);armed=true;waitFrom=Date.now();
@@ -317,7 +324,7 @@ if(vMode&&phase==='thinking')endVoice(T.noReply)}
 function say(m){queue.push(m);if(phase!=='speaking')next()}
 function next(){if(!vMode)return;var m=queue.shift();if(!m)return listen();show('speaking',T.speaking);var txt=String(m.body||'').replace(/https?:\\/\\/\\S+/g,' ').replace(/[*_#\`>|~]+/g,' ').trim();
 if(!txt)return next();var go=once(next);
-if(C.voice.tts&&vis&&m.created_at){var a=new Audio('/api/public/chat/'+C.loc+'/speech?visitor='+encodeURIComponent(vis)+'&at='+encodeURIComponent(m.created_at)+'&lang='+encodeURIComponent(lang));audio=a;
+if(C.voice.tts&&vis&&m.created_at){var a=new Audio('/api/public/chat/'+C.loc+'/speech?visitor='+encodeURIComponent(vis)+'&at='+encodeURIComponent(m.created_at)+'&lang='+encodeURIComponent(lang)+'&ag='+encodeURIComponent(C.agent));audio=a;
 var fallback=once(function(){if(audio===a){audio=null;browserSay(txt,go)}});a.onended=go;a.onerror=fallback;a.play().catch(fallback)}else browserSay(txt,go)}
 function browserSay(txt,done){var s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance)return done();var u=new SpeechSynthesisUtterance(txt);u.lang=lang;
 var vv=(s.getVoices()||[]).filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(ui2)===0});
@@ -342,7 +349,7 @@ function liveFallback(){liveStop();C.voice.live=false;if(!vMode)return;if(SR||(C
 async function startLive(){vMode=true;armed=false;queue=[];show('thinking',T.connecting);var L={ws:null,stream:null,inC:null,outC:null,proc:null,srcs:[],at:0,said:'',heard:'',done:false};lv=L;
 // Both audio contexts are made inside the tap, so the browser lets them play.
 try{L.outC=new AC0({sampleRate:24000})}catch(e){L.outC=new AC0()}try{L.inC=new AC0({sampleRate:16000})}catch(e){L.inC=new AC0()}
-var j;try{var data={visitor:vis,page:C.page,attr:C.attr,ref:C.ref};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
+var j;try{var data={visitor:vis,page:C.page,attr:C.attr,ref:C.ref,agent:C.agent};if(!who.hidden){var fd=new FormData(who);data.name=fd.get('name');data.email=fd.get('email')}
 var r=await fetch('/api/public/chat/'+C.loc+'/live',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'')}catch(e){if(lv===L)liveFallback();return}
 if(lv!==L)return;if(j.visitor&&!vis)adopt(j.visitor);who.hidden=true;
 try{L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){if(lv===L)endVoice(T.denied);return}
@@ -381,11 +388,13 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
 
     router.post('/api/public/chat/:loc/messages', 'public', (ctx) => {
       if (limited(ctx.ip)) throw new HttpError(429, 'Zu viele Nachrichten – kurz warten');
-      const s = settingsOf(ctx.params.loc);
+      const s = settingsOf(ctx.params.loc, ctx.body.agent);
       if (!s || !s.chat.enabled) throw notFound();
       const body = str(ctx.body.body, 'Nachricht', { required: true, max: 4000 });
       const visitor = ensureVisitor(ctx, s.loc.id);
       const conversationId = getOrCreateConversation(app, s.loc.id, visitor.contact_id);
+      // The agent of the website the visitor writes on answers this conversation (none: the main agent).
+      (app.services.chatAgents as { attach?: (l: string, c: string, a: string | null) => void } | undefined)?.attach?.(s.loc.id, conversationId, s.agent?.id ?? null);
       const wasQuiet = !db.get(`SELECT id FROM messages WHERE conversation_id = ? AND channel = 'chat' AND created_at > ?`, conversationId, new Date(Date.now() - 3600_000).toISOString());
       // Spoken in the voice mode: the bot keeps its answer short and speakable (modules/ai-assistant.ts).
       const source = ctx.body.voice === true && s.chat.voice ? VOICE_CHAT_SOURCE : 'Live-Chat';
@@ -395,8 +404,8 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
       logActivity(app, s.loc.id, visitor.contact_id, 'chat.received', 'Chat-Nachricht');
       if (wasQuiet) void notifyTeam(app, s.loc.id, 'Neue Chat-Nachricht', `${body}\n\nAntworten: ${app.baseUrl()}/app/conversations`);
       app.events.emit(s.loc.id, 'message.inbound', { contactId: visitor.contact_id, contact: db.get('SELECT * FROM contacts WHERE id = ?', visitor.contact_id), message: msg });
-      const bot = app.services.aiChatBot as { answering?: (l: string) => boolean } | undefined;
-      return { ok: true, visitor: visitor.token, bot: !!bot?.answering?.(s.loc.id) };
+      const bot = app.services.aiChatBot as { answering?: (l: string, a?: string) => boolean } | undefined;
+      return { ok: true, visitor: visitor.token, bot: !!bot?.answering?.(s.loc.id, s.agent?.id) };
     });
 
     router.get('/api/public/chat/:loc/messages', 'public', async (ctx) => {
@@ -443,8 +452,8 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
     };
     app.services.chatSpeech = {
       /** Starts speaking a bot answer of the voice mode right away (modules/ai-assistant.ts). */
-      prewarm: (locId: string, msgId: string, body: string) => {
-        const s = settingsOf(locId);
+      prewarm: (locId: string, msgId: string, body: string, agentId?: string) => {
+        const s = settingsOf(locId, agentId);
         if (!s || !s.chat.enabled || !s.chat.voice || !voiceOf(s.loc.id, s.chat).tts) return;
         speakJob(s.loc.id, msgId, body, langOf(s.chat.voice_lang) || undefined)?.catch(() => {});
       },
@@ -452,7 +461,7 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
 
     router.get('/api/public/chat/:loc/speech', 'public', async (ctx) => {
       if (limited(`speech:${ctx.ip}`, 30)) throw new HttpError(429, 'Zu viele Anfragen – kurz warten');
-      const s = settingsOf(ctx.params.loc);
+      const s = settingsOf(ctx.params.loc, ctx.query.get('ag'));
       if (!s || !s.chat.enabled || !voiceOf(s.loc.id, s.chat).tts) throw notFound();
       const v = visitorOf(s.loc.id, ctx.query.get('visitor'));
       if (!v) throw notFound();
@@ -479,7 +488,7 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
     /** A visitor's recording → text, for browsers without their own speech recognition (voice mode, own STT provider). */
     router.post('/api/public/chat/:loc/transcribe', 'public', async (ctx) => {
       if (limited(`stt:${ctx.ip}`, 20)) throw new HttpError(429, 'Zu viele Anfragen – kurz warten');
-      const s = settingsOf(ctx.params.loc);
+      const s = settingsOf(ctx.params.loc, ctx.query.get('ag'));
       if (!s || !s.chat.enabled || !voiceOf(s.loc.id, s.chat).stt) throw notFound();
       const audio = ctx.rawBuffer;
       if (!audio?.length) throw bad('Aufnahme fehlt');

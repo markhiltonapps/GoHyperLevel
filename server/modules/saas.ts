@@ -31,6 +31,7 @@ import {
   type SubStatus,
   type Subscription,
   type UsageKey,
+  STOCK_KEYS,
 } from '../services/saas.js';
 import { StripeError, isLiveKey, isSecretKey, isWebhookSecret, keyHint, stripeRequest, verifyStripeSignature } from '../services/stripe.js';
 import { getBranding } from './agency.js';
@@ -137,6 +138,7 @@ export function stockCount(app: App, locationId: string, k: StockKey): number {
     users: `SELECT COUNT(*) AS n FROM users WHERE role = 'member' AND EXISTS (SELECT 1 FROM json_each(users.locations) WHERE value = ?)`,
     funnels: 'SELECT COUNT(*) AS n FROM funnels WHERE location_id = ?',
     courses: 'SELECT COUNT(*) AS n FROM courses WHERE location_id = ?',
+    agents: 'SELECT COUNT(*) AS n FROM chat_agents WHERE location_id = ?',
   };
   try {
     return Number(app.db.get<{ n: number }>(sql[k], locationId)?.n ?? 0);
@@ -525,7 +527,7 @@ export const saasModule: Module = {
     router.get('/api/saas/locations/:id', 'admin', (ctx) => {
       const l = db.get('SELECT id, name FROM locations WHERE id = ?', ctx.params.id);
       if (!l) throw notFound('Sub-Account nicht gefunden');
-      return { ...accountRow(l), counts: Object.fromEntries((['contacts', 'users', 'funnels', 'courses'] as StockKey[]).map((k) => [k, stockCount(app, l.id, k)])) };
+      return { ...accountRow(l), counts: Object.fromEntries((STOCK_KEYS as readonly StockKey[]).map((k) => [k, stockCount(app, l.id, k)])) };
     });
 
     /** Assign or change a plan: manually (no Stripe) or by switching the running Stripe subscription. */
@@ -639,7 +641,7 @@ export const saasModule: Module = {
       const brand = getBranding(app);
       if (!acc) return { plan: null, blocked: [], banner: null, support_email: brand.support_email };
       const { sub, plan } = acc;
-      const counts = Object.fromEntries((['contacts', 'users', 'funnels', 'courses'] as StockKey[]).map((k) => [k, stockCount(app, locationId, k)]));
+      const counts = Object.fromEntries((STOCK_KEYS as readonly StockKey[]).map((k) => [k, stockCount(app, locationId, k)]));
       const off = disabledAreas(plan);
       return {
         plan: { id: plan.id, name: plan.name, description: plan.description, currency: plan.currency, price_cents: priceOf(plan, sub.interval), interval: sub.interval, features: plan.features, limits: plan.limits, overage: plan.overage },

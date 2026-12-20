@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { Badge, Check, Field, Input, Select, act, navigate } from '../ui';
+import { Badge, Check, Field, Input, act, navigate } from '../ui';
 import { useT } from '../i18n';
 
 /** Einstellungen → Import → Votel.ai: address + secret key, a check that lists what is there, then a background import with progress. */
@@ -28,7 +28,8 @@ export function VotelImport() {
   const [key, setKey] = useState('');
   const [probe, setProbe] = useState<Probe>();
   const [parts, setParts] = useState<Record<string, boolean>>({ custom_fields: true, contacts: true, pipelines: true, tasks: true });
-  const [agentId, setAgentId] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [filter, setFilter] = useState('');
   const [showPreviews, setShowPreviews] = useState(false);
   const [job, setJob] = useState<any>();
   useEffect(() => {
@@ -44,18 +45,19 @@ export function VotelImport() {
     agents: t('KI-Agenten'),
   };
   const all = probe?.agents ?? [];
-  const agents = all.filter((a) => showPreviews || !a.preview || a.id === agentId);
+  const agents = all.filter((a) => (showPreviews || !a.preview || picked.has(a.id)) && (!filter || a.name.toLowerCase().includes(filter.toLowerCase())));
+  const toggle = (id: string, on: boolean) => setPicked((cur) => { const next = new Set(cur); if (on) next.add(id); else next.delete(id); return next; });
   const hidden = all.filter((a) => a.preview).length;
-  const chosen = [...PARTS.filter((p) => parts[p]), ...(agentId ? ['agent'] : [])];
+  const chosen = [...PARTS.filter((p) => parts[p]), ...(picked.size ? ['agent'] : [])];
   const start = async () => {
-    const r = await act(() => api.post('/api/import/votel', { host, api_key: key, parts: chosen, agent_id: agentId || undefined }));
+    const r = await act(() => api.post('/api/import/votel', { host, api_key: key, parts: chosen, agent_ids: [...picked] }));
     if (r?.id) setJob(await api.get(`/api/import/votel/jobs/${r.id}`));
   };
   return (
     <div className="card" style={{ maxWidth: 760 }}>
       <h2>{t('Von Votel.ai umziehen')}</h2>
       <p className="muted">
-        {t('Holt Kontakte (mit Tags, eigenen Feldern und Notizen), Pipelines, Aufgaben und auf Wunsch einen KI-Agenten aus Votel in den aktuellen Sub-Account. Mehrfach ausführbar – aktualisiert statt zu verdoppeln. Der Schlüssel wird nicht gespeichert.')}
+        {t('Holt Kontakte (mit Tags, eigenen Feldern und Notizen), Pipelines, Aufgaben und auf Wunsch deine KI-Agenten aus Votel in den aktuellen Sub-Account. Mehrfach ausführbar – aktualisiert statt zu verdoppeln. Der Schlüssel wird nicht gespeichert.')}
       </p>
       <ol className="muted small">
         <li>{t('In Votel einen geheimen API-Schlüssel (sk_…) anlegen und kopieren – er wird nur einmal angezeigt.')}</li>
@@ -96,12 +98,26 @@ export function VotelImport() {
           ))}
           {all.length > 0 && (
             <>
-              <Field label={t('KI-Agent als Chat- und Sprach-Bot dieses Sub-Accounts (optional)')}>
-                <Select value={agentId} onChange={setAgentId} options={[['', t('keinen übernehmen')], ...agents.map((a): [string, string] => [a.id, a.enabled ? a.name : `${a.name} (${t('aus')})`])]} />
-              </Field>
+              <h3>{t('KI-Agenten als Website-KI-Agenten ({n} gewählt)', { n: picked.size })}</h3>
+              <div className="row" style={{ alignItems: 'center' }}>
+                <div className="grow">
+                  <Input value={filter} onChange={setFilter} placeholder={t('Agenten suchen …')} aria-label={t('Agenten suchen …')} />
+                </div>
+                <button className="btn small secondary" onClick={() => setPicked(new Set([...picked, ...agents.map((a) => a.id)]))}>
+                  {t('Alle angezeigten wählen')}
+                </button>
+                <button className="btn small secondary" disabled={!picked.size} onClick={() => setPicked(new Set())}>
+                  {t('Keinen')}
+                </button>
+              </div>
+              <div style={{ maxHeight: 280, overflow: 'auto', border: '1px solid var(--line)', borderRadius: 8, padding: '4px 10px', margin: '8px 0' }}>
+                {agents.map((a) => (
+                  <Check key={a.id} checked={picked.has(a.id)} onChange={(v) => toggle(a.id, v)} label={a.enabled ? a.name : `${a.name} (${t('aus')})`} />
+                ))}
+              </div>
               {hidden > 0 && <Check checked={showPreviews} onChange={setShowPreviews} label={t('Auch Vorschau-Kopien zeigen ({n})', { n: hidden })} />}
               <p className="muted small">
-                {t('Übernommen werden Name, Anweisungen, Begrüßung, Sprache und die Wissensquellen als Text. Die Stimme läuft hier über Gemini Live; Wissensdateien bleiben in Votel. Ein Sub-Account hat einen Bot – für weitere Agenten je einen Sub-Account anlegen.')}
+                {t('Übernommen werden Name, Anweisungen, Begrüßung, Sprache und die Wissensquellen als Text. Die Stimme läuft hier über Gemini Live; Wissensdateien bleiben in Votel. Jeder gewählte Agent wird ein eigener Website-KI-Agent dieses Sub-Accounts – danach unter Einstellungen → Live-Chat auf seine Website setzen.')}
               </p>
             </>
           )}
@@ -126,7 +142,7 @@ export function VotelImport() {
           </pre>
           {job.status === 'done' && job.progress.agent && (
             <>
-              <p>{t('Nächste Schritte für den Bot „{name}“:', { name: job.progress.agent.name })}</p>
+              <p>{t('{n} KI-Agenten übernommen. Nächste Schritte:', { n: job.progress.agent.names?.length ?? 1 })}</p>
               <ul className="small">
                 {job.progress.agent.next.map((n: string) => (
                   <li key={n}>{n}</li>

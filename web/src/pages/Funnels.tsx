@@ -42,6 +42,7 @@ export function FunnelEditor({ id }: { id: string }) {
   const t = useT('sites');
   const session = useSession();
   const funnel = useLoad(() => api.get(`/api/funnels/${id}`), [id]);
+  const chatAgents = useLoad(() => api.get<{ agents: { id: string; name: string }[] }>('/api/chat-agents').catch(() => ({ agents: [] })), []);
   const domainInfo = useLoad(() => api.get('/api/domain-info'), []);
   const [pageId, setPageId] = useState('');
   const [tab, setTab] = useState(() => {
@@ -260,6 +261,11 @@ export function FunnelEditor({ id }: { id: string }) {
               <Input value={s.footer_text} onChange={(v) => funnel.setData({ ...f, settings: { ...s, footer_text: v } })} />
             </Field>
             <Check checked={!!s.chat_widget} onChange={(v) => funnel.setData({ ...f, settings: { ...s, chat_widget: v } })} label={t('Live-Chat anzeigen (einschalten unter Einstellungen → Live-Chat)')} />
+            {!!s.chat_widget && (chatAgents.data?.agents.length ?? 0) > 1 && (
+              <Field label={t('KI-Agent dieser Website')} hint={t('Eigene Agenten anlegen unter Einstellungen → Live-Chat → Website-KI-Agenten.')}>
+                <Select value={s.chat_agent_id || 'main'} onChange={(v) => funnel.setData({ ...f, settings: { ...s, chat_agent_id: v === 'main' ? '' : v } })} aria={t('KI-Agent dieser Website')} options={(chatAgents.data?.agents ?? []).map((a) => [a.id, a.name] as [string, string])} />
+              </Field>
+            )}
             {/* raw code: Profi only – unless it already holds something */}
             {(!simple || s.head_code) && (
               <Field label={t('Code im <head> (Tracking, Meta-Pixel, Plausible…)')}>

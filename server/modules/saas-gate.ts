@@ -23,6 +23,7 @@ const CREATES: [RegExp, StockKey][] = [
   [/^\/api\/funnels$/, 'funnels'],
   [/^\/api\/funnels\/[^/]+\/copy$/, 'funnels'],
   [/^\/api\/courses$/, 'courses'],
+  [/^\/api\/chat-agents$/, 'agents'],
 ];
 
 function checkStock(app: App, locationId: string, k: StockKey, ctx: Ctx) {
@@ -80,6 +81,14 @@ export const saasGateModule: Module = {
         checkStock(app, target, k, ctx);
       }
     });
+
+    /** Would creating one more of `k` go over the plan's limit? The message, or undefined (imports that create without a route). */
+    app.services.stockGate = (locationId: string, k: StockKey): string | undefined => {
+      const acc = accountOf(app, locationId);
+      const limit = limitOf(acc?.plan, k);
+      if (!acc || limit === null) return undefined;
+      return stockCount(app, locationId, k) < limit ? undefined : limitMessage(k, limit, acc.plan.name);
+    };
 
     /** Whether a sub-account's plan leaves an area out (reports check every sub-account they read). */
     app.services.saasAreaBlocked = (locationId: string, area: string): boolean => {

@@ -133,6 +133,8 @@ export const TOOL_TITLES_EN: Record<string, string> = {
   "Firmendaten & Einstellungen": "Company details & settings",
   "Verbindungen & Kanäle": "Connections & channels",
   "App-Handbuch durchsuchen": "Search the app guide",
+  "Website-KI-Agenten": "Website AI agents",
+  "Website-KI-Agent anlegen/ändern": "Create or change a website AI agent",
   "Fokus: Frage → fertige Ansicht": "Focus: question → finished view",
   "Formular-Einsendungen": "Form submissions",
   "Formular-Zuordnung (Firma, Deal, Objekt)": "Form mapping (company, deal, object)",

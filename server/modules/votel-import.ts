@@ -62,12 +62,16 @@ export const votelImportModule: Module = {
       const asked: string[] = Array.isArray(ctx.body?.parts) && ctx.body.parts.length ? ctx.body.parts : VOTEL_PARTS.filter((p) => p !== 'agent');
       const parts = asked.filter((p) => (VOTEL_PARTS as readonly string[]).includes(p)) as VotelPart[];
       const agentId = str(ctx.body?.agent_id, 'Agent', { max: 100 });
+      // agent_ids: the Votel agents to bring over as website AI agents – a list, or 'all' (every agent but the builder's previews)
+      const rawIds = ctx.body?.agent_ids;
+      const agentIds: string[] | 'all' =
+        rawIds === 'all' ? 'all' : [...new Set([...(Array.isArray(rawIds) ? rawIds : []), ...(agentId ? [agentId] : [])].map((x) => String(x ?? '').trim()).filter((x) => /^[\w.:-]{1,100}$/.test(x)))].slice(0, 1000);
       if (!parts.length) throw bad('Bitte mindestens einen Teil wählen');
-      if (parts.includes('agent') && !agentId) throw bad('Bitte einen KI-Agenten wählen');
+      if (parts.includes('agent') && agentIds !== 'all' && !agentIds.length) throw bad('Bitte einen KI-Agenten wählen');
       if ([...jobs.values()].some((j) => j.locationId === ctx.locationId && j.status === 'running')) throw bad('Es läuft schon ein Import');
       const job: Job = { id: id(), locationId: ctx.locationId, status: 'running', progress: { part: 'start', done: 0, log: [], counts: {} }, startedAt: new Date().toISOString() };
       jobs.set(job.id, job);
-      importFromVotel(app, ctx.locationId, client, { parts, agentId: agentId || undefined }, job.progress)
+      importFromVotel(app, ctx.locationId, client, { parts, agentIds }, job.progress)
         .then(() => (job.status = 'done'))
         .catch((e) => {
           job.status = 'failed';

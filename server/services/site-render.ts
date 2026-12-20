@@ -243,7 +243,8 @@ export function renderPage(app: App, funnel: any, page: any, isFirst = false, o:
   const showFooter = chrome && layout.footer !== false && !!s.footer?.enabled;
   const here = o.url ?? pageUrl(app, funnel, page, isFirst);
   const head = `${seoHead(app, funnel, page, isFirst, o)}${hreflangLinks(app, funnel, page, env.pages())}${o.head ?? ''}<style>${styles(app, env, s, showHeader || showFooter, main)}</style>${s.favicon ? `<link rel="icon" href="${escapeHtml(safeUrl(s.favicon))}">` : ''}${s.head_code ? `<!--pghl:owner-->${s.head_code}<!--/pghl:owner-->` : ''}`;
-  const chat = s.chat_widget ? `<script src="/chat/${encodeURIComponent(funnel.location_id)}/widget.js" async></script>` : '';
+  // The website's own AI agent (modules/chat-agents.ts) when one is chosen, else the sub-account's main agent.
+  const chat = s.chat_widget ? `<script src="/chat/${encodeURIComponent(funnel.location_id)}/widget.js${/^[\w-]{1,40}$/.test(String(s.chat_agent_id ?? '')) ? `?agent=${s.chat_agent_id}` : ''}" async></script>` : '';
   // Without the new footer the older one-line footer text stays as it was.
   const legacyFooter = !showFooter && s.footer_text ? `<footer style="text-align:center;padding:30px;color:var(--muted);font-size:13px">${miniMarkdown(s.footer_text)}</footer>` : '';
   const body = `${chat}${showHeader ? header(env, here) : ''}<main id="main">${main}</main>${showFooter ? footer(env, here) : legacyFooter}`;

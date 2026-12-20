@@ -30,6 +30,25 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
 | Read aloud with | *Own provider, otherwise the browser* (default) or *Always the browser's voice* (no provider costs) |
 | Recognition language | A language tag such as `en-US` or `de-DE`; empty = the website's `<html lang>`, then the browser's language |
 
+## Several AI agents
+
+A sub-account can have **as many website AI agents as it likes** – say one per listing, one per clinic location or one per
+client website. Each agent has its own name, instructions, facts, title, greeting, color, voice switch and recognition
+language, and it knows only the pages and FAQ blocks of **its own websites**. The AI model, the key, the monthly limits, the
+hand-off to the team and lead capture stay those of the sub-account's AI assistant (**Settings → AI assistant** must be on
+with a key). The sub-account's own bot is the **main agent**: it answers on every website without an agent of its own.
+
+- **Settings → Live chat → Website AI agents:** *+ AI agent* creates one; *Put on a website* turns on the chat of a NeatoOS
+  website and gives it this agent; *Embed code* is the snippet for any outside website (`widget.js?agent=<id>`).
+- **Website settings → Show live chat → AI agent of this website** picks the agent of one website.
+- An agent that is switched off does not answer; deleting one puts its websites back on the main agent.
+- An agent answers on its websites even when the main bot is set to *Off* or the main live chat is off.
+- The agency's SaaS plans can cap the number with the limit **Website AI agents**.
+- The AI assistant does the same with the tools `ghl_list_chat_agents` and `ghl_save_chat_agent`
+  (*"make an agent for Keystone Drive and put it on that website"*).
+- **Settings → Import → Votel.ai** brings Votel agents over as website AI agents – tick the ones you want, or all.
+- API: `GET/POST /api/chat-agents`, `GET/PATCH/DELETE /api/chat-agents/:id`, `POST /api/chat-agents/:id/site {site}`.
+
 ## How a conversation runs
 
 1. The visitor presses the microphone button; the browser asks once for microphone access (the widget's iframe is allowed

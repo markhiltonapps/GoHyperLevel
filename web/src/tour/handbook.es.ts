@@ -321,7 +321,7 @@ export const HANDBOOK_ES: Record<string, string> = {
   'Zapier, Make & n8n': 'Zapier, Make y n8n',
   'Welche Automatisierungs-Tools hängen am System? Jedes Abo zeigt Quelle und letzte Antwort. Unbekanntes pausieren – und klären, wem das Zapier-, Make- oder n8n-Konto gehört.': '¿Qué herramientas de automatización están conectadas al sistema? Cada suscripción muestra su origen y la última respuesta. Pausa lo desconocido – y aclara de quién es la cuenta de Zapier, Make o n8n.',
   'Umzug aus HubSpot': 'Migración desde HubSpot',
-  'Kommt die Firma aus HubSpot (oder GoHighLevel)? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.': '¿La empresa viene de HubSpot (o GoHighLevel)? Aquí traes los datos – con prueba previa y ejecutable varias veces. Después, desconecta de nuevo el token de HubSpot.',
+  'Kommt die Firma aus HubSpot, GoHighLevel oder Votel.ai? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.': '¿La empresa viene de HubSpot, GoHighLevel o Votel.ai? Aquí traes los datos – con prueba previa y ejecutable varias veces. Después, desconecta de nuevo el token de HubSpot.',
   'Google & Microsoft': 'Google y Microsoft',
   'Die OAuth-Apps der Agentur für Kalender-Sync und Google-Profil. Sie gehören zu einem Google-Cloud- bzw. Microsoft-Konto der Firma.': 'Las apps OAuth de la agencia para la sincronización del calendario y el perfil de Google. Pertenecen a una cuenta de Google Cloud o de Microsoft de la empresa.',
   'Postfächer': 'Buzones',

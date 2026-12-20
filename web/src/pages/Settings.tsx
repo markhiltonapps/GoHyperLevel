@@ -28,6 +28,7 @@ import { HelpdeskSettings } from './HelpdeskSettings';
 import { RestHooksPanel } from './RestHooks';
 import { HubSpotImport } from './HubSpotImport';
 import { VotelImport } from './VotelImport';
+import { ChatAgents } from './ChatAgents';
 import { AiTools } from './AiTools';
 import { AiConnections } from './AiConnections';
 import { SignupLink } from '../referrals';
@@ -984,7 +985,12 @@ export function Settings({ tab: rawTab = 'company' }: { tab?: string }) {
           <GoogleReviewSettings />
         </>
       )}
-      {tab === 'chat' && <LiveChat />}
+      {tab === 'chat' && (
+        <>
+          <LiveChat />
+          <ChatAgents />
+        </>
+      )}
       {tab === 'ai' && <AiSettings />}
       {tab === 'ai-tools' && <AiTools />}
       {tab === 'helpdesk' && <HelpdeskSettings />}

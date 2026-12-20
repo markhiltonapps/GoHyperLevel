@@ -216,7 +216,7 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 1. In Votel, create a secret API key (`sk_…`); it is shown only once.
 2. Paste it, and enter your agency's address if you use Votel under your own domain (empty = `https://app.votel.ai`). Only `https://` addresses are accepted.
 3. **Check connection** shows how many contacts, pipelines and AI agents the key can see. Preview copies of agents (Votel's builder drafts, "Preview" in the name) are hidden unless you ask for them.
-4. Tick what should come along and, optionally, one AI agent, then **Start import**. It runs in the background; the key stays in memory only.
+4. Tick what should come along and the AI agents you want (search, *Select all shown*), then **Start import**. It runs in the background; the key stays in memory only.
 
 | Votel | NeatoOS |
 | --- | --- |
@@ -225,9 +225,9 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 | Pipelines and their column template | Pipelines with the same stages in the same order |
 | A contact's pipeline and column | An opportunity in that stage; a column of category *won*/*lost* sets the status |
 | Tasks | Tasks with due date, done state and the linked contact |
-| One AI agent | The sub-account's chat and voice bot: name, instructions (up to 4,000 characters as persona, the rest as facts), web greeting, recognition language and the knowledge websites/files as text; the bot answers always |
+| AI agents (any number; the agent list is paged) | One [website AI agent](livechat-voice.md#several-ai-agents) each: name, chat name, instructions (up to 4,000 characters, the rest as facts), web greeting, title, color, recognition language and the knowledge websites/files as text. Put each on its website afterwards under Settings → Live chat |
 
-Running it again updates what it imported before instead of duplicating (the mapping is kept in `votel_import_map`). Not carried over: the Votel voice (talking runs on Gemini Live here, see [livechat-voice.md](livechat-voice.md)), knowledge files themselves, workflows, websites, call and message history. A sub-account has one bot – to bring several agents, create a sub-account for each and import one agent into each.
+API: `POST /api/import/votel/probe` (the check), `POST /api/import/votel` (starts the job: `host`, `api_key`, `parts`, `agent_ids` as a list or `all`), `GET /api/import/votel/jobs/:id` (progress). Running it again updates what it imported before instead of duplicating (the mapping is kept in `votel_import_map`). Not carried over: the Votel voice (talking runs on Gemini Live here, see [livechat-voice.md](livechat-voice.md)), knowledge files themselves, workflows, websites, call and message history. The sub-account's own main bot is left as it is.
 
 ## Wechsel von einem anderen Tool (Anleitungen auf Deutsch)
 

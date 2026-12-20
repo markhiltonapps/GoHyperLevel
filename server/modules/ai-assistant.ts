@@ -281,11 +281,13 @@ export const aiAssistantModule: Module = {
     };
 
     // --- context ------------------------------------------------------------------------
-    const faqBlocks = (locId: string): { q: string; a: string }[] => {
+    /** `sites`: only the pages of these websites (a website AI agent knows the sites it is placed on); undefined: every site. */
+    const inSites = (sites?: string[] | null) => (sites ? ` AND funnel_id IN (${sites.map(() => '?').join(',') || "''"})` : '');
+    const faqBlocks = (locId: string, sites?: string[] | null): { q: string; a: string }[] => {
       const out = new Map<string, { q: string; a: string }>();
       let rows: any[] = [];
       try {
-        rows = db.all('SELECT blocks FROM funnel_pages WHERE location_id = ? ORDER BY updated_at DESC LIMIT 300', locId);
+        rows = db.all(`SELECT blocks FROM funnel_pages WHERE location_id = ?${inSites(sites)} ORDER BY updated_at DESC LIMIT 300`, locId, ...(sites ?? []));
       } catch {
         return [];
       }
@@ -308,10 +310,10 @@ export const aiAssistantModule: Module = {
       return [...out.values()].slice(0, 60);
     };
     /** The text of the website pages – newest sites first, unpublished AI drafts left out – as one knowledge section. */
-    const sitePages = (locId: string): { text: string; count: number } => {
+    const sitePages = (locId: string, sites?: string[] | null): { text: string; count: number } => {
       let rows: { funnel_id: string; site: string; page: string; blocks: string }[] = [];
       try {
-        rows = db.all('SELECT f.id AS funnel_id, f.name AS site, p.name AS page, p.blocks FROM funnel_pages p JOIN funnels f ON f.id = p.funnel_id WHERE p.location_id = ? ORDER BY f.updated_at DESC, p.position LIMIT 80', locId);
+        rows = db.all(`SELECT f.id AS funnel_id, f.name AS site, p.name AS page, p.blocks FROM funnel_pages p JOIN funnels f ON f.id = p.funnel_id WHERE p.location_id = ?${inSites(sites).replace('funnel_id', 'p.funnel_id')} ORDER BY f.updated_at DESC, p.position LIMIT 80`, locId, ...(sites ?? []));
       } catch {
         return { text: '', count: 0 };
       }
@@ -342,7 +344,7 @@ export const aiAssistantModule: Module = {
         return null;
       }
     };
-    const knowledgeFor = (locId: string, s: AiSettings) => {
+    const knowledgeFor = (locId: string, s: AiSettings, sites?: string[] | null) => {
       const loc = app.location(locId)!;
       // Other modules add knowledge via app.services.aiKnowledge = [(locationId) => "# Abschnitt\n…"].
       const extra = (app.services.aiKnowledge ?? []).map((fn: (l: string) => string) => {
@@ -352,8 +354,22 @@ export const aiAssistantModule: Module = {
           return '';
         }
       });
-      return knowledgeBlock({ locationName: loc.name, website: loc.website, settings: s, profile: s.use_project_profile ? profileOf(locId) : null, faqs: s.use_faq_blocks ? faqBlocks(locId) : [], sitePages: s.use_site_pages ? sitePages(locId).text : '', extra });
+      return knowledgeBlock({ locationName: loc.name, website: loc.website, settings: s, profile: s.use_project_profile ? profileOf(locId) : null, faqs: s.use_faq_blocks ? faqBlocks(locId, sites) : [], sitePages: s.use_site_pages ? sitePages(locId, sites).text : '', extra });
     };
+
+    // --- website AI agents (modules/chat-agents.ts) -----------------------------------------
+    type Agent = { id: string; enabled: boolean; name: string; assistant_name: string; persona: string; facts: string; use_site_pages: boolean; use_faq_blocks: boolean; use_project_profile: boolean };
+    const agents = () => app.services.chatAgents as { get: (l: string, a: unknown) => Agent | undefined; ofConversation: (l: string, c: string) => Agent | undefined; sitesOf: (l: string, a: string) => string[] } | undefined;
+    /**
+     * The settings one agent answers with: its own name, instructions, facts and knowledge sources; model, key, hand-off, lead
+     * capture and limits stay the sub-account's. An enabled agent answers always (it is on the website for that); a switched-off one
+     * never. The main agent's Q&A list stays with the main agent.
+     */
+    const withAgent = (s: AiSettings, a: Agent | undefined): AiSettings =>
+      a
+        ? { ...s, assistant_name: a.assistant_name || a.name, persona: a.persona, facts: a.facts, knowledge: [], knowledge_text: '', use_site_pages: a.use_site_pages, use_faq_blocks: a.use_faq_blocks, use_project_profile: a.use_project_profile, bot_mode: a.enabled ? 'always' : 'off' }
+        : s;
+    const agentKnowledge = (locId: string, s: AiSettings, a: Agent | undefined) => knowledgeFor(locId, s, a ? (agents()?.sitesOf(locId, a.id) ?? []) : undefined);
     const openOpps = (contactId: string) =>
       db
         .all(`SELECT o.name, o.value, p.name AS pipeline FROM opportunities o JOIN pipelines p ON p.id = o.pipeline_id WHERE o.contact_id = ? AND o.status = 'open' ORDER BY o.updated_at DESC LIMIT 5`, contactId)
@@ -466,10 +482,11 @@ export const aiAssistantModule: Module = {
        * Realtime voice of the website chat (modules/livechat-live.ts): may the bot talk in this conversation now (bot on and
        * answering, key set, not handed over to the team), and the system instruction with its knowledge.
        */
-      liveAllowed: (locId: string, convId?: string) => botActive(load(locId).settings, tzOf(locId)) && (!convId || stateOf(locId, convId).bot_status === 'active'),
-      liveSystem: (locId: string, lang: 'de' | 'en') => {
-        const { settings } = load(locId);
-        return `${liveVoiceInstructions(settings, lang)}\n\n${knowledgeFor(locId, settings)}`;
+      liveAllowed: (locId: string, convId?: string, agentId?: string) => botActive(withAgent(load(locId).settings, agentId ? agents()?.get(locId, agentId) : undefined), tzOf(locId)) && (!convId || stateOf(locId, convId).bot_status === 'active'),
+      liveSystem: (locId: string, lang: 'de' | 'en', agentId?: string) => {
+        const agent = agentId ? agents()?.get(locId, agentId) : undefined;
+        const settings = withAgent(load(locId).settings, agent);
+        return `${liveVoiceInstructions(settings, lang)}\n\n${agentKnowledge(locId, settings, agent)}`;
       },
       /** A spoken turn of the realtime voice is stored: the bot's answer as its chat message, and the visitor's words count as answered. */
       liveSaid: async (locId: string, contactId: string, convId: string, answeredUntil: string, reply: string) => {
@@ -478,7 +495,7 @@ export const aiAssistantModule: Module = {
         if (reply.trim()) await botSay(locId, contactId, reply.trim());
       },
       /** Will the bot answer a chat message right now? The website chat shows "typing…" while it does. */
-      answering: (locId: string) => botActive(load(locId).settings, tzOf(locId)) && hasKey(locId),
+      answering: (locId: string, agentId?: string) => botActive(withAgent(load(locId).settings, agentId ? agents()?.get(locId, agentId) : undefined), tzOf(locId)) && hasKey(locId),
       get: (locId: string) => load(locId).settings,
       set: (locId: string, patch: { bot_mode?: string; assistant_name?: string; persona?: string; facts?: string; use_site_pages?: boolean; use_faq_blocks?: boolean; use_project_profile?: boolean }) => {
         const cur = load(locId);
@@ -690,7 +707,8 @@ export const aiAssistantModule: Module = {
 
     /** Answers the newest chat message of a conversation, or hands it to the team. */
     const botTurn = async (locId: string, convId: string) => {
-      const { settings } = load(locId);
+      const agent = agents()?.ofConversation(locId, convId);
+      const settings = withAgent(load(locId).settings, agent);
       if (!botActive(settings, tzOf(locId)) || !hasKey(locId)) return;
       const conv = db.get('SELECT * FROM conversations WHERE id = ? AND location_id = ?', convId, locId);
       if (!conv) return;
@@ -716,7 +734,8 @@ export const aiAssistantModule: Module = {
       try {
         const contactId = contact.id;
         // A live chat waits for the answer: the bot thinks briefly instead of at the global default (xhigh), which took seconds.
-        const ask = (user: string, schema: Record<string, unknown>) => runAi({ locationId: locId, purpose: 'chat_bot', user, schema, contactId, conversationId: convId, effort: 'low' });
+        const system = agent ? buildSystem(agentKnowledge(locId, settings, agent)) : undefined;
+        const ask = (user: string, schema: Record<string, unknown>) => runAi({ locationId: locId, purpose: 'chat_bot', user, schema, contactId, conversationId: convId, effort: 'low', ...(system ? { system } : {}) });
         const prompt = `${visitorContext(locId, contact, messages, settings)}\n\n${botTask(settings, missingLead(contact), { voice })}`;
         // "Termin buchen" (modules/ai-booking.ts): with calendars released for the AI the bot may look up free times and book one.
         const turn = app.services.chatBotTurn as
@@ -737,7 +756,7 @@ export const aiAssistantModule: Module = {
       if (post) return handoff(locId, conv, contact, post, settings, lastText);
       const said = await botSay(locId, contact.id, out.reply);
       // Spoken turn: the audio is made while the widget is still fetching the text (modules/livechat.ts).
-      if (voice && said?.id && said.status !== 'failed') (app.services.chatSpeech as { prewarm?: (l: string, m: string, b: string) => void } | undefined)?.prewarm?.(locId, said.id, said.body ?? `🤖 ${out.reply}`);
+      if (voice && said?.id && said.status !== 'failed') (app.services.chatSpeech as { prewarm?: (l: string, m: string, b: string, a?: string) => void } | undefined)?.prewarm?.(locId, said.id, said.body ?? `🤖 ${out.reply}`, agent?.id);
       // The bot looked up free times: tappable times under its answer (A2UI appointment picker, modules/a2ui.ts).
       if (pick && said?.id && said.status !== 'failed') {
         try {
