@@ -297,4 +297,5 @@ export default {
   'Lektionen je Modul': 'Lecciones por módulo',
   'Die KI schreibt Gliederung und Lektionstexte. Angelegt wird erst nach deinem Klick – als Entwurf mit unveröffentlichten Lektionen.': 'La IA escribe el esquema y los textos de las lecciones. No se crea nada hasta que hagas clic, como borrador con lecciones sin publicar.',
   'Min.': 'min',
+  "Kundenstimmen": "Testimonios",
 } satisfies Catalog;

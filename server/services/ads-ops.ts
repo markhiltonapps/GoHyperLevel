@@ -10,6 +10,7 @@ import * as google from './ads-google.js';
 import { cleanSpec, reviewHash, reviewOf, tracking, validateSpec, type AdSpec, type Problems, type Review } from './ads-manager.js';
 import * as meta from './ads-meta.js';
 import { PLATFORM_LABEL, activity, audit, canManage, connected, currencyDivisor, fetcherOf, googleAuth, isHuman, loadConnection, maxDailyBudget, metaCreds, relay, setConnectionError, type Connection, type Platform } from './ads-store.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Operations of the ads manager on top of the platform clients: preparing and reviewing a campaign, publishing it
@@ -264,7 +265,7 @@ export async function publish(app: App, ctx: Ctx | undefined, row: CampaignRow, 
     }
     app.db.run(`UPDATE ads_campaigns SET status = 'paused', remote = ?, remote_id = ?, currency = ?, published_at = ?, updated_at = ?, last_error = NULL WHERE id = ?`, JSON.stringify(remote), remoteId, p.currency, now(), now(), row.id);
     cacheRemote(app, row.location_id, spec.platform, { id: remoteId, name: spec.name, status: 'paused', raw_status: 'PAUSED', objective: spec.goal, budget_cents: spec.budget.amount_cents, budget_type: spec.budget.type });
-    const summary = `Kampagne „${spec.name}“ bei ${PLATFORM_LABEL[spec.platform]} pausiert angelegt (${spec.budget.type === 'daily' ? 'Tagesbudget' : 'Gesamtbudget'} ${(spec.budget.amount_cents / 100).toLocaleString('de-DE', { style: 'currency', currency: p.currency })})`;
+    const summary = `Kampagne „${spec.name}“ bei ${PLATFORM_LABEL[spec.platform]} pausiert angelegt (${spec.budget.type === 'daily' ? 'Tagesbudget' : 'Gesamtbudget'} ${(spec.budget.amount_cents / 100).toLocaleString(fmtLocale(), { style: 'currency', currency: p.currency })})`;
     audit(app, ctx, 'ads.campaign.publish', summary, { locationId: row.location_id, entityId: row.id, actor: o.actor });
     activity(app, row.location_id, { campaignId: row.id, platform: spec.platform, remoteId, kind: 'published', summary, actor: o.actor ?? ctx?.user?.name, via: ctx?.via });
     return getCampaign(app, row.location_id, row.id)!;
@@ -323,7 +324,7 @@ export async function refreshRemote(app: App, locationId: string, platform: Plat
 
 // --- status & budget -----------------------------------------------------------------------------------------------
 
-const eur = (cents: number, cur = 'EUR') => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: cur });
+const eur = (cents: number, cur = 'EUR') => (cents / 100).toLocaleString(fmtLocale(), { style: 'currency', currency: cur });
 
 function managed(app: App, locationId: string, platform: Platform): Connection {
   const conn = loadConnection(app, locationId, platform);

@@ -3,6 +3,7 @@ import { PERMISSIONS } from '../core/permissions.js';
 import { FAIR_USE_LABEL, METRICS, PLAN_KEYS, type FairUse, type PlanKey } from './cloud.js';
 import { LEGAL_TITLE, type LegalDoc } from './cloud-legal.js';
 import { WAITLIST_ANCHOR, WL_LANGS, waitlistFormHtml, wlText, type WaitlistView, type WlClasses, type WlLang } from './cloud-waitlist.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The public pages of the hosted service, server-rendered without any script, cookie, font or tracker:
@@ -35,8 +36,8 @@ export interface PlanCard {
   fair_use: FairUse;
 }
 
-const eur = (cents: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
-const num = (n: number) => n.toLocaleString('de-DE');
+const eur = (cents: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
+const num = (n: number) => n.toLocaleString(fmtLocale());
 const vat = (note: string) => (note === 'net' ? 'zzgl. USt.' : note === 'gross' ? 'inkl. USt.' : '');
 
 export const CSS = `

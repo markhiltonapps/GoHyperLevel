@@ -7,6 +7,7 @@ import { openSecret } from '../core/secrets.js';
 import { addTags, removeTags } from './contacts.js';
 import { grantAccess, revokeAccess } from './courses.js';
 import { StripeError, stripeRequest } from './stripe.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Small building blocks shared by the Creator & Commerce modules (payment plans, dunning, quizzes and certificates,
@@ -24,7 +25,7 @@ export function deDate(iso: string | number | Date | null | undefined, tz = 'Eur
   const d = iso instanceof Date ? iso : new Date(typeof iso === 'number' ? iso : iso);
   if (Number.isNaN(d.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
+    return new Intl.DateTimeFormat(fmtLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
   } catch {
     return d.toISOString().slice(0, 10);
   }

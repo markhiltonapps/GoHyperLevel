@@ -5,6 +5,7 @@ import { centsToMoney } from '../core/util.js';
 import type { CalendarRow } from '../modules/calendars.js';
 import type { BookingRow, RentalRow } from './rentals-book.js';
 import { rangeText } from './rentals-model.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Public pages of the Vermietung (docs/booking.md#rentals): the booking page with a date-range picker (`/book/rent/<slug>`, also the
@@ -60,20 +61,20 @@ export function rentalBookingPage(app: App, cal: CalendarRow, r: RentalRow, embe
 (function(){
   var C=${jsonForScript(cfg)},$=function(i){return document.getElementById(i)},avail={},win=null,from='',to='',month='',seq=0;
   function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function money(c){return (c/100).toLocaleString('de-DE',{style:'currency',currency:C.currency||'EUR'})}
+  function money(c){return (c/100).toLocaleString('${fmtLocale()}',{style:'currency',currency:C.currency||'EUR'})}
   function add(ymd,n){var d=new Date(ymd+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
   function api(p,o){return fetch('/api/public/rentals/'+C.slug+p,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Fehler');return j})})}
   function qty(){var q=$('rg-qty');return q?+q.value||1:1}
   if($('rg-qty')){for(var i=1;i<=C.quantity;i++){var o=document.createElement('option');o.value=i;o.textContent=i;$('rg-qty').appendChild(o)}$('rg-qty').onchange=sum}
   function load(m){month=m;var first=m+'-01',dow=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7,start=add(first,-dow);
-    $('rg-month').textContent=new Date(first+'T12:00:00Z').toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'});
+    $('rg-month').textContent=new Date(first+'T12:00:00Z').toLocaleDateString('${fmtLocale()}',{month:'long',year:'numeric',timeZone:'UTC'});
     api('/availability?from='+start+'&days=42').then(function(j){win=j;j.days.forEach(function(d){avail[d.date]=d.free});draw(start)}).catch(function(e){$('rg-err').textContent=e.message})}
   function draw(start){var g=$('rg-grid'),out='';['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(function(x){out+='<div class="rg-dow" role="columnheader">'+x+'</div>'});
     for(var i=0;i<42;i++){var d=add(start,i),f=avail[d],inM=d.slice(0,7)===month,past=!win||d<win.today||d>win.last_day;
       var pick=!!from&&!to&&d>from&&C.unit==='night';
       var off=!inM||(past&&!pick)||(!pick&&!f);
       var cls='rg-day'+(from&&d===from||to&&d===last()?' edge':'')+(from&&to&&d>from&&d<last()?' in':'');
-      out+='<button type="button" role="gridcell" class="'+cls+'" data-d="'+d+'"'+(off?' disabled':'')+' aria-pressed="'+(cls.indexOf('edge')>0)+'" aria-label="'+h(new Date(d+'T12:00:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))+(f?', '+f+' frei':', nichts frei')+'">'+(+d.slice(8))+(inM&&!past?'<small>'+(f||0)+'</small>':'')+'</button>'}
+      out+='<button type="button" role="gridcell" class="'+cls+'" data-d="'+d+'"'+(off?' disabled':'')+' aria-pressed="'+(cls.indexOf('edge')>0)+'" aria-label="'+h(new Date(d+'T12:00:00Z').toLocaleDateString('${fmtLocale()}',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))+(f?', '+f+' frei':', nichts frei')+'">'+(+d.slice(8))+(inM&&!past?'<small>'+(f||0)+'</small>':'')+'</button>'}
     g.innerHTML=out;g.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){tap(b.getAttribute('data-d'))}})}
   function last(){return to}
   function tap(d){if(!from||to||d<from||(C.unit==='night'&&d===from)){from=d;to=''}else{to=d}

@@ -1,5 +1,6 @@
 import type { Manifest } from './manifest.js';
 import type { StepsSpec } from './declarative.js';
+import { fmtLocale } from '../../i18n/fmt-locale.js';
 
 /**
  * Example plugins: they ship with the app (Werkstatt → „Beispiele“ installs them privately), run in the
@@ -138,7 +139,7 @@ const ampelUi = String.raw`
 gohigh.ready(async function (ctx) {
   var root = document.getElementById('app');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function eur(n) { return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0); }
+  function eur(n) { return new Intl.NumberFormat('${fmtLocale()}', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0); }
   var deals;
   try { deals = await gohigh.opportunities.list({ status: 'open' }); } catch (e) { root.innerHTML = '<p class="gh-empty">Deals konnten nicht geladen werden: ' + esc(e.message) + '</p>'; return; }
   var groups = { green: [], yellow: [], red: [] };
@@ -177,7 +178,7 @@ gohigh.ready(async function (ctx) {
   if (!id) { root.innerHTML = '<p class="gh-empty">Dieses Panel gehört auf eine Kontaktseite.</p>'; return; }
   var cache = (await gohigh.storage.get({ key: 'cache' })) || {};
   function show(text, at) {
-    root.innerHTML = '<div class="gh-row"><button class="gh-btn" id="go">Neu zusammenfassen</button><span class="muted small">' + (at ? 'Stand ' + esc(new Date(at).toLocaleString('de-DE')) : '') + '</span></div><p style="white-space:pre-wrap">' + esc(text) + '</p>';
+    root.innerHTML = '<div class="gh-row"><button class="gh-btn" id="go">Neu zusammenfassen</button><span class="muted small">' + (at ? 'Stand ' + esc(new Date(at).toLocaleString('${fmtLocale()}')) : '') + '</span></div><p style="white-space:pre-wrap">' + esc(text) + '</p>';
     document.getElementById('go').onclick = run;
   }
   async function run() {

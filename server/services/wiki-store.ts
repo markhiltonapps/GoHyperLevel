@@ -4,6 +4,7 @@ import { id, now } from '../core/util.js';
 import { actorOf, asUser, track, userById, type Actor, type TeamUser } from './collab-actor.js';
 import { HIT_END, HIT_START, likePattern, matchExpr, plainSnippet, searchWords, type Fts } from './collab-fts.js';
 import { MAX_SOURCE, extractRefs, markdownToText } from './wiki-markdown.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Data rules of the Wiki: access to spaces, the page tree (nesting, order, moving, trash), saving with
@@ -155,7 +156,7 @@ const cleanIcon = (v: unknown) => {
 };
 const cleanBody = (v: unknown) => {
   const s = String(v ?? '').replace(/\r\n?/g, '\n');
-  if (s.length > MAX_SOURCE) throw bad(`Die Seite ist zu lang (höchstens ${MAX_SOURCE.toLocaleString('de-DE')} Zeichen)`);
+  if (s.length > MAX_SOURCE) throw bad(`Die Seite ist zu lang (höchstens ${MAX_SOURCE.toLocaleString(fmtLocale())} Zeichen)`);
   return s;
 };
 export { cleanTitle, cleanBody, cleanIcon };
@@ -335,7 +336,7 @@ export function purgeIds(app: App, pageIds: string[]) {
 export function restoreVersion(app: App, ctx: Ctx, page: PageRow, space: SpaceRow, versionId: string): PageRow {
   const v = app.db.get<any>('SELECT * FROM wiki_versions WHERE id = ? AND page_id = ?', versionId, page.id);
   if (!v) throw notFound('Version nicht gefunden');
-  const label = `Wiederhergestellt aus Version vom ${new Date(v.saved_at).toLocaleString('de-DE', { timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' })}`;
+  const label = `Wiederhergestellt aus Version vom ${new Date(v.saved_at).toLocaleString(fmtLocale(), { timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' })}`;
   return updatePage(app, ctx, page, space, { title: v.title, body: v.body }, { force: true, note: label });
 }
 

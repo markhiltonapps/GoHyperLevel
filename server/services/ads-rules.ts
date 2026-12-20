@@ -4,6 +4,7 @@
  */
 
 export const RULE_METRICS = ['cpl', 'cpc', 'ctr', 'spend', 'leads'] as const;
+import { fmtLocale } from '../i18n/fmt-locale.js';
 export type RuleMetric = (typeof RULE_METRICS)[number];
 export const RULE_LABEL: Record<RuleMetric, string> = { cpl: 'Kosten pro Lead', cpc: 'Kosten pro Klick', ctr: 'Klickrate (CTR)', spend: 'Ausgaben', leads: 'Leads' };
 export const RULE_ACTIONS = ['pause', 'notify'] as const;
@@ -67,8 +68,8 @@ export function evaluate(rule: Pick<Rule, 'metric' | 'op' | 'value' | 'min_spend
 }
 
 export function describeRule(r: Pick<Rule, 'metric' | 'op' | 'value' | 'window_days' | 'min_spend_cents' | 'action'>, currency = 'EUR'): string {
-  const money = (c: number) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency });
-  const v = r.metric === 'ctr' ? `${r.value.toLocaleString('de-DE')} %` : r.metric === 'leads' ? String(r.value) : money(r.value);
+  const money = (c: number) => (c / 100).toLocaleString(fmtLocale(), { style: 'currency', currency });
+  const v = r.metric === 'ctr' ? `${r.value.toLocaleString(fmtLocale())} %` : r.metric === 'leads' ? String(r.value) : money(r.value);
   const act = r.action === 'pause' ? 'pausieren' : 'benachrichtigen';
   return `${RULE_LABEL[r.metric]} ${r.op === '>' ? 'über' : 'unter'} ${v} (letzte ${r.window_days} Tage${r.min_spend_cents ? `, ab ${money(r.min_spend_cents)} Ausgaben` : ''}) → ${act}`;
 }

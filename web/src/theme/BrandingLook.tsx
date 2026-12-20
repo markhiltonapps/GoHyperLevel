@@ -163,6 +163,8 @@ interface Draft {
 export function BrandingLook({ locationId }: { locationId?: string }) {
   const tx = useT('admin');
   const nav = useT('shell');
+  // the look names live in the look catalog – load it here (tr() alone left them German on this page)
+  const lookT = useT('look');
   const url = locationId ? `/api/agency/locations/${locationId}/branding/look` : '/api/agency/branding/look';
   const look = useLoad<{ defaults: Defaults; locks: Locks; agency?: Draft }>(() => api.get(url), [url]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -256,16 +258,16 @@ export function BrandingLook({ locationId }: { locationId?: string }) {
                 const pr = LOOK_PRESETS.find((y) => y.id === x);
                 setDraft((d) => d && { ...d, defaults: { ...d.defaults, ...Object.fromEntries(STYLE_KEYS.map((k) => [k, pr ? pr.style[k] : undefined])) } });
               }}
-              options={[['', `– ${unset} / eigene Mischung –`], ...LOOK_PRESETS.map((pr) => [pr.id, tr('look')(pr.name)] as [string, string])]}
+              options={[['', `– ${unset} / ${tx('eigene Mischung')} –`], ...LOOK_PRESETS.map((pr) => [pr.id, lookT(pr.name)] as [string, string])]}
             />
           </Field>
           <div className="grid3">
-            <Field label={tx('Fensterstil')}>{sel('surface', SURFACES.map((v) => [v, SURFACE_LABEL[v][0]]))}</Field>
-            <Field label={tx('Ecken')}>{sel('radius', RADII.map((v) => [v, RADIUS_LABEL[v]]))}</Field>
-            <Field label={tx('Schatten')}>{sel('shadow', SHADOWS.map((v) => [v, SHADOW_LABEL[v]]))}</Field>
-            <Field label={tx('Rahmen')}>{sel('border', BORDERS.map((v) => [v, BORDER_LABEL[v]]))}</Field>
-            <Field label={tx('Schriftart')}>{sel('typeface', TYPEFACES.map((v) => [v, TYPEFACE_LABEL[v]]))}</Field>
-            <Field label={tx('Seitenleiste')}>{sel('side_style', SIDE_STYLES.map((v) => [v, SIDE_STYLE_LABEL[v][0]]))}</Field>
+            <Field label={tx('Fensterstil')}>{sel('surface', SURFACES.map((v) => [v, lookT(SURFACE_LABEL[v][0])]))}</Field>
+            <Field label={tx('Ecken')}>{sel('radius', RADII.map((v) => [v, lookT(RADIUS_LABEL[v])]))}</Field>
+            <Field label={tx('Schatten')}>{sel('shadow', SHADOWS.map((v) => [v, lookT(SHADOW_LABEL[v])]))}</Field>
+            <Field label={tx('Rahmen')}>{sel('border', BORDERS.map((v) => [v, lookT(BORDER_LABEL[v])]))}</Field>
+            <Field label={tx('Schriftart')}>{sel('typeface', TYPEFACES.map((v) => [v, lookT(TYPEFACE_LABEL[v])]))}</Field>
+            <Field label={tx('Seitenleiste')}>{sel('side_style', SIDE_STYLES.map((v) => [v, lookT(SIDE_STYLE_LABEL[v][0])]))}</Field>
             <Field label={tx('Kopfzeile')}>{sel('header', HEADER_STYLES.map((v) => [v, HEADER_LABEL[v][0]]))}</Field>
             <Field label={tx('Hintergrund')}>{sel('backdrop', BACKDROPS.map((v) => [v, BACKDROP_LABEL[v]]))}</Field>
           </div>

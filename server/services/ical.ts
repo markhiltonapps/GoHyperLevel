@@ -1,4 +1,5 @@
 import { addDaysYmd, isValidTz, zonedToUtc } from '../core/time.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /** A busy period from an outside calendar. */
 export interface BusyEvent {
@@ -119,7 +120,7 @@ function expand(props: Prop[], from: Date, to: Date, tz: string): BusyEvent[] {
     return list;
   }
   // Walk occurrences in the event's wall-clock time so DST shifts keep the local hour.
-  const localHm = new Intl.DateTimeFormat('de-DE', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(start.at);
+  const localHm = new Intl.DateTimeFormat(fmtLocale(), { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(start.at);
   const localYmd = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(start.at);
   const at = (ymd: string) => (start.allDay ? zonedToUtc(ymd, '00:00', tz) : zonedToUtc(ymd, localHm, tz));
   let n = 0;

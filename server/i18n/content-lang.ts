@@ -132,3 +132,6 @@ export const SITE_PARTS_EN: readonly (readonly [string | RegExp, string])[] = [
   ['>Enddatum fehlt<', '>End date missing<'],
   ["[d,'Tage'],[h,'Std'],[m,'Min'],[s,'Sek']", "[d,'Days'],[h,'Hrs'],[m,'Min'],[s,'Sec']"],
 ];
+
+
+export { fmtLocale } from './fmt-locale.js';

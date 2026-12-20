@@ -4,6 +4,7 @@ import { UmzugError, VendorHttp, networkFetch } from './umzug-http.js';
 import { counter } from './umzug-lib.js';
 import type { Json } from './umzug-flow.js';
 import { clip, toDay, toIso } from './umzug-text.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Salesforce (REST API, https://<your org>.my.salesforce.com/services/data/v62.0, SOQL): accounts → companies, contacts and leads →
@@ -303,7 +304,7 @@ export const SALESFORCE: SourceDef = {
     const j = await h.get('/services/data/' + VERSION + '/limits');
     const host = base.replace(/^https:\/\//, '').replace(/\.my\.salesforce\.com$/, '');
     const left = Number(j?.DailyApiRequests?.Remaining ?? NaN);
-    return { account: host.slice(0, 100), label: `${host}${Number.isFinite(left) ? ` · ${left.toLocaleString('de-DE')} API-Aufrufe heute frei` : ''}`.slice(0, 120), meta: {} };
+    return { account: host.slice(0, 100), label: `${host}${Number.isFinite(left) ? ` · ${left.toLocaleString(fmtLocale())} API-Aufrufe heute frei` : ''}`.slice(0, 120), meta: {} };
   },
   describe: (h, parts) => describe(h, parts),
   steps: (parts) => steps().filter((s) => parts.includes(s.part)),

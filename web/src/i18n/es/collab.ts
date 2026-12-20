@@ -341,7 +341,7 @@ export default {
   'Anfang von {name}.': 'Inicio de {name}.',
   'Schreibe die erste Nachricht an {name}.': 'Escribe el primer mensaje a {name}.',
   'Hier ist noch nichts los. Schreibe die erste Nachricht in {name}.': 'Aquí aún no hay nada. Escribe el primer mensaje en {name}.',
-  'Tipp: „/aufgabe …“ legt eine Aufgabe an, „/kontakt …“ teilt einen Kontakt, „/agent …“ fragt den KI-Agenten.': 'Consejo: “/aufgabe …” crea una tarea, “/kontakt …” comparte un contacto y “/agent …” consulta al agente de IA.',
+  'Tipp: „/aufgabe …“ legt eine Aufgabe an, „/kontakt …“ teilt einen Kontakt, „/agent …“ fragt den KI-Agenten.': 'Consejo: “/task …” crea una tarea, “/contact …” comparte un contacto y “/agent …” consulta al agente de IA.',
   neue: 'nuevos',
 
   // ChatParts.tsx – messages and composer

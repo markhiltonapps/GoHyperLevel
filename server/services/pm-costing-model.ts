@@ -5,6 +5,7 @@
  */
 
 export const ROLLOVERS = ['none', 'capped', 'unlimited'] as const;
+import { fmtLocale } from '../i18n/fmt-locale.js';
 export type Rollover = (typeof ROLLOVERS)[number];
 export const ROLLOVER_LABEL: Record<Rollover, string> = { none: 'Verfallen', capped: 'Übertrag bis zu N Stunden', unlimited: 'Unbegrenzter Übertrag' };
 
@@ -113,7 +114,7 @@ export interface RetainerLine {
   unit?: string;
 }
 
-const hoursText = (h: number) => `${round2(h).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} Std.`;
+const hoursText = (h: number) => `${round2(h).toLocaleString(fmtLocale(), { minimumFractionDigits: 0, maximumFractionDigits: 2 })} Std.`;
 
 /** The lines of a month's invoice: the retainer fee and – if hours went over and there is a rate – the overage. */
 export function retainerLines(r: { name: string; price_cents: number; overage_rate_cents: number }, p: PeriodResult, ym: string): RetainerLine[] {

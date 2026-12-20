@@ -3,6 +3,7 @@ import { hmInTz } from '../core/time.js';
 import { normalizePhone } from '../core/util.js';
 import { EMAIL_RE, redactSecrets } from './ai-context.js';
 import { E164, attrs, clientNoun, twiml, xml, type DialClient } from './twilio.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Pure building blocks of the KI-Telefonagent: settings, TwiML for the speech loop (<Gather> →
@@ -181,12 +182,12 @@ export function speakable(text: string, max = 600): string {
 /** "Montag, 5. Oktober, um 10 Uhr 30" in the calendar's zone. */
 export function spokenWhen(at: Date | string, tz: string): string {
   const d = typeof at === 'string' ? new Date(at) : at;
-  const date = new Intl.DateTimeFormat('de-DE', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  const date = new Intl.DateTimeFormat(fmtLocale(), { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
   const [h, m] = hmInTz(d, tz).split(':').map(Number);
   return `${date}, um ${h} Uhr${m ? ` ${m}` : ''}`;
 }
 
-const WEEKDAY = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' });
+const WEEKDAY = new Intl.DateTimeFormat(fmtLocale(), { weekday: 'long', timeZone: 'UTC' });
 /** Free slots per day for the prompt: "2026-10-05 (Montag): 09:00, 09:30". */
 export function slotLines(days: { date: string; times: string[] }[]): string {
   return days

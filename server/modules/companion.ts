@@ -1,3 +1,4 @@
+import { installContentLang } from '../i18n/content-lang.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, type Ctx, type User } from '../core/http.js';
 import { hmInTz, ymdInTz } from '../core/time.js';
@@ -134,7 +135,10 @@ export const companionModule: Module = {
     };
     const tzOf = (loc: string, p?: CompanionPrefs) => p?.tz || app.location(loc)?.timezone || 'Europe/Berlin';
     const asLang = (v?: string | null): Lang | null => (v === 'en' || v === 'de' || v === 'es' ? v : null);
-    const langOf = (u: User, q?: string | null): Lang => asLang(q) ?? asLang(db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', u.id)?.lang) ?? 'de';
+    // the person's language, else the installation's content language (an English install whose people never picked one)
+    const langOf = (u: User, q?: string | null): Lang => asLang(q) ?? asLang(db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', u.id)?.lang) ?? (installContentLang() === 'en' ? 'en' : 'de');
+    /** A name someone saved that is just a built-in default of another language ("Assistent" for an English user) counts as no name. */
+    const ownName = (name: string | undefined, lang: Lang): string => (name && (Object.values(DEFAULT_NAMES) as string[]).includes(name) && name !== defaultName(lang) ? '' : name || '');
     const mayOpen = (u: User, loc: string) => u.role === 'admin' || u.locations.includes(loc);
 
     // --- preferences -----------------------------------------------------------------------------------------------------
@@ -172,14 +176,15 @@ export const companionModule: Module = {
     const baseOf = (u: User | null, loc: string): AssistantDefaults => {
       const l = locDefaults(loc);
       const a = agencyDefaults();
-      return { name: l.name || a.name || defaultName(u ? langOf(u) : 'de'), avatar: l.avatar || a.avatar };
+      const lang: Lang = u ? langOf(u) : installContentLang() === 'en' ? 'en' : 'de';
+      return { name: ownName(l.name, lang) || ownName(a.name, lang) || defaultName(lang), avatar: l.avatar || a.avatar };
     };
     const mayDefault = (u: User) => u.role === 'admin' || !u.permissions || u.permissions.includes('settings');
-    const nameOf = (p: CompanionPrefs, u: User, loc: string) => p.name || agentOf(p, u, loc)?.name || baseOf(u, loc).name;
+    const nameOf = (p: CompanionPrefs, u: User, loc: string) => ownName(p.name, langOf(u)) || agentOf(p, u, loc)?.name || baseOf(u, loc).name;
     /** The built-in agent's name for this person (the agent panel, its system prompt) – a custom companion agent does not rename it. */
     app.services.assistantName = (u: User | null | undefined, loc: string): string => {
       if (!u) return baseOf(null, loc).name;
-      return prefsOf(u.id, loc).name || baseOf(u, loc).name;
+      return ownName(prefsOf(u.id, loc).name, langOf(u)) || baseOf(u, loc).name;
     };
     app.services.assistantAvatar = (u: User | null | undefined, loc: string): string => (u ? prefsOf(u.id, loc).avatar : '') || baseOf(u ?? null, loc).avatar;
     const prefsOut = (u: User, loc: string) => {

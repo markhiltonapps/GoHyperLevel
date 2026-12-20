@@ -2,6 +2,7 @@ import type { App, Module } from '../core/app.js';
 import { HttpError } from '../core/http.js';
 import { now } from '../core/util.js';
 import { notifyTeam } from '../services/messaging.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Disk quota for what anonymous visitors upload – the files and signatures of public forms – per sub-account, so that one public
@@ -34,7 +35,7 @@ export function publicUploadsUsed(app: App, locationId: string): number {
 
 type Meter = { scope: 'public' | 'plan'; used: number; limit: number };
 
-const fmt = (bytes: number) => `${(bytes / MB).toLocaleString('de-DE', { maximumFractionDigits: 0 })} MB`;
+const fmt = (bytes: number) => `${(bytes / MB).toLocaleString(fmtLocale(), { maximumFractionDigits: 0 })} MB`;
 
 export const publicUploadQuotaModule: Module = {
   name: 'public-upload-quota',

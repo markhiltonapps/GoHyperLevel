@@ -9,6 +9,7 @@ import type { Prim } from './canvas-render.js';
 import { textWidth } from './canvas-text.js';
 import { parseHtml, renderMarkdown, type HNode } from './wiki-markdown.js';
 import type { PageRow } from './wiki-store.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * PDF export of wiki pages without a library: the page is rendered to its (sanitised) HTML, parsed back into
@@ -228,7 +229,7 @@ export function buildWikiPdf(app: App, pages: PageRow[], opts: { space: string; 
     return cache.get(src) ?? undefined;
   };
   const L = new Layout();
-  const day = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { timeZone: app.location(pages[0]?.location_id ?? '')?.timezone || 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const day = (iso: string) => new Date(iso).toLocaleDateString(fmtLocale(), { timeZone: app.location(pages[0]?.location_id ?? '')?.timezone || 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 
   const emitLines = (lines: Line[], x: number, size: number, lh: number) => {
     for (const ln of lines) {

@@ -15,6 +15,7 @@ import { type Cmd, type Mat, type Pt, cmdsToD, ellipseCmds, flatten, mul, parseP
 import { hachure, rng, roughEllipse, roughEllipsePoints, roughFillShape, roughPolygon, roughPolyline, type Rand } from './canvas-rough.js';
 import { FONT_STACK, fitFontSize, layoutText, textWidth } from './canvas-text.js';
 import { CANVAS_ICONS } from './canvas-icons.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 // --- display list -------------------------------------------------------------------------------
 
@@ -605,7 +606,7 @@ const niceMax = (v: number) => {
   for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
   return 10 * p;
 };
-const fmtNum = (v: number) => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio.` : Math.abs(v) >= 1e4 ? `${(v / 1e3).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Tsd.` : v.toLocaleString('de-DE', { maximumFractionDigits: 2 }));
+const fmtNum = (v: number) => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toLocaleString(fmtLocale(), { maximumFractionDigits: 1 })} Mio.` : Math.abs(v) >= 1e4 ? `${(v / 1e3).toLocaleString(fmtLocale(), { maximumFractionDigits: 1 })} Tsd.` : v.toLocaleString(fmtLocale(), { maximumFractionDigits: 2 }));
 
 /** A simple chart into a box (bars, lines, areas, pie, donut). */
 export function chartPrims(chart: ChartData, b: Box, color = DEFAULT_INK): Prim[] {

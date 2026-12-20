@@ -23,7 +23,7 @@ import { probeSandbox } from '../services/werkstatt/sandbox.js';
 import { canManage, createPlugin, getPlugin, getVersion, nextVersion, setVersionMeta, versionsOf } from '../services/werkstatt/store.js';
 import { diffVersions } from '../services/werkstatt/diff.js';
 import { dataLang, dataText, type DataLang } from '../i18n/data.js';
-import { contentLang } from '../i18n/content-lang.js';
+import { fmtLocale, contentLang } from '../i18n/content-lang.js';
 import { AI_SETTINGS_TEXTS } from '../i18n/data/ai-settings.js';
 import { AI_PROBLEM_TEXTS } from '../i18n/data/status.js';
 import { sandboxReason, werkstattEffort, werkstattScopes, werkstattText } from '../i18n/data/werkstatt.js';
@@ -532,7 +532,7 @@ export const werkstattModule: Module = {
           userIds: admins().filter((a) => a !== u?.id),
           kind: 'approval',
           title: `${NAMES.werkstatt}: Freigabe nötig – ${b.title || b.text.slice(0, 60)}`,
-          body: `${b.user_name} (${app.location(b.location_id)?.name ?? ''}) möchte „${b.title || b.text.slice(0, 80)}“ bauen lassen${plan.estimate?.typical_usd ? ` – geschätzt ${plan.estimate.typical_usd.toLocaleString('de-DE', { minimumFractionDigits: 2 })} $ KI-Kosten` : ''}.`,
+          body: `${b.user_name} (${app.location(b.location_id)?.name ?? ''}) möchte „${b.title || b.text.slice(0, 80)}“ bauen lassen${plan.estimate?.typical_usd ? ` – geschätzt ${plan.estimate.typical_usd.toLocaleString(fmtLocale(), { minimumFractionDigits: 2 })} $ KI-Kosten` : ''}.`,
           path: `/app/werkstatt/${b.id}`,
           buildId: b.id,
           locationId: b.location_id,

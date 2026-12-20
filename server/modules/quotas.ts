@@ -8,6 +8,7 @@ import { METRICS, METRIC_LABEL, PERIODS, currentPeriod, pct, periodRange, period
 import { canConfigure, limits, mustConfigure, resolve } from '../services/record-access.js';
 import { peopleOf } from '../services/team-people.js';
 import type { Tool } from './mcp.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Quoten und Rangliste (docs/sales.md): Ziele je Person und Team für Monat oder Quartal (gewonnener Umsatz oder gewonnene Deals),
@@ -271,7 +272,7 @@ export const quotasModule: Module = {
 
     // --- widgets for the living boards ---------------------------------------------------------------------------------------------------------
     const reg = boardWidgets(app);
-    const money = (n: number, cur: string) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n);
+    const money = (n: number, cur: string) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n);
     const periodField = { key: 'period', label: 'Zeitraum', type: 'select' as const, options: [['month', 'Monat'], ['quarter', 'Quartal']] as [string, string][], default: 'month' };
     const metricField = { key: 'metric', label: 'Kennzahl', type: 'select' as const, options: METRICS.map((m) => [m, METRIC_LABEL[m]] as [string, string]), default: 'won_value' };
     const whenOf = (w: WidgetCtx, c: Record<string, unknown>) => {

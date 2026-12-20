@@ -1,4 +1,5 @@
 import type { Consent, ConsentProof, RActivity, RPipeline, RStage } from './umzug-core.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * What the CRM importers (Salesforce, Zoho CRM, and the later ones) have in common: how a CRM treats consent, and how a deal's stage
@@ -36,7 +37,7 @@ export function pipelineOf(ext: string, name: string, stages: RStage[], seen: It
  * frozen, archived or sent, and changes nothing in the bookkeeping. The original (with its PDF) stays in the old tool.
  */
 export function documentActivity(o: { vendor: string; ext: string; contact: string; label: string; number?: string; date?: string; due?: string; status?: string; total?: number; open?: number; currency?: string; link?: string; contactName?: string }): RActivity {
-  const money = (n: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: /^[A-Z]{3}$/.test(o.currency ?? '') ? o.currency! : 'EUR' }).format(n);
+  const money = (n: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: /^[A-Z]{3}$/.test(o.currency ?? '') ? o.currency! : 'EUR' }).format(n);
   const parts = [`${o.label}${o.number ? ` ${o.number}` : ''}`, o.total !== undefined && Number.isFinite(o.total) ? money(o.total) : '', o.status ?? '', `aus ${o.vendor}`].filter(Boolean);
   return {
     kind: 'activity',

@@ -19,7 +19,7 @@ export const EMAIL_PROVIDER_OPTIONS: [string, string][] = [
   ['mailgun', 'Mailgun (API)'],
 ];
 export const SMS_PROVIDER_OPTIONS: [string, string][] = [
-  ['seven', 'seven.io (Deutschland/EU)'],
+  ['seven', 'seven.io (EU)'], // i18n-ignore (brand name)
   ['bird', 'Bird / MessageBird'],
   ['vonage', 'Vonage'], // i18n-ignore (brand name)
   ['plivo', 'Plivo'], // i18n-ignore (brand name)

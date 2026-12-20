@@ -5,6 +5,7 @@ import { absenceDays, DEFAULT_WORK_DAYS, type WorkProfile } from './hr-leave.js'
 import { getOrCreateConversation } from './messaging.js';
 import { sealSecret } from '../core/secrets.js';
 import { postEntry } from './acc-ledger.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The rest of the business for the demo seed (services/demo-seed.ts): real conversations over e-mail, SMS, WhatsApp and the
@@ -609,7 +610,7 @@ export async function seedBookkeeping(k: Kit) {
       const d = new Date(month.getFullYear(), month.getMonth(), Math.min(day, 28), 12);
       return d.getTime() <= k.nowMs - DAY ? d.toISOString().slice(0, 10) : null;
     };
-    const label = month.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+    const label = month.toLocaleDateString(fmtLocale(), { month: 'long', year: 'numeric' });
     for (const [account, text, euros, tax, every, day] of spec.fixed) {
       if ((11 - m) % every) continue;
       const date = at(day);

@@ -5,6 +5,7 @@ import { publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, sha256, token } from '../core/util.js';
 import type { Tool } from './mcp.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Kunden-Freigabe von Social-Posts per Magic-Link – docs/social-planner.md#client-approval. The team prepares one or more posts and
@@ -98,7 +99,7 @@ export const socialApprovalModule: Module = {
       const l = db.get<any>('SELECT * FROM social_approval_links WHERE token_hash = ?', sha256(String(raw ?? '')));
       return l && l.expires_at > now() ? l : undefined;
     };
-    const fmt = (iso: string | null, tz: string) => (iso ? new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz }).format(new Date(iso)) : 'Zeitpunkt offen');
+    const fmt = (iso: string | null, tz: string) => (iso ? new Intl.DateTimeFormat(fmtLocale(), { dateStyle: 'medium', timeStyle: 'short', timeZone: tz }).format(new Date(iso)) : 'Zeitpunkt offen');
     const reviewPage = (raw: string, l: any, notice = '') => {
       const loc = app.location(l.location_id);
       const tz = loc?.timezone || 'Europe/Berlin';

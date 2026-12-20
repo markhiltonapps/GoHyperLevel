@@ -18,6 +18,7 @@ import {
 } from '../services/community-growth.js';
 import { communityUi, kitOf } from '../services/community-ui.js';
 import { getContact } from '../services/contacts.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Growth: analytics, the welcome of new members (message, post, checklist, "Start here"), broadcasts to a segment by e-mail, push
@@ -206,7 +207,7 @@ export const communityGrowthModule: Module = {
       return p && p.active ? p : undefined;
     };
     ui.tabs.push((p, _m, g) => (partnerProgram(g) ? [{ key: 'partner', href: `${kitOf(app).gHref(p, g)}/partner`, label: '🤝 Partner' }] : []));
-    const money = (c: number, cur = 'EUR') => new Intl.NumberFormat('de-DE', { style: 'currency', currency: cur }).format(c / 100);
+    const money = (c: number, cur = 'EUR') => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: cur }).format(c / 100);
     const partnerPage = (ctx: any, flash = '') =>
       kitOf(app).withGroup(ctx, (p, m, g) => {
         const k = kitOf(app);

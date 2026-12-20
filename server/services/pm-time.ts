@@ -24,6 +24,7 @@ import {
 import { addDays, mondayOf } from './pm-schedule.js';
 import { taskRow } from './pm-tasks.js';
 import { hiddenUser } from '../core/permissions.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Time tracking: one running timer per person (across sub-accounts, enforced by a unique index), manual entries
@@ -138,7 +139,7 @@ function assertFree(app: App, locationId: string, userId: string, from: Date, to
   const clash = overlapping(app, userId, from, to, exceptId)[0];
   if (!clash) return;
   const tz = tzOf(app, clash.location_id);
-  const hm = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  const hm = (iso: string) => new Date(iso).toLocaleTimeString(fmtLocale(), { hour: '2-digit', minute: '2-digit', timeZone: tz });
   throw bad(`Überschneidung mit einem anderen Zeiteintrag (${hm(clash.started_at)}–${clash.ended_at ? hm(clash.ended_at) : 'läuft'}${clash.task_title ? `, ${clash.task_title}` : ''})`);
 }
 
@@ -779,7 +780,7 @@ export function invoiceFromTime(app: App, locationId: string, b: BillingInput, a
     const days = [...l.days].sort();
     return {
       name: l.name.slice(0, 300),
-      description: `${days.length > 1 ? `${stamp(days[0])} – ${stamp(days[days.length - 1])}` : stamp(days[0])} · ${hours2(l.seconds).toLocaleString('de-DE')} Std. à ${centsToMoney(l.rate, 'EUR')}`,
+      description: `${days.length > 1 ? `${stamp(days[0])} – ${stamp(days[days.length - 1])}` : stamp(days[0])} · ${hours2(l.seconds).toLocaleString(fmtLocale())} Std. à ${centsToMoney(l.rate, 'EUR')}`,
       // four decimals (what an invoice line takes): 20 minutes are 0,3333 h – rounded to 0,33 h every such line lost 18 seconds of pay
       qty: Math.round((l.seconds / 3600) * 10000) / 10000,
       price_cents: l.rate,

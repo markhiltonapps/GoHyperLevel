@@ -3,6 +3,7 @@ import { slugify } from '../core/util.js';
 import { NO_LEDGER_SOURCES, guessStd, SOURCE_LABELS, type Batch, type Consent, type ConsentProof, type CountRow, type FieldType, type PartKey, type RContact, type RCourse, type RDeal, type REnrollment, type RPipeline, type RTemplate, type SourceField, type SourceKey, type StepDef } from './umzug-core.js';
 import { looksLikeZip, readZip } from './umzug-zip.js';
 import { cleanHtml, stripHtml, toCents, toIso } from './umzug-text.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Export files instead of an API: CSV (comma, semicolon or tab), JSON, HTML and ZIP archives of those.
@@ -74,7 +75,7 @@ export function parseDelimited(input: string): string[][] {
       push();
       if (row.some((f) => f !== '')) rows.push(row);
       row = [];
-      if (rows.length > MAX_ROWS) throw new Error(`Mehr als ${MAX_ROWS.toLocaleString('de-DE')} Zeilen – bitte die Datei teilen`);
+      if (rows.length > MAX_ROWS) throw new Error(`Mehr als ${MAX_ROWS.toLocaleString(fmtLocale())} Zeilen – bitte die Datei teilen`);
     } else field += ch;
   }
   push();

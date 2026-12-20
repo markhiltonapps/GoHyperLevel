@@ -9,6 +9,7 @@
  */
 
 export const A2UI_VERSION = '1.0';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 export const A2UI_MIME = 'application/a2ui+json';
 export const BASIC_CATALOG = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json';
 /** NeatoOS's own functions the renderer may call (callAgentFunction). */
@@ -36,7 +37,7 @@ export const agentFunctionResponse = (functionCallId: string, out: { value: unkn
 /** "Di. 25.11. · 10:00" for a local date and time of a calendar. */
 export function slotLabel(date: string, time: string): string {
   const d = new Date(`${date}T12:00:00Z`);
-  const day = Number.isNaN(d.getTime()) ? date : d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).replace(',', '');
+  const day = Number.isNaN(d.getTime()) ? date : d.toLocaleDateString(fmtLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).replace(',', '');
   return `${day} · ${time}`;
 }
 

@@ -27,6 +27,7 @@ import { isReadOnly, readOnlyMessage, type Subscription } from '../services/saas
 import { isSecretKey, isWebhookSecret, keyHint, isLiveKey } from '../services/stripe.js';
 import { getBranding } from './agency.js';
 import { planById, saasSettings, saasStripe, stockCount, stripeKeyOf, subscriptionOf, upsertSubscription, usageOf } from './saas.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Cloud mode (PGHL_CLOUD_MODE=1): the hosted service – self-serve signup, billing, tenants, operator console.
@@ -254,7 +255,7 @@ export const cloudBrand = (app: App) => getBranding(app).name || 'NeatoOS';
 export const cloudSupport = (app: App) => cloudSettings(app).support_email || getBranding(app).support_email || cloudSettings(app).operator.email || '';
 export const appLink = (app: App, path = '') => `${app.baseUrl()}${path}`;
 export const billingLink = (app: App) => appLink(app, '/app/settings/cloud');
-export const fmtDay = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' }) : '');
+export const fmtDay = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(fmtLocale(), { timeZone: 'Europe/Berlin' }) : '');
 
 /** The sub-account the system mails go out of: the operator's choice, the SaaS one, else the oldest non-tenant sub-account. */
 export function mailSender(app: App) {
@@ -594,7 +595,7 @@ export const cloudModule: Module = {
       const t = tenantOfLocation(app, locationId);
       if (!t) return;
       const limit = cloudSettings(app).fair_use[tenantPlanKey(app, t)].storage_mb;
-      if (limit !== null && storageUsedBytes(app, locationId) + incoming > limit * MB) throw new HttpError(403, `Speicher-Limit erreicht: dein Tarif enthält ${limit.toLocaleString('de-DE')} MB für Medien (Fair Use). Lösche Dateien oder schreib uns für mehr.`);
+      if (limit !== null && storageUsedBytes(app, locationId) + incoming > limit * MB) throw new HttpError(403, `Speicher-Limit erreicht: dein Tarif enthält ${limit.toLocaleString(fmtLocale())} MB für Medien (Fair Use). Lösche Dateien oder schreib uns für mehr.`);
     };
     app.services.storageGate = storageGate;
     /** The same meter for gates that answer with their own words (public form uploads: modules/public-upload-quota.ts). */

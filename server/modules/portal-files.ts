@@ -10,6 +10,7 @@ import { resolve as accessOf, scopeClause } from '../services/record-access.js';
 import { cleanName, DOC_MAX, DOC_TYPES, docsCap } from './contact-documents.js';
 import type { Tool } from './mcp.js';
 import type { Member, Portal } from './portal.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Files in the customer portal (HighLevel parity, docs/sales.md#files-in-the-customer-portal): the team shares a document of a
@@ -185,7 +186,7 @@ export const portalFilesModule: Module = {
     const size = (n: number) => (n < MB ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / MB).toFixed(1)} MB`);
     const day = (iso: string, tz: string) => {
       try {
-        return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(new Date(iso));
+        return new Intl.DateTimeFormat(fmtLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(new Date(iso));
       } catch {
         return iso.slice(0, 10);
       }

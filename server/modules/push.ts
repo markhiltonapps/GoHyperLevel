@@ -8,6 +8,7 @@ import { fromB64u, generateVapidKeys, isPushEndpoint, sendWebPush, type VapidKey
 import { effectiveBranding } from './agency.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 import { hiddenUser } from '../core/permissions.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Installable app + push notifications. The web app ships a manifest and a service worker; each
@@ -254,7 +255,7 @@ export const pushModule: Module = {
 
     // Tasks: assigned to someone else (through the app, API or MCP) …
     const seen = (taskId: string, kind: string) => db.run('INSERT OR IGNORE INTO push_task_seen (task_id, kind, at) VALUES (?, ?, ?)', taskId, kind, now()).changes === 0;
-    const due = (d: string | null) => (d ? new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '');
+    const due = (d: string | null) => (d ? new Date(d).toLocaleDateString(fmtLocale(), { day: '2-digit', month: '2-digit' }) : '');
     function taskAssigned(locationId: string, task: any, actorId?: string) {
       if (!task?.assigned_to || task.done) return;
       if (seen(task.id, `assigned:${task.assigned_to}`)) return;

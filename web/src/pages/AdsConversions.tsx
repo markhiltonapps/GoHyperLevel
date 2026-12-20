@@ -71,7 +71,7 @@ export function GoogleConversions() {
           const ev = f.events[e.key];
           return (
             <div key={e.key} className="gconv-event">
-              <Check checked={!!ev.enabled} onChange={(v) => setEvent(e.key, { enabled: v })} label={e.label} />
+              <Check checked={!!ev.enabled} onChange={(v) => setEvent(e.key, { enabled: v })} label={t(e.label)} />
               <div className="grid2">
                 <Field label={t('Conversion-Aktion')} hint={t('customers/{v0}/conversionActions/… oder nur die ID', { v0: String(s.google.customer_id || '1234567890') })}>
                   <Input value={ev.action} onChange={(v) => setEvent(e.key, { action: v })} placeholder={t('z. B. 987654321')} />

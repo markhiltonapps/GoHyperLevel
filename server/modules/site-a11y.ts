@@ -9,6 +9,7 @@ import { makeEnv, pageUrl, renderPage } from '../services/site-render.js';
 import { cleanPageLayout, cleanSiteSettings } from '../services/site-settings.js';
 import { tokensOf } from '../services/site-style.js';
 import type { Tool } from './mcp.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Barrierefreiheits-Prüfung (BFSG, EN 301 549 / WCAG 2.1 AA): checks the pages of a site the way visitors get them – alt texts,
@@ -117,7 +118,7 @@ export const siteA11yModule: Module = {
       const f = funnelOr404(ctx);
       const r = report(ctx, f);
       const profile = app.services.legalTexts?.profile?.(ctx.locationId) as { company: string; email: string; phone: string; street: string; zip: string; city: string; website: string } | undefined;
-      const date = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' }).format(new Date());
+      const date = new Intl.DateTimeFormat(fmtLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' }).format(new Date());
       const doc = statementDoc({
         company: profile?.company ?? '',
         email: profile?.email ?? '',

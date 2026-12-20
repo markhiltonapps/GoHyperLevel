@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { installContentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
 import { openSecret, sealSecret } from '../core/secrets.js';
 import { safeEqual, token } from '../core/util.js';
@@ -96,7 +97,7 @@ export const mailboxPushModule: Module = {
           endpoint_url: gmailUrl(),
           ready: !!c.gmail_topic,
         },
-        graph: { ready: graphReady(), notification_url: `${app.baseUrl()}/hooks/mailbox/graph`, lifecycle_url: `${app.baseUrl()}/hooks/mailbox/graph/lifecycle`, reason: graphReady() ? '' : 'NeatoOS braucht eine öffentliche https-Adresse (PGHL_BASE_URL), damit Microsoft Benachrichtigungen schicken kann.' },
+        graph: { ready: graphReady(), notification_url: `${app.baseUrl()}/hooks/mailbox/graph`, lifecycle_url: `${app.baseUrl()}/hooks/mailbox/graph/lifecycle`, reason: graphReady() ? '' : installContentLang() === 'en' ? 'NeatoOS needs a public https address (PGHL_BASE_URL) so Microsoft can send notifications.' : 'NeatoOS braucht eine öffentliche https-Adresse (PGHL_BASE_URL), damit Microsoft Benachrichtigungen schicken kann.' },
         active: {
           gmail: Number(db.get(`SELECT COUNT(*) AS n FROM mailboxes WHERE json_extract(push, '$.kind') = 'gmail_watch' AND json_extract(push, '$.id') IS NOT NULL`)?.n ?? 0),
           graph: Number(db.get(`SELECT COUNT(*) AS n FROM mailboxes WHERE json_extract(push, '$.kind') = 'graph_subscription' AND json_extract(push, '$.id') IS NOT NULL`)?.n ?? 0),

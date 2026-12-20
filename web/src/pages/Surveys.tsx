@@ -254,7 +254,7 @@ export function Surveys({ tab }: { tab?: string }) {
   return (
     <>
       <PageHead title={t('Umfragen')} sub={t('Zufriedenheit nach gelösten Tickets (CSAT) und Weiterempfehlung (NPS)')} />
-      <Tabs tabs={[['csat', 'Zufriedenheit (CSAT)'], ['nps', 'Weiterempfehlung (NPS)']]} value={cur} onChange={(v) => navigate(`surveys/${v}`)} />
+      <Tabs tabs={[['csat', t('Zufriedenheit (CSAT)')], ['nps', t('Weiterempfehlung (NPS)')]]} value={cur} onChange={(v) => navigate(`surveys/${v}`)} />
       <div style={{ marginTop: 14 }}>{cur === 'csat' ? <Csat /> : <Nps />}</div>
     </>
   );

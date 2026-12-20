@@ -37,6 +37,7 @@ import { StripeError, isLiveKey, isSecretKey, isWebhookSecret, keyHint, stripeRe
 import { getBranding } from './agency.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 import type { Tool } from './mcp.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * SaaS mode: the agency sells sub-accounts to its own customers (like GHL's SaaS Configurator).
@@ -218,7 +219,7 @@ export function fromStripeSub(app: App, sub: any, cur?: Pick<Subscription, 'stat
 }
 
 const STATUS_LABEL: Record<SubStatus, string> = { trialing: 'Testphase', active: 'aktiv', past_due: 'Zahlung offen', paused: 'pausiert', canceled: 'beendet' };
-const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' }) : '');
+const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(fmtLocale(), { timeZone: 'Europe/Berlin' }) : '');
 
 /** The banner a sub-account shows for its billing state (or null). */
 export function bannerFor(sub: Subscription, plan: Plan): { tone: 'info' | 'warn' | 'error'; text: string; action?: 'portal' | 'undo_cancel' } | null {
@@ -832,7 +833,7 @@ export const saasModule: Module = {
                   ...(sub.stripe_subscription && sub.status !== 'canceled' ? { subscription: sub.stripe_subscription } : {}),
                   currency: plan.currency.toLowerCase(),
                   amount: c.amount_cents,
-                  description: `Mehrverbrauch ${LIMITS[metric as LimitKey].replace(' pro Monat', '')} ${u.month}: ${c.qty.toLocaleString('de-DE')} über Inklusiv-Kontingent`,
+                  description: `Mehrverbrauch ${LIMITS[metric as LimitKey].replace(' pro Monat', '')} ${u.month}: ${c.qty.toLocaleString(fmtLocale())} über Inklusiv-Kontingent`,
                   metadata: { saas_location_id: sub.location_id, month: u.month, metric, quantity: String(c.qty) },
                 },
                 { idempotencyKey: `saas-usage-${sub.location_id}-${u.month}-${metric}` },

@@ -15,6 +15,7 @@ import { notifyTeam, sendToContact } from './messaging.js';
 import { OPEN_STATUSES, QUOTE_STATUS_LABEL, DEFAULT_VALID_DAYS, cleanQuoteDoc, isExpired, optionTotals, quoteContractText, quoteDocItems, quoteTotals, resolveSelection, selectedItems, validUntilFrom, type QuoteDoc, type QuoteStatus, type Selection } from './quote-model.js';
 import { getOpportunity, updateOpportunity } from './opportunities.js';
 import { LineError, NO_DEPOSIT, cleanDeposit, depositLines, type DepositSpec, type SalesTotals } from './sales-lines.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Quotes at work: building one from a deal, sending it, the customer opening, choosing and signing it on its own page, what follows
@@ -448,7 +449,7 @@ export async function acceptQuote(app: App, tok: string, input: AcceptInput): Pr
       items: quoteDocItems(q.doc, selection),
       currency: q.currency,
       tax_mode: q.tax_mode,
-      notes: [q.terms.trim(), `Angenommen am ${new Date().toLocaleDateString('de-DE', { timeZone: location.timezone })} von ${name}.`].filter(Boolean).join('\n\n'),
+      notes: [q.terms.trim(), `Angenommen am ${new Date().toLocaleDateString(fmtLocale(), { timeZone: location.timezone })} von ${name}.`].filter(Boolean).join('\n\n'),
     });
     const contract = createSignedContract(app, { locationId: loc, contactId: q.contact_id, title: `Angebot ${q.number}: ${q.title}`, content: text, signerName: name, signature: input.signature, ip: input.ip, userAgent: input.userAgent });
     app.db.run(`UPDATE invoices SET status = 'accepted', sent_at = COALESCE(sent_at, ?), updated_at = ? WHERE id = ?`, now(), now(), estimate.id);

@@ -83,7 +83,36 @@ export const attrs = (a: Record<string, string | number | boolean | undefined>) 
     .join('');
 
 export const VOICE = { voice: 'Polly.Vicki', language: 'de-DE' };
-export const say = (text: string) => (text.trim() ? `<Say${attrs(VOICE)}>${xml(text.trim())}</Say>` : '');
+/** The voice on an English install (PGHL_CONTENT_LANGUAGE=en). */
+export const VOICE_EN = { voice: 'Polly.Joanna', language: 'en-US' };
+/**
+ * The fixed sentences NeatoOS speaks on its own (defaults, prompts) in English – on an English install callers hear these
+ * instead of the German originals. Texts people wrote themselves (greetings, menus) are spoken as written.
+ */
+const SAY_EN: Record<string, string> = {
+  'Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.':
+    'Hello, you have reached {{location.name}}. Unfortunately no one is available right now. Please leave your name and number after the tone and we will call you back.',
+  'Wir haben keine Nachricht erhalten. Auf Wiederhören.': 'We did not receive a message. Goodbye.',
+  'Diese Eingabe kenne ich nicht.': 'Sorry, that is not a valid option.',
+  'Es wurde keine Taste gedrückt. Auf Wiederhören.': 'No key was pressed. Goodbye.',
+  'Willkommen. Für den Vertrieb drücken Sie die 1, für den Support die 2.': 'Welcome. For sales, press 1. For support, press 2.',
+  'Dieses Gespräch wird zur Qualitätssicherung aufgezeichnet. Wenn Sie damit nicht einverstanden sind, beenden Sie bitte jetzt das Gespräch.':
+    'This call is recorded for quality purposes. If you do not agree, please hang up now.',
+};
+const englishCalls = () => String(process.env.PGHL_CONTENT_LANGUAGE ?? '').trim().toLowerCase().startsWith('en');
+/** A built-in German sentence in English (also after {{location.name}} was filled in); anything else unchanged. */
+export function spokenText(text: string): string {
+  if (!englishCalls()) return text;
+  const t = text.trim();
+  if (SAY_EN[t]) return SAY_EN[t];
+  for (const [de, en] of Object.entries(SAY_EN)) {
+    if (!de.includes('{{location.name}}')) continue;
+    const [pre, post] = de.split('{{location.name}}');
+    if (t.startsWith(pre) && t.endsWith(post)) return en.replace('{{location.name}}', t.slice(pre.length, t.length - post.length));
+  }
+  return text;
+}
+export const say = (text: string) => (text.trim() ? `<Say${attrs(englishCalls() ? VOICE_EN : VOICE)}>${xml(spokenText(text).trim())}</Say>` : '');
 export const twiml = (inner: string) => `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`;
 export const hangup = (text = '') => twiml(`${say(text)}<Hangup/>`);
 

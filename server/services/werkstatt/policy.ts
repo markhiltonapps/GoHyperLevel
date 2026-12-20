@@ -5,6 +5,7 @@ import { monthStart } from '../ai-context.js';
 import { NAMES } from './names.js';
 import { isPublicKey } from './signing.js';
 import { DEFAULT_GATE, cleanPatterns, loadGate, GATE_FAMILY_IDS, type ModelGate } from './modelgate.js';
+import { fmtLocale } from '../../i18n/fmt-locale.js';
 
 /**
  * Admin policy of the Werkstatt (agency-wide, stored in agency_settings): who may start builds, whether
@@ -193,7 +194,7 @@ export function spentMicros(app: App, locationId: string): number {
   return Number(app.db.get<{ n: number }>(`SELECT COALESCE(SUM(cost_micros), 0) AS n FROM werkstatt_builds WHERE location_id = ? AND created_at >= ?`, locationId, monthStart(tz))?.n ?? 0);
 }
 
-export const usd = (micros: number) => `${(micros / 1e6).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} US-Dollar`;
+export const usd = (micros: number) => `${(micros / 1e6).toLocaleString(fmtLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} US-Dollar`;
 
 /** Why the budget does not allow another AI call of about `estimateMicros`, or null. */
 export function budgetProblem(app: App, policy: Policy, locationId: string, estimateMicros = 0): string | null {

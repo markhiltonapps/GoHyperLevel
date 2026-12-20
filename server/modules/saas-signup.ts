@@ -12,6 +12,7 @@ import { getBranding } from './agency.js';
 import { cloudEnabled } from './cloud.js';
 import { createLocation } from './core.js';
 import { fetchSubscription, fromStripeSub, logSaasEvent, planById, saasSettings, saasStripe, stripeKeyOf, upsertSubscription } from './saas.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Public self-signup for SaaS mode: /signup lists the agency's public plans (in the agency's
@@ -39,10 +40,10 @@ function throttled(key: string, max: number, windowMs = 60 * 60_000): boolean {
 }
 
 const euro = (cents: number, currency: string) => {
-  const s = new Intl.NumberFormat('de-DE', { style: 'currency', currency, minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
+  const s = new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency, minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
   return s;
 };
-const n = (v: number) => v.toLocaleString('de-DE');
+const n = (v: number) => v.toLocaleString(fmtLocale());
 
 const SIGNUP_CSS = `<style>
 .saas { max-width: 1040px; margin: 0 auto; padding: 36px 16px 56px; }

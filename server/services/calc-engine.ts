@@ -14,6 +14,7 @@
  */
 import { estGrundtarif, taxCorp, taxEinzel, type CorpTaxParams, type PersonalTaxParams, type TaxBreakdown } from './calc-tax.js';
 import { CalcInputError, DISCLAIMER, defaultInput, expandTaxYear, inputSchema, mergeInput, normalizeInput, specMarkdown, specRows, type CalcInput, type CalcPlan } from './calc-spec.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 export { CalcInputError, DISCLAIMER, defaultInput, inputSchema, mergeInput, normalizeInput, specMarkdown, specRows };
 export type { CalcInput, CalcPlan, TaxBreakdown };
@@ -29,7 +30,7 @@ const DE = 'de-DE';
 /** Euros in another locale's own format ("€49", "€12.50"). */
 const eurIn = (locale: string, v: number, min: number, max: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', minimumFractionDigits: min, maximumFractionDigits: max }).format(v);
 /** 49 → "49 €", 12.5 → "12,50 €" */
-export const eur = (v: number, locale = DE) => (locale === DE ? `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v)} €` : eurIn(locale, v, Number.isInteger(v) ? 0 : 2, 2));
+export const eur = (v: number, locale = DE) => (locale === DE ? `${new Intl.NumberFormat(fmtLocale(), { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v)} €` : eurIn(locale, v, Number.isInteger(v) ? 0 : 2, 2));
 
 /** Weights from percentages: scaled to 1; all zero → equal weights. */
 function weights(shares: number[]): number[] {

@@ -4,6 +4,7 @@ import { escapeHtml as esc } from '../core/template.js';
 import { now, sha256, slugify } from '../core/util.js';
 import { renderMarkdown } from '../services/wiki-markdown.js';
 import type { PageRow, SpaceRow } from '../services/wiki-store.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Public read-only pages of the Wiki: `/wiki/s/<token>` (unguessable token – only its SHA-256 is stored –,
@@ -76,7 +77,7 @@ export const wikiPublicModule: Module = {
       const sp = p && db.get<SpaceRow>('SELECT * FROM wiki_spaces WHERE id = ?', p.space_id);
       return s && p && sp ? { share: s, page: p, space: sp } : undefined;
     };
-    const day = (iso: string, loc: string) => new Date(iso).toLocaleDateString('de-DE', { timeZone: app.location(loc)?.timezone || 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
+    const day = (iso: string, loc: string) => new Date(iso).toLocaleDateString(fmtLocale(), { timeZone: app.location(loc)?.timezone || 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 
     router.get('/wiki/s/:token', 'public', (ctx) => {
       const hit = shared(ctx.params.token);

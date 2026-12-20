@@ -605,4 +605,6 @@ export default {
   'Seiten & Funnels': 'Páginas y funnels',
   'KI': 'IA',
   'Einstellungen & Hilfe': 'Configuración y ayuda',
+  "Zeichen (quadratisch)": "Símbolo (cuadrado)",
+  "eigene Mischung": "combinación propia",
 } satisfies Catalog;

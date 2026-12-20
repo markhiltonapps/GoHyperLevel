@@ -29,6 +29,7 @@ import {
   tasks,
 } from '../services/mobile-read.js';
 import { PROBE, bodyLocation, callRoute, contactName, deepLink, mayUse, ownLocation, plain, scope, visibleLocations, type Area } from '../services/mobile.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * API for the native Android app (contract: docs/api.md → "Mobile-App").
@@ -382,7 +383,7 @@ export const mobileModule: Module = {
       let ai: any = null;
       if (app.services.aiRun && app.services.aiReady?.(loc.id) === null) {
         try {
-          const today = new Intl.DateTimeFormat('de-DE', { timeZone: tz, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date());
+          const today = new Intl.DateTimeFormat(fmtLocale(), { timeZone: tz, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date());
           const r = await app.services.aiRun({
             locationId: loc.id,
             purpose: 'mobile_capture',

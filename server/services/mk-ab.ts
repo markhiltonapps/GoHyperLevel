@@ -4,6 +4,7 @@ import { sha256 } from '../core/util.js';
 import { MIN_VISITORS, summarize, type VariantResult } from './ab-stats.js';
 import { paidRevenueSql } from './invoice-model.js';
 import { designFields } from './email-design.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * A/B tests for campaigns. Variants differ in subject (always), and optionally in content and sender name. A share of the audience
@@ -277,7 +278,7 @@ export function abResults(app: App, campaign: { id: string; location_id: string;
     cfg.phase === 'winner'
       ? `Gewinner: Variante ${cfg.winner}${cfg.decided_by === 'manual' ? ' (von dir gewählt)' : cfg.decided_by === 'fallback' ? ' (keine Daten – die Originalversion geht raus)' : ''}.`
       : cfg.phase === 'waiting'
-        ? `Testversand abgeschlossen – die Entscheidung fällt ${cfg.decide_at ? `am ${new Date(cfg.decide_at).toLocaleString('de-DE', { timeZone: app.location(campaign.location_id)?.timezone ?? 'Europe/Berlin' })}` : 'nach der Wartezeit'}.`
+        ? `Testversand abgeschlossen – die Entscheidung fällt ${cfg.decide_at ? `am ${new Date(cfg.decide_at).toLocaleString(fmtLocale(), { timeZone: app.location(campaign.location_id)?.timezone ?? 'Europe/Berlin' })}` : 'nach der Wartezeit'}.`
         : cfg.skipped
           ? cfg.skipped
           : 'Der Test startet mit dem Versand.';

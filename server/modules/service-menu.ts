@@ -8,6 +8,7 @@ import { busyFor, computeSlots, type CalendarRow } from './calendars.js';
 import type { Tool } from './mcp.js';
 import { getConfig, membersOf, slotsOfDay } from '../services/teamcal-engine.js';
 import { bookTeam, calendarById } from '../services/teamcal-book.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Leistungsmenü (HighLevel "Service Menu" / services booking, docs/booking.md#service-menu): one public page `/book/s/<slug>` that
@@ -291,12 +292,12 @@ export const serviceMenuModule: Module = {
 (function(){
   var SLUG=${jsonForScript(m.slug)},S={},data=null,el=document.getElementById('steps'),err=document.getElementById('err');
   function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function money(c,cur){return (c/100).toLocaleString('de-DE',{style:'currency',currency:cur||'EUR'})}
+  function money(c,cur){return (c/100).toLocaleString('${fmtLocale()}',{style:'currency',currency:cur||'EUR'})}
   function api(p,o){return fetch('/api/public/service-menus/'+SLUG+p,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Fehler');return j})})}
   function back(to){return '<p><button type="button" class="btn secondary" data-back="'+to+'">← Zurück</button></p>'}
   function wire(){el.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){render(b.getAttribute('data-back'))}})}
-  function fmtT(iso,tz){return new Date(iso).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:tz})}
-  function fmtD(ymd){var p=ymd.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+  function fmtT(iso,tz){return new Date(iso).toLocaleTimeString('${fmtLocale()}',{hour:'2-digit',minute:'2-digit',timeZone:tz})}
+  function fmtD(ymd){var p=ymd.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)).toLocaleDateString('${fmtLocale()}',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
   function render(step){err.textContent='';
     if(step==='service'){var out='';data.categories.forEach(function(c){out+='<h2>'+h(c.name)+'</h2>';c.services.forEach(function(s){
       out+='<button type="button" class="svc" data-svc="'+h(s.id)+'" style="display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;cursor:pointer"><strong>'+h(s.name)+'</strong><span style="float:right">'+(s.price_cents?money(s.price_cents,s.currency):'')+'</span><br><span class="muted">'+s.duration+' Min.'+(s.description?' · '+h(s.description):'')+'</span></button>'})});

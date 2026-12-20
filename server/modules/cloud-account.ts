@@ -37,6 +37,7 @@ import {
 import { getBranding } from './agency.js';
 import { fromStripeSub, saasStripe, stockCount, stripeKeyOf, upsertSubscription } from './saas.js';
 import { ACCEPTED_DOCS } from '../services/cloud-legal.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The customer's account area (Einstellungen → Cloud-Konto): the team, client sub-accounts and white-label of an Agentur
@@ -363,7 +364,7 @@ export const cloudAccountModule: Module = {
       db.run(`UPDATE cloud_tenants SET deletion_at = ?, deletion_reason = 'self', read_only_since = COALESCE(read_only_since, ?), updated_at = ? WHERE id = ?`, at, now(), now(), t.id);
       logCloudEvent(app, t.id, 'deletion_scheduled', `Löschung auf Wunsch des Kunden am ${at.slice(0, 10)}`);
       app.services.audit?.({ ctx, action: 'cloud.delete.request', summary: `Löschung am ${at.slice(0, 10)}`, locationId: t.location_id });
-      void sendCloudMail(app, 'self_delete', t.email, { name: ctx.user!.name, company: t.name, delete_at: new Date(at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' }), link: appLink(app, '/app/settings/cloud') });
+      void sendCloudMail(app, 'self_delete', t.email, { name: ctx.user!.name, company: t.name, delete_at: new Date(at).toLocaleDateString(fmtLocale(), { timeZone: 'Europe/Berlin' }), link: appLink(app, '/app/settings/cloud') });
       syncChildren(app, t);
       const fresh = db.get<Tenant>('SELECT * FROM cloud_tenants WHERE id = ?', t.id)!;
       return tenantSummary(app, fresh);

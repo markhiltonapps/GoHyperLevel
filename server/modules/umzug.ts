@@ -13,6 +13,7 @@ import { Cancelled, buildPreview, emptyProgress, jobRow, reportLines, runJob, un
 import { FILE_KINDS, detectLabel, fileContactFields, fileCounts, fileParts, fileSteps, guessKind, isFileKind, parseUpload, tableInfo, type FileKind, type LoadedFile, type Table } from '../services/umzug-files.js';
 import { UmzugError } from '../services/umzug-http.js';
 import { SOURCES, sourceList } from '../services/umzug-sources.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Umzug zu NeatoOS: the wizard behind Einstellungen → Umzug (API connections, export files, preview with field
@@ -376,7 +377,7 @@ export const umzugModule: Module = {
       running.set(loc, flag);
       const log: string[] = [...(job.log ?? [])];
       const say = (s: string) => {
-        log.push(`${new Date().toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin' })} ${s}`);
+        log.push(`${new Date().toLocaleTimeString(fmtLocale(), { timeZone: 'Europe/Berlin' })} ${s}`);
         db.run('UPDATE umzug_jobs SET log = ?, updated_at = ? WHERE id = ?', JSON.stringify(log.slice(-200)), now(), jobId);
       };
       db.run(`UPDATE umzug_jobs SET status = 'running', error = NULL, updated_at = ? WHERE id = ?`, now(), jobId);

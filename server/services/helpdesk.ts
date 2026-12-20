@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 import { bad, num, str } from '../core/http.js';
 import { normalizeDomain } from '../core/domains.js';
 import { isValidTz } from '../core/time.js';
@@ -92,7 +93,8 @@ const policy = (first: number, resolution: number): SlaPolicy => ({ first_respon
 
 export function defaultHelpdeskSettings(): HelpdeskSettings {
   return {
-    categories: ['Allgemein', 'Technik', 'Rechnung', 'Reklamation'],
+    // the built-in categories in the installation's content language (English install: General, Technical …)
+    categories: fmtLocale() === 'en-US' ? ['General', 'Technical', 'Billing', 'Complaint'] : ['Allgemein', 'Technik', 'Rechnung', 'Reklamation'],
     business_hours: defaultHours(),
     holidays: [],
     sla: {

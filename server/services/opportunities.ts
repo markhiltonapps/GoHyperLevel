@@ -3,6 +3,7 @@ import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { id, now } from '../core/util.js';
 import { getContact, logActivity } from './contacts.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 export const OPP_STATUSES = ['open', 'won', 'lost', 'abandoned'] as const;
 
@@ -48,7 +49,7 @@ export function cleanCurrency(v: unknown): string {
   if (!c) return defaultCurrency();
   try {
     if (!/^[A-Z]{3}$/.test(c)) throw new Error();
-    new Intl.NumberFormat('de-DE', { style: 'currency', currency: c });
+    new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: c });
   } catch {
     throw new Error('Währung: dreistelligen Code wie EUR, USD oder CHF angeben');
   }

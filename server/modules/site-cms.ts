@@ -12,6 +12,7 @@ import { imgTag, siteBlocks, type Block, type BlockEnv } from '../services/site-
 import { cleanBlocks } from '../services/site-layout.js';
 import { renderPage } from '../services/site-render.js';
 import { pageUrl } from '../services/site-url.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * CMS collections for websites: your own record types (team, projects, products, testimonials, FAQ, jobs …) with fields you define.
@@ -114,7 +115,7 @@ export const siteCmsModule: Module = {
 
     const collUrl = (f: any, c: Coll) => pageUrl(app, f, { slug: c.slug });
     const itemUrl = (f: any, c: Coll, it: Item) => `${collUrl(f, c)}/${it.slug}`;
-    const money = (cents: number, cur: string) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(cur || defaultCurrency()).toUpperCase() }).format(cents / 100);
+    const money = (cents: number, cur: string) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: String(cur || defaultCurrency()).toUpperCase() }).format(cents / 100);
     /** Product field → name, price and buy link (only for products that can be bought). */
     const productOf = (loc: string) => (pid: string) => {
       if (!pid) return undefined;

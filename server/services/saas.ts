@@ -1,5 +1,6 @@
 import { defaultCurrency } from '../core/currency.js';
 import { grants, type Permission, PERMISSIONS } from '../core/permissions.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * SaaS mode (agency resells sub-accounts): plan shape, limits, usage months, the billing
@@ -182,7 +183,7 @@ export const limitOf = (plan: Pick<Plan, 'limits'> | undefined, k: LimitKey): nu
   return v === undefined || v === null ? null : Number(v);
 };
 
-const fmt = (n: number) => n.toLocaleString('de-DE');
+const fmt = (n: number) => n.toLocaleString(fmtLocale());
 
 /** "Limit erreicht" with what is included and where to upgrade. */
 export function limitMessage(k: LimitKey, limit: number, planName: string): string {

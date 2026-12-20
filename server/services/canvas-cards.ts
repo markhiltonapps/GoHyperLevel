@@ -12,6 +12,7 @@ import type { CardData } from './canvas-render.js';
 import type { CardKind } from './canvas-model.js';
 import { callRoute } from './route-call.js';
 import { isOverdue } from './pm-core.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 const PROBE: Record<CardKind, string> = {
   contact: '/api/contacts',
@@ -38,7 +39,7 @@ export function areaAllowed(app: App, ctx: Ctx, path: string, method = 'GET'): b
   }
 }
 
-const euro = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+const euro = (v: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
 const name = (c: any) => [c?.first_name, c?.last_name].filter(Boolean).join(' ') || c?.email || c?.phone || 'Unbekannt';
 const tags = (v: unknown): string[] => {
   try {
@@ -53,7 +54,7 @@ function dateIn(iso: string | null | undefined, tz: string, withTime = true): st
   if (!iso) return '–';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '–';
-  return d.toLocaleString('de-DE', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) });
+  return d.toLocaleString(fmtLocale(), { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) });
 }
 
 const TICKET_STATUS: Record<string, [string, NonNullable<CardData['badge']>['tone']]> = {

@@ -9,6 +9,7 @@ import { getContact, logActivity } from '../services/contacts.js';
 import { courseOutline, flatLessons, computeProgress, completedLessonIds, dripOrigin, isUnlocked, portalUrl, unlockAt, type OutlineLesson, type OutlineModule } from '../services/courses.js';
 import { cssUrl, embedHtml, renderMarkdown, stripMarkdown, excerptOf, videoEmbed } from '../services/markdown.js';
 import { deliverEmail, type OutMail } from '../services/messaging.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The member portal (/portal/<sub-account id or slug>): passwordless login by email link, the
@@ -163,7 +164,7 @@ h2 { font-size: 20px; margin: 0 0 10px; }
 
 const fmtDate = (d: Date, tz: string) => {
   try {
-    return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
+    return new Intl.DateTimeFormat(fmtLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
   } catch {
     return d.toISOString().slice(0, 10);
   }

@@ -11,8 +11,9 @@ import { DEFAULT_EMBED_HOSTS, checkEmbedUrl } from './boards-embed.js';
 import { CHART_PRESETS, KPI_PRESETS, RANGES, presetQuery, type ReportQuery } from './boards-presets.js';
 import { loadPage } from './wiki-store.js';
 import { WidgetRegistry, type ActionView, type ConfigField, type ListRow, type Tone, type View, type WidgetCtx, type WidgetDef } from './boards-widgets.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
-const euro = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+const euro = (v: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
 const nameOf = (c: any) => [c?.first_name, c?.last_name].filter(Boolean).join(' ') || c?.contact_name || c?.email || c?.contact_email || c?.phone || 'Unbekannt';
 const clip = (s: unknown, n: number) => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -169,7 +170,7 @@ async function tasksList(w: WidgetCtx, c: Record<string, any>): Promise<View> {
       id: t.id,
       title: t.title,
       subtitle: [pname.get(t.project_id), t.contact_name].filter(Boolean).join(' · '),
-      meta: day ? (day === today ? 'Heute' : new Date(`${day}T12:00:00Z`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })) : '',
+      meta: day ? (day === today ? 'Heute' : new Date(`${day}T12:00:00Z`).toLocaleDateString(fmtLocale(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' })) : '',
       badge: late ? { text: 'Überfällig', tone: 'red' as Tone } : t.priority >= 2 ? { text: String(t.priority_label), tone: 'yellow' as Tone } : undefined,
       check: { task_id: t.id, done: !!t.done },
       url: `pm/task/${t.id}`,
@@ -210,7 +211,7 @@ async function pipelineView(w: WidgetCtx, c: Record<string, any>): Promise<View>
 const dayLabel = (ymd: string, today: string) => {
   if (ymd === today) return 'Heute';
   if (ymd === addDaysYmd(today, 1)) return 'Morgen';
-  return new Date(`${ymd}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+  return new Date(`${ymd}T12:00:00Z`).toLocaleDateString(fmtLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 };
 
 async function agendaView(w: WidgetCtx, c: Record<string, any>): Promise<View> {

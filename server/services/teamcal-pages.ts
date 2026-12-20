@@ -5,6 +5,7 @@ import { centsToMoney } from '../core/util.js';
 import { formatInTz } from '../core/time.js';
 import type { CalendarRow } from '../modules/calendars.js';
 import { durationChoices, guestsAllowed, mayChange, multiAllowed, VIDEO_LABEL, type TeamCalConfig } from './teamcal-model.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The public pages of the Team-Kalender, rendered on the server like the plain booking page: booking (with questions, price,
@@ -56,15 +57,15 @@ const PICKER_JS = `
 function makePicker(o) {
   var $ = function (id) { return document.getElementById(id); };
   var from = new Date().toISOString().slice(0, 10), days = [], sel = null;
-  var fmtDay = function (d) { var dt = new Date(d + 'T12:00:00'); return dt.toLocaleDateString('de-DE', { weekday: 'short' }) + '<br>' + dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
-  var hm = function (s) { return new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
+  var fmtDay = function (d) { var dt = new Date(d + 'T12:00:00'); return dt.toLocaleDateString('${fmtLocale()}', { weekday: 'short' }) + '<br>' + dt.toLocaleDateString('${fmtLocale()}', { day: '2-digit', month: '2-digit' }); };
+  var hm = function (s) { return new Date(s).toLocaleTimeString('${fmtLocale()}', { hour: '2-digit', minute: '2-digit' }); };
   function draw() {
     var box = $(o.days); box.innerHTML = '';
     days.forEach(function (d) {
       var n = d.slots.length + (d.full ? d.full.length : 0);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'day' + (n ? '' : ' none');
       b.setAttribute('aria-pressed', d === sel ? 'true' : 'false'); b.innerHTML = fmtDay(d.date);
-      b.setAttribute('aria-label', new Date(d.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) + (d.slots.length ? ', ' + d.slots.length + ' freie Zeiten' : ', keine freien Zeiten'));
+      b.setAttribute('aria-label', new Date(d.date + 'T12:00:00').toLocaleDateString('${fmtLocale()}', { weekday: 'long', day: 'numeric', month: 'long' }) + (d.slots.length ? ', ' + d.slots.length + ' freie Zeiten' : ', keine freien Zeiten'));
       b.onclick = function () { sel = d; draw(); $(o.slots).focus(); };
       box.appendChild(b);
     });
@@ -76,11 +77,11 @@ function makePicker(o) {
       b.textContent = hm(x.s);
       if (x.full) { var sm = document.createElement('small'); sm.textContent = 'ausgebucht – Warteliste'; b.appendChild(sm); }
       else if (sel.left && sel.left[x.s] && o.seats) { var sm2 = document.createElement('small'); sm2.textContent = sel.left[x.s] + (sel.left[x.s] === 1 ? ' Platz frei' : ' Plätze frei'); b.appendChild(sm2); }
-      b.setAttribute('aria-label', new Date(x.s).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + (x.full ? ', ausgebucht, Warteliste' : ''));
+      b.setAttribute('aria-label', new Date(x.s).toLocaleString('${fmtLocale()}', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + (x.full ? ', ausgebucht, Warteliste' : ''));
       b.onclick = function () { o.onPick(x.s, x.full); };
       sl.appendChild(b);
     });
-    $(o.live).textContent = sel ? (sel.slots.length ? sel.slots.length + ' freie Zeiten am ' + new Date(sel.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Keine freien Zeiten an diesem Tag') : '';
+    $(o.live).textContent = sel ? (sel.slots.length ? sel.slots.length + ' freie Zeiten am ' + new Date(sel.date + 'T12:00:00').toLocaleDateString('${fmtLocale()}', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Keine freien Zeiten an diesem Tag') : '';
   }
   function load() {
     $(o.live).textContent = 'Lade freie Zeiten …';
@@ -162,7 +163,7 @@ const $ = function (id) { return document.getElementById(id); };
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; $('tz').textContent = tz;
 const q = new URLSearchParams(location.search);
 let chosen = null, chosenFull = false;
-const longDate = function (s) { return new Date(s).toLocaleString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; };
+const longDate = function (s) { return new Date(s).toLocaleString('${fmtLocale()}', { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; };
 // the questions of this calendar
 const qbox = $('questions');
 CFG.questions.forEach(function (qq) {
@@ -357,7 +358,7 @@ function render(j) {
   if (j.status === 'confirmed') { $('state').textContent = 'Zahlung erhalten – dein Termin ist bestätigt! ✅ Die Bestätigung kommt per E-Mail.'; if (j.meetingUrl) link(j.meetingUrl, 'Zum Video-Gespräch', 'btn'); link(j.icsUrl, 'In Kalender eintragen', 'btn secondary'); link(j.manageUrl, 'Termin verwalten', 'btn secondary'); $('state').focus(); return true; }
   if (j.status === 'expired' || j.status === 'cancelled') { $('state').textContent = 'Die Reservierung ist abgelaufen. Bitte wähle eine neue Zeit.'; link('/book/' + j.slug, 'Neuen Termin wählen', 'btn'); $('state').focus(); return true; }
   if (j.status === 'refunded') { $('state').textContent = 'Der Termin war inzwischen vergeben – deine Zahlung wird erstattet.'; link('/book/' + j.slug, 'Neuen Termin wählen', 'btn'); return true; }
-  if (j.checkoutUrl && ${cancelled ? 'true' : 'false'}) { $('state').textContent = 'Die Zahlung wurde abgebrochen. Deine Zeit ist noch bis ' + new Date(j.expiresAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr reserviert.'; link(j.checkoutUrl, 'Jetzt bezahlen', 'btn'); link('/book/' + j.slug, 'Andere Zeit wählen', 'btn secondary'); return true; }
+  if (j.checkoutUrl && ${cancelled ? 'true' : 'false'}) { $('state').textContent = 'Die Zahlung wurde abgebrochen. Deine Zeit ist noch bis ' + new Date(j.expiresAt).toLocaleTimeString('${fmtLocale()}', { hour: '2-digit', minute: '2-digit' }) + ' Uhr reserviert.'; link(j.checkoutUrl, 'Jetzt bezahlen', 'btn'); link('/book/' + j.slug, 'Andere Zeit wählen', 'btn secondary'); return true; }
   return false;
 }
 function poll() {

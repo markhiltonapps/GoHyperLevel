@@ -7,6 +7,7 @@ import { canonical, encodeRow } from './undo-core.js';
 import type { Journal } from './undo-journal.js';
 import { clip, tableEntity, type FieldSpec, type UndoEntity } from './undo-table.js';
 import { loadPage, restorePage, trashPage, updatePage } from './wiki-store.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Records that already keep their own version history – workflows, wiki pages, canvas boards – are not copied into
@@ -86,7 +87,7 @@ export function registerVersionedEntities(app: App, undo: Journal) {
     plural: 'Wiki-Seiten',
     area: 'wiki',
     volatile: ['updated_at', 'version', 'updated_by', 'updated_by_name', 'text', 'position', 'kb_version'],
-    fields: { title: F('Titel'), body: F('Inhalt', (v) => `${String(v ?? '').length.toLocaleString('de-DE')} Zeichen`), icon: F('Symbol'), trashed_at: F('Im Papierkorb seit', 'datetime') },
+    fields: { title: F('Titel'), body: F('Inhalt', (v) => `${String(v ?? '').length.toLocaleString(fmtLocale())} Zeichen`), icon: F('Symbol'), trashed_at: F('Im Papierkorb seit', 'datetime') },
     snapshot(id, ctx) {
       const row = db.get<Row>('SELECT id, location_id, space_id, parent_id, position, title, icon, body, trashed_at FROM wiki_pages WHERE id = ?' + (ctx?.locationId ? ' AND location_id = ?' : ''), id, ...(ctx?.locationId ? [ctx.locationId] : []));
       return row ? { v: 1, entity: 'wiki_pages', id, row: encodeRow(row) } : null;

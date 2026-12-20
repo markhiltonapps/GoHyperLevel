@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Railway build of the production image (Railway bans VOLUME and unprefixed cache mounts; it mounts its own volume at /data).
-# NeatoOS – production image: small Alpine runtime, app runs as a non-root user, data on the /data volume.
+# NeatoOS – production image with the Office editors: Debian runtime, app runs as a non-root user, data on the /data volume.
 #
 #   docker build -t gohigh .
 #   docker run -d -p 4700:4700 -v gohigh-data:/data -e PGHL_BASE_URL=https://crm.example.com gohigh
@@ -22,7 +22,16 @@ RUN npm run build \
  && npm prune --omit=dev --no-audit --no-fund \
  && rm -rf node_modules/.cache
 
-FROM node:${NODE_VERSION}-alpine AS runtime
+# The Office editors and engines (docs/office.md): pinned upstream releases (MIT OR Apache-2.0), downloaded and checked
+# against their SHA-256 sums by deploy/office/install.sh. They need glibc ≥ 2.35, so the runtime is Debian, not Alpine.
+FROM debian:bookworm-slim AS office
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl unzip gzip brotli \
+ && rm -rf /var/lib/apt/lists/*
+COPY deploy/office/versions.env deploy/office/install.sh /tmp/office/
+RUN bash /tmp/office/install.sh --web-dir /opt/office/web --bin-dir /opt/office/bin --kinds docx,xlsx,pptx,pdf
+
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 LABEL org.opencontainers.image.title="NeatoOS" \
       org.opencontainers.image.description="The open-source, self-hosted alternative to GoHighLevel and HubSpot" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
@@ -30,7 +39,9 @@ LABEL org.opencontainers.image.title="NeatoOS" \
 ENV NODE_ENV=production \
     PGHL_DATA_DIR=/data \
     PGHL_BEHIND_PROXY=1 \
-    PORT=4700
+    PORT=4700 \
+    PGHL_OFFICE_DIR=/opt/office/web \
+    PGHL_OFFICE_BIN_DIR=/opt/office/bin
 WORKDIR /app
 # The app runs as the image's unprivileged "node" user (uid 1000). docker-start.mjs starts as root only to
 # hand /data to that user (volumes and platform disks are often root-owned) and then drops privileges
@@ -46,6 +57,8 @@ COPY --from=build /app/README.md /app/README.de.md /app/LICENSE /app/NOTICE /app
 COPY --from=build /app/scripts/docker-start.mjs ./docker-start.mjs
 # Local bridge for the AI agent (downloaded from /api/agent/bridge/script)
 COPY --from=build /app/bridge ./bridge
+COPY --from=office /opt/office /opt/office
+COPY deploy/office/THIRD-PARTY.md /opt/office/THIRD-PARTY.md
 EXPOSE 4700
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4700)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

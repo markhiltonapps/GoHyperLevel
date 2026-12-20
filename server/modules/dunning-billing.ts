@@ -8,6 +8,7 @@ import { getContact, logActivity } from '../services/contacts.js';
 import { auditLog, clip, limiter, money, openToken, purchaseTag, setPurchaseAccess, signToken, stripeCall, stripeKeyOf } from '../services/creator-kit.js';
 import { planLabel } from '../services/creator-plans.js';
 import { creditClosed, openCents } from '../services/invoice-model.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The hosted billing page for subscribers (/abo/<signed link>): see the subscriptions and instalment plans, update the card
@@ -188,7 +189,7 @@ export const dunningBillingModule: Module = {
       return { pill, amount };
     };
 
-    const dateDe = (iso: string, tz: string) => (iso ? new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(new Date(iso)) : '');
+    const dateDe = (iso: string, tz: string) => (iso ? new Intl.DateTimeFormat(fmtLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(new Date(iso)) : '');
 
     async function page(token: string, msg = ''): Promise<RawResult> {
       const f = loc(token);

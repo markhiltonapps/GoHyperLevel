@@ -561,4 +561,8 @@ export default {
   'PLZ': 'Código postal',
   'Verwaltungskonto-ID (optional)': 'ID de la cuenta de administrador (opcional)',
   'bei': 'en',
+  "Deal gewonnen": "Trato ganado",
+  "Formular abgeschickt": "Formulario enviado",
+  "Termin gebucht": "Cita reservada",
+  "Rechnung bezahlt": "Factura pagada",
 } satisfies Catalog;

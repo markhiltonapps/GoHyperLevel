@@ -1,4 +1,5 @@
 import type { LocationRow, Module } from '../core/app.js';
+import { installContentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
 import { id, normalizePhone, now } from '../core/util.js';
 import { CALL_SID, holdRoom, resumeTwiml } from '../services/browser-phone.js';
@@ -207,9 +208,9 @@ export const telephonyCallsModule: Module = {
         }
       } else {
         const contact = call.contact_id ? getContact(app, ctx.locationId, call.contact_id) : undefined;
-        const who = contact && (contact.first_name || contact.last_name) ? contactName(contact) : (call.direction === 'in' ? call.from_number : call.to_number) || 'einer unbekannten Nummer';
+        const who = contact && (contact.first_name || contact.last_name) ? contactName(contact) : (call.direction === 'in' ? call.from_number : call.to_number) || (installContentLang() === 'en' ? 'an unknown number' : 'einer unbekannten Nummer');
         const screening = twiml(
-          `<Gather${attrs({ input: 'dtmf', numDigits: 1, timeout: 10, action: q('accept'), method: 'POST' })}>${say(`Übergabe eines Anrufs ${call.direction === 'in' ? 'von' : 'an'} ${who}.${note ? ` ${note}.` : ''} Drücken Sie die 1, um das Gespräch anzunehmen.`)}</Gather>${say('Es wurde keine Taste gedrückt. Auf Wiederhören.')}<Hangup/>`,
+          `<Gather${attrs({ input: 'dtmf', numDigits: 1, timeout: 10, action: q('accept'), method: 'POST' })}>${say(installContentLang() === 'en' ? `Transferring a call ${call.direction === 'in' ? 'from' : 'to'} ${who}.${note ? ` ${note}.` : ''} Press 1 to accept the call.` : `Übergabe eines Anrufs ${call.direction === 'in' ? 'von' : 'an'} ${who}.${note ? ` ${note}.` : ''} Drücken Sie die 1, um das Gespräch anzunehmen.`)}</Gather>${say('Es wurde keine Taste gedrückt. Auf Wiederhören.')}<Hangup/>`,
         );
         db.insert('call_transfers', t);
         try {

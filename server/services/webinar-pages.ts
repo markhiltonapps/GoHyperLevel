@@ -10,6 +10,7 @@ import { formatInTz } from '../core/time.js';
 import { clockFor, conversationOf, offerDeadline, offerTarget, pollCounts, replayWindow } from './webinar-track.js';
 import { linksOf, pageUrl, webinarTz, type Registration, type Webinar } from './webinar-store.js';
 import { embedOrigin, playbackOf } from './webinar-video.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The public pages of a webinar, as plain HTML with one inline script each (CSP nonce): the registration page (also as an
@@ -102,7 +103,7 @@ export function registrationPage(app: App, w: Webinar, opts: { embed: boolean; a
   const script = String.raw`(function(){
 var C=JSON.parse(document.getElementById('wb-cfg').textContent),$=function(i){return document.getElementById(i)};
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-var fmt=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
+var fmt=new Intl.DateTimeFormat('${fmtLocale()}',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
 [].forEach.call(document.querySelectorAll('time[datetime]'),function(t){var d=new Date(t.getAttribute('datetime'));if(!isNaN(d))t.textContent=fmt.format(d)});
 if($('tzn')&&tz)$('tzn').textContent='Die Zeiten siehst du in deiner Zeitzone ('+tz.replace('_',' ')+').';
 var f=$('wf');if(!f)return;

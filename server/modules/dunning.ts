@@ -8,6 +8,7 @@ import { cleanSettings, defaults, type DunningSettings } from '../services/dunni
 import { sendToContact } from '../services/messaging.js';
 import { registerActions, registerTriggers, requireText, text as fill } from '../services/wfx-kit.js';
 import type { Tool } from './mcp.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Mahnwesen for subscriptions and instalments: a failed payment (Stripe `invoice.payment_failed`) opens a case. The buyer gets
@@ -259,13 +260,13 @@ export const dunningModule: Module = {
           next_attempt_at: next, first_failed_at: now(), last_failed_at: now(), reminders: [], own_retries: [], access_paused: 0, reason: action ? 'action_required' : String(inv.last_finalization_error?.code ?? 'payment_failed'), tag: found.tag, created_at: now(), updated_at: now(),
         });
         c = openCase(loc, subId)!;
-        caseEvent(c, 'started', action ? 'Zahlung braucht eine Bestätigung (z. B. 3-D Secure)' : `Versuch ${c.attempts}${next ? `, nächster ${new Date(next).toLocaleDateString('de-DE')}` : ', Stripe versucht es nicht mehr'}`);
+        caseEvent(c, 'started', action ? 'Zahlung braucht eine Bestätigung (z. B. 3-D Secure)' : `Versuch ${c.attempts}${next ? `, nächster ${new Date(next).toLocaleDateString(fmtLocale())}` : ', Stripe versucht es nicht mehr'}`);
         if (found.contactId) logActivity(app, loc, found.contactId, 'dunning.started', `Zahlung für „${found.productName}“ fehlgeschlagen (${money(amount, c.currency)}) – Mahnwesen gestartet`);
         app.events.emit(loc, 'dunning.started', eventData(c, { reason: c.reason }));
         auditLog(app, undefined, loc, 'dunning.started', `Fall eröffnet: ${found.productName} (${money(amount, c.currency)})`, c.id);
       } else {
         db.run('UPDATE dunning_cases SET attempts = ?, next_attempt_at = ?, last_failed_at = ?, amount_cents = ?, stripe_invoice = ?, updated_at = ? WHERE id = ?', Math.max(c.attempts, Number(inv.attempt_count) || c.attempts), next, now(), amount || c.amount_cents, String(inv.id ?? c.stripe_invoice), now(), c.id);
-        caseEvent(c, 'failed_again', `Versuch ${inv.attempt_count ?? c.attempts + 1}${next ? `, nächster ${new Date(next).toLocaleDateString('de-DE')}` : ''}`);
+        caseEvent(c, 'failed_again', `Versuch ${inv.attempt_count ?? c.attempts + 1}${next ? `, nächster ${new Date(next).toLocaleDateString(fmtLocale())}` : ''}`);
       }
       const fresh = db.get<Case>('SELECT * FROM dunning_cases WHERE id = ?', c.id)!;
       if (created && s.reminder_days.includes(0)) void notify(fresh, 'first').catch((e) => console.error('[dunning]', (e as Error).message));

@@ -1,4 +1,5 @@
 import type { App } from '../core/app.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Sender reputation of a sub-account: bounce, complaint (spam) and unsubscribe rates of the campaign e-mails per campaign,
@@ -54,7 +55,7 @@ export interface Issue {
   tip: string;
 }
 
-const pct = (r: number) => `${(Math.round(r * 10_000) / 100).toLocaleString('de-DE')} %`;
+const pct = (r: number) => `${(Math.round(r * 10_000) / 100).toLocaleString(fmtLocale())} %`;
 
 /** The verdict for some counts: ok, warn or critical (or "few" when there is too little data to say). */
 export function judge(c: Counts): { level: Level; issues: Issue[]; rates: Rates } {

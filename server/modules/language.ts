@@ -1,5 +1,6 @@
 import type { Module } from '../core/app.js';
 import { bad } from '../core/http.js';
+import { registerDefaultNames } from '../i18n/default-names.js';
 
 /**
  * Sprache der Oberfläche (i18n, Phase 1 – docs/translating.md): die Wahl jeder Person am Benutzer, die Browser-Sprache
@@ -39,6 +40,8 @@ export const languageModule: Module = {
   migrations: [['001-user-lang', `ALTER TABLE users ADD COLUMN lang TEXT;`]],
   register(app) {
     const { router, db } = app;
+    // built-in names stored in German (statuses, roles, default channels …) read in the viewer's language
+    registerDefaultNames(app);
     const saved = (userId: string): UiLocale | null => {
       const v = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', userId)?.lang;
       return isUiLocale(v) ? v : null;

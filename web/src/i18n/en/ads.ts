@@ -561,4 +561,8 @@ export default {
   'PLZ': 'Postcode',
   'Verwaltungskonto-ID (optional)': 'Manager account ID (optional)',
   'bei': 'on',
+  "Deal gewonnen": "Deal won",
+  "Formular abgeschickt": "Form submitted",
+  "Termin gebucht": "Appointment booked",
+  "Rechnung bezahlt": "Invoice paid",
 } satisfies Catalog;

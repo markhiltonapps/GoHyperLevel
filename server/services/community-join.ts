@@ -5,6 +5,7 @@ import { id, normalizeEmail, now, token } from '../core/util.js';
 import { StripeError, stripeRequest } from './stripe.js';
 import { getContact, logActivity, upsertContact, type Contact } from './contacts.js';
 import { ensureQuestionFields, membershipOf, openMembership, tierOf, tierPrices, tiersOf, activateMembership, checkoutUrl, communityMail, notifyStaff, grants, type Billing, type Membership, type PageRow, type Tier } from './community-tiers.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The join itself: invite codes, discount codes, the questions, and what a request turns into – a member (free, no approval),
@@ -223,7 +224,7 @@ export function usableCoupon(app: App, groupId: string, code: unknown, tierId?: 
 }
 
 export const couponLabel = (c: Coupon, currency = defaultCurrency()) =>
-  `${c.percent_off ? `−${c.percent_off} %` : `−${new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format((c.amount_off_cents ?? 0) / 100)}`}${c.duration === 'once' ? ' auf die erste Zahlung' : c.duration === 'repeating' ? ` für ${c.months} Monate` : ' dauerhaft'}`;
+  `${c.percent_off ? `−${c.percent_off} %` : `−${new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency }).format((c.amount_off_cents ?? 0) / 100)}`}${c.duration === 'once' ? ' auf die erste Zahlung' : c.duration === 'repeating' ? ` für ${c.months} Monate` : ' dauerhaft'}`;
 
 /** The Stripe coupon for a code (created once with the sub-account's key, then reused). */
 export async function stripeCouponId(app: App, locationId: string, c: Coupon, currency: string, force = false): Promise<string> {

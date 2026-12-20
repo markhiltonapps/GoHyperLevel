@@ -3,6 +3,7 @@ import type { App, Module } from '../core/app.js';
 import { escapeHtml } from '../core/template.js';
 import { wrap, siteBlocks, type BlockEnv } from '../services/site-blocks.js';
 import { miniMarkdown } from '../services/site-blocks.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Product / checkout block for pages: shows a product of the sub-account (name, text, price including VAT, billing interval, a note on
@@ -23,7 +24,7 @@ export const siteProductModule: Module = {
   name: 'site-product',
   register(app: App) {
     const { db } = app;
-    const money = (cents: number, cur: string) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(cur || defaultCurrency()).toUpperCase() }).format(cents / 100);
+    const money = (cents: number, cur: string) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: String(cur || defaultCurrency()).toUpperCase() }).format(cents / 100);
 
     /** Product, price and link of a product that can be bought from this page (own sub-account, active, link on). */
     function offer(env: BlockEnv, productId: string) {

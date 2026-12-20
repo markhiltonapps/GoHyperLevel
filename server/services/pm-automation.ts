@@ -3,6 +3,7 @@ import { bad, notFound, str } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { SYSTEM, dayOf, getProject, json, notifyUser, statusesOf, team, todayIn, tzOf, type Actor } from './pm-core.js';
 import { createTask, decorate, getTask, updateTask, resolveStatus, type TaskOut, type TaskRow } from './pm-tasks.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Automations of a project (or of all projects): "when a task's status changes / is completed / created /
@@ -323,7 +324,7 @@ export function scanDueToday(app: App, at = new Date()): number {
   let n = 0;
   for (const loc of db.all<{ id: string; timezone: string }>('SELECT id, timezone FROM locations')) {
     const tz = loc.timezone || 'Europe/Berlin';
-    const hm = new Intl.DateTimeFormat('de-DE', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+    const hm = new Intl.DateTimeFormat(fmtLocale(), { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
     if (hm < '08:00') continue;
     const today = todayIn(tz, at);
     const rows = db.all<TaskRow>(`SELECT * FROM tasks WHERE location_id = ? AND done = 0 AND due_at IS NOT NULL AND due_at BETWEEN ? AND ? LIMIT 1000`, loc.id, new Date(at.getTime() - 2 * 864e5).toISOString(), new Date(at.getTime() + 2 * 864e5).toISOString());

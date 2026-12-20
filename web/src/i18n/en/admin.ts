@@ -605,4 +605,6 @@ export default {
   'Seiten & Funnels': 'Pages & funnels',
   'KI': 'AI',
   'Einstellungen & Hilfe': 'Settings & help',
+  "Zeichen (quadratisch)": "Mark (square)",
+  "eigene Mischung": "custom mix",
 } satisfies Catalog;

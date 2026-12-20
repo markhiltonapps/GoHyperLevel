@@ -16,6 +16,9 @@ oss-export
 android
 integrations
 deploy
+!deploy/office/versions.env
+!deploy/office/install.sh
+!deploy/office/THIRD-PARTY.md
 docs/assets
 tests
 coverage

@@ -14,6 +14,7 @@ import { catalog, quoteProduct, settingsOf, storeByKey, storeKey, type CatalogPr
 import { COUNTRY_NAMES, EU, buildQuote, grossUnit, taxModeFor, type StoreSettings } from '../services/store-model.js';
 import { invoiceSettings } from './payments.js';
 import { cleanLaw } from './checkout-law.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The public side of the online store (docs/store.md): the cart API (a server cart per browser token – the browser keeps the same
@@ -434,7 +435,7 @@ ${addForm(store.url, p, `${variantSelect(p, `v-${b.id}`)}<div class="sqty"><labe
 /** The checkout page's script: the cart in localStorage + the server cart, live quote (shipping, tax, gift card), the order. */
 const CHECKOUT_JS = `(function(){
 var D=JSON.parse(document.getElementById('store-data').textContent);var KEY='ghl-cart-'+D.key;var $=function(i){return document.getElementById(i)};
-var fmt=function(c){return new Intl.NumberFormat('de-DE',{style:'currency',currency:D.currency}).format((c||0)/100)};
+var fmt=function(c){return new Intl.NumberFormat('${fmtLocale()}',{style:'currency',currency:D.currency}).format((c||0)/100)};
 var st={token:'',items:[]};try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&Array.isArray(sv.items))st=sv}catch(e){}
 var q=new URLSearchParams(location.search);var add=q.get('add_product');
 if(add){var art=q.get('add_variant')||null;var n=Math.max(1,Math.min(99,parseInt(q.get('qty')||'1',10)||1));var ex=st.items.filter(function(i){return i.product_id===add&&(i.article_id||null)===art})[0];if(ex)ex.qty=Math.min(99,ex.qty+n);else st.items.push({product_id:add,article_id:art,qty:n})}

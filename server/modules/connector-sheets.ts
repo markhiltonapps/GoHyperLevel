@@ -7,6 +7,7 @@ import { connectorFetch, contactsToRows, readJson, registerConnector, rowsToCont
 import { OAuthError, STATE_TTL_MS, authorizeUrl, exchangeCode, idTokenClaims, pkcePair, refreshTokens, revokeToken, signState, verifyState, type Purpose } from '../services/oauth.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 import { clientConfig } from './oauth-connect.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Native connector Google Sheets: export the sub-account's contacts into a spreadsheet and import
@@ -187,7 +188,7 @@ export const connectorSheetsModule: Module = {
       if (target && !sheetId) throw bad('Tabellen-Link oder -ID ungültig');
       const { contacts } = findContacts(app, loc, { tags: tag ? [tag] : undefined, limit: MAX_ROWS, sort: 'name' });
       const rows = contactsToRows(contacts, customFields(loc));
-      const stamp = new Date().toLocaleString('de-DE', { timeZone: app.location(loc)?.timezone || 'Europe/Berlin', dateStyle: 'short', timeStyle: 'short' });
+      const stamp = new Date().toLocaleString(fmtLocale(), { timeZone: app.location(loc)?.timezone || 'Europe/Berlin', dateStyle: 'short', timeStyle: 'short' });
       const tab = `Kontakte ${stamp}`.replace(/[[\]*?:/\\]/g, '-').slice(0, 90);
       let idOut: string;
       let url: string;

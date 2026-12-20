@@ -17,6 +17,7 @@ export const SOLID: PackDef = {
   reports: `<path d="M12 12V3a9 9 0 1 0 9 9h-9Z"/><path d="M14 10V2.5A7.5 7.5 0 0 1 21.5 10H14Z" ${SOFT}/>`,
   project: `<path ${HOLE} d="M3 6a2 2 0 0 1 2-2h4.2c.6 0 1.1.3 1.5.7L12 6h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z M8 10h2v7H8Z M11.5 10h2v4h-2Z M15 10h2v6h-2Z"/>`,
   conversations: `<path d="M4 3h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9.5L6 17v-3H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M19 8h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1v3l-3.4-3H11a2 2 0 0 1-2-2v-1.5h6a4 4 0 0 0 4-4V8Z" ${SOFT}/>`,
+  headset: '<path d="M12 3a8 8 0 0 0-8 8v5.5A2.5 2.5 0 0 0 6.5 19H8a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H6v-1a6 6 0 0 1 12 0v1h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2v.5a1.5 1.5 0 0 1-1.5 1.5H13a1 1 0 1 0 0 2h3.5a3.5 3.5 0 0 0 3.5-3.5V11a8 8 0 0 0-8-8Z"/>',
   phone: '<path d="M5.5 3h3l1.7 4.3-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2L20 13.5v3A2.5 2.5 0 0 1 17.5 19C9.5 19 3 12.5 3 5.5A2.5 2.5 0 0 1 5.5 3Z"/>',
   calendars: `<path ${HOLE} d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z M7 11h2v2H7Z M11 11h2v2h-2Z M15 11h2v2h-2Z M7 15h2v2H7Z M11 15h2v2h-2Z"/><rect x="7" y="2.5" width="2" height="4.5" rx="1"/><rect x="15" y="2.5" width="2" height="4.5" rx="1"/>`,
   contacts: `<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0v.5h-13V20Z"/><circle cx="17" cy="9" r="2.8" ${SOFT}/><path d="M17 14a5 5 0 0 1 5 5v1.5h-4.6a8 8 0 0 0-2.4-5.6A5 5 0 0 1 17 14Z" ${SOFT}/>`,

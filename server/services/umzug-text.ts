@@ -1,4 +1,5 @@
 import { slugify } from '../core/util.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Pure helpers of the switch-over importers (Umzug): dates, money, keys, HTML → text/Markdown and the
@@ -200,4 +201,4 @@ export function splitList(v: unknown, sep = /[,;|]/): string[] {
 export const clip = (s: unknown, n: number) => String(s ?? '').slice(0, n);
 
 /** Euro amount from cents with German formatting, for report lines. */
-export const eur = (cents: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format((cents || 0) / 100);
+export const eur = (cents: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR' }).format((cents || 0) / 100);

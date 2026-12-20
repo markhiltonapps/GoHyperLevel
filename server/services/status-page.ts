@@ -1,4 +1,5 @@
 import { escapeHtml as h } from '../core/template.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The public status page (/status, modules/status-page.ts): uptime per component and day from the instance's own health
@@ -90,7 +91,7 @@ export function currentStatus(key: string, source: Source, latest: Sample | unde
 
 const pct = (v: number | null) => (v === null ? '–' : `${(Math.floor(v * 10000) / 100).toFixed(2).replace('.', ',')} %`);
 const tone = (v: number | null) => (v === null ? 'none' : v >= 0.999 ? 'ok' : v >= 0.99 ? 'minor' : v >= 0.95 ? 'major' : 'down');
-const de = (iso: string) => new Date(iso).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const de = (iso: string) => new Date(iso).toLocaleString(fmtLocale(), { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const day = (ymd: string) => `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.${ymd.slice(0, 4)}`;
 
 export function renderStatusPage(d: { brand: string; now: number; components: { key: string; name: string; current: Current; daily: (number | null)[]; total: number | null }[]; days: string[]; open: Incident[]; past: Incident[]; abuseUrl?: string }): string {

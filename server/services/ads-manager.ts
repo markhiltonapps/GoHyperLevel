@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { bad } from '../core/http.js';
 import type { Platform } from './ads-store.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The campaign spec of the wizard: what a person (or an agent) describes, independent of the platform's API.
@@ -211,7 +212,7 @@ export function validateSpec(spec: AdSpec, o: { maxDailyCents: number; hasPixel?
   if (!spec.name) errors.push('Name der Kampagne fehlt');
   if (!budget.amount_cents) errors.push('Budget fehlt');
   const daily = budget.type === 'daily' ? budget.amount_cents : spec.schedule.end ? Math.round(budget.amount_cents / days(spec.schedule.start ?? new Date().toISOString().slice(0, 10), spec.schedule.end)) : budget.amount_cents;
-  if (budget.amount_cents && daily > o.maxDailyCents) errors.push(`Das Budget liegt über dem Tageslimit dieses Sub-Accounts (${(o.maxDailyCents / 100).toLocaleString('de-DE')} €) – Limit unter Anzeigen → Verbindungen anpassen`);
+  if (budget.amount_cents && daily > o.maxDailyCents) errors.push(`Das Budget liegt über dem Tageslimit dieses Sub-Accounts (${(o.maxDailyCents / 100).toLocaleString(fmtLocale())} €) – Limit unter Anzeigen → Verbindungen anpassen`);
   if (budget.type === 'lifetime') {
     if (!spec.schedule.end) errors.push('Ein Gesamtbudget braucht ein Enddatum');
     else if (spec.schedule.start && spec.schedule.end <= spec.schedule.start) errors.push('Das Ende muss nach dem Start liegen');
@@ -338,7 +339,7 @@ export const canonical = (v: unknown): string => {
 /** What the person looked at: publishing is bound to exactly this version of the spec (and this ad account). */
 export const reviewHash = (spec: AdSpec, account: string) => createHash('sha256').update(`${account}\n${canonical(spec)}`).digest('hex').slice(0, 32);
 
-const eur = (c: number, cur = 'EUR') => new Intl.NumberFormat('de-DE', { style: 'currency', currency: cur }).format((c || 0) / 100);
+const eur = (c: number, cur = 'EUR') => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: cur }).format((c || 0) / 100);
 
 export interface Review {
   platform: Platform;

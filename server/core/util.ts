@@ -1,4 +1,5 @@
 import { randomBytes, scrypt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
@@ -138,5 +139,5 @@ export function uniq<T>(xs: T[]): T[] {
 }
 
 export function centsToMoney(cents: number, currency = 'EUR'): string {
-  return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format((cents || 0) / 100);
+  return new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency }).format((cents || 0) / 100);
 }

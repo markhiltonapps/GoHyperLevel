@@ -11,6 +11,7 @@ import { knowledgeSummary, translateKnowledge, withoutKnowledge } from './knowle
 import { createLocation } from './core.js';
 import { sealSettings } from '../core/secrets.js';
 import { locationStats, overviewExtras } from '../services/location-stats.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /** The white-label look of the whole app (agency level). */
 export interface Branding {
@@ -272,7 +273,7 @@ export const agencyModule: Module = {
       const locId = str(ctx.body.location_id, 'Sub-Account', { required: true });
       const loc = app.location(locId);
       if (!loc) throw notFound('Sub-Account nicht gefunden');
-      const row = { id: id(), name: str(ctx.body.name, 'Name') || `${loc.name} (${new Date().toLocaleDateString('de-DE')})`, description: str(ctx.body.description, 'Beschreibung', { max: 2000 }), source_location_id: locId, data: JSON.stringify(ctx.body.include_knowledge ? exportSnapshot(app, locId) : withoutKnowledge(exportSnapshot(app, locId))), created_at: now() };
+      const row = { id: id(), name: str(ctx.body.name, 'Name') || `${loc.name} (${new Date().toLocaleDateString(fmtLocale())})`, description: str(ctx.body.description, 'Beschreibung', { max: 2000 }), source_location_id: locId, data: JSON.stringify(ctx.body.include_knowledge ? exportSnapshot(app, locId) : withoutKnowledge(exportSnapshot(app, locId))), created_at: now() };
       db.insert('snapshots', row);
       return out(row);
     });

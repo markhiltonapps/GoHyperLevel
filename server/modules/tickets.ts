@@ -30,6 +30,7 @@ import {
   updateTicket,
   type Actor,
 } from '../services/tickets.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Helpdesk tickets (Service): pipelines with stages, priorities, categories, owners and teams,
@@ -335,7 +336,7 @@ export const ticketsModule: Module = {
       const call = db.get('SELECT * FROM calls WHERE id = ? AND location_id = ?', str(ctx.body.call_id, 'Anruf', { required: true }), ctx.locationId);
       if (!call) throw notFound('Anruf nicht gefunden');
       if (!call.contact_id) throw bad('Der Anruf hat keinen Kontakt');
-      const when = new Date(call.started_at).toLocaleString('de-DE', { timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' });
+      const when = new Date(call.started_at).toLocaleString(fmtLocale(), { timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' });
       const t = createTicket(
         app,
         ctx.locationId,

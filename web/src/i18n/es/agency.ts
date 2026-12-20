@@ -639,4 +639,6 @@ export default {
   'Alle': 'Todos',
   "Website-KI-Agenten": "Agentes de IA para webs",
   "· {n} Website-KI-Agenten": "· {n} agentes de IA para webs",
+  "{n} ungelesen": "{n} sin leer",
+  "seit {date}": "desde {date}",
 } satisfies Catalog;

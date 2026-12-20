@@ -5,6 +5,7 @@ import { HttpError, bad, notFound, clampLimit, type Ctx, type Route } from '../c
 import { id as newId, now, sha256 } from '../core/util.js';
 import { TooBig, changedColumns, fingerprint, kidCounts, kidsText, sameValue, type Snapshot } from './undo-core.js';
 import { clip, type Fmt, type UndoEntity } from './undo-table.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * The undo journal. Before a tracked write (a guard) it takes a snapshot of the records the request is
@@ -182,7 +183,7 @@ export function createJournal(app: App) {
   const dateFmt = (iso: string, tz: string, time: boolean) => {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return String(iso);
-    return new Intl.DateTimeFormat('de-DE', time ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: tz } : { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(d);
+    return new Intl.DateTimeFormat(fmtLocale(), time ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: tz } : { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(d);
   };
   function show(v: unknown, fmt: Fmt | undefined, row: Row, tz: string): string {
     if (typeof fmt === 'function') return clip(fmt(v, row, app), 160);
@@ -195,7 +196,7 @@ export function createJournal(app: App) {
       case 'datetime':
         return dateFmt(String(v), tz, true);
       case 'money':
-        return new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(row.currency || defaultCurrency()) }).format(Number(v) / 100);
+        return new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: String(row.currency || defaultCurrency()) }).format(Number(v) / 100);
       case 'tags':
       case 'json': {
         try {

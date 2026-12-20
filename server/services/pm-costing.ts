@@ -6,6 +6,7 @@ import { DEFAULT_THRESHOLDS, budgetState, burndown, cleanThresholds, margin, per
 import { dayOf, getProject, getSettings, isTeamMember, json, projectContact, team, todayIn, tzOf, type Actor, type ProjectRow } from './pm-core.js';
 import { addDays } from './pm-schedule.js';
 import { billedSeconds, type TimeRow } from './pm-time.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Job costing on top of the time tracking (docs/projects.md#job-costing-and-retainers): internal cost rates per person, external
@@ -347,8 +348,8 @@ export function listBudgets(app: App, loc: string) {
 /** Leitung of a sub-account: agency admins and members with the settings area. */
 export const managersOf = (app: App, loc: string) => membersWhere(app, loc, (u) => u.role === 'admin' || !u.permissions || u.permissions.includes('settings'));
 
-const fmtHours = (h: number) => `${round2(h).toLocaleString('de-DE')} Std.`;
-const fmtEur = (c: number) => `${(c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+const fmtHours = (h: number) => `${round2(h).toLocaleString(fmtLocale())} Std.`;
+const fmtEur = (c: number) => `${(c / 100).toLocaleString(fmtLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 /**
  * Compares a project's use with its budget and fires every threshold reached for the first time: one notification (the highest

@@ -8,6 +8,7 @@ import { publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, sha256 } from '../core/util.js';
 import { getBranding } from './agency.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Distribution of the native Android app (outside the Play Store):
@@ -233,7 +234,7 @@ export const mobileAppModule: Module = {
         ? `<div class="grid">
       <div>
         <p><a class="btn big" href="/downloads/hyperlevel.apk" download>App herunterladen</a></p>
-        <p class="muted small">Version ${escapeHtml(r.version_name)} (${r.version_code}) · ${mb} MB · ${escapeHtml(new Date(r.uploaded_at).toLocaleDateString('de-DE'))}</p>
+        <p class="muted small">Version ${escapeHtml(r.version_name)} (${r.version_code}) · ${mb} MB · ${escapeHtml(new Date(r.uploaded_at).toLocaleDateString(fmtLocale()))}</p>
         ${r.changelog ? `<h2>Neu in dieser Version</h2><p class="pre">${escapeHtml(r.changelog)}</p>` : ''}
       </div>
       <div class="qr" aria-label="QR-Code zu dieser Seite">${qr}<p class="muted small">Mit der Handy-Kamera scannen</p></div>

@@ -7,6 +7,7 @@ import { getQuote, type QuoteRow } from './quote-engine.js';
 import type { QuoteDoc } from './quote-model.js';
 import { lineAmounts, salesTotals } from './sales-lines.js';
 import { grants } from '../core/permissions.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Internal approval of quotes (docs/sales.md#internal-approval): an optional rule per sub-account – quotes above a net amount or with
@@ -69,7 +70,7 @@ export function quoteFigures(doc: QuoteDoc, mode: TaxMode = 'standard'): { max_n
   return { max_net_cents: net, max_discount_percent: r1(disc) };
 }
 
-const eur = (c: number) => `${(c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+const eur = (c: number) => `${(c / 100).toLocaleString(fmtLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 const pct = (n: number) => `${String(r1(n)).replace('.', ',')} %`;
 
 /** Why a quote needs approval under a rule (empty: it does not). */

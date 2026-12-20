@@ -410,10 +410,10 @@ export function MailboxAgencyCard() {
             {tx('Gmail → Pub/Sub')} {d.gmail.ready ? <Badge tone="green">{tx('Thema eingetragen')}</Badge> : <Badge>{tx('aus')}</Badge>} {d.active.gmail ? <Badge tone="blue">{d.active.gmail} {tx('aktiv')}</Badge> : null}
           </h3>
           <Field label={tx('Pub/Sub-Thema')} hint={tx('projects/<projekt>/topics/<name> – Google-Konto gmail-api-push@system.gserviceaccount.com braucht dort die Rolle „Pub/Sub-Publisher“.')}>
-            <Input value={f.gmail_topic} onChange={(v) => setF({ ...f, gmail_topic: v })} placeholder="projects/mein-projekt/topics/gmail-push" />
+            <Input value={f.gmail_topic} onChange={(v) => setF({ ...f, gmail_topic: v })} placeholder="projects/my-project/topics/gmail-push" />
           </Field>
           <Field label={tx('Dienstkonto der Push-Subscription')} hint={tx('Pub/Sub signiert jeden Aufruf mit einem OpenID-Token dieses Dienstkontos; nur dann wird er per Token akzeptiert.')}>
-            <Input value={f.service_account} onChange={(v) => setF({ ...f, service_account: v })} placeholder="push@mein-projekt.iam.gserviceaccount.com" />
+            <Input value={f.service_account} onChange={(v) => setF({ ...f, service_account: v })} placeholder="push@my-project.iam.gserviceaccount.com" />
           </Field>
           <Field label={tx('Zielgruppe (audience), optional')} hint={tx('Leer = {endpoint_url}', { endpoint_url: String(d.gmail.endpoint_url) })}>
             <Input value={f.audience} onChange={(v) => setF({ ...f, audience: v })} />

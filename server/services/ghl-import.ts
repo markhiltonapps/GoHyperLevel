@@ -1,6 +1,7 @@
 import type { App } from '../core/app.js';
 import { id, now, slugify, token as randomToken } from '../core/util.js';
 import { ensureTags, upsertContact } from './contacts.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Pulls a GoHighLevel sub-account into this app: custom fields, tags, contacts, pipelines,
@@ -149,7 +150,7 @@ export async function importFromGhl(
   progress: ImportProgress = { part: '', done: 0, log: [], counts: {} },
 ) {
   const db = app.db;
-  const say = (s: string) => progress.log.push(`${new Date().toLocaleTimeString('de-DE')} ${s}`);
+  const say = (s: string) => progress.log.push(`${new Date().toLocaleTimeString(fmtLocale())} ${s}`);
   const count = (k: string, n = 1) => (progress.counts[k] = (progress.counts[k] ?? 0) + n);
   const fieldKeyById = new Map<string, string>();
   const want = (p: ImportPart) => parts.includes(p);

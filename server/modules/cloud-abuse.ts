@@ -7,6 +7,7 @@ import { messagePage } from '../services/cloud-pages.js';
 import { sitesDomain, slugOfSitesHost } from '../services/cloud-sites.js';
 import { formToken, formTokenOk, pageCtx, servePage } from './cloud-pages.js';
 import { cloudEnabled, cloudSettings, cloudSupport, logCloudEvent, sendCloudMail, tenantById, tenantLocationIds, tenantOfLocation, tenantOfUser, type Tenant } from './cloud.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Abuse handling in cloud mode (docs/cloud.md#abuse-handling):
@@ -283,7 +284,7 @@ export const cloudAbuseModule: Module = {
       if (values.email)
         void sendCloudMail(app, 'notice', values.email, {
           subject: `Eingang deiner Meldung ${rid}`,
-          lines: [`Hallo ${values.name || ''}`.trim() + ',', `wir haben deine Meldung (${CATEGORIES[values.category]}) am ${new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} erhalten und prüfen sie. Aktenzeichen: ${rid}.`, 'Über unsere Entscheidung informieren wir dich per E-Mail.'],
+          lines: [`Hallo ${values.name || ''}`.trim() + ',', `wir haben deine Meldung (${CATEGORIES[values.category]}) am ${new Date().toLocaleString(fmtLocale(), { timeZone: 'Europe/Berlin' })} erhalten und prüfen sie. Aktenzeichen: ${rid}.`, 'Über unsere Entscheidung informieren wir dich per E-Mail.'],
         });
       return servePage(messagePage(pageCtx(app), { title: 'Danke für deine Meldung', text: `Deine Meldung ist eingegangen (Aktenzeichen ${rid}). ${values.email ? 'Du bekommst eine Eingangsbestätigung per E-Mail; ' : ''}wir prüfen sie und handeln, wenn der Inhalt gegen Recht oder unsere Regeln verstößt.` }));
     });

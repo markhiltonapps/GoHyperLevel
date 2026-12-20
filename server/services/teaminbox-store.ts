@@ -19,6 +19,7 @@ import {
   type InboxStatus,
 } from './teaminbox-model.js';
 import type { ChatHub } from './teamchat-hub.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Data rules of the Team-Posteingang: the state of a conversation (assignee, status, snooze, priority), the timeline with
@@ -299,7 +300,7 @@ export function setStatus(app: App, who: Who, conv: ConvRow, input: StatusInput)
     audit(app, who, next, 'inbox.status', `${contactLabel(app, next)}: ${STATUS_LABEL[status]}`);
   }
   if (snoozeChanged) {
-    const until = snooze ? new Date(snooze).toLocaleString('de-DE', { timeZone: app.location(loc)?.timezone || 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    const until = snooze ? new Date(snooze).toLocaleString(fmtLocale(), { timeZone: app.location(loc)?.timezone || 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     addTimeline(app, next, 'snooze', { userId: who.userId, name: who.name, body: snooze ? `Zurückgestellt bis ${until}` : 'Zurückstellen aufgehoben', data: { until: snooze, via: who.via } });
     audit(app, who, next, 'inbox.snooze', `${contactLabel(app, next)}: ${snooze ? `bis ${until}` : 'aufgehoben'}`);
   }

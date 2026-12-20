@@ -2,6 +2,7 @@ import { bad } from '../core/http.js';
 import { fold } from './site-search.js';
 import type { Block } from './site-blocks.js';
 import { newSection } from './site-layout.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Site builder: CMS collections (pure). A collection is a list of records with fields you define (team members, projects, products,
@@ -203,7 +204,7 @@ export function display(f: Field | undefined, v: unknown): string {
     case 'bool':
       return v ? 'Ja' : 'Nein';
     case 'number':
-      return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 6 }).format(Number(v));
+      return new Intl.NumberFormat(fmtLocale(), { maximumFractionDigits: 6 }).format(Number(v));
     case 'tags':
       return Array.isArray(v) ? v.join(', ') : String(v);
     case 'rating':

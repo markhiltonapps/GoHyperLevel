@@ -5,6 +5,7 @@ import type { SnapshotData, SnapshotPart } from '../services/snapshots.js';
 import { MODES } from '../services/agent-safety.js';
 import { markdownToText } from '../services/wiki-markdown.js';
 import { indexPage, type PageRow } from '../services/wiki-store.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Wissens-Snapshot: what a sub-account has learned travels with its snapshot, so a new market or brand (e.g. a shop
@@ -44,7 +45,7 @@ const ownerFor = (app: App, locationId: string): string | null =>
   null;
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
-const euro = (cents: number) => `${Math.round(cents / 100).toLocaleString('de-DE')} €`;
+const euro = (cents: number) => `${Math.round(cents / 100).toLocaleString(fmtLocale())} €`;
 
 /** The "Learnings" page: what worked, by numbers – read by people and by agents (wiki is agent knowledge). */
 export function learningsMarkdown(app: App, locationId: string): string {

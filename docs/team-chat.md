@@ -59,6 +59,7 @@ channel at once, including their open stream. A stream also ends with the login 
 | Command | What happens |
 | --- | --- |
 | `/aufgabe Angebot senden morgen @Anna` | Creates a task. The due day understands *heute, morgen, übermorgen, Montag … Sonntag, 15.10., 15.10.2026, 2026-10-15*; the first `@mention` becomes the assignee. The channel gets "📌 Aufgabe angelegt" with a live card. Needs the `contacts` right (tasks live there). |
+| `/task Send quote tomorrow @Anna`, `/contact Miller` | The English names of `/aufgabe` and `/kontakt`. `/task` understands *today, tomorrow, day after tomorrow, Monday … Sunday (also with next/this), 10/15, 2026-10-15*; on an English install (`PGHL_CONTENT_LANGUAGE=en`) a short date is month/day, replies are in English and the first channel is `#general`. |
 | `/kontakt Müller` | Searches contacts; one hit is posted as a card, several offer a small chooser. |
 | `/agent Wie viele Aufgaben sind überfällig?` | Posts your question and the agent's answer **in the channel – everybody there reads it**. The agent sees the last ten messages of that channel as context (as data, not as instructions) and has your rights. It reads freely; if it wants to **change** something (create a deal, send a message …) the message shows "Der Agent möchte etwas ändern" with **Ausführen / Ablehnen** buttons – **only the person who asked can confirm**, once, for exactly those arguments. The mode "automatic" of the agent settings is never used here: the most it can do is "ask". |
 

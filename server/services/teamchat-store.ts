@@ -4,10 +4,12 @@ import type { App } from '../core/app.js';
 import { contentMatches, extFor } from '../core/files.js';
 import { HttpError, bad, notFound, type Ctx } from '../core/http.js';
 import { id, now, sha256 } from '../core/util.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { actorOf, isBot, teamUsers, userById, type Actor, type TeamUser } from './collab-actor.js';
 import type { Fts } from './collab-fts.js';
 import { extractRefs, isCardKind, markdownToText, renderChat, type CardKind } from './wiki-markdown.js';
 import type { ChatHub, ChatSub } from './teamchat-hub.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Data rules of the Team-Chat: channels (public/private per sub-account or agency-wide), direct and group
@@ -218,11 +220,23 @@ export function directChannel(app: App, ctx: Ctx, userIds: string[]): ChannelRow
   return ch;
 }
 
-/** "#allgemein" for a sub-account that has no channel yet. */
+/**
+ * "#allgemein" ("#general" in English) for a sub-account that has no channel yet. A sub-account that writes English and
+ * still has the German channel NeatoOS created (untouched name and topic) gets it renamed.
+ */
 export function ensureDefaultChannel(app: App, ctx: Ctx) {
   if (isBot(ctx) || !ctx.user || ctx.scope === 'read') return;
+  const en = contentLang(app, ctx.locationId, ctx.req) === 'en';
+  if (en) {
+    app.db.run(
+      `UPDATE teamchat_channels SET name = 'general', topic = 'Everything for the team' WHERE location_id = ? AND kind = 'public' AND name = 'allgemein' AND topic = 'Alles fürs Team' AND created_by IS NULL
+         AND NOT EXISTS (SELECT 1 FROM teamchat_channels o WHERE o.location_id = ? AND o.name = 'general')`,
+      ctx.locationId,
+      ctx.locationId,
+    );
+  }
   if (app.db.get(`SELECT 1 AS x FROM teamchat_channels WHERE location_id = ? AND kind IN ('public', 'private')`, ctx.locationId)) return;
-  const ch: ChannelRow = { id: id(), location_id: ctx.locationId, kind: 'public', name: 'allgemein', topic: 'Alles fürs Team', dm_key: null, created_by: null, created_by_name: 'NeatoOS', slack_mirror: 0, archived_at: null, last_message_at: null, created_at: now(), updated_at: now() };
+  const ch: ChannelRow = { id: id(), location_id: ctx.locationId, kind: 'public', name: en ? 'general' : 'allgemein', topic: en ? 'Everything for the team' : 'Alles fürs Team', dm_key: null, created_by: null, created_by_name: 'NeatoOS', slack_mirror: 0, archived_at: null, last_message_at: null, created_at: now(), updated_at: now() };
   app.db.insert('teamchat_channels', ch);
   addMember(app, ch.id, ctx.user.id);
 }
@@ -299,14 +313,14 @@ export function resolveMentions(app: App, ch: ChannelRow, body: string, authorId
   const names = new Map<string, string>(); // lower-case spelling → user id
   for (const c of cands) if (c.name) names.set(c.name.toLowerCase(), c.id);
   for (const [f, uid] of firstNames) if (uid && !names.has(f)) names.set(f, uid);
-  const keys = [...names.keys(), 'alle', 'channel', 'here'].sort((a, b) => b.length - a.length).slice(0, 600);
+  const keys = [...names.keys(), 'alle', 'all', 'channel', 'here'].sort((a, b) => b.length - a.length).slice(0, 600);
   const re = keys.length ? new RegExp(`(^|[^\\p{L}\\p{N}\\[@])@(${keys.map(escRe).join('|')})(?![\\p{L}\\p{N}])`, 'giu') : null;
   const text = outsideCode(body, (part) => {
     for (const r of extractRefs(part).users) if (byId.has(r)) ids.add(r);
     if (!re) return part;
     return part.replace(re, (m, pre: string, who: string) => {
       const key = who.toLowerCase();
-      if (['alle', 'channel', 'here'].includes(key) && !names.has(key)) {
+      if (['alle', 'all', 'channel', 'here'].includes(key) && !names.has(key)) {
         all = true;
         return m;
       }
@@ -444,7 +458,7 @@ export function postMessage(app: App, ctx: Ctx, ch: ChannelRow, input: PostInput
   const actor: Actor = actorOf(app, ctx);
   const files = [...new Set(input.fileIds ?? [])].slice(0, LIMITS.files);
   let body = String(input.body ?? '').replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim();
-  if (body.length > LIMITS.body) throw bad(`Die Nachricht ist zu lang (höchstens ${LIMITS.body.toLocaleString('de-DE')} Zeichen)`);
+  if (body.length > LIMITS.body) throw bad(`Die Nachricht ist zu lang (höchstens ${LIMITS.body.toLocaleString(fmtLocale())} Zeichen)`);
   if (!body && !files.length) throw bad('Die Nachricht ist leer');
   if (!input.quiet) rateLimit(app, `${actor.id ?? actor.name}`);
   let parent: MessageRow | undefined;
@@ -512,7 +526,7 @@ export function editMessage(app: App, ctx: Ctx, ch: ChannelRow, msg: MessageRow,
   if (!actor.id || msg.author_id !== actor.id || msg.kind !== 'user') throw new HttpError(403, 'Nur eigene Nachrichten bearbeiten');
   const body0 = String(text ?? '').replace(/\r\n?/g, '\n').trim();
   if (!body0) throw bad('Die Nachricht ist leer');
-  if (body0.length > LIMITS.body) throw bad(`Die Nachricht ist zu lang (höchstens ${LIMITS.body.toLocaleString('de-DE')} Zeichen)`);
+  if (body0.length > LIMITS.body) throw bad(`Die Nachricht ist zu lang (höchstens ${LIMITS.body.toLocaleString(fmtLocale())} Zeichen)`);
   const m = resolveMentions(app, ch, body0, actor.id);
   const before = new Set(parse<string[]>(msg.mentions, []));
   app.db.run('UPDATE teamchat_messages SET body = ?, mentions = ?, edited_at = ? WHERE id = ?', m.body, JSON.stringify(m.ids), now(), msg.id);

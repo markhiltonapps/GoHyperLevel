@@ -5,7 +5,7 @@ import { ApiError, api, dt } from '../api';
 import { confirmAsk, toast, toastError } from '../ui';
 import { can, useSession } from '../session';
 import { AutoTextarea, Avatar, EmbedCardView, EmojiMenu, Menu, Prose, RecordPicker, readAsDataUrl, refMarkdown, sizeLabel, timeOf, withLocation, type CardStore, type Person, type SlashItem } from './CollabKit';
-import { useT } from '../i18n';
+import { getLocale, useT } from '../i18n';
 
 /** Team-Chat building blocks: one message, the composer and the shared types. */
 
@@ -339,9 +339,13 @@ export function Composer({ ch, threadId, people, groupMention, onPosted, onFocus
     else drafts.delete(key);
   };
 
+  // the commands under their German names in German, their English names (/task, /contact) otherwise – the server takes both
+  const de = getLocale() === 'de';
+  const taskCmd = de ? '/aufgabe' : '/task'; // i18n-ignore
+  const contactCmd = de ? '/kontakt' : '/contact'; // i18n-ignore
   const slash: SlashItem[] = [
-    ...(can(session, 'contacts') ? [{ key: 'aufgabe', label: '/aufgabe', sub: t('Aufgabe anlegen – „… morgen @Person“'), insert: '/aufgabe ' }] : []),
-    ...(can(session, 'contacts') ? [{ key: 'kontakt', label: '/kontakt', sub: t('Kontakt als Karte teilen'), insert: '/kontakt ' }] : []),
+    ...(can(session, 'contacts') ? [{ key: 'aufgabe', label: taskCmd, sub: t('Aufgabe anlegen – „… morgen @Person“'), insert: `${taskCmd} ` }] : []),
+    ...(can(session, 'contacts') ? [{ key: 'kontakt', label: contactCmd, sub: t('Kontakt als Karte teilen'), insert: `${contactCmd} ` }] : []),
     { key: 'agent', label: '/agent', sub: t('NeatoOS Agent fragen'), insert: '/agent ' },
   ];
 

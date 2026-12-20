@@ -6,6 +6,7 @@ import { id, now } from '../core/util.js';
 import { dataLang, localizeData } from '../i18n/data.js';
 import { STATUS_TEXTS } from '../i18n/data/status.js';
 import { contactName } from '../services/contacts.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Associations like HubSpot's: links between any two records – contacts, companies, deals, tasks,
@@ -293,7 +294,7 @@ export const associationsModule: Module = {
       get: (loc, rid) => {
         const o = db.get('SELECT o.id, o.name, o.value, o.status, o.pipeline_id, p.name AS pipeline FROM opportunities o JOIN pipelines p ON p.id = o.pipeline_id WHERE o.id = ? AND o.location_id = ?', rid, loc);
         const status: Record<string, string> = { open: 'offen', won: 'gewonnen', lost: 'verloren', abandoned: 'aufgegeben' };
-        return o ? { id: o.id, name: o.name, sub: `${o.pipeline} · ${new Intl.NumberFormat('de-DE', { style: 'currency', currency: defaultCurrency(), maximumFractionDigits: 0 }).format(o.value || 0)} · ${status[o.status] ?? o.status}`, link: `opportunities?pipeline=${o.pipeline_id}` } : undefined;
+        return o ? { id: o.id, name: o.name, sub: `${o.pipeline} · ${new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: defaultCurrency(), maximumFractionDigits: 0 }).format(o.value || 0)} · ${status[o.status] ?? o.status}`, link: `opportunities?pipeline=${o.pipeline_id}` } : undefined;
       },
       search: (loc, q, limit) => db.all('SELECT id, name, value FROM opportunities WHERE location_id = ? AND name LIKE ? ORDER BY updated_at DESC LIMIT ?', loc, `%${q}%`, limit).map((o) => ({ id: o.id, name: o.name, sub: `${o.value} €` })),
     });

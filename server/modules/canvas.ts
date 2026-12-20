@@ -21,6 +21,7 @@ import { userById } from '../services/collab-actor.js';
 import { loginOf, sweepOnLoginChange } from '../services/stream-login.js';
 import { dataLang, localizeData } from '../i18n/data.js';
 import { CANVAS_TEMPLATE_TEXTS } from '../i18n/data/templates-canvas.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /** New elements from a request: an element the scene cannot use (unknown type, a card without data …) is the caller's mistake – 400, not 500. */
 const planAdd: typeof planAddRaw = (...args) => {
@@ -624,7 +625,7 @@ export const canvasModule: Module = {
     });
     router.post('/api/canvas/:id/snapshots', 'location', (ctx) => {
       const { board } = loadBoard(app, ctx, ctx.params.id, 'edit');
-      const s = createSnapshot(app, board.id, str(ctx.body?.name, 'Name', { max: 200 }) || `Version vom ${new Date().toLocaleString('de-DE', { timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' })}`, false, actorOf(app, ctx));
+      const s = createSnapshot(app, board.id, str(ctx.body?.name, 'Name', { max: 200 }) || `Version vom ${new Date().toLocaleString(fmtLocale(), { timeZone: app.location(ctx.locationId)?.timezone || 'Europe/Berlin' })}`, false, actorOf(app, ctx));
       return { ...s, name: board.name };
     });
     router.get('/api/canvas/:id/snapshots/:sid/svg', 'location', (ctx) => {

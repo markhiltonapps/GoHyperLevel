@@ -297,4 +297,5 @@ export default {
   'Lektionen je Modul': 'Lessons per module',
   'Die KI schreibt Gliederung und Lektionstexte. Angelegt wird erst nach deinem Klick – als Entwurf mit unveröffentlichten Lektionen.': 'The AI writes the outline and lesson texts. Nothing is created until you click – as a draft with unpublished lessons.',
   'Min.': 'min',
+  "Kundenstimmen": "Testimonials",
 } satisfies Catalog;

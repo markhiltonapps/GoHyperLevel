@@ -69,6 +69,7 @@ export const DEPT_OF_ROUTE: Record<string, DeptId> = {
   'ki-studio': 'ai',
   'ai-studio': 'ai',
   agents: 'ai',
+  'ai-agents': 'ai',
   werkstatt: 'ai',
   marktplatz: 'ai',
   funnels: 'pages',

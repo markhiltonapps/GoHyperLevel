@@ -13,6 +13,7 @@ import { callRoute } from '../services/route-call.js';
 import { DEVICES, beaconScript, beatToken, buildSteps, deviceOf, rangeOf, readBeat, sourceWord, totalsOf, visitorKey, type ConvRow, type StepRow } from '../services/site-analytics.js';
 import { pageUrl } from '../services/site-url.js';
 import type { Tool } from './mcp.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /**
  * Funnel step analytics: for every page of a funnel the visitors, views, how many went on to a later step (and so how many dropped
@@ -333,7 +334,7 @@ export const siteAnalyticsModule: Module = {
     });
 
     // --- board widget -----------------------------------------------------------------------------------------------------------
-    const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(c / 100);
+    const euro = (c: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(c / 100);
     const rate = (v: number) => `${(v * 100).toFixed(1).replace('.', ',')} %`;
     try {
       boardWidgets(app).register({

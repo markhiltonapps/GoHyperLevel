@@ -4,6 +4,8 @@
 /* --- the orb: a glowing ball floating over every page (not in focus mode – the prompt's microphone is the companion there).
    Drag it anywhere (CompanionLayer keeps its place); click it and the assistant comes up and listens. --- */
 .cmp-edge { position: fixed; right: 24px; bottom: 96px; z-index: 28; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+/* pages with a message box along the bottom (team chat, conversations): the orb sits above it instead of covering Send */
+body:has(.tc-compose) .cmp-edge, body:has(.tx-composer-wrap) .cmp-edge { bottom: 200px; }
 .cmp-edge > * { pointer-events: auto; }
 .cmp-edge-btn {
   position: relative; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; cursor: grab; touch-action: none; color: #fff; display: grid; place-items: center; font-size: 22px;
