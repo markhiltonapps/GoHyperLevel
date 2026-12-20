@@ -550,12 +550,12 @@ export async function importFromVotel(
         names,
         next: [
           ...(bot?.ready(locationId) ? [] : ['Add an AI key under Settings → AI assistant and turn it on, otherwise the agents cannot answer.']),
-          'Put each agent on its website: Settings → AI agents → "Put on a website" (or paste its embed code into an outside site).',
+          'Put each agent on its website: AI agents (left menu) → "Put on a website" (or paste its embed code into an outside site).',
           ...(voices ? ['Votel voices do not carry over: talking uses Gemini Live.'] : []),
           ...(files ? ['Knowledge files stay in Votel: paste what matters into each agent\'s facts.'] : []),
         ],
       };
-      say(`AI agents: ${names.length} (${progress.counts.agents_new ?? 0} new, the rest updated) – find them under Settings → AI agents`);
+      say(`AI agents: ${names.length} (${progress.counts.agents_new ?? 0} new, the rest updated) – find them under AI agents in the left menu`);
     } catch (e) {
       say(`AI agents skipped: ${(e as Error).message}`);
     }

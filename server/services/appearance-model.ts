@@ -149,6 +149,7 @@ export const MODULE_SECTIONS: { id: string; label: string; modules: [route: stri
     label: 'Seiten',
     modules: [
       ['funnels', 'Funnels & Websites'],
+      ['ai-agents', 'KI-Agenten'],
       ['forms', 'Formulare & Umfragen'],
       ['courses', 'Kurse'],
       ['quizzes', 'Quiz & Zertifikate'],
@@ -214,25 +215,25 @@ export const PROFILES: Profile[] = [
     id: 'agency',
     label: 'Agentur',
     text: 'Kunden betreuen: Posteingang, Pipeline, Kampagnen, Seiten, Berichte und Rechnungen.',
-    visible: ['boards', 'workspace', 'reports', 'project', 'conversations', 'calls', 'calendars', 'contacts', 'companies', 'opportunities', 'sales', 'tasks', 'pm', 'time', 'canvas', 'wiki', 'team-chat', 'campaigns', 'ads', 'workflows', 'social', 'video-studio', 'ki-studio', 'ai-studio', 'attribution', 'webinars', 'comment-dm', 'funnels', 'forms', 'invoices', 'contracts', 'products', 'dunning', 'calc', 'profit', 'reviews', 'accounting', 'agents', 'werkstatt', 'marktplatz', 'apps', 'academy'],
+    visible: ['boards', 'workspace', 'reports', 'project', 'conversations', 'calls', 'calendars', 'contacts', 'companies', 'opportunities', 'sales', 'tasks', 'pm', 'time', 'canvas', 'wiki', 'team-chat', 'campaigns', 'ads', 'workflows', 'social', 'video-studio', 'ki-studio', 'ai-studio', 'attribution', 'webinars', 'comment-dm', 'funnels', 'ai-agents', 'forms', 'invoices', 'contracts', 'products', 'dunning', 'calc', 'profit', 'reviews', 'accounting', 'agents', 'werkstatt', 'marktplatz', 'apps', 'academy'],
   },
   {
     id: 'coach',
     label: 'Coach & Kurse',
     text: 'Wissen verkaufen: Kurse, Community, Termine, Funnels, E-Mail und Zahlungen.',
-    visible: ['boards', 'workspace', 'reports', 'conversations', 'calendars', 'contacts', 'opportunities', 'sales', 'tasks', 'surveys', 'campaigns', 'ads', 'workflows', 'social', 'ki-studio', 'ai-studio', 'webinars', 'comment-dm', 'funnels', 'forms', 'courses', 'quizzes', 'community', 'invoices', 'products', 'payment-plans', 'dunning', 'calc', 'reviews', 'accounting', 'agents', 'apps', 'academy'],
+    visible: ['boards', 'workspace', 'reports', 'conversations', 'calendars', 'contacts', 'opportunities', 'sales', 'tasks', 'surveys', 'campaigns', 'ads', 'workflows', 'social', 'ki-studio', 'ai-studio', 'webinars', 'comment-dm', 'funnels', 'ai-agents', 'forms', 'courses', 'quizzes', 'community', 'invoices', 'products', 'payment-plans', 'dunning', 'calc', 'reviews', 'accounting', 'agents', 'apps', 'academy'],
   },
   {
     id: 'local',
     label: 'Lokales Business / Handwerk',
     text: 'Anfragen, Termine, Angebote und Rechnungen, dazu Bewertungen und eine einfache Website.',
-    visible: ['boards', 'workspace', 'conversations', 'calls', 'calendars', 'contacts', 'companies', 'opportunities', 'sales', 'tasks', 'pm', 'time', 'campaigns', 'ads', 'workflows', 'social', 'funnels', 'forms', 'invoices', 'contracts', 'products', 'dunning', 'calc', 'profit', 'reviews', 'accounting', 'inventory', 'personal', 'apps', 'academy'],
+    visible: ['boards', 'workspace', 'conversations', 'calls', 'calendars', 'contacts', 'companies', 'opportunities', 'sales', 'tasks', 'pm', 'time', 'campaigns', 'ads', 'workflows', 'social', 'funnels', 'ai-agents', 'forms', 'invoices', 'contracts', 'products', 'dunning', 'calc', 'profit', 'reviews', 'accounting', 'inventory', 'personal', 'apps', 'academy'],
   },
   {
     id: 'ecommerce',
     label: 'E-Commerce',
     text: 'Käufer gewinnen und halten: Funnels, Produkte, Affiliates, Attribution, Support und Bewertungen.',
-    visible: ['boards', 'workspace', 'reports', 'conversations', 'contacts', 'opportunities', 'sales', 'tasks', 'tickets', 'help-center', 'surveys', 'campaigns', 'ads', 'workflows', 'social', 'ki-studio', 'ai-studio', 'attribution', 'webinars', 'comment-dm', 'funnels', 'forms', 'invoices', 'products', 'payment-plans', 'dunning', 'affiliates', 'reviews', 'accounting', 'inventory', 'agents', 'apps', 'academy'],
+    visible: ['boards', 'workspace', 'reports', 'conversations', 'contacts', 'opportunities', 'sales', 'tasks', 'tickets', 'help-center', 'surveys', 'campaigns', 'ads', 'workflows', 'social', 'ki-studio', 'ai-studio', 'attribution', 'webinars', 'comment-dm', 'funnels', 'ai-agents', 'forms', 'invoices', 'products', 'payment-plans', 'dunning', 'affiliates', 'reviews', 'accounting', 'inventory', 'agents', 'apps', 'academy'],
   },
   {
     id: 'sales',

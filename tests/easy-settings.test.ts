@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 // The tab keys of Einstellungen as Settings.tsx declares them (an admin with a SaaS plan sees all of them).
 const TABS = [
-  'company', 'messaging', 'deliverability', 'channels', 'more-channels', 'telephony', 'billing', 'stripe', 'reviews', 'chat', 'agents', 'ai', 'ai-tools', 'helpdesk', 'inbox',
+  'company', 'messaging', 'deliverability', 'channels', 'more-channels', 'telephony', 'billing', 'stripe', 'reviews', 'chat', 'ai', 'ai-tools', 'helpdesk', 'inbox',
   'fields', 'custom-values', 'consent', 'api', 'ai-providers', 'voice', 'memory', 'import', 'umzug', 'team', 'locations', 'subscription', 'appearance', 'account',
 ];
 
@@ -26,7 +26,7 @@ describe('Einstellungen in Einfach-Modus: which sections are in the tab bar', ()
     expect(more).toContain('deliverability');
     expect([...main, ...more].sort()).toEqual([...TABS].sort());
     expect(splitSettingsTabs(TABS, { goals: ['office'] }).main).toEqual(expect.arrayContaining(['billing', 'stripe']));
-    expect(splitSettingsTabs(TABS, { goals: ['agency'] }).main).toEqual(expect.arrayContaining(['locations', 'agents']));
+    expect(splitSettingsTabs(TABS, { goals: ['agency'] }).main).toContain('locations');
   });
 
   it('a busy admin sees at most ten tabs in Einfach-Modus, whatever the goals', () => {

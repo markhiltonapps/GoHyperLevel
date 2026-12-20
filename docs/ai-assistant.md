@@ -113,7 +113,7 @@ This assistant answers on the phone too: **Settings → Telephony → AI phone a
 - **Test now:** the model answers every case with the current instructions, and a second, strict call rates the answer (passed yes/no, 0–10 points, reasoning). The result stays saved so the same test can run again after every change. Each case costs two AI calls (purpose `prompt_lab` in the log, same monthly limit); at most 10 cases per test.
 - **Suggest an improvement:** from the failed cases, the AI proposes revised instructions with a list of the changes (invented facts are replaced by placeholders such as `[PREIS]`). Nothing changes until you review the proposal and click **Apply** – that goes through the route of the agent or the phone agent (log, undo).
 - API: `GET|POST /api/prompt-lab`, `PATCH|DELETE /api/prompt-lab/:id`, `POST /api/prompt-lab/:id/run` (optional `{prompt}` = test a draft without saving), `POST …/improve`, `POST …/apply` `{instructions}`. MCP: `ghl_prompt_tests`, `ghl_prompt_test_run`. Module `server/modules/prompt-lab.ts`.
-- Only AI agents you can also see under *AI agents*: nobody else sees a colleague's private agent (and tests on it) – not even an admin; a sub-account API key sees only the shared agents.
+- Only AI agents you can also see under *AI assistants*: nobody else sees a colleague's private agent (and tests on it) – not even an admin; a sub-account API key sees only the shared agents.
 
 ## MCP
 

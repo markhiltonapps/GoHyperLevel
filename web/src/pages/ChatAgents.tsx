@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, PageHead, Select, Spinner, Textarea, act, confirmAsk, navigate, useLoad } from '../ui';
 
 /**
  * Website AI agents of a sub-account (Einstellungen → Live-Chat): as many as wanted, each with its own instructions,
@@ -162,5 +162,23 @@ export function ChatAgents() {
         </Modal>
       )}
     </div>
+  );
+}
+
+/** The menu page "KI-Agenten" (next to Funnels & Websites): the agents, plus the ways to get more. */
+export function AiAgentsPage() {
+  const t = useT('settings');
+  return (
+    <>
+      <PageHead title={t('KI-Agenten')} sub={t('Chat- und Sprach-Agenten für deine Websites – so viele du willst, jeder mit eigener Website.')}>
+        <button className="btn secondary" onClick={() => navigate('settings/import')}>
+          {t('Aus Votel.ai übernehmen')}
+        </button>
+        <button className="btn secondary" onClick={() => navigate('settings/ai')}>
+          {t('KI-Modell & Schlüssel')}
+        </button>
+      </PageHead>
+      <ChatAgents />
+    </>
   );
 }

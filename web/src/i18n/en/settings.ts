@@ -429,6 +429,9 @@ export default {
   "Kennt die FAQ seiner Websites": "Knows the FAQs of its websites",
   "Kennt das Firmenprofil des Unterkontos": "Knows the sub-account’s company profile",
   "Eigene KI-Agenten je Website:": "Your own AI agent per website:",
-  "Einstellungen → KI-Agenten": "Settings → AI agents",
   "KI-Agenten": "AI agents",
+  "KI-Agenten (Menü links)": "AI agents (left menu)",
+  "Chat- und Sprach-Agenten für deine Websites – so viele du willst, jeder mit eigener Website.": "Chat and voice agents for your websites – as many as you like, each on its own website.",
+  "Aus Votel.ai übernehmen": "Bring over from Votel.ai",
+  "KI-Modell & Schlüssel": "AI model & key",
 } satisfies Catalog;

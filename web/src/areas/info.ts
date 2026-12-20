@@ -40,6 +40,7 @@ export const AREA_DESC: Record<string, string> = {
   attribution: 'Woher deine Leads kommen',
   ads: 'Werbeanzeigen und Zielgruppen verwalten',
   'lead-scoring': 'Punkte für interessierte Kontakte vergeben',
+  'ai-agents': 'Chat- und Sprach-Agenten für deine Websites',
   webinars: 'Webinare mit Anmeldung und Erinnerungen',
   'comment-dm': 'Auf Kommentare automatisch per Direktnachricht antworten',
   funnels: 'Websites, Landingpages und Verkaufsseiten bauen',
@@ -79,6 +80,7 @@ export const AREA_KEYWORDS: Record<string, string> = {
   opportunities: 'Opportunities Pipeline Verkaufschancen', // i18n-ignore
   conversations: 'Posteingang Inbox Nachrichten', // i18n-ignore
   funnels: 'Website Landingpage Seiten', // i18n-ignore
+  'ai-agents': 'KI-Agenten Voice Agent Sprach-Bot Chatbot Votel Website-Bot AI agents', // i18n-ignore
   workflows: 'Automation Workflow', // i18n-ignore
   invoices: 'Angebot Gutschrift Rechnung', // i18n-ignore
   pm: 'Projektplanung Gantt', // i18n-ignore

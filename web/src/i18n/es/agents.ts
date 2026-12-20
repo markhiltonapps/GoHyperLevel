@@ -282,4 +282,8 @@ export default {
   'Tag': 'Día',
   'keine': 'ninguna',
   'alle': 'todas',
+  "Website- & Sprach-Agenten: {n}": "Agentes de web y voz: {n}",
+  "Die Chat- und Sprach-Bots deiner Websites (auch aus Votel übernommene) stehen unter": "Los bots de chat y voz de tus webs (también los traídos de Votel) están en",
+  "KI-Agenten →": "Agentes de IA →",
+  "KI-Assistenten": "Asistentes de IA",
 } satisfies Catalog;

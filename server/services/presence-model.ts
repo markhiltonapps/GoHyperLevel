@@ -114,6 +114,7 @@ export const PRESENCE_ROUTES: Record<string, PresenceRoute> = {
   'comment-dm': { area: 'social' },
   webinars: { area: 'funnels' },
   funnels: { area: 'funnels' },
+  'ai-agents': { area: 'funnels' },
   forms: { area: 'forms' },
   courses: { area: 'courses' },
   quizzes: { area: 'courses' },

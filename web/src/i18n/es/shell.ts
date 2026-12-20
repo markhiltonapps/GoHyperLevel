@@ -218,4 +218,5 @@ export default {
   'Demo öffnen': 'Abrir demo',
   'Felder ausfüllen': 'Rellena los campos',
   'Version dieser Installation': 'Versión de esta instalación',
+  "KI-Assistenten": "Asistentes de IA",
 } satisfies Catalog;

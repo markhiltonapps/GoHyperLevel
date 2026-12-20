@@ -29,6 +29,8 @@ function AgentList() {
   const tx = useT('agents');
   const list = useLoad(() => api.get<any[]>('/api/agents'), []);
   const boot = useLoad(() => api.get('/api/agent/bootstrap'), []);
+  const site = useLoad(() => api.get<{ agents: { main: boolean }[] }>('/api/chat-agents').catch(() => ({ agents: [] })), []);
+  const siteCount = (site.data?.agents ?? []).filter((a) => !a.main).length;
   const [edit, setEdit] = useState<any | null>(null);
   const [importing, setImporting] = useState(false);
   const [aiCreate, setAiCreate] = useState(false);
@@ -65,6 +67,13 @@ function AgentList() {
           <strong>{tx('Noch kein KI-Modell verbunden.')}</strong> {tx('Trag unter')} <a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>{tx('KI-Anbieter (BYOK)')}</a> {tx('einen Schlüssel ein – OpenAI, Anthropic, Gemini, OpenRouter, Groq, Mistral, ein lokales Modell (Ollama) … – oder nutze dein ChatGPT/Claude-Abo über die')} <a href="/app/agents/bridge" onClick={(e) => (e.preventDefault(), navigate('agents/bridge'))}>{tx('Bridge')}</a>.
         </div>
       )}
+      <div className="card" style={{ marginBottom: 14 }}>
+        <strong>{tx('Website- & Sprach-Agenten: {n}', { n: siteCount })}</strong>{' '}
+        <span className="muted">{tx('Die Chat- und Sprach-Bots deiner Websites (auch aus Votel übernommene) stehen unter')}</span>{' '}
+        <a href="/app/ai-agents" onClick={(e) => (e.preventDefault(), navigate('ai-agents'))}>
+          {tx('KI-Agenten →')}
+        </a>
+      </div>
       <SortableGrid id="agents-list" className="agents-grid" data-tour="agents-list">
         {d && (
           <div className="card">
@@ -607,7 +616,7 @@ export function AgentsPage({ tab = 'agents' }: { tab?: string }) {
   ];
   return (
     <>
-      <PageHead title={tx('KI-Agenten')} sub={tx('Dein KI-Team: erledigt Aufgaben im CRM mit deinen Rechten – mit Bestätigung vor Änderungen.')}>
+      <PageHead title={tx('KI-Assistenten')} sub={tx('Dein KI-Team: erledigt Aufgaben im CRM mit deinen Rechten – mit Bestätigung vor Änderungen.')}>
         <button className="btn" onClick={() => openAgent(null)} data-tour="agents-chat">
           <Bot size={15} /> {tx('Chat öffnen')}
         </button>

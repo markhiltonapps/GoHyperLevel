@@ -29,7 +29,7 @@ export const GOALS: Goal[] = [
     id: 'leads',
     label: 'Leads & Vertrieb',
     text: 'Anfragen gewinnen und abschließen: Deals, Formulare, Websites, Automationen und E-Mail-Kampagnen.',
-    areas: ['opportunities', 'forms', 'funnels', 'workflows', 'campaigns'],
+    areas: ['opportunities', 'forms', 'funnels', 'ai-agents', 'workflows', 'campaigns'],
   },
   {
     id: 'courses',
@@ -41,7 +41,7 @@ export const GOALS: Goal[] = [
     id: 'agency',
     label: 'Agentur',
     text: 'Kunden betreuen: Deals, Websites, Kampagnen, Social Media und Berichte für jeden Kunden.',
-    areas: ['opportunities', 'funnels', 'campaigns', 'social', 'reports'],
+    areas: ['opportunities', 'funnels', 'ai-agents', 'campaigns', 'social', 'reports'],
   },
   {
     id: 'office',

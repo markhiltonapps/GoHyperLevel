@@ -158,4 +158,5 @@ export default {
   'Stripe, PayPal oder Mollie, damit Kunden direkt bezahlen können.': 'Stripe, PayPal o Mollie, para que los clientes puedan pagar al instante.',
   'Zwei-Faktor-Login einschalten': 'Activa el inicio de sesión en dos factores',
   'Schützt dein Admin-Konto mit einem Code aus einer App.': 'Protege tu cuenta de administrador con un código de una app.',
+  "Chat- und Sprach-Agenten für deine Websites": "Agentes de chat y voz para tus webs",
 } satisfies Catalog;

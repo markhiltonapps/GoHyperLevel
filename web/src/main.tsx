@@ -37,6 +37,7 @@ const { PmTime } = lazyPages(() => import('./pages/PmTime'), 'PmTime');
 const { PmProfit } = lazyPages(() => import('./pages/PmProfit'), 'PmProfit');
 const { PmTopbar } = lazyPages(() => import('./pages/PmGlobal'), 'PmTopbar');
 const { Settings } = lazyPages(() => import('./pages/Settings'), 'Settings');
+const { AiAgentsPage } = lazyPages(() => import('./pages/ChatAgents'), 'AiAgentsPage');
 const { Agency } = lazyPages(() => import('./pages/Agency'), 'Agency');
 import { PlanLocked, SaasBanner, loadSaasAccount } from './pages/SaasBilling';
 const { Attribution } = lazyPages(() => import('./pages/Attribution'), 'Attribution');
@@ -173,6 +174,8 @@ const NAV: (['group', string] | NavItem)[] = [
   ['comment-dm', 'instagram', 'Kommentar-zu-DM', 'social'],
   ['group', 'Seiten'],
   ['funnels', 'funnels', 'Funnels & Websites', 'funnels'],
+  // the website chat and voice agents (pages/ChatAgents.tsx) – next to the websites they talk on
+  ['ai-agents', 'headset', 'KI-Agenten', 'funnels'],
   // Beta pill: areas/info.ts AREA_BADGE. Einfach-Modus: under "Mehr" until used (areas-model.ts promotes it).
   ['ai-studio', 'sparkles', 'AI Studio', 'funnels'],
   ['forms', 'forms', 'Formulare & Umfragen', 'forms'],
@@ -198,7 +201,7 @@ const NAV: (['group', string] | NavItem)[] = [
   // 'hr' = Personal for HR staff (area granted explicitly) and "Mein Bereich" for every employee/manager (see can()).
   ['personal', 'hr', 'Personal', 'hr'],
   ['group', ''],
-  ['agents', 'bot', 'KI-Agenten', '*'],
+  ['agents', 'bot', 'KI-Assistenten', '*'],
   // The labels are literals (the menu tests parse this list); tests/werkstatt.test.ts keeps them equal to NAMES.
   ['werkstatt', 'hammer', 'Werkstatt', '*'],
   ['marktplatz', 'store', 'Marktplatz', '*'],
@@ -218,7 +221,7 @@ const ROUTE_PAGES: Record<string, unknown[]> = {
   agency: [Agency], dashboard: [Dashboard], boards: [Boards], workspace: [Workspace], reports: [Reports], project: [Project], conversations: [Conversations], calls: [Calls], calendars: [Calendars],
   contacts: [Contacts, ContactDetail], companies: [Companies], objects: [ObjectsPage], opportunities: [Opportunities], sales: [Sales], tasks: [Tasks], pm: [Pm], time: [PmTime], profit: [PmProfit], tickets: [Tickets],
   'help-center': [KnowledgeBase], surveys: [Surveys], campaigns: [Campaigns], workflows: [Workflows], social: [Social], 'video-studio': [VideoStudio],
-  'ki-studio': [KiStudio], 'ai-studio': [AiStudio], attribution: [Attribution], ads: [AdsManager], 'lead-scoring': [LeadScoring], funnels: [Funnels], forms: [Forms], courses: [Courses],
+  'ki-studio': [KiStudio], 'ai-studio': [AiStudio], attribution: [Attribution], ads: [AdsManager], 'lead-scoring': [LeadScoring], funnels: [Funnels], 'ai-agents': [AiAgentsPage], forms: [Forms], courses: [Courses],
   community: [Community], invoices: [Invoices], contracts: [Contracts], products: [Products], affiliates: [Affiliates], calc: [Calc], webinars: [Webinars], reviews: [Reviews], 'payment-plans': [PaymentPlans], dunning: [Dunning], sepa: [Sepa], shop: [Shop], 'gift-cards': [GiftCards], quizzes: [Quizzes], 'comment-dm': [CommentDm],
   accounting: [Accounting], inventory: [Inventory], personal: [Hr], focus: [FocusPage],
   agents: [AgentsPage], trash: [Trash], canvas: [CanvasPage], werkstatt: [WerkstattPage], marktplatz: [MarktplatzPage], wiki: [Wiki], office: [Office], 'team-chat': [TeamChat], apps: [AppsHub], umzug: [UmzugAssistent], academy: [Academy], settings: [Settings], feedback: [FeedbackPage], wishes: [WishesPage], properties: [Properties],

@@ -174,7 +174,7 @@ export function VotelImport() {
               </div>
               {hidden > 0 && <Check checked={showPreviews} onChange={setShowPreviews} label={t('Auch Vorschau-Kopien zeigen ({n})', { n: hidden })} />}
               <p className="muted small">
-                {t('Übernommen werden Name, Anweisungen, Begrüßung, Sprache und die Wissensquellen als Text. Die Stimme läuft hier über Gemini Live; Wissensdateien bleiben in Votel. Jeder gewählte Agent wird ein eigener Website-KI-Agent dieses Sub-Accounts – danach unter Einstellungen → KI-Agenten auf seine Website setzen.')}
+                {t('Übernommen werden Name, Anweisungen, Begrüßung, Sprache und die Wissensquellen als Text. Die Stimme läuft hier über Gemini Live; Wissensdateien bleiben in Votel. Jeder gewählte Agent wird ein eigener Website-KI-Agent dieses Sub-Accounts – danach unter KI-Agenten (Menü links) auf seine Website setzen.')}
               </p>
             </>
           )}
@@ -213,7 +213,7 @@ export function VotelImport() {
                 {t('Zu den Kontakten')}
               </button>
               {job.progress.agent && (
-                <button className="btn small secondary" onClick={() => navigate('settings/agents')}>
+                <button className="btn small secondary" onClick={() => navigate('ai-agents')}>
                   {t('Zu den KI-Agenten')}
                 </button>
               )}
