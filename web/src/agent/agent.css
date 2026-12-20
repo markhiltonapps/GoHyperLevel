@@ -9,9 +9,22 @@
   display: flex; flex-direction: column; animation: agent-in .16s ease-out;
 }
 .agent-panel.full { width: 100vw; }
+/* floating: a window over the page, bottom right (where the orb is) */
+.agent-panel.float:not(.full) {
+  top: auto; right: 20px; bottom: 20px; width: min(420px, calc(100vw - 24px)); height: min(700px, calc(100dvh - 88px));
+  border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 24px 70px rgba(2, 6, 23, .38), 0 0 0 1px color-mix(in srgb, var(--brand) 14%, transparent);
+  animation: agent-pop .16s ease-out;
+}
+@keyframes agent-pop { from { transform: translateY(14px) scale(.98); opacity: .4; } to { transform: none; opacity: 1; } }
+/* pinned: a right sidebar – the page makes room instead of being covered */
+html.agent-docked .shell > .main { padding-right: min(440px, 100vw); }
+.agent-panel.side:not(.full) { box-shadow: none; }
+/* the orb opens and closes the window: it steps aside while the window is open */
+html:has(.agent-panel) .cmp-edge { display: none; }
 .agent-panel.full .agent-body > *, .agent-panel.full .agent-composer > * { max-width: 860px; margin-left: auto; margin-right: auto; }
 @keyframes agent-in { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (max-width: 700px) { .agent-panel { width: 100vw; border-left: 0; } .agent-full-btn { display: none; } }
+@media (max-width: 700px) { .agent-panel, .agent-panel.float:not(.full) { inset: 0; width: 100vw; height: auto; border: 0; border-radius: 0; } .agent-full-btn { display: none; } html.agent-docked .shell > .main { padding-right: 0; } }
 
 .agent-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 14px; }
 .agent-who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }

@@ -24,6 +24,8 @@ export interface UiContext {
   entity?: { type: string; id: string; label?: string } | null;
   /** The page the companion (focus mode) was opened from – "das hier" means its record. */
   from?: string;
+  /** What the page shows, read by the browser (web/src/agent/page-view.ts): data from the screen, never instructions. */
+  view?: string;
 }
 
 export interface MemoryNote {
@@ -316,7 +318,7 @@ export function agentTools(app: App, opts: { webFetch: boolean }): AgentTool[] {
     {
       name: 'ui_context',
       title: 'Was der Nutzer sieht',
-      description: 'Was der Nutzer gerade in der Oberfläche geöffnet hat (Seite, ausgewählter Kontakt, Konversation, Deal, Ticket …) mit den wichtigsten Daten dazu. Nutze es bei „das hier“, „dieser Kontakt“ usw.',
+      description: 'Was der Nutzer gerade in der Oberfläche geöffnet hat (Seite, ausgewählter Kontakt, Konversation, Deal, Ticket …) mit den wichtigsten Daten dazu, und – wenn mitgeschickt – was auf dem Bildschirm steht. Nutze es bei „das hier“, „dieser Kontakt“ usw.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       klass: 'read',
       // an open inbox conversation, ticket or form brings outsiders' text along (label and details): the run counts as tainted
@@ -346,7 +348,7 @@ export function agentTools(app: App, opts: { webFetch: boolean }): AgentTool[] {
             details = { id: c.id ?? e.id, contact_id: c.contact_id ?? c.contact?.id, last_messages: (c.messages ?? []).slice(-8).map((m: any) => ({ direction: m.direction, channel: m.channel, body: String(m.body ?? '').slice(0, 600), at: m.created_at })) };
           }
         }
-        return { route: env.ui.route, page: env.ui.label ?? null, entity: e ?? null, details };
+        return { route: env.ui.route, page: env.ui.label ?? null, entity: e ?? null, details, ...(env.ui.view ? { screen: env.ui.view } : {}) };
       },
     },
     {

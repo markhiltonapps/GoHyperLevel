@@ -1,4 +1,4 @@
-import type { Module } from '../core/app.js';
+import type { App, Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
 import { parseRows } from '../core/db.js';
 import { HttpError, bad, clampLimit, notFound, str } from '../core/http.js';
@@ -7,6 +7,38 @@ import { upsertContact } from '../services/contacts.js';
 import { assertContactUpsertAllowed, defaultOwner, maskContactFields, maskRow, resolve, scopeClause } from '../services/record-access.js';
 import { cleanLostReasons, createOpportunity, getPipeline, lostReasonsOf, updateOpportunity } from '../services/opportunities.js';
 import { DEAL_FROM, dealListSql, deniedDealFields } from '../services/deal-query.js';
+import { contentLang } from '../i18n/content-lang.js';
+import { PIPELINE_EN } from './core.js';
+
+/**
+ * Sub-accounts that write English got the built-in pipeline with German names before it was seeded in the content language
+ * ("Neuer Lead", "Kontaktiert" …). On every start those exact built-in names are switched to English; names people typed
+ * themselves are never touched (only the fixed German defaults match). Idempotent.
+ */
+export function englishDefaultPipelines(app: App): number {
+  const rows = app.db.all<{ id: string; location_id: string; name: string; stages: string }>(
+    `SELECT id, location_id, name, stages FROM pipelines WHERE name = 'Vertrieb' OR stages LIKE '%"Neuer Lead"%' OR stages LIKE '%"Termin gebucht"%' OR stages LIKE '%"Kontaktiert"%' OR stages LIKE '%"In Arbeit"%'`,
+  );
+  const lang = new Map<string, string>();
+  let changed = 0;
+  for (const r of rows) {
+    if (!lang.has(r.location_id)) lang.set(r.location_id, contentLang(app, r.location_id));
+    if (lang.get(r.location_id) !== 'en') continue;
+    let stages: { name: string }[];
+    try {
+      stages = JSON.parse(r.stages || '[]');
+    } catch {
+      continue;
+    }
+    const next = stages.map((s) => (s && typeof s.name === 'string' && PIPELINE_EN[s.name] && s.name !== 'Vertrieb' ? { ...s, name: PIPELINE_EN[s.name] } : s));
+    const name = r.name === 'Vertrieb' ? 'Sales' : r.name;
+    const stagesJson = JSON.stringify(next);
+    if (name === r.name && stagesJson === r.stages) continue;
+    app.db.run('UPDATE pipelines SET name = ?, stages = ? WHERE id = ?', name, stagesJson, r.id);
+    changed++;
+  }
+  return changed;
+}
 
 const asHttp = <T>(fn: () => T): T => {
   try {
@@ -68,6 +100,11 @@ export const pipelinesModule: Module = {
   ],
   register(app) {
     const { db, router } = app;
+    try {
+      englishDefaultPipelines(app);
+    } catch (e) {
+      console.error('[pipelines] englische Standardnamen', (e as Error).message);
+    }
 
     router.get('/api/pipelines', 'location', (ctx) => {
       // The open count follows the person's view of deals (record-access rules).
@@ -83,7 +120,7 @@ export const pipelinesModule: Module = {
       ).map((p) => ({ ...p, lost_reason_options: lostReasonsOf(p) }));
     });
     router.post('/api/pipelines', 'location', (ctx) => {
-      const row = { id: id(), location_id: ctx.locationId, name: str(ctx.body.name, 'Name', { required: true, max: 100 }), stages: cleanStages(ctx.body.stages ?? ['Neu', 'In Arbeit', 'Gewonnen']), lost_reasons: asHttp(() => cleanLostReasons(ctx.body.lost_reasons)), created_at: now() };
+      const row = { id: id(), location_id: ctx.locationId, name: str(ctx.body.name, 'Name', { required: true, max: 100 }), stages: cleanStages(ctx.body.stages ?? (contentLang(app, ctx.locationId, ctx.req) === 'en' ? ['New', 'In progress', 'Won'] : ['Neu', 'In Arbeit', 'Gewonnen'])), lost_reasons: asHttp(() => cleanLostReasons(ctx.body.lost_reasons)), created_at: now() };
       db.insert('pipelines', row);
       return row;
     });

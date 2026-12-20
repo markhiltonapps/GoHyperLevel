@@ -12,8 +12,8 @@ import { WakeListener } from './wake';
 import './companion.css';
 
 /**
- * Fokus-Modus mit Companion on every page (mounted once by the shell, a chunk of its own): the edge button on the right (summons the
- * companion – focus mode with it listening), the shortcut Alt+J (hold to talk, tap for hands-free), the wake word (only when switched
+ * Fokus-Modus mit Companion on every page (mounted once by the shell, a chunk of its own): the edge button on the right (a click opens
+ * the NeatoOS Agent as a window over the page – agent/Panel.tsx; while the companion speaks it interrupts), the shortcut Alt+J (hold to talk, tap for hands-free), the wake word (only when switched
  * on for this device and only while the tab is visible; an always-visible "hört zu" mark on the edge button or in focus mode's chip
  * with a one-click off) and the proactive check-ins (polled while the tab is visible; a card next to the edge button, optionally
  * read aloud). Inside focus mode the prompt's own microphone is the companion – the edge button steps aside there, so there are
@@ -263,7 +263,7 @@ export function CompanionLayer() {
           ? t('{name} spricht – klicken zum Unterbrechen', { name: c.name })
           : listening
             ? t('{name} wartet auf „{phrase}“ – klicken zum Sprechen', { name: c.name, phrase: c.wake_phrase })
-            : t('Mit {name} sprechen (Alt+J)', { name: c.name });
+            : t('Assistent öffnen – sieht diese Seite (Alt+J: sprechen)');
 
   return (
     <>
@@ -284,7 +284,9 @@ export function CompanionLayer() {
               drag.current = null;
               if (moved) return;
               if (state === 'speaking') interruptSpeaking();
-              else summon('tap');
+              // a click opens the assistant as a window over the page (it can be pinned as a right sidebar and sees the page,
+              // agent/Panel.tsx); hands-free talking in focus mode stays on Alt+J and the wake word
+              else window.dispatchEvent(new CustomEvent('pghl:agent', { detail: { toggle: true } }));
             }}
             aria-label={label}
             title={`${label} · ${t('Ziehen zum Verschieben')}`}

@@ -9,7 +9,6 @@ export default {
   '{name} denkt nach …': '{name} está pensando …',
   '{name} spricht – klicken zum Unterbrechen': '{name} está hablando – haz clic para interrumpir',
   '{name} wartet auf „{phrase}“ – klicken zum Sprechen': '{name} espera “{phrase}” – haz clic para hablar',
-  'Mit {name} sprechen (Alt+J)': 'Hablar con {name} (Alt+J)',
   'Weckwort ausschalten': 'Desactivar la palabra de activación',
   'Hört auf „{phrase}“ – klicken zum Ausschalten': 'Escucha “{phrase}” – haz clic para desactivar',
   Ansehen: 'Ver',
@@ -223,4 +222,5 @@ export default {
   'Wachstums-Briefing von {name}': 'Informe de crecimiento de {name}',
   'Chancen und Risiken': 'Oportunidades y riesgos',
   "Ziehen zum Verschieben": "Arrastra para mover",
+  "Assistent öffnen – sieht diese Seite (Alt+J: sprechen)": "Abrir el asistente: ve esta página (Alt+J: hablar)",
 } satisfies Catalog;

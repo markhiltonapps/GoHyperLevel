@@ -49,6 +49,7 @@ const PAGE_LABELS: Record<string, string> = {
   settings: 'Einstellungen',
   agency: 'Agentur',
   agents: 'KI-Agenten',
+  'ai-agents': 'KI-Agenten',
   academy: 'Akademie',
   apps: 'Apps',
   focus: 'Fokus-Modus',

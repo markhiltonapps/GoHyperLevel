@@ -14,6 +14,7 @@ import { openIfSealed, sealSecret, sealSettings } from '../core/secrets.js';
 import { snapshotInto } from './backups.js';
 import { eraseLocations, exportTenant } from '../services/cloud-export.js';
 import { forgetUser } from '../services/user-erase.js';
+import { installContentLang, isContentLang } from '../i18n/content-lang.js';
 
 const SESSION_DAYS = 30;
 const loginAttempts = new Map<string, { n: number; until: number }>();
@@ -101,6 +102,20 @@ export function keyUserFor(app: App, ctx: Ctx, raw: unknown): string | null {
   return u.id;
 }
 
+/** The stages of the pipeline every new sub-account gets (German originals). */
+export const DEFAULT_STAGES = ['Neuer Lead', 'Kontaktiert', 'Termin gebucht', 'Angebot', 'Gewonnen'];
+/** English names of the built-in pipeline names and stages (core and POST /api/pipelines defaults). */
+export const PIPELINE_EN: Readonly<Record<string, string>> = {
+  Vertrieb: 'Sales',
+  'Neuer Lead': 'New lead',
+  Kontaktiert: 'Contacted',
+  'Termin gebucht': 'Appointment booked',
+  Angebot: 'Proposal sent',
+  Gewonnen: 'Won',
+  Neu: 'New',
+  'In Arbeit': 'In progress',
+};
+
 export function createLocation(db: any, name: string, timezone = 'Europe/Berlin', extra: Record<string, any> = {}) {
   const loc = {
     id: id(),
@@ -114,12 +129,16 @@ export function createLocation(db: any, name: string, timezone = 'Europe/Berlin'
     created_at: now(),
   };
   db.insert('locations', loc);
-  // Every sub-account starts with the pipeline GHL gives new accounts.
+  // Every sub-account starts with the pipeline GHL gives new accounts – in the sub-account's content language
+  // (its own setting, else the installation's PGHL_CONTENT_LANGUAGE; German otherwise).
+  const own = loc.settings?.content_language;
+  const en = (isContentLang(own) ? own : installContentLang()) === 'en';
+  const names = en ? DEFAULT_STAGES.map((n) => PIPELINE_EN[n] ?? n) : DEFAULT_STAGES;
   db.insert('pipelines', {
     id: id(),
     location_id: loc.id,
-    name: 'Vertrieb',
-    stages: ['Neuer Lead', 'Kontaktiert', 'Termin gebucht', 'Angebot', 'Gewonnen'].map((n) => ({ id: id(8), name: n })),
+    name: en ? 'Sales' : 'Vertrieb',
+    stages: names.map((n) => ({ id: id(8), name: n })),
     created_at: now(),
   });
   return loc;

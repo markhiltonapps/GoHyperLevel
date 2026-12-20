@@ -9,7 +9,6 @@ export default {
   '{name} denkt nach …': '{name} is thinking …',
   '{name} spricht – klicken zum Unterbrechen': '{name} is speaking – click to interrupt',
   '{name} wartet auf „{phrase}“ – klicken zum Sprechen': '{name} waits for “{phrase}” – click to speak',
-  'Mit {name} sprechen (Alt+J)': 'Talk to {name} (Alt+J)',
   'Weckwort ausschalten': 'Turn the wake word off',
   'Hört auf „{phrase}“ – klicken zum Ausschalten': 'Listens for “{phrase}” – click to turn off',
   Ansehen: 'View',
@@ -223,4 +222,5 @@ export default {
   'Wachstums-Briefing von {name}': 'Growth briefing by {name}',
   'Chancen und Risiken': 'Opportunities and risks',
   "Ziehen zum Verschieben": "Drag to move",
+  "Assistent öffnen – sieht diese Seite (Alt+J: sprechen)": "Open the assistant – it sees this page (Alt+J: talk)",
 } satisfies Catalog;

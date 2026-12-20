@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bot, Check, ChevronDown, ChevronRight, CircleX, Clock, History, LoaderCircle, Lock, Maximize2, Mic, MicOff, Minimize2, Paperclip, Plus, Send, ShieldAlert, Square, Trash2, Undo2, Volume2, VolumeX, X } from 'lucide-react';
+import { Bot, Check, ChevronDown, ChevronRight, CircleX, Clock, Eye, EyeOff, History, LoaderCircle, Lock, Maximize2, Mic, MicOff, Minimize2, Layers, Paperclip, Pin, Plus, Send, ShieldAlert, Square, Trash2, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { ago, api } from '../api';
 import { can, useSession } from '../session';
 import { act, navigate, toast, useRoute } from '../ui';
 import { CARD_TOOLS } from '../../../server/services/werkstatt/names';
 import { lazyPages } from '../lazy';
 import { currentRoute, useUiContext } from './context';
+import { pageView } from './page-view';
 import { AgentMarkdown } from './markdown';
 import { fileToBase64, streamPost, type AgentEvent } from './stream';
 import { canRecord, micError, onPlaying, speak, speakableText, startRecording, stopSpeaking, transcribe, type RecordingHandle } from './voice';
@@ -15,8 +16,9 @@ import { useCompanion } from '../companion/store';
 import { A2uiView } from '../a2ui/A2uiView';
 
 /**
- * The NeatoOS Agent on every page: a right drawer (full screen on phones and on demand), opened with
- * the sidebar/topbar button or Ctrl/Cmd+J. Streams answers (SSE), shows each tool call as a card
+ * The NeatoOS Agent on every page, opened with the floating orb, the topbar button or Ctrl/Cmd+J: a window that floats over the
+ * page, or – pinned – a right sidebar the page makes room for (full screen on phones and on demand). While the context chip is
+ * on it sees the page: each message carries a reading of what is on screen (page-view.ts). Streams answers (SSE), shows each tool call as a card
  * (expandable arguments/result, links to the records), asks for confirmation before changes, can be
  * stopped, keeps a history per user, switches agents and models, takes files (CSV import, images for
  * vision models) and voice: push-to-talk with the sub-account's own speech recognition (MediaRecorder → /api/voice/transcribe,
@@ -351,6 +353,13 @@ export function AgentPanel() {
   const routeStr = useMemo(() => currentRoute(), [route.join('/'), typeof location !== 'undefined' ? location.search : '']);
   const [open, setOpen] = useState(() => store.get('pghl.agent.open') === '1');
   const [full, setFull] = useState(false);
+  // floating over the page, or pinned as a right sidebar (the page makes room: the class on <html>, agent.css)
+  const [dock, setDock] = useState<'float' | 'side'>(() => (store.get('pghl.agent.dock') === 'side' ? 'side' : 'float'));
+  useEffect(() => {
+    const on = open && dock === 'side' && !full;
+    document.documentElement.classList.toggle('agent-docked', on);
+    return () => document.documentElement.classList.remove('agent-docked');
+  }, [open, dock, full]);
   const [boot, setBoot] = useState<any>(null);
   const [agentId, setAgentId] = useState<string | null>(() => store.get(`pghl.agent.id.${session.locationId}`) || null);
   const [modelId, setModelId] = useState('');
@@ -486,7 +495,7 @@ export function AgentPanel() {
     const ac = new AbortController();
     abortRef.current = ac;
     try {
-      await streamPost('/api/agent/chat', { conversation_id: convId, agent_id: agentId, connection: modelId, message: text, files: sending.map((f) => f.id), ui: useCtx ? ui : { route: ui.route } }, onEvent, ac.signal);
+      await streamPost('/api/agent/chat', { conversation_id: convId, agent_id: agentId, connection: modelId, message: text, files: sending.map((f) => f.id), ui: useCtx ? { ...ui, view: pageView() } : { route: ui.route } }, onEvent, ac.signal);
     } catch (e) {
       if (!ac.signal.aborted) setError(t(friendlyError(e)));
     } finally {
@@ -723,13 +732,18 @@ export function AgentPanel() {
   })();
 
   if (!open) return null;
+  const toggleDock = () => {
+    const next = dock === 'side' ? 'float' : 'side';
+    setDock(next);
+    store.set('pghl.agent.dock', next);
+  };
   const onNavigate = (to: string) => {
     navigate(to);
     if (window.innerWidth < 700) setOpen(false);
   };
 
   return (
-    <aside ref={panelRef} className={`agent-panel${full ? ' full' : ''}`} data-tour="agent-panel" aria-label={agent?.name ?? t('KI-Agent')}>
+    <aside ref={panelRef} className={`agent-panel ${dock}${full ? ' full' : ''}`} data-tour="agent-panel" aria-label={agent?.name ?? t('KI-Agent')}>
       <header className="agent-head">
         <div className="agent-who">
           <span className="agent-avatar" style={agent?.color ? { background: agent.color } : undefined}>
@@ -750,6 +764,9 @@ export function AgentPanel() {
           </button>
           <button className="icon-btn" title={t('Neuer Chat')} aria-label={t('Neuer Chat')} onClick={reset}>
             <Plus size={17} />
+          </button>
+          <button className="icon-btn agent-full-btn" title={dock === 'side' ? t('Als Fenster über der Seite') : t('Rechts anheften')} aria-label={dock === 'side' ? t('Als Fenster über der Seite') : t('Rechts anheften')} aria-pressed={dock === 'side'} onClick={toggleDock}>
+            {dock === 'side' ? <Layers size={16} /> : <Pin size={16} />}
           </button>
           <button className="icon-btn agent-full-btn" title={full ? t('Verkleinern') : t('Vollbild')} aria-label={full ? t('Verkleinern') : t('Vollbild')} onClick={() => setFull(!full)}>
             {full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -797,9 +814,9 @@ export function AgentPanel() {
       </div>
       {ui.route && (
         <div className="agent-context" data-tour="agent-context">
-          <button className={`agent-chip${useCtx ? ' on' : ''}`} onClick={() => setUseCtx(!useCtx)} title={useCtx ? t('Kontext wird mitgeschickt – klicken zum Abschalten') : t('Kontext abgeschaltet')}>
-            {ui.entity?.label ? ui.label : t('Seite: {name}', { name: ui.label || ui.route })}
-            {useCtx ? <X size={12} /> : null}
+          <button className={`agent-chip${useCtx ? ' on' : ''}`} onClick={() => setUseCtx(!useCtx)} aria-pressed={useCtx} title={useCtx ? t('Der Agent sieht, was auf dieser Seite steht – klicken zum Abschalten') : t('Der Agent sieht die Seite nicht – klicken zum Einschalten')}>
+            {useCtx ? <Eye size={12} /> : <EyeOff size={12} />}
+            {useCtx ? t('Sieht: {name}', { name: (ui.entity?.label ? ui.label : ui.label || ui.route) ?? '' }) : t('Sieht die Seite nicht')}
           </button>
         </div>
       )}
