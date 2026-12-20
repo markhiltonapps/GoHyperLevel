@@ -18,18 +18,31 @@
 }
 @keyframes agent-pop { from { transform: translateY(14px) scale(.98); opacity: .4; } to { transform: none; opacity: 1; } }
 /* pinned: a right sidebar – the page makes room instead of being covered */
-html.agent-docked .shell > .main { padding-right: min(440px, 100vw); }
-.agent-panel.side:not(.full) { box-shadow: none; }
+html.agent-docked .shell > .main { padding-right: min(var(--agent-w, 440px), 100vw); }
+.agent-panel.pinned:not(.full) { box-shadow: none; width: min(var(--agent-w, 440px), 100vw); }
+/* the pinned panel's left edge changes its width (Panel.tsx) */
+.agent-resize { position: absolute; top: 0; bottom: 0; left: -4px; width: 8px; cursor: col-resize; z-index: 2; touch-action: none; }
+.agent-resize:hover, .agent-resize:focus-visible, html.dragging .agent-resize { background: color-mix(in srgb, var(--brand) 40%, transparent); outline: none; }
+/* the floating window moves with its header and can be resized at its corner */
+.agent-panel.float:not(.full) .agent-head { cursor: grab; touch-action: none; }
+html.dragging .agent-panel.float .agent-head { cursor: grabbing; }
+@media (min-width: 700px) { .agent-panel.float:not(.full) { resize: both; min-width: 340px; min-height: 380px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); } }
+/* pinned: the page is narrower – the top bar wraps instead of running under the panel, shortcut hints go */
+html.agent-docked .topbar { flex-wrap: wrap; row-gap: 6px; }
+html.agent-docked .topbar kbd { display: none; }
+html.agent-docked .topbar > .search { min-width: 200px; }
 /* the orb opens and closes the window: it steps aside while the window is open */
 html:has(.agent-panel) .cmp-edge { display: none; }
 .agent-panel.full .agent-body > *, .agent-panel.full .agent-composer > * { max-width: 860px; margin-left: auto; margin-right: auto; }
 @keyframes agent-in { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (max-width: 700px) { .agent-panel, .agent-panel.float:not(.full) { inset: 0; width: 100vw; height: auto; border: 0; border-radius: 0; } .agent-full-btn { display: none; } html.agent-docked .shell > .main { padding-right: 0; } }
+@media (max-width: 700px) { .agent-panel, .agent-panel.float:not(.full), .agent-panel.pinned:not(.full) { inset: 0; width: 100vw; height: auto; border: 0; border-radius: 0; } .agent-resize { display: none; } .agent-full-btn { display: none; } html.agent-docked .shell > .main { padding-right: 0; } }
 
 .agent-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 14px; }
-.agent-who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.agent-who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
 .agent-avatar { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; background: var(--brand-soft); flex: none; }
-.agent-select { border: 0; background: transparent; font-weight: 700; font-size: 15px; padding: 4px 6px; min-width: 0; max-width: 100%; cursor: pointer; }
+/* the agent menu always shows the agent's name (it collapsed to an arrow next to the buttons) */
+.agent-select { border: 0; background: transparent; font-weight: 700; font-size: 15px; padding: 4px 6px; min-width: 9em; flex: 1 1 auto; max-width: 100%; cursor: pointer; text-overflow: ellipsis; }
+@media (pointer: fine) { .agent-head .icon-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; } .agent-head-actions { gap: 2px; } }
 .agent-select:focus { outline-offset: 0; }
 .agent-head-actions { display: flex; align-items: center; }
 .agent-subhead { display: flex; align-items: center; gap: 8px; padding: 0 14px 8px; border-bottom: 1px solid var(--line); }

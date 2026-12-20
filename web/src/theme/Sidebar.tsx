@@ -1,4 +1,6 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { dragFrom, saveNumber, savedNumber } from '../drag';
 import { api } from '../api';
 import { VersionTag, leftDemo } from '../demo';
 import { Icon, type IconName } from '../icons';
@@ -128,6 +130,37 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   }, [wide]);
   useEffect(() => (setTip(null), setFly(null)), [rail, cur]);
 
+  // The full menu's width: drag its right edge (or arrow keys on the handle); double-click returns to the theme's width.
+  const asideRef = useRef<HTMLElement>(null);
+  const [sideW, setSideW] = useState(() => savedNumber('pghl.side.w'));
+  const [edge, setEdge] = useState(0);
+  useEffect(() => {
+    const r = document.documentElement;
+    if (sideW) r.style.setProperty('--side-w', `${sideW}px`);
+    else r.style.removeProperty('--side-w');
+    r.toggleAttribute('data-side-w', !!sideW);
+  }, [sideW]);
+  useEffect(() => {
+    const a = asideRef.current;
+    if (!a || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setEdge(a.getBoundingClientRect().right));
+    ro.observe(a);
+    return () => ro.disconnect();
+  }, []);
+  const clampSide = (w: number) => Math.round(Math.min(Math.max(180, w), Math.min(520, window.innerWidth / 2)));
+  const resizeSide = (e: ReactPointerEvent) => {
+    const start = asideRef.current?.getBoundingClientRect().width ?? 232;
+    let w = start;
+    dragFrom(e, (dx) => setSideW((w = clampSide(start + dx))), () => saveNumber('pghl.side.w', w));
+  };
+  const keySide = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const w = clampSide((asideRef.current?.getBoundingClientRect().width ?? 232) + (e.key === 'ArrowRight' ? 16 : -16));
+    setSideW(w);
+    saveNumber('pghl.side.w', w);
+  };
+
   // Logo variants follow the sidebar's own colour: dark sidebars take the "for dark" logo when there is one.
   const sideDark = luminance(modeTokens(look.prefs.theme, resolveDark(look.prefs.mode)).side) < 0.4;
   const b = session.branding;
@@ -185,7 +218,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
 
   return (
     // On phones the open menu is a drawer over the page: a dialog that keeps the keyboard until it closes (main.tsx).
-    <aside id="side-nav" className={`side${open ? ' open' : ''}`} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={open ? t('Menü') : undefined} data-tour="sidebar" onScroll={() => (setTip(null), setFly(null))}>
+    <aside ref={asideRef} id="side-nav" className={`side${open ? ' open' : ''}`} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={open ? t('Menü') : undefined} data-tour="sidebar" onScroll={() => (setTip(null), setFly(null))}>
       <div className="brand" data-tour="brand">
         {rail ? (
           mark || wideLogo ? (
@@ -378,6 +411,22 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
           {tip.label}
         </div>
       )}
+      {wide && !rail && !open && edge > 0 &&
+        createPortal(
+          <div
+            className="side-resize"
+            style={{ left: edge - 4 }}
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t('Menübreite ändern')}
+            title={t('Ziehen ändert die Breite, Doppelklick setzt sie zurück')}
+            tabIndex={0}
+            onPointerDown={resizeSide}
+            onKeyDown={keySide}
+            onDoubleClick={() => (setSideW(0), saveNumber('pghl.side.w', 0))}
+          />,
+          document.body,
+        )}
     </aside>
   );
 }

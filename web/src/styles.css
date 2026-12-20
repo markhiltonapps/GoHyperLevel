@@ -2322,3 +2322,13 @@ table.bo-cal td.abs.req { background-image: repeating-linear-gradient(45deg, rgb
 .cols-picker { position: relative; display: inline-block; }
 .cols-picker > summary { cursor: pointer; font-size: 13px; color: var(--muted); list-style: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; }
 .cols-picker-menu { position: absolute; right: 0; z-index: 20; background: var(--panel, var(--bg)); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 4px; min-width: 180px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+
+/* the menu's own width (Sidebar.tsx: drag its right edge) – the theme's width until someone drags; the rail keeps its own */
+@media (min-width: 600px) {
+  :root[data-side-w]:not([data-sidebar='rail']):not([data-size='medium']) .shell:not(.focus-mode) { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+}
+.side-resize { position: fixed; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 35; touch-action: none; }
+.side-resize:hover, .side-resize:focus-visible, html.dragging .side-resize { background: color-mix(in srgb, var(--brand) 40%, transparent); outline: none; }
+/* while a window edge or the assistant is dragged: no text selection, frames don't swallow the pointer */
+html.dragging, html.dragging * { user-select: none; -webkit-user-select: none; }
+html.dragging iframe { pointer-events: none; }

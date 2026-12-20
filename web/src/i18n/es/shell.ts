@@ -219,4 +219,6 @@ export default {
   'Felder ausfüllen': 'Rellena los campos',
   'Version dieser Installation': 'Versión de esta instalación',
   "KI-Assistenten": "Asistentes de IA",
+  "Menübreite ändern": "Cambiar el ancho del menú",
+  "Ziehen ändert die Breite, Doppelklick setzt sie zurück": "Arrastra para cambiar el ancho, doble clic para restablecerlo",
 } satisfies Catalog;

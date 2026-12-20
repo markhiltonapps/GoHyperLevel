@@ -11,6 +11,7 @@ import { AgentMarkdown } from './markdown';
 import { fileToBase64, streamPost, type AgentEvent } from './stream';
 import { canRecord, micError, onPlaying, speak, speakableText, startRecording, stopSpeaking, transcribe, type RecordingHandle } from './voice';
 import './agent.css';
+import { dragFrom, saveNumber, savedNumber } from '../drag';
 import { intlLocale, tr, useT } from '../i18n';
 import { useCompanion } from '../companion/store';
 import { A2uiView } from '../a2ui/A2uiView';
@@ -360,6 +361,20 @@ export function AgentPanel() {
     document.documentElement.classList.toggle('agent-docked', on);
     return () => document.documentElement.classList.remove('agent-docked');
   }, [open, dock, full]);
+  // pinned: its width (drag the left edge); floating: where the window sits (drag the header) – both kept per browser
+  const [sideW, setSideW] = useState(() => savedNumber('pghl.agent.w') || 440);
+  useEffect(() => document.documentElement.style.setProperty('--agent-w', `${sideW}px`), [sideW]);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
+    const x = savedNumber('pghl.agent.x');
+    const y = savedNumber('pghl.agent.y');
+    return x || y ? { x, y } : null;
+  });
+  const [, setViewport] = useState(0);
+  useEffect(() => {
+    const on = () => setViewport((n) => n + 1);
+    addEventListener('resize', on);
+    return () => removeEventListener('resize', on);
+  }, []);
   const [boot, setBoot] = useState<any>(null);
   const [agentId, setAgentId] = useState<string | null>(() => store.get(`pghl.agent.id.${session.locationId}`) || null);
   const [modelId, setModelId] = useState('');
@@ -732,6 +747,35 @@ export function AgentPanel() {
   })();
 
   if (!open) return null;
+  const clampW = (w: number) => Math.round(Math.min(Math.max(320, w), Math.max(320, Math.min(960, window.innerWidth - 420))));
+  const resizeSide = (e: React.PointerEvent) => {
+    const start = panelRef.current?.getBoundingClientRect().width ?? sideW;
+    let w = start;
+    dragFrom(e, (dx) => setSideW((w = clampW(start - dx))), () => saveNumber('pghl.agent.w', w));
+  };
+  const keySide = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const w = clampW(sideW + (e.key === 'ArrowLeft' ? 24 : -24));
+    setSideW(w);
+    saveNumber('pghl.agent.w', w);
+  };
+  // the floating window moves with its header (not from its buttons or the agent menu)
+  const moveFloat = (e: React.PointerEvent) => {
+    if (dock !== 'float' || full || window.innerWidth < 700 || (e.target as HTMLElement).closest('button, select, input, a, label')) return;
+    const r = panelRef.current?.getBoundingClientRect();
+    if (!r) return;
+    let p = { x: r.left, y: r.top };
+    dragFrom(
+      e,
+      (dx, dy) => setPos((p = { x: Math.round(Math.min(Math.max(0, r.left + dx), window.innerWidth - r.width)), y: Math.round(Math.min(Math.max(0, r.top + dy), window.innerHeight - 80)) })),
+      () => (saveNumber('pghl.agent.x', p.x || 1), saveNumber('pghl.agent.y', p.y || 1)),
+    );
+  };
+  const floatAt =
+    pos && dock === 'float' && !full && window.innerWidth >= 700
+      ? { left: Math.max(0, Math.min(pos.x, window.innerWidth - 340)), top: Math.max(0, Math.min(pos.y, window.innerHeight - 120)), right: 'auto', bottom: 'auto' }
+      : undefined;
   const toggleDock = () => {
     const next = dock === 'side' ? 'float' : 'side';
     setDock(next);
@@ -743,8 +787,21 @@ export function AgentPanel() {
   };
 
   return (
-    <aside ref={panelRef} className={`agent-panel ${dock}${full ? ' full' : ''}`} data-tour="agent-panel" aria-label={agent?.name ?? t('KI-Agent')}>
-      <header className="agent-head">
+    <aside ref={panelRef} className={`agent-panel ${dock === 'side' ? 'pinned' : 'float'}${full ? ' full' : ''}`} style={floatAt} data-tour="agent-panel" aria-label={agent?.name ?? t('KI-Agent')}>
+      {dock === 'side' && !full && (
+        <div
+          className="agent-resize"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t('Breite ändern')}
+          title={t('Ziehen ändert die Breite')}
+          tabIndex={0}
+          onPointerDown={resizeSide}
+          onKeyDown={keySide}
+          onDoubleClick={() => (setSideW(440), saveNumber('pghl.agent.w', 0))}
+        />
+      )}
+      <header className="agent-head" onPointerDown={moveFloat} title={dock === 'float' && !full ? t('Zum Verschieben ziehen') : undefined}>
         <div className="agent-who">
           <span className="agent-avatar" style={agent?.color ? { background: agent.color } : undefined}>
             {agent?.emoji ?? '✨'}

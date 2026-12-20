@@ -219,4 +219,6 @@ export default {
   'Felder ausfüllen': 'Fill in the fields',
   'Version dieser Installation': 'Version of this installation',
   "KI-Assistenten": "AI assistants",
+  "Menübreite ändern": "Change menu width",
+  "Ziehen ändert die Breite, Doppelklick setzt sie zurück": "Drag to change the width, double-click to reset",
 } satisfies Catalog;

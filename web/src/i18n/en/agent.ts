@@ -152,4 +152,7 @@ export default {
   "Der Agent sieht die Seite nicht – klicken zum Einschalten": "The agent can't see the page – click to turn on",
   "Sieht: {name}": "Sees: {name}",
   "Sieht die Seite nicht": "Can't see the page",
+  "Breite ändern": "Change width",
+  "Ziehen ändert die Breite": "Drag to change the width",
+  "Zum Verschieben ziehen": "Drag to move",
 } satisfies Catalog;

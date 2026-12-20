@@ -152,4 +152,7 @@ export default {
   "Der Agent sieht die Seite nicht – klicken zum Einschalten": "El agente no ve la página: haz clic para activarlo",
   "Sieht: {name}": "Ve: {name}",
   "Sieht die Seite nicht": "No ve la página",
+  "Breite ändern": "Cambiar el ancho",
+  "Ziehen ändert die Breite": "Arrastra para cambiar el ancho",
+  "Zum Verschieben ziehen": "Arrastra para mover",
 } satisfies Catalog;
