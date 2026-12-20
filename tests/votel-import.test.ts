@@ -1,0 +1,181 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { votelTest } from '../server/modules/votel-import.js';
+import { splitPrompt, tasksOf, votelHost } from '../server/services/votel-import.js';
+import { startTestApp } from './helpers.js';
+
+const KEY = 'sk_test_votel_123';
+
+/** In-memory Votel public API (only what the importer reads). Never talks to the network. */
+const fake = {
+  calls: [] as string[],
+  leads: [
+    { id: 'L1', first_name: 'Ava', last_name: 'Stone', email: 'AVA@example.com', phone: '+12085550100', company: 'Stone Realty', tags: ['buyer', 'hot'], notes: 'Wants a 3-bed home', custom_fields: { budget_range: '400-500k' }, pipeline_id: 'P1', column_id: 'C2', created_at: '2026-11-01T10:00:00Z' },
+    { id: 'L2', first_name: 'Ben', last_name: 'Ray', email: 'ben@example.com', tags: [], pipeline_id: 'P1', column_id: 'C3' },
+    { id: 'L3', full_name: 'Cleo Park', phone: '+12085550199' },
+  ],
+  tasks: [
+    { id: 'T1', title: 'Call Ava back', description: 'About the showing', due_date: '2026-12-22', due_time: '14:30', related_lead_id: 'L1', is_completed: false },
+    { id: 'T2', title: 'Send listing', is_completed: true, completed_at: '2026-12-01T09:00:00Z' },
+  ],
+  prompt: `You are Skylar, the listing assistant for 12 Pine Tree Lane.\n\n${'Answer questions about the home. '.repeat(150)}\n\nFacts: 3 beds, 2 baths.`,
+};
+
+function respond(url: string): { status: number; body: unknown } {
+  const u = new URL(url);
+  fake.calls.push(`${u.host}${u.pathname}`);
+  const page = Number(u.searchParams.get('page') || 1);
+  switch (u.pathname) {
+    case '/api/leads': {
+      const limit = Number(u.searchParams.get('limit') || 100);
+      const data = fake.leads.slice((page - 1) * limit, page * limit);
+      return { status: 200, body: { success: true, data, pagination: { page, limit, total: fake.leads.length, total_pages: Math.ceil(fake.leads.length / limit), has_next: page * limit < fake.leads.length, has_prev: page > 1 } } };
+    }
+    case '/api/lead-fields/configurations':
+      return { status: 200, body: { email: { field_name: 'email', is_custom_field: false, data_type: 'email', label: 'Email' }, budget_range: { field_name: 'budget_range', is_custom_field: true, data_type: 'dropdown', label: 'Budget range', dropdown_options: [{ value: 'a', label: '400-500k' }] } } };
+    case '/api/pipeline/':
+      return { status: 200, body: { pipelines: [{ id: 'P1', name: 'Buyers', column_template_id: 'TPL1' }], columns: [] } };
+    case '/api/pipeline/column-templates':
+      return {
+        status: 200,
+        body: {
+          templates: [
+            {
+              id: 'TPL1',
+              name: 'Default',
+              columns: [
+                { id: 'C1', name: 'New', color: '#2563eb', position: 0, category: 'open' },
+                { id: 'C3', name: 'Closed won', color: '#16a34a', position: 2, category: 'won' },
+                { id: 'C2', name: 'Showing', color: '#f59e0b', position: 1, category: 'open' },
+              ],
+            },
+          ],
+        },
+      };
+    case '/api/tasks':
+      return { status: 200, body: { success: true, groups: page === 1 ? { todo: { tasks: [fake.tasks[0]] }, done: [fake.tasks[1]] } : {} } };
+    case '/api/agents':
+      return {
+        status: 200,
+        body: [
+          {
+            agent_id: 'A1',
+            enabled: true,
+            metadata: { name: 'Realtor App – Pine Tree Lane Listing Assistant (pine)' },
+            system_prompt: fake.prompt,
+            model_settings: { provider: 'openai', model: 'gpt-realtime-mini' },
+            voice_settings: { provider: 'cartesia', voice_name: 'Skylar - Friendly Guide' },
+            transcription_settings: { language: 'en-US' },
+            conversation_flow: { opening_messages: [{ channel: 'phone', message: 'Hello caller' }, { channel: 'web', message: 'Hi! Ask me anything about this home.' }] },
+            ai_training: { websites: [{ url: 'https://example.com/pine' }], files: [{ name: 'brochure.pdf' }] },
+            widgets: [{ agentName: 'Skylar' }],
+          },
+          { agent_id: 'A2', enabled: true, metadata: { name: 'Realtor App – Preview – Draft (preview-9)' }, system_prompt: 'x' },
+        ],
+      };
+    default:
+      return { status: 404, body: { detail: 'Not Found' } };
+  }
+}
+
+let t: Awaited<ReturnType<typeof startTestApp>>;
+beforeAll(async () => {
+  votelTest.pauseMs = 0;
+  votelTest.fetch = async (url, init) => {
+    if (init.headers['x-api-key'] !== KEY) return { status: 401, text: async () => JSON.stringify({ detail: 'Invalid API key' }) };
+    const r = respond(url);
+    return { status: r.status, text: async () => JSON.stringify(r.body) };
+  };
+  t = await startTestApp();
+  await t.setup();
+});
+afterAll(async () => {
+  votelTest.fetch = undefined;
+  await t.close();
+});
+
+async function runImport(body: Record<string, unknown>) {
+  const r = await t.api.post('/api/import/votel', { api_key: KEY, ...body });
+  expect(r.status).toBe(200);
+  for (let i = 0; i < 100; i++) {
+    const j = (await t.api.get(`/api/import/votel/jobs/${r.data.id}`)).data;
+    if (j.status !== 'running') return j;
+    await new Promise((res) => setTimeout(res, 50));
+  }
+  throw new Error('import did not finish');
+}
+
+describe('Votel.ai import', () => {
+  it('normalizes the address, splits long prompts and reads grouped task lists', () => {
+    expect(votelHost('')).toBe('https://app.votel.ai');
+    expect(votelHost('agency.example.com/app/x')).toBe('https://agency.example.com');
+    expect(() => votelHost('http://agency.example.com')).toThrow();
+    const sp = splitPrompt(fake.prompt);
+    expect(sp.persona.length).toBeLessThanOrEqual(4000);
+    expect(sp.persona + sp.facts).toContain('3 beds');
+    expect(tasksOf({ groups: { a: [{ id: 1 }], b: { items: [{ id: 2 }] } } }).map((x) => x.id)).toEqual([1, 2]);
+  });
+
+  it('checks the key and lists what is there', async () => {
+    expect((await t.api.post('/api/import/votel/probe', { api_key: 'sk_wrong' })).status).toBe(400);
+    expect((await t.api.post('/api/import/votel/probe', { api_key: KEY, host: 'http://insecure.example.com' })).status).toBe(400);
+    const p = (await t.api.post('/api/import/votel/probe', { api_key: KEY, host: 'agency.example.com' })).data;
+    expect(p.contacts).toBe(3);
+    expect(p.pipelines).toBe(1);
+    expect(p.agents.map((a: any) => [a.id, a.preview])).toEqual([
+      ['A1', false],
+      ['A2', true],
+    ]);
+    expect(fake.calls.every((c) => c.startsWith('agency.example.com/'))).toBe(true);
+  });
+
+  it('imports fields, contacts, notes, pipeline stages as opportunities and tasks – and a second run updates instead of duplicating', async () => {
+    const job = await runImport({});
+    expect(job.status).toBe('done');
+    expect(job.progress.counts).toMatchObject({ custom_fields: 1, pipelines: 1, contacts: 3, notes: 1, opportunities: 2, tasks: 2 });
+    const db = t.app.db;
+    const loc = t.api.location;
+    const ava = db.get<any>('SELECT * FROM contacts WHERE location_id = ? AND email = ?', loc, 'ava@example.com');
+    expect(ava.first_name).toBe('Ava');
+    expect(JSON.parse(ava.tags)).toEqual(['buyer', 'hot']);
+    expect(JSON.parse(ava.custom).budget_range).toBe('400-500k');
+    expect(db.get<any>('SELECT body FROM notes WHERE contact_id = ?', ava.id).body).toBe('Wants a 3-bed home');
+    expect(db.get<any>('SELECT first_name, last_name FROM contacts WHERE location_id = ? AND phone = ?', loc, '+12085550199')).toMatchObject({ first_name: 'Cleo', last_name: 'Park' });
+    const pipe = db.get<any>("SELECT * FROM pipelines WHERE location_id = ? AND name = 'Buyers'", loc);
+    expect(JSON.parse(pipe.stages).map((s: any) => s.name)).toEqual(['New', 'Showing', 'Closed won']);
+    const opps = db.all<any>('SELECT o.status, o.stage_id, c.email FROM opportunities o JOIN contacts c ON c.id = o.contact_id WHERE o.pipeline_id = ? ORDER BY c.email', pipe.id);
+    const stageName = (sid: string) => JSON.parse(pipe.stages).find((s: any) => s.id === sid)?.name;
+    expect(opps.map((o) => [o.email, o.status, stageName(o.stage_id)])).toEqual([
+      ['ava@example.com', 'open', 'Showing'],
+      ['ben@example.com', 'won', 'Closed won'],
+    ]);
+    const tasks = db.all<any>("SELECT * FROM tasks WHERE location_id = ? AND title IN ('Call Ava back', 'Send listing') ORDER BY title", loc);
+    expect(tasks.map((x) => [x.title, x.done, x.contact_id === ava.id])).toEqual([
+      ['Call Ava back', 0, true],
+      ['Send listing', 1, false],
+    ]);
+    expect(tasks[0].due_at).toBeTruthy();
+
+    const before = ['contacts', 'opportunities', 'tasks', 'notes', 'pipelines'].map((tb) => db.get<any>(`SELECT COUNT(*) n FROM ${tb} WHERE location_id = ?`, loc).n);
+    fake.leads[0].first_name = 'Avery';
+    expect((await runImport({})).status).toBe('done');
+    const after = ['contacts', 'opportunities', 'tasks', 'notes', 'pipelines'].map((tb) => db.get<any>(`SELECT COUNT(*) n FROM ${tb} WHERE location_id = ?`, loc).n);
+    expect(after).toEqual(before);
+    expect(db.get<any>('SELECT first_name FROM contacts WHERE id = ?', ava.id).first_name).toBe('Avery');
+  });
+
+  it('turns the chosen AI agent into the sub-account’s chat and voice bot', async () => {
+    expect((await t.api.post('/api/import/votel', { api_key: KEY, parts: ['agent'] })).status).toBe(400);
+    const job = await runImport({ parts: ['agent'], agent_id: 'A1' });
+    expect(job.status).toBe('done');
+    expect(job.progress.counts.agent).toBe(1);
+    expect(job.progress.agent.name).toBe('Skylar');
+    expect(job.progress.agent.next.join(' ')).toMatch(/Gemini Live/);
+    const ai = JSON.parse(t.app.db.get<any>('SELECT data FROM ai_settings WHERE location_id = ?', t.api.location).data);
+    expect(ai.assistant_name).toBe('Skylar');
+    expect(ai.bot_mode).toBe('always');
+    expect(ai.persona).toContain('You are Skylar');
+    expect(ai.facts).toContain('https://example.com/pine');
+    const chat = (await t.api.get('/api/livechat')).data;
+    expect(chat).toMatchObject({ enabled: true, voice: true, greeting: 'Hi! Ask me anything about this home.', voice_lang: 'en-US', title: 'Talk to Skylar' });
+  });
+});

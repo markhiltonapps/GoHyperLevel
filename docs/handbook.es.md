@@ -323,7 +323,7 @@ Canales, telefonía, Stripe, catálogo de integraciones, Zapier/Make/n8n, import
 6. **Stripe** *(Configuración → Stripe)* – La cuenta de Stripe de la subcuenta. El acceso al panel de Stripe va en el gestor de contraseñas.
 7. **Catálogo de integraciones** *(Apps)* – El catálogo muestra por subcuenta qué integraciones están configuradas, incompletas o pendientes – con acceso directo al ajuste. Ideal como lista de comprobación en el traspaso.
 8. **Zapier, Make y n8n** *(Configuración → API y webhooks)* – ¿Qué herramientas de automatización están conectadas al sistema? Cada suscripción muestra su origen y la última respuesta. Pausa lo desconocido – y aclara de quién es la cuenta de Zapier, Make o n8n.
-9. **Migración desde HubSpot** *(Configuración → Importar)* – ¿La empresa viene de HubSpot (o GoHighLevel)? Aquí traes los datos – con prueba previa y ejecutable varias veces. Después, desconecta de nuevo el token de HubSpot.
+9. **Migración desde HubSpot** *(Configuración → Importar)* – ¿La empresa viene de HubSpot, GoHighLevel o Votel.ai? Aquí traes los datos – con prueba previa y ejecutable varias veces. Después, desconecta de nuevo el token de HubSpot.
 10. **Google y Microsoft** *(Agencia → Integraciones)* – Las apps OAuth de la agencia para la sincronización del calendario y el perfil de Google. Pertenecen a una cuenta de Google Cloud o de Microsoft de la empresa.
 11. **Buzones** – Sincronización IMAP de los buzones con reglas sobre qué correo va a qué proyecto.
 12. **Todoist** – Sincronización de tareas con Todoist – funciona con la cuenta de Todoist cuyo token está guardado aquí. Si cambias de cuenta: introduce un token nuevo.

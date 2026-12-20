@@ -323,7 +323,7 @@ Kanäle, Telefonie, Stripe, Integrations-Katalog, Zapier/Make/n8n, HubSpot-Impor
 6. **Stripe** *(Einstellungen → Stripe)* – Das Stripe-Konto des Sub-Accounts. Zugang zum Stripe-Dashboard gehört in den Passwort-Manager.
 7. **Integrations-Katalog** *(Apps)* – Der Katalog zeigt je Sub-Account, welche Integrationen eingerichtet, unvollständig oder offen sind – mit direktem Weg zur Einstellung. Ideal als Checkliste bei der Übernahme.
 8. **Zapier, Make & n8n** *(Einstellungen → API & Webhooks)* – Welche Automatisierungs-Tools hängen am System? Jedes Abo zeigt Quelle und letzte Antwort. Unbekanntes pausieren – und klären, wem das Zapier-, Make- oder n8n-Konto gehört.
-9. **Umzug aus HubSpot** *(Einstellungen → Import)* – Kommt die Firma aus HubSpot (oder GoHighLevel)? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.
+9. **Umzug aus HubSpot** *(Einstellungen → Import)* – Kommt die Firma aus HubSpot, GoHighLevel oder Votel.ai? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.
 10. **Google & Microsoft** *(Agentur → Integrationen)* – Die OAuth-Apps der Agentur für Kalender-Sync und Google-Profil. Sie gehören zu einem Google-Cloud- bzw. Microsoft-Konto der Firma.
 11. **Postfächer** – IMAP-Abgleich der Postfächer mit Regeln, welche Mail in welches Projekt kommt.
 12. **Todoist** – Abgleich der Aufgaben mit Todoist – läuft mit dem Todoist-Konto, dessen Token hier hinterlegt ist. Bei einem Wechsel: neuen Token eintragen.

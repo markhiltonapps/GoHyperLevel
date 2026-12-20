@@ -323,7 +323,7 @@ Channels, telephony, Stripe, integrations catalogue, Zapier/Make/n8n, HubSpot im
 6. **Stripe** *(Settings → Stripe)* – The sub-account's Stripe account. Access to the Stripe dashboard belongs in the password manager.
 7. **Integrations catalogue** *(Apps)* – For each sub-account, the catalogue shows which integrations are set up, incomplete or still open – with a direct route to the setting. Ideal as a checklist when you take over.
 8. **Zapier, Make & n8n** *(Settings → API & webhooks)* – Which automation tools are connected to the system? Each subscription shows its source and last response. Pause anything unknown – and clarify who owns the Zapier, Make or n8n account.
-9. **Moving over from HubSpot** *(Settings → Import)* – Is the company coming from HubSpot (or GoHighLevel)? This is where you bring the data across – with a dry run, and it can be run more than once. Afterwards, disconnect the HubSpot token again.
+9. **Moving over from HubSpot** *(Settings → Import)* – Is the company coming from HubSpot, GoHighLevel or Votel.ai? This is where you bring the data across – with a dry run, and it can be run more than once. Afterwards, disconnect the HubSpot token again.
 10. **Google & Microsoft** *(Agency → Integrations)* – The agency's OAuth apps for calendar sync and the Google profile. They belong to a Google Cloud or Microsoft account of the company.
 11. **Mailboxes** – IMAP sync of the mailboxes, with rules for which e-mail goes to which project.
 12. **Todoist** – Syncs tasks with Todoist – runs with the Todoist account whose token is stored here. If that changes: enter the new token.

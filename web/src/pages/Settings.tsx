@@ -27,6 +27,7 @@ import { useAppInfo } from '../demo';
 import { HelpdeskSettings } from './HelpdeskSettings';
 import { RestHooksPanel } from './RestHooks';
 import { HubSpotImport } from './HubSpotImport';
+import { VotelImport } from './VotelImport';
 import { AiTools } from './AiTools';
 import { AiConnections } from './AiConnections';
 import { SignupLink } from '../referrals';
@@ -1010,6 +1011,7 @@ export function Settings({ tab: rawTab = 'company' }: { tab?: string }) {
           <UmzugPointer kind="umzug" />
           <HubSpotImport />
           <GhlImport />
+          <VotelImport />
         </>
       )}
       {tab === 'umzug' && (

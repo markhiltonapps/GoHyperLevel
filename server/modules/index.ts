@@ -82,6 +82,7 @@ import { perfIndexesModule } from './perf-indexes.js';
 import { metaChannelsModule } from './meta-channels.js';
 import { mailSyncModule } from './mail-sync.js';
 import { ghlImportModule } from './ghl-import.js';
+import { votelImportModule } from './votel-import.js';
 import { paymentsModule } from './payments.js';
 import { invoicingModule } from './invoicing.js';
 import { invoiceToolsModule } from './invoice-tools.js';
@@ -380,6 +381,7 @@ export const MODULES: Module[] = [
   reputationModule,
   dashboardModule,
   ghlImportModule,
+  votelImportModule,
   agencyModule,
   trackingModule,
   calendarSyncModule,

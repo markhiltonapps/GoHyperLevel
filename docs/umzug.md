@@ -209,6 +209,26 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 - **Does not move:** vouchers of suppliers, bookings, bank accounts and transactions, VAT, cash book, products, templates, recurring invoices, tags, line items and PDFs, drafts.
 - **API token:** sevDesk → *Einstellungen* → *Benutzer* → your user → API token (administrators; the API belongs to the top plan). The account is named by sevDesk's client id, not by the token, so a new token does not duplicate anything.
 
+## Votel.ai (Einstellungen → Import)
+
+**Settings → Import → Move from Votel.ai** brings a Votel.ai account – or a white-label copy of it under an agency's own address – into the current sub-account through Votel's public API. It is a separate panel, not part of the wizard above.
+
+1. In Votel, create a secret API key (`sk_…`); it is shown only once.
+2. Paste it, and enter your agency's address if you use Votel under your own domain (empty = `https://app.votel.ai`). Only `https://` addresses are accepted.
+3. **Check connection** shows how many contacts, pipelines and AI agents the key can see. Preview copies of agents (Votel's builder drafts, "Preview" in the name) are hidden unless you ask for them.
+4. Tick what should come along and, optionally, one AI agent, then **Start import**. It runs in the background; the key stays in memory only.
+
+| Votel | NeatoOS |
+| --- | --- |
+| Custom contact fields (`is_custom_field`) | Custom fields (type mapped: dropdown → select, multiselect/checkbox → checkbox, number/currency → number …) |
+| Contacts (`contact_type = contact`; login users are left out) | Contacts with tags, custom values, company; the job title goes to the custom field `job_title`; the notes text becomes a note |
+| Pipelines and their column template | Pipelines with the same stages in the same order |
+| A contact's pipeline and column | An opportunity in that stage; a column of category *won*/*lost* sets the status |
+| Tasks | Tasks with due date, done state and the linked contact |
+| One AI agent | The sub-account's chat and voice bot: name, instructions (up to 4,000 characters as persona, the rest as facts), web greeting, recognition language and the knowledge websites/files as text; the bot answers always |
+
+Running it again updates what it imported before instead of duplicating (the mapping is kept in `votel_import_map`). Not carried over: the Votel voice (talking runs on Gemini Live here, see [livechat-voice.md](livechat-voice.md)), knowledge files themselves, workflows, websites, call and message history. A sub-account has one bot – to bring several agents, create a sub-account for each and import one agent into each.
+
 ## Wechsel von einem anderen Tool (Anleitungen auf Deutsch)
 
 So läuft ein Wechsel ab, egal von wo: **1.** Schlüssel im alten Tool anlegen (Lesezugriff genügt), **2.** in NeatoOS unter *Einstellungen → Umzug* die Quelle wählen und den Schlüssel einfügen, **3.** Vorschau ansehen und einen **Probelauf** machen – dabei wird nichts geschrieben, **4.** importieren und den Bericht lesen. Alles lässt sich mit einem Knopf **rückgängig** machen, ein zweiter Lauf legt nichts doppelt an, und das alte Konto bleibt unberührt, bis du es selbst kündigst. Exportiere vor der Kündigung zur Sicherheit, was NeatoOS nicht übernimmt (die Listen unten sagen genau, was das ist).
