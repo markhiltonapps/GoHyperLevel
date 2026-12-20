@@ -103,8 +103,8 @@ export default {
   Kommentare: 'Comentarios',
   'Mit KI bearbeiten': 'Editar con IA',
   Details: 'Detalles',
-  'Zum Speichern im Editor „File → Export → PowerPoint Presentation (.pptx)“ (Menü des Editors) wählen – ohne Office-Engine kann HyperLevel das eigene Format des Editors nicht umwandeln.':
-    'Para guardar, elige en el editor “File → Export → PowerPoint Presentation (.pptx)” (menú del editor): sin el motor de Office, HyperLevel no puede convertir el formato propio del editor.',
+  'Zum Speichern im Editor „File → Export → PowerPoint Presentation (.pptx)“ (Menü des Editors) wählen – ohne Office-Engine kann NeatoOS das eigene Format des Editors nicht umwandeln.':
+    'Para guardar, elige en el editor “File → Export → PowerPoint Presentation (.pptx)” (menú del editor): sin el motor de Office, NeatoOS no puede convertir el formato propio del editor.',
 
   // OfficeEditor.tsx – the editor bridge
   'Im Editor gespeichert': 'Guardado en el editor',

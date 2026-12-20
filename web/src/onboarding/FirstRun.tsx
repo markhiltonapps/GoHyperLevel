@@ -127,7 +127,7 @@ export function FirstRun() {
       )}
       {step === 2 && (
         <>
-          <p className="muted fr-lead">{t('Mit echten Daten macht HyperLevel sofort Sinn. Du kannst das jederzeit später nachholen.')}</p>
+          <p className="muted fr-lead">{t('Mit echten Daten macht NeatoOS sofort Sinn. Du kannst das jederzeit später nachholen.')}</p>
           <Choices items={datas} value={data} onChange={setData} label={t('Woher kommen deine Daten?')} />
         </>
       )}

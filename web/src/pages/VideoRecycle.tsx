@@ -154,7 +154,7 @@ export function Recycling({ job }: { job: any }) {
           </button>
           {generating && <span className="muted small">{tx('läuft – die Liste aktualisiert sich selbst')}</span>}
         </div>
-        {!d.public_base && <p className="muted small vr-note">{tx('Clips in Blog, Newsletter und Lektion verlinken auf HyperLevel – damit Leser sie sehen, muss HyperLevel öffentlich per https erreichbar sein.')}</p>}
+        {!d.public_base && <p className="muted small vr-note">{tx('Clips in Blog, Newsletter und Lektion verlinken auf NeatoOS – damit Leser sie sehen, muss NeatoOS öffentlich per https erreichbar sein.')}</p>}
       </div>
       {d.items.length ? (
         <div className="vr-items" data-tour="vr-items">
@@ -313,7 +313,7 @@ function Apply({ item, data, onDone }: { item: Item; data: RecycleData; onDone: 
               );
             })}
           </div>
-          {item.kind === 'instagram' && !data.public_base && <p className="muted small">{tx('Instagram bekommt den besten Clip als Reel – dafür muss HyperLevel per https erreichbar sein.')}</p>}
+          {item.kind === 'instagram' && !data.public_base && <p className="muted small">{tx('Instagram bekommt den besten Clip als Reel – dafür muss NeatoOS per https erreichbar sein.')}</p>}
           {btn('Als Entwurf in den Social Planner', () => go({ integration_ids: sel }), !sel.length || (item.kind === 'instagram' && !data.public_base))}
         </div>
       ) : (
@@ -727,7 +727,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
             <p className="muted small">{social.data?.configured ? tx('Noch keine Kanäle im Social Planner.') : tx('Der Social Planner ist nicht verbunden – Clips bleiben dann im Video-Studio.')}</p>
           )}
         </Field>
-        {!publicBase && <p className="vs-warn">{tx('Postiz holt die Clips bei HyperLevel ab – dafür muss HyperLevel öffentlich per https erreichbar sein.')}</p>}
+        {!publicBase && <p className="vs-warn">{tx('Postiz holt die Clips bei NeatoOS ab – dafür muss NeatoOS öffentlich per https erreichbar sein.')}</p>}
 
         <h3>{tx('Recycling')}</h3>
         <div className="vr-kinds">

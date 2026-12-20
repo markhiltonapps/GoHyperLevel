@@ -1,6 +1,6 @@
 # Appearance: themes, accent, department colours, window style, sidebar, icons, logos
 
-HyperLevel's look is data. A person picks it under **Einstellungen → Darstellung**, the agency sets defaults (and
+NeatoOS's look is data. A person picks it under **Einstellungen → Darstellung**, the agency sets defaults (and
 locks) under **Agentur → White-Label**, and nothing in a page component knows about any of it: everything
 goes through CSS custom properties and a handful of attributes on `<html>`.
 
@@ -24,7 +24,7 @@ goes through CSS custom properties and a handful of attributes on `<html>`.
 
 ## What people can choose
 
-![Four looks of the same dashboard: HyperLevel Standard (light), Mitternacht (dark, duotone icons), Wald (vibrant area colours, solid icons) and a white-label agency with its own logo and colour](assets/themes.png)
+![Four looks of the same dashboard: NeatoOS Standard (light), Mitternacht (dark, duotone icons), Wald (vibrant area colours, solid icons) and a white-label agency with its own logo and colour](assets/themes.png)
 
 Per user (stored on the server, so it follows the account to every device; `localStorage` only makes the first
 paint fast):
@@ -278,7 +278,7 @@ inherits).
 What a person sees = built-in defaults ← agency defaults ← client defaults ← their own choices (for unlocked
 groups only). Only what a person changed is stored, so later changes of the defaults still reach everyone who
 did not touch that setting. The agency's brand colour (`color` of the branding) is the accent of the standard
-theme *HyperLevel Standard*; other themes keep their own accent unless a default or the person picks one.
+theme *NeatoOS Standard*; other themes keep their own accent unless a default or the person picks one.
 
 ### API
 
@@ -298,7 +298,7 @@ The branding has five image slots: `logo_url`, `logo_dark_url`, `mark_url`, `mar
 `show_name` (`no` hides the app name beside the logo). The sidebar picks by *its own colour*: a dark sidebar
 takes the "for dark" logo when there is one, a light sidebar (e.g. *Papier*) the normal one. In the narrow
 sidebar the square mark is used; without a mark the wide logo is cropped to its left square, without any logo
-the HyperLevel icon (`/icon.svg`, `PRODUCT_ICON` in `web/src/theme/brand-icon.ts`) – never an initial. The login page takes the "for dark" logo when the page is dark (no wide logo: the mark, else the HyperLevel icon). The favicon falls back to the mark. Clients can have their own set; empty
+the NeatoOS icon (`/icon.svg`, `PRODUCT_ICON` in `web/src/theme/brand-icon.ts`) – never an initial. The login page takes the "for dark" logo when the page is dark (no wide logo: the mark, else the NeatoOS icon). The favicon falls back to the mark. Clients can have their own set; empty
 slots fall back to the agency's.
 
 Uploads accept PNG, JPEG, WebP and SVG (raster ≤ 1 MB, SVG ≤ 256 KB). Raster files must really be what they

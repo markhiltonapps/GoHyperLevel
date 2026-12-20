@@ -1,6 +1,6 @@
-# Self-hosted Nango for HyperLevel (optional)
+# Self-hosted Nango for NeatoOS (optional)
 
-HyperLevel's **Nango** connector works with [Nango Cloud](https://nango.dev) (`https://api.nango.dev`) or
+NeatoOS's **Nango** connector works with [Nango Cloud](https://nango.dev) (`https://api.nango.dev`) or
 with a Nango instance you run yourself. This folder explains the second option with the `nango`
 profile of the repository's `docker-compose.yml`. What the connector does and who sets up what:
 [docs/nango.md](../../docs/nango.md).
@@ -8,16 +8,16 @@ profile of the repository's `docker-compose.yml`. What the connector does and wh
 ## Licence – read this first
 
 - Nango is published under the **Elastic License 2.0 (ELv2)**: source-available, **not** an OSI open
-  source licence. HyperLevel itself is AGPL-3.0 and contains **no Nango code**; the compose profile only
+  source licence. NeatoOS itself is AGPL-3.0 and contains **no Nango code**; the compose profile only
   pulls the official `nangohq/nango-server` image from Docker Hub.
 - ELv2 forbids offering Nango *itself* to third parties as a hosted or managed service, and
-  circumventing its licence-key features. Using Nango as the auth backend of your own HyperLevel
+  circumventing its licence-key features. Using Nango as the auth backend of your own NeatoOS
   installation is its normal use – but you are responsible for checking the licence for your setup
-  (for example if you run HyperLevel as a SaaS for other agencies). Full text:
+  (for example if you run NeatoOS as a SaaS for other agencies). Full text:
   <https://github.com/NangoHQ/nango/blob/master/LICENSE>.
-- The **free self-hosted edition** includes **Auth + Proxy** only – exactly what HyperLevel uses.
+- The **free self-hosted edition** includes **Auth + Proxy** only – exactly what NeatoOS uses.
   Syncs, actions, **webhooks**, triggers and Nango's MCP server need Nango Cloud or an Enterprise
-  licence. Without webhooks HyperLevel checks the connection list when the user comes back from the
+  licence. Without webhooks NeatoOS checks the connection list when the user comes back from the
   sign-in (and on „Aktualisieren“).
 
 ## Start
@@ -58,11 +58,11 @@ profile of the repository's `docker-compose.yml`. What the connector does and wh
    **integration per provider** with your own OAuth app (client id/secret; callback URL
    `https://nango.example.com/oauth/callback`).
 
-5. In HyperLevel: **Agentur → Integrationen → Einrichtung → Nango** → „Selbst gehostet“, address and
+5. In NeatoOS: **Agentur → Integrationen → Einrichtung → Nango** → „Selbst gehostet“, address and
    secret key, **Verbindung testen**. Two ways to reach the instance:
    - the public URL (`https://nango.example.com`) – nothing else to set, or
    - inside the Docker network: `http://nango-server:3003` and tick **„Internes Netz erlauben“**
-     (HyperLevel blocks internal addresses unless an agency admin allows them). The browser still uses
+     (NeatoOS blocks internal addresses unless an agency admin allows them). The browser still uses
      the public URLs Nango generates (`NANGO_SERVER_URL`, `NANGO_PUBLIC_CONNECT_URL`).
 
 ## Updates and backups

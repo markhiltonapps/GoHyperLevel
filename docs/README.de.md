@@ -1,8 +1,8 @@
 [English](README.md) · **Deutsch**
 
-# HyperLevel-Dokumentation
+# NeatoOS-Dokumentation
 
-Alles zum Betreiben, Nutzen und Erweitern von HyperLevel – dem Open-Source-Business-OS, auf dem deine KI-Agenten arbeiten.
+Alles zum Betreiben, Nutzen und Erweitern von NeatoOS – dem Open-Source-Business-OS, auf dem deine KI-Agenten arbeiten.
 Neu hier? Starte mit [Auf den Server](../README.de.md#auf-den-server) oder probiere die [Live-Demo](https://demo.gohyperlevel.com/demo).
 
 Seiten mit deutscher Fassung öffnen hier auf Deutsch, die übrigen auf Englisch; **(DE)** heißt: bisher nur auf Deutsch. Übersetzungen sind willkommen ([so machst du mit](../CONTRIBUTING.md)).
@@ -16,7 +16,7 @@ Seiten mit deutscher Fassung öffnen hier auf Deutsch, die übrigen auf Englisch
 
 ## KI & Agenten
 
-- [HyperLevel Agent](agent.md) · [KI-Werkzeuge: Claude Code, Codex, Cursor, ChatGPT](ai-tools.md) · [Externe MCP-Server](mcp-client.md)
+- [NeatoOS Agent](agent.md) · [KI-Werkzeuge: Claude Code, Codex, Cursor, ChatGPT](ai-tools.md) · [Externe MCP-Server](mcp-client.md)
 - [KI-Anbieter mit eigenem Schlüssel](ai-providers.md) · [KI-Assistent](ai-assistant.de.md) · [KI-Workflow-Builder](workflow-ai.md)
 - [AI Studio](ai-studio.md) · [KI-Medien](genmedia.md) · [Funnel- & Website-KI](site-ai.md) · [Stimme](voice.md) · [Wissensgedächtnis (Cognee)](cognee.md)
 
@@ -65,7 +65,7 @@ Seiten mit deutscher Fassung öffnen hier auf Deutsch, die übrigen auf Englisch
 
 - [Aussehen & Themes](theming.md) · [Sprache der Oberfläche & Übersetzen](translating.md) · [Werkstatt, Plugins & Marktplatz](werkstatt.md)
 
-## Die eigene Firma mit HyperLevel führen
+## Die eigene Firma mit NeatoOS führen
 
 - [Company Playbook](company-playbook.md) · [Handbuch](handbook.de.md) · [Kurs: Deine Firma führen](kurs-firma-fuehren.de.md) · [Partnerprogramm](partner-program.de.md)
 

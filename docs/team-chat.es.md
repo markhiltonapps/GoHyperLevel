@@ -1,13 +1,13 @@
 [English](team-chat.md) · **Español**
 
 <a id="team-chat--talk-to-your-team-inside-hyperlevel"></a>
-# Chat del equipo: habla con tu equipo dentro de HyperLevel
+# Chat del equipo: habla con tu equipo dentro de NeatoOS
 
 El Chat del equipo es el mensajero interno de una subcuenta (y, si quieres, de toda la agencia): **canales**
 (públicos o privados), **mensajes directos y grupos pequeños**, **hilos**, reacciones con emoji, @menciones, archivos,
 mensajes fijados, búsqueda, indicadores de escritura y presencia. Está conectado con el CRM: al pegar un enlace a un
 contacto o a un ticket se muestra una **tarjeta en vivo**, `/aufgabe` crea una tarea, `/kontakt` comparte un contacto,
-`/agent` consulta en el canal al agente de HyperLevel. Las notificaciones llegan como contadores en la app, **web
+`/agent` consulta en el canal al agente de NeatoOS. Las notificaciones llegan como contadores en la app, **web
 push** y en la **app de Android**.
 
 Menú: **Chat del equipo** (`/app/team-chat`, área `teamchat` en los derechos de los miembros) con una insignia de no
@@ -24,7 +24,7 @@ no duplica otras piezas:
 | Contactos, empresas, tickets, Canvas, Wiki | Tarjetas en los mensajes (enlaces pegados a `/app/contacts/…`, `/app/tickets/…` etc., o el botón de compartir); un mensaje se puede guardar como **nota interna** en un contacto (*… → Guardar como nota en un contacto*). |
 | Puente con Slack | **Copia unidireccional** opcional de un canal al canal de Slack configurado en *Configuración → Más canales → Slack* (ver abajo). |
 | Web push, feed de Android | Tipo de push `chat`, tipo de evento del feed `chat`: consulta las notificaciones. |
-| Agente de HyperLevel | `/agent` ejecuta el agente con *tus* derechos; todo lo que quiera cambiar espera a *tu* clic. |
+| Agente de NeatoOS | `/agent` ejecuta el agente con *tus* derechos; todo lo que quiera cambiar espera a *tu* clic. |
 
 <a id="using-it"></a>
 ## Uso
@@ -70,7 +70,7 @@ intentarlo cuando se mira de nuevo la pestaña).
 | `/agent Wie viele Aufgaben sind überfällig?` | Publica tu pregunta y la respuesta del agente **en el canal: todos los que estén allí la leen**. El agente ve los últimos diez mensajes de ese canal como contexto (como datos, no como instrucciones) y tiene tus derechos. Lee libremente; si quiere **cambiar** algo (crear una oportunidad, enviar un mensaje …), el mensaje muestra "El agente quiere cambiar algo" con los botones **Ejecutar / Rechazar**: **solo quien preguntó puede confirmar**, una vez, para exactamente esos argumentos. El modo "automático" de los ajustes del agente no se usa nunca aquí: lo máximo que puede hacer es "preguntar". |
 
 Los comandos se ejecutan con los derechos propios de quien los lanza a través de las rutas normales, así que aparecen
-en el registro de auditoría como todo lo demás. El agente necesita que el agente de HyperLevel esté activado para la
+en el registro de auditoría como todo lo demás. El agente necesita que el agente de NeatoOS esté activado para la
 subcuenta y un modelo de texto (*Configuración → Agente de IA*, *Proveedor de IA*); si no, el comando responde de
 inmediato con ese motivo.
 
@@ -108,11 +108,11 @@ siempre sus mensajes y archivos.
 <a id="realtime-and-self-hosting"></a>
 ## Tiempo real y alojamiento propio
 
-* Un proceso de HyperLevel sirve los flujos (un hub en memoria); un reinicio hace que los navegadores se reconecten
+* Un proceso de NeatoOS sirve los flujos (un hub en memoria); un reinicio hace que los navegadores se reconecten
   solos (reintento de `EventSource` de 3 s) y el chat recarga lo que se perdió. Capacidad: 600 flujos abiertos, 8 por
   persona; un servidor lleno responde 503 (la pestaña lo reintenta cuando se mira de nuevo, sin reconectar cada 3 s);
   un latido cada 20 s evita que los proxies cierren flujos inactivos y descarta los muertos.
-* **Proxy inverso:** el flujo no debe almacenarse en búfer. HyperLevel envía `X-Accel-Buffering: no` y
+* **Proxy inverso:** el flujo no debe almacenarse en búfer. NeatoOS envía `X-Accel-Buffering: no` y
   `Cache-Control: no-transform`; con nginx, configura también `proxy_read_timeout` con generosidad (el latido es de
   20 s) y nunca actives el búfer de respuestas para `/api/team-chat/stream`. Si el
   flujo está bloqueado, el chat sigue funcionando (los mensajes aparecen tras enviar o recargar), pero no en vivo.

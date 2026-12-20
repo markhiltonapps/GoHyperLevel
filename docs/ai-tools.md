@@ -1,13 +1,13 @@
 # AI tools: Codex, Claude Code, Cursor, ChatGPT and Claude.ai
 
-HyperLevel has an [MCP server](api.md#mcp-server) at `https://<your-domain>/mcp`. Any MCP client can use it to work with your CRM: projects, contacts, companies, deals, tasks, the inbox, social posts, blog drafts, reports and more (340+ tools, all prefixed `ghl_`, plus `ghl_api` for every other route – see [ghl_api](#ghl_api-every-app-function)). Every change goes through the regular REST API, so permissions, validation and the audit log apply (path "MCP").
+NeatoOS has an [MCP server](api.md#mcp-server) at `https://<your-domain>/mcp`. Any MCP client can use it to work with your CRM: projects, contacts, companies, deals, tasks, the inbox, social posts, blog drafts, reports and more (340+ tools, all prefixed `ghl_`, plus `ghl_api` for every other route – see [ghl_api](#ghl_api-every-app-function)). Every change goes through the regular REST API, so permissions, validation and the audit log apply (path "MCP").
 
 There are two ways to connect:
 
 | | How | Good for |
 | --- | --- | --- |
 | **API key** | A key per tool and device, created with one click, sent as `Authorization: Bearer …` | Codex CLI and IDE extension, Claude Code, Cursor, scripts |
-| **OAuth** | The app opens the HyperLevel login, you pick the sub-account and allow access – no key to copy | ChatGPT (developer mode connectors), Claude.ai / Claude Desktop custom connectors, `codex mcp login`, Claude Code |
+| **OAuth** | The app opens the NeatoOS login, you pick the sub-account and allow access – no key to copy | ChatGPT (developer mode connectors), Claude.ai / Claude Desktop custom connectors, `codex mcp login`, Claude Code |
 
 ## Less context: compact mode
 
@@ -15,11 +15,11 @@ There are two ways to connect:
 
 ## Skills, background tasks and confirmations
 
-HyperLevel speaks MCP revision 2026-07-28 with three of its new extensions – clients that support them (Claude and Claude Code) use them on their own:
+NeatoOS speaks MCP revision 2026-07-28 with three of its new extensions – clients that support them (Claude and Claude Code) use them on their own:
 
 - **Skills:** the server brings its own instructions – how to work with sub-accounts, invoices (GoBD), deals, appointments, social posts and saving insights. The client loads a skill only when it needs it, so it costs no context. **Your own skills:** create a wiki space named **Skills** in a sub-account; every page in it becomes a skill (title = name, first paragraph = when to use it). That is how an agency teaches the assistant its own processes, without code.
 - **Background tasks:** images, videos, audio, transcriptions and migrations run as a task – the assistant gets a ticket, you keep chatting, and it fetches the result when it is ready.
-- **Confirmation:** before sending, deleting, paying or publishing, the client shows a question from HyperLevel ("„Projektdatei löschen“ ausführen?"), deleting needs `LÖSCHEN` typed in. This also covers compact mode, where every tool runs through `ghl_execute`.
+- **Confirmation:** before sending, deleting, paying or publishing, the client shows a question from NeatoOS ("„Projektdatei löschen“ ausführen?"), deleting needs `LÖSCHEN` typed in. This also covers compact mode, where every tool runs through `ghl_execute`.
 - **File uploads (beta):** `ghl_upload_file` takes a file straight from the client, not through the chat. Claude only sends files to connectors from its directory, so for now this works with clients that send `file.data`.
 
 Details for developers: [MCP 2026-07-28](api.md#mcp-2026-07-28-skills-tasks-confirmations-file-uploads).
@@ -37,7 +37,7 @@ The page shows your exact MCP address, copy-paste setup for every tool (with the
 2. **Schlüssel erzeugen** creates a key named "Codex – Laptop". It is shown **only once** – set it up right away or store it in your password manager.
 3. **Verbindung testen** runs a real MCP `initialize` + `tools/list` against your instance with that key, exactly like Codex or Claude Code would, and shows the server, protocol version and number of tools.
 
-HyperLevel stores only a SHA-256 hash of each key.
+NeatoOS stores only a SHA-256 hash of each key.
 
 ## Codex (CLI and IDE extension)
 
@@ -61,14 +61,14 @@ The same with one command:
 codex mcp add gohigh --url https://<your-domain>/mcp --bearer-token-env-var GOHIGH_API_KEY
 ```
 
-Without a key, Codex can sign in via OAuth (dynamic client registration + PKCE, the HyperLevel consent screen opens in the browser):
+Without a key, Codex can sign in via OAuth (dynamic client registration + PKCE, the NeatoOS consent screen opens in the browser):
 
 ```bash
 codex mcp add gohigh --url https://<your-domain>/mcp
 codex mcp login gohigh
 ```
 
-Check with `codex mcp list`, then ask Codex e.g. "Which tasks are open in HyperLevel?".
+Check with `codex mcp list`, then ask Codex e.g. "Which tasks are open in NeatoOS?".
 
 > The format was checked against the [openai/codex](https://github.com/openai/codex) source (`codex-rs/config/src/mcp_types.rs`, `codex-rs/cli/src/mcp_cmd.rs`): streamable HTTP servers take `url` plus `bearer_token_env_var` (alternatively `http_headers` / `env_http_headers`); `codex mcp add <name> --url <url> --bearer-token-env-var <VAR>` writes the same entry; `codex mcp login <name>` does the OAuth flow. The full reference lives at developers.openai.com/codex (config reference).
 
@@ -100,20 +100,20 @@ Then enable "gohigh" under Cursor Settings → MCP.
 ## ChatGPT (connectors / apps, developer mode)
 
 1. ChatGPT → Settings → **Apps & Connectors** → Advanced → turn on **Developer mode** (availability depends on your ChatGPT plan).
-2. **Create**: name "HyperLevel", MCP server URL `https://<your-domain>/mcp`, authentication **OAuth**. No client ID or secret – ChatGPT registers itself (RFC 7591).
-3. ChatGPT opens the HyperLevel login: sign in, choose the sub-account (admins can also choose the whole agency), choose "read & write" or "read only", **Zulassen** (allow).
+2. **Create**: name "NeatoOS", MCP server URL `https://<your-domain>/mcp`, authentication **OAuth**. No client ID or secret – ChatGPT registers itself (RFC 7591).
+3. ChatGPT opens the NeatoOS login: sign in, choose the sub-account (admins can also choose the whole agency), choose "read & write" or "read only", **Zulassen** (allow).
 4. In a chat, pick the connector via "+" → Developer mode.
 
 ## Claude.ai and Claude Desktop (custom connectors)
 
 1. Claude → Settings → **Connectors** → **Add custom connector**.
-2. Name "HyperLevel", URL `https://<your-domain>/mcp`, leave OAuth client ID/secret empty.
-3. **Connect** → HyperLevel login → choose sub-account (or agency) → allow.
+2. Name "NeatoOS", URL `https://<your-domain>/mcp`, leave OAuth client ID/secret empty.
+3. **Connect** → NeatoOS login → choose sub-account (or agency) → allow.
 4. Enable the connector in a chat under "Search and tools".
 
 ## Claude-Projekte umziehen
 
-Move your Claude work into HyperLevel – one sub-account per project, with its instructions, knowledge files and chat links:
+Move your Claude work into NeatoOS – one sub-account per project, with its instructions, knowledge files and chat links:
 
 1. **Connect with agency scope.** Add the custom connector as above; on the consent screen (`/app/oauth-consent`) sign in as an
    admin, pick **Ganze Agentur** (agency) and **read & write**. Only an agency connection sees `ghl_import_claude_project`.
@@ -144,7 +144,7 @@ MCP tools: `ghl_upload_files` (`files: [{path, content}` or `{path, data: Base64
 
 ## ghl_api: every app function
 
-`ghl_api` calls any REST route of HyperLevel – everything there is no dedicated tool for: `{method: GET|POST|PUT|PATCH|DELETE,
+`ghl_api` calls any REST route of NeatoOS – everything there is no dedicated tool for: `{method: GET|POST|PUT|PATCH|DELETE,
 path: "/api/…", location_id?, body?}`. `ghl_api_routes` `{query?, method?, module?, limit?}` finds the route first – live from the router,
 so every module (also future ones) is in it, with the API reference's short description and the area a login needs (e.g. "formular
 einsendungen" → `GET /api/forms/:id/submissions`); denied routes never show up. It runs with the connection's own rights and nothing more: a sub-account key or connection
@@ -153,11 +153,11 @@ Never reachable through it: sign-in (`/api/auth/*`), people (`/api/users`, `/api
 and agency keys, AI tool keys (also the agency's), AI providers and personal AI subscriptions, OAuth apps and grants (`/api/oauth`, `/api/mcp-oauth`, any `…/oauth/…`), agency sign-in and SSO
 settings, invitations and sign-in links, device pairing and push tokens, secret rotation, the cloud team, console and export, and
 database backups (`/api/admin/backup(s)`, offsite backups). Paths are checked after resolving `..`, repeated slashes and escapes, as
-the router sees them. The HyperLevel Agent treats a `GET` as a read and everything else as a change that needs confirmation.
+the router sees them. The NeatoOS Agent treats a `GET` as a read and everything else as a change that needs confirmation.
 
 ## AGENTS.md / CLAUDE.md
 
-The KI-Werkzeuge page has a ready-made snippet for your repositories' `AGENTS.md` (Codex) or `CLAUDE.md` (Claude Code). It tells the agent which HyperLevel tools exist (project profile, contacts, deals, tasks, inbox, drafts), which sub-account the connection is scoped to, that `ghl_send_message` really sends (ask first), and to link its Codex task or Claude session to the project with `ghl_update_project` (`codex_sessions` / `claude_sessions`).
+The KI-Werkzeuge page has a ready-made snippet for your repositories' `AGENTS.md` (Codex) or `CLAUDE.md` (Claude Code). It tells the agent which NeatoOS tools exist (project profile, contacts, deals, tasks, inbox, drafts), which sub-account the connection is scoped to, that `ghl_send_message` really sends (ask first), and to link its Codex task or Claude session to the project with `ghl_update_project` (`codex_sessions` / `claude_sessions`).
 
 ## Connected apps and revoking
 
@@ -183,7 +183,7 @@ A connection also ends by itself when the login that allowed it is deleted, lose
 - The consent screen shows where the code will be sent and warns about unknown addresses (known: ChatGPT, Claude, local apps, Cursor, VS Code). Only allow access when you started the connection yourself.
 - Keys never create keys, and keys or tokens can't approve OAuth requests – only a person signed in to the browser can.
 
-Reverse proxy: `/mcp`, `/oauth/*` and `/.well-known/oauth-*` must reach HyperLevel (they do when the whole domain is proxied).
+Reverse proxy: `/mcp`, `/oauth/*` and `/.well-known/oauth-*` must reach NeatoOS (they do when the whole domain is proxied).
 
 Endpoints for developers: [docs/api.md](api.md#oauth-for-mcp-clients).
 

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App } from '../core/app.js';
 import type { Ctx } from '../core/http.js';
 import { addDaysYmd, hmInTz, ymdInTz, zonedToUtc } from '../core/time.js';
@@ -8,7 +9,7 @@ import { callRoute } from './route-call.js';
  * Brennpunkte und nächste Schritte – the companion's briefing (Fokus-Modus mit Companion, docs/living-boards.md#fokus-modus-mit-companion).
  * Rules only, so it works without AI: every signal is read through the viewer's own API routes (same guards, rights and SaaS
  * plan as their pages – a route they may not open simply adds nothing), ranked by urgency × impact, the top five kept. Each
- * hotspot carries a widget for the focus view and, where it makes sense, one concrete next step: a prompt for the HyperLevel
+ * hotspot carries a widget for the focus view and, where it makes sense, one concrete next step: a prompt for the NeatoOS
  * Agent (which still asks before anything goes out) or a page to open. A prompt never carries third-party text (contact names,
  * subjects, titles – they could hold instructions): it names the record as the agent's selected record (`entity`, read through
  * its ui_context as data), only the label people see names it. Never writes anything.
@@ -53,7 +54,7 @@ export interface BriefingCore {
 export const MAX_HOTSPOTS = 5;
 export const MAX_STEPS = 3;
 
-const euro = (v: number, lang: Lang) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+const euro = (v: number, lang: Lang) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { style: 'currency', currency: defaultCurrency(), maximumFractionDigits: 0 }).format(v || 0);
 const nameOf = (c: any) => [c?.first_name, c?.last_name].filter(Boolean).join(' ') || c?.contact_name || c?.name || c?.email || c?.phone || '';
 const clip = (s: unknown, n: number) => {
   const t = String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();

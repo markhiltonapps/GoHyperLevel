@@ -156,7 +156,7 @@ export default {
   'Lagerort umbenennen': 'Renombrar ubicación',
   'z. B. Regal A, Transporter': 'p. ej., Estantería A, furgoneta',
   'Automatischer Warenausgang': 'Salida automática de mercancías',
-  'Wenn eine Rechnung bezahlt (oder versendet) wird, bucht HyperLevel die Positionen aus dem Lager aus. Eine Position wird einem Artikel zugeordnet über die Artikelnummer im Text (z. B. „[KAFFEE-500]“), das verknüpfte Produkt oder den Artikelnamen. Bei Zweifeln wird nichts geraten – die Position bleibt unberührt. Jede Rechnung wird nur einmal ausgebucht.': 'Cuando una factura se paga (o se envía), HyperLevel da de baja las líneas del almacén. Una línea se asigna a un artículo mediante el número de artículo del texto (p. ej., “[CAFE-500]”), el producto vinculado o el nombre del artículo. En caso de duda no se adivina nada: la línea no se toca. Cada factura se da de baja una sola vez.',
+  'Wenn eine Rechnung bezahlt (oder versendet) wird, bucht NeatoOS die Positionen aus dem Lager aus. Eine Position wird einem Artikel zugeordnet über die Artikelnummer im Text (z. B. „[KAFFEE-500]“), das verknüpfte Produkt oder den Artikelnamen. Bei Zweifeln wird nichts geraten – die Position bleibt unberührt. Jede Rechnung wird nur einmal ausgebucht.': 'Cuando una factura se paga (o se envía), NeatoOS da de baja las líneas del almacén. Una línea se asigna a un artículo mediante el número de artículo del texto (p. ej., “[CAFE-500]”), el producto vinculado o el nombre del artículo. En caso de duda no se adivina nada: la línea no se toca. Cada factura se da de baja una sola vez.',
   'Ausbuchen, wenn die Rechnung …': 'Dar de baja cuando la factura …',
   'bezahlt ist': 'esté pagada',
   'versendet wird': 'se envíe',

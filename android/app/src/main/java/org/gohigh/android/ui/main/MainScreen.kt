@@ -152,7 +152,7 @@ private fun OfflineScreen(error: String, onRetry: () -> Unit) {
         Text("Keine Verbindung", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(6.dp))
         Text(
-            "HyperLevel ist gerade nicht erreichbar. Deine Widgets zeigen weiter die letzten Daten.",
+            "NeatoOS ist gerade nicht erreichbar. Deine Widgets zeigen weiter die letzten Daten.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -170,7 +170,7 @@ private fun MenuFab(modifier: Modifier, onClick: () -> Unit) {
         modifier = modifier.size(44.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Brand.Gradient).alpha(0.95f).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.ic_logo_mark), contentDescription = "HyperLevel-Menü", tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.ic_logo_mark), contentDescription = "NeatoOS-Menü", tint = Color.White, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -186,7 +186,7 @@ private fun AppMenuSheet(onDismiss: () -> Unit, onAction: (MenuAction) -> Unit) 
                 LogoBadge(40.dp)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(user?.name?.ifBlank { null } ?: "HyperLevel", style = MaterialTheme.typography.titleMedium)
+                    Text(user?.name?.ifBlank { null } ?: "NeatoOS", style = MaterialTheme.typography.titleMedium)
                     Text(android.net.Uri.parse(g.settings.baseUrl).host ?: g.settings.baseUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

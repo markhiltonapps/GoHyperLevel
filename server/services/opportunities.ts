@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { id, now } from '../core/util.js';
@@ -41,10 +42,10 @@ export function cleanCloseDate(v: unknown): string | null {
   return s;
 }
 
-/** ISO 4217 code in capitals, checked against what the runtime knows; empty = euro. */
+/** ISO 4217 code in capitals, checked against what the runtime knows; empty = the sub-account's currency (core/currency.ts). */
 export function cleanCurrency(v: unknown): string {
   const c = String(v ?? '').trim().toUpperCase();
-  if (!c) return 'EUR';
+  if (!c) return defaultCurrency();
   try {
     if (!/^[A-Z]{3}$/.test(c)) throw new Error();
     new Intl.NumberFormat('de-DE', { style: 'currency', currency: c });

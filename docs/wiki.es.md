@@ -3,12 +3,12 @@
 <a id="wiki--team-knowledge-next-to-the-crm"></a>
 # Wiki: el conocimiento del equipo junto al CRM
 
-El Wiki es la base de conocimiento interna de HyperLevel: **espacios** con un **árbol de páginas anidado**, páginas
+El Wiki es la base de conocimiento interna de NeatoOS: **espacios** con un **árbol de páginas anidado**, páginas
 escritas en Markdown con vista previa en vivo, listas de verificación que puedes marcar, tablas y avisos, y **tarjetas
 en vivo** que muestran un contacto, una oportunidad, una tarea, un ticket o un tablero de Canvas con sus datos
 *actuales*. Se menciona a los compañeros con @, las páginas tienen comentarios, historial de versiones con
 restauración, favoritos, búsqueda de texto completo, plantillas, importación y exportación (Markdown, PDF), enlaces
-para compartir de solo lectura y publicación con un clic en el centro de ayuda público. El agente de HyperLevel,
+para compartir de solo lectura y publicación con un clic en el centro de ayuda público. El agente de NeatoOS,
 Claude y ChatGPT leen y escriben páginas mediante MCP.
 
 Menú: **Wiki** (`/app/wiki`, área `wiki` en los derechos de los miembros). Sin servicio adicional ni paquete npm: el
@@ -25,7 +25,7 @@ No sustituye a las piezas que ya existen: se conecta con ellas.
 | Notas internas | Los mensajes del chat se pueden guardar como nota en un contacto; las páginas del wiki son internas del equipo. |
 | Tareas | Las páginas enlazan tareas por ID (`card:task:ID`); el Wiki nunca es propietario de tareas. Las listas de verificación de una página son texto, no tareas: la “Encontrar tareas” de la ayuda de IA las produce, `/aufgabe` en el Chat del equipo crea tareas reales. |
 | Web push, feed de Android | Las menciones y los comentarios notifican (tipo de push `wiki`, ver abajo). |
-| Agente de HyperLevel, MCP | Tres herramientas (`ghl_wiki_search`, `ghl_wiki_get`, `ghl_wiki_upsert_page`), consulta [api.md](api.md#wiki--team-chat). |
+| Agente de NeatoOS, MCP | Tres herramientas (`ghl_wiki_search`, `ghl_wiki_get`, `ghl_wiki_upsert_page`), consulta [api.md](api.md#wiki--team-chat). |
 
 <a id="using-it"></a>
 ## Uso

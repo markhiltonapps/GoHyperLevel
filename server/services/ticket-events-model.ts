@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import { bad } from '../core/http.js';
 
 /**
@@ -79,7 +80,7 @@ export function cleanEvent(b: Record<string, any>, partial = false): Partial<Tic
   }
   if (has('ends_at')) out.ends_at = isoOrNull(b.ends_at, 'Ende');
   if (has('currency')) {
-    const c = String(b.currency ?? 'EUR').toUpperCase();
+    const c = String(b.currency ?? defaultCurrency()).toUpperCase();
     if (!(CURRENCIES as readonly string[]).includes(c)) throw bad(`Währung: ${CURRENCIES.join(', ')}`);
     out.currency = c;
   }

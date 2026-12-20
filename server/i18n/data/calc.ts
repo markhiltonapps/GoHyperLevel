@@ -17,7 +17,7 @@ interface CalcDict {
 export const CALC_TEXTS: CalcDict = {
   en: {
     // The input spec (calc-spec.ts): descriptions of objects and fields – the JSON schema and the tooltips of the web app
-    'HyperLevel Gewinnrechner': 'HyperLevel profit calculator',
+    'NeatoOS Gewinnrechner': 'NeatoOS profit calculator',
     '{v0} [{v1}]': '{v0} [{v1}]',
     'Eingaben des Gewinnrechners': 'Inputs of the profit calculator',
     'Preismodell': 'Pricing model',
@@ -245,9 +245,9 @@ export const CALC_TEXTS: CalcDict = {
     'Break-even vor Steuern ab {v0} Kunde{v1} (Umsatz netto {v2} pro Monat bei Fixkosten von {v3}). Schätzung, keine Steuerberatung.': 'Break-even before tax from {v0} customer{v1} (net revenue {v2} per month with fixed costs of {v3}). Estimate, not tax advice.',
     ', nach Steuern und Vorsorge ab {v0}': ', after tax and provision from {v0}',
     // Presets (calc-presets.ts): names and descriptions
-    'HyperLevel Staffel (Vorschlag)': 'HyperLevel tiers (proposal)',
+    'NeatoOS Staffel (Vorschlag)': 'NeatoOS tiers (proposal)',
     'Preisstaffeln nach Teamgröße (Solo 49 €, Team 99 €, Firma 199 €) und Agentur-Stufen (Start 99 €, Pro 249 €, SaaS 449 €), je mit enthaltenen Standorten, Stufenpreis und Deckel. Der Kunden-Mix verteilt auf die Tarife; alle Preise sind frei änderbar.': 'Price tiers by team size (Solo €49, Team €99, Company €199) and agency levels (Start €99, Pro €249, SaaS €449), each with included locations, tier price and cap. The customer mix spreads across the plans; all prices can be changed freely.',
-    'HyperLevel Standort-Modell (49 € inkl. 3 Standorte, +10 €, Deckel 499 €)': 'HyperLevel location model (€49 incl. 3 locations, +€10, cap €499)',
+    'NeatoOS Standort-Modell (49 € inkl. 3 Standorte, +10 €, Deckel 499 €)': 'NeatoOS location model (€49 incl. 3 locations, +€10, cap €499)',
     '49 € pro Firma und Monat mit 3 Standorten inklusive, jeder weitere Standort 10 €, höchstens 499 €. Die Verteilung der Standorte pro Kunde zeigt, wie der Deckel wirkt.': '€49 per company and month with 3 locations included, each additional location €10, at most €499. The distribution of locations per customer shows how the cap works.',
     'SaaS pro Nutzer': 'SaaS per user',
     'Klassisches Abo pro Platz: 12 € pro Nutzer und Monat, im Schnitt 8 Nutzer pro Kunde, Kosten steigen mit der Nutzerzahl (KI, Hosting). Die Spalten verändern den Preis pro Nutzer.': 'Classic per-seat subscription: €12 per user and month, on average 8 users per customer, costs grow with the number of users (AI, hosting). The columns change the price per user.',
@@ -262,7 +262,7 @@ export const CALC_TEXTS: CalcDict = {
   },
   es: {
     // The input spec (calc-spec.ts): descriptions of objects and fields – the JSON schema and the tooltips of the web app
-    'HyperLevel Gewinnrechner': 'Calculadora de beneficios de HyperLevel',
+    'NeatoOS Gewinnrechner': 'Calculadora de beneficios de NeatoOS',
     '{v0} [{v1}]': '{v0} [{v1}]',
     'Eingaben des Gewinnrechners': 'Datos de entrada de la calculadora de beneficios',
     'Preismodell': 'Modelo de precios',
@@ -490,9 +490,9 @@ export const CALC_TEXTS: CalcDict = {
     'Break-even vor Steuern ab {v0} Kunde{v1} (Umsatz netto {v2} pro Monat bei Fixkosten von {v3}). Schätzung, keine Steuerberatung.': 'Punto de equilibrio antes de impuestos a partir de {v0} cliente{v1} (ingresos netos de {v2} al mes con costes fijos de {v3}). Estimación, no asesoramiento fiscal.',
     ', nach Steuern und Vorsorge ab {v0}': ', después de impuestos y previsión a partir de {v0}',
     // Presets (calc-presets.ts): names and descriptions
-    'HyperLevel Staffel (Vorschlag)': 'HyperLevel por escalas (propuesta)',
+    'NeatoOS Staffel (Vorschlag)': 'NeatoOS por escalas (propuesta)',
     'Preisstaffeln nach Teamgröße (Solo 49 €, Team 99 €, Firma 199 €) und Agentur-Stufen (Start 99 €, Pro 249 €, SaaS 449 €), je mit enthaltenen Standorten, Stufenpreis und Deckel. Der Kunden-Mix verteilt auf die Tarife; alle Preise sind frei änderbar.': 'Escalas de precio por tamaño de equipo (Solo 49 €, Team 99 €, Empresa 199 €) y niveles de agencia (Start 99 €, Pro 249 €, SaaS 449 €), cada una con ubicaciones incluidas, precio por escala y tope. El reparto de clientes se distribuye entre las tarifas; todos los precios se pueden cambiar libremente.',
-    'HyperLevel Standort-Modell (49 € inkl. 3 Standorte, +10 €, Deckel 499 €)': 'HyperLevel por ubicación (49 € con 3 ubicaciones incluidas, +10 €, tope 499 €)',
+    'NeatoOS Standort-Modell (49 € inkl. 3 Standorte, +10 €, Deckel 499 €)': 'NeatoOS por ubicación (49 € con 3 ubicaciones incluidas, +10 €, tope 499 €)',
     '49 € pro Firma und Monat mit 3 Standorten inklusive, jeder weitere Standort 10 €, höchstens 499 €. Die Verteilung der Standorte pro Kunde zeigt, wie der Deckel wirkt.': '49 € por empresa y mes con 3 ubicaciones incluidas, cada ubicación adicional 10 €, como máximo 499 €. La distribución de las ubicaciones por cliente muestra cómo actúa el tope.',
     'SaaS pro Nutzer': 'SaaS por usuario',
     'Klassisches Abo pro Platz: 12 € pro Nutzer und Monat, im Schnitt 8 Nutzer pro Kunde, Kosten steigen mit der Nutzerzahl (KI, Hosting). Die Spalten verändern den Preis pro Nutzer.': 'Suscripción clásica por puesto: 12 € por usuario y mes, de media 8 usuarios por cliente; los costes crecen con el número de usuarios (IA, hosting). Las columnas cambian el precio por usuario.',

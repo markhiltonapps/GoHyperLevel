@@ -9,7 +9,7 @@ import { STYLE_DEFAULTS, type StyleInput } from './look';
 // --- labels (German = message ids of the `look` namespace, web/src/i18n/en/look.ts) ---------------------------------
 
 export const SURFACE_LABEL: Record<Surface, [string, string]> = {
-  standard: ['Standard', 'Feiner Rahmen, klare Flächen – so kennst du HyperLevel.'],
+  standard: ['Standard', 'Feiner Rahmen, klare Flächen – so kennst du NeatoOS.'],
   flat: ['Flach', 'Ohne Rahmen und Schatten, nur ruhige Flächen.'],
   classic: ['Klassisch', 'Rahmen mit leichtem Schatten, wie ein Desktop-Programm.'],
   soft: ['Weich', 'Große Rundungen und weiche, schwebende Schatten.'],
@@ -46,7 +46,7 @@ const preset = (id: string, name: string, blurb: string, s: Partial<StyleInput>)
 
 /** One click sets every style key (colours, density and font size stay as they are). */
 export const LOOK_PRESETS: LookPreset[] = [
-  preset('standard', 'Standard', 'Das gewohnte HyperLevel: Rahmen, klare Flächen, Systemschrift.', {}),
+  preset('standard', 'Standard', 'Das gewohnte NeatoOS: Rahmen, klare Flächen, Systemschrift.', {}),
   preset('minimal', 'Minimal', 'Flach und nahtlos – nichts lenkt vom Inhalt ab.', { surface: 'flat', typeface: 'modern', side_style: 'blend', header: 'clear' }),
   preset('classic', 'Klassisch', 'Rahmen und zarte Schatten wie ein Desktop-Programm.', { surface: 'classic', typeface: 'humanist' }),
   preset('soft', 'Weich', 'Große Rundungen, schwebende Leisten, sanfter Verlauf.', { surface: 'soft', typeface: 'rounded', side_style: 'floating', header: 'floating', backdrop: 'gradient' }),

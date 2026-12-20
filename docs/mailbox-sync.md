@@ -2,19 +2,19 @@
 
 # Mailbox sync: Gmail and Outlook / Microsoft 365
 
-HyperLevel can work with a mailbox **natively through the official APIs** of Google (Gmail API) and Microsoft (Graph) –
+NeatoOS can work with a mailbox **natively through the official APIs** of Google (Gmail API) and Microsoft (Graph) –
 no IMAP, no SMTP passwords. (The older [IMAP sync](self-hosting.md#connect-an-e-mail-mailbox-gmail) stays for any other
 provider.)
 
 - **Inbox, sent mail and drafts** become conversations and messages: the contact is matched by e-mail address, threads,
   attachments, labels/folders and the read, star and archive state come along.
-- **Both ways:** archive, label, mark read/unread and star in HyperLevel – and it happens in Gmail/Outlook, and the other
+- **Both ways:** archive, label, mark read/unread and star in NeatoOS – and it happens in Gmail/Outlook, and the other
   way round. Drafts too: create, edit, send and delete in either place.
-- **Answer from HyperLevel through your own mailbox**, in the same thread (Gmail `threadId` + `In-Reply-To`/`References`,
+- **Answer from NeatoOS through your own mailbox**, in the same thread (Gmail `threadId` + `In-Reply-To`/`References`,
   Graph `createReply`), with signature, attachments, a draft or **scheduled send**.
 - **Push** where possible (Gmail → Cloud Pub/Sub, Graph change notifications), otherwise a poll every 3 minutes.
 - **Workflow e-mails** can optionally go out through a connected mailbox (provider *Verbundenes Postfach*).
-- **MCP tools** `ghl_mailbox_list`, `ghl_mail_search`, `ghl_mail_draft`, `ghl_mail_send` for the HyperLevel Agent, Claude and Codex.
+- **MCP tools** `ghl_mailbox_list`, `ghl_mail_search`, `ghl_mail_draft`, `ghl_mail_send` for the NeatoOS Agent, Claude and Codex.
 
 Contents: [Setup](#setup-for-the-agency-once) · [Connecting](#connecting-a-mailbox) · [How the sync works](#how-the-sync-works) ·
 [Sending](#sending-and-drafts) · [Push](#push-notifications) · [Policy and review](#google-restricted-scopes-and-what-to-do-about-them) ·
@@ -55,7 +55,7 @@ Only for **push** (optional, see below) there are server-to-server addresses –
    - plus `openid` and `email` (already there for calendar/SSO).
 3. Decide how the app is published – this matters, see [below](#google-restricted-scopes-and-what-to-do-about-them).
 
-HyperLevel asks for exactly the scopes of the chosen **access level** when somebody connects:
+NeatoOS asks for exactly the scopes of the chosen **access level** when somebody connects:
 
 | Access level | Gmail scopes | Microsoft Graph scopes (delegated) |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ HyperLevel asks for exactly the scopes of the chosen **access level** when someb
 | **Send only** – no sync (for workflow e-mails) | `gmail.send` | `Mail.Send`, `offline_access` |
 | Shared mailbox (Microsoft) | – | the `.Shared` variants: `Mail.ReadWrite.Shared`, `Mail.Send.Shared` (or `Mail.Read.Shared`) |
 
-Google lets people untick single permissions on the consent screen; if a required one is missing HyperLevel revokes the
+Google lets people untick single permissions on the consent screen; if a required one is missing NeatoOS revokes the
 grant and asks to connect again with all of them.
 
 ### Microsoft: app registration
@@ -124,11 +124,11 @@ Spam / Junk and Trash / Deleted Items are never imported.
 | Bodies | `format=full`, charset-aware, plain text preferred | `Prefer: outlook.body-content-type="text"` |
 
 - A long first import is spread over several runs (about 150 messages each) and resumes where it stopped.
-- **Mapping:** one conversation per contact (as everywhere in HyperLevel); each remote message is one message in it. A
+- **Mapping:** one conversation per contact (as everywhere in NeatoOS); each remote message is one message in it. A
   `mailbox_messages` row keeps thread id, folder, labels, read/star flags, attachments and the RFC `Message-ID`.
-- **Same mail twice** (a copy in a second mailbox, a mail sent from HyperLevel, a workflow e-mail coming back from *Sent*) is
+- **Same mail twice** (a copy in a second mailbox, a mail sent from NeatoOS, a workflow e-mail coming back from *Sent*) is
   recognised by `Message-ID` / provider id and linked, not duplicated.
-- **Flags, both ways.** Read, star, archive and labels you change in HyperLevel are applied to our copy at once and queued for the
+- **Flags, both ways.** Read, star, archive and labels you change in NeatoOS are applied to our copy at once and queued for the
   provider (an outbox with retries and back-off; a pending change is never overwritten by an older provider state). Changes
   at the provider arrive with the next sync/push. Opening a conversation marks its mail as read at the provider too.
   Archiving = Gmail: remove `INBOX`; Outlook: move to the *Archive* folder. Starring = Gmail `STARRED`; Outlook flag.
@@ -160,14 +160,14 @@ send got no answer at all (a timeout, a connection lost while waiting) it is not
 already: it is marked failed with a note to look in *Sent*; the same happens to a mail the server was sending when it crashed
 or restarted – after 30 minutes in *sending* it is marked failed with that note, never sent again automatically), and
 **drafts that live in the mailbox**: create, change, send
-and delete work in HyperLevel and show up in Gmail/Outlook, and drafts written there appear here (an edit in Gmail gives the
+and delete work in NeatoOS and show up in Gmail/Outlook, and drafts written there appear here (an edit in Gmail gives the
 draft a new message id – the mapping follows).
 
-**Open and click tracking (opt-in).** With *Öffnungen und Klicks verfolgen* switched on for the mailbox, mail sent from HyperLevel
+**Open and click tracking (opt-in).** With *Öffnungen und Klicks verfolgen* switched on for the mailbox, mail sent from NeatoOS
 through it (new mail, replies, scheduled sends) carries the same pixel and tracked links as campaign mail; the reply composer
 has a switch to send a single mail untracked. Off by default, because tracking 1:1 mail may need the recipient's consent. Only
 people count – Apple Mail, image proxies and link scanners are recognised and shown as "+N maschinell". Not tracked: drafts,
-the text part, mail sent outside HyperLevel. Details and privacy: [docs/email-tracking.md](email-tracking.md).
+the text part, mail sent outside NeatoOS. Details and privacy: [docs/email-tracking.md](email-tracking.md).
 
 Attachments: up to 10 files, 8 MB together per mail. Outlook files over 3 MB go through an upload session. Downloads of
 received attachments are streamed from the provider on demand and always served as a plain download (`octet-stream`,
@@ -194,19 +194,19 @@ shows up in seconds.
    Push* (`https://…/hooks/mailbox/gmail?key=…`).
 3. Recommended: enable **authentication** on the subscription with a service account (give Pub/Sub's service agent the role
    *Service Account Token Creator* on it) and an audience (default: the endpoint URL without the key). Enter the
-   **service account** (and a custom audience, if you set one) in the card. HyperLevel then verifies the Google-signed OpenID
+   **service account** (and a custom audience, if you set one) in the card. NeatoOS then verifies the Google-signed OpenID
    token on every call: signature (Google's published keys), issuer, expiry, **audience**, verified e-mail =
    the pinned **service account**. Without a service account only the shared secret in the URL is checked (constant-time
    comparison; rotate it with *Schlüssel erneuern*).
 4. Enter the **topic** in the card and save. Every Gmail mailbox then starts a `users.watch` (also via *Einstellungen → Push
-   (neu) einrichten*); HyperLevel renews it before the seven days are over.
+   (neu) einrichten*); NeatoOS renews it before the seven days are over.
 
 A push is only a hint ("something changed", the history id); the sync itself reads through the API. Unknown addresses,
 duplicate deliveries and unreadable bodies are acknowledged and ignored.
 
 ### Microsoft Graph change notifications
 
-Needs a **public https address** (`PGHL_BASE_URL`). HyperLevel creates one subscription per mailbox on `me/messages` (or
+Needs a **public https address** (`PGHL_BASE_URL`). NeatoOS creates one subscription per mailbox on `me/messages` (or
 `users/<shared>/messages`) with a random **`clientState`** (sealed), answers Microsoft's **validation handshake** (the
 `validationToken` is echoed as plain text) and accepts notifications only with the matching `clientState` (otherwise `401`).
 Subscriptions live less than 3 days; they are renewed in the background, and the **lifecycle** endpoint handles
@@ -216,7 +216,7 @@ cannot be created (no public address, firewall) the mailbox is polled and the ca
 ## Google restricted scopes and what to do about them
 
 Google classifies Gmail scopes: **`gmail.modify` and `gmail.readonly` are "restricted"**, `gmail.send` is "sensitive".
-For a **public production app** that stores restricted-scope data on a server (which HyperLevel does), Google requires
+For a **public production app** that stores restricted-scope data on a server (which NeatoOS does), Google requires
 **OAuth app verification plus an annual security assessment (CASA, by an approved assessor)** – real effort and cost, and
 the rules change, so check Google's current requirements before you plan around this.
 
@@ -232,7 +232,7 @@ What that means for you:
 
 For a self-hosting agency the usual answer is *Testing* (reconnect weekly) or *Internal*. An unverified production app is
 limited to 100 users with a warning screen. The consent screen needs an app name, support e-mail and an authorised domain;
-none of this is a HyperLevel limitation – it is Google's policy for Gmail data.
+none of this is a NeatoOS limitation – it is Google's policy for Gmail data.
 
 ## Microsoft permissions and admin consent
 
@@ -245,7 +245,7 @@ Microsoft Graph **delegated mail permissions need no special review** from Micro
   `https://login.microsoftonline.com/<tenant>/adminconsent?client_id=<application id>`. The connect flow then works for every
   user of that tenant.
 - **Shared mailboxes** need the `.Shared` scopes *and* that the signed-in person has **Full Access** (read/manage) or
-  **Send As / Send on Behalf** (send) on the mailbox in the Exchange admin center. HyperLevel checks access when connecting.
+  **Send As / Send on Behalf** (send) on the mailbox in the Exchange admin center. NeatoOS checks access when connecting.
 
 Tenant setting: `common` accepts work and personal accounts, `organizations` only work accounts, or enter a tenant id.
 The client secret of the app expires (at most 24 months) – create a new one before.
@@ -267,7 +267,7 @@ The client secret of the app expires (at most 24 months) – create a new one be
   *myaccount.microsoft.com → Privacy → Apps* too), stops push, and deletes tokens and the sync mapping. The mail already in the
   conversations **stays** (delete the contact – or use the GDPR erase – to remove it).
 - GDPR: erasing a contact also removes the mapping rows of its mail; the mail in the mailbox itself belongs to the mailbox owner.
-- Agent safety: the HyperLevel Agent treats mail as untrusted content; `ghl_mail_send` is a *sensitive* tool (it asks before it
+- Agent safety: the NeatoOS Agent treats mail as untrusted content; `ghl_mail_send` is a *sensitive* tool (it asks before it
   sends unless an admin switched that off), `ghl_mail_draft` only creates a draft.
 
 ## API and MCP

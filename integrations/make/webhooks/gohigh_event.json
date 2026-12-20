@@ -1,6 +1,6 @@
 {
   "name": "gohigh_event",
-  "label": "HyperLevel-Ereignis",
+  "label": "NeatoOS-Ereignis",
   "type": "dedicated",
   "connection": "gohigh",
   "parameters": [

@@ -45,9 +45,9 @@ export function CogneeAgencySetup() {
     <div className="card" style={{ flex: '1 1 420px' }} data-tour="cognee-agency">
       <h2>{tx('Wissensgedächtnis (Cognee)')}</h2>
       <p className="muted small">
-        {tx('Verbindet HyperLevel mit einem selbst gehosteten')} <a href="https://github.com/topoteretes/cognee" target="_blank" rel="noopener">{tx('Cognee')}</a>{tx('-Server (Wissensgraph, Apache-2.0) über dessen REST-Schnittstelle. Jeder Sub-Account entscheidet selbst, ob und welche Daten er teilt – Standard: aus. Jeder Sub-Account bekommt eigene Datasets (')}<code>{tx('gh_<ID>_<Typ>')}</code>{tx('), andere Datasets werden nie gelesen oder beschrieben. Einrichtung, Server-Einstellungen und was gesendet wird:')} <code>docs/cognee.md</code>
+        {tx('Verbindet NeatoOS mit einem selbst gehosteten')} <a href="https://github.com/topoteretes/cognee" target="_blank" rel="noopener">{tx('Cognee')}</a>{tx('-Server (Wissensgraph, Apache-2.0) über dessen REST-Schnittstelle. Jeder Sub-Account entscheidet selbst, ob und welche Daten er teilt – Standard: aus. Jeder Sub-Account bekommt eigene Datasets (')}<code>{tx('gh_<ID>_<Typ>')}</code>{tx('), andere Datasets werden nie gelesen oder beschrieben. Einrichtung, Server-Einstellungen und was gesendet wird:')} <code>docs/cognee.md</code>
       </p>
-      <Note level="info">{tx('Auf dem Cognee-Server muss')} <code>{tx('ENABLE_BACKEND_ACCESS_CONTROL=true')}</code> {tx('gesetzt sein, und HyperLevel sollte einen eigenen Cognee-Nutzer bekommen – so liegt jedes Dataset getrennt.')}</Note>
+      <Note level="info">{tx('Auf dem Cognee-Server muss')} <code>{tx('ENABLE_BACKEND_ACCESS_CONTROL=true')}</code> {tx('gesetzt sein, und NeatoOS sollte einen eigenen Cognee-Nutzer bekommen – so liegt jedes Dataset getrennt.')}</Note>
       {v.configured && v.posture?.state === 'open' && (
         <Note level="critical">
           {tx('Der Cognee-Server antwortet ohne Anmeldung – die Zugriffskontrolle ist aus. Es wird nichts übertragen, bis')} <code>{tx('ENABLE_BACKEND_ACCESS_CONTROL=true')}</code> {tx('gesetzt ist.')} {v.posture.reason}
@@ -57,7 +57,7 @@ export function CogneeAgencySetup() {
         <Input value={f.base_url} onChange={(x) => set({ base_url: x })} placeholder="https://cognee.example.com" autoComplete="off" />
       </Field>
       <Field label={tx('Anmeldung')}>
-        <Select value={f.auth_mode} onChange={(x) => set({ auth_mode: x, secret: '' })} options={[['password', tx('E-Mail und Passwort (Cognee-Nutzer für HyperLevel)')], ['api_key', tx('API-Schlüssel (Cognee → /api/v1/auth/api-keys)')]]} />
+        <Select value={f.auth_mode} onChange={(x) => set({ auth_mode: x, secret: '' })} options={[['password', tx('E-Mail und Passwort (Cognee-Nutzer für NeatoOS)')], ['api_key', tx('API-Schlüssel (Cognee → /api/v1/auth/api-keys)')]]} />
       </Field>
       {password && (
         <Field label={tx('E-Mail des Cognee-Nutzers')}>
@@ -94,7 +94,7 @@ export function CogneeAgencySetup() {
                 setTest(null);
                 void s.reload();
               } catch (e) {
-                if (confirmAsk(tx('{message}\n\nTrotzdem entfernen? Die Daten bleiben dann auf dem Server und lassen sich über HyperLevel nicht mehr löschen.', { message: (e as Error).message }))) {
+                if (confirmAsk(tx('{message}\n\nTrotzdem entfernen? Die Daten bleiben dann auf dem Server und lassen sich über NeatoOS nicht mehr löschen.', { message: (e as Error).message }))) {
                   await act(() => api.del('/api/agency/cognee?force=1'), tx('Entfernt'));
                   setF(null);
                   setTest(null);

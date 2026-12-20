@@ -551,8 +551,8 @@ function SettingsTab() {
       <div className="cr-panels two">
         <Panel title={tx('Abo- und Raten-Zahlungen')} sub={tx('Was passiert, wenn eine Zahlung nicht durchgeht.')} tour="dunning-settings-sub" actions={<button className="btn small secondary" onClick={() => reset('sub')}>{tx('Standard')}</button>}>
           <Check checked={sub.enabled} onChange={(v) => setSub({ enabled: v })} label={tx('Mahnwesen für Abo-Zahlungen aktiv')} />
-          <Field label={tx('Wiederholte Einzugsversuche')} hint={sub.retry_mode === 'stripe' ? tx('Stripe wiederholt selbst (Smart Retries). Stelle Anzahl und Zeitraum im Stripe-Dashboard unter Einstellungen → Abos und E-Mails → Fehlgeschlagene Zahlungen ein.') : tx('HyperLevel zieht die offene Rechnung an den angegebenen Tagen selbst erneut ein. Schalte dann die Stripe-Wiederholungen aus.')}>
-            <Select value={sub.retry_mode} onChange={(v) => setSub({ retry_mode: v })} options={[['stripe', tx('Stripe (Smart Retries)')], ['own', tx('HyperLevel (eigene Tage)')]]} />
+          <Field label={tx('Wiederholte Einzugsversuche')} hint={sub.retry_mode === 'stripe' ? tx('Stripe wiederholt selbst (Smart Retries). Stelle Anzahl und Zeitraum im Stripe-Dashboard unter Einstellungen → Abos und E-Mails → Fehlgeschlagene Zahlungen ein.') : tx('NeatoOS zieht die offene Rechnung an den angegebenen Tagen selbst erneut ein. Schalte dann die Stripe-Wiederholungen aus.')}>
+            <Select value={sub.retry_mode} onChange={(v) => setSub({ retry_mode: v })} options={[['stripe', tx('Stripe (Smart Retries)')], ['own', tx('NeatoOS (eigene Tage)')]]} />
           </Field>
           {sub.retry_mode === 'own' && (
             <Field label={tx('Versuche an Tag … nach dem Fehlschlag')} hint={tx('Zahlen mit Komma, z. B. 1, 3, 5, 7')}>
@@ -574,7 +574,7 @@ function SettingsTab() {
           <Check checked={sub.cancel_on_final} onChange={(v) => setSub({ cancel_on_final: v })} label={tx('Abo dann auch bei Stripe kündigen')} />
           <div className="cr-form-row">
             <Field label={tx('Karte aktualisieren über')}>
-              <Select value={sub.billing_method} onChange={(v) => setSub({ billing_method: v })} options={[['setup', tx('HyperLevel-Seite + Stripe Checkout')], ['portal', tx('Stripe-Kundenportal')]]} />
+              <Select value={sub.billing_method} onChange={(v) => setSub({ billing_method: v })} options={[['setup', tx('NeatoOS-Seite + Stripe Checkout')], ['portal', tx('Stripe-Kundenportal')]]} />
             </Field>
             <Field label={tx('Link gültig (Tage)')}>
               <Input type="number" min={1} max={90} value={sub.link_days} onChange={(v) => setSub({ link_days: Math.max(1, Number(v) || 30) })} />

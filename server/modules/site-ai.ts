@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, clampLimit, html, notFound, type Ctx } from '../core/http.js';
@@ -60,7 +61,7 @@ import { makeImagesNow, queueSiteImages } from '../services/site-ai-images.js';
  * the public web until "Veröffentlichen"), a page or section change lands in the editor as unsaved changes after a restore
  * point was taken. It reuses the gallery's design tokens, the form/calendar/product wiring and the legal page generator.
  * BYOK use "Funnel & Website AI" (`sites`), cost estimate before every request, the KI-Assistent's monthly limit applies.
- * MCP `ghl_site_generate`; the HyperLevel Agent gets it like every MCP tool plus a hint. Docs: docs/site-ai.md.
+ * MCP `ghl_site_generate`; the NeatoOS Agent gets it like every MCP tool plus a hint. Docs: docs/site-ai.md.
  */
 
 const PURPOSE = 'site_builder';
@@ -184,7 +185,7 @@ export const siteAiModule: Module = {
       return {
         form: safe(() => db.all<{ id: string; name: string }>('SELECT id, name FROM forms WHERE location_id = ? ORDER BY updated_at DESC LIMIT 30', loc), []),
         calendar: safe(() => db.all<{ slug: string; name: string }>('SELECT slug, name FROM calendars WHERE location_id = ? ORDER BY created_at LIMIT 30', loc), []),
-        product: safe(() => db.all<{ id: string; name: string; price_cents: number; currency: string }>('SELECT id, name, price_cents, currency FROM products WHERE location_id = ? ORDER BY name LIMIT 30', loc).map((p) => ({ id: p.id, name: p.name, price: `${(Number(p.price_cents) / 100).toFixed(2).replace('.', ',')} ${p.currency || 'EUR'}` })), []),
+        product: safe(() => db.all<{ id: string; name: string; price_cents: number; currency: string }>('SELECT id, name, price_cents, currency FROM products WHERE location_id = ? ORDER BY name LIMIT 30', loc).map((p) => ({ id: p.id, name: p.name, price: `${(Number(p.price_cents) / 100).toFixed(2).replace('.', ',')} ${p.currency || defaultCurrency()}` })), []),
       };
     };
     const system = (rules: string, refs: AccountRefs): SystemBlock[] => [{ text: `${rules}${catalogFor(registry())}`, cache: true }, { text: `KONTO (nur diese IDs gibt es)\n${refsText(refs)}` }];
@@ -348,7 +349,7 @@ export const siteAiModule: Module = {
       if (used.has('calendar') && !refs.calendar.length) out.push('Es gibt noch keinen Kalender: unter „Kalender“ anlegen und im Block „Kalender“ wählen.');
       if (used.has('product')) out.push(refs.product.length ? 'Prüfe im Block „Produkt“, ob das richtige Produkt gewählt ist (Stripe muss verbunden sein).' : 'Lege unter „Rechnungen → Produkte“ das Produkt an und wähle es im Block „Produkt“.');
       const foreign = FOREIGN_PAGE[brief.language];
-      if (foreign) out.push(`Rechtstexte erzeugt HyperLevel auf Deutsch – für eine ${foreign} Seite bitte prüfen.`);
+      if (foreign) out.push(`Rechtstexte erzeugt NeatoOS auf Deutsch – für eine ${foreign} Seite bitte prüfen.`);
       out.push('Texte in [eckigen Klammern] sind Platzhalter: durch echte Angaben ersetzen, keine erfundenen Kundenstimmen veröffentlichen.');
       return out;
     }
@@ -613,7 +614,7 @@ export const siteAiModule: Module = {
       return { ok: true, mode: r.mode, page_id: page.id, blocks, images: pics, restore_point_id: point?.id ?? null, diff: diffPage(current, blocks), message: 'Im Editor übernommen – noch nicht gespeichert. „Speichern“ macht die Änderung live, der Wiederherstellungspunkt holt den alten Stand zurück.' };
     }
 
-    // --- the HyperLevel Agent ---------------------------------------------------------------------------------------------------
+    // --- the NeatoOS Agent ---------------------------------------------------------------------------------------------------
     app.services.agentPromptExtras = [
       ...(app.services.agentPromptExtras ?? []),
       (i: { automatic: boolean }) =>

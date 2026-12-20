@@ -30,7 +30,7 @@ export default {
   'Leer = Standard ({v0})': 'Empty = default ({v0})',
   'Standard': 'Default',
   'Arbeitstage': 'Working days',
-  'HyperLevel-Login': 'HyperLevel login',
+  'NeatoOS-Login': 'NeatoOS login',
   'Damit kann die Person Urlaub beantragen und ihre Unterlagen sehen': 'Lets the person request vacation and see their documents',
   '– ohne Login –': '– no login –',
   'Vorgesetzte/r (genehmigt Anträge)': 'Manager (approves requests)',

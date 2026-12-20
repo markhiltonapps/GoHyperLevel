@@ -10,7 +10,7 @@ export default {
   'Zum Home-Bildschirm hinzufügen': 'Añadir a pantalla de inicio',
   'Nicht mehr zeigen': 'No volver a mostrar',
   'Verstanden': 'Entendido',
-  'So startet HyperLevel wie eine App: eigenes Fenster ohne Browserleisten, Mitteilungen bei neuen Nachrichten und eine Zahl auf dem Symbol.': 'Así HyperLevel se abre como una app: ventana propia sin barras del navegador, notificaciones de mensajes nuevos y un número en el icono.',
+  'So startet NeatoOS wie eine App: eigenes Fenster ohne Browserleisten, Mitteilungen bei neuen Nachrichten und eine Zahl auf dem Symbol.': 'Así NeatoOS se abre como una app: ventana propia sin barras del navegador, notificaciones de mensajes nuevos y un número en el icono.',
   'Du bleibst angemeldet. Mitteilungen schaltest du danach in der App unter Einstellungen → Mein Konto ein.': 'Sigues con la sesión iniciada. Después activas las notificaciones en la app, en Configuración → Mi cuenta.',
   'Fehler {status}': 'Error {status}',
   'Dieser Browser unterstützt keine Push-Benachrichtigungen': 'Este navegador no admite notificaciones push',

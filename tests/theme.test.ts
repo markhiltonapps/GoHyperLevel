@@ -12,7 +12,7 @@ import { PRODUCT_ICON } from '../web/src/theme/brand-icon';
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 describe('brand mark without an own logo', () => {
-  it('is the HyperLevel icon in every brand-mark spot – never an initial, whatever the name (e.g. the demo\'s "HyperLevel Demo")', () => {
+  it('is the NeatoOS icon in every brand-mark spot – never an initial, whatever the name (e.g. the demo\'s "NeatoOS Demo")', () => {
     expect(PRODUCT_ICON).toBe('/icon.svg');
     expect(read('web/public/icon.svg')).toContain('<svg');
     for (const f of ['web/src/theme/Sidebar.tsx', 'web/src/pages/Login.tsx', 'web/src/pages/OAuthConsent.tsx', 'web/src/theme/BrandingLook.tsx']) {
@@ -20,7 +20,7 @@ describe('brand mark without an own logo', () => {
       expect(src, f).toMatch(/PRODUCT_ICON\}/);
       // No letter avatar from the brand name, no name-dependent icon rule, no leftover "G" of the old name.
       expect(src, f).not.toMatch(/(?:b|branding|brand|name)\)?\.slice\(0, 1\)\.toUpperCase\(\)/);
-      expect(src, f).not.toMatch(/name === 'HyperLevel'|\|\| 'G'\)/);
+      expect(src, f).not.toMatch(/name === 'NeatoOS'|\|\| 'G'\)/);
     }
   });
 });

@@ -1,15 +1,15 @@
 # Ads manager (Meta & Google Ads)
 
-Create, review and run ad campaigns for **Meta (Facebook and Instagram)** and **Google Ads** without leaving HyperLevel. The wizard builds the campaign, the review screen shows exactly what will be created, and everything goes live **paused**. Switching a campaign on and changing a budget are the only steps that spend money, and both need a person to confirm them – automations, API keys, MCP clients and the HyperLevel Agent can only ask.
+Create, review and run ad campaigns for **Meta (Facebook and Instagram)** and **Google Ads** without leaving NeatoOS. The wizard builds the campaign, the review screen shows exactly what will be created, and everything goes live **paused**. Switching a campaign on and changing a budget are the only steps that spend money, and both need a person to confirm them – automations, API keys, MCP clients and the NeatoOS Agent can only ask.
 
 Where: **Marketing → Anzeigen** (tabs *Kampagnen*, *Zielgruppen*, *Lead-Formulare*, *Regeln*, *Verbindungen*). Reporting (spend, CRM leads, cost per lead, ROAS per campaign) is the existing ads report – see [docs/growth.md](growth.md); the manager reuses it. Training for the team: **Akademie → Anzeigen: Meta & Google**.
 
 What you get:
 
 - **Connect** Meta and Google with a normal sign-in, then pick the ad account (and for Meta the Page and pixel) per sub-account.
-- **Wizard** with five steps: goal, budget and schedule, audience, ad, review. Meta: website traffic/conversions, reach, and **Lead Ads** with an instant form created from HyperLevel. Google: **Search** (responsive search ads) and **Performance Max** basics.
+- **Wizard** with five steps: goal, budget and schedule, audience, ad, review. Meta: website traffic/conversions, reach, and **Lead Ads** with an instant form created from NeatoOS. Google: **Search** (responsive search ads) and **Performance Max** basics.
 - **Audiences** from smart lists (customer lists uploaded as SHA-256 hashes), Meta lookalikes, Google Customer Match, interests and locations from the platforms' own targeting search.
-- **Creatives** from the media library or the KI-Studio, texts with AI suggestions (your own AI connection, character limits respected), call-to-action, link to a HyperLevel funnel page with UTM parameters added automatically.
+- **Creatives** from the media library or the KI-Studio, texts with AI suggestions (your own AI connection, character limits respected), call-to-action, link to a NeatoOS funnel page with UTM parameters added automatically.
 - **Leads** from Meta instant forms become contacts (webhook, plus a poll every 10 minutes as a fallback) and start workflows.
 - **Manage:** campaign list with metrics, pause/resume, budget change, duplicate, rules such as "pause when the cost per lead is above 25 €".
 - **Safety:** paused by default, review hash, spend confirmation, approvals, daily limit, audit log (details below).
@@ -18,7 +18,7 @@ What you get:
 
 ## Connect Meta
 
-HyperLevel talks to the **Marketing API** (Graph API `v25.0`, see [API versions](#api-versions)). The agency creates a Meta app once; every sub-account then signs in with its own Facebook login, so the client's ad account stays the client's.
+NeatoOS talks to the **Marketing API** (Graph API `v25.0`, see [API versions](#api-versions)). The agency creates a Meta app once; every sub-account then signs in with its own Facebook login, so the client's ad account stays the client's.
 
 ### Agency: the Meta app (once per installation)
 
@@ -26,7 +26,7 @@ HyperLevel talks to the **Marketing API** (Graph API `v25.0`, see [API versions]
 2. **Add products:** *Marketing API* and *Facebook Login for Business* (or *Facebook Login*).
 3. **Facebook Login → Settings → Valid OAuth Redirect URIs:** add `https://<your-domain>/oauth/ads/meta/callback`. If the office is also reachable on an agency domain, add that address as well – the box **Agentur: Zugänge für alle Sub-Accounts** (below) lists every URI to register.
 4. **App settings → Basic:** copy the **App ID** and **App Secret**.
-5. In HyperLevel open **Marketing → Anzeigen → Verbindungen** and scroll to **Agentur: Zugänge für alle Sub-Accounts** (admin only) and enter App ID and App Secret. The secret is sealed with the server secret and never sent back to the browser. Self-hosters can set `PGHL_META_APP_ID` and `PGHL_META_APP_SECRET` instead; saved values win over the environment.
+5. In NeatoOS open **Marketing → Anzeigen → Verbindungen** and scroll to **Agentur: Zugänge für alle Sub-Accounts** (admin only) and enter App ID and App Secret. The secret is sealed with the server secret and never sent back to the browser. Self-hosters can set `PGHL_META_APP_ID` and `PGHL_META_APP_SECRET` instead; saved values win over the environment.
 
 ### Per sub-account: connect and choose
 
@@ -39,18 +39,18 @@ HyperLevel talks to the **Marketing API** (Graph API `v25.0`, see [API versions]
 | `business_management` | find the ad accounts and Pages of the Business Portfolio |
 | `pages_show_list`, `pages_read_engagement`, `pages_manage_ads`, `pages_manage_metadata`, `leads_retrieval` | only if you tick **Lead-Formulare**: create instant forms, subscribe the Page to leads, read the leads |
 
-Then pick the **ad account**, the **Facebook Page** the ads run as, optionally the **pixel**. HyperLevel exchanges the short-lived login for a long-lived token (about 60 days) and extends it automatically before it runs out; if Meta revokes it, the connection shows *neu verbinden* and nothing is changed behind your back. Disconnecting revokes the grant at Meta where possible and deletes the stored tokens and the cached reporting numbers; campaigns already created at Meta stay as they are (pause them first if you want them off).
+Then pick the **ad account**, the **Facebook Page** the ads run as, optionally the **pixel**. NeatoOS exchanges the short-lived login for a long-lived token (about 60 days) and extends it automatically before it runs out; if Meta revokes it, the connection shows *neu verbinden* and nothing is changed behind your back. Disconnecting revokes the grant at Meta where possible and deletes the stored tokens and the cached reporting numbers; campaigns already created at Meta stay as they are (pause them first if you want them off).
 
 ### Development mode, roles and App Review
 
 - **Development mode (the app is not live):** the app works for people who have a **role in the app** (admin, developer, tester) and for ad accounts and Pages those people own or manage. That is enough for your own agency's ad accounts and for testing everything in this document.
 - **Serving other businesses:** as soon as a client who has no role in your app signs in, Meta requires **Advanced Access** for `ads_management`, `ads_read`, `business_management` and (for Lead Ads) the page permissions. Request it under **App Review → Permissions and features**, switch the app to **Live**, and complete **Business Verification** of your Business Portfolio. For `ads_management` Meta additionally asks for a minimum amount of successful Marketing API calls in a period before Advanced Access can be requested (shown in the review dialog; the threshold changes, so look it up there) – making calls in development mode with your own accounts counts.
-- Provide Meta with a screencast of the flow (connect → wizard → paused campaign), the privacy policy URL and the data deletion URL. HyperLevel deletes stored tokens on disconnect.
+- Provide Meta with a screencast of the flow (connect → wizard → paused campaign), the privacy policy URL and the data deletion URL. NeatoOS deletes stored tokens on disconnect.
 - Meta apps and permissions change; the current rules are in the [Marketing API docs](https://developers.facebook.com/docs/marketing-api).
 
 ## Connect Google Ads
 
-HyperLevel uses the **Google Ads API** over REST (`v25`, see [API versions](#api-versions)). Three things come from the agency once: a Google OAuth app, a **developer token** and, if you manage clients under a manager account, the **login customer ID**.
+NeatoOS uses the **Google Ads API** over REST (`v25`, see [API versions](#api-versions)). Three things come from the agency once: a Google OAuth app, a **developer token** and, if you manage clients under a manager account, the **login customer ID**.
 
 ### Agency: OAuth app, developer token, manager account
 
@@ -61,22 +61,22 @@ HyperLevel uses the **Google Ads API** over REST (`v25`, see [API versions](#api
    - **Test account access** – every new token. It works with **test accounts only**; real accounts answer with `DEVELOPER_TOKEN_NOT_APPROVED`. Enough to try the whole flow: create a test manager account and test client accounts in the Google Ads help center.
    - **Explorer / Basic access** – needed for real accounts. Apply in the API Center (company details, a description of the tool, the design document or screenshots of the flow); the review can take a few days.
    - **Standard access** – higher quotas, only if you outgrow Basic.
-5. In HyperLevel **Anzeigen → Verbindungen → Agentur: Zugänge für alle Sub-Accounts** enter the **developer token** and, if clients sit under your manager account, the **login customer ID** (10 digits, the MCC). Environment alternative: `PGHL_GOOGLE_ADS_DEVELOPER_TOKEN`, `PGHL_GOOGLE_ADS_LOGIN_CUSTOMER_ID`.
+5. In NeatoOS **Anzeigen → Verbindungen → Agentur: Zugänge für alle Sub-Accounts** enter the **developer token** and, if clients sit under your manager account, the **login customer ID** (10 digits, the MCC). Environment alternative: `PGHL_GOOGLE_ADS_DEVELOPER_TOKEN`, `PGHL_GOOGLE_ADS_LOGIN_CUSTOMER_ID`.
 
 ### Per sub-account
 
-**Anzeigen → Verbindungen → Mit Google verbinden** → sign in with the Google account that has access to the client's Google Ads account → choose the **customer account** from the list (every account the login reaches). HyperLevel stores only the refresh token (sealed) and the chosen customer ID. If the chosen account is a client of the agency's manager account, that manager is used as login customer ID automatically; for any other manager the ID can be entered per connection (`PUT /api/ads/connections/google/selection` with `login_customer_id`).
+**Anzeigen → Verbindungen → Mit Google verbinden** → sign in with the Google account that has access to the client's Google Ads account → choose the **customer account** from the list (every account the login reaches). NeatoOS stores only the refresh token (sealed) and the chosen customer ID. If the chosen account is a client of the agency's manager account, that manager is used as login customer ID automatically; for any other manager the ID can be entered per connection (`PUT /api/ads/connections/google/selection` with `login_customer_id`).
 
 Manual connections made before this feature (customer ID, developer token, refresh token typed in under **Einstellungen → Werbung**) keep working for reporting; to manage campaigns, connect via the button so the token carries the `adwords` scope.
 
 ## Build a campaign
 
-**Anzeigen → Neue Kampagne.** Nothing exists at Meta or Google until the last step; the draft is saved in HyperLevel and can be edited, duplicated or deleted.
+**Anzeigen → Neue Kampagne.** Nothing exists at Meta or Google until the last step; the draft is saved in NeatoOS and can be edited, duplicated or deleted.
 
 1. **Goal and platform.** *Leads*, *Besucher* (traffic), *Conversions* or *Reichweite* (reach, Meta only). Meta: *Website* or *Sofortformular*. Google: *Suche* (RSA) or *Performance Max*.
 2. **Budget and schedule.** Daily or lifetime budget in the account currency, start and end date. A lifetime budget needs an end date. Google campaigns always run on a daily budget, so a lifetime budget is spread over the days of the run. The sub-account's **daily limit** (default 500 per day, a lifetime budget counts per day) caps any budget.
 3. **Audience.**
-   - *Meta:* countries, regions, cities and ZIP codes (searched live at Meta), age, gender, **interests** (targeting search), **custom audiences** and **lookalikes** from HyperLevel. Advantage+ audience expansion is switched off so the targeting is what you set. For EU targeting Meta requires the beneficiary and payer of the ads (DSA); the wizard has a section for both and falls back to the Page name with a warning.
+   - *Meta:* countries, regions, cities and ZIP codes (searched live at Meta), age, gender, **interests** (targeting search), **custom audiences** and **lookalikes** from NeatoOS. Advantage+ audience expansion is switched off so the targeting is what you set. For EU targeting Meta requires the beneficiary and payer of the ads (DSA); the wizard has a section for both and falls back to the Page name with a warning.
    - *Google:* **keywords** with match types (broad, phrase, exact), negative keywords, locations (Geo Target IDs from the suggestion search), languages, and **Customer Match** lists.
 4. **Ad.** Image or video from the media library or the KI-Studio, primary text, headline, description, call-to-action and the destination: pick a funnel page (UTM parameters are added automatically) or paste an https URL. **KI-Vorschläge** writes variants with your own AI connection (BYOK) and respects the platform limits: Meta: primary text is cut after about 125 characters, headline after about 40 (review warnings); Google RSA: 3–15 headlines up to 30 characters and 2–4 descriptions up to 90; Performance Max: at least 3 headlines, 1 long headline (up to 90), 2 descriptions (one up to 60), a business name (up to 25) and three images – landscape 1.91:1, square 1:1 and a logo 1:1. *Lead Ads:* choose or create the **instant form** (questions, privacy policy link, thank-you screen) in the *Lead-Formulare* tab.
 5. **Review.** Every setting as it will be sent, the ad preview, the destination with the UTM parameters spelled out, warnings (small audience, missing pixel, text too long) and errors that block publishing. **Pausiert anlegen** creates campaign, ad set(s) and ad(s) at the platform with status **paused**.
@@ -93,11 +93,11 @@ Ad platforms bill in real money, so the manager is deliberately strict.
 - **Review hash.** Publishing sends the hash of the reviewed spec. If the draft changed after the review (or the ad account changed), publishing answers `409` and the review has to be redone – what you approved is what gets created.
 - **All or nothing.** Meta calls run in order (campaign, ad set, creative, ad); if one fails, everything created so far is deleted again. Google runs one atomic `mutate`.
 - **Switching on and budget changes need a confirmation.** A signed-in person (web or app) gets a confirmation dialog that states the effect – *"Kampagne „X“ einschalten: bis zu 20,00 €/Tag"* or *"Tagesbudget von 20,00 € auf 35,00 € ändern"* – and the call carries `confirm: true`. Without it the server answers `409` with that sentence. Pausing is free and never asks.
-- **Automations only ask.** API keys, agency keys, MCP clients and the HyperLevel Agent can create drafts (and pause), but a request to activate or change a budget never runs: it creates an **approval** (pending for 24 hours, one per campaign and change). A person approves or rejects it under **Anzeigen → Freigaben** (`POST /api/ads/approvals/:id/approve|reject`, humans only). The log records who asked (via which channel) and who approved.
+- **Automations only ask.** API keys, agency keys, MCP clients and the NeatoOS Agent can create drafts (and pause), but a request to activate or change a budget never runs: it creates an **approval** (pending for 24 hours, one per campaign and change). A person approves or rejects it under **Anzeigen → Freigaben** (`POST /api/ads/approvals/:id/approve|reject`, humans only). The log records who asked (via which channel) and who approved.
 - **Daily limit.** No budget above the sub-account limit (**Anzeigen → Verbindungen → Tageslimit**, default 500 in account currency; `PUT /api/ads/settings` with `max_daily_budget_cents`). Typos and over-eager agents hit the limit, not your card.
 - **Rules can only pause or notify** – never switch on or raise a budget.
 - **Audit log.** Every connect, publish, status change, budget change, approval, rule hit, audience upload and lead-import switch is written to the audit log (**Agentur → Protokoll**) and shown in the activity list of the ads manager.
-- **Humans only:** connecting accounts, the agency settings, audience uploads and approvals are not available to API keys, agents or MCP; the HyperLevel Agent cannot reach `/api/ads/agency` or `/api/ads/connect` at all.
+- **Humans only:** connecting accounts, the agency settings, audience uploads and approvals are not available to API keys, agents or MCP; the NeatoOS Agent cannot reach `/api/ads/agency` or `/api/ads/connect` at all.
 - **Isolation:** every row is bound to its sub-account; a client sees only its own connection, campaigns, audiences, leads and activity.
 
 ## Audiences from smart lists
@@ -105,7 +105,7 @@ Ad platforms bill in real money, so the manager is deliberately strict.
 **Anzeigen → Zielgruppen → + Zielgruppe.** Pick a smart list and a platform; the preview shows how many contacts can be sent, how many have no e-mail/phone and how many are opted out. You must tick that these contacts agreed to the use of their data for advertising (`consent: true`) – the upload is refused without it.
 
 - Contacts with **Nicht stören** are never sent.
-- Only **SHA-256 hashes** leave HyperLevel – no plain e-mail or phone numbers. Values are normalised first, per platform:
+- Only **SHA-256 hashes** leave NeatoOS – no plain e-mail or phone numbers. Values are normalised first, per platform:
   - *Meta* (schema `EMAIL, PHONE, FN, LN, CT, ZIP, COUNTRY`): e-mail trimmed and lower-cased; phone reduced to digits with country code (no `+`, no leading `00`/`0`); names lower-case without punctuation and digits; ZIP without spaces and dashes; country as lower-case ISO alpha-2.
   - *Google Customer Match:* e-mail lower-cased (for `gmail.com`/`googlemail.com` also without dots and `+tags`), phone in E.164 including the `+`; address data only when first name, last name, country and ZIP are all present. Consent is sent as granted for ad user data and personalisation.
 - Lists are uploaded in batches. **Jetzt übertragen** re-syncs a list with the smart list's current members (it adds, it does not remove people who left; the consent tick is asked again). **Löschen** removes the audience at the platform too, and is refused while a campaign uses it or lookalikes were made from it.
@@ -114,14 +114,14 @@ Ad platforms bill in real money, so the manager is deliberately strict.
 
 ## Lead Ads and lead import
 
-Meta **instant forms** keep the lead on Facebook/Instagram until your system fetches it. HyperLevel fetches every lead and creates a contact.
+Meta **instant forms** keep the lead on Facebook/Instagram until your system fetches it. NeatoOS fetches every lead and creates a contact.
 
 1. **Anzeigen → Verbindungen → Mit Meta verbinden** with the option **Lead-Formulare** ticked (adds the page permissions and `leads_retrieval`), choose the Page.
-2. **Anzeigen → Lead-Formulare → Lead-Import einschalten** (the *+ Formular* button creates instant forms). HyperLevel subscribes the Page to the `leadgen` field of your app (keeping whatever it already gets, such as `messages`) and starts polling.
+2. **Anzeigen → Lead-Formulare → Lead-Import einschalten** (the *+ Formular* button creates instant forms). NeatoOS subscribes the Page to the `leadgen` field of your app (keeping whatever it already gets, such as `messages`) and starts polling.
 3. **Webhook (agency, once per app):** in the Meta app open **Webhooks → Page** and set the **Callback URL** to `https://<your-domain>/hooks/ads/meta` and the **Verify Token** shown under **Agentur: Zugänge für alle Sub-Accounts**; subscribe to the `leadgen` field. (The same app can keep its WhatsApp/Messenger callback at `/hooks/meta/<locationId>`; leadgen events arriving there are handled too.) Every delivery is checked with the `X-Hub-Signature-256` header against the app secret; unsigned or wrongly signed deliveries are rejected with `401`, and the lead data is always fetched from Meta with the Page token – the payload itself is never trusted. A lead is routed only to the sub-account that owns the Page.
-4. **Polling fallback:** every 10 minutes HyperLevel asks Meta for new leads of every form of the Page, so a missed webhook costs a delay, not a lead. **Jetzt abholen** does it on demand.
+4. **Polling fallback:** every 10 minutes NeatoOS asks Meta for new leads of every form of the Page, so a missed webhook costs a delay, not a lead. **Jetzt abholen** does it on demand.
 
-For each lead HyperLevel creates or updates the contact (matched by e-mail or phone like every contact import), maps `full_name`, `first_name`, `last_name`, `email`, `phone_number`, `company_name`, `city`, `zip_code`, `street_address`, `country` and `date_of_birth`, stores other questions (and `job_title`, `state`, `gender` …) as custom fields, writes the answers into a note, adds the tags (default `meta-lead`, editable), records the activity, and sets the attribution (source `facebook` or `instagram`, medium `paid_social`, campaign name, ad and ad set as `utm_campaign`, `utm_content`, `utm_term`). Each lead is imported **once** (idempotent by lead ID).
+For each lead NeatoOS creates or updates the contact (matched by e-mail or phone like every contact import), maps `full_name`, `first_name`, `last_name`, `email`, `phone_number`, `company_name`, `city`, `zip_code`, `street_address`, `country` and `date_of_birth`, stores other questions (and `job_title`, `state`, `gender` …) as custom fields, writes the answers into a note, adds the tags (default `meta-lead`, editable), records the activity, and sets the attribution (source `facebook` or `instagram`, medium `paid_social`, campaign name, ad and ad set as `utm_campaign`, `utm_content`, `utm_term`). Each lead is imported **once** (idempotent by lead ID).
 
 **Workflow trigger:** *Neuer Lead aus Anzeige (Meta Lead Ads)* (`ads.lead`) with filters for form, campaign and platform. The event carries the contact, form, campaign, ad and the answers.
 
@@ -133,12 +133,12 @@ In development mode Meta only delivers leads for people with a role in the app; 
 
 ## Manage campaigns
 
-**Anzeigen → Kampagnen** lists campaigns created in HyperLevel and, after a periodic refresh, the ones created at Meta/Google directly (read-only metrics, status and budget changes work for them as well, referenced as `meta:<id>` / `google:<id>`). Columns: status, budget, spend, clicks, CTR, leads on the platform, **leads in the CRM** (attribution), cost per lead, revenue and ROAS for the chosen period – the same numbers as the ads report.
+**Anzeigen → Kampagnen** lists campaigns created in NeatoOS and, after a periodic refresh, the ones created at Meta/Google directly (read-only metrics, status and budget changes work for them as well, referenced as `meta:<id>` / `google:<id>`). Columns: status, budget, spend, clicks, CTR, leads on the platform, **leads in the CRM** (attribution), cost per lead, revenue and ROAS for the chosen period – the same numbers as the ads report.
 
 - **Pause / resume.** Pause is immediate. Resume asks for confirmation (see above).
 - **Budget.** Change daily or lifetime budget (confirmation, daily limit).
 - **Duplicate.** Copies the spec into a new draft (paused, not yet at the platform).
-- **Delete.** Only drafts (and failed attempts) can be deleted in HyperLevel. A campaign that exists at the platform is deleted there (Meta Ads Manager / Google Ads) – HyperLevel only pauses it.
+- **Delete.** Only drafts (and failed attempts) can be deleted in NeatoOS. A campaign that exists at the platform is deleted there (Meta Ads Manager / Google Ads) – NeatoOS only pauses it.
 - **Rules** (*Regeln*): "when *metric* is above/below *value* over the last *N* days (and spent at least *X*), then *pause* or *notify*". Metrics: cost per lead, cost per click, CTR, spend, leads. Evaluated every 30 minutes with fresh numbers, a 24 h cool-down per rule and campaign, a dry run (*Probelauf*) that changes nothing. Every hit is logged and emits `ads.rule_triggered` for workflows (e.g. a Slack message or a task). Cost per lead counts CRM leads first, then platform leads; without any lead the spend counts as the cost.
 
 ## Offline conversions (Google Ads)
@@ -146,7 +146,7 @@ In development mode Meta only delivers leads for people with a role in the app; 
 The Google counterpart of the Meta Conversions API: what happens in the CRM goes back to Google Ads as a conversion, so Smart Bidding learns from real deals instead of form fills. Where: **Attribution → Tracking & Werbekonten → Google Ads: Offline-Conversions**. It uses the Google Ads connection above (developer token, OAuth client, refresh token, customer id and login customer id – all sealed in `ads_accounts`); there is nothing else to enter but the conversion actions.
 
 1. In Google Ads: **Ziele → Conversions → Neue Conversion-Aktion → Import → CRM / Dateien / andere Datenquellen → Conversions aus Klicks verfolgen** (for enhanced conversions for leads: turn them on in the conversion settings and accept the customer data terms). Open the action and copy its id (`ctId` in the address bar) or the resource name `customers/1234567890/conversionActions/987654321`.
-2. In HyperLevel tick the events and paste the action per event:
+2. In NeatoOS tick the events and paste the action per event:
 
 | Event | Fires on | Value |
 | --- | --- | --- |
@@ -165,7 +165,7 @@ The Google counterpart of the Meta Conversions API: what happens in the CRM goes
 
 API (sub-account, area *Einstellungen*): `GET /api/ads/conversions` (settings, connection, counts), `PUT /api/ads/conversions` `{enabled, config: {enhanced_leads, currency, events: {deal_won|form_submitted|booking|invoice_paid: {enabled, action, value?, form_ids?}}}}` (an action may be given as its numeric id), `GET /api/ads/conversions/log`, `POST /api/ads/conversions/run`, `POST /api/ads/conversions/:id/retry`, `POST /api/ads/conversions/validate` → `{ok, sample, results: [{order_id, event, ok, code, message}]}`. Code: `server/modules/ads-conversions.ts`, `server/services/ads-gconv.ts` (normalisation, payload, partial-failure parser); Google is mocked in tests through `app.services.adsFetch`.
 
-## MCP tools and the HyperLevel Agent
+## MCP tools and the NeatoOS Agent
 
 | Tool | Purpose | Spends money? |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ API (sub-account, area *Einstellungen*): `GET /api/ads/conversions` (settings, c
 | `ghl_ads_update_budget` | creates an approval for a person | not by itself |
 | `ghl_ads_insights` | metrics per campaign (spend, clicks, leads, CPL, ROAS) with the IDs the other tools take | no (read-only) |
 
-Amounts are in the account currency (`20` = 20 €). The HyperLevel Agent uses the same tools and routes; anything under `/api/ads/campaigns|audiences|leadforms|rules|approvals` counts as a sensitive action there and asks the person before it runs, on top of the approval described above.
+Amounts are in the account currency (`20` = 20 €). The NeatoOS Agent uses the same tools and routes; anything under `/api/ads/campaigns|audiences|leadforms|rules|approvals` counts as a sensitive action there and asks the person before it runs, on top of the approval described above.
 
 ## API
 
@@ -211,7 +211,7 @@ Secrets: the Meta app secret, developer token, access and refresh tokens are sea
 - Google: Search (RSA) and Performance Max basics – no Display, Video, Shopping or Demand Gen builders; Performance Max uses your images and texts without asset-group audience signals. A lifetime budget becomes a daily budget.
 - Video ads need a public https base URL and a file the platform accepts (MP4/MOV, within Meta's size limits).
 - Customer Match and custom audiences depend on the platform's own eligibility rules and minimum list sizes.
-- Currencies: the account currency is used as is; HyperLevel does not convert.
+- Currencies: the account currency is used as is; NeatoOS does not convert.
 - The reporting sync of the existing ads module keeps its own API version defaults; the manager pins its own, see below.
 
 ## API versions

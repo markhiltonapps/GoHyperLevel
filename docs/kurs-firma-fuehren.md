@@ -1,8 +1,8 @@
 **English** · [Deutsch](kurs-firma-fuehren.de.md)
 
-# Course: Run your company with HyperLevel
+# Course: Run your company with NeatoOS
 
-10 lessons for founders who run their own company with HyperLevel – about 3 hours in total. Every lesson ends with a **10-minute task** in the real app. In HyperLevel you will find the course under *Academy → Course: Run your company*; there the tour highlights every spot and waits until you have tried it out.
+10 lessons for founders who run their own company with NeatoOS – about 3 hours in total. Every lesson ends with a **10-minute task** in the real app. In NeatoOS you will find the course under *Academy → Course: Run your company*; there the tour highlights every spot and waits until you have tried it out.
 
 > It is best to work in your own HQ sub-account using the template **“Software- & SaaS-Firma (HQ)”** (*Agency → Snapshots → Templates*). The operating manual for afterwards – routines, metrics, when to hire, when to automate – is the [Company playbook](company-playbook.md).
 
@@ -29,7 +29,7 @@
 
 Company details, logo and colors, tax and invoice details, your team with the right permissions – the foundation for everything else. *(approx. 15 minutes)*
 
-1. **Why start with setup?** – Everything HyperLevel sends out – invoices, e-mails, quotes, the help center – pulls the name, address, logo and tax details from here. Ten minutes now saves you every correction later.
+1. **Why start with setup?** – Everything NeatoOS sends out – invoices, e-mails, quotes, the help center – pulls the name, address, logo and tax details from here. Ten minutes now saves you every correction later.
 2. **Company details** *(Settings → Company)* – Name, address, time zone, website and logo. For a limited company (such as a GmbH), enter the full legal company name; for a sole proprietorship, your own name.
 3. **Invoice and tax details** *(Settings → Billing)* – Tax number or VAT ID, bank account details, small-business VAT exemption yes/no, payment terms and invoice number sequence. Whatever is entered here appears on every invoice – check with your tax advisor when in doubt.
 4. **The team** *(Settings → Team)* – Every person gets their own login – never share passwords. Admins see everything; members only see the areas you check (e.g. service only or sales only).
@@ -103,7 +103,7 @@ All channels in one inbox, tickets with SLAs, a knowledge base that answers ques
 3. **Realistic deadlines** *(Settings → Service)* – Only promise what you can keep. Solo founder? Then “first reply within one business day” is better than a one-hour target you cannot meet.
 4. **Knowledge base** *(Knowledge Base)* – The template creates four drafts: Cloud vs. Self-Hosting, Pricing, Switching from HighLevel, GDPR/DPA. Read them, adapt them and publish them.
 5. **The golden rule** – Every question that comes up twice becomes a help article. Over time, the knowledge base answers half of your tickets for you.
-6. **Your 10-minute task** – Adjust your SLA deadlines, publish two of the four help articles and send yourself a ticket via the **Support** form. – *How to do it:* Open **Knowledge Base** and publish the article “How much does HyperLevel cost?”.
+6. **Your 10-minute task** – Adjust your SLA deadlines, publish two of the four help articles and send yourself a ticket via the **Support** form. – *How to do it:* Open **Knowledge Base** and publish the article “How much does NeatoOS cost?”.
 
 **What you have learned:**
 
@@ -126,7 +126,7 @@ Invoices with XRechnung/ZUGFeRD, SEPA direct debit, automatic dunning, DATEV exp
 3. **Dunning** *(dunning)* – Friendly reminder first, then dunning levels – automated, but with your manual approval for the final stage.
 4. **Light bookkeeping and DATEV** *(Accounting)* – Upload receipts, match bank transactions, send the monthly DATEV export to your tax advisor. Bookkeeping prepares the records – your tax advisor decides.
 5. **Profit calculator** *(Profit Calculator)* – What is left at €49.99, €99.99 and €199 after VAT, payment fees, costs and taxes? Create a scenario with your real numbers – an estimate, not tax advice.
-6. **Your 10-minute task** – Write a test invoice to yourself, enable a dunning level and create a scenario in the profit calculator with your three plans. – *How to do it:* Open the **Profit Calculator** and start from the “HyperLevel Tiers” preset.
+6. **Your 10-minute task** – Write a test invoice to yourself, enable a dunning level and create a scenario in the profit calculator with your three plans. – *How to do it:* Open the **Profit Calculator** and start from the “NeatoOS Tiers” preset.
 
 **What you have learned:**
 
@@ -239,7 +239,7 @@ More on this: [Company playbook](company-playbook.md#9-privacy--compliance)
 When things grow: roles instead of individual permissions, templates instead of manual work, agency mode for partners – and when to hire instead of automate. *(approx. 15 minutes, agency only)*
 
 1. **Roles instead of individual permissions** *(Settings → Team)* – Think in roles: Support (inbox, tickets, knowledge base), Sales (contacts, opportunities), Accounting (invoices, bookkeeping). Every new person gets a role, not custom one-off permissions.
-2. **HyperLevel templates** *(Agency → Snapshots)* – This is where **Software- & SaaS-Firma (HQ)** lives – loaded into a sub-account in one click. You save your own improved setup underneath as a snapshot.
+2. **NeatoOS templates** *(Agency → Snapshots)* – This is where **Software- & SaaS-Firma (HQ)** lives – loaded into a sub-account in one click. You save your own improved setup underneath as a snapshot.
 3. **Agency mode** *(Agency → Clients)* – Agency partners get their own sub-accounts – created from a snapshot, with their own login and optionally under their own brand.
 4. **Hire or automate?** – Rule of thumb: if a task costs you more than 10 hours a week and cannot be automated, it is time for a person. Usually support first, then sales.
 5. **Document what works** – Every routine that runs well belongs in the wiki – so someone else can take it over. The Company playbook is the starting point.

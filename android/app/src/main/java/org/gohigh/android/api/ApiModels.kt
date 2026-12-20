@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /*
- * DTOs for the HyperLevel Mobile API (see docs: mobile-api contract). Field names follow the contract exactly
+ * DTOs for the NeatoOS Mobile API (see docs: mobile-api contract). Field names follow the contract exactly
  * (snake_case via @SerialName). Nearly everything has a default so a missing field never breaks a widget.
  * Money is always in cents, times are ISO-8601 UTC strings.
  */

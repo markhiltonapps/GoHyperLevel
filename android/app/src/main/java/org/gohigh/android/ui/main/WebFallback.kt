@@ -72,7 +72,7 @@ private fun ColumnScope.FallbackContent(info: FallbackInfo, sending: Boolean, ac
                 Text("„Android System WebView“ ist zu alt", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Installiert ist Version ${info.webView.versionName}, HyperLevel braucht mindestens $MIN_WEBVIEW_MAJOR. Bitte aktualisiere „Android System WebView“ (oder Chrome) im Play Store und öffne HyperLevel danach neu.",
+                    "Installiert ist Version ${info.webView.versionName}, NeatoOS braucht mindestens $MIN_WEBVIEW_MAJOR. Bitte aktualisiere „Android System WebView“ (oder Chrome) im Play Store und öffne NeatoOS danach neu.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )

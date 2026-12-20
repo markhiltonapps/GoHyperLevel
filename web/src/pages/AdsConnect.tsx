@@ -90,7 +90,7 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
         </>
       ) : (
         <p className="muted">
-          {t('Melde dich mit deinem Facebook-Login an – HyperLevel legt Kampagnen in deinem Werbekonto an (pausiert) und liest die Zahlen. Das Passwort sieht HyperLevel nie.')}
+          {t('Melde dich mit deinem Facebook-Login an – NeatoOS legt Kampagnen in deinem Werbekonto an (pausiert) und liest die Zahlen. Das Passwort sieht NeatoOS nie.')}
           {!c.agency.ready && <strong> {t('Die Agentur muss zuerst die Meta-App hinterlegen (unten, „Agentur“).')}</strong>}
         </p>
       )}
@@ -188,7 +188,7 @@ function GoogleCard({ c, reload }: { c: any; reload: () => void }) {
         </>
       ) : (
         <p className="muted">
-          {t('Melde dich mit dem Google-Konto an, das auf das Google-Ads-Konto zugreifen darf. HyperLevel nutzt dafür die Google-App und den Developer-Token der Agentur.')}
+          {t('Melde dich mit dem Google-Konto an, das auf das Google-Ads-Konto zugreifen darf. NeatoOS nutzt dafür die Google-App und den Developer-Token der Agentur.')}
           {!c.agency.ready && (
             <strong>
               {' '}

@@ -1,3 +1,4 @@
+import { currentCurrency } from '../api';
 import type { ReactNode } from 'react';
 import { money } from '../api';
 import { Badge, Check } from '../ui';
@@ -6,7 +7,7 @@ import { useT } from '../i18n';
 
 /** Shared parts of the sales pages: money input (euros on screen, cents on the wire), the positions editor and small status helpers. */
 
-export const eur = (cents: number | null | undefined, currency = 'EUR') => money(cents ?? 0, currency);
+export const eur = (cents: number | null | undefined, currency = currentCurrency()) => money(cents ?? 0, currency);
 /** "1.234,5" or "1234.5" → cents. */
 export const toCents = (v: unknown): number => {
   const s = String(v ?? '').trim().replace(/\s/g, '');

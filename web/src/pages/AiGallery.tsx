@@ -215,7 +215,7 @@ export function ModelsModal({ conn, preset, onClose, onChanged }: { conn: any; p
           </div>
           <p className="aisub-note" style={{ marginTop: 8 }}>
             {r.total > rows.length ? (tx('{length} von {total} Modellen – oben suchen, um die Liste einzugrenzen.', { length: rows.length, total: String(r.total) }) + ' ') : (tx('{length} Modelle.', { length: rows.length }) + ' ')}
-            {tx('Preise in US-Dollar je eine Million Tokens, wie der Anbieter sie nennt; die Kostenschätzung in HyperLevel nutzt sie, solange du keine eigenen einträgst.')}
+            {tx('Preise in US-Dollar je eine Million Tokens, wie der Anbieter sie nennt; die Kostenschätzung in NeatoOS nutzt sie, solange du keine eigenen einträgst.')}
           </p>
         </>
       )}

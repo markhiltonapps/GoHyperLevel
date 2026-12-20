@@ -96,7 +96,7 @@ export function TodoistSync() {
   };
   const counts = st.counts ? COUNT_LABELS.filter(([k]) => st.counts[k]).map(([k, l]) => `${st.counts[k]} ${t(l)}`) : [];
   const homeOptions: [string, string][] = [
-    ['', t('Automatisch: „{name}“', { name: v.parent_name || 'HyperLevel' })],
+    ['', t('Automatisch: „{name}“', { name: v.parent_name || 'NeatoOS' })],
     ...(projects ?? (v.home.picked ? [{ id: v.home.id, name: v.home.name }] : [])).map((p: Pick) => [p.id, p.inbox ? t('{name} (Eingang)', { name: p.name }) : p.name] as [string, string]),
     ...(projects ? [] : [[LOAD, t('Vorhandenes Projekt wählen …')] as [string, string]]),
   ];
@@ -111,7 +111,7 @@ export function TodoistSync() {
     <div className="card todoist-card" data-tour="todoist">
       <h2>{t('Todoist')} <SignupLink id="todoist" /></h2>
       <p className="muted small">
-        {t('Aufgaben in beide Richtungen mit deinem Todoist abgleichen: Titel, Beschreibung (mit Link zurück), Fälligkeit, Erledigt und Löschen. Standard: ein Projekt „HyperLevel“ mit einem Abschnitt je Sub-Account. Alle 3 Minuten Änderungen, einmal am Tag alles; was du hier änderst, geht nach wenigen Sekunden raus.')}
+        {t('Aufgaben in beide Richtungen mit deinem Todoist abgleichen: Titel, Beschreibung (mit Link zurück), Fälligkeit, Erledigt und Löschen. Standard: ein Projekt „NeatoOS“ mit einem Abschnitt je Sub-Account. Alle 3 Minuten Änderungen, einmal am Tag alles; was du hier änderst, geht nach wenigen Sekunden raus.')}
       </p>
       <div className="grid2">
         <Field label={t('Persönlicher API-Token')} hint={t('Todoist → Einstellungen → Integrationen → Entwickler → API-Token kopieren (bleibt verschlüsselt hier)')}>
@@ -172,12 +172,12 @@ export function TodoistSync() {
               </Field>
             ) : (
               <Field label={t('Übergeordnetes Projekt')} hint={t('Automatische Projekte landen darunter; leer = oberste Ebene')}>
-                <Input value={parent ?? v.parent_name} onChange={setParent} onBlur={async () => parent !== null && parent !== v.parent_name && (await save({ parent_name: parent })) && setParent(null)} placeholder="HyperLevel" />
+                <Input value={parent ?? v.parent_name} onChange={setParent} onBlur={async () => parent !== null && parent !== v.parent_name && (await save({ parent_name: parent })) && setParent(null)} placeholder="NeatoOS" />
               </Field>
             )}
             {bySections && !v.home.picked && (
               <Field label={t('Projektname')} hint={v.home.id ? t('Ein neuer Name benennt das Projekt in Todoist um') : undefined}>
-                <Input value={parent ?? v.parent_name} onChange={setParent} onBlur={async () => parent !== null && parent !== v.parent_name && (await save({ parent_name: parent || 'HyperLevel' })) && setParent(null)} placeholder="HyperLevel" />
+                <Input value={parent ?? v.parent_name} onChange={setParent} onBlur={async () => parent !== null && parent !== v.parent_name && (await save({ parent_name: parent || 'NeatoOS' })) && setParent(null)} placeholder="NeatoOS" />
               </Field>
             )}
             {bySections && (
@@ -186,7 +186,7 @@ export function TodoistSync() {
               </Field>
             )}
             <Field label={t('Richtung')}>
-              <Select value={v.direction} onChange={(direction) => save({ direction })} options={[['both', t('Beide Richtungen')], ['push', t('Nur HyperLevel → Todoist')]]} />
+              <Select value={v.direction} onChange={(direction) => save({ direction })} options={[['both', t('Beide Richtungen')], ['push', t('Nur NeatoOS → Todoist')]]} />
             </Field>
             <Field label={t('Welche Aufgaben')} hint={t('Bereits verknüpfte Aufgaben bleiben verknüpft')}>
               <Select value={v.scope} onChange={(scope) => save({ scope })} options={[['all', t('Alle Aufgaben')], ['mine', t('Nur mir zugewiesene')]]} />

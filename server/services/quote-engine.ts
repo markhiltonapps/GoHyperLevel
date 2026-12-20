@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound } from '../core/http.js';
@@ -121,7 +122,7 @@ export function createQuote(app: App, loc: string, dealId: string, o: { userId?:
     number: '',
     title: String(o.title ?? '').trim().slice(0, 200) || deal.name || 'Angebot',
     status: 'draft',
-    currency: deal.currency || 'EUR',
+    currency: deal.currency || defaultCurrency(),
     tax_mode: settings.tax_mode,
     intro: '',
     terms: '',

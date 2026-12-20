@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo, useState, type ComponentType, type ReactN
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './theme/theme.css';
-import { api, currentLocation, name, setLocation } from './api';
+import { api, currentLocation, name, setCurrencies, setLocation } from './api';
 import { BASE, ConfirmHost, Toasts, navigate, useFocusLayer, useRoute } from './ui';
 // UI language (docs/translating.md): German texts are the message ids; the English catalogs are chunks of their own.
 import { useLocale, useT, type TFn } from './i18n';
@@ -543,6 +543,7 @@ function App() {
       let loc = takeLocParam(me.locations) ?? currentLocation();
       if (!me.locations.some((l: any) => l.id === loc)) loc = me.locations[0]?.id ?? '';
       setLocation(loc);
+      setCurrencies(me.locations, me.currency_default);
       void loadBranding(true);
       void loadAppearance();
       // Signed in: fetch the landing page's chunk while the next requests run.
@@ -550,8 +551,8 @@ function App() {
       // Login policy: admins must set up a second factor before anything else (login-policy module).
       // The person's language (user.lang, else the browser's) – its shell texts load alongside.
       const [gate, saas, hr] = await Promise.all([api.get('/api/auth/gate').catch(() => null), loc ? loadSaasAccount() : null, loc ? loadHrAccess() : null, startSignedIn(me.user, ['shell', 'dashboard'])]);
-      if (gate?.require_2fa) return setState({ loading: false, gate: true, session: { user: me.user, locations: me.locations, locationId: loc, saas: null } });
-      setState({ loading: false, session: { user: me.user, locations: me.locations, locationId: loc, saas, hr } });
+      if (gate?.require_2fa) return setState({ loading: false, gate: true, session: { user: me.user, locations: me.locations, locationId: loc, currency_default: me.currency_default, saas: null } });
+      setState({ loading: false, session: { user: me.user, locations: me.locations, locationId: loc, currency_default: me.currency_default, saas, hr } });
     } catch {
       void loadBranding();
       void loadPublicAppearance();

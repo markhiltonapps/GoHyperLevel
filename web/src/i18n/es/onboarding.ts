@@ -14,7 +14,7 @@ export default {
   'Schritt {n} von {total}': 'Paso {n} de {total}',
   'Wir zeigen dir nur die Bereiche, die du dafür brauchst. Alles andere liegt unter „Mehr“ – nichts wird gelöscht oder gesperrt.':
     'Solo te mostramos las áreas que necesitas para ello. Todo lo demás está en «Más»: no se elimina ni se bloquea nada.',
-  'Mit echten Daten macht HyperLevel sofort Sinn. Du kannst das jederzeit später nachholen.': 'Con datos reales, HyperLevel te resulta útil desde el primer momento. Puedes hacerlo más tarde cuando quieras.',
+  'Mit echten Daten macht NeatoOS sofort Sinn. Du kannst das jederzeit später nachholen.': 'Con datos reales, NeatoOS te resulta útil desde el primer momento. Puedes hacerlo más tarde cuando quieras.',
   'Such dir eine Sache aus, die heute live geht. Die Seite öffnet sich direkt mit dem passenden Dialog.': 'Elige algo que quieras publicar hoy. La página se abre directamente con el cuadro de diálogo adecuado.',
   'Danach zeigt dir die Karte „Erste Schritte“ auf dem Dashboard, was noch fehlt.': 'Después, la tarjeta «Primeros pasos» del Dashboard te mostrará lo que falta.',
   // choices and steps (onboarding/first-run-model.ts)

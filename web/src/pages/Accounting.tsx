@@ -69,7 +69,7 @@ function Setup({ st, onDone }: { st: any; onDone: () => void }) {
       <div className="card" style={{ maxWidth: 620 }} data-tour="acc-setup">
         <h2>{tx('Buchhaltung einrichten')}</h2>
         <p className="muted">
-          {tx('Beim Einrichten wird der Kontenrahmen angelegt. Er lässt sich bis zur ersten Buchung noch wechseln. Rechnungen und Zahlungen aus HyperLevel werden danach automatisch gebucht (in den Einstellungen abschaltbar).')}
+          {tx('Beim Einrichten wird der Kontenrahmen angelegt. Er lässt sich bis zur ersten Buchung noch wechseln. Rechnungen und Zahlungen aus NeatoOS werden danach automatisch gebucht (in den Einstellungen abschaltbar).')}
         </p>
         <div className="grid2">
           <Field label={tx('Kontenrahmen')} hint={tx('Frag deinen Steuerberater, womit er arbeitet. SKR03 ist in kleinen Betrieben am häufigsten.')}>

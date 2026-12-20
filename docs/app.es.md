@@ -43,7 +43,7 @@ Un clic en la notificación abre la página correspondiente (y cambia a la subcu
 <a id="android-app"></a>
 ## App de Android
 
-Además de la app web hay una app nativa de Android (paquete `org.gohigh.android`, tu propio ID de paquete si la compilas tú mismo; nombre y colores de la marca, p. ej. “HyperLevel”). Muestra la bandeja de entrada, las tareas, las citas, las oportunidades, las llamadas, las cifras y los proyectos de **todas** las subcuentas a las que tienes acceso, aporta widgets de pantalla de inicio y avisa de las novedades como notificaciones. Todo lo demás lo abre como una vista web de esta interfaz.
+Además de la app web hay una app nativa de Android (paquete `org.gohigh.android`, tu propio ID de paquete si la compilas tú mismo; nombre y colores de la marca, p. ej. “NeatoOS”). Muestra la bandeja de entrada, las tareas, las citas, las oportunidades, las llamadas, las cifras y los proyectos de **todas** las subcuentas a las que tienes acceso, aporta widgets de pantalla de inicio y avisa de las novedades como notificaciones. Todo lo demás lo abre como una vista web de esta interfaz.
 
 <a id="installing"></a>
 ### Instalación

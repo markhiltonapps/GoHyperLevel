@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# HyperLevel installer – Docker Compose + Caddy (automatic HTTPS) on a fresh Linux server.
+# NeatoOS installer – Docker Compose + Caddy (automatic HTTPS) on a fresh Linux server.
 #
 #   curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash
 #
 # Asks for your domain and admin e-mail, generates the admin password and the app secret, writes .env
-# and starts HyperLevel. Non-interactive: GOHIGH_DOMAIN=crm.example.com GOHIGH_ADMIN_EMAIL=you@example.com
+# and starts NeatoOS. Non-interactive: GOHIGH_DOMAIN=crm.example.com GOHIGH_ADMIN_EMAIL=you@example.com
 # bash install.sh --yes. Re-running it updates an existing install and keeps its .env.
 #
 # Environment: GOHIGH_DIR (default /opt/gohigh, or ~/gohigh without root), GOHIGH_REPO (git URL),
@@ -59,7 +59,7 @@ if command -v git > /dev/null 2>&1; then
     say "Updating $DIR"
     git fetch --depth 1 origin "$REF" && git checkout -q FETCH_HEAD
   elif [ -z "$(ls -A . 2>/dev/null)" ]; then
-    say "Downloading HyperLevel into $DIR"
+    say "Downloading NeatoOS into $DIR"
     git clone --depth 1 --branch "$REF" "$REPO" .
   fi
 fi
@@ -79,7 +79,7 @@ if [ -f .env ]; then
 else
   DOMAIN="${GOHIGH_DOMAIN:-}"
   while :; do
-    DOMAIN="$(ask 'Domain for HyperLevel (DNS must point at this server, e.g. crm.example.com)' "$DOMAIN")"
+    DOMAIN="$(ask 'Domain for NeatoOS (DNS must point at this server, e.g. crm.example.com)' "$DOMAIN")"
     DOMAIN="$(printf '%s' "$DOMAIN" | tr 'A-Z' 'a-z' | sed -E 's#^https?://##; s#/.*$##')"
     valid_domain "$DOMAIN" && break
     [ "$YES" = "1" ] && die "Set GOHIGH_DOMAIN to a valid domain."
@@ -110,7 +110,7 @@ fi
 # --- start ----------------------------------------------------------------------------------------------
 PROFILE=(--profile caddy)
 [ "${GOHIGH_NO_CADDY:-0}" = "1" ] && PROFILE=()
-say "Pulling the HyperLevel image (falls back to building it from source)"
+say "Pulling the NeatoOS image (falls back to building it from source)"
 if ! docker compose pull gohigh 2> /dev/null; then
   [ -f Dockerfile ] || die "No prebuilt image available and no source checkout to build from. Install git and re-run, or set GOHIGH_IMAGE."
   warn "No prebuilt image found – building locally (a few minutes)."
@@ -118,15 +118,15 @@ if ! docker compose pull gohigh 2> /dev/null; then
 fi
 docker compose "${PROFILE[@]}" up -d
 
-say "Waiting for HyperLevel to become healthy"
+say "Waiting for NeatoOS to become healthy"
 for _ in $(seq 1 60); do
   if docker compose exec -T gohigh node -e "fetch('http://127.0.0.1:4700/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" > /dev/null 2>&1; then OK=1; break; fi
   sleep 2
 done
-[ "${OK:-0}" = "1" ] || warn "HyperLevel did not answer yet – check: docker compose logs gohigh"
+[ "${OK:-0}" = "1" ] || warn "NeatoOS did not answer yet – check: docker compose logs gohigh"
 
 echo
-say "HyperLevel is running."
+say "NeatoOS is running."
 if [ -n "${DOMAIN:-}" ]; then echo "    Open: https://$DOMAIN  (the first HTTPS request may take a few seconds while Caddy gets the certificate)"; fi
 if [ -n "$NEW_PASSWORD" ]; then
   echo "    Login: $EMAIL"

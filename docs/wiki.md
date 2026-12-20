@@ -2,11 +2,11 @@
 
 # Wiki – team knowledge next to the CRM
 
-The Wiki is HyperLevel's internal knowledge base: **spaces** with a **nested page tree**, pages written in
+The Wiki is NeatoOS's internal knowledge base: **spaces** with a **nested page tree**, pages written in
 Markdown with a live preview, checklists you can tick, tables and callouts – and **live cards** that show a
 contact, deal, task, ticket or Canvas board with its *current* data. Colleagues are @mentioned, pages have
 comments, a version history with restore, favourites, full-text search, templates, import and export (Markdown,
-PDF), read-only share links and one-click publishing to the public help center. The HyperLevel Agent, Claude and
+PDF), read-only share links and one-click publishing to the public help center. The NeatoOS Agent, Claude and
 ChatGPT read and write pages through MCP.
 
 Menu: **Wiki** (`/app/wiki`, area `wiki` in the member rights). No extra service and no npm package: the editor
@@ -22,7 +22,7 @@ It does not replace the pieces that already exist – it connects to them:
 | Internal notes | Chat messages can be kept as a note on a contact; wiki pages stay team-internal. |
 | Tasks | Pages link tasks by id (`card:task:ID`); the Wiki never owns tasks. Checklists on a page are text, not tasks – the AI helper's "Aufgaben finden" produces them, `/aufgabe` in the Team-Chat creates real ones. |
 | Web push, Android feed | Mentions and comments notify (push kind `wiki`, see below). |
-| HyperLevel Agent, MCP | Three tools (`ghl_wiki_search`, `ghl_wiki_get`, `ghl_wiki_upsert_page`), see [api.md](api.md#wiki--team-chat). |
+| NeatoOS Agent, MCP | Three tools (`ghl_wiki_search`, `ghl_wiki_get`, `ghl_wiki_upsert_page`), see [api.md](api.md#wiki--team-chat). |
 
 ## Using it
 

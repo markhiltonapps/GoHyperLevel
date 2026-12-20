@@ -30,7 +30,7 @@ describe('course „Deine Firma führen“', () => {
 
   it('docs/kurs-firma-fuehren.de.md is the generated course (run the generator after changing a lesson)', () => {
     const md = readFileSync(join(ROOT, 'docs/kurs-firma-fuehren.de.md'), 'utf8');
-    expect(md).toBe(companyCourseMarkdown('HyperLevel'));
+    expect(md).toBe(companyCourseMarkdown('NeatoOS'));
     for (const t of COMPANY_TOURS) expect(md).toContain(`## ${lessonHeading(t.chapter!, t.title)}`);
   });
 });

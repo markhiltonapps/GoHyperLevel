@@ -1,6 +1,6 @@
 # Hostinger VPS
 
-Any Hostinger **KVM** VPS (KVM 1 is enough without the Video-Studio) runs HyperLevel. Two options:
+Any Hostinger **KVM** VPS (KVM 1 is enough without the Video-Studio) runs NeatoOS. Two options:
 
 ## A) Plain Ubuntu VPS – install script (recommended)
 
@@ -36,6 +36,6 @@ where Caddy handles custom domains automatically.
 
 ## Hostinger tips
 
-- Daily backups: hPanel's VPS snapshots plus HyperLevel's own backups in the volume (`/data/backups`).
+- Daily backups: hPanel's VPS snapshots plus NeatoOS's own backups in the volume (`/data/backups`).
 - E-mail: Hostinger mailboxes work as SMTP for sending (`smtp.hostinger.com`, port 465) – set per sub-account
   under *Einstellungen → E-Mail & SMS*.

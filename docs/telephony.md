@@ -123,7 +123,7 @@ The visitor's origin comes from the **existing attribution** of the app (UTM par
 
 *Einstellungen → Telefonie → Eigene Nummer als Absender*: call out with your **existing landline or mobile number** instead of the Twilio number (Twilio *Verified Caller IDs*).
 
-1. *Nummer bestätigen*, enter the number (`+49…`) and an optional label → *Bestätigungsanruf starten*. HyperLevel asks Twilio for a verification (`OutgoingCallerIds`), Twilio **calls that number** and HyperLevel shows a **six-digit code**.
+1. *Nummer bestätigen*, enter the number (`+49…`) and an optional label → *Bestätigungsanruf starten*. NeatoOS asks Twilio for a verification (`OutgoingCallerIds`), Twilio **calls that number** and NeatoOS shows a **six-digit code**.
 2. Pick up and type the code. Twilio reports the result to a signed status callback (`/hooks/twilio/caller-id-status/<sub-account>`); *Prüfen* asks Twilio's list in case the callback did not arrive. A number already verified in the Twilio console is taken over.
 3. Choose the **Standard-Absender** (a Twilio number or a verified one). It applies to the **browser phone**, **click-to-call** and the **power dialer** (a list's own sender wins) and to [outbound AI calls](voice.md#outbound-ai-calls). Click-to-call takes `from`, the browser phone the call parameter `callerId`; anything that is neither a Twilio number of the sub-account nor verified falls back to the default.
 

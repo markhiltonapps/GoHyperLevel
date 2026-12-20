@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: Lead von außen anlegen",
+  "name": "NeatoOS: Lead von außen anlegen",
   "nodes": [
     {
       "parameters": {
@@ -42,7 +42,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       }
     },
@@ -68,7 +68,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       }
     }

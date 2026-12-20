@@ -14,7 +14,7 @@ export default {
   'Schritt {n} von {total}': 'Step {n} of {total}',
   'Wir zeigen dir nur die Bereiche, die du dafür brauchst. Alles andere liegt unter „Mehr“ – nichts wird gelöscht oder gesperrt.':
     'We only show the areas you need for it. Everything else is under “More” – nothing is deleted or locked.',
-  'Mit echten Daten macht HyperLevel sofort Sinn. Du kannst das jederzeit später nachholen.': 'HyperLevel makes sense right away with real data. You can always do this later.',
+  'Mit echten Daten macht NeatoOS sofort Sinn. Du kannst das jederzeit später nachholen.': 'NeatoOS makes sense right away with real data. You can always do this later.',
   'Such dir eine Sache aus, die heute live geht. Die Seite öffnet sich direkt mit dem passenden Dialog.': 'Pick one thing that goes live today. The page opens with the right dialog straight away.',
   'Danach zeigt dir die Karte „Erste Schritte“ auf dem Dashboard, was noch fehlt.': 'After that, the “First steps” card on the dashboard shows you what is still missing.',
   // choices and steps (onboarding/first-run-model.ts)

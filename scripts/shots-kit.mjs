@@ -73,8 +73,8 @@ const agencyLogo = (text, sub) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 60"><defs><linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset=".55" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect x="2" y="6" width="48" height="48" rx="13" fill="#0f2a3a"/><path d="M11 43c7-14 16-21 31-24" stroke="url(#a)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M13 50c8-9 17-13 29-14" stroke="url(#a)" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="39" cy="15" r="3" fill="#fef3c7"/><text x="60" y="34" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="${text}">Nordlicht</text><text x="61" y="51" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3.4" fill="${sub}">DIGITAL</text></svg>`;
 
 const LOOKS = {
-  de: ['HyperLevel Standard · hell', 'Mitternacht · dunkel · Duotone-Icons', 'Wald · kräftige Bereichsfarben · gefüllte Icons', 'White-Label · eigenes Logo und Farbe'],
-  en: ['HyperLevel Standard · light', 'Mitternacht · dark · duotone icons', 'Wald · vibrant area colours · solid icons', 'White label · your logo and colour'],
+  de: ['NeatoOS Standard · hell', 'Mitternacht · dunkel · Duotone-Icons', 'Wald · kräftige Bereichsfarben · gefüllte Icons', 'White-Label · eigenes Logo und Farbe'],
+  en: ['NeatoOS Standard · light', 'Mitternacht · dark · duotone icons', 'Wald · vibrant area colours · solid icons', 'White label · your logo and colour'],
 };
 
 /**

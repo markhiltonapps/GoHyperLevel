@@ -1,16 +1,16 @@
 # Railway and Render
 
-Both platforms build the repository's `Dockerfile`. HyperLevel needs **one instance with a persistent disk**
+Both platforms build the repository's `Dockerfile`. NeatoOS needs **one instance with a persistent disk**
 mounted at `/data` (SQLite) – don't scale it horizontally.
 
 ## Railway
 
-1. **New project → Deploy from GitHub repo** (your fork of HyperLevel). `railway.json` selects the Dockerfile
+1. **New project → Deploy from GitHub repo** (your fork of NeatoOS). `railway.json` selects the Dockerfile
    build, the health check (`/healthz`) and a single replica.
 2. **Volume:** service → *Volumes* → mount path **`/data`**.
 3. **Variables:** `PGHL_BASE_URL` (your Railway domain or custom domain, with `https://`),
    `PGHL_SECRET` (`${{secret(64)}}`), and for the first start `PGHL_ADMIN_EMAIL` / `PGHL_ADMIN_PASSWORD`.
-   Railway sets `PORT`; HyperLevel listens on it.
+   Railway sets `PORT`; NeatoOS listens on it.
 4. **Networking:** generate a domain or add your own.
 
 ## Render

@@ -165,7 +165,7 @@ export default {
   'Noch keine Änderungen.': 'Aún no hay cambios.',
   '· {widgets} Widgets': '· {widgets} widgets',
   'Editor': 'Editor',
-  'HyperLevel Agent': 'Agente de HyperLevel',
+  'NeatoOS Agent': 'Agente de NeatoOS',
   'MCP': 'MCP',
   'API-Schlüssel': 'Clave de API',
   'Sprache': 'Voz',

@@ -1,6 +1,6 @@
 # Sign-in, SSO & passkeys
 
-HyperLevel signs people in with whatever the agency allows – on the main address, on the agency's own app
+NeatoOS signs people in with whatever the agency allows – on the main address, on the agency's own app
 domain and on each client's white-label login domain:
 
 | Method | What it is | Configure in |
@@ -58,7 +58,7 @@ Uses the Microsoft app from Integrationen. Tenant `common` = work/school and per
 3. Agentur → Anmeldung → tick **Microsoft**.
 
 **Why `xms_edov`:** in Entra the `email` claim can be set by any tenant admin (the "nOAuth" problem).
-HyperLevel therefore identifies Microsoft accounts by tenant + object ID and treats the e-mail as verified
+NeatoOS therefore identifies Microsoft accounts by tenant + object ID and treats the e-mail as verified
 only for personal Microsoft accounts or when `xms_edov` is true. Without it a work account still signs
 in once linked, but is never matched to an existing account by e-mail alone.
 
@@ -82,7 +82,7 @@ Scopes: `read:user user:email`. Only the **verified primary** e-mail counts.
 2. Agentur → Anmeldung → Apple: Services ID, Team ID (10 characters, top right in the developer portal),
    Key ID and the full content of the `.p8` file (`-----BEGIN PRIVATE KEY----- …`). <!-- oss-check: allow -->
 
-HyperLevel signs the client secret itself (ES256 JWT, renewed per login). Apple posts the result back
+NeatoOS signs the client secret itself (ES256 JWT, renewed per login). Apple posts the result back
 (`form_post`) and sends the name only on the very first sign-in – it is stored with the linked account.
 "Hide my e-mail" relay addresses work like any verified address.
 
@@ -102,7 +102,7 @@ HyperLevel signs the client secret itself (ES256 JWT, renewed per login). Apple 
 | E-Mail vertrauen | Accept the e-mail without `email_verified` (Entra ID never sends it). Only for IdPs whose addresses you control. |
 | Userinfo zusätzlich | Also read the userinfo endpoint (for IdPs that keep groups out of the ID token) |
 | JIT | Create an account on first login |
-| Anbieter prüft MFA | The IdP enforces MFA, so HyperLevel asks no extra second factor (otherwise users with authenticator 2FA confirm it after SSO). An `amr` claim with `mfa`/`otp`/`hwk`… counts as MFA, too. |
+| Anbieter prüft MFA | The IdP enforces MFA, so NeatoOS asks no extra second factor (otherwise users with authenticator 2FA confirm it after SSO). An `amr` claim with `mfa`/`otp`/`hwk`… counts as MFA, too. |
 | Rolle & Sub-Accounts bei jedem Login übernehmen | Re-apply the group mapping on every login (never demotes the last admin) |
 | Nur Mitglieder zugeordneter Gruppen | Refuse users without a matching group rule |
 | SSO erzwingen für Domains | Addresses of these domains can only sign in through this provider – no password, no e-mail link, no passkey, no social login. One provider per domain. |
@@ -141,7 +141,7 @@ identity_providers:
   oidc:
     clients:
       - client_id: gohigh
-        client_name: HyperLevel
+        client_name: NeatoOS
         client_secret: '$pbkdf2-sha512$…'   # authelia crypto hash generate
         public: false
         require_pkce: true
@@ -151,7 +151,7 @@ identity_providers:
         token_endpoint_auth_method: client_secret_basic
 ```
 
-Issuer: your Authelia URL. Scopes in HyperLevel: `openid email profile groups`.
+Issuer: your Authelia URL. Scopes in NeatoOS: `openid email profile groups`.
 
 ### Zitadel
 
@@ -195,7 +195,7 @@ client's branding.
 ## SAML
 
 SAML 2.0 is not built in: secure XML signature verification (canonicalization, signature wrapping) would
-need an XML security library, and HyperLevel ships without extra dependencies. Connect SAML identity providers
+need an XML security library, and NeatoOS ships without extra dependencies. Connect SAML identity providers
 (ADFS, Shibboleth, older Okta/OneLogin setups …) through an OIDC broker – Keycloak (*Identity providers →
 SAML v2.0*), Authentik (*SAML source*) or Zitadel – and add the broker as an OpenID Connect provider here.
 
@@ -253,7 +253,7 @@ Living Boards, presence) – at once, an expired session within 20 seconds ([sec
 ## Android app
 
 The app's WebView must not show Google's (or any provider's) sign-in page itself – Google blocks
-embedded WebViews. HyperLevel never uses popups: the login button navigates, the app opens the provider in a
+embedded WebViews. NeatoOS never uses popups: the login button navigates, the app opens the provider in a
 Custom Tab, and the login page inside the app polls for the result. After signing in, the Custom Tab
 shows "Fast geschafft – zurück zur App"; the WebView is already signed in. Nothing is passed through
 URLs, so this works without App Links on any self-hosted domain.

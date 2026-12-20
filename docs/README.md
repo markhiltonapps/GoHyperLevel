@@ -1,8 +1,8 @@
 **English** · [Deutsch](README.de.md)
 
-# HyperLevel documentation
+# NeatoOS documentation
 
-Everything about running, using and extending HyperLevel – the open-source business OS your AI agents run on.
+Everything about running, using and extending NeatoOS – the open-source business OS your AI agents run on.
 New here? Start with the [quick start](../README.md#quick-start) or try the [live demo](https://demo.gohyperlevel.com/demo).
 
 Pages marked **(DE)** are only available in German for now – translations are welcome ([how to contribute](../CONTRIBUTING.md)).
@@ -16,7 +16,7 @@ Pages marked **(DE)** are only available in German for now – translations are 
 
 ## AI & agents
 
-- [HyperLevel Agent](agent.md) · [AI tools: Claude Code, Codex, Cursor, ChatGPT](ai-tools.md) · [External MCP servers](mcp-client.md)
+- [NeatoOS Agent](agent.md) · [AI tools: Claude Code, Codex, Cursor, ChatGPT](ai-tools.md) · [External MCP servers](mcp-client.md)
 - [AI providers – bring your own key](ai-providers.md) · [AI assistant](ai-assistant.md) · [AI workflow builder](workflow-ai.md)
 - [AI Studio](ai-studio.md) · [AI media generation](genmedia.md) · [Funnel & website AI](site-ai.md) · [Voice](voice.md) · [Knowledge memory (Cognee)](cognee.md)
 
@@ -65,7 +65,7 @@ Pages marked **(DE)** are only available in German for now – translations are 
 
 - [Appearance & themes](theming.md) · [UI language & translating](translating.md) · [Werkstatt, plugins & Marktplatz](werkstatt.md)
 
-## Run your company on HyperLevel
+## Run your company on NeatoOS
 
 - [Company playbook](company-playbook.md) · [Handbook](handbook.md) · [Course: run your company](kurs-firma-fuehren.md) · [Partner program](partner-program.md)
 

@@ -1,6 +1,6 @@
-# Translating HyperLevel
+# Translating NeatoOS
 
-HyperLevel's interface is written in German and ships complete English and Spanish translations: every page of the
+NeatoOS's interface is written in German and ships complete English and Spanish translations: every page of the
 app, the guided tours and the handbook, the workflow catalogue and the messages the server sends to the web app. This
 page explains what is translated, how the language layer works, how to translate a page and how to add a language.
 

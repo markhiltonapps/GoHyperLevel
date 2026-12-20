@@ -1,6 +1,6 @@
 /**
  * A2UI 1.0 (https://a2ui.org, Google's open protocol for agent-driven interfaces): the agent describes a small interface as JSON
- * messages, the client draws it with its own components – no foreign code runs, the look stays HyperLevel's. Used for the
+ * messages, the client draws it with its own components – no foreign code runs, the look stays NeatoOS's. Used for the
  * appointment picker in the website chat and in the assistant (docs/a2ui.md).
  *
  * Server → client: createSurface, updateComponents, updateDataModel, deleteSurface, agentFunctionResponse.
@@ -11,7 +11,7 @@
 export const A2UI_VERSION = '1.0';
 export const A2UI_MIME = 'application/a2ui+json';
 export const BASIC_CATALOG = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json';
-/** HyperLevel's own functions the renderer may call (callAgentFunction). */
+/** NeatoOS's own functions the renderer may call (callAgentFunction). */
 export const HL_CATALOG = 'hyperlevel:booking';
 
 export type A2uiMessage = { version: '1.0' } & Record<string, any>;

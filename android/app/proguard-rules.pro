@@ -1,4 +1,4 @@
-# HyperLevel release rules. kotlinx.serialization, WorkManager and Glance ship their own consumer rules.
+# NeatoOS release rules. kotlinx.serialization, WorkManager and Glance ship their own consumer rules.
 
 # Glance instantiates ActionCallbacks by class name.
 -keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }

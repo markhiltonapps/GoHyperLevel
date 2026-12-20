@@ -38,9 +38,9 @@ interface Overview {
   providers: Row[];
 }
 
-const SOURCE: Record<string, string> = { agency: 'Eigener Link', env: 'PGHL_REFERRALS', default: 'HyperLevel-Partner-Link', signup: 'Anmelde-Seite' };
+const SOURCE: Record<string, string> = { agency: 'Eigener Link', env: 'PGHL_REFERRALS', default: 'NeatoOS-Partner-Link', signup: 'Anmelde-Seite' };
 /** Whose partner link is active right now. */
-const BY: Record<string, string> = { agency: 'eigener', env: 'Server', default: 'HyperLevel' };
+const BY: Record<string, string> = { agency: 'eigener', env: 'Server', default: 'NeatoOS' };
 const host = (u: string) => {
   try {
     const x = new URL(u);
@@ -72,7 +72,7 @@ function Fallback({ r }: { r: Row }) {
   if (r.default_url)
     return (
       <>
-        <Ext url={r.default_url} /> <span className="muted small">{t('HyperLevel-Partner-Link')}</span>
+        <Ext url={r.default_url} /> <span className="muted small">{t('NeatoOS-Partner-Link')}</span>
       </>
     );
   return r.signup ? (
@@ -128,7 +128,7 @@ export function PartnerLinks() {
           {t('Wo {brand} nach einem Schlüssel oder Konto bei einem Anbieter fragt, steht ein Link', { brand })} <b>{t('„Konto anlegen ↗“')}</b>{t('. Ist für den Anbieter ein')} <b>{t('Partner-Link')}</b> {t('hinterlegt, führt er über dessen Partnerprogramm und trägt das Kennzeichen')} <span className="partner-chip">{t('Partner-Link')}</span>{t('. Für dich und deine Kunden ändert sich dadurch nichts.')}
         </p>
         <p className="muted small">
-          {t('Voreingestellt sind die Partner-Links des HyperLevel-Maintainers; die Kennzeichnung erklärt: „{PARTNER_HINT}“ Du kannst jeden durch einen eigenen Link ersetzen, einzeln oder ganz abschalten – dann erscheint die normale Anmelde-Seite. Gezählt werden nur Klicks je Anbieter über', { PARTNER_HINT })} <code>/go/…</code>{t(', keine Personen, IP-Adressen oder Browser-Daten. Server-weit abschalten:')} <code>{t('PGHL_REFERRALS_DISABLED=1')}</code>{t('; eigene Links per Umgebung:')} <code>{t('PGHL_REFERRALS')}</code> {t('(JSON). Anleitung:')} <code>docs/referrals.md</code>.
+          {t('Voreingestellt sind die Partner-Links des NeatoOS-Maintainers; die Kennzeichnung erklärt: „{PARTNER_HINT}“ Du kannst jeden durch einen eigenen Link ersetzen, einzeln oder ganz abschalten – dann erscheint die normale Anmelde-Seite. Gezählt werden nur Klicks je Anbieter über', { PARTNER_HINT })} <code>/go/…</code>{t(', keine Personen, IP-Adressen oder Browser-Daten. Server-weit abschalten:')} <code>{t('PGHL_REFERRALS_DISABLED=1')}</code>{t('; eigene Links per Umgebung:')} <code>{t('PGHL_REFERRALS')}</code> {t('(JSON). Anleitung:')} <code>docs/referrals.md</code>.
         </p>
         <div className="pl-global" data-tour="partner-links-toggle">
           <Check checked={v.enabled} onChange={(enabled) => put({ enabled }, enabled ? t('Partner-Links an') : t('Nur noch normale Anmelde-Links'))} label={<b>{t('Partner-Links verwenden')}</b>} />

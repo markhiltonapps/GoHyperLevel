@@ -1,6 +1,6 @@
 # Coolify
 
-[Coolify](https://coolify.io) builds HyperLevel from the repository and puts its proxy (with HTTPS) in front.
+[Coolify](https://coolify.io) builds NeatoOS from the repository and puts its proxy (with HTTPS) in front.
 
 1. **New resource → Public repository** → `https://github.com/BAISESYSTEMS/GoHyperLevel` (or your fork), branch `main`.
 2. **Build pack: Dockerfile** (the repository's `Dockerfile`). Port: **4700**.

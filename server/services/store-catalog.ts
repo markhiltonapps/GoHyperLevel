@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { bad } from '../core/http.js';
@@ -117,7 +118,7 @@ export function catalog(app: App, locationId: string, o: { publishedOnly?: boole
       description: p.description ?? '',
       net_cents: net,
       tax_rate: p.tax_rate === null || p.tax_rate === undefined ? defaultTax : num(p.tax_rate),
-      currency: p.currency || 'EUR',
+      currency: p.currency || defaultCurrency(),
       active: !!p.active,
       recurring: p.recurring ?? null,
       slug: p.store_slug || slugify(p.name) || p.id,

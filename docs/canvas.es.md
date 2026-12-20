@@ -3,15 +3,15 @@
 <a id="canvas--infinite-boards-for-drawing-planning-and-design"></a>
 # Canvas – tableros infinitos para dibujar, planificar y diseñar
 
-El Canvas es la pizarra y la superficie de diseño de HyperLevel: un tablero infinito por subcuenta donde las personas
+El Canvas es la pizarra y la superficie de diseño de NeatoOS: un tablero infinito por subcuenta donde las personas
 **y los agentes de IA** dibujan juntos (mapas mentales, diagramas de flujo, recorridos del cliente, wireframes, diseños
 de publicaciones sociales) junto a **tarjetas en vivo del CRM** (contactos, oportunidades, tickets, informes, pipelines enteros).
-Piensa en Excalidraw o Miro, pero conectado con el resto de HyperLevel: una nota adhesiva se convierte en tarea, un workflow
-se convierte en diagrama, un marco se convierte en una página de funnel, y Claude, ChatGPT o el HyperLevel Agent pueden dibujar
+Piensa en Excalidraw o Miro, pero conectado con el resto de NeatoOS: una nota adhesiva se convierte en tarea, un workflow
+se convierte en diagrama, un marco se convierte en una página de funnel, y Claude, ChatGPT o el NeatoOS Agent pueden dibujar
 en el mismo tablero mientras tú miras.
 
 Menú: **Canvas** (`/app/canvas`, área `canvas` en los derechos de miembro). Sin servicio adicional ni paquete npm:
-el editor es React + SVG, la escena es JSON simple y las exportaciones las renderiza el propio HyperLevel.
+el editor es React + SVG, la escena es JSON simple y las exportaciones las renderiza el propio NeatoOS.
 
 <a id="using-the-editor"></a>
 ## Usar el editor
@@ -119,7 +119,7 @@ haces zoom o pulsas ✕. *El equipo está aquí → Mostrar los cursores de los 
 | `ghl_canvas_export` | PNG / SVG / PDF a la biblioteca multimedia, devuelve la URL |
 | `ghl_canvas_comment` | Comenta un elemento o un punto; `@Nombre` notifica |
 
-El **HyperLevel Agent** (Ctrl/⌘ + J) ofrece estas herramientas automáticamente (grupo «Canvas»); mientras hay un tablero abierto
+El **NeatoOS Agent** (Ctrl/⌘ + J) ofrece estas herramientas automáticamente (grupo «Canvas»); mientras hay un tablero abierto
 sabe cuál es. Prueba: *«Dibuja en este tablero el recorrido del cliente de nuestro curso online»*, *«Crea una tarea por cada
 nota de aquí»*, *«Exporta el marco ‘Móvil’ como PNG y crea con él un borrador de publicación social»*.
 Claude, ChatGPT y Codex usan las mismas herramientas a través de `/mcp`. Los resultados de las herramientas incluyen un `link` al tablero

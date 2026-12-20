@@ -1,6 +1,6 @@
-# HyperLevel Agent (KI-Agent)
+# NeatoOS Agent (KI-Agent)
 
-The HyperLevel Agent is an AI co-worker **inside the web app**. It can do what you can do – search, summarise, create and update records, write messages, build reports – by calling the same tools the [MCP server](api.md#mcp-server) offers, **in-process with your login, your rights and your sub-account**. Before it changes anything it shows you a confirmation card with the exact action.
+The NeatoOS Agent is an AI co-worker **inside the web app**. It can do what you can do – search, summarise, create and update records, write messages, build reports – by calling the same tools the [MCP server](api.md#mcp-server) offers, **in-process with your login, your rights and your sub-account**. Before it changes anything it shows you a confirmation card with the exact action.
 
 On top of the built-in agent you can build **your own agents** ("eigene KI-Mitarbeiter", like Custom GPTs) with a role, instructions, tools, knowledge, a safety mode, starter prompts, schedules and an auto-reply for the inbox.
 
@@ -29,7 +29,7 @@ In the chat:
 | | |
 | --- | --- |
 | Context chip | Shows what you have open ("Kontakt: Max Mustermann") – on every record page: contacts, companies, conversations, tickets, invoices, forms, funnels, workflows, courses, campaigns, contracts, webinars, boards and wiki pages. It is sent with your message so "summarise this contact" or "erledige das hier" works; when only the address is known, the server finds the record itself (with your rights). The companion in focus mode sends the page it was opened from. Click the chip to leave the context out. |
-| Agent switcher | The built-in **HyperLevel Agent** or one of your agents (top left). |
+| Agent switcher | The built-in **NeatoOS Agent** or one of your agents (top left). |
 | Model chip | Which model answers this chat – the default from [KI-Anbieter](ai-providers.md), any other text connection, or your own subscription: **Mein ChatGPT-Abo** ([sign-in](#d-mit-chatgpt-anmelden-direct-personal)) or **Mein Abo über die Bridge** ([bridge](#c-local-bridge-experimental)). |
 | Streaming | Answers appear while they are written (server-sent events). |
 | Tool cards | Every step the agent takes: what it searched or changed, expandable arguments and result, links to the records. |
@@ -157,7 +157,7 @@ New module? Register tools in `app.services.mcpTools` for its everyday actions (
 
 **KI-Agenten → Mit KI erstellen** (like HighLevel's Agent Studio "Build with AI"): describe the agent in plain words – "every Monday at 8 a report on open deals and overdue tasks by e-mail" – and the AI proposes the whole config: **name, emoji, role, instructions, model** (empty = the connection's default), **the tool checklist** chosen from the agent's **real tool catalogue** (the same list the editor shows, with what each tool may do), **knowledge sources**, **safety mode**, **max. steps**, starter prompts and an optional **schedule**. The answer is checked against the custom-agent schema and the tool registry (unknown tools, modes, knowledge sources or a broken schedule go back to the AI – up to three attempts, the same ask-check-retry loop as the [Funnel & Website AI](site-ai.md#how-the-answer-is-checked)). The review shows instructions, tools (*liest*, *ändert*, *versendet/löscht*), mode, knowledge, schedule, notes and the cost; **Als Entwurf speichern** creates the agent as a **draft: private, its schedule saved but switched off, no inbox auto-reply** – the editor opens so you can test it, then switch the schedule on or share it.
 
-Model routing, estimate and monthly limit are those of the KI-Assistent (purpose *KI-Agent mit KI erstellen*). API: `GET /api/agent-ai/status`, `POST /api/agent-ai/generate` `{prompt}` → `{run_id, config, tools, summary, notes, warnings, cost_usd}`, `POST /api/agent-ai/runs/:id/apply` → the new agent (`draft: true`); a run belongs to the person who started it, kept 30 days. MCP **`ghl_agent_generate`** `{location_id, prompt, apply?}`: needs a signed-in person (agents belong to a person); the HyperLevel Agent itself may draft but never saves an agent – agent configurations stay off-limits to it.
+Model routing, estimate and monthly limit are those of the KI-Assistent (purpose *KI-Agent mit KI erstellen*). API: `GET /api/agent-ai/status`, `POST /api/agent-ai/generate` `{prompt}` → `{run_id, config, tools, summary, notes, warnings, cost_usd}`, `POST /api/agent-ai/runs/:id/apply` → the new agent (`draft: true`); a run belongs to the person who started it, kept 30 days. MCP **`ghl_agent_generate`** `{location_id, prompt, apply?}`: needs a signed-in person (agents belong to a person); the NeatoOS Agent itself may draft but never saves an agent – agent configurations stay off-limits to it.
 
 ## Automations
 
@@ -169,13 +169,13 @@ Automatic runs act as the **agent's owner, limited to the agent's sub-account** 
 
 ## Use your ChatGPT or Claude subscription
 
-> **Legal note.** ChatGPT Plus/Pro and Claude Pro/Max are personal subscriptions. HyperLevel uses them only the official ways: **HyperLevel as a tool inside ChatGPT/Claude** (connector or Custom GPT), the **official CLIs on your own computer** (bridge), and – for ChatGPT on self-hosted installations only – OpenAI's own **"Sign in with ChatGPT" for open-source apps** (option D). For Claude, HyperLevel never receives, extracts or stores Claude.ai logins or OAuth tokens: Anthropic does not allow third-party apps to offer Claude sign-in. For automations, teams and clients use API keys (KI-Anbieter). Sources and details: [docs/ai-providers.md](ai-providers.md#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
+> **Legal note.** ChatGPT Plus/Pro and Claude Pro/Max are personal subscriptions. NeatoOS uses them only the official ways: **NeatoOS as a tool inside ChatGPT/Claude** (connector or Custom GPT), the **official CLIs on your own computer** (bridge), and – for ChatGPT on self-hosted installations only – OpenAI's own **"Sign in with ChatGPT" for open-source apps** (option D). For Claude, NeatoOS never receives, extracts or stores Claude.ai logins or OAuth tokens: Anthropic does not allow third-party apps to offer Claude sign-in. For automations, teams and clients use API keys (KI-Anbieter). Sources and details: [docs/ai-providers.md](ai-providers.md#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
 
 ### A) In ChatGPT or Claude (recommended)
 
-You chat in ChatGPT or Claude.ai with your subscription; HyperLevel is a **connector** there (MCP with OAuth). Setup and keys are on the page **Settings → KI-Werkzeuge** ([docs/ai-tools.md](ai-tools.md)); **KI-Agenten → In ChatGPT & Claude** shows the connector URL (`https://<your-domain>/mcp`) and the short steps. Your custom agents are available there via `ghl_list_agents` / `ghl_run_agent`.
+You chat in ChatGPT or Claude.ai with your subscription; NeatoOS is a **connector** there (MCP with OAuth). Setup and keys are on the page **Settings → KI-Werkzeuge** ([docs/ai-tools.md](ai-tools.md)); **KI-Agenten → In ChatGPT & Claude** shows the connector URL (`https://<your-domain>/mcp`) and the short steps. Your custom agents are available there via `ghl_list_agents` / `ghl_run_agent`.
 
-### B) Custom GPT with HyperLevel actions
+### B) Custom GPT with NeatoOS actions
 
 **KI-Agenten → In ChatGPT & Claude → Schlüssel & Schema anlegen** creates a scoped key (`gha_…`, per user and sub-account, shown once) for a subset of tools (default 20, at most 30 – ChatGPT's limit) and an **OpenAPI 3.1** schema:
 
@@ -188,7 +188,7 @@ In ChatGPT: *Explore GPTs → Create → Configure → Create new action → Imp
 
 ### D) Mit ChatGPT anmelden (direct, personal)
 
-**Einstellungen → KI-Anbieter → Mit deinem Abo → Mit ChatGPT anmelden**: you sign in at OpenAI (their official flow for open-source apps) and paste the address the browser lands on; HyperLevel keeps the tokens sealed for you alone and refreshes them. Then pick **"Mein ChatGPT-Abo"** in the chat's model picker. It works only in your own browser chat (never for custom agents, automatic runs, workflows or other people), shows "Dein ChatGPT-Abo · Nutzung ↗" while it is in use, counts on your ChatGPT plan's limits, and an agency admin can switch it off. Not available on an installation run as a hosted service until OpenAI has approved it. Details: [docs/ai-providers.md](ai-providers.md#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
+**Einstellungen → KI-Anbieter → Mit deinem Abo → Mit ChatGPT anmelden**: you sign in at OpenAI (their official flow for open-source apps) and paste the address the browser lands on; NeatoOS keeps the tokens sealed for you alone and refreshes them. Then pick **"Mein ChatGPT-Abo"** in the chat's model picker. It works only in your own browser chat (never for custom agents, automatic runs, workflows or other people), shows "Dein ChatGPT-Abo · Nutzung ↗" while it is in use, counts on your ChatGPT plan's limits, and an agency admin can switch it off. Not available on an installation run as a hosted service until OpenAI has approved it. Details: [docs/ai-providers.md](ai-providers.md#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
 
 ### C) Local bridge (experimental)
 
@@ -198,17 +198,17 @@ In ChatGPT: *Explore GPTs → Create → Configure → Create new action → Imp
 
 1. Install Node.js 18+ and **Codex CLI** (`npm i -g @openai/codex`, `codex login` → *Sign in with ChatGPT*) or **Claude Code** (`npm i -g @anthropic-ai/claude-code`, run `claude` and log in with your Claude account).
 2. Download `gohigh-bridge.mjs` (*KI-Agenten → Mit deinem Abo*, or `GET /api/agent/bridge/script`; the file is `bridge/gohigh-bridge.mjs` in this repo – no dependencies, Node built-ins only).
-3. **Einmal-Code erzeugen**, then on your computer: `node gohigh-bridge.mjs pair https://<your-domain> ABCD-EFGH` (the code is valid 10 minutes, single use). The device token (`ghb_…`) is stored in `~/.gohigh-bridge.json` (mode 600); HyperLevel keeps only its hash.
+3. **Einmal-Code erzeugen**, then on your computer: `node gohigh-bridge.mjs pair https://<your-domain> ABCD-EFGH` (the code is valid 10 minutes, single use). The device token (`ghb_…`) is stored in `~/.gohigh-bridge.json` (mode 600); NeatoOS keeps only its hash.
 4. Run `node gohigh-bridge.mjs` and leave it running. In the chat pick the model **"Mein Abo über die Bridge"**.
 
-How it works: the bridge keeps an **outbound** long-poll (`GET /api/agent/bridge/poll`, no open ports). For each chat message it receives the prompt (agent role, instructions, recent turns) and a **per-job MCP token** (`ghbj_…`, valid only while the job runs), starts the CLI in an empty temporary folder and streams its output back (`POST /api/agent/bridge/jobs/:id/events|done`). The CLI only talks to HyperLevel's tools at `/api/agent/bridge/mcp` – the bridge always uses the HyperLevel address it was paired with, never a host the server names – and those tool calls run in-process with your rights and your agent's safety mode; confirmations appear in the web chat while the CLI waits (up to 5 minutes).
+How it works: the bridge keeps an **outbound** long-poll (`GET /api/agent/bridge/poll`, no open ports). For each chat message it receives the prompt (agent role, instructions, recent turns) and a **per-job MCP token** (`ghbj_…`, valid only while the job runs), starts the CLI in an empty temporary folder and streams its output back (`POST /api/agent/bridge/jobs/:id/events|done`). The CLI only talks to NeatoOS's tools at `/api/agent/bridge/mcp` – the bridge always uses the NeatoOS address it was paired with, never a host the server names – and those tool calls run in-process with your rights and your agent's safety mode; confirmations appear in the web chat while the CLI waits (up to 5 minutes).
 
 | CLI | Command the bridge runs (prompt on stdin) |
 | --- | --- |
 | Claude Code | `claude -p --output-format stream-json --verbose --mcp-config <tmp>/mcp.json --strict-mcp-config --allowedTools mcp__gohigh --disallowedTools Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,NotebookEdit,Task` (the MCP config with the job token is a 0600 file in the temp folder) |
 | Codex CLI | `codex exec --json --skip-git-repo-check --sandbox read-only -C <tmp> -c mcp_servers.gohigh.url="…/api/agent/bridge/mcp" -c mcp_servers.gohigh.bearer_token_env_var="GOHIGH_MCP_TOKEN" -` (token in the environment, not on the command line) |
 
-Extra arguments: `GOHIGH_CLAUDE_ARGS`, `GOHIGH_CODEX_ARGS`; other binaries: `GOHIGH_CLAUDE_BIN`, `GOHIGH_CODEX_BIN`. `node gohigh-bridge.mjs status` shows the pairing and installed CLIs, `unpair` removes it (devices can also be removed in HyperLevel). The bridge is for interactive chats only – never for automations or other people.
+Extra arguments: `GOHIGH_CLAUDE_ARGS`, `GOHIGH_CODEX_ARGS`; other binaries: `GOHIGH_CLAUDE_BIN`, `GOHIGH_CODEX_BIN`. `node gohigh-bridge.mjs status` shows the pairing and installed CLIs, `unpair` removes it (devices can also be removed in NeatoOS). The bridge is for interactive chats only – never for automations or other people.
 
 ## MCP, mobile app and API
 

@@ -3,7 +3,7 @@
 <a id="ai-media-generation-ki-studio"></a>
 # Generación de medios con IA (Estudio de IA)
 
-Crea **imágenes, vídeos, música, texto a voz y transcripciones** con tu propio proveedor de IA, con cualquier modelo que ofrezca. HyperLevel nunca revende IA: conectas tu propia clave (BYOK, *bring your own key*) y pagas directamente al proveedor. Los resultados se descargan y se conservan en HyperLevel, así que los enlaces del proveedor pueden caducar sin romper tus correos electrónicos, funnels ni publicaciones.
+Crea **imágenes, vídeos, música, texto a voz y transcripciones** con tu propio proveedor de IA, con cualquier modelo que ofrezca. NeatoOS nunca revende IA: conectas tu propia clave (BYOK, *bring your own key*) y pagas directamente al proveedor. Los resultados se descargan y se conservan en NeatoOS, así que los enlaces del proveedor pueden caducar sin romper tus correos electrónicos, funnels ni publicaciones.
 
 Dónde: **Marketing → Estudio de IA** (pestañas *Imagen*, *Vídeo*, *Audio*, *Voz*, *Proveedores propios*), el botón **Generar imagen con IA** en el editor de correo, el editor de funnels, el compositor del Social Planner y los campos de imagen de blog/curso/comunidad, tres acciones de workflow, cinco herramientas MCP y la API móvil.
 
@@ -40,7 +40,7 @@ Los campos del formulario (prompt, prompt negativo, relación de aspecto, duraci
 <a id="pricing-notes"></a>
 ### Notas sobre precios
 
-HyperLevel muestra el coste cuando el proveedor lo informa (créditos de kie.ai, tokens de imagen de OpenAI, caracteres de ElevenLabs, segundos de cómputo de fal/Replicate); Stability muestra su precio de lista como estimación (≈). Órdenes de magnitud habituales; comprueba siempre la lista de precios vigente del proveedor:
+NeatoOS muestra el coste cuando el proveedor lo informa (créditos de kie.ai, tokens de imagen de OpenAI, caracteres de ElevenLabs, segundos de cómputo de fal/Replicate); Stability muestra su precio de lista como estimación (≈). Órdenes de magnitud habituales; comprueba siempre la lista de precios vigente del proveedor:
 
 - **fal.ai** – por resultado (las imágenes, de unas décimas de céntimo a unos pocos céntimos cada una; el vídeo, por segundo); crédito prepago.
 - **kie.ai** – créditos por tarea (según su documentación: imágenes normalmente 10–50 créditos, vídeos 100–500).
@@ -56,7 +56,7 @@ HyperLevel muestra el coste cuando el proveedor lo informa (créditos de kie.ai,
 
 1. Una petición (Estudio de IA, botón del editor, workflow, MCP, app) crea un trabajo en `genmedia_jobs` (subcuenta, usuario, proveedor, modelo, capacidad, entrada, estado) y responde al instante.
 2. El trabajo se envía en segundo plano. Las API síncronas (imágenes/voz de OpenAI, Stability, ElevenLabs, `generateContent` de Gemini) terminan ahí mismo; las asíncronas (cola de fal, tareas de kie, predicciones de Replicate, operaciones de Gemini/Veo, OpenAI Sora, Runway, Luma) las **consulta el planificador** con un intervalo creciente.
-3. Si HyperLevel funciona en una dirección pública `https://`, los proveedores que lo admiten reciben una **URL de callback por trabajo** (`/hooks/genmedia/<token>`, 24 bytes aleatorios, guardados solo como SHA-256). Los callbacks firmados se verifican: fal.ai (ED25519 mediante su JWKS), Replicate (HMAC con el secreto de webhook de la cuenta), kie.ai (HMAC cuando la conexión lleva un `webhookSecret`). Los callbacks sin firma (Luma, kie sin secreto, falsificados) nunca se consideran fiables: solo hacen que HyperLevel pregunte al proveedor de inmediato.
+3. Si NeatoOS funciona en una dirección pública `https://`, los proveedores que lo admiten reciben una **URL de callback por trabajo** (`/hooks/genmedia/<token>`, 24 bytes aleatorios, guardados solo como SHA-256). Los callbacks firmados se verifican: fal.ai (ED25519 mediante su JWKS), Replicate (HMAC con el secreto de webhook de la cuenta), kie.ai (HMAC cuando la conexión lleva un `webhookSecret`). Los callbacks sin firma (Luma, kie sin secreto, falsificados) nunca se consideran fiables: solo hacen que NeatoOS pregunte al proveedor de inmediato.
 4. Los resultados se descargan con una **protección SSRF** (sin direcciones privadas, de loopback, link-local ni de metadatos: se comprueba la literal y la IP resuelta, y de nuevo en cada redirección; la clave del proveedor solo se envía a los hosts del propio proveedor), **límites de tamaño** (imágenes 30 MB, audio 60 MB, vídeo 200 MB) y una **comprobación del tipo a partir de los bytes** (PNG, JPEG, WebP, GIF, MP4/MOV/WebM, MP3/WAV/OGG/FLAC/M4A; nunca HTML/SVG). La voz PCM sin procesar de Gemini se convierte en WAV.
 5. Los archivos se guardan en `data/genmedia/` y se sirven en `/genmedia/f/<random>.<ext>` (con rangos de bytes para poder avanzar en el vídeo). **A la biblioteca** copia un resultado en la biblioteca multimedia (`/uploads/…`); al eliminar un trabajo se conservan las copias de la biblioteca. Las entradas subidas (imágenes de referencia, grabaciones por transcribir) se eliminan a los 30 días.
 6. Los errores transitorios (red, 429, 5xx) se reintentan hasta 5 veces con espera creciente; un envío solo cuando el proveedor respondió con 429/5xx, de modo que un timeout nunca crea un segundo trabajo de pago. Los trabajos caducan a los 15 min (imágenes, audio), 20 min (transcripciones) o 45 min (vídeo). Como máximo 10 trabajos en ejecución por subcuenta.

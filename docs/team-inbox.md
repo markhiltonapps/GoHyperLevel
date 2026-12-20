@@ -89,7 +89,7 @@ Comments under your Facebook, Instagram, YouTube and LinkedIn posts are an inbox
 
 ## SMS and WhatsApp drafts
 
-The HyperLevel Agent, a custom agent or an outside assistant over MCP can prepare a reply as a **draft** instead of sending it:
+The NeatoOS Agent, a custom agent or an outside assistant over MCP can prepare a reply as a **draft** instead of sending it:
 `ghl_draft_message` (`contact_id` or `conversation_id`, `channel` `sms`|`whatsapp`, `body`) – the counterpart of
 `ghl_draft_email`. It is a plain change (class *write*, so it follows the agent's confirmation level) and **never sends**.
 A new draft replaces the previous one of the same author and channel in that conversation.
@@ -137,7 +137,7 @@ Two sources for [reports](reports.md): **Team-Posteingang: Konversationen** (vol
 
 ## MCP tools and the app
 
-MCP (HyperLevel Agent, Claude, ChatGPT, Codex): `ghl_inbox_queue` (list a view), `ghl_inbox_assign` (a person by id, e-mail or name, `me` or `none`), `ghl_inbox_set_status` (status, snooze, priority) and `ghl_inbox_note`. They use the same routes, permissions and audit log as the web page.
+MCP (NeatoOS Agent, Claude, ChatGPT, Codex): `ghl_inbox_queue` (list a view), `ghl_inbox_assign` (a person by id, e-mail or name, `me` or `none`), `ghl_inbox_set_status` (status, snooze, priority) and `ghl_inbox_note`. They use the same routes, permissions and audit log as the web page.
 
 App endpoints (`/api/mobile/…`, device token): see [api.md](api.md#team-inbox-and-team-calendars).
 

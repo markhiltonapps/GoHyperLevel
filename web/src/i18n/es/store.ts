@@ -204,7 +204,7 @@ export default {
   'Payments API: iDEAL, SEPA-Überweisung, Karten, Klarna, Bancontact … – beliebt in DACH und den Niederlanden. Den API-Schlüssel (test_… oder live_…) findest du im Mollie-Dashboard unter Entwickler.': 'Payments API: iDEAL, transferencia SEPA, tarjetas, Klarna, Bancontact … – popular en la región DACH y en los Países Bajos. La clave de API (test_… o live_…) está en el panel de Mollie, en Desarrolladores.',
   'API-Schlüssel': 'Clave de API',
   'Zahlungsarten (keine gewählt = alle, die im Mollie-Dashboard aktiv sind)': 'Métodos de pago (ninguno elegido = todos los activos en el panel de Mollie)',
-  'Mollie meldet Zahlungen an {url} – die Adresse schickt HyperLevel bei jeder Zahlung mit, du musst sie nicht eintragen.': 'Mollie notifica los pagos a {url} – HyperLevel envía la dirección con cada pago, no tienes que introducirla.',
+  'Mollie meldet Zahlungen an {url} – die Adresse schickt NeatoOS bei jeder Zahlung mit, du musst sie nicht eintragen.': 'Mollie notifica los pagos a {url} – NeatoOS envía la dirección con cada pago, no tienes que introducirla.',
   'Mollie trennen? Der API-Schlüssel wird gelöscht.': '¿Desconectar Mollie? Se eliminará la clave de API.',
   'Weitere Zahlungsanbieter': 'Más proveedores de pago',
   'Rechnungen, Kauf-Links, Terminbuchungen und der Online-Shop bieten jeden verbundenen Anbieter an. Gutscheine lassen sich auf der Bezahlseite einlösen.': 'Las facturas, los enlaces de compra, las reservas de citas y la tienda online ofrecen todos los proveedores conectados. Las tarjetas regalo se pueden canjear en la página de pago.',

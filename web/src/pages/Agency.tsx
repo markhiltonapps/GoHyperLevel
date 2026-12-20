@@ -541,7 +541,7 @@ function BrandingSettings({ locationId, onSaved }: { locationId?: string; onSave
       <div className="card" style={{ flex: '1 1 260px' }} data-tour="branding-preview">
         <h2>{tx('Vorschau')}</h2>
         <LogoPreview shown={{ ...merged, name: shown.name, color: shown.color }} />
-        <p className="muted small">{locationId ? tx('Das sehen die Logins dieses Kunden. Leere Felder = dein Agentur-Branding.') : tx('„HyperLevel“ taucht danach nirgends mehr auf – auch nicht für Kunden-Logins.')}</p>
+        <p className="muted small">{locationId ? tx('Das sehen die Logins dieses Kunden. Leere Felder = dein Agentur-Branding.') : tx('„NeatoOS“ taucht danach nirgends mehr auf – auch nicht für Kunden-Logins.')}</p>
       </div>
     </div>
     <BrandingLook locationId={locationId} />

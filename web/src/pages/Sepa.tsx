@@ -104,7 +104,7 @@ function PaperDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
               <Select value={f.kind} onChange={set('kind')} options={[['RCUR', tx('Wiederkehrende Zahlungen')], ['OOFF', tx('Eine einmalige Zahlung')]]} />
             </Field>
           </div>
-          <Field label={tx('Mandatsreferenz (optional)')} hint={tx('Leer lassen: HyperLevel vergibt die nächste Nummer. Die Referenz auf dem Papier-Mandat muss genau so lauten.')}>
+          <Field label={tx('Mandatsreferenz (optional)')} hint={tx('Leer lassen: NeatoOS vergibt die nächste Nummer. Die Referenz auf dem Papier-Mandat muss genau so lauten.')}>
             <Input value={f.reference} onChange={set('reference')} maxLength={35} spellCheck={false} />
           </Field>
           <Fold title={tx('Anschrift des Kontoinhabers (außerhalb des EWR Pflicht)')}>
@@ -397,7 +397,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
           <Select value={f.default_scheme} onChange={set('default_scheme')} options={[['CORE', tx('Basislastschrift (CORE) – Verbraucher und Firmen')], ['B2B', tx('Firmenlastschrift (B2B) – nur Firmen, kein Widerspruch')]]} />
         </Field>
       </Panel>
-      <Panel title={tx('Vorabankündigung')} sub={tx('Vor jedem Einzug erfährt der Kunde Betrag und Datum. Standard sind 14 Tage; kürzer (mindestens 1 Tag) nur, wenn es im Mandat steht – HyperLevel schreibt die Frist in den Mandatstext.')} tour="sepa-lead">
+      <Panel title={tx('Vorabankündigung')} sub={tx('Vor jedem Einzug erfährt der Kunde Betrag und Datum. Standard sind 14 Tage; kürzer (mindestens 1 Tag) nur, wenn es im Mandat steht – NeatoOS schreibt die Frist in den Mandatstext.')} tour="sepa-lead">
         <Field label={tx('Vorlauf in Tagen')}>
           <Input type="number" min={1} max={60} value={f.prenotify_days} onChange={set('prenotify_days')} />
         </Field>

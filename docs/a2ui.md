@@ -1,7 +1,7 @@
 # A2UI: interfaces the AI draws in the chat
 
-HyperLevel speaks [A2UI 1.0](https://a2ui.org), Google's open protocol for agent-driven interfaces. Instead of a wall of text, the AI
-describes a small interface as JSON – "these free times as chips, a name field, a button" – and HyperLevel draws it with its own
+NeatoOS speaks [A2UI 1.0](https://a2ui.org), Google's open protocol for agent-driven interfaces. Instead of a wall of text, the AI
+describes a small interface as JSON – "these free times as chips, a name field, a button" – and NeatoOS draws it with its own
 components. No code from the model runs in the browser, and it looks like the rest of your app or website.
 
 The first use is the **appointment picker**.
@@ -23,7 +23,7 @@ tap books nothing.
 
 ## Assistant: free times as a picker
 
-When the HyperLevel Agent looks up free times (`ghl_booking_slots`), its tool card shows the same picker. Tapping a time and
+When the NeatoOS Agent looks up free times (`ghl_booking_slots`), its tool card shows the same picker. Tapping a time and
 **Diesen Termin nehmen** sends "Bitte buche den Termin am … im Kalender …" as your next message; the agent then books with
 `ghl_book_appointment` under its safety level. The model keeps reading the plain result – the picker costs no context.
 

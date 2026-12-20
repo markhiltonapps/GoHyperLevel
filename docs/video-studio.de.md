@@ -4,27 +4,27 @@
 
 Aus einem langen Video (Podcast, Webinar, Interview, Livestream) werden KI-gewählte 9:16-Shorts mit Untertiteln und Hook-Text. Im Sub-Account unter **Marketing → Video-Studio**: Link einfügen oder Datei hochladen, Clips prüfen und anpassen, dann direkt im **Social Planner** (Postiz) auf den Kanälen dieses Sub-Accounts einplanen.
 
-Das Schneiden übernimmt [OpenShorts](https://github.com/mutonby/openshorts) (MIT): Whisper-Transkription, Gemini (oder ein eigenes LLM) sucht die Momente, Gesichts-Tracking und Layouts für 9:16, eingebrannte Untertitel. HyperLevel enthält keinen OpenShorts-Code, sondern spricht dessen REST-API an – mit einer **selbst gehosteten Instanz** neben HyperLevel oder der **gehosteten API** von openshorts.app.
+Das Schneiden übernimmt [OpenShorts](https://github.com/mutonby/openshorts) (MIT): Whisper-Transkription, Gemini (oder ein eigenes LLM) sucht die Momente, Gesichts-Tracking und Layouts für 9:16, eingebrannte Untertitel. NeatoOS enthält keinen OpenShorts-Code, sondern spricht dessen REST-API an – mit einer **selbst gehosteten Instanz** neben NeatoOS oder der **gehosteten API** von openshorts.app.
 
 ## Einrichten
 
-### A) Selbst gehostet neben HyperLevel
+### A) Selbst gehostet neben NeatoOS
 
-Am einfachsten mit dem Profil im [`docker-compose.yml`](../docker-compose.yml) von HyperLevel – gleiches Netz, nichts weiter einzutragen: `docker compose --profile openshorts up -d` (Variablen `GEMINI_API_KEY`, `OPENSHORTS_CPUS` … in `.env`). Alternativ als eigenes Compose-Projekt – die Vorlage liegt in [`deploy/openshorts/docker-compose.yml`](../deploy/openshorts/docker-compose.yml) und wird von nichts automatisch gestartet:
+Am einfachsten mit dem Profil im [`docker-compose.yml`](../docker-compose.yml) von NeatoOS – gleiches Netz, nichts weiter einzutragen: `docker compose --profile openshorts up -d` (Variablen `GEMINI_API_KEY`, `OPENSHORTS_CPUS` … in `.env`). Alternativ als eigenes Compose-Projekt – die Vorlage liegt in [`deploy/openshorts/docker-compose.yml`](../deploy/openshorts/docker-compose.yml) und wird von nichts automatisch gestartet:
 
 ```bash
 cd deploy/openshorts
 cp .env.example .env        # GEMINI_API_KEY oder LLM_BASE_URL eintragen, GOHIGH_NETWORK prüfen
-docker network ls           # Netz von HyperLevel, z. B. gohigh_default
+docker network ls           # Netz von NeatoOS, z. B. gohigh_default
 docker compose up -d --build
 ```
 
-- **CPU-Image**, ein Job gleichzeitig (`MAX_CONCURRENT_JOBS=1`), harte Grenzen (Standard 3 CPUs, 6 GB RAM) und niedrigere CPU-Priorität als das CRM – ein langes Video bremst HyperLevel nicht aus.
-- **Kein offener Port:** selbst gehostetes OpenShorts hat keine Anmeldung. Es hängt nur im Docker-Netz von HyperLevel und ist dort als `http://openshorts:8000` erreichbar.
+- **CPU-Image**, ein Job gleichzeitig (`MAX_CONCURRENT_JOBS=1`), harte Grenzen (Standard 3 CPUs, 6 GB RAM) und niedrigere CPU-Priorität als das CRM – ein langes Video bremst NeatoOS nicht aus.
+- **Kein offener Port:** selbst gehostetes OpenShorts hat keine Anmeldung. Es hängt nur im Docker-Netz von NeatoOS und ist dort als `http://openshorts:8000` erreichbar.
 - **Dauer:** etwa 5–8 Minuten je 8 Minuten Video auf der CPU (mit NVIDIA-GPU etwa 1 Minute, siehe OpenShorts-README).
 - **Speicher:** Image ca. 4 GB, Modelle ca. 1 GB (Volume `openshorts-models`), je Stunde 1080p-Quelle ca. 1–2 GB plus 20–60 MB je Clip. `OUTPUT_MAX_GB`/`UPLOADS_MAX_GB` begrenzen die Arbeitsordner; alte Jobs fliegen zuerst raus.
-- **Aufbewahrung:** HyperLevel speichert keine Videos, sondern streamt die Clips aus OpenShorts. Die Vorlage hält Jobs 7 Tage (`JOB_RETENTION_SECONDS=604800`, OpenShorts-Standard sind 24 Stunden). Eingeplante Posts sind sicher: Postiz holt sich das Video beim Einplanen.
-- **Server:** mit HyperLevel zusammen mindestens 4 CPU-Kerne und 8 GB RAM.
+- **Aufbewahrung:** NeatoOS speichert keine Videos, sondern streamt die Clips aus OpenShorts. Die Vorlage hält Jobs 7 Tage (`JOB_RETENTION_SECONDS=604800`, OpenShorts-Standard sind 24 Stunden). Eingeplante Posts sind sicher: Postiz holt sich das Video beim Einplanen.
+- **Server:** mit NeatoOS zusammen mindestens 4 CPU-Kerne und 8 GB RAM.
 
 Umgebung von OpenShorts (`.env`):
 
@@ -37,13 +37,13 @@ Umgebung von OpenShorts (`.env`):
 | `JOB_RETENTION_SECONDS`, `OUTPUT_MAX_GB`, `UPLOADS_MAX_GB` | Aufbewahrung und Platten-Grenzen |
 | `YOUTUBE_COOKIES` | Optional, wenn YouTube Downloads des Servers blockt |
 
-**Nicht nötig:** ein Upload-Post-Schlüssel – HyperLevel veröffentlicht über den eigenen Social Planner (Postiz).
+**Nicht nötig:** ein Upload-Post-Schlüssel – NeatoOS veröffentlicht über den eigenen Social Planner (Postiz).
 
 ### B) Gehostet auf openshorts.app
 
-Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *Account → API keys* einen Schlüssel (`osk_…`) erzeugen. In HyperLevel als Adresse `https://api.openshorts.app` und den Schlüssel eintragen. Gemini ist dort enthalten, die GPU schneidet ein 8-Minuten-Video in etwa einer Minute; der kostenlose Tarif hat 20 Minuten im Monat und ein Wasserzeichen, bezahlte Tarife nicht.
+Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *Account → API keys* einen Schlüssel (`osk_…`) erzeugen. In NeatoOS als Adresse `https://api.openshorts.app` und den Schlüssel eintragen. Gemini ist dort enthalten, die GPU schneidet ein 8-Minuten-Video in etwa einer Minute; der kostenlose Tarif hat 20 Minuten im Monat und ein Wasserzeichen, bezahlte Tarife nicht.
 
-### In HyperLevel verbinden
+### In NeatoOS verbinden
 
 **Agentur → Integrationen → Einrichtung → OpenShorts (Video-Studio):**
 
@@ -55,15 +55,15 @@ Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *A
 | fal.ai-Schlüssel (optional) | KI-Shorts (Darsteller, Lippensynchron-Video, B-Roll) |
 | Max. Dateigröße, laufende Jobs je Sub-Account | Standard 2048 MB (Grenze von OpenShorts) und 3 |
 
-„Speichern & testen“ prüft `/health`, erkennt selbst gehostet oder gehostet (`/api/config`), prüft den Schlüssel (`/api/me`, zeigt Tarif und Restminuten) und liest aus `/openapi.json`, was die Instanz kann (Uploads, YouTube-Studio, KI-Shorts, Vertonung …). Fehlt etwas, blendet das Video-Studio den Teil aus. Alle Schlüssel liegen verschlüsselt in HyperLevel und gehen nie an den Browser. Alternativ per Umgebung: `PGHL_OPENSHORTS_URL`, `PGHL_OPENSHORTS_KEY`.
+„Speichern & testen“ prüft `/health`, erkennt selbst gehostet oder gehostet (`/api/config`), prüft den Schlüssel (`/api/me`, zeigt Tarif und Restminuten) und liest aus `/openapi.json`, was die Instanz kann (Uploads, YouTube-Studio, KI-Shorts, Vertonung …). Fehlt etwas, blendet das Video-Studio den Teil aus. Alle Schlüssel liegen verschlüsselt in NeatoOS und gehen nie an den Browser. Alternativ per Umgebung: `PGHL_OPENSHORTS_URL`, `PGHL_OPENSHORTS_KEY`.
 
-**Wo welcher Schlüssel hingehört:** Gemini bzw. `LLM_*` stehen in der Umgebung von OpenShorts (selbst gehostet; gehostet ist Gemini enthalten). ElevenLabs und fal.ai nimmt OpenShorts nur pro Anfrage als Header an – auch auf openshorts.app (dort „BYOK“) –, deshalb trägt man sie in HyperLevel ein; HyperLevel schickt sie nur bei Vertonung und KI-Shorts mit.
+**Wo welcher Schlüssel hingehört:** Gemini bzw. `LLM_*` stehen in der Umgebung von OpenShorts (selbst gehostet; gehostet ist Gemini enthalten). ElevenLabs und fal.ai nimmt OpenShorts nur pro Anfrage als Header an – auch auf openshorts.app (dort „BYOK“) –, deshalb trägt man sie in NeatoOS ein; NeatoOS schickt sie nur bei Vertonung und KI-Shorts mit.
 
 | | Selbst gehostet | openshorts.app |
 | --- | --- | --- |
 | Anmeldung | keine – nur im internen Netz betreiben | `Authorization: Bearer osk_…` |
 | Gemini | eigener Schlüssel oder `LLM_BASE_URL` in OpenShorts | enthalten |
-| ElevenLabs, fal.ai | in HyperLevel (pro Anfrage) | in HyperLevel (pro Anfrage) |
+| ElevenLabs, fal.ai | in NeatoOS (pro Anfrage) | in NeatoOS (pro Anfrage) |
 | Tempo | 5–8 Min. je 8 Min. Video (CPU) | ca. 1 Min. (GPU) |
 | Grenzen | keine | Minuten je Tarif, Wasserzeichen im Gratis-Tarif |
 | Fortschritt | ausführliches Protokoll → feiner Fortschrittsbalken | gekürztes Protokoll → gröbere Stufen |
@@ -72,7 +72,7 @@ Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *A
 
 **Marketing → Video-Studio** (Recht „Social Planner“; im SaaS-Modus nur mit Tarifen, die den Social Planner enthalten).
 
-1. **Neue Shorts:** YouTube-Link / direkte MP4-Adresse oder Datei (MP4, MOV, WebM, MKV, AVI). Dateien gehen in 8-MB-Teilen an HyperLevel (robust hinter Proxys, nie ganz im Speicher) und werden dann aus der Platte in den Upload-Platz von OpenShorts gestreamt; die Zwischendatei wird danach gelöscht. Älteren OpenShorts-Versionen ohne Upload-Platz gibt HyperLevel stattdessen einen kurzlebigen, signierten Download-Link.
+1. **Neue Shorts:** YouTube-Link / direkte MP4-Adresse oder Datei (MP4, MOV, WebM, MKV, AVI). Dateien gehen in 8-MB-Teilen an NeatoOS (robust hinter Proxys, nie ganz im Speicher) und werden dann aus der Platte in den Upload-Platz von OpenShorts gestreamt; die Zwischendatei wird danach gelöscht. Älteren OpenShorts-Versionen ohne Upload-Platz gibt NeatoOS stattdessen einen kurzlebigen, signierten Download-Link.
 2. **Optionen:**
 
 | Option | Wirkung in OpenShorts |
@@ -86,9 +86,9 @@ Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *A
 | KI-Vertonung | danach je Clip `POST /api/translate` (ElevenLabs), anschließend Untertitel auf den vertonten Ton |
 | Sprache | erkennt OpenShorts selbst (Whisper); Titel und Texte kommen in der Sprache des Videos |
 
-3. **Fortschritt:** Jeder Job bekommt eine eigene Webhook-Adresse `https://<domain>/hooks/openshorts/<geheim>` mit eigenem Signatur-Schlüssel (`X-OpenShorts-Signature: sha256=…`, HMAC-SHA256 über den Rumpf). Zusätzlich fragt HyperLevel alle 20 s nach (mit Webhook alle 60 s) – ohne öffentliche https-Adresse nur per Abfrage. Fertige Clips erscheinen schon während des Schneidens. Hat eine YouTube-Quelle nur geringe Auflösung, fragt das Studio nach („Trotzdem verarbeiten“).
+3. **Fortschritt:** Jeder Job bekommt eine eigene Webhook-Adresse `https://<domain>/hooks/openshorts/<geheim>` mit eigenem Signatur-Schlüssel (`X-OpenShorts-Signature: sha256=…`, HMAC-SHA256 über den Rumpf). Zusätzlich fragt NeatoOS alle 20 s nach (mit Webhook alle 60 s) – ohne öffentliche https-Adresse nur per Abfrage. Fertige Clips erscheinen schon während des Schneidens. Hat eine YouTube-Quelle nur geringe Auflösung, fragt das Studio nach („Trotzdem verarbeiten“).
 4. **Review:** Galerie mit Player (Clips werden mit Range-Anfragen aus OpenShorts durchgereicht), Viralitäts-Score 0–100 mit Begründung, KI-Titel, Beschreibung und Hashtags zum Bearbeiten, Herunterladen, Entfernen. **Nachbearbeiten:** Untertitel-Stil, Vertonung, Bildausschnitt (ganzes Bild / Person verfolgen) – läuft im Hintergrund in OpenShorts, der Clip wird danach ersetzt.
-5. **In Social Planner einplanen:** Kanäle dieses Sub-Accounts (auch YouTube Shorts und TikTok, die sonst nur in Postiz gehen), Planen / sofort / Entwurf, Text vorbefüllt mit Beschreibung und Hashtags, YouTube-Titel. Postiz holt das Video über einen signierten Link (2 Stunden gültig) direkt bei HyperLevel ab – HyperLevel muss dafür per https erreichbar sein.
+5. **In Social Planner einplanen:** Kanäle dieses Sub-Accounts (auch YouTube Shorts und TikTok, die sonst nur in Postiz gehen), Planen / sofort / Entwurf, Text vorbefüllt mit Beschreibung und Hashtags, YouTube-Titel. Postiz holt das Video über einen signierten Link (2 Stunden gültig) direkt bei NeatoOS ab – NeatoOS muss dafür per https erreichbar sein.
 6. **Als Dokument im Projekt speichern:** legt unter *Projekt → Dokumente* einen Eintrag mit Link zum Clip, Beschreibung, Hashtags und Score an.
 
 ### YouTube-Studio (optional)
@@ -111,19 +111,19 @@ Jeder fertige Job hat neben **Clips** den Tab **Recycling**. Der KI-Assistent (E
 | Newsletter (Betreff, Vorschautext, Einleitung, 3 Kernaussagen, Button) | … ein **Kampagnen-Entwurf** im E-Mail-Designer: „Hallo {{contact.first_name\|du}},“, Video-Block, Kernaussagen, die besten Clips (mit Vorschaubild, sobald der Browser eines aufgenommen hat) und Fußzeile – an wen und wann, entscheidet ihr in der Kampagne. |
 | LinkedIn-Beitrag, X-Thread, Instagram-Caption, Facebook-Beitrag | … ein **Entwurf im Social Planner** auf den passenden Kanälen des Sub-Accounts (in Postiz freigeben). Der X-Thread geht als Thread (Antworten), Instagram bekommt den besten Clip als Reel. |
 | YouTube-Beschreibung mit Kapiteln + 10 Titel-Ideen | … ein Eintrag im Tab **YouTube-Studio** (Titel wählen, Beschreibung kopieren). |
-| Podcast-Shownotes (Zusammenfassung, Kapitel, Kernaussagen, Zitate) | … ein Dokument unter *Projekt → Dokumente* (braucht eine https-Adresse von HyperLevel); sonst kopieren. |
+| Podcast-Shownotes (Zusammenfassung, Kapitel, Kernaussagen, Zitate) | … ein Dokument unter *Projekt → Dokumente* (braucht eine https-Adresse von NeatoOS); sonst kopieren. |
 | Community-Beitrag | … in der gewählten Gruppe **veröffentlicht** (mit Rückfrage – die Community kennt keine Entwürfe). |
 | Lektion-Teaser (nur mit Kurs-Lektionen) | … in der gewählten Lektion: der beste Clip wird Lektionsvideo (oder steht über dem Text, wenn es schon eins gibt), davor der Teaser. |
 
-Jeder Inhalt lässt sich vorher bearbeiten, kopieren, neu erzeugen oder entfernen; bis zum Klick bleibt er ein Vorschlag. Clips, die in Blog, Newsletter oder Lektion verlinkt werden, kopiert HyperLevel einmal auf die eigene Platte (`data/video-studio/public/`) und liefert sie unter einem dauerhaften, signierten Link `/hooks/openshorts/clip/<id>.<signatur>.mp4` aus – sie bleiben, wenn OpenShorts den Job nach seiner Aufbewahrungszeit löscht, und gehen erst mit dem Job in HyperLevel. Vorschaubilder nimmt der Browser beim Anschauen der Clips auf (`/hooks/openshorts/thumb/…`).
+Jeder Inhalt lässt sich vorher bearbeiten, kopieren, neu erzeugen oder entfernen; bis zum Klick bleibt er ein Vorschlag. Clips, die in Blog, Newsletter oder Lektion verlinkt werden, kopiert NeatoOS einmal auf die eigene Platte (`data/video-studio/public/`) und liefert sie unter einem dauerhaften, signierten Link `/hooks/openshorts/clip/<id>.<signatur>.mp4` aus – sie bleiben, wenn OpenShorts den Job nach seiner Aufbewahrungszeit löscht, und gehen erst mit dem Job in NeatoOS. Vorschaubilder nimmt der Browser beim Anschauen der Clips auf (`/hooks/openshorts/thumb/…`).
 
-Das Transkript kommt aus `GET /api/clip/{job_id}/{index}/edl` (Wortliste des ganzen Videos); fehlt die, setzt HyperLevel es aus `GET /api/clip/{job_id}/{index}/transcript` der Clips zusammen. Es wird einmal je Job gespeichert. Ist der KI-Assistent aus, ohne Schlüssel oder das Limit erreicht, sagt der Tab das und erzeugt nichts; bricht das Limit mitten im Lauf, hören die übrigen Inhalte sofort auf (keine weiteren Kosten).
+Das Transkript kommt aus `GET /api/clip/{job_id}/{index}/edl` (Wortliste des ganzen Videos); fehlt die, setzt NeatoOS es aus `GET /api/clip/{job_id}/{index}/transcript` der Clips zusammen. Es wird einmal je Job gespeichert. Ist der KI-Assistent aus, ohne Schlüssel oder das Limit erreicht, sagt der Tab das und erzeugt nichts; bricht das Limit mitten im Lauf, hören die übrigen Inhalte sofort auf (keine weiteren Kosten).
 
 ### Autopilot
 
 Tab **Autopilot** im Video-Studio, je Sub-Account:
 
-- **Quellen** (bis 5): YouTube-Kanal (Kanal-ID `UC…` oder `youtube.com/channel/UC…`; HyperLevel liest `https://www.youtube.com/feeds/videos.xml?channel_id=…`) oder Podcast-RSS mit Video-Folgen bzw. YouTube-Links. Reine Audio-Folgen werden übersprungen (OpenShorts braucht Bild). Abruf alle 10 Minuten über den abgesicherten Abruf (keine internen Adressen, Größen- und Zeitgrenze); beim ersten Abruf merkt sich der Autopilot die vorhandenen Videos, verarbeitet werden nur neue. Höchstens *n* Videos pro Tag (Standard 3).
+- **Quellen** (bis 5): YouTube-Kanal (Kanal-ID `UC…` oder `youtube.com/channel/UC…`; NeatoOS liest `https://www.youtube.com/feeds/videos.xml?channel_id=…`) oder Podcast-RSS mit Video-Folgen bzw. YouTube-Links. Reine Audio-Folgen werden übersprungen (OpenShorts braucht Bild). Abruf alle 10 Minuten über den abgesicherten Abruf (keine internen Adressen, Größen- und Zeitgrenze); beim ersten Abruf merkt sich der Autopilot die vorhandenen Videos, verarbeitet werden nur neue. Höchstens *n* Videos pro Tag (Standard 3).
 - Für jedes neue Video startet ein Shorts-Job (Herkunft „Autopilot“, eigene Optionen für Clips, Untertitel, Layout). Ist er fertig:
   - die **besten N Clips** (nach Score) gehen auf die gewählten Kanäle mit Video, verteilt auf die nächsten freien **Zeitfenster** (Uhrzeiten × Wochentage in der Zeitzone des Sub-Accounts; das nächste Video macht hinter dem letzten Fenster weiter). Kanäle, deren Zeichengrenze die Caption sprengt (X: 280), lässt der Autopilot für diesen Clip aus.
   - das **Recycling-Set** wird erzeugt; Newsletter und Social-Texte werden als Entwürfe übernommen, der Blog-Beitrag in die gewählte Website. YouTube, Shownotes, Community und Lektion warten im Tab Recycling.
@@ -144,7 +144,7 @@ Tab **Autopilot** im Video-Studio, je Sub-Account:
 - **MCP:** `ghl_create_shorts` (Job aus Link), `ghl_list_shorts_jobs` (Jobs; mit `job_id` die Clips samt Score), `ghl_schedule_clip` (Clip auf Kanälen einplanen, Standard Entwurf).
 - **Berichte:** Quellen „Video-Studio: Jobs“ (Status, Quelle, Clips, Dauer, Erfolgsquote, Kontakt), „Video-Studio: Clips“ (Score, Länge, eingeplant, bearbeitet) und „Video-Studio: Veröffentlichte Clips“ (Datum, Art, Kanäle).
 
-## API (HyperLevel)
+## API (NeatoOS)
 
 | Endpunkt | |
 | --- | --- |
@@ -164,7 +164,7 @@ Tab **Autopilot** im Video-Studio, je Sub-Account:
 | `POST /api/video-studio/clips/:id/thumb` | Vorschaubild (JPEG als data:-URL, max. 600 KB) |
 | `POST /hooks/openshorts/:geheim` | Webhook von OpenShorts (signiert) |
 | `GET /hooks/openshorts/media/:token`, `GET /hooks/openshorts/source/:token` | Signierte, kurzlebige Links für Postiz bzw. OpenShorts |
-| `GET /hooks/openshorts/clip/:token`, `GET /hooks/openshorts/thumb/:token` | Dauerhafte, signierte Links auf HyperLevels Kopie eines Clips / Vorschaubild (Blog, Newsletter, Lektion) |
+| `GET /hooks/openshorts/clip/:token`, `GET /hooks/openshorts/thumb/:token` | Dauerhafte, signierte Links auf NeatoOS’ Kopie eines Clips / Vorschaubild (Blog, Newsletter, Lektion) |
 
 ### Genutzte OpenShorts-Endpunkte
 
@@ -180,9 +180,9 @@ Tab **Autopilot** im Video-Studio, je Sub-Account:
 
 ## Grenzen
 
-- OpenShorts hat keinen Abbrechen-Endpunkt: „Löschen“ entfernt den Job in HyperLevel; OpenShorts räumt nach seiner Aufbewahrungszeit auf.
+- OpenShorts hat keinen Abbrechen-Endpunkt: „Löschen“ entfernt den Job in NeatoOS; OpenShorts räumt nach seiner Aufbewahrungszeit auf.
 - Nach Ablauf der Aufbewahrung zeigt der Player „nicht mehr vorhanden“ – rechtzeitig einplanen oder herunterladen.
 - YouTube-Studio-Sitzungen und KI-Shorts-Jobs hält OpenShorts nur im Speicher; nach einem Neustart von OpenShorts neu starten.
-- Den Clip-Index für Nachbearbeitungen liest HyperLevel aus dem Dateinamen (`…_clip_N.mp4`), wie OpenShorts ihn vergibt.
-- Recycling-Texte entstehen aus dem Transkript – Fakten vor dem Übernehmen prüfen. Für das Transkript muss der Job in OpenShorts noch existieren (Aufbewahrung); danach nutzt HyperLevel das gespeicherte.
+- Den Clip-Index für Nachbearbeitungen liest NeatoOS aus dem Dateinamen (`…_clip_N.mp4`), wie OpenShorts ihn vergibt.
+- Recycling-Texte entstehen aus dem Transkript – Fakten vor dem Übernehmen prüfen. Für das Transkript muss der Job in OpenShorts noch existieren (Aufbewahrung); danach nutzt NeatoOS das gespeicherte.
 - YouTube-@Namen lassen sich nicht in einen Feed übersetzen – Kanal-ID angeben.

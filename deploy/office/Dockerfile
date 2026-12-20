@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
-# HyperLevel with the optional Office editors and engines (docs/office.md): the HyperLevel image plus the pinned upstream releases from
-# versions.env, fetched and checked by install.sh at build time. Nothing of it is part of HyperLevel's own image.
+# NeatoOS with the optional Office editors and engines (docs/office.md): the NeatoOS image plus the pinned upstream releases from
+# versions.env, fetched and checked by install.sh at build time. Nothing of it is part of NeatoOS's own image.
 #
-#   docker build -t gohigh-office deploy/office                                     # from the published HyperLevel image
+#   docker build -t gohigh-office deploy/office                                     # from the published NeatoOS image
 #   docker build -t gohigh-office --build-arg GOHIGH_IMAGE=gohigh:local deploy/office # from your own build
 #   docker build -t gohigh-office --build-arg OFFICE_KINDS=docx,pdf deploy/office     # only some kinds
 #
-# The engines are glibc programs (≥ 2.35), so this image runs HyperLevel on Debian (bookworm) instead of Alpine – same app, same
+# The engines are glibc programs (≥ 2.35), so this image runs NeatoOS on Debian (bookworm) instead of Alpine – same app, same
 # /data volume, same start script and user. The editors are static files (about 13–40 MB each, precompressed .gz next to them).
 
 ARG GOHIGH_IMAGE=ghcr.io/baisesystems/hyperlevel:latest
@@ -23,7 +23,7 @@ RUN bash /tmp/office/install.sh --web-dir /opt/office/web --bin-dir /opt/office/
 FROM ${GOHIGH_IMAGE} AS gohigh
 
 FROM node:${NODE_VERSION}-bookworm-slim
-LABEL org.opencontainers.image.title="HyperLevel with Office" \
+LABEL org.opencontainers.image.title="NeatoOS with Office" \
       org.opencontainers.image.licenses="AGPL-3.0-only AND (MIT OR Apache-2.0)"
 ENV NODE_ENV=production \
     PGHL_DATA_DIR=/data \

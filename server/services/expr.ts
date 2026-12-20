@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import {
   DEFAULT_TZ,
   FormatError,
@@ -1073,7 +1074,7 @@ def('random_int', 'random_int(von, bis)', 'Zufällige ganze Zahl (inklusive)', (
   return hi < lo ? lo : lo + Math.floor(Math.random() * (hi - lo + 1));
 });
 def('format_number', 'format_number(zahl, stellen?, sprache?)', 'Zahl als Text, z. B. 1.234,50', ([v, d, loc]) => formatNumber(num(v), d === undefined ? undefined : num(d), loc ? toStr(loc) : 'de-DE', { min: 0 }));
-def('format_currency', 'format_currency(zahl, währung?)', 'Als Währung, z. B. 1.234,50 €', ([v, c]) => numberOp('currency', v, { currency: c ? toStr(c) : 'EUR' }));
+def('format_currency', 'format_currency(zahl, währung?)', 'Als Währung, z. B. 1.234,50 €', ([v, c]) => numberOp('currency', v, { currency: c ? toStr(c) : defaultCurrency() }));
 // types
 def('string', 'string(wert)', 'In Text umwandeln', ([v]) => toStr(v));
 def('bool', 'bool(wert)', 'In ja/nein umwandeln', ([v]) => truthy(typeof v === 'string' && /^(false|nein|no|0)$/i.test(v.trim()) ? false : v));

@@ -186,7 +186,7 @@ class ReportActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun SignInHint() {
         Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text("Bitte zuerst in HyperLevel anmelden – dann kannst du Fehler melden und abstimmen.", textAlign = TextAlign.Center)
+            Text("Bitte zuerst in NeatoOS anmelden – dann kannst du Fehler melden und abstimmen.", textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Button(onClick = { startActivity(Intent(this@ReportActivity, MainActivity::class.java).setAction(MainActivity.ACTION_SIGN_IN)); finish() }) { Text("Anmelden") }
         }

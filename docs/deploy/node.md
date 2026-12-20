@@ -17,7 +17,7 @@ environment (it does not load `.env` by itself; systemd's `EnvironmentFile=` doe
 ```ini
 # /etc/systemd/system/gohigh.service
 [Unit]
-Description=HyperLevel
+Description=NeatoOS
 After=network-online.target
 
 [Service]
@@ -40,8 +40,8 @@ sudo useradd --system --home /var/lib/gohigh gohigh && sudo mkdir -p /var/lib/go
 sudo systemctl daemon-reload && sudo systemctl enable --now gohigh
 ```
 
-`PGHL_BEHIND_PROXY=1` tells HyperLevel to read client IPs from `X-Forwarded-For` (rate limits, audit log); on
-its own it also makes HyperLevel listen on all interfaces, so `PGHL_HOST=127.0.0.1` keeps it local when the proxy
+`PGHL_BEHIND_PROXY=1` tells NeatoOS to read client IPs from `X-Forwarded-For` (rate limits, audit log); on
+its own it also makes NeatoOS listen on all interfaces, so `PGHL_HOST=127.0.0.1` keeps it local when the proxy
 runs on the same machine.
 
 ## Reverse proxy

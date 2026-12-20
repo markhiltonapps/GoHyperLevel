@@ -1,4 +1,4 @@
-# Contributing to HyperLevel
+# Contributing to NeatoOS
 
 Thanks for helping build the open-source alternative to GoHighLevel and HubSpot! Bug reports, connector
 requests, docs, translations of the docs and code are all welcome. Please read the
@@ -193,7 +193,7 @@ Not sure whether a connector fits? Open a [connector request](https://github.com
   is needed. Reference issues with `Fixes #123`.
 - Update `CHANGELOG.md` under `## [Unreleased]` for user-visible changes (one `### Added`, `### Changed` or `### Fixed`
   heading each – add to it, never repeat it), and `README.md`/`README.de.md`/`docs/` when you change how people install,
-  configure or use HyperLevel.
+  configure or use NeatoOS.
 - Fill in the pull request template; CI must be green before review.
 
 ## How pull requests are reviewed and merged
@@ -212,13 +212,13 @@ Not sure whether a connector fits? Open a [connector request](https://github.com
 
 - **Questions, ideas and setup help go to [GitHub Discussions](https://github.com/BAISESYSTEMS/GoHyperLevel/discussions)**, not
   to issues. Issues are for reproducible bugs, feature requests and connector requests (the templates ask for what is needed).
-- HyperLevel is maintained on a best-effort basis: the weekly review is our aim, but there is **no guarantee of support, response times or that a pull
+- NeatoOS is maintained on a best-effort basis: the weekly review is our aim, but there is **no guarantee of support, response times or that a pull
   request gets merged**. Small, focused PRs with tests have the best chance. Commercial help: see the
   [partner program](docs/partner-program.md).
 
 ## Licensing of contributions (CLA)
 
-HyperLevel is licensed under the [GNU AGPL-3.0](LICENSE). Before your first pull request can be merged, you sign the
+NeatoOS is licensed under the [GNU AGPL-3.0](LICENSE). Before your first pull request can be merged, you sign the
 [Contributor License Agreement](CLA.md) once: the CLA Assistant comments on the PR, and you reply with
 *"I have read the CLA Document and I hereby sign the CLA"* (signatures are stored in this repository, branch
 `cla-signatures`). You keep the copyright; the CLA lets the maintainer also offer the project under other licences

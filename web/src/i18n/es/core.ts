@@ -105,7 +105,7 @@ export default {
   'Text unter dem Code': 'Texto bajo el código',
   'Druckblatt drucken': 'Imprimir la hoja',
   // referrals.tsx – "Konto anlegen ↗" next to provider key fields
-  'Über diesen Link unterstützt du die Entwicklung von HyperLevel – für dich ändert sich nichts.': 'Con este enlace apoyas el desarrollo de HyperLevel – para ti no cambia nada.',
+  'Über diesen Link unterstützt du die Entwicklung von NeatoOS – für dich ändert sich nichts.': 'Con este enlace apoyas el desarrollo de NeatoOS – para ti no cambia nada.',
   'Partner-Link des Betreibers dieser Installation – für dich ändert sich nichts.': 'Enlace de socio del operador de esta instalación – para ti no cambia nada.',
   'Partner-Link: {hint}': 'Enlace de socio: {hint}',
   'Partner-Link': 'Enlace de socio',

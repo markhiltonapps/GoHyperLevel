@@ -256,7 +256,7 @@ function RuleDialog({ s, onClose, onSaved }: { s: Settings; onClose: () => void;
         </Field>
       )}
       <Check checked={f.self} onChange={(v) => setF({ ...f, self: v })} label={tx('Genehmigende dürfen eigene Angebote selbst genehmigen (sonst immer eine zweite Person)')} />
-      <p className="jc-hint">{tx('Gesendet wird ohne Genehmigung nichts – auch nicht über API-Schlüssel, MCP oder Workflows. Genehmigen geht nur angemeldet in HyperLevel.')}</p>
+      <p className="jc-hint">{tx('Gesendet wird ohne Genehmigung nichts – auch nicht über API-Schlüssel, MCP oder Workflows. Genehmigen geht nur angemeldet in NeatoOS.')}</p>
     </Modal>
   );
 }

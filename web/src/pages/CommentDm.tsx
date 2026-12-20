@@ -7,7 +7,7 @@ import { SortableGrid } from '../sortable/Sortable';
 import { useT } from '../i18n';
 
 /**
- * Kommentar-zu-DM: someone comments a keyword under a post or reel (Instagram, Facebook) or answers a story with one – HyperLevel
+ * Kommentar-zu-DM: someone comments a keyword under a post or reel (Instagram, Facebook) or answers a story with one – NeatoOS
  * answers publicly (rotating texts), sends a private message with a link and buttons, creates the contact, tags it and starts a
  * workflow. Docs: docs/comment-to-dm.md (Meta app permissions, review, limits).
  */

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import { calcTotals, type LineItem, type TaxMode } from './invoice-model.js';
 
 /**
@@ -56,7 +57,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   enabled: false,
   name: '',
   slug: '',
-  currency: 'EUR',
+  currency: defaultCurrency(),
   countries: ['DE', 'AT', 'CH'],
   shipping: [{ id: 'standard', name: 'Standardversand', type: 'flat', price_cents: 490, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 Werktage' }],
   order_prefix: 'B-',

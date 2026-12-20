@@ -33,7 +33,7 @@ export interface Branding {
 }
 
 const DEFAULT_BRANDING: Branding = {
-  name: 'HyperLevel',
+  name: 'NeatoOS',
   logo_url: '',
   logo_dark_url: '',
   mark_url: '',
@@ -50,7 +50,7 @@ const DEFAULT_BRANDING: Branding = {
 export function getBranding(app: App): Branding {
   const row = app.db.get('SELECT value FROM agency_settings WHERE key = ?', 'branding');
   const b: Branding = { ...DEFAULT_BRANDING, ...(row ? JSON.parse(row.value) : {}) };
-  // Saved before the rename with the old default name: show the new one.
+  // Saved with an earlier default name (GoHigh, HyperLevel): show the current one.
   if (b.name === 'GoHigh' || b.name === 'HyperLevel') b.name = DEFAULT_BRANDING.name;
   return b;
 }

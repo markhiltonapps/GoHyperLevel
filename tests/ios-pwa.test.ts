@@ -109,10 +109,10 @@ describe('manifest and white label', () => {
   });
 
   it('treats the stock name and colours as "not customised" and ignores broken input', () => {
-    expect(pwaBrand({ name: 'HyperLevel', color: '#2563eb' }).custom).toBe(false);
-    expect(pwaBrand({ name: 'HyperLevel', color: '#1d4ed8' }).custom).toBe(false);
-    expect(pwaBrand({ name: 'HyperLevel', color: '#ff0000' }).custom).toBe(true);
-    expect(pwaBrand({ name: '  ', color: 'javascript:alert(1)' })).toMatchObject({ name: 'HyperLevel', color: '#2563eb', custom: false });
+    expect(pwaBrand({ name: 'NeatoOS', color: '#2563eb' }).custom).toBe(false);
+    expect(pwaBrand({ name: 'NeatoOS', color: '#1d4ed8' }).custom).toBe(false);
+    expect(pwaBrand({ name: 'NeatoOS', color: '#ff0000' }).custom).toBe(true);
+    expect(pwaBrand({ name: '  ', color: 'javascript:alert(1)' })).toMatchObject({ name: 'NeatoOS', color: '#2563eb', custom: false });
     expect(pwaBrand({ name: 'x'.repeat(100) }).name).toHaveLength(45);
   });
 });
@@ -201,7 +201,7 @@ describe('routes', () => {
     for (let dy = -120; dy <= 120; dy += 8) for (let dx = -120; dx <= 120; dx += 8) seen.add(pixel(splash.buf, cx + dx, cy + dy).join(','));
     expect(seen.has('225,29,72')).toBe(true);
     // back to the stock look
-    await t.api.patch('/api/agency/branding', { name: 'HyperLevel', color: '#2563eb' });
+    await t.api.patch('/api/agency/branding', { name: 'NeatoOS', color: '#2563eb' });
     expect((await (await t.api.raw('/manifest.webmanifest')).json()).icons[0].src).toBe('/icon-192.png');
   });
 

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { DraftType } from './companion-initiative.js';
 
 /**
@@ -179,7 +180,7 @@ const clip = (s: unknown, n: number) => {
   return v.length > n ? `${v.slice(0, n - 1)}…` : v;
 };
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-export const euro = (v: number, lang: Lang) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Math.round(v || 0));
+export const euro = (v: number, lang: Lang) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { style: 'currency', currency: defaultCurrency(), maximumFractionDigits: 0 }).format(Math.round(v || 0));
 /** Rounded for signatures: 1 240 € and 1 260 € are "the same numbers", 2 000 € is not. */
 const bucket = (v: number) => (v < 100 ? Math.round(v / 10) : Math.round(Math.log(v) * 8));
 
@@ -808,7 +809,7 @@ export function reviewFacts(r: GrowthReview, lang: Lang): string {
 export const BIZDEV_AREAS = ['Umsatz und Pipeline', 'Lead-Fluss und Conversion', 'Kundenbindung, Upsell und Cross-Sell', 'Marketing-Performance', 'Engpässe im Tagesgeschäft', 'Ziele und Angebote'] as const;
 
 /**
- * The role prompt for the HyperLevel Agent when it speaks as the companion with the role "Business Developer": think about the whole
+ * The role prompt for the NeatoOS Agent when it speaks as the companion with the role "Business Developer": think about the whole
  * business, answer with numbers from tools, prioritise by € impact, end with 1–3 next actions it can prepare – never send without the
  * confirmation card – and do not repeat what it suggested lately. Pure.
  */

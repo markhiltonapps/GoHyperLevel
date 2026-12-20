@@ -2,7 +2,7 @@
 
 # iPhone, iPad and foldables: the installable web app
 
-There is no native iOS app, on purpose: HyperLevel runs on iPhone and iPad as a **web app from the Home Screen** – its own window
+There is no native iOS app, on purpose: NeatoOS runs on iPhone and iPad as a **web app from the Home Screen** – its own window
 without browser bars, an icon with your agency's name and logo, push notifications, a number on the icon, and layouts made for
 the phone, the iPad (portrait, landscape, Split View, Stage Manager) and foldables such as the iPhone Duo. No App Store, no review,
 no build step: an update is a deploy.
@@ -38,11 +38,11 @@ Be clear about this when you promise something to customers.
 
 ## Install
 
-1. Open HyperLevel in **Safari** and sign in (any other browser on iOS/iPadOS 16.4+ can add web apps as well; an in-app browser such as
+1. Open NeatoOS in **Safari** and sign in (any other browser on iOS/iPadOS 16.4+ can add web apps as well; an in-app browser such as
    Instagram's or Gmail's cannot – open the link in Safari).
 2. Tap **Share** (iPhone: the bottom bar, iPad: top right; on newer iOS it can sit under **⋯**), scroll, tap
    **Zum Home-Bildschirm**, leave **Als Web-App öffnen** on, tap **Hinzufügen**.
-3. From now on open HyperLevel from that icon. You have to **sign in once more** inside the app: Safari and the Home-Screen app do not
+3. From now on open NeatoOS from that icon. You have to **sign in once more** inside the app: Safari and the Home-Screen app do not
    share cookies. The session then lasts as long as your login does (the cookie has a lifetime, so it survives closing the app).
 
 The sheet appears by itself a few seconds after signing in on an iPhone or iPad in a browser. *Verstanden* hides it
@@ -61,7 +61,7 @@ The agency's **name, colour and logo** (*Agentur → Branding*, or a client's ow
 - the **launch images**: the app icon and the name on the app's own background colour, light and dark, for every screen listed in
   `server/services/pwa-devices.ts`.
 
-Without any branding change the shipped HyperLevel icons are used (scaled from `icon-1024.png`). Pictures are generated on demand (a few
+Without any branding change the shipped NeatoOS icons are used (scaled from `icon-1024.png`). Pictures are generated on demand (a few
 milliseconds; the biggest iPad image about 150 ms), kept in memory and cached by the browser for an hour.
 
 > **iOS reads name, icon and launch image when the app is added.** After changing the branding, remove the app from the
@@ -69,9 +69,9 @@ milliseconds; the biggest iPad image about 150 ms), kept in memory and cached by
 
 ## Push notifications on iPhone and iPad
 
-What Apple requires, and how HyperLevel meets it:
+What Apple requires, and how NeatoOS meets it:
 
-| Requirement | In HyperLevel |
+| Requirement | In NeatoOS |
 | --- | --- |
 | iOS/iPadOS **16.4 or newer** | The settings page says so when the version is older (`push-flow.ts`). |
 | The app must be **on the Home Screen** (a Safari tab has no `PushManager`) | `display: standalone` in the manifest; the settings page explains "Erst zum Home-Bildschirm hinzufügen" with a button for the guide. |
@@ -80,7 +80,7 @@ What Apple requires, and how HyperLevel meets it:
 | A valid **VAPID** contact | The admin's e-mail address, or `PGHL_PUSH_CONTACT` (a `mailto:` or `https:` address). Apple's endpoint `web.push.apple.com` is accepted. |
 
 The settings page walks through the steps: *Erst installieren* → *Mitteilungen aktivieren* → *an* (with the choice of what to be notified
-about and a test button); *blockiert* explains where the switch is (iOS **Einstellungen → Mitteilungen → HyperLevel**); *Gerät neu
+about and a test button); *blockiert* explains where the switch is (iOS **Einstellungen → Mitteilungen → NeatoOS**); *Gerät neu
 verbinden* appears when iOS has permission but this device is not registered any more (it replaced the subscription, or someone
 else signed in). The service worker also re-subscribes by itself when the push service replaces a subscription (`pushsubscriptionchange`).
 
@@ -180,7 +180,7 @@ Launch images and icons exist for both screens (`iphone-duo-folded`, `iphone-duo
 - **Camera and files:** upload fields list their file types (`accept="image/png,image/jpeg,…"`), so iOS offers *Fotomediathek*, *Foto
   aufnehmen* and *Dateien*; a `capture` attribute is deliberately not set – it would force the camera and hide the library.
 - **Share target:** the Web Share Target API (receiving shares from other apps) is **not available in Safari**, so the manifest has no
-  `share_target`. Sharing out of HyperLevel works (above).
+  `share_target`. Sharing out of NeatoOS works (above).
 
 ## Deep links: what iOS allows
 
@@ -213,8 +213,8 @@ Launch images and icons exist for both screens (`iphone-duo-folded`, `iphone-duo
 | --- | --- |
 | No "Zum Home-Bildschirm" in the Share sheet | In-app browser (Instagram, Gmail …): open the page in Safari. Private browsing tabs on old iOS versions cannot add either. |
 | After installing, the app asks for the login again | Safari and the Home-Screen app keep separate cookies – sign in once inside the app. |
-| "Mitteilungen aktivieren" is not there | You are still in Safari: open HyperLevel from the Home-Screen icon. iOS must be 16.4 or newer. |
-| The iOS dialog never appeared / "blockiert" | The permission was denied once. iOS **Einstellungen → Mitteilungen → HyperLevel** (or the app's name) → allow. |
+| "Mitteilungen aktivieren" is not there | You are still in Safari: open NeatoOS from the Home-Screen icon. iOS must be 16.4 or newer. |
+| The iOS dialog never appeared / "blockiert" | The permission was denied once. iOS **Einstellungen → Mitteilungen → NeatoOS** (or the app's name) → allow. |
 | Test notification arrives but real ones do not | Focus modes and *Mitteilungen → Zustellung* hide them; also check the choice of what to be notified about (*Mein Konto*). |
 | "Gerät neu verbinden" | iOS replaced the subscription. Tap the button; it needs permission only once. |
 | No number on the icon | Notifications must be allowed; 0 unread shows nothing. Check *Mein Konto → iPhone & iPad*. |

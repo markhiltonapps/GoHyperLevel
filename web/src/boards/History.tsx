@@ -6,7 +6,7 @@ import { Mini, cellsOfSpec } from './Mini';
 import type { BoardFull, BoardState, Catalogue, VersionItem } from './types';
 import { useT } from '../i18n';
 
-const VIA: Record<string, string> = { session: 'Editor', agent: 'HyperLevel Agent', mcp: 'MCP', api_key: 'API-Schlüssel', voice: 'Sprache' };
+const VIA: Record<string, string> = { session: 'Editor', agent: 'NeatoOS Agent', mcp: 'MCP', api_key: 'API-Schlüssel', voice: 'Sprache' };
 const KIND: Record<string, string> = { create: 'Angelegt', template: 'Aus Vorlage', edit: 'Bearbeitet', agent: 'Per Wunsch', undo: 'Rückgängig', redo: 'Wiederhergestellt', restore: 'Zurückgeholt' };
 
 function Preview({ boardId, n, catalogue }: { boardId: string; n: number; catalogue: Catalogue | null }) {

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# HyperLevel – production image: small Alpine runtime, app runs as a non-root user, data on the /data volume.
+# NeatoOS – production image: small Alpine runtime, app runs as a non-root user, data on the /data volume.
 #
 #   docker build -t gohigh .
 #   docker run -d -p 4700:4700 -v gohigh-data:/data -e PGHL_BASE_URL=https://crm.example.com gohigh
@@ -22,7 +22,7 @@ RUN npm run build \
  && rm -rf node_modules/.cache
 
 FROM node:${NODE_VERSION}-alpine AS runtime
-LABEL org.opencontainers.image.title="HyperLevel" \
+LABEL org.opencontainers.image.title="NeatoOS" \
       org.opencontainers.image.description="The open-source, self-hosted alternative to GoHighLevel and HubSpot" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.source="https://github.com/BAISESYSTEMS/GoHyperLevel"

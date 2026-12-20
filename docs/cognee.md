@@ -1,11 +1,11 @@
 # Knowledge memory (Cognee)
 
-HyperLevel can connect to a **self-hosted [Cognee](https://github.com/topoteretes/cognee) server** (Apache-2.0, written against server version 1.6.2) and use it as a knowledge-graph memory: wiki pages, notes, tickets, course lessons, conversations and contacts of a sub-account become searchable by meaning. People ask it in the app (*Einstellungen → Gedächtnis → „Gedächtnis fragen“*), the in-app HyperLevel Agent and MCP clients such as Claude use it through the tool `ghl_memory_recall`.
+NeatoOS can connect to a **self-hosted [Cognee](https://github.com/topoteretes/cognee) server** (Apache-2.0, written against server version 1.6.2) and use it as a knowledge-graph memory: wiki pages, notes, tickets, course lessons, conversations and contacts of a sub-account become searchable by meaning. People ask it in the app (*Einstellungen → Gedächtnis → „Gedächtnis fragen“*), the in-app NeatoOS Agent and MCP clients such as Claude use it through the tool `ghl_memory_recall`.
 
 It talks to Cognee over its **REST API** (server to server, no MCP). Data governance is the core of the feature:
 
 - **Opt-in per sub-account, default off.** Per data type on top of that; by default only *Wiki & Dokumente* is on once a sub-account switches the memory on.
-- **One dataset per sub-account and data type** (`gh_<locationId>_<type>`). HyperLevel never reads or writes a dataset of another sub-account – enforced in code and tested.
+- **One dataset per sub-account and data type** (`gh_<locationId>_<type>`). NeatoOS never reads or writes a dataset of another sub-account – enforced in code and tested.
 - **PII minimisation:** e-mail addresses, phone numbers and IBANs can be redacted before anything is sent (on by default for notes, tickets, conversations and contacts).
 - **Erasure:** deleting a contact (GDPR erase) or a record deletes the matching Cognee data items; switching a type or the whole sub-account off offers *„Daten in Cognee löschen“*; deleting a sub-account deletes its datasets.
 - **Audit:** every push, search and deletion is written to the audit log – counts, never content.
@@ -17,23 +17,23 @@ It talks to Cognee over its **REST API** (server to server, no MCP). Data govern
 
 - [How it fits together](#how-it-fits-together)
 - [1. Run Cognee with Docker](#1-run-cognee-with-docker)
-- [2. A dedicated Cognee user for HyperLevel](#2-a-dedicated-cognee-user-for-hyperlevel)
-- [3. Connect HyperLevel (agency)](#3-connect-hyperlevel-agency)
+- [2. A dedicated Cognee user for NeatoOS](#2-a-dedicated-cognee-user-for-neatoos)
+- [3. Connect NeatoOS (agency)](#3-connect-neatoos-agency)
 - [4. Switch it on per sub-account](#4-switch-it-on-per-sub-account)
 - [What is sent](#what-is-sent)
 - [Governance in detail](#governance-in-detail)
 - [Erasure and deletion](#erasure-and-deletion)
 - [Syncing](#syncing)
 - [Using the memory](#using-the-memory)
-- [Endpoints HyperLevel uses](#endpoints-hyperlevel-uses)
-- [REST API of HyperLevel](#rest-api-of-hyperlevel)
+- [Endpoints NeatoOS uses](#endpoints-neatoos-uses)
+- [REST API of NeatoOS](#rest-api-of-neatoos)
 - [Troubleshooting](#troubleshooting)
 - [For developers](#for-developers)
 
 ## How it fits together
 
 ```
-HyperLevel (one sub-account)                                 Cognee server (your own)
+NeatoOS (one sub-account)                                 Cognee server (your own)
   wiki, notes, tickets, ...  --redact-->  add (text)  -->  dataset gh_<locationId>_<type>
          ^   background job, incremental     cognify  -->  knowledge graph + vectors
          |                                   search   <--  passages with their document ids
@@ -41,12 +41,12 @@ HyperLevel (one sub-account)                                 Cognee server (your
 ```
 
 - The agency sets up **one server and one login** (a dedicated Cognee user). Optionally a sub-account gets a **login of its own** – then even Cognee keeps its data apart from the other sub-accounts.
-- Each sub-account decides **what it shares** (*Einstellungen → Gedächtnis*). Nothing leaves HyperLevel before that.
+- Each sub-account decides **what it shares** (*Einstellungen → Gedächtnis*). Nothing leaves NeatoOS before that.
 - A **background job** (part of the normal scheduler tick, never inside a request) sends changed records, builds the graph and removes what was deleted.
 
 ## 1. Run Cognee with Docker
 
-Cognee ships as the image `cognee/cognee`. A minimal, hardened setup next to HyperLevel (same compose project or the same Docker network, so HyperLevel reaches it as `http://cognee:8000`; no port is published to the internet):
+Cognee ships as the image `cognee/cognee`. A minimal, hardened setup next to NeatoOS (same compose project or the same Docker network, so NeatoOS reaches it as `http://cognee:8000`; no port is published to the internet):
 
 ```yaml
 services:
@@ -61,12 +61,12 @@ services:
       JWT_LIFETIME_SECONDS: "3600"
       HASH_API_KEY: "true"                      # API keys are stored hashed
       # DEFAULT_USER_PASSWORD:                  # leave unset: no well-known default login
-      # -- HyperLevel only ever sends text -------------------------------------------------------
+      # -- NeatoOS only ever sends text -------------------------------------------------------
       ACCEPT_LOCAL_FILE_PATH: "false"           # no ingestion of files from the server's disk
       ALLOW_HTTP_REQUESTS: "false"              # no fetching of URLs
       ALLOW_CYPHER_QUERY: "false"
       TELEMETRY_DISABLED: "1"
-      CORS_ALLOWED_ORIGINS: "http://localhost:3000"   # HyperLevel calls server to server; browsers need no access
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000"   # NeatoOS calls server to server; browsers need no access
     volumes:
       - cognee_storage:/cognee-storage          # SQLite, LanceDB and the graph live here – back it up
 volumes:
@@ -75,11 +75,11 @@ volumes:
 
 Then check `docker compose exec cognee curl -s localhost:8000/health` – `{"status":"ready",…}`. The default stores support access control. It needs a supported graph/vector combination – Cognee refuses `ENABLE_BACKEND_ACCESS_CONTROL=true` with an unsupported one (see the note in its `.env.template`), it does not silently switch it off.
 
-**`ENABLE_BACKEND_ACCESS_CONTROL=true` is not optional.** Without it all datasets share one graph and one default user; a search then runs over everything and cannot be scoped to a sub-account. HyperLevel detects this (see [Governance in detail](#governance-in-detail)), warns prominently and, by default, sends nothing.
+**`ENABLE_BACKEND_ACCESS_CONTROL=true` is not optional.** Without it all datasets share one graph and one default user; a search then runs over everything and cannot be scoped to a sub-account. NeatoOS detects this (see [Governance in detail](#governance-in-detail)), warns prominently and, by default, sends nothing.
 
-## 2. A dedicated Cognee user for HyperLevel
+## 2. A dedicated Cognee user for NeatoOS
 
-Do not use the default user. Register a user for HyperLevel (the register route is part of Cognee's API, `cognee/api/v1/users/routers/get_register_router.py`):
+Do not use the default user. Register a user for NeatoOS (the register route is part of Cognee's API, `cognee/api/v1/users/routers/get_register_router.py`):
 
 ```bash
 curl -s -X POST http://cognee:8000/api/v1/auth/register \
@@ -90,11 +90,11 @@ curl -s -X POST http://cognee:8000/api/v1/auth/login \
   -d 'username=gohigh@example.com' --data-urlencode 'password=<the password>'
 ```
 
-Instead of a password you can use an **API key** of that user: log in, then `POST /api/v1/auth/api-keys` with `{"name":"gohigh"}` (header `Authorization: Bearer <token>`); HyperLevel sends it as `X-Api-Key`. Passwords and keys are stored sealed in HyperLevel (AES-256-GCM, `npm run rotate-secret` covers them) and never shown again.
+Instead of a password you can use an **API key** of that user: log in, then `POST /api/v1/auth/api-keys` with `{"name":"gohigh"}` (header `Authorization: Bearer <token>`); NeatoOS sends it as `X-Api-Key`. Passwords and keys are stored sealed in NeatoOS (AES-256-GCM, `npm run rotate-secret` covers them) and never shown again.
 
 Tip: for the strongest separation create one Cognee user per sub-account and enter it under *Agentur → Integrationen → Einrichtung → Wissensgedächtnis → Sub-Accounts im Überblick → Zugang*. The datasets then belong to that user.
 
-## 3. Connect HyperLevel (agency)
+## 3. Connect NeatoOS (agency)
 
 *Agentur → Integrationen → Einrichtung → Wissensgedächtnis (Cognee)* (agency admins, signed in – keys cannot change it):
 
@@ -102,7 +102,7 @@ Tip: for the strongest separation create one Cognee user per sub-account and ent
 | --- | --- |
 | Adresse | `https://cognee.example.com`, or `http://cognee:8000` inside the Docker network. Plain `http://` is only accepted for addresses inside a network (single-label host names, `.local`, private IPs) – credentials must not travel unencrypted over the internet. |
 | Anmeldung | E-mail + password of the Cognee user, or its API key. |
-| Internes Netz erlauben | Needed when Cognee runs in the same Docker network or LAN: HyperLevel's outbound guard otherwise refuses private addresses. |
+| Internes Netz erlauben | Needed when Cognee runs in the same Docker network or LAN: NeatoOS's outbound guard otherwise refuses private addresses. |
 | Sub-Account-Admins dürfen das Gedächtnis selbst einschalten | Off: only the agency switches sub-accounts on. |
 | Auch an einen Server ohne Zugriffskontrolle senden | Not recommended (see below). |
 
@@ -111,7 +111,7 @@ Tip: for the strongest separation create one Cognee user per sub-account and ent
 1. *Server erreichbar* – `GET /health`.
 2. *Zugriffskontrolle* – does the server ask for a login at all?
 3. *Anmeldung* – login (or API key) works, `GET /api/v1/auth/me`.
-4. *Datasets lesen* – `GET /api/v1/datasets`, how many of them are HyperLevel's.
+4. *Datasets lesen* – `GET /api/v1/datasets`, how many of them are NeatoOS's.
 
 The card also lists **all sub-accounts**: what they share, item counts, last sync, errors, which login they use – and lets the agency switch one off or delete its data in Cognee.
 
@@ -131,7 +131,7 @@ Switching a type or the sub-account off stops sending at once and offers *„Dat
 
 ## What is sent
 
-Per record one text document that starts with a header line (`HyperLevel · <Datentyp> · <kind>:<recordId>`), so it can never be read as a file path or URL by Cognee and two records never share one data item. Nothing else (no files, no attachments, no images).
+Per record one text document that starts with a header line (`NeatoOS · <Datentyp> · <kind>:<recordId>`), so it can never be read as a file path or URL by Cognee and two records never share one data item. Nothing else (no files, no attachments, no images).
 
 | Data type (label) | Records | What goes into the text | Needed to ask | Redaction default |
 | --- | --- | --- | --- | --- |
@@ -168,10 +168,10 @@ Documents are cut at 40,000 characters. **Redaction** replaces e-mail addresses 
 | Ask (UI, tool, API) | Everybody in the sub-account if *Mitglieder dürfen fragen* is on – but only about the types whose area they hold (e.g. tickets need *Service*) |
 | Remember a note, list and delete notes | Agency admins, keys that may write, members with *Einstellungen* or *Wiki*, and only if *Gemerkte Hinweise* is shared |
 
-**Access control of the server.** Cognee has no endpoint that reports `ENABLE_BACKEND_ACCESS_CONTROL`, so HyperLevel infers it: `GET /api/v1/datasets` **without** credentials answers `401` (login required, the body names the posture) or `200` (the server runs as one default user: access control is off). Searches add a second signal: with access control the answer is a list of `{dataset_id, …}` entries, without it a bare list. The result is stored, refreshed daily and with every test, and shown in the status panel:
+**Access control of the server.** Cognee has no endpoint that reports `ENABLE_BACKEND_ACCESS_CONTROL`, so NeatoOS infers it: `GET /api/v1/datasets` **without** credentials answers `401` (login required, the body names the posture) or `200` (the server runs as one default user: access control is off). Searches add a second signal: with access control the answer is a list of `{dataset_id, …}` entries, without it a bare list. The result is stored, refreshed daily and with every test, and shown in the status panel:
 
 - *Zugriffskontrolle an* – fine.
-- *Server ohne Anmeldung!* – a red warning in the status panels and the agency card; **HyperLevel sends nothing and refuses searches** until it is fixed (unless the agency ticks *Auch an einen Server ohne Zugriffskontrolle senden*; deletions still go through).
+- *Server ohne Anmeldung!* – a red warning in the status panels and the agency card; **NeatoOS sends nothing and refuses searches** until it is fixed (unless the agency ticks *Auch an einen Server ohne Zugriffskontrolle senden*; deletions still go through).
 - *nicht geprüft* – could not be told (e.g. the server only requires authentication explicitly); the static hint stays visible: *`ENABLE_BACKEND_ACCESS_CONTROL=true` must be set on the Cognee server.*
 
 **Audit log** (*Agentur → Protokoll*, and the last entries in the status panel). Counts only – never the question, the passages or any record content:
@@ -187,7 +187,7 @@ Documents are cut at 40,000 characters. **Redaction** replaces e-mail addresses 
 
 ## Erasure and deletion
 
-HyperLevel keeps a **mapping table** `cognee_items` (record → Cognee data item) and a **deletion queue** `cognee_deletions` that survives restarts and an unreachable Cognee. Queued deletions are retried with backoff (1, 2, 4 … 60 minutes; after ten failures once a day) and shown in the status panel until they are through.
+NeatoOS keeps a **mapping table** `cognee_items` (record → Cognee data item) and a **deletion queue** `cognee_deletions` that survives restarts and an unreachable Cognee. Queued deletions are retried with backoff (1, 2, 4 … 60 minutes; after ten failures once a day) and shown in the status panel until they are through.
 
 | Event | What happens in Cognee |
 | --- | --- |
@@ -211,19 +211,19 @@ What erasure **does not** reach: other people's names inside free text of wiki p
 
 ## Using the memory
 
-- **Einstellungen → Gedächtnis → Gedächtnis fragen**: a question or keywords; results with type, title (live from HyperLevel), link to the record and a short passage. *Antwort formulieren lassen* adds an answer composed by the model of the Cognee server (costs there; not offered while deletions are open).
-- **In-app HyperLevel Agent** and **MCP**: tool `ghl_memory_recall` (`location_id`, `query`, optional `limit` 1–8, optional `types`) – read-only, scoped to the sub-account (a location key can only reach its own), returns at most a few short passages with sources and **at most 4 KB** of JSON in total so it cannot flood the model's context. Its output counts as third-party text for the agent (the same safety rules as for messages and tickets apply: sensitive actions after reading it need a confirmation).
-- **`ghl_memory_remember`** (`location_id`, `text` ≤ 4,000 characters) keeps a note – only if *Gemerkte Hinweise* is shared and the caller may write. The note is stored in HyperLevel too (*Einstellungen → Gedächtnis → Gemerkte Hinweise*) and deleting it there deletes it in Cognee.
+- **Einstellungen → Gedächtnis → Gedächtnis fragen**: a question or keywords; results with type, title (live from NeatoOS), link to the record and a short passage. *Antwort formulieren lassen* adds an answer composed by the model of the Cognee server (costs there; not offered while deletions are open).
+- **In-app NeatoOS Agent** and **MCP**: tool `ghl_memory_recall` (`location_id`, `query`, optional `limit` 1–8, optional `types`) – read-only, scoped to the sub-account (a location key can only reach its own), returns at most a few short passages with sources and **at most 4 KB** of JSON in total so it cannot flood the model's context. Its output counts as third-party text for the agent (the same safety rules as for messages and tickets apply: sensitive actions after reading it need a confirmation).
+- **`ghl_memory_remember`** (`location_id`, `text` ≤ 4,000 characters) keeps a note – only if *Gemerkte Hinweise* is shared and the caller may write. The note is stored in NeatoOS too (*Einstellungen → Gedächtnis → Gemerkte Hinweise*) and deleting it there deletes it in Cognee.
 - At most 30 questions per minute per sub-account.
 
-## Endpoints HyperLevel uses
+## Endpoints NeatoOS uses
 
-All against the Cognee 1.6.2 FastAPI app (`cognee/api/client.py`). Responses of the routers that use `OutDTO` are camelCase, the others snake_case (`cognee/api/DTO.py`) – HyperLevel reads both.
+All against the Cognee 1.6.2 FastAPI app (`cognee/api/client.py`). Responses of the routers that use `OutDTO` are camelCase, the others snake_case (`cognee/api/DTO.py`) – NeatoOS reads both.
 
 | Purpose | Call | Cognee source |
 | --- | --- | --- |
 | Health | `GET /health` → `{status:"ready", health, version}` | `cognee/api/v1/health/routers/get_health_router.py` |
-| Login | `POST /api/v1/auth/login` (form `username`, `password`) → `{access_token}`, JWT bearer, 3600 s by default; HyperLevel logs in again on expiry or `401` | `cognee/api/v1/users/routers/get_auth_router.py`, `cognee/modules/users/authentication/get_client_auth_backend.py` |
+| Login | `POST /api/v1/auth/login` (form `username`, `password`) → `{access_token}`, JWT bearer, 3600 s by default; NeatoOS logs in again on expiry or `401` | `cognee/api/v1/users/routers/get_auth_router.py`, `cognee/modules/users/authentication/get_client_auth_backend.py` |
 | API key | header `X-Api-Key` (instead of the login); keys are created with `POST /api/v1/auth/api-keys` | `cognee/modules/users/authentication/api_key/get_api_key_transport.py`, `cognee/api/v1/api_keys/routers/get_api_key_management_router.py` |
 | Who am I | `GET /api/v1/auth/me` | `get_auth_router.py` |
 | Access-control probe | `GET /api/v1/datasets` without credentials: `401` (+ "auth posture") or `200` | `cognee/api/client.py` (`GENERIC_401_HELP`), `cognee/modules/users/methods/get_authenticated_user.py` |
@@ -238,7 +238,7 @@ All against the Cognee 1.6.2 FastAPI app (`cognee/api/client.py`). Responses of 
 
 Not used on purpose: `/api/v1/forget` with `everything` (would delete all of the user's datasets), local-path and URL ingestion, Cypher search.
 
-## REST API of HyperLevel
+## REST API of NeatoOS
 
 | Route | Who | Purpose |
 | --- | --- | --- |
@@ -256,10 +256,10 @@ Not used on purpose: `/api/v1/forget` with `everything` (would delete all of the
 | Message / sign | Cause and fix |
 | --- | --- |
 | *Cognee ist nicht erreichbar … „Internes Netz erlauben“* | The server is in the Docker network or LAN: tick *Internes Netz erlauben*. |
-| *E-Mail oder Passwort bei Cognee stimmen nicht.* | Wrong login; check with the `curl` above. After a Cognee restart without `FASTAPI_USERS_JWT_SECRET` tokens change – HyperLevel logs in again by itself. |
+| *E-Mail oder Passwort bei Cognee stimmen nicht.* | Wrong login; check with the `curl` above. After a Cognee restart without `FASTAPI_USERS_JWT_SECRET` tokens change – NeatoOS logs in again by itself. |
 | *Server ohne Anmeldung!* | Set `ENABLE_BACKEND_ACCESS_CONTROL=true` (and restart Cognee), then *Verbindung testen*. |
 | *Cognee verweigert den Zugriff – dem Cognee-Nutzer fehlen Rechte auf das Dataset* | The datasets belong to another Cognee user (login changed, or another user created them). Use the user that created them, or delete the data and start again. |
-| *Der Wissensgraph konnte … nicht gebaut werden* / *Pipeline run errored* | Cognee's own log: usually the LLM key, model name or budget (`LLM_API_KEY`). HyperLevel retries with backoff. |
+| *Der Wissensgraph konnte … nicht gebaut werden* / *Pipeline run errored* | Cognee's own log: usually the LLM key, model name or budget (`LLM_API_KEY`). NeatoOS retries with backoff. |
 | *Cognee hat die Daten abgelehnt (422)* | A record was refused; the status shows *n Einträge abgelehnt*. Check the server log; the record is tried again on the next full pass. |
 | *Treffer gehören zu Einträgen, die es nicht mehr gibt* | Deleted records whose removal is still queued – by design not shown. |
 | *Cognee hat die Treffer keinem Dataset zugeordnet* | The server returned results without dataset ids (access control off). Fix the server. |

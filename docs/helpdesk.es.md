@@ -3,7 +3,7 @@
 <a id="service-tickets-slas-knowledge-base-surveys--health-score"></a>
 # Servicio: tickets, SLA, base de conocimiento, encuestas y health score
 
-La mesa de ayuda de HyperLevel, comparable a HubSpot Service Hub. El menú **Servicio** tiene *Tickets*, *Base de conocimiento* y *Encuestas*; los ajustes están en **Configuración → Servicio**. Permisos: área **Servicio** (los accesos de cliente necesitan la casilla “Servicio”); los ajustes del servicio pertenecen al área *Configuración* y los health scores a *Contactos*. En modo SaaS, el plan debe incluir el área “Servicio” (los planes existentes no la reciben automáticamente: márcala en Agencia → SaaS → Plan).
+La mesa de ayuda de NeatoOS, comparable a HubSpot Service Hub. El menú **Servicio** tiene *Tickets*, *Base de conocimiento* y *Encuestas*; los ajustes están en **Configuración → Servicio**. Permisos: área **Servicio** (los accesos de cliente necesitan la casilla “Servicio”); los ajustes del servicio pertenecen al área *Configuración* y los health scores a *Contactos*. En modo SaaS, el plan debe incluir el área “Servicio” (los planes existentes no la reciben automáticamente: márcala en Agencia → SaaS → Plan).
 
 No hacen falta credenciales: las respuestas salen por el método de envío que esté configurado (Configuración → Correo y SMS, canales para WhatsApp); el correo → ticket funciona mediante un reenvío a una URL de webhook.
 
@@ -30,9 +30,9 @@ Un ticket tiene asunto, descripción, **estado** (una etapa de un pipeline de ti
 | Llamadas | Botón de ticket en la lista de llamadas, con la transcripción del buzón de voz y la llamada vinculada. |
 | API / MCP / workflow | `POST /api/tickets`, `ghl_create_ticket`, acción de workflow **Crear ticket**. |
 
-**Las respuestas en el ticket** salen por el envío normal (correo electrónico, SMS, chat en vivo, WhatsApp) al contacto, aparecen también en Conversaciones y llevan `[Ticket #123]` en el asunto en el caso del correo. Si el cliente responde (con este número, o por cualquier canal mientras haya un ticket abierto), el mensaje llega al ticket; *Esperando al cliente* y *Resuelto* vuelven entonces a *En curso*. Opcionalmente, HyperLevel envía un **acuse de recibo** (Configuración → Servicio → Respuestas).
+**Las respuestas en el ticket** salen por el envío normal (correo electrónico, SMS, chat en vivo, WhatsApp) al contacto, aparecen también en Conversaciones y llevan `[Ticket #123]` en el asunto en el caso del correo. Si el cliente responde (con este número, o por cualquier canal mientras haya un ticket abierto), el mensaje llega al ticket; *Esperando al cliente* y *Resuelto* vuelven entonces a *En curso*. Opcionalmente, NeatoOS envía un **acuse de recibo** (Configuración → Servicio → Respuestas).
 
-**Respuestas predefinidas** con marcadores: `{{contact.first_name}}`, `{{contact.name}}`, `{{ticket.number}}`, `{{ticket.subject}}`, `{{ticket.status}}`, `{{agent.name}}`, `{{location.name}}` (valor alternativo: `{{contact.first_name|du}}`). Mientras escribes, HyperLevel sugiere **artículos de ayuda** que encajen (un clic inserta el título y el enlace).
+**Respuestas predefinidas** con marcadores: `{{contact.first_name}}`, `{{contact.name}}`, `{{ticket.number}}`, `{{ticket.subject}}`, `{{ticket.status}}`, `{{agent.name}}`, `{{location.name}}` (valor alternativo: `{{contact.first_name|du}}`). Mientras escribes, NeatoOS sugiere **artículos de ayuda** que encajen (un clic inserta el título y el enlace).
 
 <a id="assignment"></a>
 ### Asignación
@@ -85,7 +85,7 @@ La puntuación se recalcula en cuanto ocurre algo relevante (ticket, valoración
 
 **Informes** (menú *Informes*): fuentes *Tickets* (estado/etapa, tipo de estado, prioridad, categoría, origen, asignado, equipo, pipeline, etiquetas, creado/primera respuesta/resuelto/cerrado el, tiempo de primera respuesta y de resolución en minutos, SLA incumplido —en conjunto, primera respuesta, resolución—, CSAT; métricas tasa de SLA, tasa de resolución, primera respuesta media, tiempo medio de resolución), *Satisfacción (CSAT)* (valoración, satisfecho sí/no, comentario, asignado; valoración media, porcentaje de satisfechos), *Recomendación (NPS)* (valoración, promotor/pasivo/detractor, encuesta; NPS) y *Puntuación de salud del cliente* (puntuación, semáforo, cambio), cada una con campos del contacto. Permisos: área *Servicio* (health score: *Contactos*).
 
-**Importación de HubSpot** (*Configuración → Importación*, apartado “Tickets”): los tickets de HubSpot se convierten en tickets de HyperLevel: pipeline por nombre (si no, el primero), etapa por nombre o significado (“New” → Nuevo, “Waiting on contact” → Esperando al cliente, “Waiting on us” → En curso, “Closed” → Cerrado), prioridad LOW/MEDIUM/HIGH/URGENT → baja/normal/alta/urgente, responsable y contacto como en el resto de la importación, fecha de creación original. Una segunda ejecución actualiza en lugar de duplicar (ID de HubSpot en el ticket). Los tickets importados no reciben plazos de SLA y no activan workflows.
+**Importación de HubSpot** (*Configuración → Importación*, apartado “Tickets”): los tickets de HubSpot se convierten en tickets de NeatoOS: pipeline por nombre (si no, el primero), etapa por nombre o significado (“New” → Nuevo, “Waiting on contact” → Esperando al cliente, “Waiting on us” → En curso, “Closed” → Cerrado), prioridad LOW/MEDIUM/HIGH/URGENT → baja/normal/alta/urgente, responsable y contacto como en el resto de la importación, fecha de creación original. Una segunda ejecución actualiza en lugar de duplicar (ID de HubSpot en el ticket). Los tickets importados no reciben plazos de SLA y no activan workflows.
 
 <a id="api-mcp--events"></a>
 ## API, MCP y eventos

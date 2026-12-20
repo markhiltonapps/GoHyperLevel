@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-HyperLevel domain agent. Runs on the Docker host (entered from the `domain-agent` container with
+NeatoOS domain agent. Runs on the Docker host (entered from the `domain-agent` container with
 nsenter) next to the host's nginx + certbot, and keeps one nginx site per custom domain:
 
   1. asks the app which domains it wants (funnel domains + the agency app domain),

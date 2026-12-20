@@ -200,7 +200,7 @@ export function icsOf(app: App, w: Webinar, reg: Registration): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//HyperLevel//Webinar//DE',
+    'PRODID:-//NeatoOS//Webinar//DE',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

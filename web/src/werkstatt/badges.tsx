@@ -68,7 +68,7 @@ export const ProMark = () => {
 );
 };
 
-/** static ✓ · Tests ✓ · Prüfung bestanden · Zweitmeinung … · von HyperLevel signiert · Modell · Denkstufe */
+/** static ✓ · Tests ✓ · Prüfung bestanden · Zweitmeinung … · von NeatoOS signiert · Modell · Denkstufe */
 export function VersionBadges({ b }: { b?: VersionBadgesData }) {
   const t = useT('werkstatt');
   if (!b) return null;
@@ -90,7 +90,7 @@ export function VersionBadges({ b }: { b?: VersionBadgesData }) {
       )}
       {b.signature && (
         <Chip kind={b.signature.state === 'signed' ? 'ok' : b.signature.state === 'invalid' ? 'bad' : 'warn'} title={b.signature.label || undefined}>
-          {b.signature.state === 'signed' ? (b.signature.gohigh ? t('✓ von HyperLevel signiert') : t('✓ signiert ({v0})', { v0: b.signature.label || t('bekannter Schlüssel') })) : t('ungeprüft')}
+          {b.signature.state === 'signed' ? (b.signature.gohigh ? t('✓ von NeatoOS signiert') : t('✓ signiert ({v0})', { v0: b.signature.label || t('bekannter Schlüssel') })) : t('ungeprüft')}
         </Chip>
       )}
       {b.model && (
@@ -165,7 +165,7 @@ export function SignatureNotice({ sig, proRequired }: { sig?: SignatureData; pro
     <div className={`wk-sig ${good ? 'good' : sig.state === 'invalid' ? 'bad' : 'warn'}`} role={good ? 'status' : 'alert'} data-tour="wk-signature">
       {good ? (
         <>
-          <strong>{sig.gohigh ? t('✓ Von HyperLevel signiert') : t('✓ Signiert von {v0}', { v0: sig.label || sig.key_id })}</strong>
+          <strong>{sig.gohigh ? t('✓ Von NeatoOS signiert') : t('✓ Signiert von {v0}', { v0: sig.label || sig.key_id })}</strong>
           <div className="muted small">{t('Die Signatur stimmt mit dem Inhalt überein.')}{sig.gohigh ? (' ' + t('Installieren signierter Plugins ist eine Pro-Funktion.')) : ''}{proRequired ? (' ' + t('– Dafür ist eine Pro-Lizenz nötig, sie fehlt hier.')) : ''}</div>
         </>
       ) : (

@@ -179,7 +179,7 @@ New workflow triggers: **Formular ausgewertet** (`form.scored`: points/result, f
 *Formulare → WordPress-Plugin → Plugin herunterladen* gives a small plugin (`hyperlevel-wordpress.zip`) with this sub-account's address baked in. In WordPress: *Plugins → Add New → Upload Plugin*. Then:
 
 - `[hyperlevel_form id="…"]` embeds a form, `[hyperlevel_calendar slug="…"]` a booking calendar (auto-height iframes of the public pages; the card lists the ready shortcodes of every form and calendar under *Shortcodes*).
-- *Settings → HyperLevel* switches on the **live-chat bubble** and the **attribution snippet** on every page (both off by default; put attribution into the site's cookie banner).
+- *Settings → NeatoOS* switches on the **live-chat bubble** and the **attribution snippet** on every page (both off by default; put attribution into the site's cookie banner).
 - The plugin stores nothing and sends nothing on its own – the visitor's browser loads the public pages as with a manual embed. The plugin name is the agency's brand name.
 
 API `GET /api/wordpress-plugin` (download path, shortcodes), `GET /api/wordpress-plugin.zip`; MCP `ghl_wordpress_shortcodes`. Module `server/modules/wordpress-plugin.ts` (PHP template `pluginPhp`, ZIP via `services/zip-store.ts`).

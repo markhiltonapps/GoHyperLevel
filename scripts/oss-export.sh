@@ -67,14 +67,14 @@ tar -czf "$OUT.tar.gz" -C "$(dirname "$OUT")" "$(basename "$OUT")"
 echo "==> Export ready: $OUT (+ $OUT.tar.gz)"
 
 if [ "$INIT" = "1" ]; then
-  AUTHOR_NAME="${OSS_AUTHOR_NAME:-HyperLevel Maintainers}"
+  AUTHOR_NAME="${OSS_AUTHOR_NAME:-NeatoOS Maintainers}"
   AUTHOR_EMAIL="${OSS_AUTHOR_EMAIL:-maintainers@users.noreply.github.com}"
   (
     cd "$OUT"
     git init -q -b main
     git add -A
     GIT_AUTHOR_NAME="$AUTHOR_NAME" GIT_AUTHOR_EMAIL="$AUTHOR_EMAIL" GIT_COMMITTER_NAME="$AUTHOR_NAME" GIT_COMMITTER_EMAIL="$AUTHOR_EMAIL" \
-      git -c commit.gpgsign=false commit -q -m "HyperLevel $VERSION – initial public release"
+      git -c commit.gpgsign=false commit -q -m "NeatoOS $VERSION – initial public release"
   )
   echo "==> Fresh repository with one commit in $OUT"
   echo "    Next: cd $OUT && git remote add origin git@github.com:BAISESYSTEMS/GoHyperLevel.git && git push -u origin main && git tag v$VERSION && git push origin v$VERSION"

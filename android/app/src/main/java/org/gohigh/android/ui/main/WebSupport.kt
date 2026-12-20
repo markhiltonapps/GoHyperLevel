@@ -71,7 +71,7 @@ object WebSupport {
             val name = URLUtil.guessFileName(url, contentDisposition, mime)
             val req = DownloadManager.Request(Uri.parse(url))
                 .setTitle(name)
-                .setDescription("HyperLevel")
+                .setDescription("NeatoOS")
                 .setMimeType(mime)
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             CookieManager.getInstance().getCookie(url)?.let { req.addRequestHeader("Cookie", it) }

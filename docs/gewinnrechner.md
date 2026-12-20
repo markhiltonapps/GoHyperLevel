@@ -1,6 +1,6 @@
 # Gewinnrechner (profit calculator)
 
-"What do I earn at which price and how many customers – after VAT, payment fees, running costs, acquisition costs and taxes?" The Gewinnrechner answers that for any pricing model: a flat price per company, per seat, per location with included units, a step price and a cap, size bands by team size (Solo / Team / Firma), agency tiers by client accounts, or a mix of all of them. It was built to price HyperLevel Cloud itself, and works just as well for an agency retainer, a course membership or a craftsman's job.
+"What do I earn at which price and how many customers – after VAT, payment fees, running costs, acquisition costs and taxes?" The Gewinnrechner answers that for any pricing model: a flat price per company, per seat, per location with included units, a step price and a cap, size bands by team size (Solo / Team / Firma), agency tiers by client accounts, or a mix of all of them. It was built to price NeatoOS Cloud itself, and works just as well for an agency retainer, a course membership or a craftsman's job.
 
 Where: **Umsatz → Gewinnrechner** (route `/app/calc`). Training for the team: **Akademie → Gewinnrechner: Was bleibt übrig?**.
 
@@ -8,12 +8,12 @@ Where: **Umsatz → Gewinnrechner** (route `/app/calc`). Training for the team: 
 
 What you get:
 
-- **Input panel + six presets** (HyperLevel Staffel, HyperLevel Standort-Modell, SaaS pro Nutzer, Agentur-Retainer, Kurs/Community, Handwerk).
+- **Input panel + six presets** (NeatoOS Staffel, NeatoOS Standort-Modell, SaaS pro Nutzer, Agentur-Retainer, Kurs/Community, Handwerk).
 - **One-sentence answer** and the key figures: revenue, after variable costs, EBIT, net profit, break-even, MRR/ARR, customer value (LTV), LTV/CAC, payback.
 - **Heatmap matrix** customers × price points with a metric selector (revenue gross/net, after variable costs, EBIT, net profit after taxes, margin), per month or per year. A click on a cell shows its calculation.
 - **Waterfall** (payments → VAT → fees → variable → fixed → acquisition → taxes → net profit), **tornado** (which input moves the net profit most) and a **12/24/36-month projection** with customer growth and churn – all hand-made SVG, no chart library.
 - **Scenarios** per sub-account: save, reopen, compare up to six side by side, CSV export (German spreadsheet format).
-- **API, MCP tools and the HyperLevel Agent** use exactly the same engine, so "what does 300 customers on the Standort-Modell leave me?" gets the same answer in the browser, from a script and from Claude.
+- **API, MCP tools and the NeatoOS Agent** use exactly the same engine, so "what does 300 customers on the Standort-Modell leave me?" gets the same answer in the browser, from a script and from Claude.
 
 Nothing to set up: no credentials, no environment variables, no outgoing requests. The calculation runs in the browser; only saving a scenario talks to the server.
 
@@ -22,7 +22,7 @@ Nothing to set up: no credentials, no environment variables, no outgoing request
 A **cell** is one steady-state month with *N* active customers at one set of prices. Everything is computed per customer and multiplied by *N*, so the matrix, the break-even and the projection all agree.
 
 1. **Customers per plan.** The plans' `mix` values are scaled to 100 %. Within a plan, customers are spread over a **distribution of units** (`customers.unit_mix`, e.g. 35 % with 1 location, 3 % with 30), or the plan's `avg_units`, or `customers.avg_units`. A distribution is more exact than an average because caps and included units do not act linearly.
-2. **Price per customer:** `base_price + max(0, units − included_units) × unit_price`, limited by `cap` (0 = no cap). The cap acts **per customer**, not on the average. *Examples:* flat per company = base price only; per seat = base price 0 and a unit price; HyperLevel Standort-Modell = 49 € incl. 3 locations, +10 € each, cap 499 €.
+2. **Price per customer:** `base_price + max(0, units − included_units) × unit_price`, limited by `cap` (0 = no cap). The cap acts **per customer**, not on the average. *Examples:* flat per company = base price only; per seat = base price 0 and a unit price; NeatoOS Standort-Modell = 49 € incl. 3 locations, +10 € each, cap 499 €.
 3. **Add-ons** add `price × take_rate` (× units for per-unit add-ons). **Prices are net or gross** (`pricing.price_basis`): a gross price of 119 € is 100 € net at 19 % VAT.
 4. **Annual payers:** the share that pays yearly gets `discount` percent off (16.7 % = two months free), so the average revenue drops by `share × discount`. The payment fee is then charged once a year, not twelve times.
 5. **Umsatzsteuer.** Domestic customers carry the VAT rate (19 / 7 / 0 %). EU business customers pay **no** German VAT (reverse charge), EU consumers the VAT of their country (one-stop shop, default 21 %). **Kleinunternehmer** (§ 19 UStG) charge no VAT, but cannot deduct input VAT, so purchases cost gross. The VAT is not revenue – the waterfall shows it as the first step.
@@ -200,8 +200,8 @@ All numbers are examples; replace them with your own.
 
 | Preset | Idea |
 | --- | --- |
-| **HyperLevel Staffel (Vorschlag)** | Solo 49 € (1 user), Team 99 € (2–99 users), Firma 199 € (100+), each with included locations, a step price per extra location and a cap; agency tiers Start 99 € (up to 5 client accounts), Pro 249 € (unlimited, white-label) and SaaS 449 € (resell + own app); customer mix 50 / 35 / 10 / 3 / 1.5 / 0.5 % |
-| **HyperLevel Standort-Modell** | 49 € per company incl. 3 locations, +10 € per extra location, cap 499 €; a distribution of locations per customer shows how the cap works |
+| **NeatoOS Staffel (Vorschlag)** | Solo 49 € (1 user), Team 99 € (2–99 users), Firma 199 € (100+), each with included locations, a step price per extra location and a cap; agency tiers Start 99 € (up to 5 client accounts), Pro 249 € (unlimited, white-label) and SaaS 449 € (resell + own app); customer mix 50 / 35 / 10 / 3 / 1.5 / 0.5 % |
+| **NeatoOS Standort-Modell** | 49 € per company incl. 3 locations, +10 € per extra location, cap 499 €; a distribution of locations per customer shows how the cap works |
 | **SaaS pro Nutzer** | classic per-seat subscription: 12 € per user and month, 8 users on average, GmbH |
 | **Agentur-Retainer** | packages 1,500 / 2,500 / 4,500 € plus a setup fee; the work is support minutes × hourly rate; columns are the packages |
 | **Kurs/Community** | membership at 29 € gross for consumers, annual discount, EU customers, card / PayPal / direct debit, a coaching add-on |
@@ -237,7 +237,7 @@ curl -s https://office.example.com/api/calc/run \
   -d '{"preset":"gohigh-standort","customers":500,"compact":true}'
 ```
 
-## MCP tools and the HyperLevel Agent
+## MCP tools and the NeatoOS Agent
 
 | Tool | What |
 | --- | --- |
@@ -245,12 +245,12 @@ curl -s https://office.example.com/api/calc/run \
 | `ghl_calc_breakeven` | break-even per price, minimum price, and customers / price for a target net profit per month |
 | `ghl_calc_scenarios_list` | saved scenarios with key figures, and the presets |
 | `ghl_calc_scenario_run` | recalculate a scenario with changes, or compare it with others (`compare_with`) |
-| `ghl_calc_scenario_save` | save a new scenario or change one (a write: the HyperLevel Agent asks for confirmation as usual) |
+| `ghl_calc_scenario_save` | save a new scenario or change one (a write: the NeatoOS Agent asks for confirmation as usual) |
 
 The tool descriptions double as the **agent hint**: they say when to use the calculator (price, profit, margin, break-even, customer value, "what is left?"), list the input fields, and tell the agent to quote the key figures **and the assumptions**, to ask when price or customer count is missing instead of guessing, and to add *Schätzung, keine Steuerberatung*. Results carry a `link` (`/app/calc/<id>`), which the in-app agent shows as an "Öffnen" button. Examples to ask:
 
-- "Was bleibt bei 300 Kunden im HyperLevel Standort-Modell nach allen Kosten und Steuern übrig?"
-- "Ab wie vielen Kunden bin ich mit der HyperLevel Staffel im Plus?"
+- "Was bleibt bei 300 Kunden im NeatoOS Standort-Modell nach allen Kosten und Steuern übrig?"
+- "Ab wie vielen Kunden bin ich mit der NeatoOS Staffel im Plus?"
 - "Welcher Grundpreis bringt bei 200 Kunden 5.000 € Nettogewinn im Monat?"
 - "Vergleiche meine gespeicherten Szenarien."
 
@@ -258,7 +258,7 @@ The page has buttons that put these questions into the agent. Mobile API (native
 
 ## For self-hosters
 
-- Nothing to configure and no credentials: the module ships with HyperLevel, creates its table (`calc_scenarios`) on start and uses no outside service. The HyperLevel Agent needs an AI connection like for everything else ([docs/agent.md](agent.md)); the calculator itself does not.
+- Nothing to configure and no credentials: the module ships with NeatoOS, creates its table (`calc_scenarios`) on start and uses no outside service. The NeatoOS Agent needs an AI connection like for everything else ([docs/agent.md](agent.md)); the calculator itself does not.
 - Access follows the member areas: give a client login the area *Rechnungen & Produkte* to let it use the calculator. With SaaS plans the area is the one the plan gates.
 - Scenarios contain no personal data (only your own prices and costs); they are deleted with the sub-account. They are not part of the GDPR contact export.
 

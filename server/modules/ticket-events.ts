@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, type Handler, type Route } from '../core/http.js';
 import { id, now, slugify } from '../core/util.js';
@@ -182,7 +183,7 @@ export const ticketEventsModule: Module = {
       const b = ctx.body ?? {};
       const fields = cleanEvent(b);
       const t0 = now();
-      const ev = { id: id(), location_id: ctx.locationId, slug: slugFor(b.slug, fields.name!), currency: 'EUR', description: '', venue: '', ends_at: null, tax_rate: null, active: 1, ...fields, created_at: t0, updated_at: t0 } as TicketEventRow;
+      const ev = { id: id(), location_id: ctx.locationId, slug: slugFor(b.slug, fields.name!), currency: defaultCurrency(), description: '', venue: '', ends_at: null, tax_rate: null, active: 1, ...fields, created_at: t0, updated_at: t0 } as TicketEventRow;
       db.tx(() => {
         db.insert('tix_events', ev);
         if (b.types !== undefined) saveTypes(ev, b.types);

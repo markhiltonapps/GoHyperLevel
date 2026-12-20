@@ -122,10 +122,10 @@ export function LogoSet({ v, fb, set, client }: { v: Branding; fb: Partial<Brand
 /** Live mock of the sidebar (full and narrow) with the logos and the name as they will appear. */
 export function LogoPreview({ shown }: { shown: Branding }) {
   const tx = useT('admin');
-  const name = shown.name || 'HyperLevel';
+  const name = shown.name || 'NeatoOS';
   const wide = shown.logo_dark_url || shown.logo_url;
   const mark = shown.mark_dark_url || shown.mark_url;
-  // No logo yet: the HyperLevel icon, as in the real sidebar (never an initial).
+  // No logo yet: the NeatoOS icon, as in the real sidebar (never an initial).
   const icon = <img src={PRODUCT_ICON} alt="" style={{ width: 24, height: 24, flex: 'none' }} />;
   return (
     <div className="row" style={{ alignItems: 'flex-start', gap: 12 }} data-tour="branding-live">

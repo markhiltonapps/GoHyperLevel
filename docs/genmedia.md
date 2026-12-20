@@ -2,7 +2,7 @@
 
 # AI media generation (KI-Studio)
 
-Create **images, videos, music, text-to-speech and transcripts** with your own AI provider – any model it offers. HyperLevel never resells AI: you connect your own key (BYOK, *bring your own key*) and pay the provider directly. Results are downloaded and kept in HyperLevel, so provider links may expire without breaking your e-mails, funnels or posts.
+Create **images, videos, music, text-to-speech and transcripts** with your own AI provider – any model it offers. NeatoOS never resells AI: you connect your own key (BYOK, *bring your own key*) and pay the provider directly. Results are downloaded and kept in NeatoOS, so provider links may expire without breaking your e-mails, funnels or posts.
 
 Where: **Marketing → KI-Studio** (tabs *Bild*, *Video*, *Audio*, *Sprache*, *Eigene Anbieter*), the **KI-Bild generieren** button in the e-mail builder, funnel builder, social planner composer and blog/course/community image fields, three workflow actions, five MCP tools and the mobile API.
 
@@ -35,7 +35,7 @@ The form fields (prompt, negative prompt, aspect ratio, duration, seed, voice, l
 
 ### Pricing notes
 
-HyperLevel shows the cost when the provider reports it (kie.ai credits, OpenAI image tokens, ElevenLabs characters, fal/Replicate compute seconds); Stability shows its list price as an estimate (≈). Typical orders of magnitude – always check the provider's current price list:
+NeatoOS shows the cost when the provider reports it (kie.ai credits, OpenAI image tokens, ElevenLabs characters, fal/Replicate compute seconds); Stability shows its list price as an estimate (≈). Typical orders of magnitude – always check the provider's current price list:
 
 - **fal.ai** – per output (images roughly a few tenths of a cent to a few cents each, video per second); prepaid credit.
 - **kie.ai** – credits per task (their docs: images typically 10–50 credits, videos 100–500).
@@ -50,7 +50,7 @@ HyperLevel shows the cost when the provider reports it (kie.ai credits, OpenAI i
 
 1. A request (KI-Studio, editor button, workflow, MCP, app) creates a job in `genmedia_jobs` (sub-account, user, provider, model, capability, input, status) and returns at once.
 2. The job is submitted in the background. Synchronous APIs (OpenAI images/speech, Stability, ElevenLabs, Gemini `generateContent`) finish right there; asynchronous ones (fal queue, kie tasks, Replicate predictions, Gemini/Veo operations, OpenAI Sora, Runway, Luma) are **polled by the scheduler** with a growing interval.
-3. If HyperLevel runs on a public `https://` address, providers that support it get a **per-job callback URL** (`/hooks/genmedia/<token>`, 24 random bytes, stored only as SHA-256). Signed callbacks are verified – fal.ai (ED25519 via its JWKS), Replicate (HMAC with the account's webhook secret), kie.ai (HMAC when the connection carries a `webhookSecret`). Unsigned callbacks (Luma, kie without secret, forged ones) are never trusted: they only make HyperLevel ask the provider right away.
+3. If NeatoOS runs on a public `https://` address, providers that support it get a **per-job callback URL** (`/hooks/genmedia/<token>`, 24 random bytes, stored only as SHA-256). Signed callbacks are verified – fal.ai (ED25519 via its JWKS), Replicate (HMAC with the account's webhook secret), kie.ai (HMAC when the connection carries a `webhookSecret`). Unsigned callbacks (Luma, kie without secret, forged ones) are never trusted: they only make NeatoOS ask the provider right away.
 4. Results are downloaded with an **SSRF guard** (no private, loopback, link-local or metadata addresses – checked on the literal and the resolved IP, again on every redirect; the provider key is only sent to the provider's own hosts), **size limits** (images 30 MB, audio 60 MB, video 200 MB) and a **type check from the bytes** (PNG, JPEG, WebP, GIF, MP4/MOV/WebM, MP3/WAV/OGG/FLAC/M4A – never HTML/SVG). Gemini's raw PCM speech becomes WAV.
 5. Files are stored under `data/genmedia/` and served at `/genmedia/f/<random>.<ext>` (with byte ranges for video seeking). **In Mediathek** copies a result into the media library (`/uploads/…`); deleting a job keeps library copies. Uploaded inputs (reference images, recordings to transcribe) are removed after 30 days.
 6. Transient errors (network, 429, 5xx) are retried up to 5 times with backoff – a submit only when the provider answered with 429/5xx, so a timeout never creates a second paid job. Jobs time out after 15 min (images, audio), 20 min (transcripts) or 45 min (video). At most 10 running jobs per sub-account.

@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { installCurrency, isCurrency, locationCurrency } from '../core/currency.js';
 import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { safeFetch } from '../services/net.js';
 import { join } from 'node:path';
@@ -254,7 +255,9 @@ export const coreModule: Module = {
           : db.all(`SELECT id, name, timezone FROM locations WHERE id IN (SELECT value FROM json_each(?)) ORDER BY name`, JSON.stringify(u.locations));
       // Modules add fields of their own to the user (app.services.meFields, e.g. the UI language of modules/language.ts).
       const extra = ((app.services.meFields ?? []) as ((user: typeof u) => Record<string, unknown>)[]).reduce((o, fn) => ({ ...o, ...fn(u) }), {});
-      return { user: { ...extra, ...u }, locations: visibleLocations(app, u, locs) };
+      // Each sub-account's currency, so the web app shows money in it (core/currency.ts).
+      const withCurrency = (locs as { id: string }[]).map((l) => ({ ...l, currency: locationCurrency(db, l.id) }));
+      return { user: { ...extra, ...u }, locations: visibleLocations(app, u, withCurrency), currency_default: installCurrency() };
     });
 
     router.post('/api/me/password', 'user', async (ctx) => {
@@ -379,6 +382,11 @@ export const coreModule: Module = {
         const { branding: _b, ...rest } = ctx.body.settings;
         // The language of new content (server/i18n/content-lang.ts): "" = the installation's default.
         if (rest.content_language !== undefined && !['', 'de', 'en'].includes(rest.content_language)) throw bad('Sprache neuer Inhalte: de, en oder leer');
+        // The sub-account's currency (core/currency.ts): an ISO code like USD, "" = the installation's default.
+        if (rest.currency !== undefined) {
+          rest.currency = String(rest.currency ?? '').trim().toUpperCase();
+          if (rest.currency !== '' && !isCurrency(rest.currency)) throw bad('Währung: ein ISO-Code wie USD, EUR oder leer');
+        }
         patch.settings = sealSettings(app, mergeSettings(cur.settings, rest)).value;
       }
       db.update('locations', ctx.locationId, patch);

@@ -110,7 +110,7 @@ describe('block schema', () => {
     expect(checkBlock({ type: 'text', text: '<script>x</script>' }, env(), 'B7').errors[0]).toContain('enthält HTML');
     expect(checkBlock({ type: 'faq', items: [{ q: 'nur eine', a: 'x' }] }, env(), 'B8').errors[0]).toContain('erlaubt 2–10');
     expect(checkBlock({ type: 'heading', text: 'x', level: 4 }, env(), 'B9').errors[0]).toContain('1 oder 2 oder 3');
-    // pictures: the AI describes them (HyperLevel makes them) – it never sets an address itself, and the alt text is required
+    // pictures: the AI describes them (NeatoOS makes them) – it never sets an address itself, and the alt text is required
     expect(checkBlock({ type: 'image', src: 'https://x.de/a.png' }, env(), 'B10').errors[0]).toContain('„alt“ fehlt');
     const pic = checkBlock({ type: 'image', prompt: 'A bright modern dental office', alt: 'Our practice', src: 'https://x.de/a.png' }, env(), 'B11');
     expect(pic.errors).toEqual([]);
@@ -455,7 +455,7 @@ describe('BYOK: the use „Funnel & Website AI“', () => {
   });
 });
 
-describe('MCP tool ghl_site_generate and the HyperLevel Agent', () => {
+describe('MCP tool ghl_site_generate and the NeatoOS Agent', () => {
   it('previews, and only creates a draft when asked', async () => {
     const key = (await t.api.post('/api/agency/api-keys', { name: 'Site AI' })).data.key;
     const rpc = async (method: string, params: unknown) => (await fetch(`${t.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();

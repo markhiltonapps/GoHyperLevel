@@ -41,7 +41,7 @@ sealed class ApiException(message: String, cause: Throwable? = null) : IOExcepti
 }
 
 /**
- * Typed client for every endpoint of the HyperLevel Mobile API contract.
+ * Typed client for every endpoint of the NeatoOS Mobile API contract.
  *
  * @param baseUrl current server, e.g. https://crm.example.com (read on every call, so the debug setting applies at once)
  * @param token current bearer token (ghm_…) or null

@@ -1,6 +1,6 @@
 # AI workflow builder (KI-Workflow-Builder)
 
-In **Automationen** the buttons **Mit KI erstellen** (list) and **Mit KI ändern** (editor) turn a plain-language description – "when somebody fills in the contact form, tag them *lead*, send a welcome mail and follow up after two days if no appointment was booked" – into a workflow. The AI works with the **real building blocks** of HyperLevel (the live workflow catalogue) and the ids that exist in your sub-account, its answer is **checked against that catalogue**, and you see a **preview with a list of what is new or changed** before anything is saved.
+In **Automationen** the buttons **Mit KI erstellen** (list) and **Mit KI ändern** (editor) turn a plain-language description – "when somebody fills in the contact form, tag them *lead*, send a welcome mail and follow up after two days if no appointment was booked" – into a workflow. The AI works with the **real building blocks** of NeatoOS (the live workflow catalogue) and the ids that exist in your sub-account, its answer is **checked against that catalogue**, and you see a **preview with a list of what is new or changed** before anything is saved.
 
 **The AI never publishes.** A new workflow is created as a **draft** (inactive); a change to an existing workflow is stored as that workflow's **draft** ("Als Entwurf speichern"), which you review and publish yourself in the editor (with versions and the test run).
 
@@ -23,7 +23,7 @@ Unsaved changes in the editor are not part of the request – the AI starts from
 
 ## How the answer is checked
 
-The AI must answer with one JSON object (`name`, `summary`, `trigger`, `steps`, `settings`, `notes`). HyperLevel then checks it before it is shown or saved:
+The AI must answer with one JSON object (`name`, `summary`, `trigger`, `steps`, `settings`, `notes`). NeatoOS then checks it before it is shown or saved:
 
 - the **trigger and every step type** must exist in the catalogue (`/api/workflow-catalog`) – including every action other modules add (payment plans, dunning, quizzes, certificates, buttons …); built-in steps whose settings are not described anywhere (for example *KI-Agent ausführen*, Composio, plugins) are not offered to the AI;
 - **required settings** must be present, **choices** must be one of the offered options, numbers must be numbers, times `HH:MM`, dates valid, conditions must use known comparisons;

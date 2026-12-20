@@ -1,13 +1,13 @@
 ---
-title: HyperLevel documentation
-description: Run, use and extend HyperLevel – the open-source business OS your AI agents run on.
+title: NeatoOS documentation
+description: Run, use and extend NeatoOS – the open-source business OS your AI agents run on.
 tableOfContents: false
 hero:
   title: The open-source business OS <span class="hl-grad">your AI agents run on</span>
   tagline: CRM, funnels, inbox, automations, courses, helpdesk and invoices in one app – run by you and your AI agents over MCP and the REST API. Self-host free, 0 € per seat.
   image:
     file: ../../assets/home/dashboard.png
-    alt: The HyperLevel dashboard with contacts, deals, revenue and appointments
+    alt: The NeatoOS dashboard with contacts, deals, revenue and appointments
   actions:
     - text: Install in one command
       link: '#install'
@@ -41,7 +41,7 @@ On any Linux server with Docker and a domain pointing at it – one command, aut
 
 <div class="hl-install">
 
-```bash title="Install HyperLevel"
+```bash title="Install NeatoOS"
 curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash
 ```
 
@@ -52,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 		```bash
 		git clone https://github.com/BAISESYSTEMS/GoHyperLevel.git hyperlevel && cd hyperlevel
 		cp .env.example .env                    # set PGHL_BASE_URL and PGHL_DOMAIN
-		docker compose --profile caddy up -d    # HyperLevel + Caddy (Let's Encrypt)
+		docker compose --profile caddy up -d    # NeatoOS + Caddy (Let's Encrypt)
 		```
 	</TabItem>
 	<TabItem label="Local demo">
@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 	</TabItem>
 	<TabItem label="Connect your agent">
 		```bash
-		# Claude Code – every HyperLevel tool in your terminal
+		# Claude Code – every NeatoOS tool in your terminal
 		claude mcp add --transport http hyperlevel https://<your-domain>/mcp --header "Authorization: Bearer pghl_…"
 		```
 	</TabItem>
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 
 More ways – Hostinger, Coolify, Railway, Render, plain Node.js: [Deploy options](/deploy/).
 
-## Why HyperLevel
+## Why NeatoOS
 
 <CardGrid>
 	<Card title="Built for AI agents" icon="seti:json">
@@ -104,6 +104,6 @@ More ways – Hostinger, Coolify, Railway, Render, plain Node.js: [Deploy option
 	<LinkCard title="Connect your AI agent" href="/ai-tools/" description="Claude Code, Codex, Cursor and ChatGPT via MCP" />
 	<LinkCard title="REST API & MCP" href="/api/" description="Endpoints, authentication, OpenAPI at /api/openapi.json" />
 	<LinkCard title="Self-hosting reference" href="/self-hosting/" description="Environment variables, backups, updates" />
-	<LinkCard title="Security" href="/security/" description="How HyperLevel protects your data" />
+	<LinkCard title="Security" href="/security/" description="How NeatoOS protects your data" />
 	<LinkCard title="Contribute" href="https://github.com/BAISESYSTEMS/GoHyperLevel/blob/main/CONTRIBUTING.md" description="Good first issues, translations, new modules" />
 </CardGrid>

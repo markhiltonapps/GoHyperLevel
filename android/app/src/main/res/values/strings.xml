@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperLevel</string>
+    <string name="app_name">NeatoOS</string>
 
     <string name="w_cockpit">Cockpit</string>
     <string name="w_cockpit_desc">Leads, Deals, Umsatz, Ungelesen und Aufgaben auf einen Blick</string>
@@ -35,5 +35,5 @@
     <string name="shortcut_inbox">Posteingang</string>
     <string name="shortcut_report">Fehler melden</string>
 
-    <string name="widget_loading">HyperLevel lädt…</string>
+    <string name="widget_loading">NeatoOS lädt…</string>
 </resources>

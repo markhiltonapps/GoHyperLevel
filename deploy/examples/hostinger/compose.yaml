@@ -1,4 +1,4 @@
-# HyperLevel behind Traefik – e.g. Hostinger's "Docker + Traefik" VPS template (Docker Manager → Compose →
+# NeatoOS behind Traefik – e.g. Hostinger's "Docker + Traefik" VPS template (Docker Manager → Compose →
 # paste this file) or any host where Traefik already terminates HTTPS.
 #
 # Project environment (Docker Manager → Environment, or a .env next to this file):

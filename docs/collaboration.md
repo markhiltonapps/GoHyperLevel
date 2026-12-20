@@ -2,7 +2,7 @@
 
 # Live collaboration everywhere
 
-Who on the team is where in the app right now? HyperLevel shows it on every page – without any page having to do anything for it:
+Who on the team is where in the app right now? NeatoOS shows it on every page – without any page having to do anything for it:
 
 - **Avatars in the top bar:** the colleagues who currently have the same page open. The hover hint says “Anna – editing right now”, and a yellow dot on the avatar shows that someone is typing there.
 - **In the side menu:** small avatars next to the menu item where someone is working right now (can be turned off: “Show the team in the menu”). A click on an avatar shows the name and page, and **Go there** opens the same page. By keyboard: from the menu item, press Tab to reach the “Who is in …” button (it appears as soon as it has focus), Enter or Space opens the list, Esc closes it and returns the focus.
@@ -38,7 +38,7 @@ Each person decides for themselves (saved on the login, applies in all sub-accou
 
 ## Privacy and works council
 
-In Germany, presence indicators can be a technical facility for monitoring performance and behavior (§ 87 para. 1 no. 6 BetrVG, the Works Constitution Act) – wherever there is a works council, the feature should be agreed with it before you turn it on. HyperLevel is therefore built so that it cannot be turned into surveillance:
+In Germany, presence indicators can be a technical facility for monitoring performance and behavior (§ 87 para. 1 no. 6 BetrVG, the Works Constitution Act) – wherever there is a works council, the feature should be agreed with it before you turn it on. NeatoOS is therefore built so that it cannot be turned into surveillance:
 
 - **Live state only.** Presence, page, “editing right now” and mouse pointers exist solely in the server's memory. There is no table, no history, no statistics, no export and no log line (not in the audit log or the undo journal either). A tab that has not reported for 45 seconds is forgotten; a server restart forgets everything. Only turning it on and off for the whole sub-account is a setting like any other and appears in the audit log (`presence.settings.update`, “Live collaboration switched on/off”, with person and time).
 - **No timestamps to the outside.** The team list says only “online” and where – not since when.
@@ -74,5 +74,5 @@ Module `server/modules/presence.ts`, state in `server/services/presence-hub.ts` 
 - **“Editing right now”:** `input`/`change` in the page content (`.content`), off again after 20 s without input; search fields (`type="search"`, `role="searchbox"`) and areas with `data-presence-ignore` do not count – filter fields of a list are best marked this way.
 - **A new page** needs nothing – except an entry in `PRESENCE_ROUTES` with its area (`tests/presence.test.ts` checks that every menu item has one). `own: true` turns off the general hints (the page has its own real-time features), `cursor: 'board'` makes mouse pointers the default there, `cursor: 'own'` leaves them to the page.
 - **Goodbye:** when the tab closes, the stream ends (the server forgets the tab immediately); in addition a `leaving` goes out via `fetch(…, {keepalive: true})` – `sendBeacon` cannot send the CSRF header `x-pghl`.
-- **Limits:** one HyperLevel process holds the state (like Canvas and team chat); at most 1000 streams (above that 503 – the browser retries after 30 s, 60 s … at most 5 min) and 10 tabs per person (the 11th takes the place of the oldest, which gets `bye` and only reconnects when it is looked at – no back and forth); 300 reports per person and minute. After a restart, the tabs reconnect 5–10 s apart (`retry` with a random component).
+- **Limits:** one NeatoOS process holds the state (like Canvas and team chat); at most 1000 streams (above that 503 – the browser retries after 30 s, 60 s … at most 5 min) and 10 tabs per person (the 11th takes the place of the oldest, which gets `bye` and only reconnects when it is looked at – no back and forth); 300 reports per person and minute. After a restart, the tabs reconnect 5–10 s apart (`retry` with a random component).
 - Hooks in `app.services`: `presenceHub` (among others `now` as a clock for tests, `sweep()`), `presence` (`hub`, `enabled`, `prefsOf`).

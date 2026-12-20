@@ -159,7 +159,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
                 SettingRow(
                     R.drawable.ic_lock,
                     if (s.auth == AuthStatus.EXPIRED) "Neu anmelden" else "In der App anmelden",
-                    "Einmal im HyperLevel-Login anmelden – dann verbindet sich die App von selbst.",
+                    "Einmal im NeatoOS-Login anmelden – dann verbindet sich die App von selbst.",
                     onClick = a::signIn,
                 )
             }
@@ -187,7 +187,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
 
         Section("Benachrichtigungen") {
             if (!s.notifyPermission) {
-                SettingRow(R.drawable.ic_notifications, "Mitteilungen erlauben", "Ohne Erlaubnis kann HyperLevel nichts anzeigen.", onClick = a::requestNotifyPermission, tint = MaterialTheme.colorScheme.error)
+                SettingRow(R.drawable.ic_notifications, "Mitteilungen erlauben", "Ohne Erlaubnis kann NeatoOS nichts anzeigen.", onClick = a::requestNotifyPermission, tint = MaterialTheme.colorScheme.error)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
             NotifyCategory.entries.forEach { c ->
@@ -236,7 +236,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
         }
 
         Section("Darstellung") {
-            SettingRow(R.drawable.ic_palette, "Farben vom Hintergrundbild", "Material You statt HyperLevel-Blau (ab Android 12)", onClick = { a.setDynamicColor(!s.dynamicColor) }, trailing = {
+            SettingRow(R.drawable.ic_palette, "Farben vom Hintergrundbild", "Material You statt NeatoOS-Blau (ab Android 12)", onClick = { a.setDynamicColor(!s.dynamicColor) }, trailing = {
                 Switch(checked = s.dynamicColor, onCheckedChange = a::setDynamicColor)
             })
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -246,7 +246,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
         }
 
         Section("Hilfe & Feedback") {
-            SettingRow(R.drawable.ic_bug_report, "Fehler melden", "Mit Screenshot, Gerät und App-Version – an das HyperLevel-Team", onClick = a::reportBug)
+            SettingRow(R.drawable.ic_bug_report, "Fehler melden", "Mit Screenshot, Gerät und App-Version – an das NeatoOS-Team", onClick = a::reportBug)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingRow(R.drawable.ic_inbox, "Meine Meldungen", "Status und Antworten des Teams", onClick = a::openMyReports)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -307,7 +307,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            "HyperLevel für Android · Daten bleiben auf deinem Server",
+            "NeatoOS für Android · Daten bleiben auf deinem Server",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally),

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App } from '../core/app.js';
 import type { Row } from '../core/db.js';
 import { HttpError, bad, notFound, clampLimit, type Ctx, type Route } from '../core/http.js';
@@ -194,7 +195,7 @@ export function createJournal(app: App) {
       case 'datetime':
         return dateFmt(String(v), tz, true);
       case 'money':
-        return new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(row.currency || 'EUR') }).format(Number(v) / 100);
+        return new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(row.currency || defaultCurrency()) }).format(Number(v) / 100);
       case 'tags':
       case 'json': {
         try {

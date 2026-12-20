@@ -2,7 +2,7 @@
 
 # Live-Zusammenarbeit überall
 
-Wer aus dem Team ist gerade wo in der App? HyperLevel zeigt es auf jeder Seite – ohne dass eine Seite dafür etwas tun muss:
+Wer aus dem Team ist gerade wo in der App? NeatoOS zeigt es auf jeder Seite – ohne dass eine Seite dafür etwas tun muss:
 
 - **Avatare in der oberen Leiste:** die Kolleginnen und Kollegen, die gerade dieselbe Seite offen haben. Der Hinweis beim Darüberfahren sagt „Anna – bearbeitet gerade“, ein gelber Punkt am Avatar zeigt, dass dort jemand tippt.
 - **Im Seitenmenü:** kleine Avatare neben dem Menüpunkt, in dem jemand gerade arbeitet (abschaltbar: „Team im Menü zeigen“). Ein Klick auf einen Avatar zeigt Name und Seite, **Hingehen** öffnet dieselbe Seite. Per Tastatur: vom Menüpunkt mit Tab auf den Knopf „Wer ist bei …“ (er erscheint, sobald er den Fokus hat), Enter oder Leertaste öffnet die Liste, Esc schließt sie und gibt den Fokus zurück.
@@ -38,7 +38,7 @@ Jede Person entscheidet selbst (gespeichert am Login, gilt in allen Sub-Accounts
 
 ## Datenschutz und Betriebsrat
 
-Anwesenheitsanzeigen können in Deutschland eine technische Einrichtung zur Leistungs- und Verhaltenskontrolle sein (§ 87 Abs. 1 Nr. 6 BetrVG) – wo es einen Betriebsrat gibt, gehört die Funktion vor dem Einschalten in die Abstimmung mit ihm. HyperLevel ist deshalb so gebaut, dass sich daraus keine Überwachung machen lässt:
+Anwesenheitsanzeigen können in Deutschland eine technische Einrichtung zur Leistungs- und Verhaltenskontrolle sein (§ 87 Abs. 1 Nr. 6 BetrVG) – wo es einen Betriebsrat gibt, gehört die Funktion vor dem Einschalten in die Abstimmung mit ihm. NeatoOS ist deshalb so gebaut, dass sich daraus keine Überwachung machen lässt:
 
 - **Nur der Live-Zustand.** Anwesenheit, Seite, „bearbeitet gerade“ und Mauszeiger liegen ausschließlich im Arbeitsspeicher des Servers. Es gibt keine Tabelle, keinen Verlauf, keine Statistik, keinen Export und keine Protokollzeile (auch nicht im Audit-Log oder im Rückgängig-Journal). Ein Tab, der sich 45 Sekunden nicht meldet, ist vergessen; ein Neustart des Servers vergisst alles. Nur das Ein- und Ausschalten für den ganzen Sub-Account ist eine Einstellung wie jede andere und steht im Audit-Log (`presence.settings.update`, „Live-Zusammenarbeit eingeschaltet/ausgeschaltet“, mit Person und Zeit).
 - **Keine Zeitstempel nach außen.** Die Teamliste sagt nur „online“ und wo – nicht, seit wann.
@@ -74,5 +74,5 @@ Modul `server/modules/presence.ts`, Zustand in `server/services/presence-hub.ts`
 - **„Bearbeitet gerade“:** `input`/`change` im Seiteninhalt (`.content`), nach 20 s ohne Eingabe wieder aus; Suchfelder (`type="search"`, `role="searchbox"`) und Bereiche mit `data-presence-ignore` zählen nicht – Filterfelder einer Liste markiert man am besten so.
 - **Eine neue Seite** braucht nichts – außer einem Eintrag in `PRESENCE_ROUTES` mit ihrem Bereich (`tests/presence.test.ts` prüft, dass jeder Menüpunkt einen hat). `own: true` schaltet die allgemeinen Hinweise ab (die Seite hat eigene Echtzeit), `cursor: 'board'` macht die Mauszeiger dort zum Standard, `cursor: 'own'` überlässt sie der Seite.
 - **Abschied:** beim Schließen des Tabs endet der Stream (der Server vergisst den Tab sofort); zusätzlich geht ein `leaving` per `fetch(…, {keepalive: true})` – `sendBeacon` kann den CSRF-Header `x-pghl` nicht mitschicken.
-- **Grenzen:** ein HyperLevel-Prozess hält den Zustand (wie Canvas und Team-Chat); höchstens 1000 Streams (darüber 503 – der Browser versucht es nach 30 s, 60 s … höchstens 5 min wieder) und 10 Tabs je Person (der 11. übernimmt den Platz des ältesten, der `bye` bekommt und erst wieder verbindet, wenn er angesehen wird – kein Hin und Her); 300 Meldungen je Person und Minute. Nach einem Neustart verbinden sich die Tabs mit 5–10 s Abstand (`retry` mit Zufallsanteil) wieder.
+- **Grenzen:** ein NeatoOS-Prozess hält den Zustand (wie Canvas und Team-Chat); höchstens 1000 Streams (darüber 503 – der Browser versucht es nach 30 s, 60 s … höchstens 5 min wieder) und 10 Tabs je Person (der 11. übernimmt den Platz des ältesten, der `bye` bekommt und erst wieder verbindet, wenn er angesehen wird – kein Hin und Her); 300 Meldungen je Person und Minute. Nach einem Neustart verbinden sich die Tabs mit 5–10 s Abstand (`retry` mit Zufallsanteil) wieder.
 - Haken in `app.services`: `presenceHub` (u. a. `now` als Uhr für Tests, `sweep()`), `presence` (`hub`, `enabled`, `prefsOf`).

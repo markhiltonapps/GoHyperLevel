@@ -32,7 +32,7 @@ export default {
   '„{question}“': '“{question}”',
   Vorlesen: 'Leer en voz alta',
   'Vorlesen anhalten': 'Detener la lectura',
-  'Das ist eine Aufgabe – Fokus zeigt nur an und ändert nichts. Der HyperLevel Agent kann sie für dich erledigen.': 'Eso es una tarea – el modo enfoque solo muestra y no cambia nada. El HyperLevel Agent puede hacerla por ti.',
+  'Das ist eine Aufgabe – Fokus zeigt nur an und ändert nichts. Der NeatoOS Agent kann sie für dich erledigen.': 'Eso es una tarea – el modo enfoque solo muestra y no cambia nada. El NeatoOS Agent puede hacerla por ti.',
   'Im Agent fortsetzen': 'Continuar en el Agent',
   'Von der KI zusammengestellt': 'Preparado por la IA',
   'Nach festen Regeln zusammengestellt': 'Preparado con reglas fijas',

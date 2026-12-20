@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import { createHmac } from 'node:crypto';
 import type { App } from '../core/app.js';
 import { HttpError, type Ctx } from '../core/http.js';
@@ -13,7 +14,7 @@ import { StripeError, stripeRequest } from './stripe.js';
  * access on and off, audit lines for work that happens without a request, and gross/net maths that matches the invoices.
  */
 
-export const money = (cents: number, currency = 'EUR') => centsToMoney(cents, String(currency || 'EUR').toUpperCase());
+export const money = (cents: number, currency = defaultCurrency()) => centsToMoney(cents, String(currency || defaultCurrency()).toUpperCase());
 
 export const clip = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 

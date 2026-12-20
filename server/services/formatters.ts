@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import { addDaysYmd, hmInTz, isValidTz, tzOffsetMinutes, weekdayKey, ymdInTz, zonedToUtc, type DayKey } from '../core/time.js';
 import { normalizePhone } from '../core/util.js';
 
@@ -330,7 +331,7 @@ export function numberOp(op: NumberOp | string, input: unknown, o: NumberOpts = 
     case 'format':
       return formatNumber(roundTo(n, o.digits ?? 2), o.digits ?? 2, o.locale ?? 'de-DE');
     case 'currency': {
-      const cur = /^[A-Za-z]{3}$/.test(o.currency ?? '') ? o.currency!.toUpperCase() : 'EUR';
+      const cur = /^[A-Za-z]{3}$/.test(o.currency ?? '') ? o.currency!.toUpperCase() : defaultCurrency();
       const loc = ['de-DE', 'en-US', 'en-GB', 'es-ES', 'fr-FR', 'de-CH', 'de-AT'].includes(o.locale ?? '') ? o.locale! : 'de-DE';
       return new Intl.NumberFormat(loc, { style: 'currency', currency: cur }).format(roundTo(n, 2));
     }

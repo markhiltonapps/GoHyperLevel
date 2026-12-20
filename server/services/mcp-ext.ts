@@ -143,7 +143,7 @@ export function confirmRequest(tool: { name: string; title: string }, args: Json
     method: 'elicitation/create',
     params: {
       mode: 'form',
-      message: `HyperLevel: „${tool.title}“ ausführen?${summary ? ` (${summary})` : ''} Das wirkt sofort${word ? ' und lässt sich nicht einfach rückgängig machen' : ''}.`,
+      message: `NeatoOS: „${tool.title}“ ausführen?${summary ? ` (${summary})` : ''} Das wirkt sofort${word ? ' und lässt sich nicht einfach rückgängig machen' : ''}.`,
       requestedSchema: word
         ? { type: 'object', properties: { confirm: { type: 'string', title: `Zum Bestätigen ${CONFIRM_WORD} eintippen`, minLength: 1, maxLength: 20 } }, required: ['confirm'] }
         : { type: 'object', properties: { confirm: { type: 'boolean', title: 'Ja, ausführen', default: false } }, required: ['confirm'] },

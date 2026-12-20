@@ -107,7 +107,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
         <>
           <div className="aisub-callout ok">
             <strong>{tx('Du nutzt jetzt dein ChatGPT-Abo.')}</strong>
-            {tx('Eligible Anfragen in HyperLevel laufen über deinen ChatGPT-Plan. Nutzung und Limits verwaltest du in ChatGPT unter')}{' '}
+            {tx('Eligible Anfragen in NeatoOS laufen über deinen ChatGPT-Plan. Nutzung und Limits verwaltest du in ChatGPT unter')}{' '}
             <a href={USAGE_URL} target="_blank" rel="noopener noreferrer">
               {tx('Einstellungen → Nutzung ↗')}
             </a>
@@ -121,7 +121,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
         <>
           <div className="aisub-callout">
             <strong>{tx('So funktioniert es')}</strong>
-            {tx('Du meldest dich direkt bei ChatGPT an und erlaubst HyperLevel, Modellanfragen über deinen Plan (Plus, Pro, Team) laufen zu lassen. HyperLevel bekommt dabei weder deine Unterhaltungen noch einen API-Schlüssel – und nie dein Passwort. Die Verbindung gehört dir allein: Andere Personen, Agentur-Admins, API-Schlüssel, Workflows und automatische Läufe können sie nicht nutzen.')}
+            {tx('Du meldest dich direkt bei ChatGPT an und erlaubst NeatoOS, Modellanfragen über deinen Plan (Plus, Pro, Team) laufen zu lassen. NeatoOS bekommt dabei weder deine Unterhaltungen noch einen API-Schlüssel – und nie dein Passwort. Die Verbindung gehört dir allein: Andere Personen, Agentur-Admins, API-Schlüssel, Workflows und automatische Läufe können sie nicht nutzen.')}
           </div>
           <ol className="aisub-steps">
             <li className={step === 'paste' ? 'done' : ''}>
@@ -171,7 +171,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
           </ol>
           {step === 'intro' && error && <p className="aisub-err" role="alert">{error}</p>}
           <p className="aisub-note" style={{ marginTop: 14 }}>
-            {tx('Der Code in der Adresse gilt nur einmal und nur zusammen mit einem geheimen Schlüssel, der auf dem HyperLevel-Server bleibt (PKCE). Grundlage: OpenAIs „Sign in with ChatGPT“ für Open-Source-Apps (')}
+            {tx('Der Code in der Adresse gilt nur einmal und nur zusammen mit einem geheimen Schlüssel, der auf dem NeatoOS-Server bleibt (PKCE). Grundlage: OpenAIs „Sign in with ChatGPT“ für Open-Source-Apps (')}
             <a href={OPENAI_POLICY_URL} target="_blank" rel="noopener noreferrer">
               {tx('Dokumentation ↗')}
             </a>
@@ -302,7 +302,7 @@ function ChatGptCard({ data, reload, onBridge, open, setOpen }: { data: any; rel
             <button
               className="btn ghost aisub-btn"
               onClick={async () => {
-                if (!confirmAsk(tx('ChatGPT-Abo trennen? HyperLevel widerruft die Freigabe bei OpenAI und löscht die Zugangsdaten.'))) return;
+                if (!confirmAsk(tx('ChatGPT-Abo trennen? NeatoOS widerruft die Freigabe bei OpenAI und löscht die Zugangsdaten.'))) return;
                 const r = await act(() => api.del('/api/ai-subscriptions/chatgpt'));
                 if (r) toast(r.revoked ? tx('Getrennt – Freigabe bei OpenAI widerrufen') : r.note);
                 reload();
@@ -378,7 +378,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
       {cli === 'claude' ? (
         <div className="aisub-callout">
           <strong>{tx('Warum läuft das über deinen Rechner?')}</strong>
-          {tx('Anthropic erlaubt Drittanbietern keine „Mit Claude anmelden“-Funktion und keine Anfragen über Free-, Pro- oder Max-Zugänge. Deshalb meldest du dich in')} <strong>{tx('Claude Code auf deinem eigenen Rechner')}</strong> {tx('an – dein Abo-Login bleibt dort, HyperLevel sieht ihn nie. Die Bridge reicht nur deine Chat-Aufträge an Claude Code weiter (')}
+          {tx('Anthropic erlaubt Drittanbietern keine „Mit Claude anmelden“-Funktion und keine Anfragen über Free-, Pro- oder Max-Zugänge. Deshalb meldest du dich in')} <strong>{tx('Claude Code auf deinem eigenen Rechner')}</strong> {tx('an – dein Abo-Login bleibt dort, NeatoOS sieht ihn nie. Die Bridge reicht nur deine Chat-Aufträge an Claude Code weiter (')}
           <a href={POLICY_URL} target="_blank" rel="noopener noreferrer">
             {tx('Anthropics Regel ↗')}
           </a>
@@ -387,7 +387,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
       ) : (
         <div className="aisub-callout">
           <strong>{tx('Die Alternative zur direkten Anmeldung')}</strong>
-          {tx('Die offizielle Codex CLI läuft mit deinem ChatGPT-Abo auf deinem eigenen Rechner. HyperLevel gibt ihr die Aufträge – dein Login verlässt den Rechner nicht. Das hilft auch, wenn „Mit ChatGPT anmelden“ auf dieser Installation nicht verfügbar ist.')}
+          {tx('Die offizielle Codex CLI läuft mit deinem ChatGPT-Abo auf deinem eigenen Rechner. NeatoOS gibt ihr die Aufträge – dein Login verlässt den Rechner nicht. Das hilft auch, wenn „Mit ChatGPT anmelden“ auf dieser Installation nicht verfügbar ist.')}
         </div>
       )}
       <div className="aisub-callout warn">
@@ -451,7 +451,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
                 </div>
                 <Code text={cmd} label={tx('Befehl kopieren')} />
                 <p className="aisub-note">
-                  {tx('Der Befehl lädt die Bridge von deinem HyperLevel, koppelt und startet sie – danach das Terminal offen lassen. Der QR-Code enthält den Koppel-Befehl: mit dem Handy scannen und an deinen Rechner schicken. Nur Koppeln ohne Download:')} <code>{code.command}</code>
+                  {tx('Der Befehl lädt die Bridge von deinem NeatoOS, koppelt und startet sie – danach das Terminal offen lassen. Der QR-Code enthält den Koppel-Befehl: mit dem Handy scannen und an deinen Rechner schicken. Nur Koppeln ohne Download:')} <code>{code.command}</code>
                 </p>
               </>
             )}
@@ -509,7 +509,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
         </li>
       </ol>
       <p className="aisub-note" style={{ marginTop: 12 }}>
-        {tx('Die Bridge verbindet sich von selbst neu, nach Netzproblemen und nach einem Neustart von HyperLevel. Beim Anmelden des Rechners starten lassen: siehe Dokumentation „KI-Anbieter → Bridge“.')}
+        {tx('Die Bridge verbindet sich von selbst neu, nach Netzproblemen und nach einem Neustart von NeatoOS. Beim Anmelden des Rechners starten lassen: siehe Dokumentation „KI-Anbieter → Bridge“.')}
       </p>
     </Modal>
   );

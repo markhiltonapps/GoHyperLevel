@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App, Module } from '../core/app.js';
 import { toCsv } from '../core/csv.js';
 import { parseJson } from '../core/db.js';
@@ -144,9 +145,9 @@ export const siteAnalyticsModule: Module = {
       return page ? { funnel_id: funnel.id, page_id: page.id } : undefined;
     }
     const countable = (funnelId: string) => parseJson(db.get('SELECT settings FROM funnels WHERE id = ?', funnelId), ['settings'])?.settings?.analytics?.enabled !== false;
-    function convert(loc: string, where: { funnel_id: string; page_id: string }, kind: string, ref: string, cents = 0, currency = 'EUR') {
+    function convert(loc: string, where: { funnel_id: string; page_id: string }, kind: string, ref: string, cents = 0, currency = defaultCurrency()) {
       if (!countable(where.funnel_id)) return;
-      db.insert('site_conversions', { id: id(), location_id: loc, funnel_id: where.funnel_id, page_id: where.page_id, kind, ref_id: String(ref ?? '').slice(0, 80), amount_cents: Math.max(0, Math.round(cents || 0)), currency: String(currency || 'EUR').toUpperCase().slice(0, 3), day: today(loc), created_at: now() });
+      db.insert('site_conversions', { id: id(), location_id: loc, funnel_id: where.funnel_id, page_id: where.page_id, kind, ref_id: String(ref ?? '').slice(0, 80), amount_cents: Math.max(0, Math.round(cents || 0)), currency: String(currency || defaultCurrency()).toUpperCase().slice(0, 3), day: today(loc), created_at: now() });
     }
 
     app.events.on('form.submitted', (e) => {

@@ -30,7 +30,7 @@ export default {
   'Leer = Standard ({v0})': 'Vacío = predeterminado ({v0})',
   'Standard': 'Predeterminado',
   'Arbeitstage': 'Días laborables',
-  'HyperLevel-Login': 'Acceso a HyperLevel',
+  'NeatoOS-Login': 'Acceso a NeatoOS',
   'Damit kann die Person Urlaub beantragen und ihre Unterlagen sehen': 'Permite a la persona solicitar vacaciones y ver sus documentos',
   '– ohne Login –': '– sin acceso –',
   'Vorgesetzte/r (genehmigt Anträge)': 'Responsable (aprueba solicitudes)',

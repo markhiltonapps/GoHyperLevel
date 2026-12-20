@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, html, notFound, num, redirect, str, type Ctx } from '../core/http.js';
@@ -78,7 +79,7 @@ export const buyOffersModule: Module = {
   register(app) {
     const { db, router } = app;
     const sb = () => app.services.stripeBuy as StripeBuy | undefined;
-    const money = (c: number, cur: string) => centsToMoney(c, String(cur || 'EUR').toUpperCase());
+    const money = (c: number, cur: string) => centsToMoney(c, String(cur || defaultCurrency()).toUpperCase());
     const offerOf = (productId: string) => db.get('SELECT * FROM buy_offers WHERE product_id = ?', productId);
     /** An active one-time product of the same sub-account and currency, for bumps and upsells. */
     const extraProduct = (pid: string | null | undefined, main: any) => {

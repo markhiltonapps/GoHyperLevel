@@ -12,7 +12,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * End-to-end contract check against a real HyperLevel server (opt-in, never hits production by itself):
+ * End-to-end contract check against a real NeatoOS server (opt-in, never hits production by itself):
  *   ./gradlew :app:testDebugUnitTest --tests '*LiveContractTest*' -PliveBase=http://127.0.0.1:4795 -PliveEmail=… -PlivePassword=…
  * Logs in like the WebView, pairs with the session cookie and calls every endpoint the app uses.
  */
@@ -34,7 +34,7 @@ class LiveContractTest {
 
         var token: String? = null
         var unauthorized = 0
-        val api = GoHighApi(http, { base }, { token }, "HyperLevel-LiveTest", "1.0.0 (1)", onUnauthorized = { unauthorized++ })
+        val api = GoHighApi(http, { base }, { token }, "NeatoOS-LiveTest", "1.0.0 (1)", onUnauthorized = { unauthorized++ })
 
         // --- pairing
         val pair = api.pair(cookie, PairRequest("Contract-Test", appVersion = "1.0.0 (1)"))

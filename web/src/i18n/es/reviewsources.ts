@@ -58,12 +58,12 @@ export default {
   'Eigene Anfragen': 'Solicitudes propias',
   'Bewertungen/Empfehlungen der Seite über die Graph-API mit dem Seiten-Token aus Einstellungen → Kanäle (Berechtigung pages_read_user_content, zum Antworten pages_manage_engagement).':
     'Las valoraciones/recomendaciones de la página a través de la Graph API con el token de página de Configuración → Canales (permiso pages_read_user_content; para responder, pages_manage_engagement).',
-  'Öffentliche Bewertungen über die Trustpilot Business API (API-Key). Mit API-Secret und dem Login eines Business-Users antwortet HyperLevel direkt.':
-    'Reseñas públicas a través de la Trustpilot Business API (clave de API). Con el secreto de API y el acceso de un usuario de empresa, HyperLevel responde directamente.',
+  'Öffentliche Bewertungen über die Trustpilot Business API (API-Key). Mit API-Secret und dem Login eines Business-Users antwortet NeatoOS direkt.':
+    'Reseñas públicas a través de la Trustpilot Business API (clave de API). Con el secreto de API y el acceso de un usuario de empresa, NeatoOS responde directamente.',
   'Die ProvenExpert-API liefert Gesamtnote und Anzahl (Widget, Statistik). Einzelne Bewertungen kommen über den Import (CSV-Export von ProvenExpert); geantwortet wird auf ProvenExpert.':
     'La API de ProvenExpert entrega la nota global y el número de reseñas (widget, estadísticas). Las reseñas individuales llegan por la importación (exportación CSV de ProvenExpert); las respuestas se escriben en ProvenExpert.',
-  'Yelp Fusion API (API-Key): Note, Anzahl und die neuesten Auszüge – nur lesen. Yelp erlaubt kein dauerhaftes Speichern: HyperLevel behält nur, was der letzte Abruf geliefert hat. Antworten auf biz.yelp.com.':
-    'Yelp Fusion API (clave de API): nota, número de reseñas y los últimos extractos – solo lectura. Yelp no permite guardarlos de forma permanente: HyperLevel conserva solo lo que devolvió la última consulta. Responde en biz.yelp.com.',
+  'Yelp Fusion API (API-Key): Note, Anzahl und die neuesten Auszüge – nur lesen. Yelp erlaubt kein dauerhaftes Speichern: NeatoOS behält nur, was der letzte Abruf geliefert hat. Antworten auf biz.yelp.com.':
+    'Yelp Fusion API (clave de API): nota, número de reseñas y los últimos extractos – solo lectura. Yelp no permite guardarlos de forma permanente: NeatoOS conserva solo lo que devolvió la última consulta. Responde en biz.yelp.com.',
   'Tripadvisor Content API (API-Key, Domain in der Freigabeliste): Note, Anzahl und die fünf neuesten Bewertungen – nur lesen. Antworten im Tripadvisor Management Center.':
     'Tripadvisor Content API (clave de API, dominio en la lista de permitidos): nota, número de reseñas y las cinco más recientes – solo lectura. Responde en el Tripadvisor Management Center.',
   'Für Plattformen ohne offizielle API (Jameda, Kununu, Golocal, …): CSV hochladen, einen RSS-/Atom-Feed abonnieren oder Bewertungen per Web-Hook schicken (z. B. aus Zapier/Make). Geantwortet wird auf der Plattform.':

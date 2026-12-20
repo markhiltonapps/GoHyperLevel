@@ -43,20 +43,20 @@ The editor opens with a purple banner *KI-Entwurf – noch nicht öffentlich* an
 
 ## How the answer is checked
 
-The AI answers with JSON in a simple format – sections with a layout (`1`, `2`, `3`, `4`, `7-5`, `5-7`, `8-4`, `4-8` twelfths) and columns of blocks – which HyperLevel checks before you see anything:
+The AI answers with JSON in a simple format – sections with a layout (`1`, `2`, `3`, `4`, `7-5`, `5-7`, `8-4`, `4-8` twelfths) and columns of blocks – which NeatoOS checks before you see anything:
 
 - every **block type** must be in the AI schema **and** in the app's block registry (`siteBlocks(app)`): hero, heading, text, button, benefits, steps, numbers, testimonial, FAQ, pricing, call to action, form, calendar, product, **image**, divider, spacer. No videos or custom code – the AI cannot know real ones; a picture it only *describes* (see [Pictures](#pictures));
 - **fields** are typed and limited (a hero heading ≤ 110 characters, an FAQ 2–10 entries …), choices must be one of the offered values, no HTML;
 - **links** are `page:<path>` of a planned page, `#anchor`, `https://`, `mailto:` or `tel:`;
-- **ids** of forms, calendars and products must exist in your sub-account – an invented id is an error; left empty, HyperLevel wires the right one;
-- **one H1 per page**, every planned page exactly once, no legal pages (HyperLevel generates those), 1–2 pages for a landing page, 2–6 for a funnel, 2–8 for a website;
+- **ids** of forms, calendars and products must exist in your sub-account – an invented id is an error; left empty, NeatoOS wires the right one;
+- **one H1 per page**, every planned page exactly once, no legal pages (NeatoOS generates those), 1–2 pages for a landing page, 2–6 for a funnel, 2–8 for a website;
 - unknown fields are removed (with a warning).
 
 A failed check goes back to the AI with the list of problems – **up to three attempts**, like the [AI workflow builder](workflow-ai.md). After three failed attempts you get the problems and nothing is stored. The AI is told not to invent facts: unknown prices, numbers or quotes become placeholders in **[square brackets]**, testimonials are marked placeholders (publish only real ones).
 
 ## Pictures
 
-The AI puts 1–3 **image** blocks on a page (next to the hero or a text, in their own column) and writes for each a **description** in English (`prompt`, kept in the block as *KI-Bildbeschreibung*) and an **alt text** in the page's language. It never sets an image address itself. HyperLevel makes the photos with the sub-account's **own image provider** from the [KI-Studio](genmedia.md) – the default image connection (e.g. Gemini *Nano Banana*, OpenAI *gpt-image-1*, FLUX on fal.ai); the description gets a fixed style suffix (photorealistic business photo, no text, logos or watermarks), the format is 4:3.
+The AI puts 1–3 **image** blocks on a page (next to the hero or a text, in their own column) and writes for each a **description** in English (`prompt`, kept in the block as *KI-Bildbeschreibung*) and an **alt text** in the page's language. It never sets an image address itself. NeatoOS makes the photos with the sub-account's **own image provider** from the [KI-Studio](genmedia.md) – the default image connection (e.g. Gemini *Nano Banana*, OpenAI *gpt-image-1*, FLUX on fal.ai); the description gets a fixed style suffix (photorealistic business photo, no text, logos or watermarks), the format is 4:3.
 
 - **A new site** queues its pictures in the background (at most 8): each finished picture is copied into the media library and put into its block – unless someone has filled that block meanwhile. The result's notes say how many are coming; reload the editor after a minute or two. Picture jobs show in the KI-Studio with the source *website*.
 - **A page or section command** makes its new pictures before it answers (in parallel, up to 90 seconds), because its blocks go into the editor unsaved. The answer says how many were made (`images: {made, pending, error}`).
@@ -100,7 +100,7 @@ Area `funnels`. All routes answer in German; `409` when the AI is off, has no ke
 | `GET /api/site-ai/restore-points?page_id=`, `GET …/restore-points/:id`, `POST …/restore-points/:id/restore` | Restore points of a page; restore returns the blocks (`save: true` saves them) |
 | `POST /api/site-ai/write` | `{kind: blog\|email, topic, instruction?, current?, length?, address?, language?}` → `{title?, excerpt?, text}` |
 
-**MCP tool `ghl_site_generate`:** `{location_id, prompt, page_type?, goal?, business?, offer?, audience?, tone?, address?, language?, pages?, apply?}` – returns plan, pages with their sections, notes and cost; with `apply: true` the site is created as an unpublished draft. The HyperLevel Agent knows it (a hint in its instructions: show plan and cost, apply only after the person agreed); its safety class is *write*.
+**MCP tool `ghl_site_generate`:** `{location_id, prompt, page_type?, goal?, business?, offer?, audience?, tone?, address?, language?, pages?, apply?}` – returns plan, pages with their sections, notes and cost; with `apply: true` the site is created as an unpublished draft. The NeatoOS Agent knows it (a hint in its instructions: show plan and cost, apply only after the person agreed); its safety class is *write*.
 
 ## For developers
 
@@ -113,7 +113,7 @@ Area `funnels`. All routes answer in German; `409` when the AI is off, has no ke
 
 ## Limits
 
-- The AI describes pictures and HyperLevel makes them with your own image provider ([Pictures](#pictures)); logos, real photos of your team and videos you add yourself.
+- The AI describes pictures and NeatoOS makes them with your own image provider ([Pictures](#pictures)); logos, real photos of your team and videos you add yourself.
 - The check guarantees a **valid** page, not a **true** one – read it, replace the placeholders, then publish.
 - Legal pages are generated in German from your company data; for an English site check them.
 - All routes, the writer included, belong to the area *Funnels & Websites*: a client login without that area does not get the writer in the e-mail designer either.

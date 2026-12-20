@@ -1,7 +1,7 @@
 {
   "name": "watchEvents",
   "label": "Neues Ereignis (sofort)",
-  "description": "Startet sofort, wenn in HyperLevel etwas passiert: neuer Kontakt, Tag, Deal gewonnen, Formular, Termin, Rechnung bezahlt …",
+  "description": "Startet sofort, wenn in NeatoOS etwas passiert: neuer Kontakt, Tag, Deal gewonnen, Formular, Termin, Rechnung bezahlt …",
   "type": "instant_trigger",
   "typeId": 10,
   "connection": null,

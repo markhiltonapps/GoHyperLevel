@@ -1,6 +1,6 @@
-# Deploying HyperLevel
+# Deploying NeatoOS
 
-HyperLevel is one Node.js process with an embedded SQLite database – no Postgres, Redis or queue to run. All
+NeatoOS is one Node.js process with an embedded SQLite database – no Postgres, Redis or queue to run. All
 state lives in one data folder (`PGHL_DATA_DIR`, `/data` in the container). Pick the way that fits you:
 
 | Guide | Best for | HTTPS |
@@ -15,7 +15,7 @@ state lives in one data folder (`PGHL_DATA_DIR`, `/data` in the container). Pick
 
 - **Small agency (≤ 20 sub-accounts, ≤ 50k contacts):** 1 vCPU, 1 GB RAM, 10 GB disk is plenty.
 - **With the Video-Studio (OpenShorts):** add 3–4 vCPUs, 6–8 GB RAM and ~10 GB for the image and models.
-- HyperLevel runs as **one instance** (SQLite). Scale up, not out.
+- NeatoOS runs as **one instance** (SQLite). Scale up, not out.
 
 ## Checklist for every install
 
@@ -23,9 +23,9 @@ state lives in one data folder (`PGHL_DATA_DIR`, `/data` in the container). Pick
    webhook signatures (Twilio, Meta, Stripe) depend on it.
 2. **First login:** set `PGHL_ADMIN_EMAIL` + `PGHL_ADMIN_PASSWORD` for the first start, or open the app and
    create the admin on the setup page (shown until the first account exists; `POST /api/auth/setup`).
-3. **Back up the data folder** (database, uploads and the `secret` that encrypts stored credentials). HyperLevel
+3. **Back up the data folder** (database, uploads and the `secret` that encrypts stored credentials). NeatoOS
    makes a daily SQLite backup into `<data>/backups`; copy it off the server too.
-4. **Check the deploy:** `curl https://crm.your-domain.com/api/version` → `{"name":"HyperLevel","version":"…"}`.
+4. **Check the deploy:** `curl https://crm.your-domain.com/api/version` → `{"name":"NeatoOS","version":"…"}`.
 5. Turn on two-factor login for admins (*Einstellungen → Mein Konto*).
 
 All options: [`.env.example`](../../.env.example) · German reference: [docs/self-hosting.md](../self-hosting.md) ·

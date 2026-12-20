@@ -22,7 +22,7 @@ export default {
 
   // window styles
   Standard: 'Standard',
-  'Feiner Rahmen, klare Flächen – so kennst du HyperLevel.': 'Fine border, clear surfaces – HyperLevel as you know it.',
+  'Feiner Rahmen, klare Flächen – so kennst du NeatoOS.': 'Fine border, clear surfaces – NeatoOS as you know it.',
   Flach: 'Flat',
   'Ohne Rahmen und Schatten, nur ruhige Flächen.': 'No borders or shadows, just calm surfaces.',
   Klassisch: 'Classic',
@@ -85,7 +85,7 @@ export default {
   'Dieses Bild kann der Browser nicht lesen – bitte JPG, PNG oder WebP.': 'Your browser cannot read this picture – please use JPG, PNG or WebP.',
 
   // presets
-  'Das gewohnte HyperLevel: Rahmen, klare Flächen, Systemschrift.': 'The familiar HyperLevel: borders, clear surfaces, system font.',
+  'Das gewohnte NeatoOS: Rahmen, klare Flächen, Systemschrift.': 'The familiar NeatoOS: borders, clear surfaces, system font.',
   Minimal: 'Minimal',
   'Flach und nahtlos – nichts lenkt vom Inhalt ab.': 'Flat and seamless – nothing distracts from the content.',
   'Rahmen und zarte Schatten wie ein Desktop-Programm.': 'Borders and faint shadows like a desktop program.',

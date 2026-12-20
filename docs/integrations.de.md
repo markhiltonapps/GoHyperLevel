@@ -11,7 +11,7 @@ Der Status kommt aus den vorhandenen Status-Endpunkten (`GET /api/stripe`, `/api
 
 ## REST-Hooks
 
-Sofort-Auslöser für Automatisierungs-Tools nach dem REST-Hook-Muster (wie bei Zapier üblich): das Tool meldet eine Ziel-URL für einen Auslöser an, HyperLevel schickt jedes passende Ereignis per `POST` dorthin.
+Sofort-Auslöser für Automatisierungs-Tools nach dem REST-Hook-Muster (wie bei Zapier üblich): das Tool meldet eine Ziel-URL für einen Auslöser an, NeatoOS schickt jedes passende Ereignis per `POST` dorthin.
 
 | Endpunkt | Zweck |
 | --- | --- |
@@ -38,7 +38,7 @@ Anmeldung: Sub-Account-Schlüssel (`pghl_…`, Einstellungen → API & Webhooks)
 Fertige private App im Repo: `integrations/zapier/` (Zapier Platform CLI). Hochladen entscheidest du selbst:
 
 ```bash
-cd integrations/zapier && npm install && npx zapier login && npx zapier register "HyperLevel" && npx zapier push
+cd integrations/zapier && npm install && npx zapier login && npx zapier register "NeatoOS" && npx zapier push
 ```
 
 Verbindung in Zapier: Adresse (z. B. `https://crm.example.com`), API-Schlüssel, bei Agentur-Schlüsseln die Sub-Account-ID. Enthalten: alle 17 Auslöser als Sofort-Auslöser, die 10 Aktionen, „Kontakt finden (oder anlegen)“, „Opportunity finden“, Auswahllisten für Pipelines, Stufen, Tags, Formulare, Kalender, Produkte. Details: [integrations/zapier/README.md](../integrations/zapier/README.md).
@@ -49,7 +49,7 @@ Custom App als JSON in `integrations/make/` (Base, Connection, Dedicated Webhook
 
 ## n8n
 
-Importierbare Vorlagen in `integrations/n8n/` (nur Webhook-, HTTP-Request- und Manual-Trigger-Knoten): Abo anlegen, Ereignisse empfangen, Formular → Deal, Deal gewonnen → Rechnungsentwurf, Lead von außen, verpasster Anruf → Rückruf. Zugang in n8n: Header-Auth „HyperLevel API“ mit `Authorization: Bearer pghl_…`. [integrations/n8n/README.md](../integrations/n8n/README.md).
+Importierbare Vorlagen in `integrations/n8n/` (nur Webhook-, HTTP-Request- und Manual-Trigger-Knoten): Abo anlegen, Ereignisse empfangen, Formular → Deal, Deal gewonnen → Rechnungsentwurf, Lead von außen, verpasster Anruf → Rückruf. Zugang in n8n: Header-Auth „NeatoOS API“ mit `Authorization: Bearer pghl_…`. [integrations/n8n/README.md](../integrations/n8n/README.md).
 
 ## Eingehende Webhooks
 
@@ -74,7 +74,7 @@ API (Login oder Schlüssel): `GET/PUT /api/inbound-webhooks/:workflowId` (`{mapp
 3. Teile wählen und **Probelauf**: Anzahl je Bereich in HubSpot, schon importiert, neu.
 4. **Import starten**: läuft im Hintergrund mit Fortschritt je Schritt und Protokoll; „Pausieren“ und „Fortsetzen“ (auch nach Fehlern oder Neustart des Servers – es geht an der gespeicherten Stelle weiter).
 
-| HubSpot | HyperLevel |
+| HubSpot | NeatoOS |
 | --- | --- |
 | Owner | Nutzer mit gleicher E-Mail (für „zugewiesen an“ bei Kontakten, Deals, Aufgaben); ohne Treffer: Hinweis im Protokoll |
 | Kontakt-Eigenschaften | eigene Felder (alle selbst angelegten, dazu Position, Lebenszyklus-Phase, Lead-Status, Branche, Bundesland, Mobiltelefon); Auswahlwerte als Klartext |
@@ -97,7 +97,7 @@ API (nur mit Anmeldung in der Oberfläche): `GET /api/import/hubspot` (Verbindun
 <a id="lexware-office-and-sevdesk-live-sync"></a>
 ## Lexware Office und sevDesk: Live-Sync
 
-HyperLevel stellt die Rechnung aus – lückenlose Nummer, festgeschriebenes Dokument, PDF und XRechnung –, dein Buchhaltungsprogramm bekommt automatisch eine Kopie. Vorher gab es nur den einmaligen [Umzug](umzug.md)-Import und die manuelle Verknüpfung (`ghl_link_invoice`).
+NeatoOS stellt die Rechnung aus – lückenlose Nummer, festgeschriebenes Dokument, PDF und XRechnung –, dein Buchhaltungsprogramm bekommt automatisch eine Kopie. Vorher gab es nur den einmaligen [Umzug](umzug.md)-Import und die manuelle Verknüpfung (`ghl_link_invoice`).
 
 **Wo:** Sub-Account → **Apps → Buchhaltung** (auch im Integrationskatalog als *Lexware Office (Live-Sync)* / *sevDesk (Live-Sync)*). Ein Programm je Sub-Account.
 
@@ -115,20 +115,20 @@ Der Schlüssel wird versiegelt gespeichert (AES-256-GCM mit dem Server-Schlüsse
 1. Eine Rechnung oder Gutschrift wird **festgeschrieben** (von Hand, bei Zahlung, durch eine Stornorechnung, über Stripe, aus einem Angebot) – das Ereignis `invoice.finalised` legt sie in die Warteschlange. Ein Auftrag je Dokument und Programm: ein wiederholtes Ereignis, ein manuelles Übertragen oder ein Nachtrag erzeugt nie einen zweiten Auftrag.
 2. Der **Kunde** wird im Programm gefunden oder angelegt: zuerst über die gespeicherte Verknüpfung, dann über die Kundennummer aus einem eigenen Kontaktfeld (Standard-Schlüssel `customer_number` – der Umzug-Import füllt es), dann über die E-Mail-Adresse, sonst als neuer Kunde (Firma mit Ansprechpartner oder Person; Rechnungsadresse, E-Mail, Telefon, USt-IdNr.). In Lexware kann stattdessen der *Sammelkunde* genutzt werden.
 3. Das **Dokument**:
-   - **Lexware Office:** ein Ausgangsbeleg (`POST /v1/vouchers`, Typ `salesinvoice` / `salescreditnote`) mit HyperLevels Nummer als Belegnummer, Rechnungs-, Leistungs- und Fälligkeitsdatum, einer Position je Steuersatz (netto, Steuer, Satz, Buchungskategorie – Standard *Einnahmen* `8f8664a8-fd86-11e1-a21f-0800200c9a66`), danach wird HyperLevels PDF angehängt (`POST /v1/vouchers/{id}/files`). Lexware bucht den Beleg, stellt aber keine zweite Rechnung aus. Eine Schlussrechnung wird ohne die abgezogenen Abschlagsrechnungen gebucht – die wurden schon einzeln gebucht.
-   - **sevDesk:** eine Rechnung (`POST /Invoice/Factory/saveInvoice`) mit HyperLevels Nummer, allen Positionen (Nettopreise, Steuersatz, Einheit), der Steuerregel aus HyperLevels Steuerbehandlung (Regelbesteuerung → 1, Ausfuhr → 2, innergemeinschaftliche Lieferung → 3, steuerfrei § 4 → 4, Reverse Charge → 5, Kleinunternehmer § 19 → 11; das ältere `taxType` wird mitgeschickt), Rechnungsart `RE`/`TR`/`ER`, danach *als versendet markiert* (`PUT /Invoice/{id}/sendBy` mit `VPDF` – es wird nichts gemailt). Gutschriften und Stornorechnungen werden zu sevDesk-Gutschriften (`POST /CreditNote/Factory/saveCreditNote`) mit HyperLevels Nummer.
+   - **Lexware Office:** ein Ausgangsbeleg (`POST /v1/vouchers`, Typ `salesinvoice` / `salescreditnote`) mit NeatoOS’ Nummer als Belegnummer, Rechnungs-, Leistungs- und Fälligkeitsdatum, einer Position je Steuersatz (netto, Steuer, Satz, Buchungskategorie – Standard *Einnahmen* `8f8664a8-fd86-11e1-a21f-0800200c9a66`), danach wird NeatoOS’ PDF angehängt (`POST /v1/vouchers/{id}/files`). Lexware bucht den Beleg, stellt aber keine zweite Rechnung aus. Eine Schlussrechnung wird ohne die abgezogenen Abschlagsrechnungen gebucht – die wurden schon einzeln gebucht.
+   - **sevDesk:** eine Rechnung (`POST /Invoice/Factory/saveInvoice`) mit NeatoOS’ Nummer, allen Positionen (Nettopreise, Steuersatz, Einheit), der Steuerregel aus NeatoOS’ Steuerbehandlung (Regelbesteuerung → 1, Ausfuhr → 2, innergemeinschaftliche Lieferung → 3, steuerfrei § 4 → 4, Reverse Charge → 5, Kleinunternehmer § 19 → 11; das ältere `taxType` wird mitgeschickt), Rechnungsart `RE`/`TR`/`ER`, danach *als versendet markiert* (`PUT /Invoice/{id}/sendBy` mit `VPDF` – es wird nichts gemailt). Gutschriften und Stornorechnungen werden zu sevDesk-Gutschriften (`POST /CreditNote/Factory/saveCreditNote`) mit NeatoOS’ Nummer.
 4. Die ID im Programm wird in **`invoice_links`** gespeichert (Anbieter `lexware` / `sevdesk`) – die Rechnungsliste zeigt das Abzeichen, `ghl_list_invoices` gibt sie zurück.
-5. Alle zwei Stunden (und mit **Zahlungen abgleichen**) fragt HyperLevel das Programm nach **offenen verknüpften Rechnungen** (Lexware `GET /v1/payments/{id}`, sevDesk `GET /Invoice/{id}`). Was dort mehr eingegangen ist, als HyperLevel kennt, wird über den normalen Zahlungsweg erfasst (`recordPayment`, Quelle `lexware` / `sevdesk`, Datum aus dem Programm): die Rechnung wird *bezahlt* oder *teilweise bezahlt*, `invoice.paid` startet Workflows, die Buchhaltung und – falls eingeschaltet – die Google-Ads-Offline-Conversion.
+5. Alle zwei Stunden (und mit **Zahlungen abgleichen**) fragt NeatoOS das Programm nach **offenen verknüpften Rechnungen** (Lexware `GET /v1/payments/{id}`, sevDesk `GET /Invoice/{id}`). Was dort mehr eingegangen ist, als NeatoOS kennt, wird über den normalen Zahlungsweg erfasst (`recordPayment`, Quelle `lexware` / `sevdesk`, Datum aus dem Programm): die Rechnung wird *bezahlt* oder *teilweise bezahlt*, `invoice.paid` startet Workflows, die Buchhaltung und – falls eingeschaltet – die Google-Ads-Offline-Conversion.
 
-**Nie doppelt:** neben dem einen Auftrag je Dokument wird die ID im Programm gespeichert, sobald es sie gibt (und der Auftrag merkt sich, wie weit er kam – angelegt, PDF angehängt, als versendet markiert); ein neuer Versuch macht dort weiter, statt von vorn zu beginnen. Bevor etwas angelegt wird, sucht HyperLevel im Programm nach einem Dokument mit derselben Nummer (`GET /v1/vouchers?voucherNumber=`, `GET /Invoice?invoiceNumber=`) und verknüpft es stattdessen – das deckt auch einen Lauf ab, der zwischen „angelegt“ und „gespeichert“ abbrach. Eine Rechnung, die schon mit einem anderen Anbieter (z. B. Norman) verknüpft ist, wird übersprungen.
+**Nie doppelt:** neben dem einen Auftrag je Dokument wird die ID im Programm gespeichert, sobald es sie gibt (und der Auftrag merkt sich, wie weit er kam – angelegt, PDF angehängt, als versendet markiert); ein neuer Versuch macht dort weiter, statt von vorn zu beginnen. Bevor etwas angelegt wird, sucht NeatoOS im Programm nach einem Dokument mit derselben Nummer (`GET /v1/vouchers?voucherNumber=`, `GET /Invoice?invoiceNumber=`) und verknüpft es stattdessen – das deckt auch einen Lauf ab, der zwischen „angelegt“ und „gespeichert“ abbrach. Eine Rechnung, die schon mit einem anderen Anbieter (z. B. Norman) verknüpft ist, wird übersprungen.
 
-**Grenzen und Fehler:** Lexware erlaubt zwei Anfragen pro Sekunde und Schlüssel; HyperLevel taktet jeden Aufruf eines Schlüssels entsprechend (sevDesk: vier pro Sekunde). Bei `429` wird `Retry-After` abgewartet, `5xx` und abgebrochene Verbindungen werden innerhalb eines Laufs dreimal mit Wartezeit wiederholt; danach folgt ein neuer Versuch nach 1 min, 5 min, 15 min, 1 h, 3 h, 6 h und 12 h, dann stoppt der Auftrag. Ein abgelehnter Schlüssel (`401/403`) oder ein vom Programm abgewiesenes Dokument (`400/406/422`) stoppt sofort. Alles landet im **Protokoll** auf der Seite; gestoppte Aufträge haben **Erneut versuchen**, und der Katalogeintrag wird gelb, solange ein Auftrag scheitert.
+**Grenzen und Fehler:** Lexware erlaubt zwei Anfragen pro Sekunde und Schlüssel; NeatoOS taktet jeden Aufruf eines Schlüssels entsprechend (sevDesk: vier pro Sekunde). Bei `429` wird `Retry-After` abgewartet, `5xx` und abgebrochene Verbindungen werden innerhalb eines Laufs dreimal mit Wartezeit wiederholt; danach folgt ein neuer Versuch nach 1 min, 5 min, 15 min, 1 h, 3 h, 6 h und 12 h, dann stoppt der Auftrag. Ein abgelehnter Schlüssel (`401/403`) oder ein vom Programm abgewiesenes Dokument (`400/406/422`) stoppt sofort. Alles landet im **Protokoll** auf der Seite; gestoppte Aufträge haben **Erneut versuchen**, und der Katalogeintrag wird gelb, solange ein Auftrag scheitert.
 
 **Ältere Rechnungen:** **Ältere Rechnungen übertragen** stellt festgeschriebene Rechnungen ab einem Datum in die Warteschlange, die noch nirgends verknüpft sind (200 pro Klick).
 
 **Optionen (Zuordnung):** Kundenzuordnung (finden oder anlegen / Lexware-Sammelkunde), eigenes Feld mit der Kundennummer, Gutschriften an/aus, Zahlungsabgleich an/aus, Lexware: PDF anhängen, Buchungskategorie; sevDesk: als versendet markieren, Ansprechpartner (SevUser-ID), Einheit-ID. *Automatisch übertragen* aus pausiert den Abgleich, ohne den Schlüssel zu vergessen.
 
-**(Noch) nicht enthalten:** in HyperLevel erfasste Zahlungen gehen nicht an das Programm (dort buchen oder den Bankimport machen lassen); im Programm abgezogenes Skonto lässt den Rest in HyperLevel offen; Änderungen oder Löschungen im Programm kommen nicht zurück; ein Programm je Sub-Account. Die Anbindung folgt der öffentlichen API-Dokumentation beider Programme und ist gegen Attrappen getestet – prüfe zuerst eine Rechnung, eine Gutschrift und eine Zahlung mit einem echten Konto (besonders die sevDesk-E-Mail-Suche `GET /CommunicationWay`, die Gutschrift-Felder und die Lexware-Buchungskategorien für Reverse Charge / steuerfreie Umsätze).
+**(Noch) nicht enthalten:** in NeatoOS erfasste Zahlungen gehen nicht an das Programm (dort buchen oder den Bankimport machen lassen); im Programm abgezogenes Skonto lässt den Rest in NeatoOS offen; Änderungen oder Löschungen im Programm kommen nicht zurück; ein Programm je Sub-Account. Die Anbindung folgt der öffentlichen API-Dokumentation beider Programme und ist gegen Attrappen getestet – prüfe zuerst eine Rechnung, eine Gutschrift und eine Zahlung mit einem echten Konto (besonders die sevDesk-E-Mail-Suche `GET /CommunicationWay`, die Gutschrift-Felder und die Lexware-Buchungskategorien für Reverse Charge / steuerfreie Umsätze).
 
 API (Sub-Account, Bereich *Einstellungen*): `GET /api/books-sync` (Anbieter, Optionen, Status, Zähler – kein Schlüssel), `PUT /api/books-sync` `{provider: lexware|sevdesk, api_key?, enabled?, options?: {contact_match: auto|collective, customer_number_field, push_credit_notes, pull_payments, attach_pdf, category_id, mark_sent, sev_user_id, unity_id}}`, `DELETE /api/books-sync`, `POST /api/books-sync/test`, `GET /api/books-sync/jobs?status=`, `GET /api/books-sync/log`, `POST /api/books-sync/jobs/:id/retry`, `POST /api/books-sync/invoices/:id/push`, `POST /api/books-sync/backfill` `{since: YYYY-MM-DD}`, `POST /api/books-sync/pull`. Code: `server/modules/books-sync.ts` (Warteschlange, Hooks, Routen), `server/services/books-sync-model.ts` (Nutzdaten, Taktung, Wartezeiten), `server/services/books-sync-http.ts` (Clients; Test-Hooks `app.services.booksSyncFetch` / `booksSyncSleep`).
 

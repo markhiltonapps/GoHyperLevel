@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: Ereignisse empfangen",
+  "name": "NeatoOS: Ereignisse empfangen",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "options": {}
       },
       "id": "fecb0006-1fc0-48ee-a24e-d057d5798799",
-      "name": "HyperLevel-Ereignis",
+      "name": "NeatoOS-Ereignis",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -42,13 +42,13 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       }
     }
   ],
   "connections": {
-    "HyperLevel-Ereignis": {
+    "NeatoOS-Ereignis": {
       "main": [
         [
           {

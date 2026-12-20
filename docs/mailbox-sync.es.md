@@ -3,20 +3,20 @@
 <a id="mailbox-sync-gmail-and-outlook--microsoft-365"></a>
 # Sincronización de buzón: Gmail y Outlook / Microsoft 365
 
-HyperLevel puede trabajar con un buzón de correo **de forma nativa a través de las API oficiales** de Google (Gmail API) y
+NeatoOS puede trabajar con un buzón de correo **de forma nativa a través de las API oficiales** de Google (Gmail API) y
 Microsoft (Graph), sin IMAP y sin contraseñas SMTP. (La [sincronización IMAP](self-hosting.md#connect-an-e-mail-mailbox-gmail)
 anterior se mantiene para cualquier otro proveedor.)
 
 - **Bandeja de entrada, enviados y borradores** se convierten en conversaciones y mensajes: el contacto se identifica por su
   dirección de correo, y se traen también los hilos, los adjuntos, las etiquetas y carpetas, y el estado de leído, destacado
   y archivado.
-- **En ambos sentidos:** archiva, etiqueta, marca como leído/no leído y destaca en HyperLevel, y ocurre en Gmail/Outlook, y al
+- **En ambos sentidos:** archiva, etiqueta, marca como leído/no leído y destaca en NeatoOS, y ocurre en Gmail/Outlook, y al
   revés. Con los borradores igual: crea, edita, envía y elimina en cualquiera de los dos sitios.
-- **Responde desde HyperLevel con tu propio buzón**, en el mismo hilo (Gmail `threadId` + `In-Reply-To`/`References`,
+- **Responde desde NeatoOS con tu propio buzón**, en el mismo hilo (Gmail `threadId` + `In-Reply-To`/`References`,
   Graph `createReply`), con firma, adjuntos, un borrador o **envío programado**.
 - **Push** cuando es posible (Gmail → Cloud Pub/Sub, notificaciones de cambios de Graph); si no, una consulta cada 3 minutos.
 - **Los correos de las automatizaciones** pueden salir opcionalmente por un buzón conectado (proveedor *Buzón conectado*).
-- **Herramientas MCP** `ghl_mailbox_list`, `ghl_mail_search`, `ghl_mail_draft`, `ghl_mail_send` para el agente de HyperLevel, Claude y Codex.
+- **Herramientas MCP** `ghl_mailbox_list`, `ghl_mail_search`, `ghl_mail_draft`, `ghl_mail_send` para el agente de NeatoOS, Claude y Codex.
 
 Contenido: [Configuración](#setup-for-the-agency-once) · [Conexión](#connecting-a-mailbox) · [Cómo funciona la sincronización](#how-the-sync-works) ·
 [Envío](#sending-and-drafts) · [Push](#push-notifications) · [Política y revisión](#google-restricted-scopes-and-what-to-do-about-them) ·
@@ -60,7 +60,7 @@ Solo para el **push** (opcional, véase más abajo) hay direcciones de servidor 
    - además de `openid` y `email` (ya están por el calendario/SSO).
 3. Decide cómo se publica la app; es importante, véase [más abajo](#google-restricted-scopes-and-what-to-do-about-them).
 
-HyperLevel pide exactamente los scopes del **nivel de acceso** elegido cuando alguien se conecta:
+NeatoOS pide exactamente los scopes del **nivel de acceso** elegido cuando alguien se conecta:
 
 | Nivel de acceso | Scopes de Gmail | Scopes de Microsoft Graph (delegados) |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ HyperLevel pide exactamente los scopes del **nivel de acceso** elegido cuando al
 | **Solo envío**: sin sincronización (para correos de automatizaciones) | `gmail.send` | `Mail.Send`, `offline_access` |
 | Buzón compartido (Microsoft) | – | las variantes `.Shared`: `Mail.ReadWrite.Shared`, `Mail.Send.Shared` (o `Mail.Read.Shared`) |
 
-Google permite desmarcar permisos sueltos en la pantalla de consentimiento; si falta alguno de los necesarios, HyperLevel
+Google permite desmarcar permisos sueltos en la pantalla de consentimiento; si falta alguno de los necesarios, NeatoOS
 revoca la autorización y pide volver a conectar con todos ellos.
 
 <a id="microsoft-app-registration"></a>
@@ -133,12 +133,12 @@ El correo no deseado / Junk y la Papelera / Elementos eliminados nunca se import
 | Cuerpos | `format=full`, según el juego de caracteres, con preferencia por texto sin formato | `Prefer: outlook.body-content-type="text"` |
 
 - Una primera importación larga se reparte en varias ejecuciones (unos 150 mensajes cada una) y continúa donde se quedó.
-- **Correspondencia:** una conversación por contacto (como en todo HyperLevel); cada mensaje remoto es un mensaje en ella. Una
+- **Correspondencia:** una conversación por contacto (como en todo NeatoOS); cada mensaje remoto es un mensaje en ella. Una
   fila `mailbox_messages` guarda el id del hilo, la carpeta, las etiquetas, los indicadores de leído/destacado, los adjuntos
   y el `Message-ID` RFC.
-- **El mismo correo dos veces** (una copia en un segundo buzón, un correo enviado desde HyperLevel, un correo de una
+- **El mismo correo dos veces** (una copia en un segundo buzón, un correo enviado desde NeatoOS, un correo de una
   automatización que vuelve desde *Enviados*) se reconoce por `Message-ID` / id del proveedor y se enlaza, sin duplicarse.
-- **Indicadores, en ambos sentidos.** Lo que cambies en HyperLevel (leído, destacado, archivado y etiquetas) se aplica de inmediato a nuestra
+- **Indicadores, en ambos sentidos.** Lo que cambies en NeatoOS (leído, destacado, archivado y etiquetas) se aplica de inmediato a nuestra
   copia y se pone en cola para el proveedor (una bandeja de salida con reintentos y espera progresiva; un cambio pendiente nunca
   se sobrescribe con un estado más antiguo del proveedor). Los cambios en el proveedor llegan con la siguiente
   sincronización/push. Abrir una conversación marca también su correo como leído en el proveedor.
@@ -173,15 +173,15 @@ tarea en segundo plano lo envía; cuando Gmail/Outlook lo rechaza (ocupado, lím
 muestra; pero cuando el envío no obtuvo ninguna respuesta (un tiempo de espera agotado, una conexión perdida mientras se esperaba) no se repite, porque
 el correo puede haber salido ya: se marca como fallido con una nota para mirar en *Enviados*; lo mismo ocurre con un correo que el servidor estaba enviando
 cuando se cayó o se reinició: tras 30 minutos en *enviando* se marca como fallido con esa nota y nunca se vuelve a enviar automáticamente), y
-**borradores que viven en el buzón**: crear, cambiar, enviar y eliminar funcionan en HyperLevel y aparecen en Gmail/Outlook, y los
+**borradores que viven en el buzón**: crear, cambiar, enviar y eliminar funcionan en NeatoOS y aparecen en Gmail/Outlook, y los
 borradores escritos allí aparecen aquí (una edición en Gmail da al borrador un nuevo id de mensaje; la correspondencia lo sigue).
 
-**Seguimiento de aperturas y clics (opcional).** Con *Seguir aperturas y clics* activado para el buzón, el correo enviado desde HyperLevel
+**Seguimiento de aperturas y clics (opcional).** Con *Seguir aperturas y clics* activado para el buzón, el correo enviado desde NeatoOS
 a través de él (correo nuevo, respuestas, envíos programados) lleva el mismo píxel y los mismos enlaces con seguimiento que el correo de
 campañas; el editor de respuestas tiene un interruptor para enviar un correo suelto sin seguimiento. Desactivado por defecto, porque hacer
 seguimiento del correo 1:1 puede requerir el consentimiento del destinatario. Solo cuentan las personas: Apple Mail, los proxies de imágenes y los
 escáneres de enlaces se reconocen y se muestran como «+N automáticas». Sin seguimiento: borradores, la parte de texto, el
-correo enviado fuera de HyperLevel. Detalles y privacidad: [docs/email-tracking.md](email-tracking.md).
+correo enviado fuera de NeatoOS. Detalles y privacidad: [docs/email-tracking.md](email-tracking.md).
 
 Adjuntos: hasta 10 archivos, 8 MB en total por correo. Los archivos de Outlook de más de 3 MB pasan por una sesión de subida. Las descargas de
 los adjuntos recibidos se transmiten en streaming desde el proveedor bajo demanda y siempre se sirven como descarga simple (`octet-stream`,
@@ -210,12 +210,12 @@ aparece en segundos.
    (`https://…/hooks/mailbox/gmail?key=…`).
 3. Recomendado: activa la **autenticación** en la suscripción con una cuenta de servicio (da al agente de servicio de Pub/Sub el rol
    *Service Account Token Creator* sobre ella) y una audiencia (por defecto: la URL del endpoint sin la clave). Introduce la
-   **cuenta de servicio** (y una audiencia personalizada, si la has definido) en la tarjeta. HyperLevel verifica entonces el token OpenID
+   **cuenta de servicio** (y una audiencia personalizada, si la has definido) en la tarjeta. NeatoOS verifica entonces el token OpenID
    firmado por Google en cada llamada: firma (claves publicadas por Google), emisor, caducidad, **audiencia**, correo verificado =
    la **cuenta de servicio** fijada. Sin cuenta de servicio solo se comprueba el secreto compartido de la URL (comparación en tiempo
    constante; renuévalo con *Renovar clave*).
 4. Introduce el **tema** en la tarjeta y guarda. Cada buzón de Gmail inicia entonces un `users.watch` (también con *Configuración → Configurar push
-   (de nuevo)*); HyperLevel lo renueva antes de que pasen los siete días.
+   (de nuevo)*); NeatoOS lo renueva antes de que pasen los siete días.
 
 Un push es solo un aviso (“algo ha cambiado”, el id del historial); la sincronización en sí lee a través de la API. Las direcciones desconocidas,
 las entregas duplicadas y los cuerpos ilegibles se confirman y se ignoran.
@@ -223,7 +223,7 @@ las entregas duplicadas y los cuerpos ilegibles se confirman y se ignoran.
 <a id="microsoft-graph-change-notifications"></a>
 ### Notificaciones de cambios de Microsoft Graph
 
-Requiere una **dirección https pública** (`PGHL_BASE_URL`). HyperLevel crea una suscripción por buzón sobre `me/messages` (o
+Requiere una **dirección https pública** (`PGHL_BASE_URL`). NeatoOS crea una suscripción por buzón sobre `me/messages` (o
 `users/<shared>/messages`) con un **`clientState`** aleatorio (cifrado), responde al **handshake de validación** de Microsoft (el
 `validationToken` se devuelve como texto sin formato) y acepta notificaciones solo con el `clientState` correspondiente (si no, `401`).
 Las suscripciones duran menos de 3 días; se renuevan en segundo plano, y el endpoint de **ciclo de vida** gestiona
@@ -234,7 +234,7 @@ no se puede crear (sin dirección pública, cortafuegos), el buzón se consulta 
 ## Scopes restringidos de Google y qué hacer con ellos
 
 Google clasifica los scopes de Gmail: **`gmail.modify` y `gmail.readonly` son “restringidos”**, `gmail.send` es “sensible”.
-Para una **app pública en producción** que guarda en un servidor datos de scopes restringidos (como hace HyperLevel), Google exige
+Para una **app pública en producción** que guarda en un servidor datos de scopes restringidos (como hace NeatoOS), Google exige
 **verificación de la app OAuth más una evaluación de seguridad anual (CASA, por un evaluador aprobado)**: un esfuerzo y un coste reales, y
 las normas cambian, así que consulta los requisitos actuales de Google antes de planificar nada.
 
@@ -250,7 +250,7 @@ Qué significa para ti:
 
 Para una agencia que se autoaloja, lo habitual es *Testing* (volver a conectar cada semana) o *Internal*. Una app de producción sin verificar está
 limitada a 100 usuarios y muestra una pantalla de advertencia. La pantalla de consentimiento necesita un nombre de app, un correo de soporte y un dominio autorizado;
-nada de esto es una limitación de HyperLevel: es la política de Google para los datos de Gmail.
+nada de esto es una limitación de NeatoOS: es la política de Google para los datos de Gmail.
 
 <a id="microsoft-permissions-and-admin-consent"></a>
 ## Permisos de Microsoft y consentimiento del administrador
@@ -264,7 +264,7 @@ Los **permisos de correo delegados de Microsoft Graph no requieren ninguna revis
   `https://login.microsoftonline.com/<tenant>/adminconsent?client_id=<application id>`. A partir de ahí el flujo de conexión funciona para todos los
   usuarios de ese tenant.
 - **Los buzones compartidos** necesitan los scopes `.Shared` *y* que la persona que ha iniciado sesión tenga **Full Access** (leer/gestionar) o
-  **Send As / Send on Behalf** (enviar) sobre el buzón en el Exchange admin center. HyperLevel comprueba el acceso al conectar.
+  **Send As / Send on Behalf** (enviar) sobre el buzón en el Exchange admin center. NeatoOS comprueba el acceso al conectar.
 
 Ajuste del tenant: `common` acepta cuentas de trabajo y personales, `organizations` solo cuentas de trabajo, o introduce un id de tenant.
 El secreto de cliente de la app caduca (como máximo a los 24 meses): crea uno nuevo antes.
@@ -287,7 +287,7 @@ El secreto de cliente de la app caduca (como máximo a los 24 meses): crea uno n
   *myaccount.microsoft.com → Privacy → Apps*), detiene el push y elimina los tokens y la correspondencia de la sincronización. El correo que ya está en las
   conversaciones **se queda** (elimina el contacto, o usa el borrado RGPD, para quitarlo).
 - RGPD: borrar un contacto elimina también las filas de correspondencia de su correo; el correo del propio buzón pertenece al propietario del buzón.
-- Seguridad del agente: el agente de HyperLevel trata el correo como contenido no fiable; `ghl_mail_send` es una herramienta *sensible* (pregunta antes de
+- Seguridad del agente: el agente de NeatoOS trata el correo como contenido no fiable; `ghl_mail_send` es una herramienta *sensible* (pregunta antes de
   enviar, salvo que un administrador lo haya desactivado), `ghl_mail_draft` solo crea un borrador.
 
 <a id="api-and-mcp"></a>

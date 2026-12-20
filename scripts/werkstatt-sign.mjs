@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Signs and checks plugin bundles (Ed25519) – for publishers of plugin catalogues (HyperLevel itself, or you).
+ * Signs and checks plugin bundles (Ed25519) – for publishers of plugin catalogues (NeatoOS itself, or you).
  *
  *   node scripts/werkstatt-sign.mjs keygen [--id gohigh-2026] [--out ./keys]       make a key pair (private key stays with you!)
  *   node scripts/werkstatt-sign.mjs sign  <bundle.json> --key <private.pem> --id <key id> [--out signed.json]
  *   node scripts/werkstatt-sign.mjs verify <bundle.json> --public <base64 or pem file> [--id <key id>]
  *
- * `keygen` prints the PUBLIC key (base64): that goes into server/services/werkstatt/trusted-keys.ts (HyperLevel) or
+ * `keygen` prints the PUBLIC key (base64): that goes into server/services/werkstatt/trusted-keys.ts (NeatoOS) or
  * Werkstatt → Richtlinien → „Signierte Plugins“ / PGHL_PLUGIN_TRUSTED_KEYS (a self-hoster's own catalogue). The private key
  * is a PKCS#8 PEM file – never commit it. What is signed: the canonical JSON of { format, bundle_version, plugin, version,
  * integrity } (same rules as services/werkstatt/signing.ts, which checks the signature in the app).

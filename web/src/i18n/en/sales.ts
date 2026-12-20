@@ -262,7 +262,7 @@ export default {
   'Personen mit der Rolle „Leitung“ in diesem Team genehmigen.': 'People with the “Team lead” role in this team approve.',
   'Team wählen': 'Choose team',
   'Genehmigende dürfen eigene Angebote selbst genehmigen (sonst immer eine zweite Person)': 'Approvers may approve their own quotes (otherwise always a second person)',
-  'Gesendet wird ohne Genehmigung nichts – auch nicht über API-Schlüssel, MCP oder Workflows. Genehmigen geht nur angemeldet in HyperLevel.': 'Nothing is sent without approval – not via API keys, MCP or workflows either. Approving is only possible when signed in to HyperLevel.',
+  'Gesendet wird ohne Genehmigung nichts – auch nicht über API-Schlüssel, MCP oder Workflows. Genehmigen geht nur angemeldet in NeatoOS.': 'Nothing is sent without approval – not via API keys, MCP or workflows either. Approving is only possible when signed in to NeatoOS.',
   '{n} Angebote warten auf deine Genehmigung': { one: '{n} quote is waiting for your approval', other: '{n} quotes are waiting for your approval' },
   'Interne Genehmigung ist an': 'Internal approval is on',
   'Genehmigungsregel…': 'Approval rule…',

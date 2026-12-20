@@ -10,7 +10,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 
 The script asks for the domain and your admin e-mail, generates a strong admin password and `PGHL_SECRET`,
 writes `/opt/gohigh/.env` (mode 600), pulls the prebuilt image (or builds it from source if none is
-published) and starts HyperLevel with **Caddy** on ports 80/443. The first HTTPS request takes a few seconds
+published) and starts NeatoOS with **Caddy** on ports 80/443. The first HTTPS request takes a few seconds
 while Caddy fetches the Let's Encrypt certificate. Non-interactive:
 
 ```bash
@@ -18,7 +18,7 @@ GOHIGH_DOMAIN=crm.example.com GOHIGH_ADMIN_EMAIL=you@example.com bash install.sh
 ```
 
 Options: `GOHIGH_DIR` (install folder), `GOHIGH_REF` (branch or tag, e.g. `v0.0.18`), `GOHIGH_NO_CADDY=1`
-(you already have a reverse proxy – HyperLevel then listens on `127.0.0.1:4700`).
+(you already have a reverse proxy – NeatoOS then listens on `127.0.0.1:4700`).
 
 ## By hand
 
@@ -28,14 +28,14 @@ cp .env.example .env          # set PGHL_BASE_URL and PGHL_DOMAIN (and optionall
 docker compose --profile caddy up -d
 ```
 
-- Without the `caddy` profile HyperLevel is published on `127.0.0.1:4700` only – put your own proxy in front.
+- Without the `caddy` profile NeatoOS is published on `127.0.0.1:4700` only – put your own proxy in front.
 - `docker compose pull gohigh` before `up` uses the prebuilt multi-arch image (`GOHIGH_IMAGE`, default
   `ghcr.io/baisesystems/hyperlevel:latest`, pin e.g. `:0.0.18`) instead of building locally.
 - **Custom domains** for funnels, websites and client logins work automatically with Caddy: customers point
   their domain at the server, Caddy asks `GET /api/tls/ask?domain=…` and only requests certificates for
-  domains HyperLevel knows.
+  domains NeatoOS knows.
 - **Video-Studio:** `docker compose --profile caddy --profile openshorts up -d` builds and starts OpenShorts
-  next to HyperLevel (large CPU image, first build 10–20 min). Then *Agentur → Integrationen → OpenShorts* →
+  next to NeatoOS (large CPU image, first build 10–20 min). Then *Agentur → Integrationen → OpenShorts* →
   `http://openshorts:8000`. Details: [docs/video-studio.md](../video-studio.md).
 
 ## Updates
@@ -57,7 +57,7 @@ off the server, e.g.:
 docker compose cp gohigh:/data/backups ./gohigh-backups
 ```
 
-Restoring/moving: stop HyperLevel, copy the whole volume (or `pghl.db`, `uploads/`, `form-files/`, `secret`)
+Restoring/moving: stop NeatoOS, copy the whole volume (or `pghl.db`, `uploads/`, `form-files/`, `secret`)
 to the new server, start again.
 
 ## Notes

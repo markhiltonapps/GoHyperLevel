@@ -18,8 +18,10 @@ export interface Branding {
 
 export interface Session {
   user: { id: string; email: string; name: string; role: 'admin' | 'member'; permissions: string[] | null };
-  locations: { id: string; name: string; timezone: string }[];
+  locations: { id: string; name: string; timezone: string; currency?: string }[];
   locationId: string;
+  /** The installation's currency (PGHL_CURRENCY, else USD for English installs, else EUR) – a sub-account's own wins. */
+  currency_default?: string;
   branding: Branding;
   /** SaaS mode: the sub-account's plan state (areas the plan hides, billing banner); null = no plan. */
   saas?: { plan: unknown; blocked: string[]; banner: unknown } | null;
@@ -42,7 +44,7 @@ export function can(s: Pick<Session, 'user'> & { saas?: Session['saas']; hr?: Se
   return s.user.role === 'admin' || !s.user.permissions || s.user.permissions.includes(perm) || (perm === 'tasks' && s.user.permissions.includes('contacts'));
 }
 
-export const DEFAULT_BRANDING: Branding = { name: 'HyperLevel', logo_url: '', logo_dark_url: '', mark_url: '', mark_dark_url: '', show_name: '', favicon_url: '', color: '#2563eb', login_title: '', login_text: '', support_email: '' };
+export const DEFAULT_BRANDING: Branding = { name: 'NeatoOS', logo_url: '', logo_dark_url: '', mark_url: '', mark_dark_url: '', show_name: '', favicon_url: '', color: '#2563eb', login_title: '', login_text: '', support_email: '' };
 
 /** Puts the agency's name, colour and icon on the page. */
 export function applyBranding(b: Branding) {

@@ -2,7 +2,7 @@
 
 # Service: Tickets, SLAs, Wissensdatenbank, Umfragen & Health-Score
 
-Der Helpdesk von HyperLevel – vergleichbar mit dem HubSpot Service Hub. Menü **Service** mit *Tickets*, *Wissensdatenbank* und *Umfragen*; Einstellungen unter **Einstellungen → Service**. Rechte: Bereich **Service** (Kunden-Logins brauchen den Haken „Service“); die Service-Einstellungen gehören zum Bereich *Einstellungen*, Health-Scores zu *Kontakte*. Im SaaS-Modus muss der Tarif den Bereich „Service“ enthalten (bestehende Tarife bekommen ihn nicht automatisch – unter Agentur → SaaS → Tarif anhaken).
+Der Helpdesk von NeatoOS – vergleichbar mit dem HubSpot Service Hub. Menü **Service** mit *Tickets*, *Wissensdatenbank* und *Umfragen*; Einstellungen unter **Einstellungen → Service**. Rechte: Bereich **Service** (Kunden-Logins brauchen den Haken „Service“); die Service-Einstellungen gehören zum Bereich *Einstellungen*, Health-Scores zu *Kontakte*. Im SaaS-Modus muss der Tarif den Bereich „Service“ enthalten (bestehende Tarife bekommen ihn nicht automatisch – unter Agentur → SaaS → Tarif anhaken).
 
 Keine Zugangsdaten nötig: Antworten laufen über den eingerichteten Versand (Einstellungen → E-Mail & SMS, Kanäle für WhatsApp), E-Mail → Ticket über eine Weiterleitung an eine Webhook-URL.
 
@@ -28,9 +28,9 @@ Ein Ticket hat Betreff, Beschreibung, **Status** (Stufe einer Ticket-Pipeline), 
 | Anrufe | Ticket-Knopf in der Anrufliste – mit Voicemail-Transkript, Anruf verknüpft. |
 | API / MCP / Workflow | `POST /api/tickets`, `ghl_create_ticket`, Workflow-Aktion **Ticket anlegen**. |
 
-**Antworten im Ticket** gehen über den normalen Versand (E-Mail, SMS, Live-Chat, WhatsApp) an den Kontakt, erscheinen auch in Konversationen und tragen bei E-Mail `[Ticket #123]` im Betreff. Antwortet der Kunde (mit dieser Nummer oder auf jedem Kanal, solange ein Ticket offen ist), landet die Nachricht im Ticket; *Wartet auf Kunde* und *Gelöst* springen dann zurück auf *In Bearbeitung*. Optional schickt HyperLevel eine **Eingangsbestätigung** (Einstellungen → Service → Antworten).
+**Antworten im Ticket** gehen über den normalen Versand (E-Mail, SMS, Live-Chat, WhatsApp) an den Kontakt, erscheinen auch in Konversationen und tragen bei E-Mail `[Ticket #123]` im Betreff. Antwortet der Kunde (mit dieser Nummer oder auf jedem Kanal, solange ein Ticket offen ist), landet die Nachricht im Ticket; *Wartet auf Kunde* und *Gelöst* springen dann zurück auf *In Bearbeitung*. Optional schickt NeatoOS eine **Eingangsbestätigung** (Einstellungen → Service → Antworten).
 
-**Textbausteine** mit Platzhaltern: `{{contact.first_name}}`, `{{contact.name}}`, `{{ticket.number}}`, `{{ticket.subject}}`, `{{ticket.status}}`, `{{agent.name}}`, `{{location.name}}` (Fallback: `{{contact.first_name|du}}`). Beim Schreiben schlägt HyperLevel passende **Hilfe-Artikel** vor (Klick fügt Titel und Link ein).
+**Textbausteine** mit Platzhaltern: `{{contact.first_name}}`, `{{contact.name}}`, `{{ticket.number}}`, `{{ticket.subject}}`, `{{ticket.status}}`, `{{agent.name}}`, `{{location.name}}` (Fallback: `{{contact.first_name|du}}`). Beim Schreiben schlägt NeatoOS passende **Hilfe-Artikel** vor (Klick fügt Titel und Link ein).
 
 ### Zuweisung
 
@@ -76,7 +76,7 @@ Der Score wird neu berechnet, sobald sich etwas Relevantes tut (Ticket, Bewertun
 
 **Berichte** (Menü *Berichte*): Quellen *Tickets* (Status/Stufe, Status-Art, Priorität, Kategorie, Quelle, Zuständig, Team, Pipeline, Tags, Erstellt/Erste Antwort/Gelöst/Geschlossen am, erste Antwort und Lösungszeit in Minuten, SLA verletzt – gesamt, erste Antwort, Lösung –, CSAT; Kennzahlen SLA-Quote, Lösungsquote, Ø erste Antwort, Ø Lösungszeit), *Zufriedenheit (CSAT)* (Bewertung, zufrieden ja/nein, Kommentar, Zuständig; Ø Bewertung, Anteil zufrieden), *Weiterempfehlung (NPS)* (Bewertung, Promotor/Passiv/Kritiker, Umfrage; NPS) und *Kunden-Health-Score* (Score, Ampel, Veränderung) – jeweils mit Kontaktfeldern. Rechte: Bereich *Service* (Health-Score: *Kontakte*).
 
-**HubSpot-Import** (*Einstellungen → Import*, Teil „Tickets“): HubSpot-Tickets werden zu HyperLevel-Tickets – Pipeline nach Namen (sonst die erste), Stufe nach Namen oder Bedeutung („New“ → Neu, „Waiting on contact“ → Wartet auf Kunde, „Waiting on us“ → In Bearbeitung, „Closed“ → Geschlossen), Priorität LOW/MEDIUM/HIGH/URGENT → niedrig/normal/hoch/dringend, Owner und Kontakt wie beim übrigen Import, Original-Erstelldatum. Ein zweiter Lauf aktualisiert statt zu verdoppeln (HubSpot-ID am Ticket). Importierte Tickets bekommen keine SLA-Fristen und lösen keine Workflows aus.
+**HubSpot-Import** (*Einstellungen → Import*, Teil „Tickets“): HubSpot-Tickets werden zu NeatoOS-Tickets – Pipeline nach Namen (sonst die erste), Stufe nach Namen oder Bedeutung („New“ → Neu, „Waiting on contact“ → Wartet auf Kunde, „Waiting on us“ → In Bearbeitung, „Closed“ → Geschlossen), Priorität LOW/MEDIUM/HIGH/URGENT → niedrig/normal/hoch/dringend, Owner und Kontakt wie beim übrigen Import, Original-Erstelldatum. Ein zweiter Lauf aktualisiert statt zu verdoppeln (HubSpot-ID am Ticket). Importierte Tickets bekommen keine SLA-Fristen und lösen keine Workflows aus.
 
 ## API, MCP & Ereignisse
 

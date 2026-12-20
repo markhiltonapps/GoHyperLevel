@@ -1,4 +1,4 @@
-// Forwards a second public address (the websites-only address, PGHL_SITES_URL) to the HyperLevel app over the private network.
+// Forwards a second public address (the websites-only address, PGHL_SITES_URL) to the NeatoOS app over the private network.
 // Railway gives each service one *.up.railway.app name; this tiny service is the second one. It keeps the Host header, so the
 // app knows the request came in on the websites address (core/domains.ts) – no logins there, only website paths, no sandbox.
 // No dependencies: node proxy.mjs, with TARGET_HOST (e.g. hyperlevel.railway.internal) and TARGET_PORT (the app's PORT).

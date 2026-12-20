@@ -262,7 +262,7 @@ export default {
   'Personen mit der Rolle „Leitung“ in diesem Team genehmigen.': 'Aprueban las personas con el rol “Líder de equipo” de este equipo.',
   'Team wählen': 'Elige un equipo',
   'Genehmigende dürfen eigene Angebote selbst genehmigen (sonst immer eine zweite Person)': 'Quienes aprueban pueden aprobar sus propios presupuestos (si no, siempre una segunda persona)',
-  'Gesendet wird ohne Genehmigung nichts – auch nicht über API-Schlüssel, MCP oder Workflows. Genehmigen geht nur angemeldet in HyperLevel.': 'Sin aprobación no se envía nada, tampoco mediante claves de API, MCP o workflows. Solo se puede aprobar con la sesión iniciada en HyperLevel.',
+  'Gesendet wird ohne Genehmigung nichts – auch nicht über API-Schlüssel, MCP oder Workflows. Genehmigen geht nur angemeldet in NeatoOS.': 'Sin aprobación no se envía nada, tampoco mediante claves de API, MCP o workflows. Solo se puede aprobar con la sesión iniciada en NeatoOS.',
   '{n} Angebote warten auf deine Genehmigung': { one: '{n} presupuesto espera tu aprobación', other: '{n} presupuestos esperan tu aprobación' },
   'Interne Genehmigung ist an': 'La aprobación interna está activada',
   'Genehmigungsregel…': 'Regla de aprobación…',

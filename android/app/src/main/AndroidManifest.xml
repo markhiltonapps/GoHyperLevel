@@ -96,7 +96,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
-            android:label="HyperLevel"
+            android:label="NeatoOS"
             android:taskAffinity=""
             android:theme="@style/Theme.GoHigh.Translucent"
             android:windowSoftInputMode="adjustResize" />

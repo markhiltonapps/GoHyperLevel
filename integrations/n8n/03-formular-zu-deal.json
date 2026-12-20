@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: Formular → Opportunity",
+  "name": "NeatoOS: Formular → Opportunity",
   "nodes": [
     {
       "parameters": {
@@ -42,7 +42,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       }
     }

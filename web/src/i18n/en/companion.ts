@@ -20,9 +20,9 @@ export default {
   Sprechen: 'Voice',
   'Check-ins': 'Check-ins',
   'Wer antwortet': 'Who answers',
-  'Der Companion ist der HyperLevel Agent oder einer deiner KI-Agenten – mit seinen Werkzeugen, Rechten, Bestätigungen und dem Protokoll. Er entscheidet auch, wer Aufgaben aus dem Fokus-Modus erledigt.': 'The companion is the HyperLevel Agent or one of your AI agents – with its tools, permissions, confirmations and audit log. It also decides who does the tasks you give in focus mode.',
-  'Eingebauter Assistent – HyperLevel Agent (Standard)': 'Built-in assistant – HyperLevel Agent (default)',
-  'Der gewählte Agent ist nicht mehr verfügbar – bis du einen anderen wählst, antwortet der HyperLevel Agent.': 'The chosen agent is no longer available – the HyperLevel Agent answers until you pick another one.',
+  'Der Companion ist der NeatoOS Agent oder einer deiner KI-Agenten – mit seinen Werkzeugen, Rechten, Bestätigungen und dem Protokoll. Er entscheidet auch, wer Aufgaben aus dem Fokus-Modus erledigt.': 'The companion is the NeatoOS Agent or one of your AI agents – with its tools, permissions, confirmations and audit log. It also decides who does the tasks you give in focus mode.',
+  'Eingebauter Assistent – NeatoOS Agent (Standard)': 'Built-in assistant – NeatoOS Agent (default)',
+  'Der gewählte Agent ist nicht mehr verfügbar – bis du einen anderen wählst, antwortet der NeatoOS Agent.': 'The chosen agent is no longer available – the NeatoOS Agent answers until you pick another one.',
   Name: 'Name',
   'So heißt dein Assistent – überall in der App, im Agent-Panel und beim Weckwort. Leer = {name}.': 'What your assistant is called – everywhere in the app, in the agent panel and in the wake word. Empty = {name}.',
   Avatar: 'Avatar',
@@ -43,8 +43,8 @@ export default {
   Weckwort: 'Wake word',
   'Auf „{phrase}“ hören – auf diesem Gerät': 'Listen for “{phrase}” – on this device',
   'Leer = „Hey“ und der Name.': 'Empty = “Hey” and the name.',
-  'Das Weckwort nutzt die Spracherkennung deines Browsers – nur auf diesem Gerät und nur, solange der Tab sichtbar ist. In Chrome und Edge geht der Ton dafür an den Browser-Hersteller (Google bzw. Microsoft), in Safari an Apple. HyperLevel bekommt nur den Text nach dem Weckwort; aufgenommen oder gespeichert wird nichts. Solange es zuhört, zeigt der Knopf am Rand ein grünes Ohr – ein Klick schaltet es aus.':
-    'The wake word uses your browser’s speech recognition – only on this device and only while the tab is visible. In Chrome and Edge the audio goes to the browser’s maker for that (Google or Microsoft), in Safari to Apple. HyperLevel only gets the text after the wake word; nothing is recorded or stored. While it listens, the edge button shows a green ear – one click turns it off.',
+  'Das Weckwort nutzt die Spracherkennung deines Browsers – nur auf diesem Gerät und nur, solange der Tab sichtbar ist. In Chrome und Edge geht der Ton dafür an den Browser-Hersteller (Google bzw. Microsoft), in Safari an Apple. NeatoOS bekommt nur den Text nach dem Weckwort; aufgenommen oder gespeichert wird nichts. Solange es zuhört, zeigt der Knopf am Rand ein grünes Ohr – ein Klick schaltet es aus.':
+    'The wake word uses your browser’s speech recognition – only on this device and only while the tab is visible. In Chrome and Edge the audio goes to the browser’s maker for that (Google or Microsoft), in Safari to Apple. NeatoOS only gets the text after the wake word; nothing is recorded or stored. While it listens, the edge button shows a green ear – one click turns it off.',
   'Dieser Browser hat keine eigene Spracherkennung (z. B. Firefox) – das Weckwort gibt es hier nicht. Der Knopf am Rand und Alt+J funktionieren trotzdem.': 'This browser has no speech recognition of its own (e.g. Firefox) – the wake word is not available here. The edge button and Alt+J still work.',
   Tastenkürzel: 'Shortcut',
   'Alt+J: gedrückt halten zum Sprechen, kurz drücken für freihändig': 'Alt+J: hold to talk, press briefly for hands-free',

@@ -216,7 +216,7 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
             )}
           </div>
           {preset.wire === 'http' && (
-            <Field label={t('Webhook-Geheimnis (optional)')} hint={t('{v0}Damit prüft HyperLevel die Signatur von Rückmeldungen des Anbieters (bei kie.ai der „webhookHmacKey“). Verschlüsselt gespeichert, nie wieder angezeigt.', { v0: conn?.webhook_secret_set ? (t('Hinterlegt – leer lassen, um es zu behalten.') + ' ') : '' })}>
+            <Field label={t('Webhook-Geheimnis (optional)')} hint={t('{v0}Damit prüft NeatoOS die Signatur von Rückmeldungen des Anbieters (bei kie.ai der „webhookHmacKey“). Verschlüsselt gespeichert, nie wieder angezeigt.', { v0: conn?.webhook_secret_set ? (t('Hinterlegt – leer lassen, um es zu behalten.') + ' ') : '' })}>
               <Input type="password" autoComplete="off" value={f.webhook_secret} onChange={(v) => set({ webhook_secret: v })} />
             </Field>
           )}

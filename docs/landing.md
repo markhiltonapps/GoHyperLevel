@@ -24,7 +24,7 @@ PGHL_CLOUD_WAITLIST=1                # optional: cloud waitlist mode – automat
 sub-domain – is sent to `/app`, so no client ever sees the project's marketing page. Website and help-centre domains are
 rewritten to their site before routing and are not affected.
 
-**The product name** comes from *Agentur → Branding*; the shipped default ("HyperLevel") shows as **HyperLevel**. There is
+**The product name** comes from *Agentur → Branding*; the shipped default ("NeatoOS") shows as **NeatoOS**. There is
 no separate brand variable. **The mark** (`web/public/icon.svg`) stands wherever the brand shows: header, footer, the app
 download buttons, the favicon (`/icon.svg`, `/favicon.ico`, `apple-touch-icon.png`) and the social cards – never a bare letter.
 
@@ -75,7 +75,7 @@ The home page leads with the agentic side, in this order:
    tested on real hardware.
 9. **Replaces your stack** – per function the tools it replaces (plain text chips, no logos), the
    cheapest entry price in the vendor's currency, and *Inklusive* / ◐ *Teilweise* (with the limit as a note, e.g. "no
-   listings management") / *Nur bei HyperLevel*; a total bar ("your tool stack" per currency – dollars are not
+   listings management") / *Nur bei NeatoOS*; a total bar ("your tool stack" per currency – dollars are not
    converted unless the research brings an ECB-based total with its source) against "€0 self-hosted · from €49.99 cloud".
    Stacked cards on phones. From `web/public/landing/replaces.json`; left out while the file is missing.
 10. **Savings calculator** – two modes: a *typical tool mix* (HubSpot Starter, ClickFunnels, Kajabi, Calendly,
@@ -91,7 +91,7 @@ The home page leads with the agentic side, in this order:
    maintains the data, AI optional, own subscription).
 12. **Apps** – the Android APK from this server (`/downloads/hyperlevel.apk`, version, size and SHA-256 from the latest upload,
    QR code to `/android`, how to allow unknown sources), the iPhone/iPad web app (add to home screen, what works) and XR
-   headsets and display glasses (a short card pointing to the XR spotlight). The download buttons carry the HyperLevel
+   headsets and display glasses (a short card pointing to the XR spotlight). The download buttons carry the NeatoOS
    mark (`/icon.svg`); the iPhone/iPad card says there is no native iOS app yet. No
    store badges: neither app is in a store. The Android robot is used under CC BY 3.0 (attribution in the footer and in
    NOTICE); iPhone/iPad get a neutral device icon, never the Apple logo.
@@ -140,7 +140,7 @@ Everything on the page must be backed by the code or a dated source. When someth
 | Texts (DE + EN) | `server/services/landing-copy.ts` and `landing-agentic-copy.ts` – one interface each, so a missing translation is a type error | – |
 
 Rules the copy follows: factual comparative advertising (no logos of other vendors, no claims that cannot be shown, every
-price with source and date, the disclaimer under every comparison and in the footer: *HyperLevel is an independent
+price with source and date, the disclaimer under every comparison and in the footer: *NeatoOS is an independent
 open-source project and is not affiliated with HighLevel Inc. or the other vendors named*). Gaps are said plainly: SaaS
 mode is part of self-hosting, not of the cloud; our branded app is an installable web app plus a self-built Android APK,
 not a store app; the HighLevel importer moves contacts, custom fields, tags, pipelines, deals, calendars and appointments,
@@ -190,12 +190,12 @@ MCP row says that other vendors have MCP servers too.
 
 ## Images
 
-`npm run landing:assets` (after `npm run build`) seeds a fictional demo, sets the product name to HyperLevel, takes
+`npm run landing:assets` (after `npm run build`) seeds a fictional demo, sets the product name to NeatoOS, takes
 the four hero screens at 1440×900 (`shot-workflow|inbox|funnel|pipeline.webp`) plus `shot-jarvis.webp` (focus mode with
 the assistant's briefing, first in the hero), `shot-academy.webp` (the Academy with a running tour – in German, like its tours),
 `shot-themes.webp` (four looks side by side: standard, dark with duotone icons, area colours, a white-label logo) and
 `shot-xr.webp` (a board in the 3D preview), converts them to WebP in Chromium (each well under 250 KB), renders the social
-cards `og-en.png` and `og-de.png` (1200×630, the page's own font, the HyperLevel mark and the tagline) plus
+cards `og-en.png` and `og-de.png` (1200×630, the page's own font, the NeatoOS mark and the tagline) plus
 `og-waitlist-en.png` and `og-waitlist-de.png` for the cloud waitlist mode ("Cloud bald verfügbar", no cloud price), and
 refreshes `stats.json` (`--no-shots`: only the cards and the stats). Every screenshot is shown only while its file exists, at
 the width and height read from the file's header; a picture that fails to load anyway hides its figure (the page's script),
@@ -210,9 +210,9 @@ big soft panel each. The look is a layer (`server/services/landing-theme.ts`) ov
 formerly dark boxes become light by re-scoping the colour variables inside them.
 
 Under the hero text stands a crowd (`server/services/landing-crowd.ts`): 41 people in three rows drawn from 20 Open Peeps
-(CC0) in `web/public/landing/peeps/`, light grey, with the HyperLevel mark above them. The page script picks a person near
+(CC0) in `web/public/landing/peeps/`, light grey, with the NeatoOS mark above them. The page script picks a person near
 the middle, runs a dashed line with a blue pulse from the mark to them, brings them into full contrast and types two lines in
-a bubble: what bothers them about their CRM and tools today, then what HyperLevel does about it (numbers of tools, triggers
+a bubble: what bothers them about their CRM and tools today, then what NeatoOS does about it (numbers of tools, triggers
 and actions from the running code); the person keeps a check mark. It pauses while the crowd is off screen or the tab is
 hidden. With reduced motion one answer stands still; without the script the crowd stands still. The dialogues are in a list
 for screen readers, the crowd itself is `aria-hidden`. The dialogues live in `landing-crowd.ts` (de/en) – only claims the

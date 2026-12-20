@@ -2,7 +2,7 @@
 
 # Self-hosting
 
-> Step-by-step guides for every way to run HyperLevel (Docker, Coolify, Railway/Render, Hostinger, plain Node): [docs/deploy/](deploy/README.md). Every variable with an explanation: [`.env.example`](../.env.example).
+> Step-by-step guides for every way to run NeatoOS (Docker, Coolify, Railway/Render, Hostinger, plain Node): [docs/deploy/](deploy/README.md). Every variable with an explanation: [`.env.example`](../.env.example).
 
 ## Environment
 
@@ -15,12 +15,13 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | `PGHL_BASE_URL` | Public address for links in e-mails (booking, invoice, unsubscribe). **Set it.** |
 | `PGHL_DOMAIN` | Domain for the bundled Caddy (`docker compose --profile caddy`) and the Traefik example; set by `scripts/install.sh` |
 | `PGHL_TIMEZONE` | Time zone of the first sub-account and of the demo reset (default `Europe/Berlin`) |
-| `PGHL_CONTENT_LANGUAGE` | Language of the content HyperLevel creates and shows to visitors – website templates, AI-built websites, the chat window, public forms, voice defaults: `en` or `de`. With `en`, the install's visitor pages (booking, invoices, quotes, portal, store, message pages) and the error answers of its public endpoints are English too. Each sub-account can override it under Settings → Company → "Language of new content". Unset: German, or English when the person working in the app uses it in English |
+| `PGHL_CONTENT_LANGUAGE` | Language of the content NeatoOS creates and shows to visitors – website templates, AI-built websites, the chat window, public forms, voice defaults: `en` or `de`. With `en`, the install's visitor pages (booking, invoices, quotes, portal, store, message pages) and the error answers of its public endpoints are English too. Each sub-account can override it under Settings → Company → "Language of new content". Unset: German, or English when the person working in the app uses it in English |
 | `PGHL_DATA_DIR` | Database, uploads, keys (default `./data`, `/data` in the container) |
 | `PORT`, `PGHL_PORT` | Port (default 4700) |
 | `PGHL_HOST`, `PGHL_WEB_DIR` | Listen address (default `127.0.0.1`, `0.0.0.0` with `PGHL_BEHIND_PROXY=1`) and folder of the built interface (default `./dist-web`) |
 | `PGHL_BEHIND_PROXY=1` | Listen on `0.0.0.0` and trust `X-Forwarded-For` (behind Traefik/Caddy) |
 | `PGHL_PROXY_HOPS` | How many proxies append to `X-Forwarded-For` (default 1; e.g. 2 with Cloudflare in front of Traefik). The visitor's address is the entry your own proxy appended – never one the browser sent |
+| `PGHL_CURRENCY` | Currency for money values (ISO code such as `USD`, `EUR`, `GBP`); default USD when `PGHL_CONTENT_LANGUAGE=en`, else EUR. Each sub-account can choose its own under *Settings → Company → Currency* |
 | `PGHL_SITES_URL` | Optional second address for websites only – sites without their own domain live there, unsandboxed, with no logins (see [docs/livechat-voice.md](livechat-voice.md#websites-only-address-pghl_sites_url)) |
 | `PGHL_TICK_MS` | Clock for waits, reminders, scheduled campaigns and syncs (default 15000; `0` = off) |
 | `PGHL_VERSION`, `PGHL_BUILD` | For image builders only: the version that error reports name (default: `version` from `package.json`), and a build id appended as `+<build>` ([docs/bug-reports.md](bug-reports.md)) |
@@ -57,7 +58,7 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | `PGHL_ALERT_EMAIL`, `PGHL_ALERT_WEBHOOK`, `PGHL_ALERT_PUSH` | Alerts on low disk space, a stale backup, stuck background jobs and many server errors: recipients (default all admins), a webhook for ntfy, Slack, Discord, Telegram or JSON, `0` = no push to admins ([docs/backups.md](backups.md#uptime-and-alerts)) |
 | `PGHL_STATUS_PAGE` | Public status page `/status` with 90 days of uptime and incidents: `1` = on, `0` = off (default: on in cloud mode) – [docs/backups.md](backups.md#status-page) |
 | `PGHL_SLOW_REQUEST_MS`, `PGHL_SLOW_QUERY_MS`, `PGHL_SQLITE_CACHE_MB`, `PGHL_SQLITE_MMAP_MB`, `PGHL_RESULT_CACHE` | Performance: threshold for the slow-request log (default 300 ms), query timing (off), SQLite cache (32 MB) and mmap (256 MB), read cache off (`0`) – shown under *Agency → System*, server sizing in [docs/performance.md](performance.md) |
-| `PGHL_DEMO_MODE=1` | Public demo: fictional data in an **empty** data folder, regular resets (`PGHL_DEMO_RESET_HOURS`, e.g. `3,11,19`, else `PGHL_DEMO_RESET_HOUR`, default 3 o'clock), public pages only visible inside the demo, nothing leaves the server, demo login (`PGHL_DEMO_EMAIL`/`PGHL_DEMO_PASSWORD`, default `demo@example.com`/`demo1234`), the demo's product name `PGHL_DEMO_BRAND` (default “HyperLevel” → “HyperLevel Demo”) – [docs/demo-mode.md](demo-mode.md) |
+| `PGHL_DEMO_MODE=1` | Public demo: fictional data in an **empty** data folder, regular resets (`PGHL_DEMO_RESET_HOURS`, e.g. `3,11,19`, else `PGHL_DEMO_RESET_HOUR`, default 3 o'clock), public pages only visible inside the demo, nothing leaves the server, demo login (`PGHL_DEMO_EMAIL`/`PGHL_DEMO_PASSWORD`, default `demo@example.com`/`demo1234`), the demo's product name `PGHL_DEMO_BRAND` (default “NeatoOS” → “NeatoOS Demo”) – [docs/demo-mode.md](demo-mode.md) |
 | `PGHL_CLOUD_MODE=1` | Hosted cloud version on this instance: pricing page `/cloud`, sign-up `/start`, Stripe billing, operator console under *Agency → Cloud* (default off) – [docs/cloud.md](cloud.md) |
 | `PGHL_CLOUD_SITES_DOMAIN` | Cloud mode: a separate domain for customers' websites (`<slug>.<domain>`, DNS `*.<domain>` to the server) – customer websites never run under the login address, customers' own domains only after the TXT record ([docs/cloud.md](cloud.md#customer-sites-their-own-origin-and-verified-domains)) |
 | `PGHL_CLOUD_DOMAIN`, `PGHL_CLOUD_TRIAL_DAYS`, `PGHL_CLOUD_CARD_REQUIRED` | Cloud mode: customers get `<name>.<domain>` (empty: all use `PGHL_BASE_URL`), trial in days (0–90, default 14) and whether Stripe asks for a card at sign-up (`1`/`0`); the last two can be changed in the console |
@@ -114,7 +115,7 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | `PGHL_PROJECT_FILES_MB` | Project files (instructions, knowledge files and repo files Claude stores over MCP): storage per sub-account in MB (default 1024, `0` = no own limit; in the cloud the plan's media storage counts as well) – see [docs/ai-tools.md](ai-tools.md#project-files) |
 | `PGHL_CONTACT_DOCS_MB` | Documents on a contact and attachments to notes: storage per sub-account in MB (default 2048, `0` = no limit; at most 8 MB per file) – see [docs/sales.md](sales.md#crm-housekeeping) |
 | `PGHL_APPS_ORIGIN` | AI Studio: a separate host for published apps, e.g. `https://apps.example.com` (DNS to this server; only `/apps/<address>/` answers there, no cookies of the app) – without the variable they live under the installation's address – [docs/ai-studio.md](ai-studio.md#publish) |
-| `PGHL_UMZUG_MAX_MB` | Optional: the largest export file for a switch-over in MB (default 50, at most 500) – see [Switching to HyperLevel](#switching-to-hyperlevel) |
+| `PGHL_UMZUG_MAX_MB` | Optional: the largest export file for a switch-over in MB (default 50, at most 500) – see [Switching to NeatoOS](#switching-to-neatoos) |
 
 ### Android, domains, partner links, screenshots
 
@@ -150,8 +151,8 @@ The team chat ([docs/team-chat.md](team-chat.md)), the shared canvas boards and 
 ([docs/living-boards.md](living-boards.md)) keep one Server-Sent Events connection per open tab
 (`/api/team-chat/stream`, `/api/canvas/<id>/stream`, `/api/boards/<id>/stream`). Caddy and Traefik pass
 them through without any setup. With nginx these paths need `proxy_buffering off;` and a generous
-`proxy_read_timeout` (HyperLevel sends a heartbeat every 20 seconds). If the connection is blocked, the
-chat keeps working – messages then only appear after sending or reloading. One HyperLevel process serves all streams
+`proxy_read_timeout` (NeatoOS sends a heartbeat every 20 seconds). If the connection is blocked, the
+chat keeps working – messages then only appear after sending or reloading. One NeatoOS process serves all streams
 (up to 600 open, 8 per person); the chat's files live under `data/teamchat-files` and are part of the backup.
 
 ## Own domains
@@ -159,9 +160,9 @@ chat keeps working – messages then only appear after sending or reloading. One
 Funnels can get their own domain (funnel → settings & domain). The app recognises the domain from the `Host` header and serves the funnel at `/`. For HTTPS the proxy has to know the domain:
 
 - **Traefik:** extend the rule in the labels: ``traefik.http.routers.pghl.rule=Host(`crm.example.com`) || Host(`www.my-site.com`)`` and recreate the container.
-- **Caddy** (`docker compose --profile caddy`): nothing to do – [`deploy/caddy/Caddyfile`](../deploy/caddy/Caddyfile) fetches certificates on the first request (`on_demand_tls`) and first asks `GET /api/tls/ask?domain=…` whether HyperLevel knows the domain (funnel/website domain with its `www` partner, agency or customer login domain).
+- **Caddy** (`docker compose --profile caddy`): nothing to do – [`deploy/caddy/Caddyfile`](../deploy/caddy/Caddyfile) fetches certificates on the first request (`on_demand_tls`) and first asks `GET /api/tls/ask?domain=…` whether NeatoOS knows the domain (funnel/website domain with its `www` partner, agency or customer login domain).
 
-**`robots.txt` and `favicon.ico`:** On the app's domain (and agency/customer login domains) HyperLevel serves its own `robots.txt` – public pages (websites under `/p/`, forms, booking and webinar pages, help centre, communities) are allowed, `/app`, `/api/` and every personal or one-time link (invoices, quotes, contracts, tracking, unsubscribe and confirmation links, member area; list in `server/modules/root-files.ts`) are blocked. `/favicon.ico` serves the app icon from the build. Websites on their own domain keep their own `robots.txt` and `sitemap.xml`.
+**`robots.txt` and `favicon.ico`:** On the app's domain (and agency/customer login domains) NeatoOS serves its own `robots.txt` – public pages (websites under `/p/`, forms, booking and webinar pages, help centre, communities) are allowed, `/app`, `/api/` and every personal or one-time link (invoices, quotes, contracts, tracking, unsubscribe and confirmation links, member area; list in `server/modules/root-files.ts`) are blocked. `/favicon.ico` serves the app icon from the build. Websites on their own domain keep their own `robots.txt` and `sitemap.xml`.
 
 ## Domain agent
 
@@ -186,7 +187,7 @@ Without the agent (Traefik, Caddy, Dokploy…) own domains work the same way, yo
 ## Off-site backup, monitoring and status page
 
 The daily backup in `data/backups/` sits on the same disk as the app. For an emergency a copy belongs somewhere else:
-with the variables `PGHL_BACKUP_S3_*` and `PGHL_BACKUP_KEY` HyperLevel backs up hourly and encrypted to S3-compatible storage,
+with the variables `PGHL_BACKUP_S3_*` and `PGHL_BACKUP_KEY` NeatoOS backs up hourly and encrypted to S3-compatible storage,
 checks once a month by itself that the backup can be restored, and restores with `npm run backup:restore -- latest --files`
 into a separate folder. For external monitoring (UptimeRobot, Better Stack, Uptime Kuma) use
 `/healthz?strict=1`; alerts go out by e-mail, push and webhook. Status under *Agency → System → Operations*. Guide:
@@ -216,28 +217,28 @@ On funnel domains `/chat/…`, `/s/…` (contracts), `/l/…` (trigger links) an
 
 ## Social planner (Postiz)
 
-The social planner publishes through a self-hosted [Postiz](https://github.com/gitroomhq/postiz-app). Postiz runs as a separate service (its own updates, its own licence AGPL-3.0); HyperLevel only uses its public API and takes over no Postiz code.
+The social planner publishes through a self-hosted [Postiz](https://github.com/gitroomhq/postiz-app). Postiz runs as a separate service (its own updates, its own licence AGPL-3.0); NeatoOS only uses its public API and takes over no Postiz code.
 
 1. In Postiz, create a key under **Settings → Public API**.
-2. In HyperLevel, **Agency → Integrations → Setup**: enter the Postiz address (e.g. `https://postiz.example.com`) and the key. Alternatively via the environment: `PGHL_POSTIZ_URL`, `PGHL_POSTIZ_KEY`.
+2. In NeatoOS, **Agency → Integrations → Setup**: enter the Postiz address (e.g. `https://postiz.example.com`) and the key. Alternatively via the environment: `PGHL_POSTIZ_URL`, `PGHL_POSTIZ_KEY`.
 3. Assign every Postiz channel to a sub-account. If a client connects a channel in the social planner themselves (“+ Connect channel”), the new channel is assigned to their sub-account automatically.
 
 Clients only see their own channels and posts, only agency admins see the Postiz address. Text posts for video platforms (YouTube, TikTok) and newsletters (Listmonk) are still planned directly in Postiz; clips from the [video studio](video-studio.md) also go to YouTube Shorts and TikTok. Postiz limits creating posts (30–90 per hour depending on the version); lists are cached briefly.
 
 ## Video studio (OpenShorts)
 
-The video studio cuts through an [OpenShorts](https://github.com/mutonby/openshorts) (MIT) – as a separate service next to HyperLevel or the hosted API of openshorts.app; HyperLevel only uses its REST API.
+The video studio cuts through an [OpenShorts](https://github.com/mutonby/openshorts) (MIT) – as a separate service next to NeatoOS or the hosted API of openshorts.app; NeatoOS only uses its REST API.
 
-1. `cd deploy/openshorts && cp .env.example .env` – set `GEMINI_API_KEY` (or `LLM_BASE_URL` to an OpenAI-compatible server) and `GOHIGH_NETWORK` (HyperLevel's Docker network, e.g. `gohigh_default`).
+1. `cd deploy/openshorts && cp .env.example .env` – set `GEMINI_API_KEY` (or `LLM_BASE_URL` to an OpenAI-compatible server) and `GOHIGH_NETWORK` (NeatoOS's Docker network, e.g. `gohigh_default`).
 2. `docker compose up -d --build` – CPU image, one job at a time, default 3 CPUs / 6 GB RAM and a lower CPU priority than the CRM, no open port. Expect 5–8 minutes per 8 minutes of video.
-3. In HyperLevel, **Agency → Integrations → Setup → OpenShorts**: address `http://openshorts:8000` → “Save & test”.
+3. In NeatoOS, **Agency → Integrations → Setup → OpenShorts**: address `http://openshorts:8000` → “Save & test”.
 
-HyperLevel has to be publicly reachable over https so that OpenShorts can send completion notices (otherwise only polling) and Postiz can fetch clips. Space: image about 4 GB, models about 1 GB, jobs depending on length (limited with `OUTPUT_MAX_GB`/`UPLOADS_MAX_GB`, retention `JOB_RETENTION_SECONDS`, template 7 days). Everything else: [video-studio.md](video-studio.md).
+NeatoOS has to be publicly reachable over https so that OpenShorts can send completion notices (otherwise only polling) and Postiz can fetch clips. Space: image about 4 GB, models about 1 GB, jobs depending on length (limited with `OUTPUT_MAX_GB`/`UPLOADS_MAX_GB`, retention `JOB_RETENTION_SECONDS`, template 7 days). Everything else: [video-studio.md](video-studio.md).
 
 ## Office (documents, spreadsheets, presentations, PDF)
 
 The *Office* area works without anything extra (files, versions, comments, the agent reading the text). Editing
-in the browser and agent editing/PDF export add optional open-source editors and engines – not in the HyperLevel image,
+in the browser and agent editing/PDF export add optional open-source editors and engines – not in the NeatoOS image,
 but via `docker compose -f docker-compose.yml -f deploy/office/docker-compose.office.yml up -d --build` (a separate Debian-based
 image with verified releases) or `deploy/office/install.sh` on the server. Variables, release files, security and
 limits: [docs/office.md](office.md#setup-server).
@@ -246,7 +247,7 @@ limits: [docs/office.md](office.md#setup-server).
 
 Nothing to install – no Zoom, no streaming server, no WebSockets. What matters is a public `https://` address in `PGHL_BASE_URL` (it is in every link of the confirmation and reminder e-mails), an e-mail/SMS sender in the sub-account, the running background clock (`PGHL_TICK_MS`: reminders and closing the sessions) and space in `data/webinars/` for uploaded videos. A reverse proxy has to let `PUT` bodies up to 8 MB and range requests through (nginx: `client_max_body_size 16m;` and `proxy_buffering off;` for `/w/`). HLS in Chrome/Firefox optionally needs the file `data/webinar-assets/hls.min.js`. Details, limits (`PGHL_WEBINAR_MAX_MB`) and the legal side (UWG, German unfair competition law): [docs/webinars.md](webinars.md#self-hosting).
 
-## Switching to HyperLevel
+## Switching to NeatoOS
 
 Nothing to install. To connect by key the server needs outgoing HTTPS to `<dc>.api.mailchimp.com`, `*.api-us1.com` or `*.activehosted.com`, `api.kit.com`, `api.kajabi.com`, `developers.teachable.com`, `api.infusionsoft.com`, `api.pipedrive.com` or `<company>.pipedrive.com`, `api.systeme.io`, `a.klaviyo.com`, `api.brevo.com`, `api.klicktipp.com`, `api.manychat.com`, `<subdomain>.zendesk.com`, `api.intercom.io` (EU: `api.eu.intercom.io`, Australia: `api.au.intercom.io`), your Salesforce org's My Domain address (`<name>.my.salesforce.com`), `www.zohoapis.<region>` and `accounts.zoho.<region>`, `api.monday.com`, `api.clickup.com`, `api.notion.com`, `api.airtable.com`, `api.typeform.com` (EU: `api.eu.typeform.com`), `api.calendly.com`, `api.lexware.io` and `my.sevdesk.de` – export files need no outside connection. A reverse proxy in front has to let `POST /api/umzug/files` bodies up to `PGHL_UMZUG_MAX_MB` through. Uploaded files live in `data/umzug/` (permissions 0600) and are deleted after the import, at the latest after 14 days; `data/` belongs in the backup as always. Details: [umzug.md](umzug.md).
 
@@ -319,7 +320,7 @@ How it works:
 
 **Afterwards:** a summary and next step (one more Claude call) are on the call (call list, button **AI transcript** with the whole conversation) and as an entry in conversations; on the contact a note with the transcript and a timeline entry. The workflow trigger **“AI call ended”** (filter by outcome: appointment booked, transferred, message, opportunity, task, booking link, questions answered, hung up, voicemail, limit, error) starts e.g. a thank-you SMS. Unknown callers are created as a contact; if they say their name, it is added (existing details are never overwritten).
 
-**Your own voice instead of the Twilio voice (optional):** under **Settings → Voice** set the phone path to “Own provider” – then ElevenLabs, OpenAI, Deepgram, Cartesia, Azure, Google or a local speech server speak and listen (your keys under *AI providers*). Live through a Twilio media stream (fast, callers can interrupt) needs a public `https://` address and a reverse proxy that passes WebSocket upgrades on `/hooks/twilio/stream/…` (Caddy: out of the box; nginx: `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`). Without it HyperLevel uses recording rounds; if a provider fails, Twilio keeps speaking. Everything else: [docs/voice.md](voice.md).
+**Your own voice instead of the Twilio voice (optional):** under **Settings → Voice** set the phone path to “Own provider” – then ElevenLabs, OpenAI, Deepgram, Cartesia, Azure, Google or a local speech server speak and listen (your keys under *AI providers*). Live through a Twilio media stream (fast, callers can interrupt) needs a public `https://` address and a reverse proxy that passes WebSocket upgrades on `/hooks/twilio/stream/…` (Caddy: out of the box; nginx: `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`). Without it NeatoOS uses recording rounds; if a provider fails, Twilio keeps speaking. Everything else: [docs/voice.md](voice.md).
 
 **Costs:** every conversation turn is one Claude call (purpose “AI phone agent” under AI assistant → usage & limit), plus one for the summary – with Sonnet 5.5 roughly one to two cents per turn (estimate at list price; knowledge and rules come from the prompt cache). Everything counts towards the AI assistant's monthly limit. Twilio additionally charges the call minutes, the speech recognition of `<Gather>` and the neural voices (per character) and, when transferring, the second leg – current prices in the Twilio console.
 
@@ -380,17 +381,17 @@ Rules assign e-mails to projects, e.g. “domain is sportbund.example → runnin
 
 ## Supabase mirror
 
-HyperLevel can continuously mirror its data into a Supabase (one direction only: HyperLevel → Supabase). That way other projects, SQL analyses or the Supabase MCP reach projects, contacts, deals, tasks, invoices and documents.
+NeatoOS can continuously mirror its data into a Supabase (one direction only: NeatoOS → Supabase). That way other projects, SQL analyses or the Supabase MCP reach projects, contacts, deals, tasks, invoices and documents.
 
 1. In Supabase, run once the SQL shown under **Agency → Integrations → Setup → Supabase mirror → “SQL for the tables”** (creates `public.ghl_projects`, `ghl_contacts`, `ghl_opportunities`, `ghl_tasks`, `ghl_invoices`, `ghl_docs` as well as `ghl_companies`, `ghl_object_records` and `ghl_associations` – after an update with new tables just run the SQL again; row level security without grants – only the service role key reads them).
 2. Enter the Supabase address (e.g. `https://db.your-domain.com`) and the **service role key**, “Save & test”.
-3. Changed rows are transferred every 10 minutes, everything once a night (rows deleted in HyperLevel are then removed in Supabase too). “Sync everything now” starts a full run immediately.
+3. Changed rows are transferred every 10 minutes, everything once a night (rows deleted in NeatoOS are then removed in Supabase too). “Sync everything now” starts a full run immediately.
 
 The key is stored encrypted and never returned to the browser.
 
 ## Todoist
 
-Task sync with your personal Todoist (both directions or only HyperLevel → Todoist): copy the token under Todoist → **Settings → Integrations → Developer** and save & test it under **Agency → Integrations → Setup → Todoist**. The default is **one** Todoist project “HyperLevel” with one section per sub-account – that also fits the free Todoist plan (max. 5 projects); alternatively one project per sub-account (Todoist Pro). No environment entry needed; the token is stored encrypted in the database. Tasks deleted in Todoist are only marked done here, never deleted. The optional webhook (`https://<domain>/hooks/todoist`, client secret from the Todoist App Console) only speeds things up – without it the sync runs every 3 minutes. Everything else: [todoist.md](todoist.md).
+Task sync with your personal Todoist (both directions or only NeatoOS → Todoist): copy the token under Todoist → **Settings → Integrations → Developer** and save & test it under **Agency → Integrations → Setup → Todoist**. The default is **one** Todoist project “NeatoOS” with one section per sub-account – that also fits the free Todoist plan (max. 5 projects); alternatively one project per sub-account (Todoist Pro). No environment entry needed; the token is stored encrypted in the database. Tasks deleted in Todoist are only marked done here, never deleted. The optional webhook (`https://<domain>/hooks/todoist`, client secret from the Todoist App Console) only speeds things up – without it the sync runs every 3 minutes. Everything else: [todoist.md](todoist.md).
 
 ## Member area (courses)
 
@@ -409,8 +410,8 @@ The community runs in the member area under `https://<domain>/portal/<sub-accoun
 
 ## Partner links
 
-Next to the providers' key fields HyperLevel shows **“Create account ↗”**. Some of these links are
-referral links of the HyperLevel maintainer – always labelled “Partner link” and routed through `/go/<provider>`
+Next to the providers' key fields NeatoOS shows **“Create account ↗”**. Some of these links are
+referral links of the NeatoOS maintainer – always labelled “Partner link” and routed through `/go/<provider>`
 (only one click counter per provider is stored). As the operator you decide: replace or turn them off under
 **Agency → Partner links**, set your own with `PGHL_REFERRALS` or turn all of them off with
 `PGHL_REFERRALS_DISABLED=1`. Details: [docs/referrals.md](referrals.md).

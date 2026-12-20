@@ -250,7 +250,7 @@ export function CloudSettingsForm() {
           Stripe {der.stripe_connected ? <span className="cloud-ok">{tx('verbunden')}</span> : <span className="cloud-todo">{tx('nicht verbunden')}</span>}
         </h3>
         <p className="muted small">
-          {tx('Den geheimen Schlüssel und das Webhook-Secret trägst du unter Agentur → SaaS → Einstellungen ein oder setzt sie als Umgebungsvariablen (')}<code>{tx('PGHL_CLOUD_STRIPE_SECRET_KEY')}</code>, <code>{tx('PGHL_CLOUD_STRIPE_WEBHOOK_SECRET')}</code>{tx('). Preise legt HyperLevel bei Stripe selbst an – du musst keine Produkte vorbereiten.')}
+          {tx('Den geheimen Schlüssel und das Webhook-Secret trägst du unter Agentur → SaaS → Einstellungen ein oder setzt sie als Umgebungsvariablen (')}<code>{tx('PGHL_CLOUD_STRIPE_SECRET_KEY')}</code>, <code>{tx('PGHL_CLOUD_STRIPE_WEBHOOK_SECRET')}</code>{tx('). Preise legt NeatoOS bei Stripe selbst an – du musst keine Produkte vorbereiten.')}
         </p>
         <Field label={tx('Webhook-Adresse in Stripe')}>
           <div className="row" style={{ flexWrap: 'nowrap' }}>

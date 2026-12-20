@@ -117,7 +117,7 @@ fun UpdateDialog(c: UpdateController) {
         title = { Text(if (c.forced) "Update erforderlich" else "Update verfügbar") },
         text = {
             Column {
-                Text("HyperLevel ${r.versionName} ist da." + (VersionCheck.sizeLabel(r.size)?.let { " ($it)" } ?: ""), style = MaterialTheme.typography.bodyLarge)
+                Text("NeatoOS ${r.versionName} ist da." + (VersionCheck.sizeLabel(r.size)?.let { " ($it)" } ?: ""), style = MaterialTheme.typography.bodyLarge)
                 if (!r.changelog.isNullOrBlank()) {
                     Spacer(Modifier.height(10.dp))
                     Text(

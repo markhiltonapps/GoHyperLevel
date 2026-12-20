@@ -1,5 +1,5 @@
 /*
- * HyperLevel A2UI renderer (A2UI 1.0, basic catalog subset) – draws an agent's interface description with plain DOM elements.
+ * NeatoOS A2UI renderer (A2UI 1.0, basic catalog subset) – draws an agent's interface description with plain DOM elements.
  * Used by the website chat (server/modules/livechat.ts) and the assistant panel (web/src/a2ui/A2uiView.tsx).
  *
  *   var h = HLA2UI.mount(element, messages, { send: function (clientMsg) { return Promise<serverMsgs[]> }, callAgent: function (clientMsg) { return Promise<serverMsg> } });

@@ -3,7 +3,7 @@
 const { baseUrl, compact } = require('./http');
 const { TRIGGERS, FILTER_FIELDS } = require('./definitions');
 
-/** One REST-hook trigger: Zapier subscribes its target URL, HyperLevel POSTs every matching event. */
+/** One REST-hook trigger: Zapier subscribes its target URL, NeatoOS POSTs every matching event. */
 const hookTrigger = (t) => ({
   key: t.key,
   noun: t.noun,

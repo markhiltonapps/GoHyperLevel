@@ -221,7 +221,7 @@ export default {
   'Den geheimen Schlüssel und das Webhook-Secret trägst du unter Agentur → SaaS → Einstellungen ein oder setzt sie als Umgebungsvariablen (': 'La clave secreta y el secreto del webhook se introducen en Agencia → SaaS → Configuración o se definen como variables de entorno (',
   'PGHL_CLOUD_STRIPE_SECRET_KEY': 'PGHL_CLOUD_STRIPE_SECRET_KEY',
   'PGHL_CLOUD_STRIPE_WEBHOOK_SECRET': 'PGHL_CLOUD_STRIPE_WEBHOOK_SECRET',
-  '). Preise legt HyperLevel bei Stripe selbst an – du musst keine Produkte vorbereiten.': '). HyperLevel crea los precios en Stripe por sí mismo – no tienes que preparar ningún producto.',
+  '). Preise legt NeatoOS bei Stripe selbst an – du musst keine Produkte vorbereiten.': '). NeatoOS crea los precios en Stripe por sí mismo – no tienes que preparar ningún producto.',
   'Webhook-Adresse in Stripe': 'Dirección del webhook en Stripe',
   'Ereignisse:': 'Eventos:',
   'Stripe Tax berechnet Umsatzsteuer automatisch (in Stripe unter Tax aktivieren)': 'Stripe Tax calcula el IVA automáticamente (actívalo en Stripe, en Tax)',

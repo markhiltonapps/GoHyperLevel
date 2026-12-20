@@ -1,6 +1,6 @@
 # Security policy
 
-HyperLevel stores customer data, credentials for e-mail, SMS, payment and AI providers, and runs on the
+NeatoOS stores customer data, credentials for e-mail, SMS, payment and AI providers, and runs on the
 public internet. We take security reports seriously and appreciate responsible disclosure.
 
 ## Reporting a vulnerability
@@ -36,23 +36,23 @@ is live – GitHub advisories are the preferred channel). This address is also t
 | Older `0.0.N` releases | ❌ please update |
 | Android app: latest `1.0.x` from your server's `/downloads/hyperlevel.apk` | ✅ |
 
-Only the **latest release** receives security fixes. HyperLevel releases often (`0.0.N`, one step per
+Only the **latest release** receives security fixes. NeatoOS releases often (`0.0.N`, one step per
 production deploy); please update before reporting and keep your installation current
 (`docker compose pull && docker compose up -d`).
 
 ## Scope
 
-In scope: the HyperLevel server and web app in this repository, the Android app in `android/`, the Docker
+In scope: the NeatoOS server and web app in this repository, the Android app in `android/`, the Docker
 image, the install script and the example deployment files.
 
-Out of scope: third-party services HyperLevel connects to (Stripe, Twilio, Meta, Google, Anthropic, Postiz,
+Out of scope: third-party services NeatoOS connects to (Stripe, Twilio, Meta, Google, Anthropic, Postiz,
 OpenShorts …), denial of service through sheer request volume, findings that require a compromised admin
 account or server, missing best-practice headers without a concrete impact, and the public demo instance's
 fictional data (it is reset nightly and cannot send anything).
 
 ## Hardening checklist for self-hosters
 
-- Serve HyperLevel only over HTTPS (the Caddy profile does this automatically) and keep `PGHL_BASE_URL`
+- Serve NeatoOS only over HTTPS (the Caddy profile does this automatically) and keep `PGHL_BASE_URL`
   exact – webhook signatures (Twilio, Meta, Stripe) depend on it.
 - Keep the data folder private and back it up: it holds the database and the `secret` that encrypts
   stored credentials (AES-256-GCM). Never commit `.env` or the data folder.

@@ -196,7 +196,7 @@ const TOOLS: Tool[] = [
     // File Uploads extension (beta): the client sends the bytes by upload, not through the chat (modules/mcp.ts → fileArgs).
     name: 'ghl_upload_file',
     title: 'Datei als Projektdatei hochladen',
-    description: `Lädt eine Datei des Nutzers (PDF, Bild, Tabelle, Audio …, bis ${FILE_MAX / MB} MB) als Projektdatei hoch – die Bytes gehen direkt an HyperLevel, nicht durch den Chat. path: Zielpfad wie „belege/rechnung-04.pdf“ (Standard: der Dateiname). Ohne Datei-Upload-Unterstützung der App: file.data mit Base64 mitgeben.`,
+    description: `Lädt eine Datei des Nutzers (PDF, Bild, Tabelle, Audio …, bis ${FILE_MAX / MB} MB) als Projektdatei hoch – die Bytes gehen direkt an NeatoOS, nicht durch den Chat. path: Zielpfad wie „belege/rechnung-04.pdf“ (Standard: der Dateiname). Ohne Datei-Upload-Unterstützung der App: file.data mit Base64 mitgeben.`,
     inputSchema: {
       type: 'object',
       properties: {

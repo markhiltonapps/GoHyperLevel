@@ -159,7 +159,7 @@ fun WidgetConfigScreen(
             if (!signedIn) {
                 Section("Anmeldung") {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Melde dich einmal in der HyperLevel-App an – dann zeigt das Widget deine Daten.", style = MaterialTheme.typography.bodyMedium)
+                        Text("Melde dich einmal in der NeatoOS-App an – dann zeigt das Widget deine Daten.", style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = onSignIn) { Text("Zur Anmeldung") }
                     }
                 }

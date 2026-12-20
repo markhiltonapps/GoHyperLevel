@@ -2,7 +2,7 @@
 
 **Umsatz → Mahnwesen** catches money that did not arrive, in two parts that share one settings page:
 
-1. **Failed subscription and instalment payments.** A card is declined, Stripe retries, HyperLevel e-mails the buyer a link to a **hosted billing page** where the card is updated in a minute, reminds, and pauses the access if nothing helps. When the payment finally goes through, everything continues.
+1. **Failed subscription and instalment payments.** A card is declined, Stripe retries, NeatoOS e-mails the buyer a link to a **hosted billing page** where the card is updated in a minute, reminds, and pauses the access if nothing helps. When the payment finally goes through, everything continues.
 2. **Overdue invoices.** *Zahlungserinnerung*, *1. Mahnung* and *2. Mahnung* after days you choose, with a fee per level and default interest (§ 288 BGB), as an e-mail with a PDF – asking you first (**Freigabe**) or fully automatic. A payment stops everything at once.
 
 Plus the **billing page** (`/abo/<link>`) where customers manage their subscriptions without a login. Everything is per sub-account, uses the sub-account's Stripe key and belongs to the area **Rechnungen & Zahlungen** (`payments`). Nothing is sent until you switch it on: the invoice part starts **off**.
@@ -18,9 +18,9 @@ Plus the **billing page** (`/abo/<link>`) where customers manage their subscript
 ## Set up (self-hosters)
 
 - **Stripe connected** (*Einstellungen → Stripe*) and the **webhook** in the Stripe dashboard (*Developers → Webhooks*), URL `https://<your-domain>/hooks/stripe/<sub-account-id>`, with these events: `invoice.paid`, `invoice.payment_failed`, `invoice.payment_action_required`, `customer.subscription.updated`, `customer.subscription.deleted`, `checkout.session.completed` (the last one finishes a card update). The *Mahnwesen* page shows this list and warns when Stripe is not connected.
-- **Stripe's own retries.** In the Stripe dashboard (*Settings → Billing → Subscriptions and emails → Manage failed payments*) switch on **Smart Retries** and choose how long Stripe keeps trying and what happens at the end. HyperLevel follows what Stripe does. Without Smart Retries, choose *HyperLevel (eigene Tage)* in the dunning settings: HyperLevel then pays the open invoice itself on the days you list (switch Stripe's retries off in that case so a card is not charged twice in a row).
-- **Stripe's customer e-mails** (failed payment, card expiring) can stay on; HyperLevel's mail is the one with the link to your own billing page.
-- **Optional: the Customer Portal.** *Settings → Billing → Customer portal* in Stripe. If you choose *Stripe-Kundenportal* for card updates and the portal is not set up, HyperLevel falls back to its own card page (Checkout in setup mode).
+- **Stripe's own retries.** In the Stripe dashboard (*Settings → Billing → Subscriptions and emails → Manage failed payments*) switch on **Smart Retries** and choose how long Stripe keeps trying and what happens at the end. NeatoOS follows what Stripe does. Without Smart Retries, choose *NeatoOS (eigene Tage)* in the dunning settings: NeatoOS then pays the open invoice itself on the days you list (switch Stripe's retries off in that case so a card is not charged twice in a row).
+- **Stripe's customer e-mails** (failed payment, card expiring) can stay on; NeatoOS's mail is the one with the link to your own billing page.
+- **Optional: the Customer Portal.** *Settings → Billing → Customer portal* in Stripe. If you choose *Stripe-Kundenportal* for card updates and the portal is not set up, NeatoOS falls back to its own card page (Checkout in setup mode).
 - **`PGHL_BASE_URL`** must be the public `https://` address (it is in every link). The signing key for the links is derived from the server secret – keep `data/` safe like the rest.
 - **A sender** for e-mail (and SMS if you switch it on): *Einstellungen → Kanäle*. With the provider *log* messages are only recorded.
 - **The background tick** (`PGHL_TICK_MS`, default 15 s) runs retries, reminders and the dunning run (every 30 minutes).
@@ -31,7 +31,7 @@ Plus the **billing page** (`/abo/<link>`) where customers manage their subscript
 
 1. **First message** at once: e-mail (optionally SMS) with the amount, the product and the **link to the billing page**. Texts are editable (*Einstellungen → Texte der E-Mails und SMS*).
 2. **Reminders** on the days you set (default 0, 3 and 7 after the first failure). Each message is noted on the case before it is sent, so the background run never sends a message the webhook (or a click) is sending at that moment.
-3. **Retries:** Stripe's Smart Retries – or HyperLevel's own on the days you list.
+3. **Retries:** Stripe's Smart Retries – or NeatoOS's own on the days you list.
 4. **Final:** when Stripe stops, or after *Zugang pausieren nach … Tagen* (default 14), the access is **paused** (or kept, your choice; instalment plans use their own setting) and the last message says so. Optionally the subscription is also cancelled at Stripe.
 5. **Recovered:** when `invoice.paid` arrives the case is closed as *wieder bezahlt*, a paused access comes back, `dunning.recovered` runs. A card update through the billing page pays the open invoice immediately.
 
@@ -77,7 +77,7 @@ Always in force: at least *Mindestabstand* days between two notices of one invoi
 
 With *Verzugszinsen berechnen* the notice adds interest from the due date: **base rate + 5 percentage points for consumers, + 9 for businesses** (§ 288 Abs. 1–2 BGB), from the level you choose. Between businesses the **40 € flat fee** (§ 288 Abs. 5 BGB) can be added. A customer counts as a business when the contact has a company (or you fix it to *immer Verbraucher/Unternehmen*).
 
-> **Keep the base rate current.** The *Basiszinssatz* is published by the Bundesbank and changes on **1 January and 1 July**. HyperLevel does not look it up – the value in the settings (default 1,27 %) is your responsibility. Check it twice a year.
+> **Keep the base rate current.** The *Basiszinssatz* is published by the Bundesbank and changes on **1 January and 1 July**. NeatoOS does not look it up – the value in the settings (default 1,27 %) is your responsibility. Check it twice a year.
 >
 > This is not legal advice. Fees and interest must fit your contract; against consumers dunning fees are only allowed up to the costs actually incurred. Ask your lawyer when in doubt.
 
@@ -103,7 +103,7 @@ With *Verzugszinsen berechnen* the notice adds interest from the due date: **bas
 
 ## Limits and good to know
 
-- A case needs the Stripe webhook; without it HyperLevel does not know about failures. Invoice dunning works without Stripe.
+- A case needs the Stripe webhook; without it NeatoOS does not know about failures. Invoice dunning works without Stripe.
 - Only invoices (not offers) with status *sent*, something open and a due date are dunned. Credit notes, cancelled invoices and invoices credited in full never are; pending notices are withdrawn when an invoice is paid, cancelled or credited down to nothing.
 - Dunning notices and the card-update messages are service messages: they are sent even when a contact has *Nicht stören* switched on (they are not marketing). SMS is optional and off by default.
 - The PDF is generated on the server without extra libraries; the link in the e-mail is an unguessable token.

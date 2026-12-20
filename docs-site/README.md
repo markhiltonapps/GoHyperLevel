@@ -1,4 +1,4 @@
-# HyperLevel documentation website
+# NeatoOS documentation website
 
 The source of [docs.gohyperlevel.com](https://docs.gohyperlevel.com) (Astro + Starlight). The pages themselves live in
 [`../docs/`](../docs/README.md) – edit them there; `scripts/sync-docs.mjs` turns them into the site on every build:

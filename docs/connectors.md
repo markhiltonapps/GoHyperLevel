@@ -1,11 +1,11 @@
 # Connectors: Composio (250+ apps), Nango, external MCP servers and native connectors
 
-HyperLevel connects to the tools your clients already use in four ways:
+NeatoOS connects to the tools your clients already use in four ways:
 
 - **Composio** – one API key unlocks 250+ apps (Slack, Notion, Google Sheets/Drive/Docs, HubSpot, Salesforce, Pipedrive, Airtable, Asana, Trello, ClickUp, Jira, Linear, GitHub, Shopify, WooCommerce, Calendly, Typeform, Mailchimp, Discord, Zoom, Dropbox, Stripe …) with **managed sign-in**: Composio runs the OAuth flows and keeps the tokens. Use the apps as a workflow action, as a workflow trigger, from the AI assistant and from Claude/Codex over MCP.
 - **Native connectors** – small direct integrations that need no Composio: Slack/Discord incoming webhooks, a Notion integration token, Google Sheets through the agency's Google OAuth app.
 - **Nango** – hundreds of APIs with **your own OAuth apps** (Nango Cloud or self-hosted, Elastic License): the agency registers one OAuth app per provider in Nango once, sub-accounts only click „Verbinden“; calls go through Nango's Proxy. See [nango.md](nango.md).
-- **External MCP servers** – any remote MCP server (GitHub, Notion, Linear, Atlassian, Zapier, Make, Stripe, Supabase, Sentry, Cloudflare, AnythingMCP …) as a tool source for workflows, the HyperLevel Agent and HyperLevel's own `/mcp`. See [mcp-client.md](mcp-client.md).
+- **External MCP servers** – any remote MCP server (GitHub, Notion, Linear, Atlassian, Zapier, Make, Stripe, Supabase, Sentry, Cloudflare, AnythingMCP …) as a tool source for workflows, the NeatoOS Agent and NeatoOS's own `/mcp`. See [mcp-client.md](mcp-client.md).
 
 ### Which one?
 
@@ -17,7 +17,7 @@ HyperLevel connects to the tools your clients already use in four ways:
 | What you get | ready-made actions + triggers with schemas | raw API calls through the Proxy (any endpoint the API has) | the server's tools with schemas | a few fixed workflow steps |
 | Workflows / AI / MCP | action + trigger / allow-list / `ghl_app_action` | action / allow-list / `ghl_nango_request` | action / enabled tools / re-exposed as `ext_<server>_<tool>` | steps only |
 | Self-hosting | no (SaaS) | yes – free edition = Auth + Proxy | depends on the server (e.g. AnythingMCP) | n/a |
-| Licence | proprietary SaaS | Elastic License 2.0 (source-available, not OSI) | per server (AnythingMCP: AGPL-3.0) | part of HyperLevel (AGPL-3.0) |
+| Licence | proprietary SaaS | Elastic License 2.0 (source-available, not OSI) | per server (AnythingMCP: AGPL-3.0) | part of NeatoOS (AGPL-3.0) |
 | Costs | free tier, then plans by tool calls | Cloud: free tier, then plans; self-hosted free edition: your server | per vendor (often included in the vendor's plan) | none beyond the service itself |
 
 Everything lives in the sub-account under **Apps** (tabs *Katalog*, *Composio-Apps*, *App-Ereignisse*, *KI & MCP*, *Direkt-Verbindungen*, *Buchhaltung* – the Lexware Office / sevDesk live sync, see [integrations.md](integrations.md#lexware-office-and-sevdesk-live-sync) –, *Nango*, *MCP-Server*). The integrations catalogue shows native integrations, matching Composio apps and the integrations configured in Nango („via Nango“) side by side.
@@ -26,23 +26,23 @@ Everything lives in the sub-account under **Apps** (tabs *Katalog*, *Composio-Ap
 
 1. Create an account at [composio.dev](https://composio.dev) and open your project.
 2. **Settings → API Keys**: create a *project* API key.
-3. In HyperLevel: **Agentur → Integrationen → Einrichtung → Composio (250+ Apps)**, paste the key, **Speichern**, then **Verbindung testen**. The key is sealed (AES-256-GCM with the server secret) and never sent back to the browser.
+3. In NeatoOS: **Agentur → Integrationen → Einrichtung → Composio (250+ Apps)**, paste the key, **Speichern**, then **Verbindung testen**. The key is sealed (AES-256-GCM with the server secret) and never sent back to the browser.
    - Alternatively set `PGHL_COMPOSIO_API_KEY` in the server environment.
    - A sub-account can use its **own** Composio project: *Apps → Composio-Apps → Eigenen Schlüssel für diesen Sub-Account*. Apps connected under one key do not work under another.
-4. In a sub-account: *Apps → Composio-Apps*, search an app, **Verbinden**. The browser goes to Composio's hosted Connect Link, the user signs in at the app, and Composio sends the browser back to HyperLevel (`/composio/callback`).
+4. In a sub-account: *Apps → Composio-Apps*, search an app, **Verbinden**. The browser goes to Composio's hosted Connect Link, the user signs in at the app, and Composio sends the browser back to NeatoOS (`/composio/callback`).
 
-**Costs.** Composio has a free tier with a monthly allowance of tool calls, and paid plans above it; check [composio.dev/pricing](https://composio.dev/pricing) for the current limits. HyperLevel logs every app action (*Apps → KI & MCP → Letzte Aufrufe*) so you can see what counts against your plan. AI agent steps additionally count against the sub-account's AI budget (KI-Assistent).
+**Costs.** Composio has a free tier with a monthly allowance of tool calls, and paid plans above it; check [composio.dev/pricing](https://composio.dev/pricing) for the current limits. NeatoOS logs every app action (*Apps → KI & MCP → Letzte Aufrufe*) so you can see what counts against your plan. AI agent steps additionally count against the sub-account's AI budget (KI-Assistent).
 
 ### How it works
 
 - **One Composio user per sub-account**: `gohigh:<locationId>`. Connected accounts and triggers belong to that user, so sub-accounts never see each other's connections.
-- **Auth configs**: when a sub-account connects an app for the first time, HyperLevel uses an enabled auth config of that toolkit (Composio-managed preferred) or creates one with Composio-managed auth. Apps without managed auth (some API-key apps, custom OAuth) need an auth config created once in the Composio dashboard – HyperLevel then picks it up.
-- **Callback verification**: the callback carries a signed, single-use state bound to the login session and the sub-account. HyperLevel checks that the `connected_account_id` Composio reports is the one this attempt created, then reads the account from Composio (status, toolkit, user) before marking it *verbunden*. Composio's optional "callback identity verification" (project setting) is not needed for this.
+- **Auth configs**: when a sub-account connects an app for the first time, NeatoOS uses an enabled auth config of that toolkit (Composio-managed preferred) or creates one with Composio-managed auth. Apps without managed auth (some API-key apps, custom OAuth) need an auth config created once in the Composio dashboard – NeatoOS then picks it up.
+- **Callback verification**: the callback carries a signed, single-use state bound to the login session and the sub-account. NeatoOS checks that the `connected_account_id` Composio reports is the one this attempt created, then reads the account from Composio (status, toolkit, user) before marking it *verbunden*. Composio's optional "callback identity verification" (project setting) is not needed for this.
 - Statuses: *verbunden*, *wird verbunden*, *abgelaufen* (re-connect), *fehlgeschlagen*. **Aktualisieren** syncs them with Composio; an expired-account webhook marks them automatically.
 
 ## Workflow action „App-Aktion ausführen (Composio)“
 
-Pick the app, search the action (e.g. *Send message*, *Create deal*, *Append row*), fill in the form. The form is built from the action's JSON schema: required fields first, the rest under *Weitere Felder*. Every text field takes merge fields (`{{contact.email}}`, `{{contact.custom.budget}}`, `{{event.total_price}}` …); right before the call HyperLevel renders them and converts values to the schema's types (numbers, yes/no, lists one per line or as JSON, objects as JSON) and checks required fields and allowed values.
+Pick the app, search the action (e.g. *Send message*, *Create deal*, *Append row*), fill in the form. The form is built from the action's JSON schema: required fields first, the rest under *Weitere Felder*. Every text field takes merge fields (`{{contact.email}}`, `{{contact.custom.budget}}`, `{{event.total_price}}` …); right before the call NeatoOS renders them and converts values to the schema's types (numbers, yes/no, lists one per line or as JSON, objects as JSON) and checks required fields and allowed values.
 
 - The result goes into the run log (*Verlauf*) and is available to later steps as `{{event.app_result.<path>}}`.
 - **Ergebnis übernehmen** maps values from the result into contact fields or custom fields (`id` → `custom.hubspot_deal_id`).
@@ -54,8 +54,8 @@ Pick the app, search the action (e.g. *Send message*, *Create deal*, *Append row
 
 When the event fires:
 
-1. Composio posts it to `https://<your-domain>/hooks/composio/agency` (or `/hooks/composio/<locationId>` for a sub-account with its own key). HyperLevel creates the project's webhook subscription itself on the first subscription; if the project already has one pointing elsewhere, each trigger gets a per-trigger delivery URL (`egress_url`) instead, so other uses of the project keep working.
-2. HyperLevel verifies the signature (`webhook-signature: v1,<base64 HMAC-SHA256>` over `webhook-id.webhook-timestamp.body`, 5-minute window), drops repeated deliveries of the same `webhook-id`, and checks that the trigger belongs to that key and sub-account.
+1. Composio posts it to `https://<your-domain>/hooks/composio/agency` (or `/hooks/composio/<locationId>` for a sub-account with its own key). NeatoOS creates the project's webhook subscription itself on the first subscription; if the project already has one pointing elsewhere, each trigger gets a per-trigger delivery URL (`egress_url`) instead, so other uses of the project keep working.
+2. NeatoOS verifies the signature (`webhook-signature: v1,<base64 HMAC-SHA256>` over `webhook-id.webhook-timestamp.body`, 5-minute window), drops repeated deliveries of the same `webhook-id`, and checks that the trigger belongs to that key and sub-account.
 3. The contact is created or updated by e-mail/phone – found automatically (the first e-mail address, a phone number, names next to it) or through the field mapping (*Felder*, with preview). Events without e-mail or phone are logged as *ohne Kontakt*.
 4. Workflows start with the payload as `{{event.*}}`, plus `{{event.app}}`, `{{event.trigger}}` and `{{event.subscriptionId}}`. Very large payloads are cut to their top-level values.
 
@@ -66,7 +66,7 @@ Composio can only reach a public **HTTPS** address – app events don't work on 
 *Apps → KI & MCP* holds the sub-account's **allow-list**: whole apps (`slack:*`) or single actions (`HUBSPOT_CREATE_DEAL`). Only these may be used by:
 
 - **The AI assistant** – workflow step **KI-Agent mit Apps (Composio)** and the test box on the same page (`POST /api/composio/ai`). The agent runs on the KI-Assistent's `aiRun` (same model, key, monthly limit and log): each step is one structured Claude call that either searches allowed actions, executes one, or answers. At most six steps; anything outside the allow-list is refused before it reaches Composio.
-- **MCP clients** (Claude, Codex, Cursor …) through HyperLevel's own MCP server at `/mcp` with the tool **`ghl_app_action`**:
+- **MCP clients** (Claude, Codex, Cursor …) through NeatoOS's own MCP server at `/mcp` with the tool **`ghl_app_action`**:
 
 ```json
 { "location_id": "<sub-account>", "mode": "search", "query": "send a slack message" }
@@ -76,7 +76,7 @@ Composio can only reach a public **HTTPS** address – app events don't work on 
 
 API-key callers of the REST endpoints (`/api/composio/tools`, `/api/composio/execute`) are held to the same allow-list; signed-in users in the app are not (they configure it). Workflow actions don't need an allow-list entry.
 
-*Alternative:* Composio also offers hosted MCP URLs per user ("sessions", formerly Tool Router: `POST /api/v3.1/tool_router/session`). HyperLevel does not hand those out – `ghl_app_action` keeps the HyperLevel API key, the sub-account boundary, the allow-list and the call log in one place.
+*Alternative:* Composio also offers hosted MCP URLs per user ("sessions", formerly Tool Router: `POST /api/v3.1/tool_router/session`). NeatoOS does not hand those out – `ghl_app_action` keeps the NeatoOS API key, the sub-account boundary, the allow-list and the call log in one place.
 
 ## Native connectors
 
@@ -166,12 +166,12 @@ All requests go to `https://backend.composio.dev/api/v3.1` with the header `x-ap
 
 The integration was written against Composio's published OpenAPI spec (Platform API v3.1) and SDK sources and tested against a mock; nobody has run it against a live Composio project yet. Check these points once with a real key:
 
-1. **Array query parameters** (`user_ids`, `toolkit_slugs`) are sent as repeated keys (`?user_ids=a`); HyperLevel only ever sends one value, but the encoding is an assumption.
-2. **Managed auth config creation** for a toolkit with no config yet (`POST /auth_configs` with `use_composio_managed_auth`) – and the error Composio returns for toolkits without managed auth (HyperLevel shows a hint on HTTP 400).
-3. **Callback parameters**: Composio appends `status=success|failed&connected_account_id=…` to the callback URL (documented; the SDK's `initiate()` variant uses camelCase `connectedAccountId`, which HyperLevel also accepts).
-4. **Webhook secret**: HyperLevel reads `secret` from the webhook-subscription responses and keys the HMAC with it as UTF-8 (as Composio's SDK does). If the dashboard shows a different secret format, verify one real delivery.
+1. **Array query parameters** (`user_ids`, `toolkit_slugs`) are sent as repeated keys (`?user_ids=a`); NeatoOS only ever sends one value, but the encoding is an assumption.
+2. **Managed auth config creation** for a toolkit with no config yet (`POST /auth_configs` with `use_composio_managed_auth`) – and the error Composio returns for toolkits without managed auth (NeatoOS shows a hint on HTTP 400).
+3. **Callback parameters**: Composio appends `status=success|failed&connected_account_id=…` to the callback URL (documented; the SDK's `initiate()` variant uses camelCase `connectedAccountId`, which NeatoOS also accepts).
+4. **Webhook secret**: NeatoOS reads `secret` from the webhook-subscription responses and keys the HMAC with it as UTF-8 (as Composio's SDK does). If the dashboard shows a different secret format, verify one real delivery.
 5. **`egress_url`** on trigger upsert is only sent when the project's subscription points somewhere else; confirm your plan supports it.
-6. **Execute response**: failures inside the app come back as HTTP 200 with `successful: false` and `error` – HyperLevel shows that error in the run log.
+6. **Execute response**: failures inside the app come back as HTTP 200 with `successful: false` and `error` – NeatoOS shows that error in the run log.
 7. **Trigger payloads**: the contact finder expects the e-mail somewhere in `data` (V3). Check the payload of the triggers you use in *App-Ereignisse → Protokoll → Daten* and add a field mapping where needed.
 
 ## Troubleshooting
@@ -179,5 +179,5 @@ The integration was written against Composio's published OpenAPI spec (Platform 
 - *„Composio ist noch nicht eingerichtet“* – no agency key, no sub-account key and no `PGHL_COMPOSIO_API_KEY`.
 - *„Der Composio-API-Schlüssel ist ungültig“* – the key was revoked or belongs to another project.
 - *„… ist in diesem Sub-Account nicht verbunden“* – connect the app under *Apps → Composio-Apps* (or re-connect an expired one). Connections made with another key don't count.
-- App events don't arrive – the server must be reachable over HTTPS; *App-Ereignisse → Protokoll* lists every delivery (ignored ones with a reason). A signature error after rotating the secret in Composio fixes itself: HyperLevel fetches the secret again (at most every 5 minutes).
+- App events don't arrive – the server must be reachable over HTTPS; *App-Ereignisse → Protokoll* lists every delivery (ignored ones with a reason). A signature error after rotating the secret in Composio fixes itself: NeatoOS fetches the secret again (at most every 5 minutes).
 - *„… ist für KI & MCP nicht freigegeben“* – add the action or the whole app under *Apps → KI & MCP*.

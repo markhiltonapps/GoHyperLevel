@@ -1,8 +1,8 @@
 [English](kurs-firma-fuehren.md) · **Deutsch**
 
-# Kurs: Deine Firma mit HyperLevel führen
+# Kurs: Deine Firma mit NeatoOS führen
 
-10 Lektionen für Gründerinnen und Gründer, die ihre eigene Firma mit HyperLevel führen – zusammen etwa 3 Stunden. Jede Lektion endet mit einer **10-Minuten-Aufgabe** in der echten App. In HyperLevel findest du den Kurs unter *Akademie → Kurs: Deine Firma führen*; dort markiert die Tour jede Stelle und wartet, bis du sie ausprobiert hast.
+10 Lektionen für Gründerinnen und Gründer, die ihre eigene Firma mit NeatoOS führen – zusammen etwa 3 Stunden. Jede Lektion endet mit einer **10-Minuten-Aufgabe** in der echten App. In NeatoOS findest du den Kurs unter *Akademie → Kurs: Deine Firma führen*; dort markiert die Tour jede Stelle und wartet, bis du sie ausprobiert hast.
 
 > Am besten arbeitest du in deinem eigenen HQ-Sub-Account mit der Vorlage **„Software- & SaaS-Firma (HQ)“** (*Agentur → Snapshots → Vorlagen*). Das Betriebs-Handbuch für die Zeit danach – Routinen, Kennzahlen, wann einstellen, wann automatisieren – ist das [Company-Playbook](company-playbook.md).
 
@@ -27,7 +27,7 @@
 
 Firmendaten, Logo und Farben, Steuer- und Rechnungsdaten, das Team mit den richtigen Rechten – das Fundament für alles Weitere. *(ca. 15 Minuten)*
 
-1. **Warum zuerst das Setup?** – Alles, was HyperLevel verschickt – Rechnungen, E-Mails, Angebote, das Hilfe-Center – nimmt Name, Adresse, Logo und Steuerdaten von hier. Zehn Minuten jetzt sparen dir später jede Korrektur.
+1. **Warum zuerst das Setup?** – Alles, was NeatoOS verschickt – Rechnungen, E-Mails, Angebote, das Hilfe-Center – nimmt Name, Adresse, Logo und Steuerdaten von hier. Zehn Minuten jetzt sparen dir später jede Korrektur.
 2. **Firmendaten** *(Einstellungen → Firma)* – Name, Adresse, Zeitzone, Website und Logo. Bei einer GmbH gehört der vollständige Firmenname mit Rechtsform hinein, bei Einzelunternehmen dein Name.
 3. **Rechnungs- und Steuerdaten** *(Einstellungen → Rechnungen)* – Steuernummer oder USt-IdNr., Bankverbindung, Kleinunternehmer-Regel ja/nein, Zahlungsziel und Nummernkreis. Was hier steht, steht auf jeder Rechnung – im Zweifel mit der Steuerberatung abstimmen.
 4. **Das Team** *(Einstellungen → Team)* – Jede Person bekommt einen eigenen Login – nie geteilte Passwörter. Admins sehen alles; Mitglieder nur die Bereiche, die du anhakst (z. B. nur Service oder nur Vertrieb).
@@ -95,7 +95,7 @@ Alle Kanäle in einem Posteingang, Tickets mit SLA, eine Wissensdatenbank, die F
 3. **Realistische Fristen** *(Einstellungen → Service)* – Versprich nur, was du halten kannst. Allein gegründet? Dann lieber „erste Antwort innerhalb eines Werktags“ als eine Stunde, die du nicht schaffst.
 4. **Wissensdatenbank** *(Wissensdatenbank)* – Die Vorlage legt vier Entwürfe an: Cloud vs. Self-Hosting, Preise, Umzug von HighLevel, DSGVO/AVV. Lies sie, passe sie an und veröffentliche sie.
 5. **Die goldene Regel** – Jede Frage, die zweimal kommt, wird ein Hilfe-Artikel. So beantwortet die Wissensdatenbank mit der Zeit die Hälfte der Tickets für dich.
-6. **Deine 10-Minuten-Aufgabe** – Passe die Fristen an, veröffentliche zwei der vier Hilfe-Artikel und schicke dir selbst ein Ticket über das Formular **Support**. – *So geht's:* Öffne **Wissensdatenbank** und veröffentliche den Artikel „Was kostet HyperLevel?“.
+6. **Deine 10-Minuten-Aufgabe** – Passe die Fristen an, veröffentliche zwei der vier Hilfe-Artikel und schicke dir selbst ein Ticket über das Formular **Support**. – *So geht's:* Öffne **Wissensdatenbank** und veröffentliche den Artikel „Was kostet NeatoOS?“.
 
 **Das hast du gelernt:**
 
@@ -116,7 +116,7 @@ Rechnungen mit XRechnung/ZUGFeRD, Lastschrift per SEPA, automatisches Mahnwesen,
 3. **Mahnwesen** *(dunning)* – Freundliche Erinnerung, dann Mahnstufen – automatisch, aber mit deiner Freigabe für die letzte Stufe.
 4. **Buchhaltung light und DATEV** *(Buchhaltung)* – Belege hochladen, Bankumsätze zuordnen, monatlich den DATEV-Export an die Steuerberatung. Die Buchhaltung bereitet vor – die Steuerberatung entscheidet.
 5. **Gewinnrechner** *(Gewinnrechner)* – Was bleibt bei 49,99 €, 99,99 € und 199 € nach USt, Gebühren, Kosten und Steuern? Lege ein Szenario mit deinen echten Zahlen an – eine Schätzung, keine Steuerberatung.
-6. **Deine 10-Minuten-Aufgabe** – Schreib eine Test-Rechnung an dich selbst, aktiviere eine Mahnstufe und lege im Gewinnrechner ein Szenario mit deinen drei Tarifen an. – *So geht's:* Öffne den **Gewinnrechner** und nimm die Vorlage „HyperLevel Staffel“ als Start.
+6. **Deine 10-Minuten-Aufgabe** – Schreib eine Test-Rechnung an dich selbst, aktiviere eine Mahnstufe und lege im Gewinnrechner ein Szenario mit deinen drei Tarifen an. – *So geht's:* Öffne den **Gewinnrechner** und nimm die Vorlage „NeatoOS Staffel“ als Start.
 
 **Das hast du gelernt:**
 
@@ -219,7 +219,7 @@ Mehr dazu: [Company-Playbook](company-playbook.md#9-privacy--compliance)
 Wenn es mehr wird: Rollen statt Einzelrechte, Vorlagen statt Handarbeit, Agentur-Modus für Partner – und wann du einstellst statt automatisierst. *(ca. 15 Minuten, nur für die Agentur)*
 
 1. **Rollen statt Einzelrechte** *(Einstellungen → Team)* – Denk in Rollen: Support (Posteingang, Tickets, Wissensdatenbank), Vertrieb (Kontakte, Opportunities), Buchhaltung (Rechnungen, Buchhaltung). Jede neue Person bekommt eine Rolle, keine Sonder-Rechte.
-2. **Vorlagen von HyperLevel** *(Agentur → Snapshots)* – Hier liegt **Software- & SaaS-Firma (HQ)** – mit einem Klick in einen Sub-Account geladen. Deinen eigenen, verbesserten Stand speicherst du darunter als Snapshot.
+2. **Vorlagen von NeatoOS** *(Agentur → Snapshots)* – Hier liegt **Software- & SaaS-Firma (HQ)** – mit einem Klick in einen Sub-Account geladen. Deinen eigenen, verbesserten Stand speicherst du darunter als Snapshot.
 3. **Agentur-Modus** *(Agentur → Kunden)* – Agentur-Partner bekommen eigene Sub-Accounts – aus einem Snapshot, mit eigenem Login und auf Wunsch unter ihrer Marke.
 4. **Einstellen oder automatisieren?** – Faustregel: Kostet dich eine Aufgabe mehr als 10 Stunden pro Woche und ist sie nicht automatisierbar, ist es Zeit für eine Person. Zuerst meistens Support, dann Vertrieb.
 5. **Dokumentiere, was funktioniert** – Jede Routine, die gut läuft, gehört ins Wiki – dann kann sie jemand anderes übernehmen. Das Company-Playbook ist dafür der Startpunkt.

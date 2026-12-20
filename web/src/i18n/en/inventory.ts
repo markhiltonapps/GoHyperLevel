@@ -156,7 +156,7 @@ export default {
   'Lagerort umbenennen': 'Rename location',
   'z. B. Regal A, Transporter': 'e.g. Shelf A, van',
   'Automatischer Warenausgang': 'Automatic goods issue',
-  'Wenn eine Rechnung bezahlt (oder versendet) wird, bucht HyperLevel die Positionen aus dem Lager aus. Eine Position wird einem Artikel zugeordnet über die Artikelnummer im Text (z. B. „[KAFFEE-500]“), das verknüpfte Produkt oder den Artikelnamen. Bei Zweifeln wird nichts geraten – die Position bleibt unberührt. Jede Rechnung wird nur einmal ausgebucht.': 'When an invoice is paid (or sent), HyperLevel books the lines out of stock. A line is assigned to an item via the item number in the text (e.g. “[COFFEE-500]”), the linked product or the item name. If in doubt nothing is guessed – the line stays untouched. Each invoice is only booked out once.',
+  'Wenn eine Rechnung bezahlt (oder versendet) wird, bucht NeatoOS die Positionen aus dem Lager aus. Eine Position wird einem Artikel zugeordnet über die Artikelnummer im Text (z. B. „[KAFFEE-500]“), das verknüpfte Produkt oder den Artikelnamen. Bei Zweifeln wird nichts geraten – die Position bleibt unberührt. Jede Rechnung wird nur einmal ausgebucht.': 'When an invoice is paid (or sent), NeatoOS books the lines out of stock. A line is assigned to an item via the item number in the text (e.g. “[COFFEE-500]”), the linked product or the item name. If in doubt nothing is guessed – the line stays untouched. Each invoice is only booked out once.',
   'Ausbuchen, wenn die Rechnung …': 'Book out when the invoice …',
   'bezahlt ist': 'is paid',
   'versendet wird': 'is sent',

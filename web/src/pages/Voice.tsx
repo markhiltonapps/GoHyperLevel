@@ -11,7 +11,7 @@ import { fmtNumber, intlLocale, useT } from '../i18n';
  * Einstellungen → Stimme: the voice layer on top of KI-Anbieter (BYOK). Which provider speaks and listens, the voice
  * (listed by the provider, free text allowed), "Stimme testen" and a microphone test, the phone agent's engine
  * (Twilio's voices or the own provider, live stream or recorded turns) with the latency of recent calls, the defaults of
- * the HyperLevel Agent's push-to-talk, and voicemail transcription.
+ * the NeatoOS Agent's push-to-talk, and voicemail transcription.
  */
 
 const LANGS: [string, string][] = [
@@ -403,7 +403,7 @@ export function VoiceSettingsPage() {
 
       <div className="card" data-tour="voice-agent">
         <h2>
-          <Icon name="bot" size={18} /> {tx('HyperLevel Agent')}
+          <Icon name="bot" size={18} /> {tx('NeatoOS Agent')}
         </h2>
         <p className="muted small">{tx('Mikrofon-Taste im Agent-Fenster: aufnehmen, erkennen, Text prüfen und senden. Jede und jeder kann das für sich anders einstellen. Änderungen am CRM bestätigst du immer selbst – gesprochene Befehle bestätigen nichts.')}</p>
         <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
@@ -428,7 +428,7 @@ export function VoiceSettingsPage() {
         <p className="small">
           {fmtNumber(d.usage.tts_chars)} {tx('Zeichen gesprochen (')}{d.usage.tts_calls} {tx('Aufrufe) ·')} {d.usage.stt_calls} {tx('Aufnahmen erkannt ·')} {d.usage.phone_calls} {tx('Telefonate mit eigener Stimme ({v0} Min.)', { v0: Math.round(d.usage.phone_seconds / 60) })}
         </p>
-        <p className="muted small">{tx('Abgerechnet wird beim Anbieter; hier siehst du nur, wie viel HyperLevel angefragt hat.')}</p>
+        <p className="muted small">{tx('Abgerechnet wird beim Anbieter; hier siehst du nur, wie viel NeatoOS angefragt hat.')}</p>
       </div>
 
       <div className="row voice-save">

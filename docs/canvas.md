@@ -2,15 +2,15 @@
 
 # Canvas – infinite boards for drawing, planning and design
 
-The Canvas is HyperLevel's whiteboard and design surface: an infinite board per sub-account where people
+The Canvas is NeatoOS's whiteboard and design surface: an infinite board per sub-account where people
 **and AI agents** draw together – mind maps, flowcharts, customer journeys, wireframes, social-post
 layouts – next to **live cards from the CRM** (contacts, deals, tickets, reports, whole pipelines).
-Think Excalidraw or Miro, but wired into the rest of HyperLevel: a sticky note becomes a task, a workflow
-becomes a diagram, a frame becomes a funnel page, and Claude, ChatGPT or the HyperLevel Agent can draw on the
+Think Excalidraw or Miro, but wired into the rest of NeatoOS: a sticky note becomes a task, a workflow
+becomes a diagram, a frame becomes a funnel page, and Claude, ChatGPT or the NeatoOS Agent can draw on the
 same board while you watch.
 
 Menu: **Canvas** (`/app/canvas`, area `canvas` in the member rights). No extra service, no npm package:
-the editor is React + SVG, the scene is plain JSON, exports are rendered by HyperLevel itself.
+the editor is React + SVG, the scene is plain JSON, exports are rendered by NeatoOS itself.
 
 ## Using the editor
 
@@ -111,7 +111,7 @@ zoom or press ✕. *Team ist hier → Mauszeiger anderer zeigen: Aus* hides the 
 | `ghl_canvas_export` | PNG / SVG / PDF into the media library, returns the URL |
 | `ghl_canvas_comment` | Comment on an element or spot; `@Name` notifies |
 
-The **HyperLevel Agent** (Ctrl/⌘ + J) offers these tools automatically (group „Canvas“); while a board is open
+The **NeatoOS Agent** (Ctrl/⌘ + J) offers these tools automatically (group „Canvas“); while a board is open
 it knows which one. Try: *„Zeichne die Kundenreise für unseren Onlinekurs auf dieses Board“*, *„Lege für jede
 Notiz hier eine Aufgabe an“*, *„Exportiere den Rahmen ‚Mobil‘ als PNG und mach daraus einen Social-Post-Entwurf“*.
 Claude, ChatGPT and Codex use the same tools over `/mcp`. Tool results include a `link` to the board

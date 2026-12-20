@@ -1,6 +1,6 @@
 # Channels & providers
 
-HyperLevel's inbox already handles email, SMS, website chat, calls, WhatsApp, Messenger and Instagram ([setup](meta-channels.md)). This page covers the additional native channels and providers, so a sub-account can use whatever works in its country:
+NeatoOS's inbox already handles email, SMS, website chat, calls, WhatsApp, Messenger and Instagram ([setup](meta-channels.md)). This page covers the additional native channels and providers, so a sub-account can use whatever works in its country:
 
 | What | Use it for | Set up under |
 | --- | --- | --- |
@@ -11,16 +11,16 @@ HyperLevel's inbox already handles email, SMS, website chat, calls, WhatsApp, Me
 | [SMS providers](#sms-providers) | seven.io, Bird (MessageBird), Vonage, Plivo with delivery reports and inbound SMS | Settings → E-Mail & SMS |
 | [Web push to contacts](#web-push-to-contacts) | Browser notifications to funnel visitors who opted in | Settings → Weitere Kanäle |
 
-Everything is per sub-account. Tokens, API keys and signing secrets are stored encrypted (AES-256-GCM with the server secret) and are never sent back to the browser. Webhooks from providers are checked by signature where the provider signs; every webhook address additionally contains a random key, so it cannot be guessed. HyperLevel must be reachable on a public **https** address (`PGHL_BASE_URL`) for any webhook to arrive.
+Everything is per sub-account. Tokens, API keys and signing secrets are stored encrypted (AES-256-GCM with the server secret) and are never sent back to the browser. Webhooks from providers are checked by signature where the provider signs; every webhook address additionally contains a random key, so it cannot be guessed. NeatoOS must be reachable on a public **https** address (`PGHL_BASE_URL`) for any webhook to arrive.
 
 All channels work like the existing ones: messages land in **Konversationen** (with a channel filter and icon), contacts are created or matched, `STOP` switches on „Nicht stören“, workflows start on *Nachricht empfangen*, and `POST /api/messages` / the MCP tool `ghl_send_message` send on the new channels.
 
 ## Telegram
 
 1. In Telegram, talk to **@BotFather** → `/newbot` → pick a name and a username ending in `bot`. Copy the **token** (`123456789:AA…`).
-2. HyperLevel → **Settings → Weitere Kanäle → Telegram**: paste the token → **Speichern** (HyperLevel checks it with `getMe` and shows `@your_bot`).
-3. Click **Webhook setzen**. HyperLevel calls `setWebhook` with `https://<domain>/hooks/telegram/<locationId>` and a random secret token; Telegram sends that token in the `X-Telegram-Bot-Api-Secret-Token` header with every update and HyperLevel refuses updates without it.
-4. **Verbindung testen** shows the bot, whether the webhook points at HyperLevel and how many updates are pending.
+2. NeatoOS → **Settings → Weitere Kanäle → Telegram**: paste the token → **Speichern** (NeatoOS checks it with `getMe` and shows `@your_bot`).
+3. Click **Webhook setzen**. NeatoOS calls `setWebhook` with `https://<domain>/hooks/telegram/<locationId>` and a random secret token; Telegram sends that token in the `X-Telegram-Bot-Api-Secret-Token` header with every update and NeatoOS refuses updates without it.
+4. **Verbindung testen** shows the bot, whether the webhook points at NeatoOS and how many updates are pending.
 
 What arrives: private chats only (groups and channels are ignored). Text, photos, voice messages, audio, video, documents, stickers and locations; files are loaded from Telegram when someone opens them (Telegram keeps files up to 20 MB available to bots). A contact who shares their own phone number gets it on the contact.
 
@@ -33,11 +33,11 @@ What arrives: private chats only (groups and channels are ignored). Text, photos
 ## Discord
 
 1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → **Bot** → *Reset Token*, copy it. On the same page switch on the privileged **Message Content Intent**.
-2. HyperLevel → **Settings → Weitere Kanäle → Discord**: paste the token, optionally the IDs of channels to read (enable *Developer Mode* in Discord, right-click a channel → *Copy Channel ID*) → **Speichern**. HyperLevel reads the application id and public key itself.
+2. NeatoOS → **Settings → Weitere Kanäle → Discord**: paste the token, optionally the IDs of channels to read (enable *Developer Mode* in Discord, right-click a channel → *Copy Channel ID*) → **Speichern**. NeatoOS reads the application id and public key itself.
 3. **Bot auf deinen Server einladen** opens the invite link (permissions: view channels, send messages, read message history).
-4. Optional slash command: paste the **Interactions Endpoint URL** (`https://<domain>/hooks/discord/<locationId>`) into *General Information* (Discord sends a signed PING; HyperLevel checks the Ed25519 signature) and click **/support registrieren**. Members can then type `/support nachricht:…` anywhere the bot is; they get a private confirmation and the message lands in the inbox.
+4. Optional slash command: paste the **Interactions Endpoint URL** (`https://<domain>/hooks/discord/<locationId>`) into *General Information* (Discord sends a signed PING; NeatoOS checks the Ed25519 signature) and click **/support registrieren**. Members can then type `/support nachricht:…` anywhere the bot is; they get a private confirmation and the message lands in the inbox.
 
-How messages arrive: HyperLevel keeps one Gateway connection (WebSocket) per sub-account with a bot – direct messages to the bot and messages in the chosen channels become conversations; other channels and bots are ignored. The connection resumes after drops; a bad token or a missing intent is shown on the card.
+How messages arrive: NeatoOS keeps one Gateway connection (WebSocket) per sub-account with a bot – direct messages to the bot and messages in the chosen channels become conversations; other channels and bots are ignored. The connection resumes after drops; a bad token or a missing intent is shown on the card.
 
 **Replying:** by direct message (default) or, when *Auf Kanal-Nachrichten im Kanal antworten* is on, as a reply in the channel the person wrote in. Up to 2000 characters. Workflow action **„Discord senden“**. Members who block DMs from server members get an error on the message.
 
@@ -45,17 +45,17 @@ How messages arrive: HyperLevel keeps one Gateway connection (WebSocket) per sub
 
 ## Slack
 
-Slack is for your **team**: every new customer message (any channel) appears in a Slack channel, one thread per conversation. A reply in the thread is sent to the customer through the channel they last wrote on (email, SMS, WhatsApp, Telegram, Discord …). HyperLevel reacts with ✅ when it went out, or posts a ⚠️ note with the reason. Messages starting with `//` stay internal.
+Slack is for your **team**: every new customer message (any channel) appears in a Slack channel, one thread per conversation. A reply in the thread is sent to the customer through the channel they last wrote on (email, SMS, WhatsApp, Telegram, Discord …). NeatoOS reacts with ✅ when it went out, or posts a ⚠️ note with the reason. Messages starting with `//` stay internal.
 
 **With a Slack app (replies work):**
 1. [api.slack.com/apps](https://api.slack.com/apps) → *Create New App* → *From scratch*.
 2. **OAuth & Permissions** → Bot Token Scopes: `chat:write`, `reactions:write`, `channels:history` (and `groups:history` for private channels) → *Install to Workspace* → copy the **Bot User OAuth Token** (`xoxb-…`).
 3. **Basic Information** → copy the **Signing Secret**.
-4. HyperLevel → **Settings → Weitere Kanäle → Slack**: token, signing secret and the **channel ID** (channel → details → bottom). Invite the bot into the channel (`/invite @your-app`).
+4. NeatoOS → **Settings → Weitere Kanäle → Slack**: token, signing secret and the **channel ID** (channel → details → bottom). Invite the bot into the channel (`/invite @your-app`).
 5. Slack app → **Event Subscriptions** → on → Request URL `https://<domain>/hooks/slack/<locationId>` (verified automatically) → *Subscribe to bot events*: `message.channels` (and `message.groups`). Save.
-6. **Testnachricht** in HyperLevel posts a test.
+6. **Testnachricht** in NeatoOS posts a test.
 
-HyperLevel checks `X-Slack-Signature` (HMAC-SHA256 with the signing secret, max. 5 minutes old) and ignores Slack's retries of the same event.
+NeatoOS checks `X-Slack-Signature` (HMAC-SHA256 with the signing secret, max. 5 minutes old) and ignores Slack's retries of the same event.
 
 **Only notifications:** choose *Nur Incoming Webhook* and paste an incoming-webhook URL (`https://hooks.slack.com/services/…`). You can limit which inbox channels are forwarded.
 
@@ -76,9 +76,9 @@ Delivery reports update the message status: *zugestellt*, *unzustellbar* (hard b
 | **Mailgun** | API key, sending domain, region EU/US, webhook signing key | HMAC signature (`timestamp` + `token`), tokens used once | yes – route with `forward()` | from ~$15/month |
 
 Where to enter the webhook:
-- **Resend:** Webhooks → Add Endpoint → events `email.sent`, `email.delivered`, `email.bounced`, `email.complained`, `email.delivery_delayed`, `email.failed`; copy the signing secret into HyperLevel.
+- **Resend:** Webhooks → Add Endpoint → events `email.sent`, `email.delivered`, `email.bounced`, `email.complained`, `email.delivery_delayed`, `email.failed`; copy the signing secret into NeatoOS.
 - **Postmark:** Server → Webhooks → Delivery, Bounce, Spam Complaint (+ Subscription Change). Inbound: Server → Inbound stream → webhook = the same address.
-- **Amazon SES:** configuration set → event destination *Amazon SNS* (Send, Delivery, Bounce, Complaint, Reject, Delivery delay). In SNS create an **HTTPS subscription** with the address – HyperLevel confirms it automatically after checking the signature. Inbound: SES receipt rule → action *SNS* (encoding Base64) → a topic with the same subscription (SNS messages are limited to 150 KB).
+- **Amazon SES:** configuration set → event destination *Amazon SNS* (Send, Delivery, Bounce, Complaint, Reject, Delivery delay). In SNS create an **HTTPS subscription** with the address – NeatoOS confirms it automatically after checking the signature. Inbound: SES receipt rule → action *SNS* (encoding Base64) → a topic with the same subscription (SNS messages are limited to 150 KB).
 - **Brevo:** Transactional → Settings → Webhooks (delivered, soft/hard bounce, spam, blocked, invalid, unsubscribed); inbound parsing on the same address.
 - **Mailgun:** Sending → Webhooks (delivered, permanent fail, temporary fail, complained, unsubscribed); receiving → route `forward("<address>")`.
 
@@ -101,14 +101,14 @@ Where to enter the webhook (`https://<domain>/hooks/sms/<provider>/<locationId>/
 - **seven.io:** Developer → Webhooks → events *SMS status* (`dlr`) and *inbound SMS* (`sms_mo`).
 - **Bird:** Developer → Webhooks → subscribe `sms.outbound` (status) and `sms.inbound`.
 - **Vonage:** your Vonage application → Messages → *Inbound URL* and *Status URL*; enable signed webhooks with the signature secret.
-- **Plivo:** Messaging → Applications → *Message URL* (POST). HyperLevel sends the status callback URL with every SMS.
+- **Plivo:** Messaging → Applications → *Message URL* (POST). NeatoOS sends the status callback URL with every SMS.
 
 Signatures over the URL (seven.io, Bird, Plivo) need `PGHL_BASE_URL` to be exactly the address the provider calls.
 
 ## Web push to contacts
 
 1. **Settings → Weitere Kanäle → Push an Kontakte**: switch on *Glocke auf Funnels und Websites zeigen*, adjust the texts.
-2. Funnel and website pages get a small bell (bottom left). It opens a short opt-in window on your HyperLevel domain (funnel pages are sandboxed, so the browser permission is asked there), which subscribes the browser with HyperLevel's own VAPID keys.
+2. Funnel and website pages get a small bell (bottom left). It opens a short opt-in window on your NeatoOS domain (funnel pages are sandboxed, so the browser permission is asked there), which subscribes the browser with NeatoOS's own VAPID keys.
 3. The subscription is linked to the contact through the attribution visitor id – right away if the visitor is already known, or as soon as they fill in a form or book an appointment. The opt-in link from the card also works in emails or on other websites.
 4. Send with the workflow action **„Push an Kontakt“** (title, text, https link; merge fields allowed), from the inbox (*Push* tab for contacts with devices) or via `POST /api/messages` with `channel: "push"` (`subject` = title, `url` = link). Each push is stored in the conversation.
 

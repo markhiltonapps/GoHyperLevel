@@ -1,3 +1,4 @@
+import { currentCurrency } from '../api';
 import { useState } from 'react';
 import { api, money } from '../api';
 import { MoreFields } from '../areas/fields';
@@ -55,7 +56,7 @@ export function TicketEvents() {
     <div>
       <p className="muted">{t('Events mit Ticketarten: Käufer wählen Ticketart und Anzahl, jedes Ticket hat einen eigenen QR-Code für den Einlass.')}</p>
       <div className="actions">
-        <button className="tx-btn primary" onClick={() => setEdit({ name: '', starts_at: '', ends_at: '', venue: '', description: '', currency: 'EUR', tax_rate: '', slug: '', active: true, types: [blankType(t('Standard'))] })}>
+        <button className="tx-btn primary" onClick={() => setEdit({ name: '', starts_at: '', ends_at: '', venue: '', description: '', currency: currentCurrency(), tax_rate: '', slug: '', active: true, types: [blankType(t('Standard'))] })}>
           + {t('Event')}
         </button>
       </div>

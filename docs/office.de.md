@@ -5,7 +5,7 @@
 Der Bereich **Office** (Menü *Office*) hält die Office-Dateien eines Sub-Accounts: Word-Dokumente (.docx),
 Excel-Tabellen (.xlsx), PowerPoint-Präsentationen (.pptx) und PDFs – jede Datei mit lückenloser Versionsgeschichte,
 Kommentaren, einer Bearbeitungssperre und optional verknüpft mit einem Kontakt, Deal oder Projekt. Bearbeitet wird
-im Browser (mit den optionalen Editoren, siehe [Einrichtung](#einrichtung-server)) und vom **HyperLevel Agent** bzw. jedem
+im Browser (mit den optionalen Editoren, siehe [Einrichtung](#einrichtung-server)) und vom **NeatoOS Agent** bzw. jedem
 MCP-Client über fünf Werkzeuge.
 
 Ohne Editoren und Engines funktioniert der Bereich trotzdem: Dateien anlegen, hochladen, herunterladen, als neue
@@ -19,7 +19,7 @@ Tabellen und Präsentationen lesen und neue Dateien mit Starttext oder Startzeil
   geöffnet hat (Avatare). Oben *Dokument*, *Tabelle*, *Präsentation* (leer anlegen) und *Hochladen* (mehrere Dateien).
 - **Datei öffnen:** *Bearbeiten* öffnet den Editor im Browser und sperrt die Datei für andere, bis du auf *Fertig* klickst
   (oder das Fenster schließt). *Schreibgeschützt öffnen* zeigt die Datei im Editor, ohne zu sperren und ohne zu speichern.
-- **Speichern:** *Speichern* in HyperLevel drückt die Speichern-Taste im Editor; Strg+S (bzw. ⌘S) im Editor tut dasselbe.
+- **Speichern:** *Speichern* in NeatoOS drückt die Speichern-Taste im Editor; Strg+S (bzw. ⌘S) im Editor tut dasselbe.
   Jedes Speichern ist eine **neue Version** – nichts wird überschrieben.
 - **Versionen:** jede Version mit Nummer, Zeit, Autor („Anna Muster“, „KI-Agent (im Auftrag von Anna Muster)“ oder der
   Name des API-Schlüssels), Größe und Notiz; *Herunterladen* und *Wiederherstellen* (die alte Fassung wird als neue
@@ -28,7 +28,7 @@ Tabellen und Präsentationen lesen und neue Dateien mit Starttext oder Startzeil
   Personen und der Ersteller der Datei bekommen eine Push-/Glocken-Nachricht (abschaltbar unter *Mein Konto*, Art
   „Kommentare und Erwähnungen in Office-Dateien“).
 - **Mit KI bearbeiten:** der Wunsch („Ersetze den Preis durch 4.900 € und mache die Überschrift fett“) geht mit Datei-ID und
-  Version an den HyperLevel Agent; er liest die Datei, ändert sie mit der Office-Engine und speichert eine neue Version.
+  Version an den NeatoOS Agent; er liest die Datei, ändert sie mit der Office-Engine und speichert eine neue Version.
   Bestätigungen laufen wie immer im Agent-Fenster.
 - **Details:** Kontakt, Deal und Projekt der Datei, Verknüpfen per Suche und Lösen. *Als PDF* (mit Engine) legt ein PDF
   der aktuellen Version als neue Datei mit denselben Verknüpfungen an.
@@ -50,13 +50,13 @@ Tabellen und Präsentationen lesen und neue Dateien mit Starttext oder Startzeil
 
 Die Editoren (statische WebAssembly-Seiten) und Engines (Kommandozeilenprogramme) sind **eigenständige Open-Source-Programme**
 (MIT OR Apache-2.0, siehe [Herkunft, Lizenzen und Marken](#herkunft-lizenzen-und-marken)); sie gehören nicht zum Repository
-und nicht zum HyperLevel-Image. Drei Wege:
+und nicht zum NeatoOS-Image. Drei Wege:
 
 1. **Docker (empfohlen):** `docker compose -f docker-compose.yml -f deploy/office/docker-compose.office.yml up -d --build`
-   baut [deploy/office/Dockerfile](../deploy/office/Dockerfile) auf dem HyperLevel-Image auf, lädt die festgelegten Versionen,
+   baut [deploy/office/Dockerfile](../deploy/office/Dockerfile) auf dem NeatoOS-Image auf, lädt die festgelegten Versionen,
    prüft ihre SHA-256-Summen und setzt die Pfade. Das Image läuft auf Debian statt Alpine (die Engines brauchen glibc ≥ 2.35).
 2. **Ohne Docker:** `deploy/office/install.sh --web-dir /opt/office/web --bin-dir /opt/office/bin` (braucht curl, unzip, tar,
-   sha256sum; Linux x86_64 oder aarch64 mit glibc ≥ 2.35 für die Engines), danach die Variablen unten setzen. HyperLevel liest
+   sha256sum; Linux x86_64 oder aarch64 mit glibc ≥ 2.35 für die Engines), danach die Variablen unten setzen. NeatoOS liest
    sie bei jedem Aufruf – kein Neustart nötig.
 3. **Teilweise:** nur die Engines (`--only bin`, für Agent-Bearbeitung und PDF-Export) oder nur einzelne Arten (`--kinds docx,pdf`).
 
@@ -64,7 +64,7 @@ und nicht zum HyperLevel-Image. Drei Wege:
 | --- | --- |
 | `PGHL_OFFICE_DIR` | Ordner mit den Editoren: je Art ein Unterordner `docx/`, `xlsx/`, `pptx/`, `pdf/` mit dem Inhalt des jeweiligen Release-Zips (`index.html` + `.js` + `.wasm`). Fehlt er, zeigt der Bereich „Editor nicht installiert“ mit diesem Hinweis. |
 | `PGHL_OFFICE_BIN_DIR` | Ordner mit den Engines (`wordcraft-cli`, `gridcraft-cli`, `deckcraft-cli`, `pdfcraft-cli`). Fehlt einer, antworten Bearbeiten und PDF-Export dieser Art mit 503 „Office-Engine nicht installiert“; Lesen fällt auf den reinen Text zurück. |
-| `PGHL_OFFICE_SANDBOX` | `strict` (Standard): der Editor läuft in einem Sandbox-iframe **ohne** HyperLevels Origin – sein Code erreicht weder Cookies noch API. `same-origin` nur, falls ein Editor ohne eigenen Speicher nicht startet (siehe [Sicherheit](#sicherheit)). |
+| `PGHL_OFFICE_SANDBOX` | `strict` (Standard): der Editor läuft in einem Sandbox-iframe **ohne** NeatoOS’ Origin – sein Code erreicht weder Cookies noch API. `same-origin` nur, falls ein Editor ohne eigenen Speicher nicht startet (siehe [Sicherheit](#sicherheit)). |
 | `PGHL_OFFICE_MAX_MB` | Größte Datei (jede Version) in MB, Standard 25. |
 | `PGHL_OFFICE_QUOTA_MB` | Speicher aller Versionen aller Office-Dateien je Sub-Account in MB, Standard 2048 (`0` = ohne Grenze); darüber wird mit 413 abgelehnt. |
 
@@ -78,30 +78,30 @@ Tabellen 0.3.0, Präsentationen 0.3.0, PDF 0.4.0, aus den `SHA256SUMS.txt` der R
 | Präsentationen | `deckcraft-web-0.3.0.zip` | `deckcraft-0.3.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
 | PDF | `pdfcraft-web-0.4.0.zip` | `pdfcraft-0.4.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
 
-Die Editoren sind 13–40 MB groß (WebAssembly); `install.sh` legt `.gz`/`.br` daneben, die HyperLevel ausliefert, wenn der
+Die Editoren sind 13–40 MB groß (WebAssembly); `install.sh` legt `.gz`/`.br` daneben, die NeatoOS ausliefert, wenn der
 Browser sie annimmt (etwa ein Drittel der Größe). Die Dateinamen tragen einen Hash und werden ein Jahr gecacht.
 
 ## Wie die Editoren laden und speichern
 
 Die Web-Builds kennen nur Dateiauswahl, Ziehen & Ablegen und Downloads – keine Schnittstelle, um ihnen eine Datei zu geben
-oder eine zurückzubekommen. HyperLevel ändert am Upstream-Code nichts und legt stattdessen ein kleines Brücken-Skript vor den
+oder eine zurückzubekommen. NeatoOS ändert am Upstream-Code nichts und legt stattdessen ein kleines Brücken-Skript vor den
 Editor (`/office/bridge.js`, mit Nonce in die Editor-Seite eingefügt):
 
 - **Laden:** sobald der Editor läuft (Ereignis `TrunkApplicationStarted` bzw. sein „Loading …“-Hinweis verschwindet), schickt
-  HyperLevel die Bytes der Version per `postMessage`, und die Brücke legt sie als synthetisches *Ziehen & Ablegen* auf die
+  NeatoOS die Bytes der Version per `postMessage`, und die Brücke legt sie als synthetisches *Ziehen & Ablegen* auf die
   Zeichenfläche – eine echte `File` in einem `DataTransfer`, genau das, was der Editor bei einem abgelegten File bekommt.
-  Der **PDF-Editor** hat einen eigenen Weg: er lädt `?file=<adresse>` selbst; HyperLevel gibt ihm dafür einen signierten,
+  Der **PDF-Editor** hat einen eigenen Weg: er lädt `?file=<adresse>` selbst; NeatoOS gibt ihm dafür einen signierten,
   10 Minuten gültigen Link (`/office/blob/<token>/<name>.pdf`).
 - **Speichern:** die Brücke merkt sich jedes Blob, aus dem die Seite eine Objekt-URL macht, und fängt den Klick auf den
-  versteckten Download-Link ab, den der Editor beim Speichern erzeugt. Eine Datei der eigenen Art geht an HyperLevel (neue
+  versteckten Download-Link ab, den der Editor beim Speichern erzeugt. Eine Datei der eigenen Art geht an NeatoOS (neue
   Version) statt in den Download-Ordner; alles andere (z. B. ein PDF-Export aus dem Dokument-Editor) wird normal
-  heruntergeladen, und HyperLevel bietet an, es zusätzlich in Office abzulegen.
-- **Speichern aus HyperLevel:** der Knopf drückt im Editor Strg/⌘+S (Tabellen: Strg/⌘+Umschalt+S – der Tabellen-Editor speichert
+  heruntergeladen, und NeatoOS bietet an, es zusätzlich in Office abzulegen.
+- **Speichern aus NeatoOS:** der Knopf drückt im Editor Strg/⌘+S (Tabellen: Strg/⌘+Umschalt+S – der Tabellen-Editor speichert
   eine abgelegte Datei nur über *Speichern unter*). Der Präsentations-Editor speichert in seinem eigenen Format
-  (`.deckcraft`); HyperLevel wandelt es mit der Engine in `.pptx` um (`POST /api/office/files/:id/versions/convert`). Ohne Engine:
+  (`.deckcraft`); NeatoOS wandelt es mit der Engine in `.pptx` um (`POST /api/office/files/:id/versions/convert`). Ohne Engine:
   im Editor *File → Export → PowerPoint Presentation (.pptx)* (Menü des Editors, englisch) wählen – das fängt die Brücke als `.pptx` ab.
 
-Geprüft mit den Release-Builds oben in Chromium (Software-WebGL, Sandbox `strict`): alle vier laden die HyperLevel-Datei, und
+Geprüft mit den Release-Builds oben in Chromium (Software-WebGL, Sandbox `strict`): alle vier laden die NeatoOS-Datei, und
 Speichern ergibt jeweils eine neue Version.
 
 ### Grenzen der Brücke
@@ -115,7 +115,7 @@ Speichern ergibt jeweils eine neue Version.
 
 ## KI-Agent und MCP
 
-Fünf Werkzeuge (für den HyperLevel Agent in-process, für Claude, ChatGPT & Co. über `/mcp`); sie laufen über die REST-Routen
+Fünf Werkzeuge (für den NeatoOS Agent in-process, für Claude, ChatGPT & Co. über `/mcp`); sie laufen über die REST-Routen
 unten, also mit Rechten, Sub-Account-Bindung, Sperre und Protokoll:
 
 | Werkzeug | Tut |
@@ -131,11 +131,11 @@ Die Engine-Befehle sind die der Upstream-Programme (Dokumente: über 380 Befehle
 PDF: Werkzeuge wie `page_rotate`, `comment_add`, `form_fill`). Nicht erlaubt sind Befehle, die selbst öffnen, speichern,
 exportieren, drucken oder Makros ausführen (`file.*` u. a.; beim PDF nur eine Liste ändernder Werkzeuge) und **jeder Parameter,
 der eine Datei, einen Ordner oder eine Adresse nennt** (`path`, `file`, `url`, `src`, `…Path`, `…Url` usw.) – Öffnen und
-Speichern übernimmt HyperLevel. Hat jemand die Datei gerade ausgecheckt, lehnt `office_edit` ab (423 mit Name und Uhrzeit) –
+Speichern übernimmt NeatoOS. Hat jemand die Datei gerade ausgecheckt, lehnt `office_edit` ab (423 mit Name und Uhrzeit) –
 nichts wird im Hintergrund zusammengeführt oder vorgemerkt; der Agent sagt es und versucht es auf Wunsch später.
 
 Die Engine läuft je Aufruf in einem eigenen Temp-Ordner mit einer Kopie der Datei: direkt gestartet (keine Shell,
-Argumente als Liste), mit minimaler Umgebung (keine HyperLevel-Geheimnisse), 60 s Zeitlimit, Ausgabe höchstens 8 MB,
+Argumente als Liste), mit minimaler Umgebung (keine NeatoOS-Geheimnisse), 60 s Zeitlimit, Ausgabe höchstens 8 MB,
 Ergebnis höchstens `PGHL_OFFICE_MAX_MB`; der Ordner wird danach gelöscht, Fehlermeldungen kommen ohne Temp-Pfade.
 
 ## Sicherheit
@@ -145,11 +145,11 @@ Ergebnis höchstens `PGHL_OFFICE_MAX_MB`; der Ordner wird danach gelöscht, Fehl
   `frame-ancestors 'self'`, keine Anfragen an Dritte. Die Build-Dateien selbst sind öffentliche Open-Source-Dateien
   (`/office/app/<art>/<datei>`, nur Namen aus einem flachen Ordner, kein `index.html`, kein Pfad nach oben).
 - **Sandbox `strict`** (Standard): das iframe hat `sandbox="allow-scripts allow-downloads"` ohne `allow-same-origin` – der
-  Editor-Code bekommt einen undurchsichtigen Origin und kommt weder an HyperLevels Cookies noch an die API oder die
+  Editor-Code bekommt einen undurchsichtigen Origin und kommt weder an NeatoOS’ Cookies noch an die API oder die
   übergeordnete Seite. Die Brücke tauscht Nachrichten nur mit `window.parent` und nur mit einer zufälligen Kanal-ID aus
-  der Adresse; HyperLevel nimmt nur Nachrichten genau dieses iframes an. Der Preis: die Editoren können ihre eigenen
+  der Adresse; NeatoOS nimmt nur Nachrichten genau dieses iframes an. Der Preis: die Editoren können ihre eigenen
   Einstellungen nicht im Browser speichern. `same-origin` fügt `allow-same-origin` hinzu – dann läuft der Editor-Code mit
-  HyperLevels Origin und damit mit den Rechten der angemeldeten Person; nur mit geprüften Releases (Prüfsummen) verwenden.
+  NeatoOS’ Origin und damit mit den Rechten der angemeldeten Person; nur mit geprüften Releases (Prüfsummen) verwenden.
 - **Uploads** wie überall: Inhalt muss zum Typ passen (Office = ZIP, PDF = `%PDF-`), Speichername aus Zufalls-ID und
   geprüftem Typ, Downloads mit `Content-Security-Policy: sandbox`.
 - **Rechte:** Bereich `office` (Kunden-Logins brauchen ihn); innerhalb des Sub-Accounts sehen alle mit dem Bereich alle
@@ -209,7 +209,7 @@ Ohne Sub-Account-Bezug: `/office/app/<art>/` (Editor-Seite), `/office/app/<art>/
 
 Die Editoren und Engines stammen aus vier Open-Source-Projekten eines Upstream-Teams (je MIT OR Apache-2.0); welche, in
 welcher Version und mit welchem Lizenztext steht in [deploy/office/THIRD-PARTY.md](../deploy/office/THIRD-PARTY.md). Deren
-Namen und Logos sind Marken ihres Teams und nicht von den Lizenzen gedeckt – HyperLevel nennt die Bereiche deshalb neutral
+Namen und Logos sind Marken ihres Teams und nicht von den Lizenzen gedeckt – NeatoOS nennt die Bereiche deshalb neutral
 *Dokumente*, *Tabellen*, *Präsentationen* und *PDF* und verwendet keine Upstream-Logos. Der unveränderte Editor im Rahmen
 kann seinen eigenen Namen zeigen.
 

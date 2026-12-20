@@ -1,6 +1,6 @@
 # Demo mode
 
-Run a public "try it out" instance of HyperLevel – like the demo link in the README – without risking spam,
+Run a public "try it out" instance of NeatoOS – like the demo link in the README – without risking spam,
 charges or leaked data.
 
 ```bash
@@ -21,8 +21,8 @@ or set `PGHL_DEMO_MODE=1` in `.env`. What happens:
 | **No sign-ups** | Nobody can create an account: new logins (`/api/users`) and the SaaS sign-up settings are locked, the SaaS sign-up page `/signup` stays closed, and the cloud sign-up would need a confirmation e-mail that cannot leave the server. Visitors use the shared demo login. |
 | **No own domains** | Connecting a domain to a website, a client login or a help centre is refused – otherwise a visitor could point a domain of theirs at the demo and the reverse proxy would fetch a certificate for it. |
 | **Public pages are marked** | Every public page (websites, forms, booking, help centre …) starts with the note "Demo-Instanz: Alle Daten werden mehrmals täglich gelöscht. Bitte hier keine echten Daten oder Passwörter eingeben." and is sent with `X-Robots-Tag: noindex, nofollow` – a page built in the demo cannot pass for a real one or end up in search engines. |
-| **Public pages only inside the demo** | Those pages are shown only to a visitor with a live demo session. Anyone else – e.g. someone who got a link to a demo page – sees a neutral notice ("Diese Seite gehört zur öffentlichen HyperLevel-Demo …", 403) with a link to open the demo. So nobody can use the demo to host a phishing page under its domain. |
-| **Product name** | `PGHL_DEMO_BRAND` (e.g. `HyperLevel`) names the demo: "HyperLevel Demo" with the HyperLevel icon in the menu, "HyperLevel – Live-Demo" on the login page. It is part of the seed, so it survives every reset. |
+| **Public pages only inside the demo** | Those pages are shown only to a visitor with a live demo session. Anyone else – e.g. someone who got a link to a demo page – sees a neutral notice ("Diese Seite gehört zur öffentlichen NeatoOS-Demo …", 403) with a link to open the demo. So nobody can use the demo to host a phishing page under its domain. |
+| **Product name** | `PGHL_DEMO_BRAND` (e.g. `NeatoOS`) names the demo: "NeatoOS Demo" with the NeatoOS icon in the menu, "NeatoOS – Live-Demo" on the login page. It is part of the seed, so it survives every reset. |
 
 **Safety:** demo mode never wipes a database that has users but was not created by demo mode – it logs an
 error and leaves the data alone. Use a fresh data folder (or volume) for a demo instance. Turn off the daily
@@ -48,7 +48,7 @@ or cloud instance, never their data folder.
    PGHL_DEMO_MODE=1
    PGHL_BASE_URL=https://demo.gohyperlevel.com
    PGHL_DOMAIN=demo.gohyperlevel.com     # Caddy fetches the certificate
-   PGHL_DEMO_BRAND=HyperLevel
+   PGHL_DEMO_BRAND=NeatoOS
    PGHL_DEMO_RESET_HOURS=3,11,19         # reset after 03:00, 11:00 and 19:00 …
    PGHL_TIMEZONE=Europe/Berlin           # … Berlin time
    PGHL_BACKUPS=0                        # nothing worth keeping

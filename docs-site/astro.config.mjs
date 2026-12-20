@@ -10,8 +10,8 @@ export default defineConfig({
 	site: 'https://docs.gohyperlevel.com',
 	integrations: [
 		starlight({
-			title: 'HyperLevel Docs',
-			description: 'Documentation for HyperLevel – the open-source business OS your AI agents run on.',
+			title: 'NeatoOS Docs',
+			description: 'Documentation for NeatoOS – the open-source business OS your AI agents run on.',
 			logo: { light: './src/assets/logo.svg', dark: './src/assets/logo-dark.svg', replacesTitle: true },
 			favicon: '/favicon.svg',
 			defaultLocale: 'root',

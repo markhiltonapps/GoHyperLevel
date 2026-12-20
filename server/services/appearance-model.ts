@@ -53,7 +53,7 @@ export type FontSize = (typeof FONT_SIZES)[number];
 /**
  * Stil & Fenster (web/src/theme/look.ts turns these into CSS variables and <html> attributes, so every page follows
  * without knowing about them). `surface` is the character of cards and windows; `radius`, `shadow` and `border`
- * fine-tune it – 'auto' takes the value the surface style suggests. The defaults are the classic HyperLevel look.
+ * fine-tune it – 'auto' takes the value the surface style suggests. The defaults are the classic NeatoOS look.
  */
 export const SURFACES = ['standard', 'flat', 'classic', 'soft', 'glass', 'brutal'] as const;
 export type Surface = (typeof SURFACES)[number];

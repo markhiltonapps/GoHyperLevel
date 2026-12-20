@@ -121,7 +121,7 @@ export const livechatModule: Module = {
   register(app) {
     const { db, router } = app;
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
-    // The HyperLevel Agent: a talking bot for a website is this tool, not the phone agent.
+    // The NeatoOS Agent: a talking bot for a website is this tool, not the phone agent.
     app.services.agentPromptExtras = [
       ...(app.services.agentPromptExtras ?? []),
       (i: { automatic: boolean }) =>

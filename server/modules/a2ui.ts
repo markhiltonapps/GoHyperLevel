@@ -9,7 +9,7 @@ import { agentFunctionResponse, bookedView, clientMessage, parseSlot, slotLabel,
 import { fillLead, placeholder } from './ai-booking.js';
 
 /**
- * A2UI in HyperLevel (docs/a2ui.md): interfaces an agent describes as A2UI 1.0 messages, drawn by our own renderer
+ * A2UI in NeatoOS (docs/a2ui.md): interfaces an agent describes as A2UI 1.0 messages, drawn by our own renderer
  * (web/public/a2ui-renderer.js). The pilot is the appointment picker:
  * - website chat: when the bot looked up free times, its answer carries a picker (free times as chips, name and e-mail if missing,
  *   "Termin buchen"); a click books directly through the AI booking rules (modules/ai-booking.ts), the renderer asks before

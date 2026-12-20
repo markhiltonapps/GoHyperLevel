@@ -18,7 +18,7 @@ All of them end up in one list (*Bewertungen → Weitere Plattformen*) with the 
 
 ## Platforms
 
-| Platform | How | What comes in | Reply from HyperLevel |
+| Platform | How | What comes in | Reply from NeatoOS |
 | --- | --- | --- | --- |
 | **Facebook** | Graph API with the page token from *Einstellungen → Kanäle* (permission `pages_read_user_content`; to reply `pages_manage_engagement`) | Overall rating, count, recommendations/reviews (*recommends* = 5★, *does not recommend* = 1★) | **Yes** – a comment on the recommendation |
 | **Trustpilot** | Trustpilot Business API: API key (public reviews); API secret + a business user's login to reply | TrustScore stars, count, the newest 100 reviews with your existing replies | **Yes**, with API secret and business user |
@@ -27,7 +27,7 @@ All of them end up in one list (*Bewertungen → Weitere Plattformen*) with the 
 | **Tripadvisor** | Tripadvisor Content API (API key; your domain on the key's allow-list), read only | Rating, count and the five newest reviews | No – link to the Management Center |
 | **Import** (Jameda, Kununu, Golocal, …) | CSV upload, an RSS/Atom feed, or a web hook | Whatever you deliver | No – link to the profile you entered |
 
-Yelp's and Tripadvisor's terms do not allow keeping their content: for these two HyperLevel keeps **only what the latest daily fetch returned** (older reviews drop out of the list).
+Yelp's and Tripadvisor's terms do not allow keeping their content: for these two NeatoOS keeps **only what the latest daily fetch returned** (older reviews drop out of the list).
 
 Every connection is synced **once a day** (a failed fetch is retried after an hour); *Jetzt abrufen* fetches right away. Each sub-account can connect up to 30 sources, several of one platform too (e.g. two Trustpilot domains).
 
@@ -36,7 +36,7 @@ Every connection is synced **once a day** (a failed fetch is retried after an ho
 *Bewertungen → Weitere Plattformen → + Plattform verbinden*, choose the platform, fill in the fields:
 
 - **Facebook:** pick one of the pages connected under *Einstellungen → Kanäle* (several pages: [meta-channels.md](meta-channels.md#multiple-pages-and-instagram-accounts)). No extra key – the page token is used.
-- **Trustpilot:** the domain as listed on Trustpilot (or the business unit ID) and the **API key** from the Trustpilot developer portal. For replies add the **API secret** and the e-mail and password of a business user with access to the account (HyperLevel fetches a short-lived token with the password grant for each reply; the password is sealed like every key).
+- **Trustpilot:** the domain as listed on Trustpilot (or the business unit ID) and the **API key** from the Trustpilot developer portal. For replies add the **API secret** and the e-mail and password of a business user with access to the account (NeatoOS fetches a short-lived token with the password grant for each reply; the password is sealed like every key).
 - **ProvenExpert:** *API-ID* and *API-Key* from ProvenExpert (*Integration → API*), optionally your profile link.
 - **Yelp:** the business ID or alias (the last part of `yelp.com/biz/<alias>`) and a Fusion API key.
 - **Tripadvisor:** the location ID (the number after `-d` in the Tripadvisor URL) and a Content API key; add your server's domain to the key's allowed domains.
@@ -97,7 +97,7 @@ API: `GET /api/video-testimonials` (page + videos), `PUT /api/video-testimonials
 
 ## Privacy
 
-A review is public on its platform and belongs to the platform. HyperLevel stores the author name the platform shows, the stars, the text and links. When a linked contact is erased (DSGVO), the review stays and only the link to the contact is removed – as for Google reviews. Removing a source deletes its stored reviews.
+A review is public on its platform and belongs to the platform. NeatoOS stores the author name the platform shows, the stars, the text and links. When a linked contact is erased (DSGVO), the review stays and only the link to the contact is removed – as for Google reviews. Removing a source deletes its stored reviews.
 
 ## For developers
 

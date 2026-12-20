@@ -1,6 +1,6 @@
 # Apps: gray-label app, own-brand apps, push relay
 
-Two ways to put HyperLevel on phones and desktops:
+Two ways to put NeatoOS on phones and desktops:
 
 | | Gray-label app | Own-brand app |
 | --- | --- | --- |

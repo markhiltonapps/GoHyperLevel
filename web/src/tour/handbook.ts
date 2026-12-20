@@ -504,7 +504,7 @@ export const tourText = (s: string, lang: HandbookLang): string => translator(la
 /** The tour in the UI language (the tour card loads its dictionary lazily: tour/localize.ts). */
 export const localTour = (t: Tour, lang: HandbookLang): Tour => (lang === 'de' ? t : translateTour(t, translator(lang)));
 
-export function handbookMarkdown(brand = 'HyperLevel', lang: HandbookLang = 'de'): string {
+export function handbookMarkdown(brand = 'NeatoOS', lang: HandbookLang = 'de'): string {
   const w = WORDS[lang];
   const tr = translator(lang);
   const plain = (s: string) => tr(s).replace(/\{brand\}/g, brand).replace(/\s+/g, ' ').trim();
@@ -539,7 +539,7 @@ export function handbookMarkdown(brand = 'HyperLevel', lang: HandbookLang = 'de'
 export const HANDBOOK_FILES: Record<HandbookLang, string> = { en: 'docs/handbook.md', de: 'docs/handbook.de.md', es: 'docs/handbook.es.md' };
 
 /** A file in docs/: the handbook with the language switcher on top (docs/self-hosting.md does the same by hand). */
-export function handbookDoc(lang: HandbookLang, brand = 'HyperLevel'): string {
+export function handbookDoc(lang: HandbookLang, brand = 'NeatoOS'): string {
   const names: Record<HandbookLang, [string, string]> = { en: ['English', 'handbook.md'], de: ['Deutsch', 'handbook.de.md'], es: ['Español', 'handbook.es.md'] };
   const switcher = (['en', 'de', 'es'] as const).map((l) => (l === lang ? `**${names[l][0]}**` : `[${names[l][0]}](${names[l][1]})`)).join(' · ');
   return `${switcher}\n\n${handbookMarkdown(brand, lang)}`;

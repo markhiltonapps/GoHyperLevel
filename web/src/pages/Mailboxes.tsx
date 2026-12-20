@@ -279,13 +279,13 @@ function MailboxEditor({ mb, locations, push, onClose, onChanged }: { mb: any; l
         </Field>
       </div>
       <Check checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label={tx('Postfach aktiv (Abgleich und Senden)')} />
-      <Field label={tx('Signatur')} hint={tx('Wird unter E-Mails gesetzt, die du aus HyperLevel über dieses Postfach sendest.')}>
+      <Field label={tx('Signatur')} hint={tx('Wird unter E-Mails gesetzt, die du aus NeatoOS über dieses Postfach sendest.')}>
         <Textarea value={f.signature} onChange={(v) => setF({ ...f, signature: v })} rows={3} />
       </Field>
       <MoreFields id="mailbox-editor" values={[f.track_engagement, f.contact_policy !== 'all' && f.contact_policy, f.skip_promotions, f.trigger_workflows, picked, mb.folders]}>
       <div data-tour="mailbox-tracking">
         <Check checked={f.track_engagement} onChange={(v) => setF({ ...f, track_engagement: v })} label={tx('Öffnungen und Klicks verfolgen')} />
-        <p className="muted small">{tx('Standard: aus. Eingeschaltet bekommen Mails aus HyperLevel ein Zählpixel und umgeleitete Links – das kann eine Einwilligung der Empfänger erfordern (Datenschutzerklärung).')}</p>
+        <p className="muted small">{tx('Standard: aus. Eingeschaltet bekommen Mails aus NeatoOS ein Zählpixel und umgeleitete Links – das kann eine Einwilligung der Empfänger erfordern (Datenschutzerklärung).')}</p>
       </div>
 
       {mb.can_read && (
@@ -345,7 +345,7 @@ function MailboxEditor({ mb, locations, push, onClose, onChanged }: { mb: any; l
         <>
           <h3>{tx('Push')}</h3>
           <p className="muted small">
-            {mb.push.active ? tx('Push ist aktiv ({v0}) – neue Mails erscheinen in Sekunden.', { v0: mb.push.kind === 'gmail_watch' ? tx('Gmail → Pub/Sub') : tx('Microsoft-Benachrichtigungen') }) : tx('Kein Push: HyperLevel fragt alle 3 Minuten nach. {v0}', { v0: String(mb.push.error ?? '') })}
+            {mb.push.active ? tx('Push ist aktiv ({v0}) – neue Mails erscheinen in Sekunden.', { v0: mb.push.kind === 'gmail_watch' ? tx('Gmail → Pub/Sub') : tx('Microsoft-Benachrichtigungen') }) : tx('Kein Push: NeatoOS fragt alle 3 Minuten nach. {v0}', { v0: String(mb.push.error ?? '') })}
             {mb.provider === 'google' && !push?.gmail && (' ' + tx('Für Gmail-Push trägt die Agentur ein Pub/Sub-Thema ein (Agentur → Integrationen).'))}
             {mb.provider === 'microsoft' && !push?.graph && (' ' + tx('Microsoft-Push braucht eine öffentliche https-Adresse.'))}
           </p>
@@ -402,7 +402,7 @@ export function MailboxAgencyCard() {
         <Icon name="email" size={18} /> {tx('Postfach-Sync: Push (Gmail & Outlook)')}
       </h2>
       <p className="muted small">
-        {tx('Ohne diese Einstellungen funktioniert der Postfach-Sync trotzdem: HyperLevel fragt dann alle 3 Minuten nach neuen Mails. Mit Push erscheinen sie in Sekunden. Postfächer verbindet jedes Team unter')} <em>{tx('Einstellungen → E-Mail & SMS')}</em> {tx('mit der Google-/Microsoft-App von oben (zusätzliche Berechtigungen: Gmail')} <code>gmail.modify</code>, <code>gmail.send</code> {tx('bzw. Graph')} <code>{tx('Mail.ReadWrite')}</code>, <code>{tx('Mail.Send')}</code>{tx('; dieselben Weiterleitungs-URIs). Anleitung:')} <code>docs/mailbox-sync.md</code>.
+        {tx('Ohne diese Einstellungen funktioniert der Postfach-Sync trotzdem: NeatoOS fragt dann alle 3 Minuten nach neuen Mails. Mit Push erscheinen sie in Sekunden. Postfächer verbindet jedes Team unter')} <em>{tx('Einstellungen → E-Mail & SMS')}</em> {tx('mit der Google-/Microsoft-App von oben (zusätzliche Berechtigungen: Gmail')} <code>gmail.modify</code>, <code>gmail.send</code> {tx('bzw. Graph')} <code>{tx('Mail.ReadWrite')}</code>, <code>{tx('Mail.Send')}</code>{tx('; dieselben Weiterleitungs-URIs). Anleitung:')} <code>docs/mailbox-sync.md</code>.
       </p>
       <div className="grid2">
         <div>

@@ -118,7 +118,7 @@ fun QuickHost(action: String, intent: Intent, onClose: () -> Unit) {
     val loc = intent.getStringExtra(QuickActivity.EXTRA_LOCATION)
     val auth by g.session.status.collectAsState()
     if (auth != AuthStatus.ACTIVE) {
-        QuickSheet("HyperLevel", R.drawable.ic_lock, onClose) {
+        QuickSheet("NeatoOS", R.drawable.ic_lock, onClose) {
             Text("Bitte zuerst in der App anmelden – danach funktionieren alle Schnellaktionen.", style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(16.dp))
             Button(onClick = {
@@ -564,10 +564,10 @@ fun CallScreen(name: String, number: String?, contactId: String?, summary: Strin
             ) {
                 Icon(painterResource(R.drawable.ic_phone_callback), null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Über HyperLevel anrufen (Twilio)")
+                Text("Über NeatoOS anrufen (Twilio)")
             }
             Text(
-                "HyperLevel ruft zuerst dich an und verbindet dann – mit deiner Firmennummer.",
+                "NeatoOS ruft zuerst dich an und verbindet dann – mit deiner Firmennummer.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp),

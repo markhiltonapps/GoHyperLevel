@@ -20,9 +20,9 @@ export default {
   Sprechen: 'Voz',
   'Check-ins': 'Check-ins',
   'Wer antwortet': 'Quién responde',
-  'Der Companion ist der HyperLevel Agent oder einer deiner KI-Agenten – mit seinen Werkzeugen, Rechten, Bestätigungen und dem Protokoll. Er entscheidet auch, wer Aufgaben aus dem Fokus-Modus erledigt.': 'El companion es el agente de HyperLevel o uno de tus agentes de IA, con sus herramientas, permisos, confirmaciones y registro. También decide quién realiza las tareas que das en el modo enfoque.',
-  'Eingebauter Assistent – HyperLevel Agent (Standard)': 'Asistente integrado – agente de HyperLevel (predeterminado)',
-  'Der gewählte Agent ist nicht mehr verfügbar – bis du einen anderen wählst, antwortet der HyperLevel Agent.': 'El agente elegido ya no está disponible: hasta que elijas otro, responde el agente de HyperLevel.',
+  'Der Companion ist der NeatoOS Agent oder einer deiner KI-Agenten – mit seinen Werkzeugen, Rechten, Bestätigungen und dem Protokoll. Er entscheidet auch, wer Aufgaben aus dem Fokus-Modus erledigt.': 'El companion es el agente de NeatoOS o uno de tus agentes de IA, con sus herramientas, permisos, confirmaciones y registro. También decide quién realiza las tareas que das en el modo enfoque.',
+  'Eingebauter Assistent – NeatoOS Agent (Standard)': 'Asistente integrado – agente de NeatoOS (predeterminado)',
+  'Der gewählte Agent ist nicht mehr verfügbar – bis du einen anderen wählst, antwortet der NeatoOS Agent.': 'El agente elegido ya no está disponible: hasta que elijas otro, responde el agente de NeatoOS.',
   Name: 'Nombre',
   'So heißt dein Assistent – überall in der App, im Agent-Panel und beim Weckwort. Leer = {name}.': 'Así se llama tu asistente: en toda la app, en el panel del agente y en la palabra de activación. Vacío = {name}.',
   Avatar: 'Avatar',
@@ -43,8 +43,8 @@ export default {
   Weckwort: 'Palabra de activación',
   'Auf „{phrase}“ hören – auf diesem Gerät': 'Escuchar “{phrase}” – en este dispositivo',
   'Leer = „Hey“ und der Name.': 'Vacío = “Hey” y el nombre.',
-  'Das Weckwort nutzt die Spracherkennung deines Browsers – nur auf diesem Gerät und nur, solange der Tab sichtbar ist. In Chrome und Edge geht der Ton dafür an den Browser-Hersteller (Google bzw. Microsoft), in Safari an Apple. HyperLevel bekommt nur den Text nach dem Weckwort; aufgenommen oder gespeichert wird nichts. Solange es zuhört, zeigt der Knopf am Rand ein grünes Ohr – ein Klick schaltet es aus.':
-    'La palabra de activación usa el reconocimiento de voz de tu navegador, solo en este dispositivo y solo mientras la pestaña está visible. En Chrome y Edge el audio se envía para ello al fabricante del navegador (Google o Microsoft), en Safari a Apple. HyperLevel solo recibe el texto posterior a la palabra de activación; no se graba ni se guarda nada. Mientras escucha, el botón del borde muestra una oreja verde; un clic la desactiva.',
+  'Das Weckwort nutzt die Spracherkennung deines Browsers – nur auf diesem Gerät und nur, solange der Tab sichtbar ist. In Chrome und Edge geht der Ton dafür an den Browser-Hersteller (Google bzw. Microsoft), in Safari an Apple. NeatoOS bekommt nur den Text nach dem Weckwort; aufgenommen oder gespeichert wird nichts. Solange es zuhört, zeigt der Knopf am Rand ein grünes Ohr – ein Klick schaltet es aus.':
+    'La palabra de activación usa el reconocimiento de voz de tu navegador, solo en este dispositivo y solo mientras la pestaña está visible. En Chrome y Edge el audio se envía para ello al fabricante del navegador (Google o Microsoft), en Safari a Apple. NeatoOS solo recibe el texto posterior a la palabra de activación; no se graba ni se guarda nada. Mientras escucha, el botón del borde muestra una oreja verde; un clic la desactiva.',
   'Dieser Browser hat keine eigene Spracherkennung (z. B. Firefox) – das Weckwort gibt es hier nicht. Der Knopf am Rand und Alt+J funktionieren trotzdem.': 'Este navegador no tiene reconocimiento de voz propio (p. ej. Firefox), así que aquí no hay palabra de activación. El botón del borde y Alt+J funcionan igualmente.',
   Tastenkürzel: 'Atajo de teclado',
   'Alt+J: gedrückt halten zum Sprechen, kurz drücken für freihändig': 'Alt+J: mantén pulsado para hablar, pulsa brevemente para manos libres',

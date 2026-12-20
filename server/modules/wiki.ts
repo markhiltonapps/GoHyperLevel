@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Module } from '../core/app.js';
@@ -288,7 +289,7 @@ export const wikiModule: Module = {
       const probe: Record<string, string> = { contact: '/api/contacts', company: '/api/companies', deal: '/api/opportunities', task: '/api/tasks', ticket: '/api/tickets', pipeline: '/api/opportunities', canvas: '/api/canvas', doc: '/api/docs', wiki: '/api/wiki' };
       if (!probe[kind]) return [];
       if (!areaAllowed(app, ctx, probe[kind])) throw new HttpError(403, 'Kein Zugriff auf diesen Bereich');
-      const eurFmt = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+      const eurFmt = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: defaultCurrency(), maximumFractionDigits: 0 }).format(v || 0);
       switch (kind) {
         case 'contact':
           return db

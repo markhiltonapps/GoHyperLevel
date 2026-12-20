@@ -3,13 +3,13 @@
 **Settings → Stimme** puts one voice layer on top of the [AI providers (BYOK)](ai-providers.md): text to speech (TTS) and speech to text (STT) with your own keys, used by
 
 - the **AI phone agent** (KI-Telefonagent) – answers calls with *your* voice instead of Twilio's, live or in recorded turns,
-- the **HyperLevel Agent** – a microphone button (push-to-talk) and spoken replies,
+- the **NeatoOS Agent** – a microphone button (push-to-talk) and spoken replies,
 - **voicemails** – transcribed (and summarised) with your speech recognition,
 - the **KI-Studio**, the workflow action *Text in Sprache* and the MCP tools – they use the same adapters, so every provider below works there too.
 
 Nothing changes until you pick a provider: without one, the phone agent keeps using Twilio's voices and the Agent panel keeps the browser's own speech input.
 
-Keys are sealed in the registry and never shown again; costs run on your account with the provider. HyperLevel only counts what it asked for (characters spoken, recordings, phone minutes) on the settings page.
+Keys are sealed in the registry and never shown again; costs run on your account with the provider. NeatoOS only counts what it asked for (characters spoken, recordings, phone minutes) on the settings page.
 
 ## Providers
 
@@ -48,7 +48,7 @@ Keys are sealed in the registry and never shown again; costs run on your account
 | Unterbrechen erlauben | Barge-in on/off |
 | „Einen Moment bitte“ | Say it once when the agent needs longer than 3 seconds |
 | ElevenLabs über WebSocket | `stream-input` instead of the HTTP stream |
-| HyperLevel Agent: Vorlesen / sofort senden | Sub-account defaults; every person can override them in the Agent panel |
+| NeatoOS Agent: Vorlesen / sofort senden | Sub-account defaults; every person can override them in the Agent panel |
 | Voicemails transkribieren / Zusammenfassung | After a voicemail is stored |
 
 ## The phone agent with its own voice
@@ -56,19 +56,19 @@ Keys are sealed in the registry and never shown again; costs run on your account
 The agent's brain is unchanged ([modules/voice-ai.ts](../server/modules/voice-ai.ts): prompt, knowledge, booking, messages, transfer, summary, limits, the monthly AI budget). The voice layer only decides **how it is heard and spoken**:
 
 ```
-caller ──µ-law 8 kHz──▶ Twilio ──wss──▶ HyperLevel ──▶ live STT ──text──▶ agent (LLM + tools) ──text──▶ TTS ──µ-law──▶ Twilio ──▶ caller
+caller ──µ-law 8 kHz──▶ Twilio ──wss──▶ NeatoOS ──▶ live STT ──text──▶ agent (LLM + tools) ──text──▶ TTS ──µ-law──▶ Twilio ──▶ caller
                                             ▲                                                       │
                                             └──────── barge-in: caller speaks → `clear`, TTS aborted ┘
 ```
 
-**Live stream (Twilio Media Streams).** The answer to an incoming call is `<Connect><Stream>`; Twilio opens a WebSocket to `wss://<your-address>/hooks/twilio/stream/<sub-account>` and sends 20 ms µ-law frames as JSON (`start`, `media`, `mark`, `stop`). HyperLevel feeds them to live STT, speaks the agent's answer as soon as the TTS's first bytes arrive (sent in 20 ms multiples; a `mark` tells when Twilio played everything) and answers `clear` when the caller breaks in. The server speaks WebSocket itself (RFC 6455, no npm package): `server/services/voice-ws.ts`; the µ-law/PCM/WAV/resampling/VAD toolkit is `server/services/voice-audio.ts`.
+**Live stream (Twilio Media Streams).** The answer to an incoming call is `<Connect><Stream>`; Twilio opens a WebSocket to `wss://<your-address>/hooks/twilio/stream/<sub-account>` and sends 20 ms µ-law frames as JSON (`start`, `media`, `mark`, `stop`). NeatoOS feeds them to live STT, speaks the agent's answer as soon as the TTS's first bytes arrive (sent in 20 ms multiples; a `mark` tells when Twilio played everything) and answers `clear` when the caller breaks in. The server speaks WebSocket itself (RFC 6455, no npm package): `server/services/voice-ws.ts`; the µ-law/PCM/WAV/resampling/VAD toolkit is `server/services/voice-audio.ts`.
 
 - **Barge-in:** our own voice activity detection on the caller's audio (independent of the STT provider; ≥ 250 ms of speech) or a recognised word while the agent talks → Twilio's buffer is cleared, the TTS request is cancelled, the caller's turn is taken. Speech in the first 300 ms of an answer is ignored (trailing words of the caller). Switch it off in the settings if a line echoes.
 - **Latency** is measured per turn – caller stopped talking → STT text (*Erkennen*), text → answer (*KI*), answer → first audio (*Stimme*), and the total the caller feels – and shown on the settings page (median, 95 %). Use the numbers to compare providers – live STT and a streaming TTS with a low-latency model (Deepgram, ElevenLabs Flash, Cartesia Turbo) are the usual levers. The greeting and "Einen Moment bitte" are kept in memory, so they start without a provider round trip.
-- **Fallback:** whenever the own voice fails – STT cannot connect (a dropped recogniser is reconnected twice first), the TTS errors, the agent does not answer, the stream breaks – HyperLevel closes the stream and the call carries on with **Twilio's voices** (`<Gather>` + `<Say>`, the classic loop). The line that was meant to be said is spoken by Twilio instead; the call never goes silent. The reason is written to the call's actions (*Eigene Stimme ausgefallen …*). A greeting that is already cached (for up to an hour) is played even if the provider is down.
+- **Fallback:** whenever the own voice fails – STT cannot connect (a dropped recogniser is reconnected twice first), the TTS errors, the agent does not answer, the stream breaks – NeatoOS closes the stream and the call carries on with **Twilio's voices** (`<Gather>` + `<Say>`, the classic loop). The line that was meant to be said is spoken by Twilio instead; the call never goes silent. The reason is written to the call's actions (*Eigene Stimme ausgefallen …*). A greeting that is already cached (for up to an hour) is played even if the provider is down.
 - **Hang-up, transfer, voicemail:** after the goodbye was played (the `mark`), the stream ends and Twilio's `action` URL (`/hooks/twilio/voice-ai-stream-end/<sub-account>`) is asked what to do next; it answers `<Hangup/>`, the `<Dial>` of the transfer or the voicemail recorder.
 
-**Recorded turns.** `<Record>` (ends after 2 s of silence, max 30 s, no beep) → HyperLevel fetches the recording from Twilio with your account's credentials (only recordings of *your* Twilio account, only from `api.twilio.com`), deletes it at Twilio, transcribes it, asks the agent and plays the answer with `<Play>` (a short-lived, unguessable link, kept in memory for 10 minutes). Slower (a second or two per turn more) and the caller cannot interrupt, but it works with **every** TTS provider (mp3) and without WebSocket support on your proxy. If the agent needs more than ~9 s, Twilio's voice says *Einen Moment bitte* and Twilio asks again.
+**Recorded turns.** `<Record>` (ends after 2 s of silence, max 30 s, no beep) → NeatoOS fetches the recording from Twilio with your account's credentials (only recordings of *your* Twilio account, only from `api.twilio.com`), deletes it at Twilio, transcribes it, asks the agent and plays the answer with `<Play>` (a short-lived, unguessable link, kept in memory for 10 minutes). Slower (a second or two per turn more) and the caller cannot interrupt, but it works with **every** TTS provider (mp3) and without WebSocket support on your proxy. If the agent needs more than ~9 s, Twilio's voice says *Einen Moment bitte* and Twilio asks again.
 
 **Requirements for the live stream**
 
@@ -78,7 +78,7 @@ caller ──µ-law 8 kHz──▶ Twilio ──wss──▶ HyperLevel ──�
 
 **Security.** The TwiML carries a token (HMAC of sub-account, call and expiry, 10 minutes) that Twilio hands back in the stream's `start` message; without a valid token – or when the call has no running agent session, or the account SID differs – the socket is closed (code 1008) before any audio flows. At most 15 streams per sub-account and 80 per server; frames are limited to 64 KB. Webhooks of the turn flow are checked with Twilio's signature like all other Twilio webhooks.
 
-## HyperLevel Agent: push-to-talk and spoken replies
+## NeatoOS Agent: push-to-talk and spoken replies
 ## Outbound AI calls
 
 The phone agent can also **call contacts itself** – with the workflow action **„KI-Anruf starten (Voice AI)“** (`voice_ai_call`), from *Einstellungen → Telefonie → Ausgehende KI-Anrufe* (*KI-Anruf starten*) or over the API/MCP.
@@ -99,7 +99,7 @@ The phone agent can also **call contacts itself** – with the workflow action *
 
 API (area *Konversationen*; the settings *Einstellungen*): `POST /api/voice-ai/outbound` `{contact_id, goal, script?, greeting?, voicemail_text?, from?}` → `{id, status: ringing|blocked, reason?}`, `GET /api/voice-ai/outbound` (latest calls, settings, counts of today and the last 30 days), `PUT /api/voice-ai/outbound/settings` `{daily_limit, caller_id, voicemail_text}`. Twilio webhooks (signed): `/hooks/twilio/voice-ai-out/<sub-account>`, `/hooks/twilio/voice-ai-out-status/<sub-account>`. MCP: `ghl_voice_ai_call` (calls for real – the same gate applies).
 
-## HyperLevel Agent: push-to-talk and spoken replies
+## NeatoOS Agent: push-to-talk and spoken replies
 
 The microphone button in the Agent panel:
 
@@ -135,7 +135,7 @@ All under the sub-account (login with `x-location-id`, sub-account API key or ag
 | Twilio (public) | `/hooks/twilio/stream/<sub-account>` (WebSocket), `POST /hooks/twilio/voice-ai-stream-end/…`, `…/voice-ai-turn/…`, `…/voice-ai-turn-wait/…` (signed), `GET /hooks/voice/play/<token>.<ext>` |
 | Native app | `POST /api/mobile/voice/transcribe` `{location_id, data: "data:audio/…;base64,…", language?}`, `POST /api/mobile/voice/speak` `{location_id, text}` → `{audio, mime}` (device token `ghm_…`) |
 
-**MCP tools** (usable by the HyperLevel Agent, Claude and Codex): `ghl_voice_get_settings`, `ghl_voice_update_settings`, `ghl_voice_list_voices`, `ghl_voice_test_voice` (no audio is returned), `ghl_voice_transcribe` (`upload_id` or `url`), `ghl_voice_phone_latency`. All writes appear in the audit log.
+**MCP tools** (usable by the NeatoOS Agent, Claude and Codex): `ghl_voice_get_settings`, `ghl_voice_update_settings`, `ghl_voice_list_voices`, `ghl_voice_test_voice` (no audio is returned), `ghl_voice_transcribe` (`upload_id` or `url`), `ghl_voice_phone_latency`. All writes appear in the audit log.
 
 ## For developers
 
@@ -163,7 +163,7 @@ Everything above is covered by tests with fake providers, a fake Twilio and a re
 1. **Outbound calls:** answering machine detection results (`AnsweredBy`) of your Twilio account and the timing of `DetectMessageEnd`.
 1. **Twilio Media Streams** with your account: `<Connect action>` after the stream ends (the code asks `voice-ai-stream-end`), the `mark` echo timing and the audio quality of µ-law from your TTS provider.
 2. **Each provider's live endpoints**: Deepgram `listen` (WebSocket with the `token` sub-protocol), AssemblyAI streaming v3 (token endpoint), ElevenLabs `stream-input`.
-3. **Recorded turns** need Twilio's recording URL to be fetchable right after the `<Record>` action (HyperLevel retries on 404).
+3. **Recorded turns** need Twilio's recording URL to be fetchable right after the `<Record>` action (NeatoOS retries on 404).
 4. **Proxy:** WebSocket upgrades through your reverse proxy.
 5. **The assistant's voice:** a kie.ai connection (ElevenLabs Turbo 2.5, voice *Brian*, told the app's language – [living-boards.md](living-boards.md#the-companions-voice)) or Google Cloud Text-to-Speech `de-DE-Chirp3-HD-Iapetus` (German UI) / `en-US-Chirp3-HD-Iapetus` (English UI) with your own key (Text-to-Speech API enabled) and the browser fallback (a natural male voice of the language, e.g. *Microsoft Conrad Online (Natural)* in Edge) in focus mode.
 

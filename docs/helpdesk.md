@@ -2,7 +2,7 @@
 
 # Service: tickets, SLAs, knowledge base, surveys & health score
 
-HyperLevel's helpdesk – comparable to HubSpot Service Hub. The **Service** menu has *Tickets*, *Knowledge base* and *Surveys*; settings are under **Settings → Service**. Permissions: area **Service** (client logins need the “Service” checkbox); the service settings belong to the *Settings* area, health scores to *Contacts*. In SaaS mode, the plan must include the “Service” area (existing plans do not get it automatically – tick it under Agency → SaaS → Plan).
+NeatoOS's helpdesk – comparable to HubSpot Service Hub. The **Service** menu has *Tickets*, *Knowledge base* and *Surveys*; settings are under **Settings → Service**. Permissions: area **Service** (client logins need the “Service” checkbox); the service settings belong to the *Settings* area, health scores to *Contacts*. In SaaS mode, the plan must include the “Service” area (existing plans do not get it automatically – tick it under Agency → SaaS → Plan).
 
 No credentials needed: replies go out through the sending method that is set up (Settings → Email & SMS, channels for WhatsApp); e-mail → ticket works through a forward to a webhook URL.
 
@@ -28,9 +28,9 @@ A ticket has a subject, description, **status** (a stage of a ticket pipeline), 
 | Calls | Ticket button in the call list – with voicemail transcript, call linked. |
 | API / MCP / workflow | `POST /api/tickets`, `ghl_create_ticket`, workflow action **Create ticket**. |
 
-**Replies in the ticket** go out through the normal sending (e-mail, SMS, live chat, WhatsApp) to the contact, also appear in Conversations and carry `[Ticket #123]` in the subject for e-mail. If the customer replies (with this number, or on any channel as long as a ticket is open), the message lands in the ticket; *Waiting for customer* and *Resolved* then jump back to *In progress*. Optionally HyperLevel sends an **acknowledgement** (Settings → Service → Replies).
+**Replies in the ticket** go out through the normal sending (e-mail, SMS, live chat, WhatsApp) to the contact, also appear in Conversations and carry `[Ticket #123]` in the subject for e-mail. If the customer replies (with this number, or on any channel as long as a ticket is open), the message lands in the ticket; *Waiting for customer* and *Resolved* then jump back to *In progress*. Optionally NeatoOS sends an **acknowledgement** (Settings → Service → Replies).
 
-**Canned replies** with placeholders: `{{contact.first_name}}`, `{{contact.name}}`, `{{ticket.number}}`, `{{ticket.subject}}`, `{{ticket.status}}`, `{{agent.name}}`, `{{location.name}}` (fallback: `{{contact.first_name|du}}`). While you write, HyperLevel suggests matching **help articles** (a click inserts title and link).
+**Canned replies** with placeholders: `{{contact.first_name}}`, `{{contact.name}}`, `{{ticket.number}}`, `{{ticket.subject}}`, `{{ticket.status}}`, `{{agent.name}}`, `{{location.name}}` (fallback: `{{contact.first_name|du}}`). While you write, NeatoOS suggests matching **help articles** (a click inserts title and link).
 
 ### Assignment
 
@@ -76,7 +76,7 @@ The score is recalculated as soon as something relevant happens (ticket, rating,
 
 **Reports** (menu *Reports*): sources *Tickets* (status/stage, status kind, priority, category, source, assignee, team, pipeline, tags, created/first response/resolved/closed on, first response and resolution time in minutes, SLA breached – overall, first response, resolution –, CSAT; metrics SLA rate, resolution rate, average first response, average resolution time), *Satisfaction (CSAT)* (rating, satisfied yes/no, comment, assignee; average rating, share satisfied), *Recommendation (NPS)* (rating, promoter/passive/detractor, survey; NPS) and *Customer health score* (score, traffic light, change) – each with contact fields. Permissions: area *Service* (health score: *Contacts*).
 
-**HubSpot import** (*Settings → Import*, part “Tickets”): HubSpot tickets become HyperLevel tickets – pipeline by name (otherwise the first), stage by name or meaning (“New” → New, “Waiting on contact” → Waiting for customer, “Waiting on us” → In progress, “Closed” → Closed), priority LOW/MEDIUM/HIGH/URGENT → low/normal/high/urgent, owner and contact as in the rest of the import, original creation date. A second run updates instead of duplicating (HubSpot ID on the ticket). Imported tickets get no SLA deadlines and trigger no workflows.
+**HubSpot import** (*Settings → Import*, part “Tickets”): HubSpot tickets become NeatoOS tickets – pipeline by name (otherwise the first), stage by name or meaning (“New” → New, “Waiting on contact” → Waiting for customer, “Waiting on us” → In progress, “Closed” → Closed), priority LOW/MEDIUM/HIGH/URGENT → low/normal/high/urgent, owner and contact as in the rest of the import, original creation date. A second run updates instead of duplicating (HubSpot ID on the ticket). Imported tickets get no SLA deadlines and trigger no workflows.
 
 ## API, MCP & events
 

@@ -63,7 +63,7 @@ class DiagnosticsSenderTest {
         assertEquals("hoch", body["severity"]!!.jsonPrimitive.content)
         assertEquals("Weiße Seite", body["screen"]!!.jsonPrimitive.content)
         val what = body["what"]!!.jsonPrimitive.content
-        assertTrue(what.startsWith("Weiße Seite in der HyperLevel-App:"))
+        assertTrue(what.startsWith("Weiße Seite in der NeatoOS-App:"))
         assertTrue(what.contains("WebView: com.google.android.webview 74.0.3729.136 – zu alt"))
         assertTrue(what.contains("Uncaught SyntaxError: Unexpected token '?.'"))
         assertTrue(what.contains("404 Not Found https://crm.example.com/assets/Settings-OLD.js"))
@@ -99,7 +99,7 @@ class DiagnosticsSenderTest {
     @Test fun theReportUsesTheLastLoadStatusAndTheAppVersion() {
         val g = graph("ghm_test")
         val text = DiagnosticsSender.report(g, WebViewInfo("com.google.android.webview", "129.0.6668.100"), reason = "Eigener Grund", now = g.webLog.status.at + 3_000)
-        assertTrue(text.startsWith("Weiße Seite in der HyperLevel-App: Eigener Grund"))
+        assertTrue(text.startsWith("Weiße Seite in der NeatoOS-App: Eigener Grund"))
         assertTrue(text.contains("Status: Seite leer – die Web-App ist nicht gestartet (vor 3 s"))
         assertTrue(Regex("""App: 1\.0\.\d+(-debug)? \(\d+\)""").containsMatchIn(text))
         assertTrue(!text.contains("zu alt"))

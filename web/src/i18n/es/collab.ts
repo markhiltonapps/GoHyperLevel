@@ -377,7 +377,7 @@ export default {
   '{n} Antworten': { one: '{n} respuesta', other: '{n} respuestas' },
   'Aufgabe anlegen – „… morgen @Person“': 'Crear una tarea – “… mañana @persona”',
   'Kontakt als Karte teilen': 'Compartir un contacto como tarjeta',
-  'HyperLevel Agent fragen': 'Preguntar al agente de HyperLevel',
+  'NeatoOS Agent fragen': 'Preguntar al agente de NeatoOS',
   'Höchstens 10 Dateien je Nachricht.': 'Máximo 10 archivos por mensaje.',
   'Der Agent antwortet gleich im Kanal.': 'El agente responderá enseguida en el canal.',
   'Du liest mit. Tritt dem Kanal bei, um zu schreiben und Benachrichtigungen zu bekommen.': 'Estás leyendo. Únete al canal para escribir y recibir notificaciones.',

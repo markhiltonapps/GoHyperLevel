@@ -157,7 +157,7 @@ function EmployeeData({ employee, defaultState, states, onSaved }: { employee?: 
         </div>
       </Field>
       <div className="grid3">
-        <Field label={tx('HyperLevel-Login')} hint={tx('Damit kann die Person Urlaub beantragen und ihre Unterlagen sehen')}>
+        <Field label={tx('NeatoOS-Login')} hint={tx('Damit kann die Person Urlaub beantragen und ihre Unterlagen sehen')}>
           <Select value={f.user_id} onChange={set('user_id')} placeholder={tx('– ohne Login –')} options={userOpts} />
         </Field>
         <Field label={tx('Vorgesetzte/r (genehmigt Anträge)')}>

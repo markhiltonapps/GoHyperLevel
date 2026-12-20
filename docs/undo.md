@@ -2,7 +2,7 @@
 
 Back to the [README](../README.md).
 
-Ticking off the wrong to-do, deleting a contact with its notes, dragging a deal into the wrong stage: in HyperLevel none of that is final. Every change to the main records is written to a **journal** before it happens. You get an **Undo** link right after the change, **Ctrl/⌘ + Z**, a **Verlauf** (history) of your last changes and a **Papierkorb** (trash) for deleted records. Agents and the Android app use the same journal.
+Ticking off the wrong to-do, deleting a contact with its notes, dragging a deal into the wrong stage: in NeatoOS none of that is final. Every change to the main records is written to a **journal** before it happens. You get an **Undo** link right after the change, **Ctrl/⌘ + Z**, a **Verlauf** (history) of your last changes and a **Papierkorb** (trash) for deleted records. Agents and the Android app use the same journal.
 
 ## For people
 
@@ -58,7 +58,7 @@ Sent e-mails and SMS, payments, published ads and posts, calls, and everything a
 
 ## Who may undo what
 
-- **Your own changes** – yours means made by you in the browser, in the app, or by the HyperLevel Agent acting for you.
+- **Your own changes** – yours means made by you in the browser, in the app, or by the NeatoOS Agent acting for you.
 - **Admins** can undo anyone's in the sub-accounts they can open (the Verlauf's „Alle Änderungen im Sub-Account“, and the Papierkorb).
 - **Areas apply**: a member who lost the area of an entry (for example Opportunities) neither sees nor restores it; a SaaS plan that excludes an area does the same.
 - **Sub-account isolation**: an entry belongs to one sub-account; everyone else gets 404 – members, keys and admins working in another sub-account alike.
@@ -96,7 +96,7 @@ Every successful write that was journaled answers with headers: `x-undo-id` (the
 | `GET /api/mobile/undo/recent?location=all\|<id>&limit=20` | My recent changes over every sub-account the login can open (`location_id`, `location_name`, `can_undo` per item) – the data of an undo snackbar. Changes made through the app's own write routes carry the `x-undo-*` headers as well. |
 | `POST /api/mobile/undo/:id` `{force?, single?}` | Undo one entry (same answer and errors as `POST /api/undo/:id`; a 409 carries `conflict` and `diff`). |
 
-### MCP tools and the HyperLevel Agent
+### MCP tools and the NeatoOS Agent
 
 - `ghl_undo_list` – recent changes, filterable by `actor` (`me` = this key or login, `agent`, `api_key`, `mcp`, `user`, `all`), `entity`, `query`, `trash`, `include_undone`. Agency keys see every actor; a sub-account key sees its own changes.
 - `ghl_undo` – restores one entry by `entry_id`. A conflict is **returned, not forced**: `{restored: false, conflict: true, diff}`; call again with `force: true` to overwrite. Bulk entries are taken back as a whole unless `single: true`.

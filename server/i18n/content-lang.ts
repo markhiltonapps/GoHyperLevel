@@ -3,7 +3,7 @@ import type { App } from '../core/app.js';
 import { dataLang } from './data.js';
 
 /**
- * The language of content HyperLevel writes for a sub-account and shows to its visitors: defaults (live chat title and greeting,
+ * The language of content NeatoOS writes for a sub-account and shows to its visitors: defaults (live chat title and greeting,
  * voice languages and sample text), the pages a website template creates, the chat window's labels. The web app's own texts follow
  * each person's language (web/src/i18n) and error answers the request's (core/app.ts) – this is about what gets *stored* or shown
  * to people who never pick a language.

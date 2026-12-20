@@ -47,12 +47,12 @@ export function displayHost(url: string): string {
 
 /**
  * Sums per currency – amounts in different currencies are never added up (there are no exchange rates). Largest sum first,
- * zero sums left out; a missing currency counts as EUR (the server's default).
+ * zero sums left out; a missing currency counts as `fallback` (callers pass the sub-account's, api.ts currentCurrency).
  */
-export function sumByCurrency<T extends { currency?: string | null }>(rows: T[], amount: (r: T) => number): [string, number][] {
+export function sumByCurrency<T extends { currency?: string | null }>(rows: T[], amount: (r: T) => number, fallback = 'EUR'): [string, number][] {
   const sums = new Map<string, number>();
   for (const r of rows) {
-    const c = r.currency && /^[A-Z]{3}$/.test(r.currency) ? r.currency : 'EUR';
+    const c = r.currency && /^[A-Z]{3}$/.test(r.currency) ? r.currency : fallback;
     sums.set(c, (sums.get(c) ?? 0) + (Number(amount(r)) || 0));
   }
   return [...sums].filter(([, v]) => v !== 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));

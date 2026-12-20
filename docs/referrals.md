@@ -1,12 +1,12 @@
 # Provider sign-up links and partner links
 
-Wherever HyperLevel asks you to connect a third-party provider – an AI key, an email or SMS API, Stripe,
+Wherever NeatoOS asks you to connect a third-party provider – an AI key, an email or SMS API, Stripe,
 Twilio, Composio, a Telegram bot and so on – it shows a small **"Konto anlegen ↗"** ("create account")
 link next to the field, so you can open an account at that provider in one click.
 
 Some of these links can be **referral (partner) links**. If one is configured, it is clearly labelled
 with a **"Partner-Link"** chip whose tooltip says: *"Über diesen Link unterstützt du die Entwicklung von
-HyperLevel – für dich ändert sich nichts."* ("This link supports the development of HyperLevel – nothing changes
+NeatoOS – für dich ändert sich nichts."* ("This link supports the development of NeatoOS – nothing changes
 for you."). If the partner link was set by the operator of the installation (not the maintainer), the
 tooltip says so instead.
 
@@ -16,7 +16,7 @@ every self-hoster can replace or switch them off.
 ## What happens when someone clicks
 
 1. The link points to `https://<your-domain>/go/<provider>` (for example `/go/kie`).
-2. HyperLevel increments a counter for that provider and answers with a `302` redirect to the resolved
+2. NeatoOS increments a counter for that provider and answers with a `302` redirect to the resolved
    address (see below). It sends `Referrer-Policy: no-referrer`, so the provider does not learn which
    page of your installation the click came from.
 3. Only a **counter per provider** and the **day of the last click** are stored (table

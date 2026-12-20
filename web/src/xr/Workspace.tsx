@@ -72,7 +72,7 @@ function useWidth(ref: { current: HTMLElement | null }): number {
   return w;
 }
 
-/** The HyperLevel Agent inside a panel: the same chat as the drawer, without the drawer. */
+/** The NeatoOS Agent inside a panel: the same chat as the drawer, without the drawer. */
 function EmbeddedAgent() {
   const tx = useT('xr');
   const [ready] = useState(() => {

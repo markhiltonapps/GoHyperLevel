@@ -1,6 +1,6 @@
 # Workflow actions and triggers
 
-HyperLevel workflows start at a **trigger**, run through **steps** (actions, waits, branches) and can be tested, versioned and
+NeatoOS workflows start at a **trigger**, run through **steps** (actions, waits, branches) and can be tested, versioned and
 moved between sub-accounts as JSON. The library is built in – no Composio or Zapier needed for the common work:
 
 - **130+ actions**: formatter, math, a sandboxed code step, find/find-or-create contact, go-to and goal jumps, A/B/n split
@@ -289,7 +289,7 @@ URLs are masked.
 | Brevo | `brevo_add_contact` | API key | Creates or updates, adds to lists, phone number in international format. Only for contacts with consent. |
 | Shopify | `shopify_create_discount`, `shopify_get_order` | Shop `name.myshopify.com`, Admin API token (`shpat_…`, `write_discounts`, `read_orders`), optional API version (default `2026-04`) | Admin GraphQL. The generated discount code is stable per run and step, so a retry does not create a second one. Orders by number (`#1001`) or id; a missing order sets `var.shopify_found` to false instead of failing. Orders older than 60 days need `read_all_orders`. |
 | WooCommerce | `woocommerce_get_order` | Store URL (https), consumer key and secret (read) | Order status, total, items, payment method, e-mail. |
-| Stripe | `stripe_create_customer`, `stripe_create_payment_link` | The sub-account's own Stripe key (*Einstellungen → Stripe*) | Customer reuses an existing one by e-mail; the payment link creates product → price → link, each with an idempotency key (one-off or subscription, adjustable quantity, redirect). The payment appears in Stripe, HyperLevel does not book it as an invoice – use *Rechnung erstellen / Zahlungslink* for that. With a live key these are real objects. |
+| Stripe | `stripe_create_customer`, `stripe_create_payment_link` | The sub-account's own Stripe key (*Einstellungen → Stripe*) | Customer reuses an existing one by e-mail; the payment link creates product → price → link, each with an idempotency key (one-off or subscription, adjustable quantity, redirect). The payment appears in Stripe, NeatoOS does not book it as an invoice – use *Rechnung erstellen / Zahlungslink* for that. With a live key these are real objects. |
 | Calendly | `calendly_cancel_event` | Personal access token | Takes the event URI or id (for example from a Calendly webhook via *Webhook empfangen*). Cannot be undone. |
 | Typeform | `typeform_get_response` | Personal access token (`responses:read`, `forms:read`), optional EU API address | By response id, by search term (for example the contact's e-mail) or the latest; answers as `{{var.typeform.<ref>}}` and `{{var.typeform_text}}`. |
 | Zoom | `zoom_create_meeting` | Server-to-Server OAuth: account id, client id, client secret (scope `meeting:write:meeting:admin`), host e-mail | The token is cached for its lifetime. `{{var.zoom_join_url}}`, `{{var.zoom_meeting_id}}`, `{{var.zoom_password}}`; the host's start link is never stored. Zoom has no idempotency: a retry after an error can create a second meeting. |

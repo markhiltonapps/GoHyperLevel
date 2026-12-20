@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * HyperLevel for Zapier (Zapier Platform CLI app). Instant triggers via REST hooks, actions and
- * searches against a self-hosted HyperLevel. Loads without node_modules (tests), so the platform
+ * NeatoOS for Zapier (Zapier Platform CLI app). Instant triggers via REST hooks, actions and
+ * searches against a self-hosted NeatoOS. Loads without node_modules (tests), so the platform
  * version falls back to package.json when zapier-platform-core is not installed.
  */
 

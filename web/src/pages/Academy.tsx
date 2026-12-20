@@ -32,7 +32,7 @@ function Progress({ value, label }: { value: number; label?: string }) {
 /** A tour's title or summary in the UI language (handbook.en.ts / handbook.es.ts), with the brand filled in. */
 function useTourText() {
   const locale = useLocale();
-  const brand = useSession().branding.name || 'HyperLevel';
+  const brand = useSession().branding.name || 'NeatoOS';
   return (s: string) => tourText(s, locale).replace(/\{brand\}/g, brand);
 }
 

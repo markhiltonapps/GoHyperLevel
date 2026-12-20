@@ -1,11 +1,11 @@
 # AI providers (BYOK): bring your own key for any model
 
-**Settings → KI-Anbieter (BYOK)** (per sub-account) and **Agency → KI-Anbieter (BYOK)** (for all sub-accounts) are the one place where HyperLevel stores AI connections. Bring your own key for any text model – used by the [HyperLevel Agent](agent.md), the [KI-Assistent](ai-assistant.md) (when routed, see below) and everything built on them – and for image, video and audio providers, which media modules use.
+**Settings → KI-Anbieter (BYOK)** (per sub-account) and **Agency → KI-Anbieter (BYOK)** (for all sub-accounts) are the one place where NeatoOS stores AI connections. Bring your own key for any text model – used by the [NeatoOS Agent](agent.md), the [KI-Assistent](ai-assistant.md) (when routed, see below) and everything built on them – and for image, video and audio providers, which media modules use.
 
 - **Your own ChatGPT or Claude subscription** can be used instead of a key – personally, never shared: [Subscription sign-in](#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
 - Keys and extra headers are **sealed** (AES-256-GCM with the server secret) and **never sent back to the browser** – the page shows "…abcd" to people who may edit the connection and "••••" to everyone else.
-- Costs run on your account with the provider. HyperLevel logs calls and estimated costs per connection.
-- Any model id can always be typed in; where a provider has a model list, HyperLevel loads it live (cached 10 minutes).
+- Costs run on your account with the provider. NeatoOS logs calls and estimated costs per connection.
+- Any model id can always be typed in; where a provider has a model list, NeatoOS loads it live (cached 10 minutes).
 
 ## Providers
 
@@ -32,15 +32,15 @@
 | vLLM / LiteLLM proxy | e.g. `http://localhost:4000/v1` | Bearer (proxy key) | text, vision, embeddings, image, TTS, transcription | your proxy |
 | Custom (OpenAI-compatible) | any `…/v1` | Bearer, `x-api-key`, `Key …`, a custom header or none | you choose | your server |
 
-**Amazon Bedrock, Google Vertex AI and others** are connected through a [LiteLLM proxy](https://docs.litellm.ai/docs/simple_proxy) (or any OpenAI-compatible gateway): run LiteLLM with your cloud credentials, then add it here as "vLLM / LiteLLM-Proxy" with the proxy's key. HyperLevel never stores cloud IAM credentials.
+**Amazon Bedrock, Google Vertex AI and others** are connected through a [LiteLLM proxy](https://docs.litellm.ai/docs/simple_proxy) (or any OpenAI-compatible gateway): run LiteLLM with your cloud credentials, then add it here as "vLLM / LiteLLM-Proxy" with the proxy's key. NeatoOS never stores cloud IAM credentials.
 
 ### More providers: gateways and open-model inference
 
-Checked against each provider's documentation and a live request to its model list or error answer in October 2026 (the `verified` field of every preset). All speak the OpenAI Chat Completions format with `Authorization: Bearer <key>` unless noted; prices are editable estimates, and where a provider's model list states prices HyperLevel shows and uses those ([Model lists and prices](#model-lists-and-prices)).
+Checked against each provider's documentation and a live request to its model list or error answer in October 2026 (the `verified` field of every preset). All speak the OpenAI Chat Completions format with `Authorization: Bearer <key>` unless noted; prices are editable estimates, and where a provider's model list states prices NeatoOS shows and uses those ([Model lists and prices](#model-lists-and-prices)).
 
 | Provider | Base URL | Notes | Key | Source |
 | --- | --- | --- | --- | --- |
-| **OpenRouter** (kept prominent) | `https://openrouter.ai/api/v1` | 400+ models, prices per model in the list; HyperLevel sends `HTTP-Referer` and `X-OpenRouter-Title` (and the older `X-Title`) for app attribution | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | [docs](https://openrouter.ai/docs/app-attribution) |
+| **OpenRouter** (kept prominent) | `https://openrouter.ai/api/v1` | 400+ models, prices per model in the list; NeatoOS sends `HTTP-Referer` and `X-OpenRouter-Title` (and the older `X-Title`) for app attribution | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | [docs](https://openrouter.ai/docs/app-attribution) |
 | Requesty | `https://router.requesty.ai/v1` | gateway, prices and vision/tool flags in the list; also sends `HTTP-Referer`/`X-Title` | [app.requesty.ai/sign-up](https://app.requesty.ai/sign-up) | [docs](https://docs.requesty.ai/quickstart) |
 | Vercel AI Gateway | `https://ai-gateway.vercel.sh/v1` | gateway, ids like `anthropic/claude-sonnet-5.5`, prices in the list | [vercel.com/dashboard/ai-gateway](https://vercel.com/dashboard/ai-gateway) | [docs](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions) |
 | Cloudflare Workers AI / AI Gateway | `https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1` | replace `{account_id}`; token needs *Workers AI → Read*; ids `@cf/…` (Workers AI) or `author/model` (other providers, billed through Cloudflare); no model list | [dash.cloudflare.com](https://dash.cloudflare.com/profile/api-tokens) | [docs](https://developers.cloudflare.com/ai-gateway/usage/rest-api/) |
@@ -128,7 +128,7 @@ Media connections only store the key, address and default models; the generation
 | Venice | `model_spec.pricing.input.usd` (per million) and capabilities |
 | SambaNova, OVHcloud, Featherless | `pricing.prompt` / `pricing.completion` (per token); OVHcloud's embeddings, speech and image models are left out, Featherless' gated models too |
 
-The other providers send ids only (Together, Groq, … state prices in their console). The cost estimate of a call uses, in this order: the prices typed into the connection (*Erweitert*), the price the provider's list stated for that model (once the list was loaded in this server process), the preset's rough estimate. **Verbindung testen** works for providers without a model list too: a 404 on `/models` is not an error, HyperLevel then checks with one tiny chat request.
+The other providers send ids only (Together, Groq, … state prices in their console). The cost estimate of a call uses, in this order: the prices typed into the connection (*Erweitert*), the price the provider's list stated for that model (once the list was loaded in this server process), the preset's rough estimate. **Verbindung testen** works for providers without a model list too: a 404 on `/models` is not an error, NeatoOS then checks with one tiny chat request.
 
 ## Subscription sign-in (Mit ChatGPT anmelden, Mit Claude verbinden)
 
@@ -138,32 +138,32 @@ At the top of **Einstellungen → KI-Anbieter → Mit deinem Abo** two big cards
 | --- | --- | --- |
 | What | ChatGPT Plus / Pro / Team plan as a model for *your own* agent chats, assistant actions and Werkstatt builds | Claude Pro / Max through **Claude Code on your own computer** (the [bridge](#the-local-bridge-claude-code-and-codex-cli)) |
 | How | OpenAI's official "Sign in with ChatGPT" for open-source apps: sign in at OpenAI, paste the address the browser lands on | one command on your computer, a pairing code (and QR code), live status, your model |
-| Where the login lives | sealed in HyperLevel's database, per user | only on your computer – HyperLevel never sees it |
+| Where the login lives | sealed in NeatoOS's database, per user | only on your computer – NeatoOS never sees it |
 | Status | **implemented** (default on for self-hosted installs, off on a hosted service until OpenAI approves) | **bridge** is the supported way; **no OAuth sign-in exists, on purpose** |
 
 ### Legal position (researched October 2026)
 
 **ChatGPT – allowed for open-source and self-hosted apps, with OpenAI's own flow.** OpenAI documents a flow for exactly this: *"ChatGPT plan usage is available to open-source projects, personal projects that run locally, and selected private apps."* An open-source app registers itself dynamically (`client_id=dynamic_agent_client`, its name and an installation id, no client secret and no partner key), and the user authorizes it for `chatgpt.tokens.use.direct`. The tokens pay for Responses API requests at `https://api.openai.com/v1/responses` out of the user's plan (`store: false`, `stream: true`, no `max_output_tokens`/`temperature`; function tools grouped in a namespace). *"If you're building a paid or remotely hosted app, join the waitlist to request access before offering it to users."* So:
 
-- **Self-hosted HyperLevel** (AGPL, your own server, your own team): the feature is on by default; an agency admin can switch it off.
-- **HyperLevel run as a paid or hosted service for other people** (set `PGHL_HOSTED=1`): the feature is **off** until the operator has OpenAI's approval and sets `PGHL_CHATGPT_SIGNIN_APPROVED=1`. The cloud edition's operator needs that approval before turning it on.
-- HyperLevel does **not** borrow the Codex CLI's client id (as some other tools do) and does not talk to ChatGPT's `backend-api`; OpenAI's documentation says that route is not the supported one.
+- **Self-hosted NeatoOS** (AGPL, your own server, your own team): the feature is on by default; an agency admin can switch it off.
+- **NeatoOS run as a paid or hosted service for other people** (set `PGHL_HOSTED=1`): the feature is **off** until the operator has OpenAI's approval and sets `PGHL_CHATGPT_SIGNIN_APPROVED=1`. The cloud edition's operator needs that approval before turning it on.
+- NeatoOS does **not** borrow the Codex CLI's client id (as some other tools do) and does not talk to ChatGPT's `backend-api`; OpenAI's documentation says that route is not the supported one.
 - OpenAI asks apps to say clearly when the plan is in use and to link to *chatgpt.com → Settings → Usage*: both are in the chat ("Dein ChatGPT-Abo · Nutzung ↗") and on the card.
 
 Sources: [overview](https://developers.openai.com/siwc/token-sharing-open-source) · [registration and sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) · [accounts, sessions, refresh, revoke](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions) · [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) · [errors](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery) · [cookbook](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt) · [reference implementation](https://github.com/openai/sign-in-with-chatgpt-devkit).
 
-**Claude – not allowed for third parties, so there is no flow.** Anthropic's Claude Code documentation says: *"Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, or Max plan credentials on behalf of their users. Moreover, developers may not collect, store, or intermediate Claude.ai credentials or session tokens — sign-in to a Claude account must complete through Anthropic's own flow."* Developers should use API keys from the Claude Console. The same page confirms that an end user may sign in to the **unmodified Claude Code** with their own subscription. The [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) (effective 8 Oct 2025) also forbid automated access except with an API key and sharing account credentials. HyperLevel therefore ships **no** "Mit Claude anmelden", never stores a Claude.ai token, and offers two compliant ways: Claude Code on your own computer (recommended) or an **Anthropic API key** from the Console. The button is called *Mit Claude verbinden* on purpose: the sign-in happens in Claude Code, not in HyperLevel. Sources: [Legal and compliance → Authentication and credential use](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use), [Authentication](https://code.claude.com/docs/en/authentication).
+**Claude – not allowed for third parties, so there is no flow.** Anthropic's Claude Code documentation says: *"Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, or Max plan credentials on behalf of their users. Moreover, developers may not collect, store, or intermediate Claude.ai credentials or session tokens — sign-in to a Claude account must complete through Anthropic's own flow."* Developers should use API keys from the Claude Console. The same page confirms that an end user may sign in to the **unmodified Claude Code** with their own subscription. The [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) (effective 8 Oct 2025) also forbid automated access except with an API key and sharing account credentials. NeatoOS therefore ships **no** "Mit Claude anmelden", never stores a Claude.ai token, and offers two compliant ways: Claude Code on your own computer (recommended) or an **Anthropic API key** from the Console. The button is called *Mit Claude verbinden* on purpose: the sign-in happens in Claude Code, not in NeatoOS. Sources: [Legal and compliance → Authentication and credential use](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use), [Authentication](https://code.claude.com/docs/en/authentication).
 
-**How other tools handle it** (for comparison): OpenCode is a launch partner of OpenAI's flow above; Hermes Agent signs in with a device-code login using the Codex CLI's client and supports Claude only through an API key or – on a Max plan with extra usage credits – by presenting itself as Claude Code, which Anthropic's wording above does not allow third parties to do. HyperLevel follows the documented routes only.
+**How other tools handle it** (for comparison): OpenCode is a launch partner of OpenAI's flow above; Hermes Agent signs in with a device-code login using the Codex CLI's client and supports Claude only through an API key or – on a Max plan with extra usage credits – by presenting itself as Claude Code, which Anthropic's wording above does not allow third parties to do. NeatoOS follows the documented routes only.
 
 ### Mit ChatGPT anmelden – step by step
 
-1. *Anmeldung starten* – HyperLevel builds the authorize URL (PKCE S256, fresh `state` and `nonce`, `resource=https://api.openai.com/v1`, scopes `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`, `ext_agent_host_id` = one `urn:uuid:…` per installation, `agent_name_hint` = the app name on the very first sign-in only). The PKCE verifier stays on the server.
+1. *Anmeldung starten* – NeatoOS builds the authorize URL (PKCE S256, fresh `state` and `nonce`, `resource=https://api.openai.com/v1`, scopes `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`, `ext_agent_host_id` = one `urn:uuid:…` per installation, `agent_name_hint` = the app name on the very first sign-in only). The PKCE verifier stays on the server.
 2. *ChatGPT öffnen* – the person signs in at OpenAI, picks the workspace and allows the use of their plan.
 3. OpenAI only allows a **loopback redirect on `127.0.0.1`** (`http://127.0.0.1:1455/auth/callback`) – on a web server that is the person's own computer, where nothing listens. The browser shows "Seite nicht erreichbar"; the person **pastes the whole address** from the address bar. (OpenAI describes the same situation for remote machines: complete the sign-in where the browser is, then hand over.) The code in it is single use and worthless without the verifier.
-4. HyperLevel validates `state`, exchanges the code (the same redirect URI and resource, no secret), **verifies the ID token** (RS256 against OpenAI's JWKS, issuer, audience = the issued client id, expiry, nonce), checks that the plan scope was granted, loads the model list (`GET /v1/models`) and picks the first model. If the person declined the plan scope, the tokens are revoked and dropped and the next attempt asks for consent again (`prompt=consent`).
+4. NeatoOS validates `state`, exchanges the code (the same redirect URI and resource, no secret), **verifies the ID token** (RS256 against OpenAI's JWKS, issuer, audience = the issued client id, expiry, nonce), checks that the plan scope was granted, loads the model list (`GET /v1/models`) and picks the first model. If the person declined the plan scope, the tokens are revoked and dropped and the next attempt asks for consent again (`prompt=consent`).
 
-**Plan and expiry** are shown on the card: the account's e-mail, the plan when OpenAI's ID token names it (otherwise "wird von ChatGPT verwaltet"), *Anmeldung gültig bis* (refresh tokens live 30 days from the last use and renew with every refresh), and when the current access token (1 hour) runs out. **Refresh is automatic**: two minutes before expiry, one refresh at a time per person (the refresh token rotates), the new tokens are stored before anything else. An unusable refresh token (`invalid_grant`, `refresh_token_reused`, expired, revoked in ChatGPT) ends the sign-in with the status *Abgelaufen* – the person signs in again and the saved client registration is reused. A temporary outage keeps the sign-in. HyperLevel never refreshes in the background for people who do not use it: a sign-in unused for 30 days expires.
+**Plan and expiry** are shown on the card: the account's e-mail, the plan when OpenAI's ID token names it (otherwise "wird von ChatGPT verwaltet"), *Anmeldung gültig bis* (refresh tokens live 30 days from the last use and renew with every refresh), and when the current access token (1 hour) runs out. **Refresh is automatic**: two minutes before expiry, one refresh at a time per person (the refresh token rotates), the new tokens are stored before anything else. An unusable refresh token (`invalid_grant`, `refresh_token_reused`, expired, revoked in ChatGPT) ends the sign-in with the status *Abgelaufen* – the person signs in again and the saved client registration is reused. A temporary outage keeps the sign-in. NeatoOS never refreshes in the background for people who do not use it: a sign-in unused for 30 days expires.
 
 **Disconnect** revokes the refresh token at OpenAI's revocation endpoint (the answer says whether OpenAI confirmed), deletes the tokens and keeps only the registration (client id) for the next sign-in. People can also remove the app in ChatGPT under *Settings → Usage*.
 
@@ -173,7 +173,7 @@ Sources: [overview](https://developers.openai.com/siwc/token-sharing-open-source
 - **Only for what the owner switched on** (three switches on the card): *Meine KI-Agent-Chats* – only chats the owner types in the browser (`connection: "sub:chatgpt"`, shown as "Mein ChatGPT-Abo" in the model picker); *Meine KI-Assistent-Aktionen* – reply suggestions, summaries and the AI helpers in Canvas, Boards, Wiki and Ads that the owner triggers; *Meine Werkstatt-Aufträge* – builds the owner starts, **only with a model that passes the Werkstatt model gate** (a separate Werkstatt model can be chosen; otherwise the sub-account's routing and its gate apply).
 - **Never anything unattended**: workflows, schedules, auto-replies, the chat bot, e-mail drafts, the phone agent, video recycling, app dictation, MCP calls and background jobs always use the sub-account's own connections. (`resolveFor` requires a person, `automatic = false` and a browser session; `aiRun` accepts only the listed assistant purposes.)
 - The token is only ever sent to `https://api.openai.com/v1/…`.
-- **Usage limits**: calls count on the person's ChatGPT plan (on Plus one five-hour limit is shared by all apps), on the sub-account's monthly token limit and appear in the usage log with cost 0. When ChatGPT answers that the limit is reached, HyperLevel says so and links to *chatgpt.com/settings/usage*.
+- **Usage limits**: calls count on the person's ChatGPT plan (on Plus one five-hour limit is shared by all apps), on the sub-account's monthly token limit and appear in the usage log with cost 0. When ChatGPT answers that the limit is reached, NeatoOS says so and links to *chatgpt.com/settings/usage*.
 - **Admins** switch the feature off per agency (checkbox on the card, `PUT /api/ai-subscriptions/admin`); everything stops at once, saved sign-ins stay sealed and work again when it is switched back on.
 - **Audit log** (*Agentur → Protokoll*): `ai.subscription.start`, `.connect` ("ChatGPT-Abo verbunden (Plan: ChatGPT Plus)"), `.disconnect` ("… Widerruf bei OpenAI bestätigt"), `.expired`, `.admin`. Never a token, an authorization code, an address with a code in it or an e-mail address.
 
@@ -184,18 +184,18 @@ Sources: [overview](https://developers.openai.com/siwc/token-sharing-open-source
 *Mit Claude verbinden* (and *Oder: über die Codex CLI auf deinem Rechner* under the ChatGPT card) opens the bridge dialog:
 
 1. Install and sign in to **Claude Code** (`npm i -g @anthropic-ai/claude-code`, then `claude`) or the **Codex CLI** (`npm i -g @openai/codex`, `codex login`) on your own computer.
-2. *Verbindungs-Code erzeugen* – a code that is valid 10 minutes and once, with a **copyable one-line command** (macOS/Linux and Windows PowerShell tabs): it downloads `gohigh-bridge.mjs` from your HyperLevel, pairs and starts it. A **QR code** carries the pairing command so it can be scanned with a phone and sent to the computer. (Node 18+ and curl are all it needs; the script has no dependencies.)
+2. *Verbindungs-Code erzeugen* – a code that is valid 10 minutes and once, with a **copyable one-line command** (macOS/Linux and Windows PowerShell tabs): it downloads `gohigh-bridge.mjs` from your NeatoOS, pairs and starts it. A **QR code** carries the pairing command so it can be scanned with a phone and sent to the computer. (Node 18+ and curl are all it needs; the script has no dependencies.)
 3. **Live status** (refreshes every 4 seconds while the dialog is open): ● *Verbunden* / ○ *Offline*, the computer's name, last seen, version, and per computer the program (Claude Code or Codex CLI) and the **model** – passed to the CLI as `--model` / `-m` (leave empty for the CLI's default; only ids that look like model ids are passed on).
 4. In the agent chat choose the model **"Mein Abo über die Bridge"**.
 
-**Limits, said plainly in the dialog:** it only works while your computer is on and the bridge runs; it is for you personally (not for automations, workflows or other people); it counts on your Claude or ChatGPT plan. The CLI works with HyperLevel's tools only (file, shell and web tools are switched off), with your rights and your agent's confirmations in the web chat. The bridge reconnects by itself after network trouble or a restart of HyperLevel (1 s, then longer, up to a minute) and keeps waiting while an agency admin has switched it off; an unpaired bridge stops with a clear message. `node gohigh-bridge.mjs status` checks the pairing. An agency admin has to allow the bridge first (the dialog has the switch for admins).
+**Limits, said plainly in the dialog:** it only works while your computer is on and the bridge runs; it is for you personally (not for automations, workflows or other people); it counts on your Claude or ChatGPT plan. The CLI works with NeatoOS's tools only (file, shell and web tools are switched off), with your rights and your agent's confirmations in the web chat. The bridge reconnects by itself after network trouble or a restart of NeatoOS (1 s, then longer, up to a minute) and keeps waiting while an agency admin has switched it off; an unpaired bridge stops with a clear message. `node gohigh-bridge.mjs status` checks the pairing. An agency admin has to allow the bridge first (the dialog has the switch for admins).
 
 **Start it at login** (optional):
 
 ```
 # Linux: ~/.config/systemd/user/gohigh-bridge.service   →   systemctl --user enable --now gohigh-bridge
 [Unit]
-Description=HyperLevel Bridge
+Description=NeatoOS Bridge
 After=network-online.target
 [Service]
 ExecStart=/usr/bin/env node %h/gohigh-bridge.mjs
@@ -229,7 +229,7 @@ macOS: a LaunchAgent (`~/Library/LaunchAgents/org.gohigh.bridge.plist`) with `Pr
 
 | Usage | Used by |
 | --- | --- |
-| KI-Agent (Chat & Werkzeuge) | the HyperLevel Agent (unless a custom agent or the chat picks another) |
+| KI-Agent (Chat & Werkzeuge) | the NeatoOS Agent (unless a custom agent or the chat picks another) |
 | Schnelle KI-Texte | the KI-Assistent's `aiRun`: reply suggestions, chat bot, e-mail drafts, workflow "KI-Text", phone agent, video recycling, mobile capture |
 | Zusammenfassungen | the KI-Assistent's summaries (falls back to "Schnelle KI-Texte") |
 | Workflows | the [KI-Workflow-Builder](workflow-ai.md) (*Mit KI erstellen / ändern* in Automationen; falls back to "Schnelle KI-Texte", then to the KI-Assistent's own provider) – a strong model pays off here |

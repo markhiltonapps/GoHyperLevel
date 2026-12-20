@@ -34,7 +34,7 @@ website. No phone line or Twilio is involved; that is only for [phone calls](voi
 
 1. The visitor presses the microphone button; the browser asks once for microphone access (the widget's iframe is allowed
    `microphone; autoplay`).
-   On a page of a HyperLevel website **at the app's address** (`/p/<site>`) the page is served sandboxed
+   On a page of a NeatoOS website **at the app's address** (`/p/<site>`) the page is served sandboxed
    (`content-security-policy: sandbox`, so its scripts never reach the app's cookies), and the widget's frame inherits that
    sandbox. **On the site's own connected domain** there is no sandbox (no app session lives there: the app's cookies are
    host-only and a site domain is never a login domain, `core/domains.ts`), so voice runs right in the chat window – connect

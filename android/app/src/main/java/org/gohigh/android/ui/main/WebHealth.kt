@@ -413,7 +413,7 @@ object DiagnosticsReport {
         val host = baseUrl.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').ifBlank { baseUrl }
         val state = if (status.at > 0) "${status.state.label} (vor ${((now - status.at) / 1000).coerceAtLeast(0)} s, ${TIME.format(Instant.ofEpochMilli(status.at).atZone(zone))})" else status.state.label
         return buildString {
-            append("Weiße Seite in der HyperLevel-App: ").appendLine(reason)
+            append("Weiße Seite in der NeatoOS-App: ").appendLine(reason)
             appendLine()
             appendLine("App: $appVersion")
             appendLine("Gerät: $device")

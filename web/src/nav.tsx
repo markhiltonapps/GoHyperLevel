@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ChevronsUpDown, ExternalLink, Search as SearchIcon } from 'lucide-react';
+import { ChevronsUpDown, ExternalLink, Plus, Search as SearchIcon, Settings2 } from 'lucide-react';
 import { api } from './api';
 import { Icon, type IconName } from './icons';
 import { useSession, type Session } from './session';
@@ -171,13 +171,40 @@ export function ProjectSwitcher() {
   const [show, setShow] = useState(false);
   const [q, setQ] = useState('');
   const [archived, setArchived] = useState(false);
+  // Quick „new sub-account“ right in the menu: a name, Enter, and you are in it.
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [addErr, setAddErr] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; width: number }>();
   const cur = projects.find((p) => p.id === session.locationId) ?? { id: session.locationId, name: session.locations.find((l) => l.id === session.locationId)?.name ?? '–', status: '', claude_sessions: [] };
   const list = sortProjects(projects).filter((p) => (archived || p.status !== 'archiviert' || p.id === session.locationId) && matches(q, p.name, p.tagline));
   const btn = useRef<HTMLButtonElement>(null);
   // Closing with the keyboard (Esc, Enter on a project) gives the focus back to the switcher button.
-  const close = (refocus = true) => (setShow(false), setQ(''), refocus && btn.current?.focus());
+  const close = (refocus = true) => (setShow(false), setQ(''), setAdding(false), setNewName(''), setAddErr(''), refocus && btn.current?.focus());
+  const create = async () => {
+    const name = newName.trim();
+    if (!name || busy) return;
+    setBusy(true);
+    setAddErr('');
+    try {
+      // The browser's time zone, so appointments and reminders of the new sub-account are right from the start.
+      let timezone = '';
+      try {
+        timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      } catch {}
+      const loc: { id: string } = await api.post('/api/locations', { name, ...(timezone ? { timezone } : {}) });
+      await session.reload();
+      await refreshProjects(session);
+      close(false);
+      open(loc.id, 'dashboard');
+    } catch (e) {
+      setAddErr((e as Error).message || t('Hat nicht geklappt'));
+    } finally {
+      setBusy(false);
+    }
+  };
   const pick = (i: number) => list[i] && (open(list[i].id), close());
   const keys = useListKeys(list.length, pick, close);
   useEffect(() => {
@@ -242,6 +269,34 @@ export function ProjectSwitcher() {
             ))}
             {!list.length && <div className="muted small" style={{ padding: 10 }}>{t('Kein Projekt gefunden.')}</div>}
           </div>
+          {session.user.role === 'admin' && (
+            <div className="switcher-actions">
+              {adding ? (
+                <form className="switcher-add" onSubmit={(e) => (e.preventDefault(), void create())}>
+                  <input
+                    autoFocus
+                    value={newName}
+                    maxLength={120}
+                    placeholder={t('Name des Sub-Accounts')}
+                    aria-label={t('Name des Sub-Accounts')}
+                    onChange={(e) => setNewName(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setAdding(false), setNewName(''))}
+                  />
+                  <button className="btn small" type="submit" disabled={!newName.trim() || busy}>
+                    {busy ? t('Lege an…') : t('Anlegen')}
+                  </button>
+                  {addErr && <div className="error small" role="alert">{addErr}</div>}
+                </form>
+              ) : (
+                <button type="button" className="switcher-action" onClick={() => setAdding(true)}>
+                  <Plus size={15} className="ico" /> {t('Neuer Sub-Account')}
+                </button>
+              )}
+              <button type="button" className="switcher-action" onClick={() => (close(false), navigate('settings/locations'))}>
+                <Settings2 size={15} className="ico" /> {t('Sub-Accounts verwalten')}
+              </button>
+            </div>
+          )}
           {session.user.role === 'admin' && (
             <div className="switcher-foot">
               <label className="check small" style={{ margin: 0 }}>

@@ -64,8 +64,8 @@ export function McpServers({ agency = false }: { agency?: boolean }) {
         </div>
         <p className="muted small">
           {agency
-            ? tx('Externe MCP-Server für alle oder ausgewählte Sub-Accounts: HyperLevel liest ihre Werkzeuge, du gibst einzelne frei – nutzbar in Workflows („MCP-Werkzeug ausführen“), im KI-Agenten und optional über HyperLevels eigenes /mcp für Claude & Codex.')
-            : tx('Werkzeuge aus anderen MCP-Servern für diesen Sub-Account – eigene und die von der Agentur freigegebenen. Nur freigegebene Werkzeuge laufen; HyperLevel ruft sie serverseitig auf und behandelt Antworten als Daten.')}
+            ? tx('Externe MCP-Server für alle oder ausgewählte Sub-Accounts: NeatoOS liest ihre Werkzeuge, du gibst einzelne frei – nutzbar in Workflows („MCP-Werkzeug ausführen“), im KI-Agenten und optional über NeatoOS’ eigenes /mcp für Claude & Codex.')
+            : tx('Werkzeuge aus anderen MCP-Servern für diesen Sub-Account – eigene und die von der Agentur freigegebenen. Nur freigegebene Werkzeuge laufen; NeatoOS ruft sie serverseitig auf und behandelt Antworten als Daten.')}
         </p>
         {servers.length ? (
           <div className="cx-conns">
@@ -225,7 +225,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
               </Field>
             </div>
             <div className="grow">
-              <Field label={tx('Token')} hint={f.token_hint || tx('Bei „Authorization“ setzt HyperLevel „Bearer “ davor. Verschlüsselt gespeichert, nie wieder angezeigt.')}>
+              <Field label={tx('Token')} hint={f.token_hint || tx('Bei „Authorization“ setzt NeatoOS „Bearer “ davor. Verschlüsselt gespeichert, nie wieder angezeigt.')}>
                 <Input type="password" value={f.secret} onChange={(v) => set({ secret: v })} autoComplete="off" placeholder={f.secret_set ? tx('gespeichert {secret_hint}', { secret_hint: String(f.secret_hint) }) : ''} />
               </Field>
             </div>
@@ -239,7 +239,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
             <Field label={tx('Scopes (optional)')} hint={tx('Leer = was der Server vorschlägt.')}>
               <Input value={f.oauth_scope ?? ''} onChange={(v) => set({ oauth_scope: v })} placeholder={tx('z. B. read write')} />
             </Field>
-            <p className="muted small">{tx('Die meisten Server registrieren HyperLevel automatisch (Dynamic Client Registration). Sonst eine eigene OAuth-App beim Anbieter anlegen – Rückleitungs-Adresse:')}</p>
+            <p className="muted small">{tx('Die meisten Server registrieren NeatoOS automatisch (Dynamic Client Registration). Sonst eine eigene OAuth-App beim Anbieter anlegen – Rückleitungs-Adresse:')}</p>
             <CodeBox text={callbackUrl} />
             <div className="row">
               <div className="grow">
@@ -268,7 +268,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
           </Field>
         )}
         <Check checked={!!f.expose_agent} onChange={(v) => set({ expose_agent: v })} label={tx('Freigegebene Werkzeuge im KI-Agenten anbieten')} />
-        <Check checked={!!f.expose_mcp} onChange={(v) => set({ expose_mcp: v })} label={tx('Über HyperLevels /mcp an Claude, Codex & Co. weitergeben (als ext_…)')} />
+        <Check checked={!!f.expose_mcp} onChange={(v) => set({ expose_mcp: v })} label={tx('Über NeatoOS’ /mcp an Claude, Codex & Co. weitergeben (als ext_…)')} />
         {canInternal && <Check checked={!!f.allow_private} onChange={(v) => set({ allow_private: v })} label={tx('Internes Netz erlauben (Server im LAN/Docker-Netz{v0}) – nur die Agentur', { v0: f.self_hosted ? (' ' + tx('– bei selbst gehosteten Servern üblich')) : '' })} />}
       </div>
     </Modal>
@@ -404,7 +404,7 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
         {v.editable && (
           <div className="row" style={{ gap: 16, marginTop: 8 }}>
             <Check checked={v.expose_agent} onChange={async (x) => (await act(() => api.patch(`${base}/${id}`, { expose_agent: x }))) && s.reload()} label={tx('Im KI-Agenten')} />
-            <Check checked={v.expose_mcp} onChange={async (x) => (await act(() => api.patch(`${base}/${id}`, { expose_mcp: x }))) && s.reload()} label={tx('Über HyperLevels /mcp (Claude, Codex)')} />
+            <Check checked={v.expose_mcp} onChange={async (x) => (await act(() => api.patch(`${base}/${id}`, { expose_mcp: x }))) && s.reload()} label={tx('Über NeatoOS’ /mcp (Claude, Codex)')} />
           </div>
         )}
         {!agency && v.tools.some((t: Json) => t.enabled) && <TryTool server={v} />}

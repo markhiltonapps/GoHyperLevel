@@ -53,7 +53,7 @@ export function Handbook() {
       </PageHead>
       <p className="muted no-print">{t('Tipp: Im Druckdialog „Als PDF speichern“ wählen – dann hast du das Handbuch als Datei. Die Markdown-Fassung liegt im Code unter docs/handbook.de.md (Englisch: docs/handbook.md).')}</p>
       <div className="card doc-card">
-        <Markdown text={handbookMarkdown(session.branding.name || 'HyperLevel', locale)} />
+        <Markdown text={handbookMarkdown(session.branding.name || 'NeatoOS', locale)} />
       </div>
     </div>
   );

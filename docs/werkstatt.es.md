@@ -133,7 +133,7 @@ activarse. Ámbitos de despliegue: `private` → `location` (la subcuenta) → `
 | Parada de emergencia (`kill`) | 10 errores en 10 min y ≥ 50 %, o una media de 8000 ms en ≥ 10 llamadas | Véase [Interruptor de emergencia](#kill-switch) |
 | Modelo mínimo (`model_gate`) | activado, las cuatro familias, versiones más nuevas, nivel 1 con el modelo normal | Véase [Compuerta de modelos](#model-gate-mindest-modell) |
 | Segunda opinión (`second_opinion`) | activada | Pro; la publicación espera una segunda opinión cuando hay un segundo modelo conectado |
-| Plugins firmados (`trusted_keys`) | ninguno | Claves públicas Ed25519 cuyos paquetes firmados cuentan como “firmado” (las claves de HyperLevel están integradas) |
+| Plugins firmados (`trusted_keys`) | ninguno | Claves públicas Ed25519 cuyos paquetes firmados cuentan como “firmado” (las claves de NeatoOS están integradas) |
 | Funciones del núcleo (`core`) | – | Repositorio de GitHub, agente (`@codex` / `@claude`), subcuenta que guarda el token de GitHub |
 
 Costes: el plan muestra el modelo y una estimación (típica y en el peor caso con rondas de corrección) antes de que quien lo pidió
@@ -225,7 +225,7 @@ La red de seguridad que rodea lo que construyen los agentes de IA, desde la prim
 <a id="in-the-agent-chat"></a>
 ## En el chat del agente
 
-El agente de HyperLevel ejecuta todo el ciclo de vida en la conversación (*Realtime Feature Lifecycle*):
+El agente de NeatoOS ejecuta todo el ciclo de vida en la conversación (*Realtime Feature Lifecycle*):
 
 1. **Un deseo** (“Me gustaría tener un semáforo que muestre qué oportunidades llevan mucho tiempo paradas”): el agente comprueba primero el Marketplace
    (`ghl_list_plugins`) y luego llama a `ghl_build_from_wish` (solo planifica: unos céntimos, no construye nada).
@@ -260,12 +260,12 @@ con IA única, el interruptor de emergencia, la reversión y el chat del agente.
 | Función Pro | Dónde |
 | --- | --- |
 | Publicar en el **Marketplace** e instalar desde él (por subcuenta, con pantallas de consentimiento) | rutas de publicar, instalar, actualizar |
-| Instalar **plugins firmados por HyperLevel** (Ed25519) | importación de un paquete cuya firma es válida para una clave de confianza |
+| Instalar **plugins firmados por NeatoOS** (Ed25519) | importación de un paquete cuya firma es válida para una clave de confianza |
 | La **segunda opinión** de otro modelo de primer nivel | diálogo de publicación |
 | El **despliegue avanzado**: un porcentaje de las subcuentas | etapa “Porcentaje” del feature flag |
 
 Explorar el Marketplace, ejecutar los plugins instalados y todo lo anterior sigue disponible sin licencia; una licencia ausente es un mensaje
-llano (“… es una función Pro: hace falta una licencia HyperLevel Pro. Construir y
+llano (“… es una función Pro: hace falta una licencia NeatoOS Pro. Construir y
 usar plugins sigue funcionando sin licencia.”), y las pantallas marcan estos lugares con un pequeño **Pro**.
 
 **Todavía no hay un sistema de licencias.** `modules/license.ts` registra un stub cuyo `has()` es siempre `true`, así que hoy nada está
@@ -277,11 +277,11 @@ bloqueado y quienes se autoalojan no cambian nada. Un futuro módulo de licencia
 
 | Resultado | Significado | Instalación |
 | --- | --- | --- |
-| **firmado** | firma válida de una clave de confianza (“firmado por HyperLevel” para las claves integradas) | Pro |
+| **firmado** | firma válida de una clave de confianza (“firmado por NeatoOS” para las claves integradas) | Pro |
 | **sin verificar** (sin firma, o con una clave que esta instalación no conoce) | aviso con el motivo | solo si quien importa marca “Sé que este paquete no está verificado” (`accept_unverified`) |
 | **no válida** | la firma no coincide con el contenido: editado tras firmarse o falsificado | rechazado, sin forma de evitarlo |
 
-Claves de confianza: las claves integradas de HyperLevel (`services/werkstatt/trusted-keys.ts`, solo claves públicas; el id integrado
+Claves de confianza: las claves integradas de NeatoOS (`services/werkstatt/trusted-keys.ts`, solo claves públicas; el id integrado
 siempre gana, nadie puede reclamarlo mediante los ajustes), `PGHL_PLUGIN_TRUSTED_KEYS` (JSON) y *Taller → Políticas →
 Plugins firmados*. Una instalación que define `PGHL_PLUGIN_SIGNING_KEY` firma sus propias exportaciones. `scripts/werkstatt-sign.mjs`
 crea claves y firma/verifica paquetes para los publicadores:
@@ -292,8 +292,8 @@ node scripts/werkstatt-sign.mjs sign my-plugin.json --key ./keys/gohigh-2026.pri
 node scripts/werkstatt-sign.mjs verify my-plugin.signed.json --public "$(cat ./keys/gohigh-2026.public.txt)"
 ```
 
-> **Maintainers:** el par de claves de publicador de HyperLevel tiene que generarlo HyperLevel (nunca subas la mitad privada al repositorio); su mitad
-> pública va en `GOHIGH_PUBLIC_KEYS`. Hasta que haya una clave listada ahí, ningún paquete cuenta como firmado por HyperLevel.
+> **Maintainers:** el par de claves de publicador de NeatoOS tiene que generarlo NeatoOS (nunca subas la mitad privada al repositorio); su mitad
+> pública va en `GOHIGH_PUBLIC_KEYS`. Hasta que haya una clave listada ahí, ningún paquete cuenta como firmado por NeatoOS.
 
 <a id="security-model"></a>
 ## Modelo de seguridad
@@ -582,7 +582,7 @@ La app web puede pedir a `GET /api/flags/me` los flags que están activos para e
 
 Necesitan una identidad de usuario (una clave de agencia o una sesión) porque instalar y construir se hacen siempre *como alguien*. La clase de
 agente de una llamada sigue el riesgo: planificar es una escritura normal (unos céntimos); confirmar una construcción, cambiar, descartar y
-la herramienta de administración son *sensibles* (una tarjeta de confirmación incluso en “Autónomo”). Al agente de HyperLevel se le dice esto en su prompt
+la herramienta de administración son *sensibles* (una tarjeta de confirmación incluso en “Autónomo”). Al agente de NeatoOS se le dice esto en su prompt
 (`app.services.agentPromptExtras`), véase [En el chat del agente](#in-the-agent-chat).
 
 <a id="configuration"></a>

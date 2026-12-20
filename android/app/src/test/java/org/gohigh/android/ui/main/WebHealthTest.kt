@@ -424,7 +424,7 @@ class WebHealthTest {
             reason = FallbackInfo.reasonFor(LoadState.EMPTY),
             zone = ZoneOffset.UTC,
         )
-        assertTrue(text.startsWith("Weiße Seite in der HyperLevel-App: Die Seite ist geladen, aber die Web-App hat nichts angezeigt."))
+        assertTrue(text.startsWith("Weiße Seite in der NeatoOS-App: Die Seite ist geladen, aber die Web-App hat nichts angezeigt."))
         assertTrue(text, text.contains("App: 1.0.2 (3)"))
         assertTrue(text.contains("Gerät: Google Pixel 7, Android 14 (SDK 34)"))
         assertTrue(text.contains("WebView: com.google.android.webview 74.0.3729.136 – zu alt (mindestens $MIN_WEBVIEW_MAJOR nötig)"))

@@ -4,7 +4,7 @@ import { TRIGGER_IDS, type TriggerPriority } from './companion-triggers.js';
 import { VOICE_RE } from './voice-settings.js';
 
 /**
- * Fokus-Modus mit Companion: one person's choices per sub-account – which agent answers (the built-in HyperLevel Agent under the
+ * Fokus-Modus mit Companion: one person's choices per sub-account – which agent answers (the built-in NeatoOS Agent under the
  * assistant's name or one of their custom agents), its name, avatar, tone and wake phrase, the shortcut, reading answers aloud, and
  * the proactive check-ins (interval or fixed times, quiet hours, weekdays only, only when something changed). Pure: validation,
  * defaults and the "is a check-in due now?" rule the scheduler in modules/companion.ts asks every minute. The wake word itself is
@@ -120,7 +120,7 @@ export interface CheckinPrefs {
 }
 
 export interface CompanionPrefs {
-  /** null = the built-in HyperLevel Agent (under the assistant's name), else a custom agent's id */
+  /** null = the built-in NeatoOS Agent (under the assistant's name), else a custom agent's id */
   agent_id: string | null;
   /** '' = the default: the custom agent's own name, else the sub-account's or agency's default, else "Assistent"/"Assistant" */
   name: string;

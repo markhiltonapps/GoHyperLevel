@@ -1,5 +1,5 @@
 /**
- * Fills a fresh HyperLevel install with fictional demo data (the agency „Nordlicht Digital“ and five client
+ * Fills a fresh NeatoOS install with fictional demo data (the agency „Nordlicht Digital“ and five client
  * sub-accounts with contacts, deals, inbox, calendar, invoices, store orders, projects, reviews, tickets, a course,
  * a community …) – for screenshots, trying it out and the public demo. Takes a few seconds.
  *

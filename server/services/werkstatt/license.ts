@@ -6,7 +6,7 @@ import { HttpError } from '../../core/http.js';
  * ask for a license. A few things around them are marked **Pro** and sit behind `app.services.license.has('pro')`:
  *
  *   marktplatz    publishing to and installing from the Marktplatz (per sub-account, with consent screens)
- *   signed        installing plugins that HyperLevel signed (Ed25519), the curated catalogue
+ *   signed        installing plugins that NeatoOS signed (Ed25519), the curated catalogue
  *   second_opinion  the second review by a different top model before publishing
  *   rollout       the advanced rollout of a feature flag (a percentage of the sub-accounts)
  *
@@ -16,7 +16,7 @@ import { HttpError } from '../../core/http.js';
 
 export const PRO_FEATURES = {
   marktplatz: 'Veröffentlichen und Installieren im Marktplatz',
-  signed: 'Installieren signierter Plugins von HyperLevel',
+  signed: 'Installieren signierter Plugins von NeatoOS',
   second_opinion: 'Zweitmeinung bei der Sicherheitsprüfung',
   rollout: 'Erweiterter Rollout (Prozent der Sub-Accounts)',
 } as const;
@@ -36,7 +36,7 @@ export function hasPro(app: App): boolean {
 
 /** A German message when the feature needs Pro and there is no license, else null. */
 export function proProblem(app: App, feature: ProFeature): string | null {
-  return hasPro(app) ? null : `${PRO_FEATURES[feature]} ist eine Pro-Funktion – dafür ist eine HyperLevel-Pro-Lizenz nötig (docs/werkstatt.md → Lizenz). Plugins bauen und nutzen funktioniert weiterhin ohne Lizenz.`;
+  return hasPro(app) ? null : `${PRO_FEATURES[feature]} ist eine Pro-Funktion – dafür ist eine NeatoOS-Pro-Lizenz nötig (docs/werkstatt.md → Lizenz). Plugins bauen und nutzen funktioniert weiterhin ohne Lizenz.`;
 }
 
 export function requirePro(app: App, feature: ProFeature): void {

@@ -52,6 +52,9 @@ const { ConsentSettings } = lazyPages(() => import('./Consent'), 'ConsentSetting
 const { CloudAccount } = lazyPages(() => import('./Cloud'), 'CloudAccount');
 const { CustomValuesSettings } = lazyPages(() => import('./CustomValues'), 'CustomValuesSettings');
 
+/** Offered in Settings → Company (server/core/currency.ts COMMON_CURRENCIES); any ISO code works through the API. */
+const CURRENCY_OPTIONS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'MXN', 'BRL', 'INR', 'JPY', 'ZAR', 'SEK', 'NOK', 'DKK', 'PLN'];
+
 function useLocationSettings() {
   const loc = useLoad(() => api.get('/api/location'), []);
   const save = async (patch: any) => {
@@ -87,7 +90,14 @@ function Company() {
       <Field label={t('Adresse (Impressum, Rechnungen, E-Mail-Fuß)')}>
         <Textarea value={l.address} onChange={(v) => setL({ ...l, address: v })} rows={3} />
       </Field>
-      <Field label={t('Sprache neuer Inhalte')} hint={t('Für Website-Vorlagen, Chat-Fenster, Formulare und Stimme: in dieser Sprache legt HyperLevel neue Inhalte an und zeigt sie Besuchern. Bestehende Inhalte bleiben, wie sie sind.')}>
+      <Field label={t('Währung')} hint={t('Für Deals, Angebote, Rechnungen, Produkte, Zahlungslinks und Berichte dieses Sub-Accounts. Bestehende Beträge behalten ihre Währung.')}>
+        <Select
+          value={l.settings?.currency ?? ''}
+          onChange={(v) => setL({ ...l, settings: { ...(l.settings ?? {}), currency: v } })}
+          options={[['', t('Automatisch ({c})', { c: session.currency_default ?? 'EUR' })], ...CURRENCY_OPTIONS.map((c) => [c, c] as [string, string])]}
+        />
+      </Field>
+      <Field label={t('Sprache neuer Inhalte')} hint={t('Für Website-Vorlagen, Chat-Fenster, Formulare und Stimme: in dieser Sprache legt NeatoOS neue Inhalte an und zeigt sie Besuchern. Bestehende Inhalte bleiben, wie sie sind.')}>
         <Select
           value={l.settings?.content_language ?? ''}
           onChange={(v) => setL({ ...l, settings: { ...(l.settings ?? {}), content_language: v } })}
@@ -108,7 +118,7 @@ function Company() {
           </Field>
         </div>
       </MoreFields>
-      <button className="btn" onClick={() => save({ name: l.name, timezone: l.timezone, email: l.email, phone: l.phone, website: l.website, logo_url: l.logo_url, address: l.address, settings: { content_language: l.settings?.content_language ?? '' } }).then(session.reload)}>
+      <button className="btn" onClick={() => save({ name: l.name, timezone: l.timezone, email: l.email, phone: l.phone, website: l.website, logo_url: l.logo_url, address: l.address, settings: { content_language: l.settings?.content_language ?? '', currency: l.settings?.currency ?? '' } }).then(session.reload)}>
         {t('Speichern')}
       </button>
     </div>

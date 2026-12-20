@@ -38,7 +38,7 @@ Ein Klick auf die Benachrichtigung öffnet die passende Seite (und wechselt in d
 
 ## Android-App
 
-Neben der Web-App gibt es eine native Android-App (Paket `org.gohigh.android` – bei eigenem Build deine Paket-ID –, Name und Farben aus dem Branding, z. B. „HyperLevel“). Sie zeigt Posteingang, Aufgaben, Termine, Deals, Anrufe, Zahlen und Projekte **aller** Sub-Accounts, auf die man Zugriff hat, bringt Home-Bildschirm-Widgets mit und meldet Neues als Benachrichtigung. Alles Weitere öffnet sie als Web-Ansicht dieser Oberfläche.
+Neben der Web-App gibt es eine native Android-App (Paket `org.gohigh.android` – bei eigenem Build deine Paket-ID –, Name und Farben aus dem Branding, z. B. „NeatoOS“). Sie zeigt Posteingang, Aufgaben, Termine, Deals, Anrufe, Zahlen und Projekte **aller** Sub-Accounts, auf die man Zugriff hat, bringt Home-Bildschirm-Widgets mit und meldet Neues als Benachrichtigung. Alles Weitere öffnet sie als Web-Ansicht dieser Oberfläche.
 
 ### Installieren
 

@@ -345,7 +345,7 @@ function ComposioKeyCard({ v, onChange }: { v: Json; onChange: () => void }) {
       {test && (
         <p className="small">
           <Badge tone="green">OK</Badge> {test.auth_configs} {tx.plural(test.auth_configs, { one: 'Auth-Konfiguration', other: 'Auth-Konfigurationen' })} {tx('im Composio-Projekt')}
-          {test.webhook ? (test.webhook.exists ? (test.webhook.ours ? (' ' + tx('· Webhook zeigt auf HyperLevel')) : (' ' + tx('· Webhook zeigt woandershin (App-Ereignisse kommen trotzdem an)'))) : (' ' + tx('· Webhook wird beim ersten App-Ereignis angelegt'))) : ''}
+          {test.webhook ? (test.webhook.exists ? (test.webhook.ours ? (' ' + tx('· Webhook zeigt auf NeatoOS')) : (' ' + tx('· Webhook zeigt woandershin (App-Ereignisse kommen trotzdem an)'))) : (' ' + tx('· Webhook wird beim ersten App-Ereignis angelegt'))) : ''}
         </p>
       )}
       {open && (
@@ -634,7 +634,7 @@ function NewTrigger({ conns, onClose, onDone }: { conns: Conn[]; onClose: () => 
       <Field label={tx('Tags für den Kontakt (optional)')}>
         <TagInput value={tags} onChange={setTags} />
       </Field>
-      <p className="muted small">{tx('Ohne Feldzuordnung sucht HyperLevel E-Mail, Telefon und Name selbst im Ereignis. Die Zuordnung lässt sich danach unter „Felder“ einstellen.')}</p>
+      <p className="muted small">{tx('Ohne Feldzuordnung sucht NeatoOS E-Mail, Telefon und Name selbst im Ereignis. Die Zuordnung lässt sich danach unter „Felder“ einstellen.')}</p>
     </Modal>
   );
 }
@@ -803,7 +803,7 @@ function ComposioAi() {
       <div className="card" data-tour="apps-ai-mcp">
         <h2>{tx('MCP: Claude & Codex in allen Apps')}</h2>
         <p className="muted small">
-          {tx('Der MCP-Server von HyperLevel (')}<code>{location.origin}/mcp</code>{tx(', Schlüssel unter Einstellungen → API & Webhooks oder Agentur → API & MCP) hat das Werkzeug')} <code>ghl_app_action</code>: <code>{tx('mode: "search"')}</code> {tx('findet freigegebene Aktionen samt Eingaben,')} <code>{tx('mode: "execute"')}</code> {tx('führt eine aus – immer im Sub-Account des Schlüssels bzw. der übergebenen')} <code>location_id</code>.
+          {tx('Der MCP-Server von NeatoOS (')}<code>{location.origin}/mcp</code>{tx(', Schlüssel unter Einstellungen → API & Webhooks oder Agentur → API & MCP) hat das Werkzeug')} <code>ghl_app_action</code>: <code>{tx('mode: "search"')}</code> {tx('findet freigegebene Aktionen samt Eingaben,')} <code>{tx('mode: "execute"')}</code> {tx('führt eine aus – immer im Sub-Account des Schlüssels bzw. der übergebenen')} <code>location_id</code>.
         </p>
         <CodeBox text={`{"location_id": "${session.locationId}", "mode": "execute", "tool": "SLACK_SEND_MESSAGE", "arguments": {"channel": "#vertrieb", "text": "Neuer Lead!"}}`} />
       </div>
@@ -976,11 +976,11 @@ export function ComposioAgencySetup() {
       </div>
       {test && (
         <p className="small">
-          <Badge tone="green">{tx('verbunden')}</Badge> {test.auth_configs} {tx.plural(test.auth_configs, { one: 'Auth-Konfiguration', other: 'Auth-Konfigurationen' })}{test.webhook ? (test.webhook.exists ? (test.webhook.ours ? (' ' + tx('· Webhook zeigt auf HyperLevel')) : (' ' + tx('· Webhook zeigt auf eine andere Adresse'))) : (' ' + tx('· noch kein Webhook'))) : ''}
+          <Badge tone="green">{tx('verbunden')}</Badge> {test.auth_configs} {tx.plural(test.auth_configs, { one: 'Auth-Konfiguration', other: 'Auth-Konfigurationen' })}{test.webhook ? (test.webhook.exists ? (test.webhook.ours ? (' ' + tx('· Webhook zeigt auf NeatoOS')) : (' ' + tx('· Webhook zeigt auf eine andere Adresse'))) : (' ' + tx('· noch kein Webhook'))) : ''}
         </p>
       )}
       <p className="muted small">
-        {v.connections} {tx('verbundene Apps in')} {v.locations} {tx('Sub-Accounts')}{v.overrides ? (' ' + tx('· {overrides} Sub-Account(s) mit eigenem Schlüssel', { overrides: String(v.overrides) })) : ''}{tx('. App-Ereignisse kommen an')} <code>{v.webhook_url}</code> {tx('– HyperLevel richtet den Webhook beim ersten Abo selbst ein.')}
+        {v.connections} {tx('verbundene Apps in')} {v.locations} {tx('Sub-Accounts')}{v.overrides ? (' ' + tx('· {overrides} Sub-Account(s) mit eigenem Schlüssel', { overrides: String(v.overrides) })) : ''}{tx('. App-Ereignisse kommen an')} <code>{v.webhook_url}</code> {tx('– NeatoOS richtet den Webhook beim ersten Abo selbst ein.')}
       </p>
     </div>
   );

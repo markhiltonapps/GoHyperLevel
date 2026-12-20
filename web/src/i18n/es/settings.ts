@@ -6,6 +6,9 @@ import type { Catalog } from '../registry';
  * render inside a tab (mailboxes, channels, telephony, invoices, AI …) stay German in phase 1.
  */
 export default {
+  "Währung": "Moneda",
+  "Für Deals, Angebote, Rechnungen, Produkte, Zahlungslinks und Berichte dieses Sub-Accounts. Bestehende Beträge behalten ihre Währung.": "Para los negocios, presupuestos, facturas, productos, enlaces de pago e informes de esta subcuenta. Los importes existentes conservan su moneda.",
+  "Automatisch ({c})": "Automático ({c})",
   // tabs
   Firma: 'Empresa',
   'E-Mail & SMS': 'Correo y SMS',
@@ -109,7 +112,7 @@ export default {
   'Vor der ersten Nachricht nach Name und E-Mail fragen (nur ohne KI-Bot – der Bot fragt selbst im Gespräch)': 'Pedir nombre y correo antes del primer mensaje (solo sin el bot de IA: el bot los pide en la conversación)',
   'z. B. de-DE': 'p. ej. es-ES',
   'Sprache neuer Inhalte': 'Idioma del contenido nuevo',
-  'Für Website-Vorlagen, Chat-Fenster, Formulare und Stimme: in dieser Sprache legt HyperLevel neue Inhalte an und zeigt sie Besuchern. Bestehende Inhalte bleiben, wie sie sind.': 'Para plantillas de sitio web, la ventana de chat, formularios y voz: HyperLevel crea el contenido nuevo en este idioma y lo muestra a los visitantes. El contenido existente no cambia.',
+  'Für Website-Vorlagen, Chat-Fenster, Formulare und Stimme: in dieser Sprache legt NeatoOS neue Inhalte an und zeigt sie Besuchern. Bestehende Inhalte bleiben, wie sie sind.': 'Para plantillas de sitio web, la ventana de chat, formularios y voz: NeatoOS crea el contenido nuevo en este idioma y lo muestra a los visitantes. El contenido existente no cambia.',
   'Automatisch (Standard der Installation)': 'Automático (predeterminado de la instalación)',
   'Sprachmodus': 'Modo de voz',
   'Besucher können mit dem Chat sprechen (Mikrofon-Knopf)': 'Los visitantes pueden hablar con el chat (botón de micrófono)',
@@ -318,8 +321,8 @@ export default {
   'Neue Nachrichten, Aufgaben und Zahlungen melden sich auf diesem Gerät – auch bei geschlossener App. Auf dem App-Symbol zeigt eine Zahl, was ungelesen ist.':
     'Los mensajes, tareas y pagos nuevos se avisan en este dispositivo, incluso con la app cerrada. Un número en el icono de la app indica lo que está sin leer.',
   'Gerät neu verbinden': 'Volver a conectar el dispositivo',
-  'Mitteilungen sind erlaubt, aber dieses Gerät ist bei HyperLevel nicht (mehr) angemeldet – das passiert nach einem Update von iOS oder wenn du dich mit einem anderen Konto angemeldet hast.':
-    'Las notificaciones están permitidas, pero este dispositivo no (o ya no) está registrado en HyperLevel. Esto ocurre tras una actualización de iOS o si iniciaste sesión con otra cuenta.',
+  'Mitteilungen sind erlaubt, aber dieses Gerät ist bei NeatoOS nicht (mehr) angemeldet – das passiert nach einem Update von iOS oder wenn du dich mit einem anderen Konto angemeldet hast.':
+    'Las notificaciones están permitidas, pero este dispositivo no (o ya no) está registrado en NeatoOS. Esto ocurre tras una actualización de iOS o si iniciaste sesión con otra cuenta.',
   'Gerät verbinden': 'Conectar dispositivo',
   'Mitteilungen sind an': 'Las notificaciones están activadas',
   'Dieses Gerät bekommt Mitteilungen. Mit „Test senden“ siehst du, wie sie aussehen.': 'Este dispositivo recibe notificaciones. Con “Enviar prueba” ves cómo se ven.',
@@ -336,13 +339,13 @@ export default {
   // iPhone & iPad (ios/IosAppCard.tsx, ios/install.ts)
   'als App geöffnet': 'abierta como app',
   'im Browser': 'en el navegador',
-  'HyperLevel läuft hier als App vom Home-Bildschirm: eigenes Fenster, bleibt angemeldet, Mitteilungen möglich.': 'HyperLevel funciona aquí como app desde la pantalla de inicio: ventana propia, mantiene la sesión y admite notificaciones.',
+  'NeatoOS läuft hier als App vom Home-Bildschirm: eigenes Fenster, bleibt angemeldet, Mitteilungen möglich.': 'NeatoOS funciona aquí como app desde la pantalla de inicio: ventana propia, mantiene la sesión y admite notificaciones.',
   'Zahl auf dem App-Symbol: wird angezeigt, sobald Mitteilungen erlaubt sind.': 'Número en el icono de la app: se muestra en cuanto se permiten las notificaciones.',
   'Zahl auf dem App-Symbol: dieses iOS unterstützt sie nicht.': 'Número en el icono de la app: este iOS no lo admite.',
   'iPad: Seitenleiste, Zwei-Spalten-Ansichten, Tastaturkürzel (⌘/) und Stift (Scribble) sind eingeschaltet.': 'iPad: barra lateral, vistas de dos columnas, atajos de teclado (⌘/) y lápiz (Scribble) activados.',
   'Ziehe eine Seite oben nach unten, um sie neu zu laden.': 'Tira de una página hacia abajo desde arriba para recargarla.',
-  'Mit einem Tipp auf den Home-Bildschirm wird HyperLevel zur App – mit Mitteilungen, Zahl auf dem Symbol und ohne Browserleisten.': 'Con un toque en la pantalla de inicio, HyperLevel se convierte en una app: con notificaciones, un número en el icono y sin barras del navegador.',
-  'HyperLevel lässt sich auf iPhone und iPad als App installieren – ohne App Store, mit Mitteilungen und Zahl auf dem Symbol.': 'HyperLevel se puede instalar como app en iPhone y iPad, sin App Store, con notificaciones y un número en el icono.',
+  'Mit einem Tipp auf den Home-Bildschirm wird NeatoOS zur App – mit Mitteilungen, Zahl auf dem Symbol und ohne Browserleisten.': 'Con un toque en la pantalla de inicio, NeatoOS se convierte en una app: con notificaciones, un número en el icono y sin barras del navegador.',
+  'NeatoOS lässt sich auf iPhone und iPad als App installieren – ohne App Store, mit Mitteilungen und Zahl auf dem Symbol.': 'NeatoOS se puede instalar como app en iPhone y iPad, sin App Store, con notificaciones y un número en el icono.',
   'Adresse zum Öffnen auf dem iPhone oder iPad (in Safari):': 'Dirección para abrir en el iPhone o iPad (en Safari):',
   'Anleitung mit Bild zeigen': 'Mostrar instrucciones con imágenes',
   'Öffne diese Seite in Safari (Link kopieren oder „In Safari öffnen“ im Menü dieser App).': 'Abre esta página en Safari (copia el enlace o usa “Abrir en Safari” en el menú de esta app).',

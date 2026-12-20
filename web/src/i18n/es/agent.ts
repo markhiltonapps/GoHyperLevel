@@ -89,7 +89,7 @@ export default {
   'Geöffnet: {name}': 'Abierto: {name}',
   // the panel
   'KI-Agent': 'Agente de IA',
-  'HyperLevel Agent': 'HyperLevel Agent',
+  'NeatoOS Agent': 'NeatoOS Agent',
   'Agent wählen': 'Elegir agente',
   Verlauf: 'Historial',
   'Neuer Chat': 'Nuevo chat',

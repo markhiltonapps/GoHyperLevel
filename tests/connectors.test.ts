@@ -152,7 +152,7 @@ describe('connectors: n8n templates', () => {
   const ALLOWED = ['n8n-nodes-base.webhook', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.manualTrigger'];
   it.each(files('n8n'))('%s is an importable workflow', (f) => {
     const wf = json(`n8n/${f}`);
-    expect(wf.name).toMatch(/^HyperLevel: /);
+    expect(wf.name).toMatch(/^NeatoOS: /);
     const names = wf.nodes.map((n: any) => n.name);
     expect(new Set(names).size).toBe(names.length);
     for (const n of wf.nodes) {
@@ -163,7 +163,7 @@ describe('connectors: n8n templates', () => {
       if (n.type === 'n8n-nodes-base.httpRequest') {
         expect(n.parameters.url.startsWith('https://DEINE-DOMAIN/api/')).toBe(true);
         expect(documented(n.parameters.url.replace('https://DEINE-DOMAIN', '')), n.parameters.url).toBe(true);
-        expect(n.credentials.httpHeaderAuth.name).toBe('HyperLevel API');
+        expect(n.credentials.httpHeaderAuth.name).toBe('NeatoOS API');
         if (n.parameters.jsonBody && !n.parameters.jsonBody.startsWith('=')) expect(() => JSON.parse(n.parameters.jsonBody)).not.toThrow();
       }
     }

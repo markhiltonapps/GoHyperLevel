@@ -58,7 +58,7 @@ Nothing to install. What matters:
 - **A sender.** Mail and SMS go through the sub-account's senders (*Einstellungen → Kanäle*). With the provider *log* nothing is sent (messages are only recorded) – fine for trying it out.
 - **The background tick** (`PGHL_TICK_MS`, default 15 s) sends reminders and books finished sessions; keep the server running.
 - **Uploads:** `data/webinars/` needs space for your videos (the editor refuses an upload when the disk would run below ~256 MB free). Back it up like the rest of `data/`. A reverse proxy must pass `PUT` bodies of 8 MB and **Range** requests (Caddy and Traefik do by default; nginx: `client_max_body_size 16m;`, and do not buffer the stream: `proxy_buffering off;` for `/w/`).
-- **HLS in Chrome and Firefox** needs the small player library *hls.js*, which HyperLevel does not ship (no new dependencies). Safari, iOS and recent Android browsers play HLS natively. To support the others, download `hls.min.js` from the hls.js release page and save it as `data/webinar-assets/hls.min.js`; it is then served from your own domain at `/w/_hls.js` (no third-party request). Without it the room says that the browser cannot play HLS.
+- **HLS in Chrome and Firefox** needs the small player library *hls.js*, which NeatoOS does not ship (no new dependencies). Safari, iOS and recent Android browsers play HLS natively. To support the others, download `hls.min.js` from the hls.js release page and save it as `data/webinar-assets/hls.min.js`; it is then served from your own domain at `/w/_hls.js` (no third-party request). Without it the room says that the browser cannot play HLS.
 - **Content-Security-Policy:** the room loads video only from your server (and from the linked file's `https` host, and YouTube/Vimeo for embeds). Embeds in other sites are allowed for the registration page only.
 - **Custom funnel domains** also serve `/w/…` (everything else on such a domain belongs to the funnel). Links in e-mails always use `PGHL_BASE_URL`.
 
@@ -85,7 +85,7 @@ The confirmation carries the `.ics` as an **attachment** with the SMTP sender an
 
 ## Honest by design and German law (UWG)
 
-An automated webinar that pretends to be live misleads the audience (irreführende geschäftliche Handlung, § 5 UWG; the same applies in other EU countries). HyperLevel builds the honesty in:
+An automated webinar that pretends to be live misleads the audience (irreführende geschäftliche Handlung, § 5 UWG; the same applies in other EU countries). NeatoOS builds the honesty in:
 
 - The registration page, the room and the recording **always show a label**: *Automatisiertes Webinar* by default, *Aufzeichnung* for the recording. You can change the **wording** (*Webinar-Training*, *Training zum Abruf* …), but the settings **refuse anything that claims it is live** – "live", "Live-Webinar", "Livestream", "in Echtzeit", "Direktübertragung" in any spelling – in the labels, the waiting and end texts and the registration headline. Empty falls back to the default. The label also sits as a badge on the video itself.
 - **Automatic chat messages are off by default.** When you switch them on, **every one carries the fixed note "Automatische Nachricht"** that cannot be turned off – they never look like contributions of real viewers. Real attendees' questions are never shown to other attendees.
@@ -94,11 +94,11 @@ An automated webinar that pretends to be live misleads the audience (irreführen
 - The default texts say what happens: the video is played at the appointment, questions are answered by the team afterwards.
 - Registration needs an explicit **consent checkbox**; the text is yours to word (purpose: the registration, reminders by e-mail; SMS has its own checkbox). Cancelling a seat is one click on a confirmation page (`{{cancel_url}}`).
 
-The text of the title and description is yours – HyperLevel does not police editorial copy. This page is not legal advice.
+The text of the title and description is yours – NeatoOS does not police editorial copy. This page is not legal advice.
 
 ## Tracking and automations
 
-Per registration HyperLevel records: registered, **attended** (the first heartbeat while the video runs), **watch share** and **watch seconds**, **left at**, **clicked the offer**, **bought** (a purchase of the offer's product within 14 days of a click is booked to the webinar), **watched the recording**. The timeline of the contact shows each step (*Für Webinar angemeldet*, *Im Webinar*, *Webinar … 72 % gesehen*, *Angebot angeklickt*, *Nach dem Webinar gekauft*, *Aufzeichnung angesehen*, *verpasst*, *Frage*, *Umfrage*), and the tags of the *Anmeldung* tab are set.
+Per registration NeatoOS records: registered, **attended** (the first heartbeat while the video runs), **watch share** and **watch seconds**, **left at**, **clicked the offer**, **bought** (a purchase of the offer's product within 14 days of a click is booked to the webinar), **watched the recording**. The timeline of the contact shows each step (*Für Webinar angemeldet*, *Im Webinar*, *Webinar … 72 % gesehen*, *Angebot angeklickt*, *Nach dem Webinar gekauft*, *Aufzeichnung angesehen*, *verpasst*, *Frage*, *Umfrage*), and the tags of the *Anmeldung* tab are set.
 
 Live watch time is measured by the **server's clock** from the heartbeats (every 20 seconds); what the browser reports cannot lengthen or shorten it. Only the recording trusts the reported position.
 

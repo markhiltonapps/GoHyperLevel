@@ -1,8 +1,8 @@
 [English](handbook.md) · **Deutsch** · [Español](handbook.es.md)
 
-# Handbuch: Die Firma mit HyperLevel übernehmen
+# Handbuch: Die Firma mit NeatoOS übernehmen
 
-Dieses Handbuch ist die gedruckte Fassung des Gesamt-Guides **„Firma übernehmen“** aus der **Akademie** (Menüpunkt *Akademie* in HyperLevel). Es führt eine Nachfolgerin oder einen Nachfolger in 14 Kapiteln durch alles, was man braucht, um die Firma zu führen – vom sicheren Zugang über die Tagesroutine bis zum Betrieb des Servers. Zusammen dauert das etwa 5 Stunden; jedes Kapitel lässt sich einzeln machen und später fortsetzen.
+Dieses Handbuch ist die gedruckte Fassung des Gesamt-Guides **„Firma übernehmen“** aus der **Akademie** (Menüpunkt *Akademie* in NeatoOS). Es führt eine Nachfolgerin oder einen Nachfolger in 14 Kapiteln durch alles, was man braucht, um die Firma zu führen – vom sicheren Zugang über die Tagesroutine bis zum Betrieb des Servers. Zusammen dauert das etwa 5 Stunden; jedes Kapitel lässt sich einzeln machen und später fortsetzen.
 
 > Am besten machst du die Kapitel direkt in der App: Die Tour markiert dort jedes Feld und jeden Knopf, erklärt ihn und wartet, bis du ihn ausprobiert hast. Zum Üben legt die Akademie auf Wunsch eine **Übungs-Firma** mit erfundenen Kunden an – dort kann nichts kaputtgehen und nichts wird verschickt.
 
@@ -29,17 +29,17 @@ Dieses Handbuch ist die gedruckte Fassung des Gesamt-Guides **„Firma übernehm
 
 Passwort, Zwei-Faktor-Login, Geräte, wer Zugang hat – und wo Zugangsdaten liegen (nie im Klartext). *(ca. 20 Minuten)*
 
-1. **Willkommen zur Übernahme** – Dieser Guide führt dich in 14 Kapiteln durch alles, was du brauchst, um die Firma mit HyperLevel zu führen. Jedes Kapitel dauert 10–35 Minuten. Pausiere jederzeit mit ✕ – in der Akademie geht es genau hier weiter.
-2. **Grundregel für Zugangsdaten** – Passwörter, API-Schlüssel und Tokens gehören in einen **Passwort-Manager** (z. B. 1Password oder Bitwarden) – nie in Notizen, E-Mails, Chats oder den Projekt-Steckbrief. HyperLevel zeigt gespeicherte Geheimnisse nie wieder an, nur „hinterlegt“.
+1. **Willkommen zur Übernahme** – Dieser Guide führt dich in 14 Kapiteln durch alles, was du brauchst, um die Firma mit NeatoOS zu führen. Jedes Kapitel dauert 10–35 Minuten. Pausiere jederzeit mit ✕ – in der Akademie geht es genau hier weiter.
+2. **Grundregel für Zugangsdaten** – Passwörter, API-Schlüssel und Tokens gehören in einen **Passwort-Manager** (z. B. 1Password oder Bitwarden) – nie in Notizen, E-Mails, Chats oder den Projekt-Steckbrief. NeatoOS zeigt gespeicherte Geheimnisse nie wieder an, nur „hinterlegt“.
 3. **Dein Passwort** *(Einstellungen → Mein Konto)* – Hast du dein Passwort von jemand anderem bekommen? Dann ändere es jetzt – lang, einzigartig, aus dem Passwort-Manager.
-4. **Zwei-Faktor-Login einschalten** – Mit 2FA reicht ein gestohlenes Passwort nicht mehr. Beim Anmelden fragt HyperLevel zusätzlich einen 6-stelligen Code aus deiner Authenticator-App. – *So geht's:* Klicke auf **2FA einrichten**, scanne den QR-Code mit der App und gib den Code ein.
+4. **Zwei-Faktor-Login einschalten** – Mit 2FA reicht ein gestohlenes Passwort nicht mehr. Beim Anmelden fragt NeatoOS zusätzlich einen 6-stelligen Code aus deiner Authenticator-App. – *So geht's:* Klicke auf **2FA einrichten**, scanne den QR-Code mit der App und gib den Code ein.
 5. **Backup-Codes sichern** – Nach dem Einschalten erscheinen Backup-Codes. Speichere sie im Passwort-Manager oder drucke sie aus – sie helfen, wenn das Handy verloren geht.
 6. **Angemeldete Geräte** – Bei einer Übergabe: alle anderen Geräte abmelden. Danach bist nur noch du angemeldet.
 7. **Wer hat Zugang?** *(Einstellungen → Team)* – Lösche Zugänge ehemaliger Mitarbeiter und prüfe, wer **Admin** ist. Jeder Admin sollte das grüne 2FA-Zeichen haben – sonst „2FA zurücksetzen“ und neu einrichten lassen.
 8. **Übergabe-Status** *(Akademie)* – Hier siehst du auf einen Blick, wer noch ohne 2FA ist, was eingerichtet ist und was fehlt. Wir kommen am Ende darauf zurück.
 9. **Schlüssel für Claude & Co.** *(Agentur → API & MCP)* – Agentur-Schlüssel erlauben Claude (MCP) und anderen Programmen den Zugriff. Unbekannte oder alte Schlüssel löschen; neue werden nur einmal angezeigt – sofort in den Passwort-Manager.
 10. **API-Schlüssel des Sub-Accounts** *(Einstellungen → API & Webhooks)* – Dasselbe je Sub-Account: Was du nicht kennst, löschen. „Zuletzt benutzt“ zeigt, was noch gebraucht wird.
-11. **Konten außerhalb von HyperLevel** – Liste alle Konten auf, die zur Firma gehören: Domain-Anbieter, Server (z. B. Hostinger), Stripe, Twilio, Meta, Google, Anthropic, E-Mail-Postfach. Für jedes gilt: Zugang im Passwort-Manager, 2FA an, Rechnungs- und Kontakt-E-Mail aktuell.
+11. **Konten außerhalb von NeatoOS** – Liste alle Konten auf, die zur Firma gehören: Domain-Anbieter, Server (z. B. Hostinger), Stripe, Twilio, Meta, Google, Anthropic, E-Mail-Postfach. Für jedes gilt: Zugang im Passwort-Manager, 2FA an, Rechnungs- und Kontakt-E-Mail aktuell.
 
 **Das hast du gelernt:**
 
@@ -250,7 +250,7 @@ Bewertungen sammeln, Google-Profil verbinden, auf Rezensionen antworten. *(ca. 1
 2. **Anfragen** – Nach jedem abgeschlossenen Auftrag eine Anfrage senden – am besten automatisch per Workflow nach dem Termin.
 3. **Google** – Neue Google-Rezensionen erscheinen hier. Beantworte jede – auch die schlechten, freundlich und sachlich.
 4. **Widget** – Das Bewertungs-Widget zeigt gute Bewertungen auf der Website. Ist es eingebaut? Sonst Code kopieren und in die Website einfügen.
-5. **Google-Profil verbinden** *(Einstellungen → Bewertungen)* – Mit verbundenem Unternehmensprofil antwortest du direkt aus HyperLevel und veröffentlichst Google-Beiträge.
+5. **Google-Profil verbinden** *(Einstellungen → Bewertungen)* – Mit verbundenem Unternehmensprofil antwortest du direkt aus NeatoOS und veröffentlichst Google-Beiträge.
 
 **Das hast du gelernt:**
 
@@ -297,7 +297,7 @@ KI-Assistent im Posteingang und Chat, KI-Telefonagent und die Claude-Werkzeuge (
 3. **Wissen pflegen** – Ändern sich Preise, Leistungen oder Öffnungszeiten, hier nachziehen – sonst erzählt der Assistent Altes.
 4. **Im Posteingang** *(Konversationen)* – Vorschläge erscheinen neben dem Verlauf. Gesendet wird nie automatisch.
 5. **KI-Telefonagent** *(Einstellungen → Telefonie)* – Nimmt Anrufe an, bucht Termine und nimmt Nachrichten auf. Nach jedem Anruf gibt es eine Zusammenfassung am Kontakt.
-6. **Claude-Werkzeuge (MCP)** *(Agentur → API & MCP)* – Über MCP arbeitet Claude direkt mit HyperLevel: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte, Buchhaltung. Jede Änderung steht im Protokoll.
+6. **Claude-Werkzeuge (MCP)** *(Agentur → API & MCP)* – Über MCP arbeitet Claude direkt mit NeatoOS: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte, Buchhaltung. Jede Änderung steht im Protokoll.
 7. **Claude-Sitzungen** – Entwicklung und größere Aufgaben laufen in Claude-Sitzungen je Projekt (Projekt → Claude-Sitzungen). Dort steht auch, woran zuletzt gearbeitet wurde.
 
 **Das hast du gelernt:**
@@ -328,8 +328,8 @@ Kanäle, Telefonie, Stripe, Integrations-Katalog, Zapier/Make/n8n, HubSpot-Impor
 11. **Postfächer** – IMAP-Abgleich der Postfächer mit Regeln, welche Mail in welches Projekt kommt.
 12. **Todoist** – Abgleich der Aufgaben mit Todoist – läuft mit dem Todoist-Konto, dessen Token hier hinterlegt ist. Bei einem Wechsel: neuen Token eintragen.
 13. **Supabase-Spiegel** – Spiegelt Daten in eine Supabase-Datenbank für andere Projekte. Nicht genutzt? Einfach aus lassen.
-14. **App fürs Handy** *(Einstellungen → Mein Konto)* – Die Android-App bringt Posteingang, Aufgaben, Zahlen und Widgets aufs Handy (QR-Code unter „Zur App“, gekoppelte Handys unter „Geräte (App)“ – fremde abmelden). Auf iPhone und iPad läuft HyperLevel als Web-App vom Home-Bildschirm, mit Mitteilungen und Zahl auf dem Symbol.
-15. **SaaS-Modus** *(Agentur → SaaS)* – Verkauft HyperLevel als Abo an Kunden – mit eigenem Agentur-Stripe. Prüfe die laufenden Kunden-Abos.
+14. **App fürs Handy** *(Einstellungen → Mein Konto)* – Die Android-App bringt Posteingang, Aufgaben, Zahlen und Widgets aufs Handy (QR-Code unter „Zur App“, gekoppelte Handys unter „Geräte (App)“ – fremde abmelden). Auf iPhone und iPad läuft NeatoOS als Web-App vom Home-Bildschirm, mit Mitteilungen und Zahl auf dem Symbol.
+15. **SaaS-Modus** *(Agentur → SaaS)* – Verkauft NeatoOS als Abo an Kunden – mit eigenem Agentur-Stripe. Prüfe die laufenden Kunden-Abos.
 16. **White-Label** *(Agentur → White-Label)* – Name, Logo, Farbe, Login-Texte und **Support-E-Mail** – die solltest du bei der Übernahme auf dich ändern.
 17. **Domains** *(Agentur → Domains)* – Alle Domains mit Status. Die Domains selbst liegen beim Domain-Anbieter – Ablaufdaten im Kalender eintragen!
 18. **Snapshots** *(Agentur → Snapshots)* – Startpakete für neue Kunden. Exportiere deine wichtigsten Snapshots einmal als Datei – das ist zugleich eine Sicherung deiner Vorlagen.
@@ -357,7 +357,7 @@ Backups, Protokoll, die wöchentliche Server-Ressourcen-Routine und was zu tun i
 6. **Website down – Schritt 2** – Dauert es an: Beim Domain-Anbieter prüfen, ob die Domain bezahlt ist und der A-Record auf den Server zeigt. Dann im Server-Panel prüfen, ob der Server läuft – notfalls neu starten.
 7. **Website down – Schritt 3** – Hilft das nicht: Öffne die Claude-Sitzung des Projekts (Strg+K → „Claude: …“) und beschreib, was du siehst. Kunden kurz informieren – ehrlich und mit einer Zeitangabe.
 8. **Meldungen aufs Handy** *(Einstellungen → Mein Konto)* – Mit Push erfährst du sofort, wenn eine Website ausfällt – und wenn sie wieder läuft.
-9. **Updates** – Neue Versionen von HyperLevel spielt ein Entwickler bzw. Claude ein (siehe Claude-Sitzung). Vorher immer ein Backup anlegen; Datenbank-Änderungen laufen beim Start automatisch.
+9. **Updates** – Neue Versionen von NeatoOS spielt ein Entwickler bzw. Claude ein (siehe Claude-Sitzung). Vorher immer ein Backup anlegen; Datenbank-Änderungen laufen beim Start automatisch.
 
 **Das hast du gelernt:**
 
@@ -380,7 +380,7 @@ Alles abhaken: Zugänge, Versand, Zahlungen, Backups, Websites, Automationen –
 4. **☐ Geld** – Bankverbindung und Steuernummer auf Rechnungen stimmen, Stripe-Webhook eingerichtet, Abos geprüft, Buchhaltung (Norman) auf dem Stand.
 5. **☐ Sicherheit des Betriebs** – Ein Backup liegt außer Haus, alle Websites sind grün, Domains verlängert, die wöchentliche Server-Routine steht im Kalender.
 6. **☐ Automatik** – Du kennst alle aktiven Workflows, geplanten Kampagnen/Posts, Berichte per E-Mail und die Abos von Zapier, Make oder n8n. Was nicht mehr passen soll, ist pausiert.
-7. **☐ Service** – Offene Tickets sind verteilt, SLA-Ziele und Teams stimmen, das Support-Postfach leitet an HyperLevel weiter und die Hilfe-Artikel sind aktuell.
+7. **☐ Service** – Offene Tickets sind verteilt, SLA-Ziele und Teams stimmen, das Support-Postfach leitet an NeatoOS weiter und die Hilfe-Artikel sind aktuell.
 8. **☐ Kunden & Team** – Support-E-Mail und Absender auf dich geändert, Team informiert, wichtigste Kunden persönlich kontaktiert.
 9. **Das Handbuch** *(Akademie → Handbuch)* – Druck dir das Handbuch aus oder speichere es als PDF – für den Ordner im Büro.
 10. **Geschafft!** *(Akademie)* – Du hast die Firma übernommen. 🎉 Die Modul-Touren bleiben zum Nachschlagen – und das **?** oben rechts hilft auf jeder Seite.
@@ -460,7 +460,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Workflows: testen, Versionen und Austausch** (9 Schritte, ca. 5 Min.) – Mit Beispieldaten testen, das Protokoll je Schritt lesen, Entwürfe veröffentlichen, Versionen zurückholen und Workflows als JSON austauschen.
 - **Lead-Scoring: MQL & SQL** (12 Schritte, ca. 7 Min.) – Punkte für passende Eigenschaften und Aktivität, Schwellen wie MQL und SQL, Zerfall – und der Score an Kontakt und Kontaktliste.
 - **Canvas: zeichnen, planen, gestalten** (15 Schritte, ca. 8 Min.) – Unendliche Boards mit Formen, Pfeilen, Notizen und Designs – mit Live-Karten aus dem CRM, KI-Zeichnen und gemeinsamer Arbeit.
-- **Anzeigen: Meta & Google** (15 Schritte, ca. 8 Min.) – Kampagnen bei Facebook, Instagram und Google direkt in HyperLevel anlegen, prüfen, steuern – alles startet pausiert, Geld fließt erst nach deiner Bestätigung.
+- **Anzeigen: Meta & Google** (15 Schritte, ca. 8 Min.) – Kampagnen bei Facebook, Instagram und Google direkt in NeatoOS anlegen, prüfen, steuern – alles startet pausiert, Geld fließt erst nach deiner Bestätigung.
 - **Webinare: Automatisiert anmelden und verkaufen** (15 Schritte, ca. 8 Min.) – Ein Video zum Termin abspielen, Anmeldungen einsammeln, erinnern, Fragen und Angebot einblenden – und sehen, wer wie lange dabei war.
 - **Kommentar-zu-DM auf Instagram und Facebook** (9 Schritte, ca. 6 Min.) – Auf ein Stichwort im Kommentar öffentlich antworten, privat den Link schicken und den Kontakt anlegen.
 - **„Webhook empfangen“ in Workflows** (10 Schritte, ca. 6 Min.) – Daten aus Shops, Typeform & Co. per Webhook annehmen: geheime URL, Test-Daten, Feldzuordnung und Signatur.
@@ -509,8 +509,8 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Gespräche auswerten: Zusammenfassung, Aufgaben, Scorecards** (9 Schritte, ca. 6 Min.) – Aufgezeichnete Anrufe und Meeting-Aufnahmen transkribieren und auswerten: Zusammenfassung, Aufgaben, Stimmung, Redeanteil, Füllwörter – und mit Scorecards bewerten.
 - **KI-Assistent einrichten** (10 Schritte, ca. 6 Min.) – Claude schlägt Antworten vor, fasst zusammen, betreut den Website-Chat – mit eigenem Schlüssel und Monatslimit.
 - **KI-Telefonagent** (6 Schritte, ca. 5 Min.) – Claude nimmt Anrufe an, bucht Termine, nimmt Nachrichten auf und verbindet weiter.
-- **KI-Werkzeuge verbinden (Codex, ChatGPT, Claude)** (10 Schritte, ca. 5 Min.) – Codex, Claude Code, Cursor, ChatGPT und Claude.ai arbeiten direkt mit HyperLevel – per eigenem Schlüssel oder per Anmeldung (OAuth).
-- **Claude-Werkzeuge (MCP)** (5 Schritte, ca. 4 Min., Agentur) – Claude & Co. arbeiten direkt mit HyperLevel: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte.
+- **KI-Werkzeuge verbinden (Codex, ChatGPT, Claude)** (10 Schritte, ca. 5 Min.) – Codex, Claude Code, Cursor, ChatGPT und Claude.ai arbeiten direkt mit NeatoOS – per eigenem Schlüssel oder per Anmeldung (OAuth).
+- **Claude-Werkzeuge (MCP)** (5 Schritte, ca. 4 Min., Agentur) – Claude & Co. arbeiten direkt mit NeatoOS: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte.
 - **Der KI-Agent** (10 Schritte, ca. 5 Min.) – Ein KI-Mitarbeiter auf jeder Seite: sucht, fasst zusammen, legt an und erledigt Aufgaben – mit Bestätigung vor Änderungen.
 - **KI-Anbieter (BYOK)** (8 Schritte, ca. 4 Min.) – Jedes Modell mit deinem eigenen Schlüssel: OpenAI, Anthropic, Gemini, OpenRouter, Groq, lokale Modelle, fal.ai, kie.ai und mehr.
 - **AI Studio: Apps im Chat bauen (Beta)** (5 Schritte, ca. 3 Min.) – Mit deinem eigenen Claude-, OpenAI- oder OpenRouter-Key kleine Apps und Websites im Chat bauen, in der Vorschau prüfen und unter einer eigenen Adresse veröffentlichen.
@@ -524,11 +524,11 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 - **Telefonmenü, Zeitpläne und Warteschlangen** (9 Schritte, ca. 7 Min.) – Anrufer mit einer Ansage begrüßen, per Taste verteilen, Öffnungszeiten und Feiertage beachten, in Gruppen und Warteschlangen klingeln lassen – und den Ablauf vorab testen.
 - **Nummern kaufen, zuordnen und Anrufe nach Quelle** (5 Schritte, ca. 6 Min.) – Rufnummern bei Twilio kaufen und freigeben, jeder Nummer ein Ziel geben, Tracking-Nummern je Kampagne und Pool-Nummern für die Website – mit Auswertung der Anrufe nach Quelle.
-- **Postfach verbinden: Gmail & Outlook** (12 Schritte, ca. 5 Min.) – Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus HyperLevel im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.
+- **Postfach verbinden: Gmail & Outlook** (12 Schritte, ca. 5 Min.) – Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus NeatoOS im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.
 - **Raum-Modus und XR: mit Blick, Pinch und Brille arbeiten** (9 Schritte, ca. 5 Min.) – Große Ziele für Vision Pro, Quest und Android XR, vier Seiten nebeneinander auf dem Riesen-Bildschirm der Brille – und Boards als schwebende Panels im Raum.
 - **Dein Konto absichern** (6 Schritte, ca. 4 Min.) – Passwort, Zwei-Faktor-Login, angemeldete Geräte und hell/dunkel.
 - **Darstellung anpassen** (11 Schritte, ca. 5 Min.) – Theme, Akzentfarbe, Bereichsfarben, schmale Seitenleiste, Icon-Pack und welche Bereiche im Menü stehen.
-- **App & Push-Benachrichtigungen** (5 Schritte, ca. 3 Min.) – HyperLevel als App installieren und Push für Nachrichten, Website-Ausfälle, Aufgaben und Zahlungen.
+- **App & Push-Benachrichtigungen** (5 Schritte, ca. 3 Min.) – NeatoOS als App installieren und Push für Nachrichten, Website-Ausfälle, Aufgaben und Zahlungen.
 - **Einstellungen: die Grundlagen** (11 Schritte, ca. 7 Min.) – Firmendaten, E-Mail- und SMS-Versand, Rechnungsdaten, eigene Felder & Tags, API.
 - **Einwilligung & Recht** (11 Schritte, ca. 8 Min.) – Einwilligungen nachweisbar einholen, Cookie-Banner, Rechtstexte und Bestellseite nach deutschem Recht – als Entwurf, nicht als Rechtsberatung.
 - **Kanäle: WhatsApp, Messenger, Instagram** (5 Schritte, ca. 5 Min.) – Die Meta-App verbinden, damit WhatsApp-, Messenger- und Instagram-Nachrichten im Posteingang landen.
@@ -547,7 +547,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Zapier, Make & n8n (REST-Hooks)** (7 Schritte, ca. 5 Min.) – API-Schlüssel je Tool, Sofort-Auslöser per REST-Hook, Zustell-Protokoll und die API-Referenz.
 - **Umzug aus HubSpot** (8 Schritte, ca. 5 Min.) – Kontakte, Firmen, Deals, Notizen, Aufgaben, Aktivitäten und Tickets aus HubSpot holen – mit Probelauf und Fortschritt.
 - **App fürs Handy & Widgets** (7 Schritte, ca. 4 Min.) – Die Android-App installieren und koppeln, gekoppelte Geräte verwalten, Widgets und Benachrichtigungen.
-- **iPhone & iPad: HyperLevel als App** (9 Schritte, ca. 4 Min.) – Zum Home-Bildschirm hinzufügen, Mitteilungen und Zahl auf dem Symbol einschalten, iPad-Ansicht und Tastaturkürzel.
+- **iPhone & iPad: NeatoOS als App** (9 Schritte, ca. 4 Min.) – Zum Home-Bildschirm hinzufügen, Mitteilungen und Zahl auf dem Symbol einschalten, iPad-Ansicht und Tastaturkürzel.
 
 ### Agentur & Betrieb
 

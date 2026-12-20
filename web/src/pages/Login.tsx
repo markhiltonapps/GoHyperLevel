@@ -69,7 +69,7 @@ function Shell({ branding, title, text, children }: { branding: Branding; title:
     <div className="login">
       <div className="card login-card">
         <div className="login-head">
-          {/* no wide logo: the uploaded square mark, else the HyperLevel icon (as in the sidebar) – never an initial */}
+          {/* no wide logo: the uploaded square mark, else the NeatoOS icon (as in the sidebar) – never an initial */}
           {logo ? (
             <img src={logo} alt={branding.name} className="login-logo" />
           ) : (

@@ -1,6 +1,6 @@
-# HyperLevel – Android-App
+# NeatoOS – Android-App
 
-Native Android-App für HyperLevel (Paket `org.gohigh.android`, minSdk 26, target/compile 36): die Web-App unter
+Native Android-App für NeatoOS (Paket `org.gohigh.android`, minSdk 26, target/compile 36): die Web-App unter
 `/app` im WebView plus 13 Home-Screen-Widgets (Jetpack Glance), Schnellaktionen, lokale Mitteilungen und
 In-App-Updates. Nutzerdoku: [../docs/android-app.md](../docs/android-app.md). Server-Vertrag: Mobile-API
 (`/api/mobile/*`, siehe `docs/api.md` im Server).

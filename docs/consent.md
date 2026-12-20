@@ -1,6 +1,6 @@
 # Consent & legal: provable opt-ins, cookie banner, legal texts, checkout rules
 
-HyperLevel keeps a **consent ledger** per contact, channel and purpose, can ask for a **double opt-in**, checks the ledger before every advertising message (**send gate**), shows a **preference centre**, runs its own **cookie banner** (CMP, no third party), generates **drafts of the legal pages** (Impressum, Datenschutzerklärung, Widerrufsbelehrung, AVV, VVT) and adds the German **checkout rules** to buy pages.
+NeatoOS keeps a **consent ledger** per contact, channel and purpose, can ask for a **double opt-in**, checks the ledger before every advertising message (**send gate**), shows a **preference centre**, runs its own **cookie banner** (CMP, no third party), generates **drafts of the legal pages** (Impressum, Datenschutzerklärung, Widerrufsbelehrung, AVV, VVT) and adds the German **checkout rules** to buy pages.
 
 > **No legal advice.** Everything in this area – texts, defaults, the way the status is derived – is a **template** for German and EU law (DSGVO Art. 6/7/13/28/30, UWG § 7, TDDDG § 25, BGB §§ 312j/312k/356, DDG § 5). It was written carefully, but it is not checked by a lawyer and cannot know your business. Have your Impressum, Datenschutzerklärung, AVV, consent texts and checkout texts reviewed by a lawyer or your data-protection officer before relying on them. The UI says the same on every page of this area.
 
@@ -107,14 +107,14 @@ The inquiry acknowledgment of the workflow recipe *Neuer Lead* is a service mess
 *Einstellungen → Einwilligung & Recht → Cookie-Banner.* Our own consent manager for **funnels and websites, booking pages, forms, buy pages, community pages and customer portals**. Switched off by default.
 
 - **Categories:** *Notwendig* (always on), *Statistik*, *Marketing*, *Externe Medien* – off until the visitor decides. Reject is as easy as accept (same look, one click), and the banner works without JavaScript.
-- **Script blocking:** add `type="text/plain"` and `data-category="statistics|marketing|external_media"` to a script – it only runs after consent. Embeds (`<iframe data-category="external_media" data-src="…">`) show a placeholder with a button until allowed. YouTube, Vimeo, Google Maps and common trackers are recognised; **unknown third-party scripts** are blocked until *Marketing* is allowed (switchable). Scripts you write into the head code or HTML blocks are handled; HyperLevel's own visitor statistics (the `pghl_vid` cookie) follow *Statistik* or *Marketing*.
+- **Script blocking:** add `type="text/plain"` and `data-category="statistics|marketing|external_media"` to a script – it only runs after consent. Embeds (`<iframe data-category="external_media" data-src="…">`) show a placeholder with a button until allowed. YouTube, Vimeo, Google Maps and common trackers are recognised; **unknown third-party scripts** are blocked until *Marketing* is allowed (switchable). Scripts you write into the head code or HTML blocks are handled; NeatoOS's own visitor statistics (the `pghl_vid` cookie) follow *Statistik* or *Marketing*.
 - **Google Consent Mode v2:** `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` start as `denied` and are updated after the choice (inserted right after `<meta charset>`).
 - **Choice and proof:** cookie `pghl_cmp=v<version>.<bits>.<id>` (180 days by default, 1–395), plus the compatibility cookie `pghl_consent`. Every decision is logged pseudonymously (version, choice, page, IP network, browser hash) and kept **3 years**; when the visitor later becomes a contact the choice goes into the ledger on the channel *Tracking*. A **Sec-GPC** signal is respected until the visitor decides.
 - **Re-open and withdraw:** a small button (switch off if you like) and any `<a href="#cookie-settings">` link open the banner again. A changed wording or category creates a **new version** and everybody is asked again (or press *Alle neu fragen*).
 - **Texts, colours, layout** (card left/middle/right, bar, centred dialog) are editable with a live preview. Links to your Datenschutzerklärung and Impressum are shown in the banner.
 - **One banner only:** it replaces the older information line of the visitor statistics.
 
-Not covered: the banner is added to pages HyperLevel serves. Forms or booking pages **embedded in another website** (iframe) get no banner of their own – the host page needs its own. Webinar-room videos from YouTube/Vimeo are not controlled by the banner.
+Not covered: the banner is added to pages NeatoOS serves. Forms or booking pages **embedded in another website** (iframe) get no banner of their own – the host page needs its own. Webinar-room videos from YouTube/Vimeo are not controlled by the banner.
 
 ## Legal text generators
 
@@ -125,7 +125,7 @@ Not covered: the banner is added to pages HyperLevel serves. Forms or booking pa
 - **Output:** preview, **PDF, HTML, Markdown, plain text**, copy to the clipboard. Every export carries the "keine Rechtsberatung – bitte prüfen" notice.
 - **Hosted copy:** `/legal/<sub-account>/impressum|datenschutz|widerruf` – used by forms, buy pages and the checkout; not published before company name and a way to reach you are set.
 - **Websites:** a new website from the template gets prefilled Impressum and Datenschutz pages instead of "Hier einfügen"; for existing ones *In eine Website übernehmen* creates or replaces the pages (only where the placeholder text still stands, unless you overwrite) and links them in the footer together with *Cookie-Einstellungen*.
-- **eRecht24 (optional, placeholder):** enable it and enter project and API key; **nothing is called** unless a module registers a provider (`app.services.legalTexts.providers`). By default HyperLevel's own templates are used. The key is stored encrypted and never shown again.
+- **eRecht24 (optional, placeholder):** enable it and enter project and API key; **nothing is called** unless a module registers a provider (`app.services.legalTexts.providers`). By default NeatoOS's own templates are used. The key is stored encrypted and never shown again.
 - **For other modules** (the hosted service's sign-up, for instance): `app.services.legalTexts` – `profile(locationId)`, `facts(locationId)`, `generate(locationId, kind, opts)`, `render(doc, format)`, `hostedUrl(locationId, kind)`, `prefill(...)`, `kinds`, `notice`.
 
 ## Checkout rules (Germany)
@@ -166,7 +166,7 @@ All of them belong to the permission area *Einstellungen* and work inside the su
 
 ## Open legal points
 
-Decide these with your lawyer; HyperLevel does not claim to settle them:
+Decide these with your lawyer; NeatoOS does not claim to settle them:
 
 1. **Confirmation mails to imported or hand-typed contacts** without prior contact can themselves be unsolicited advertising (UWG § 7). Use *Double-Opt-in anfragen* for imports only where there is a legal basis to ask.
 2. The **waiver confirmation on a durable medium** relies on the confirmation mail of the checkout; invoices and their archiving belong to the invoice module.

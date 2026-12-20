@@ -267,7 +267,7 @@ fun <T> Gate(env: WidgetEnv, loaded: Loaded<T>, hero: Boolean = false, compact: 
     val tint = if (hero) WC.onHero else WC.accent
     when {
         env.auth == AuthStatus.SIGNED_OUT -> StateMessage(
-            R.drawable.ic_lock, "In HyperLevel anmelden", "Einmal in der App einloggen – dann füllt sich das Widget.",
+            R.drawable.ic_lock, "In NeatoOS anmelden", "Einmal in der App einloggen – dann füllt sich das Widget.",
             "Anmelden", actionStartActivity(Launch.signIn(ctx)), tint, textColor, subColor, compact,
         )
         env.auth == AuthStatus.EXPIRED -> StateMessage(

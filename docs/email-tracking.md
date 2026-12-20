@@ -1,6 +1,6 @@
 # E-mail tracking you can trust (opens and clicks)
 
-HyperLevel measures opens (a 1×1 pixel) and clicks (links that go through `/t/c/<id>` and redirect) in campaign, workflow and inbox mail, and – opt-in – in mail you send from a connected mailbox. It also **tells people from machines**: Apple Mail Privacy Protection, Gmail's image proxy and corporate link scanners load pixels and follow links on their own, and counting those as "opened" and "clicked" made reports, lead scores and every workflow that reacts to them wrong. Now every hit is recorded with a verdict and a reason, **only people count**, and what the machines did is shown apart as **"+N maschinell"**.
+NeatoOS measures opens (a 1×1 pixel) and clicks (links that go through `/t/c/<id>` and redirect) in campaign, workflow and inbox mail, and – opt-in – in mail you send from a connected mailbox. It also **tells people from machines**: Apple Mail Privacy Protection, Gmail's image proxy and corporate link scanners load pixels and follow links on their own, and counting those as "opened" and "clicked" made reports, lead scores and every workflow that reacts to them wrong. Now every hit is recorded with a verdict and a reason, **only people count**, and what the machines did is shown apart as **"+N maschinell"**.
 
 - [What counts and what does not](#what-counts-and-what-does-not)
 - [The rules](#the-rules)
@@ -71,7 +71,7 @@ Numbers from before the update are not corrected: the old counters were filled w
 
 ## Mail from your own mailbox (opt-in)
 
-Mail you send from HyperLevel through a connected Gmail / Outlook mailbox (new mail, replies from the inbox, scheduled sends) is **not tracked by default**. *Einstellungen → E-Mail & SMS →* the mailbox *→ Einstellungen → Öffnungen und Klicks verfolgen* turns it on for that mailbox. The hint next to the switch says it plainly: tracking 1:1 mail may need the recipient's consent – clear that first and mention it in your privacy notice.
+Mail you send from NeatoOS through a connected Gmail / Outlook mailbox (new mail, replies from the inbox, scheduled sends) is **not tracked by default**. *Einstellungen → E-Mail & SMS →* the mailbox *→ Einstellungen → Öffnungen und Klicks verfolgen* turns it on for that mailbox. The hint next to the switch says it plainly: tracking 1:1 mail may need the recipient's consent – clear that first and mention it in your privacy notice.
 
 - The reply composer shows the same switch for a tracking mailbox, so a single mail can go out untracked (`track: false` on `POST /api/mail/send` and the reply route; `track: true` never switches tracking on – the mailbox decides).
 - The sub-account switches above still apply (tracking off = nothing is added).

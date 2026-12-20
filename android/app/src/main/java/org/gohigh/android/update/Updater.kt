@@ -58,7 +58,7 @@ object Sha256 {
 
 /**
  * In-app updater: `GET /api/mobile/app` → download the APK → verify sha256 → hand it to the system installer
- * through a FileProvider URI (needs "Unbekannte Apps installieren" for HyperLevel once).
+ * through a FileProvider URI (needs "Unbekannte Apps installieren" for NeatoOS once).
  */
 class Updater(
     private val context: Context,
@@ -88,7 +88,7 @@ class Updater(
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val target = File(dir, "gohigh-${release.versionCode}.apk")
-        val req = Request.Builder().url(url).header("User-Agent", "HyperLevel-Android/${BuildConfig.VERSION_NAME}").build()
+        val req = Request.Builder().url(url).header("User-Agent", "NeatoOS-Android/${BuildConfig.VERSION_NAME}").build()
         downloadClient.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) throw UpdateException("Download fehlgeschlagen (${resp.code})")
             val body = resp.body ?: throw UpdateException("Leere Antwort")

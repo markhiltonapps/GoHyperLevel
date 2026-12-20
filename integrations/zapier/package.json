@@ -1,7 +1,7 @@
 {
   "name": "gohigh-zapier",
   "version": "1.0.0",
-  "description": "Zapier-App für HyperLevel (selbst gehostetes CRM): Sofort-Auslöser per REST-Hook, Aktionen und Suchen.",
+  "description": "Zapier-App für NeatoOS (selbst gehostetes CRM): Sofort-Auslöser per REST-Hook, Aktionen und Suchen.",
   "license": "AGPL-3.0-only",
   "main": "index.js",
   "private": true,

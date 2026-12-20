@@ -1,6 +1,6 @@
 # Security
 
-HyperLevel is a multi-tenant CRM: one **agency** runs many **sub-accounts** (clients), each with member logins,
+NeatoOS is a multi-tenant CRM: one **agency** runs many **sub-accounts** (clients), each with member logins,
 public pages (funnels, forms, booking, portals) and integrations. This page describes what we protect,
 how, how to report a vulnerability, and how to harden your own installation. The latest review and its
 findings are in [security-review-2026-10.md](security-review-2026-10.md).
@@ -187,7 +187,7 @@ your proxy (`PGHL_PROXY_HOPS`), never one a client made up.
   before a request is made); e-mail addresses, phone numbers and IBANs can be redacted first. **DSGVO-Löschung** queues the
   deletion of the contact's data items in Cognee in the same transaction; record deletions, switching a type off and deleting a
   sub-account follow. Logins to Cognee are sealed at rest and never returned; every push, search and deletion is audited
-  (counts only). HyperLevel warns about, and by default does not feed, a server without access control.
+  (counts only). NeatoOS warns about, and by default does not feed, a server without access control.
 - The **undo journal** (Rückgängig, Verlauf, Papierkorb – [docs/undo.md](undo.md)) keeps copies of changed and deleted
   records for 30 days (setting 1–365, daily cleanup). People undo their own changes, admins anyone's within their
   sub-accounts, and a member sees only entries of areas they may use; entries never cross sub-accounts. Credentials of a
@@ -225,4 +225,4 @@ all capabilities. CI workflows should pin third-party actions by commit SHA.
 - [ ] Keep Node.js 22 and the image up to date; run `npm audit --omit=dev` after updates.
 - [ ] Review the audit log (Agentur → Protokoll) for failed logins, lockouts and exports.
 - [ ] Set up SPF/DKIM/DMARC for the sending domains you configure.
-- [ ] The optional domain agent runs privileged on the host – only enable it on a server you dedicate to HyperLevel.
+- [ ] The optional domain agent runs privileged on the host – only enable it on a server you dedicate to NeatoOS.

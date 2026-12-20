@@ -7,6 +7,7 @@
  * quantities, so every total of such a document is negative; the e-invoice formats get the absolute values (type 381).
  */
 
+import { defaultCurrency } from '../core/currency.js';
 import { createHash } from 'node:crypto';
 import { daysBetweenYmd, localDayStart, ymdInTz } from '../core/time.js';
 
@@ -696,7 +697,7 @@ export function paymentTermsText(i: { due_ymd?: string; skonto?: Skonto | null; 
   if (i.due_ymd) parts.push(`Zahlbar ohne Abzug bis ${deYmd(i.due_ymd)}.`);
   if (i.skonto) {
     const s = skontoCents(i.total_cents, i.skonto.percent);
-    parts.push(`Bei Zahlung bis ${deYmd(skontoDeadline(i.issued_ymd, i.skonto.days))} (${i.skonto.days} Tage) ${String(i.skonto.percent).replace('.', ',')} % Skonto (${deAmount(s)} ${i.currency ?? 'EUR'}).`);
+    parts.push(`Bei Zahlung bis ${deYmd(skontoDeadline(i.issued_ymd, i.skonto.days))} (${i.skonto.days} Tage) ${String(i.skonto.percent).replace('.', ',')} % Skonto (${deAmount(s)} ${i.currency ?? defaultCurrency()}).`);
   }
   return parts.join(' ');
 }

@@ -181,7 +181,7 @@ shows the same page; `?embed=1` for an iframe).
 
 ## Calendar AI
 
-The agent (HyperLevel-Agent, Claude, ChatGPT … over MCP) can **set up a calendar from a sentence** and **explain a time**:
+The agent (NeatoOS-Agent, Claude, ChatGPT … over MCP) can **set up a calendar from a sentence** and **explain a time**:
 
 - `ghl_calendar_create` – "30-Minuten-Erstgespräch, Mo–Fr 9–17 Uhr, 24 Stunden Vorlauf, 15 Minuten Puffer" becomes a calendar with
   duration, grid, buffer, notice, horizon, time zone and weekly hours; the answer carries the booking link. A relay onto
@@ -207,7 +207,7 @@ changed on the portal page itself.
 Every booked appointment – a consultation, a class seat, an event – has a **ticket**: `/book/ticket/<token>` (linked from the
 appointment's own page and from *Meine Termine* in the customer portal) with calendar, time, name, a **QR code** and a 10-character
 **ticket code**. At the door the team scans the QR code with the phone: the ticket page opens, and a team member signed in to
-HyperLevel in that browser taps *Für das Team: einchecken*. Without the page, the code works too (`POST /api/appointment-checkin`
+NeatoOS in that browser taps *Für das Team: einchecken*. Without the page, the code works too (`POST /api/appointment-checkin`
 `{code}` – the code, the full token or the ticket link; MCP `ghl_appointment_checkin`). Checking in sets the appointment to
 **erschienen** through the normal appointment route (status event, workflows, reports); a second scan answers *schon eingecheckt*
 with the time, a cancelled appointment is refused. `GET /api/appointment-checkin/summary?date=YYYY-MM-DD&calendar_id=` lists who is

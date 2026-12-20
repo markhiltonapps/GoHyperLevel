@@ -10,7 +10,7 @@ import './safety.css';
 import { useT } from '../i18n';
 
 /**
- * Cards of the Werkstatt in the HyperLevel Agent chat (the "Realtime Feature Lifecycle"): the plan with the person's own
+ * Cards of the Werkstatt in the NeatoOS Agent chat (the "Realtime Feature Lifecycle"): the plan with the person's own
  * confirm button, live progress with step names, an inline sandboxed preview with Öffnen / Ändern lassen / Verwerfen,
  * and the diff of a new version. The agent only starts things; the card reads the order itself (by the `build_id` in the
  * tool result) and every click is a normal request the signed-in person makes – the agent never confirms for them.

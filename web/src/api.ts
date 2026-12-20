@@ -14,6 +14,16 @@ export function setLocation(id: string) {
 }
 export const currentLocation = () => locationId;
 
+// Each sub-account's currency (Settings → Company, server core/currency.ts), from /api/me: money without its own currency shows in it.
+const currencies = new Map<string, string>();
+let currencyDefault = 'EUR';
+export function setCurrencies(locs: { id: string; currency?: string }[], fallback?: string) {
+  currencies.clear();
+  for (const l of locs) if (l.currency) currencies.set(l.id, l.currency);
+  if (fallback) currencyDefault = fallback;
+}
+export const currentCurrency = () => currencies.get(locationId) ?? currencyDefault;
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -87,12 +97,13 @@ export const api = {
 };
 
 // Numbers, money and dates follow the UI language (i18n/index.ts: de-DE for German, the browser's variant for English).
-export const money = (cents: number, currency = 'EUR') => fmtMoney(cents, currency);
+export const money = (cents: number, currency = currentCurrency()) => fmtMoney(cents, currency || currentCurrency());
 /** Sums per currency (`sumByCurrency` in format.ts) as "1.200,00 € · 300,00 $" – never added up; no sum at all is 0 in `fallback`. */
-export const moneyList = (sums: [string, number][], fallback = 'EUR') => (sums.length ? sums.map(([c, v]) => money(v, c)).join(' · ') : money(0, fallback));
+export const moneyList = (sums: [string, number][], fallback = currentCurrency()) => (sums.length ? sums.map(([c, v]) => money(v, c)).join(' · ') : money(0, fallback));
 /** Whole-unit amount (deal values) in any currency, no decimals. */
-export const amount = (v: number, currency = 'EUR') => fmtMoney((v || 0) * 100, currency || 'EUR', { maximumFractionDigits: 0 });
-export const euro = (v: number) => fmtMoney((v || 0) * 100, 'EUR', { maximumFractionDigits: 0 });
+export const amount = (v: number, currency = currentCurrency()) => fmtMoney((v || 0) * 100, currency || currentCurrency(), { maximumFractionDigits: 0 });
+/** Whole units in the sub-account's currency (the name is from when that was always EUR). */
+export const euro = (v: number) => fmtMoney((v || 0) * 100, currentCurrency(), { maximumFractionDigits: 0 });
 export const dt = (s?: string | null) => (s ? fmtDateTime(s, { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–');
 export const d = (s?: string | null) => (s ? fmtDate(s) : '–');
 export const name = (c: any) => [c?.first_name, c?.last_name].filter(Boolean).join(' ') || c?.email || c?.phone || t('Unbekannt');

@@ -10,7 +10,7 @@ import type { DataDict } from '../data.js';
 export const AI_SETTINGS_TEXTS: DataDict = {
   en: {
     // --- presets (ai-presets.ts, ai-presets-extra.ts) -------------------------------------------------------------
-    'Ein Schlüssel für über 400 Modelle; die Liste zeigt Preise je Modell. HyperLevel meldet sich bei OpenRouter mit HTTP-Referer und X-OpenRouter-Title als App an (App-Zuordnung, keine Nutzerdaten).': 'One key for over 400 models; the list shows prices per model. HyperLevel identifies itself to OpenRouter as an app with HTTP-Referer and X-OpenRouter-Title (app attribution, no user data).',
+    'Ein Schlüssel für über 400 Modelle; die Liste zeigt Preise je Modell. NeatoOS meldet sich bei OpenRouter mit HTTP-Referer und X-OpenRouter-Title als App an (App-Zuordnung, keine Nutzerdaten).': 'One key for over 400 models; the list shows prices per model. NeatoOS identifies itself to OpenRouter as an app with HTTP-Referer and X-OpenRouter-Title (app attribution, no user data).',
     'API-Schlüssel': 'API key',
     'Globaler Endpunkt: Mistral legt hier keinen Verarbeitungsort fest. Für Verarbeitung in der EU „Mistral AI – EU-Endpunkt“ wählen (derselbe Schlüssel).': 'Global endpoint: Mistral does not set a processing location here. For processing in the EU, choose “Mistral AI – EU endpoint” (same key).',
     'Antwortet mit Web-Suche; Werkzeug-Aufrufe (für den Agenten) unterstützen nicht alle Modelle.': 'Answers with web search; not all models support tool calls (for the agent).',
@@ -168,7 +168,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
     'Der Server-Betreiber hat die Abo-Anmeldung ausgeschaltet (PGHL_SUBSCRIPTION_SIGNIN=off).': 'The server operator has switched off subscription sign-in (PGHL_SUBSCRIPTION_SIGNIN=off).',
     'Diese Installation wird als gehosteter Dienst betrieben. OpenAI gibt „Mit ChatGPT anmelden“ für bezahlte oder gehostete Apps nur nach eigener Freigabe frei – bis sie vorliegt, bitte die lokale Bridge (Codex CLI) oder einen API-Schlüssel nutzen.': 'This installation runs as a hosted service. OpenAI only allows “Sign in with ChatGPT” for paid or hosted apps after its own approval – until then, please use the local bridge (Codex CLI) or an API key.',
     'Ein Agentur-Admin hat „Mit ChatGPT anmelden“ ausgeschaltet.': 'An agency admin has switched off “Sign in with ChatGPT”.',
-    'Anthropic erlaubt Drittanbietern keine Claude-Anmeldung in eigenen Apps und keine Anfragen über Free-, Pro- oder Max-Zugangsdaten. HyperLevel bietet deshalb keine „Mit Claude anmelden“-Funktion.': 'Anthropic does not allow third parties to offer Claude sign-in in their own apps or to make requests with Free, Pro or Max credentials. HyperLevel therefore offers no “Sign in with Claude” feature.',
+    'Anthropic erlaubt Drittanbietern keine Claude-Anmeldung in eigenen Apps und keine Anfragen über Free-, Pro- oder Max-Zugangsdaten. NeatoOS bietet deshalb keine „Mit Claude anmelden“-Funktion.': 'Anthropic does not allow third parties to offer Claude sign-in in their own apps or to make requests with Free, Pro or Max credentials. NeatoOS therefore offers no “Sign in with Claude” feature.',
     'ChatGPT hat die Anmeldung zuletzt nicht akzeptiert – bitte neu anmelden.': 'ChatGPT did not accept the sign-in last time – please sign in again.',
     'Du hast dich angemeldet, aber die Nutzung deines ChatGPT-Abos nicht erlaubt.': 'You signed in but did not allow the use of your ChatGPT subscription.',
     'Deine ChatGPT-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte melde dich neu an.': 'Your ChatGPT sign-in has expired or was revoked. Please sign in again.',
@@ -198,7 +198,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
     'Stammdaten der Kontakte: Name, Firma, Ort, Land, Quelle, Tags, eigene Felder (keine Anschrift, kein Geburtsdatum).': "Contacts' master data: name, company, city, country, source, tags, custom fields (no postal address, no date of birth).",
     'Achtung: personenbezogene Daten. Nur aktivieren, wenn Auftragsverarbeitung und Rechtsgrundlage geklärt sind.': 'Caution: personal data. Only switch on once data processing and the legal basis are clarified.',
     'Gemerkte Hinweise (manuell)': 'Remembered notes (manual)',
-    'Hinweise, die jemand ausdrücklich merken lässt (Tool „ghl_memory_remember“ oder die Oberfläche). Sie liegen auch in HyperLevel und lassen sich dort löschen.': 'Notes someone explicitly asks to be remembered (tool “ghl_memory_remember” or the interface). They are also stored in HyperLevel and can be deleted there.',
+    'Hinweise, die jemand ausdrücklich merken lässt (Tool „ghl_memory_remember“ oder die Oberfläche). Sie liegen auch in NeatoOS und lassen sich dort löschen.': 'Notes someone explicitly asks to be remembered (tool “ghl_memory_remember” or the interface). They are also stored in NeatoOS and can be deleted there.',
     // --- Gedächtnis: connection test and server posture (cognee.ts, cognee/client.ts) ---------------------------
     'Der Server beantwortet Anfragen ohne Anmeldung.': 'The server answers requests without sign-in.',
     'Anmeldung ist Pflicht, ob die Zugriffskontrolle je Dataset aktiv ist, lässt sich nicht erkennen.': 'Sign-in is required; whether access control per dataset is active cannot be detected.',
@@ -216,7 +216,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
     '{v0} Auf dem Cognee-Server muss ENABLE_BACKEND_ACCESS_CONTROL=true gesetzt sein – nur dann liegt jedes Dataset getrennt und jeder Cognee-Nutzer sieht nur seine eigenen.': '{v0} ENABLE_BACKEND_ACCESS_CONTROL=true must be set on the Cognee server – only then is each dataset kept separate and each Cognee user sees only their own.',
     'Angemeldet als {v0}.': 'Signed in as {v0}.',
     'Angemeldet.': 'Signed in.',
-    '{v0} Dataset(s) sichtbar, davon {v1} von HyperLevel.': '{v0} dataset(s) visible, {v1} of them from HyperLevel.',
+    '{v0} Dataset(s) sichtbar, davon {v1} von NeatoOS.': '{v0} dataset(s) visible, {v1} of them from NeatoOS.',
     'E-Mail oder Passwort bei Cognee stimmen nicht.': 'The email or password for Cognee is wrong.',
     'Cognee hat die Anfrage abgelehnt': 'Cognee rejected the request',
     'Cognee hat die Anfrage abgelehnt: {v0}': 'Cognee rejected the request: {v0}',
@@ -258,7 +258,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
   },
   es: {
     // --- presets (ai-presets.ts, ai-presets-extra.ts) -------------------------------------------------------------
-    'Ein Schlüssel für über 400 Modelle; die Liste zeigt Preise je Modell. HyperLevel meldet sich bei OpenRouter mit HTTP-Referer und X-OpenRouter-Title als App an (App-Zuordnung, keine Nutzerdaten).': 'Una clave para más de 400 modelos; la lista muestra los precios por modelo. HyperLevel se identifica ante OpenRouter como app con HTTP-Referer y X-OpenRouter-Title (atribución de la app, sin datos de usuarios).',
+    'Ein Schlüssel für über 400 Modelle; die Liste zeigt Preise je Modell. NeatoOS meldet sich bei OpenRouter mit HTTP-Referer und X-OpenRouter-Title als App an (App-Zuordnung, keine Nutzerdaten).': 'Una clave para más de 400 modelos; la lista muestra los precios por modelo. NeatoOS se identifica ante OpenRouter como app con HTTP-Referer y X-OpenRouter-Title (atribución de la app, sin datos de usuarios).',
     'API-Schlüssel': 'Clave de API',
     'Globaler Endpunkt: Mistral legt hier keinen Verarbeitungsort fest. Für Verarbeitung in der EU „Mistral AI – EU-Endpunkt“ wählen (derselbe Schlüssel).': 'Endpoint global: Mistral no fija aquí ningún lugar de procesamiento. Para procesar en la UE, elige «Mistral AI – endpoint UE» (la misma clave).',
     'Antwortet mit Web-Suche; Werkzeug-Aufrufe (für den Agenten) unterstützen nicht alle Modelle.': 'Responde con búsqueda web; no todos los modelos admiten llamadas a herramientas (para el agente).',
@@ -416,7 +416,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
     'Der Server-Betreiber hat die Abo-Anmeldung ausgeschaltet (PGHL_SUBSCRIPTION_SIGNIN=off).': 'El operador del servidor ha desactivado el inicio de sesión con suscripción (PGHL_SUBSCRIPTION_SIGNIN=off).',
     'Diese Installation wird als gehosteter Dienst betrieben. OpenAI gibt „Mit ChatGPT anmelden“ für bezahlte oder gehostete Apps nur nach eigener Freigabe frei – bis sie vorliegt, bitte die lokale Bridge (Codex CLI) oder einen API-Schlüssel nutzen.': 'Esta instalación funciona como servicio alojado. OpenAI solo habilita «Iniciar sesión con ChatGPT» para apps de pago o alojadas tras su propia aprobación; hasta entonces, usa el bridge local (Codex CLI) o una clave de API.',
     'Ein Agentur-Admin hat „Mit ChatGPT anmelden“ ausgeschaltet.': 'Un administrador de la agencia ha desactivado «Iniciar sesión con ChatGPT».',
-    'Anthropic erlaubt Drittanbietern keine Claude-Anmeldung in eigenen Apps und keine Anfragen über Free-, Pro- oder Max-Zugangsdaten. HyperLevel bietet deshalb keine „Mit Claude anmelden“-Funktion.': 'Anthropic no permite a terceros ofrecer el inicio de sesión de Claude en sus propias apps ni hacer solicitudes con credenciales Free, Pro o Max. Por eso HyperLevel no ofrece la función «Iniciar sesión con Claude».',
+    'Anthropic erlaubt Drittanbietern keine Claude-Anmeldung in eigenen Apps und keine Anfragen über Free-, Pro- oder Max-Zugangsdaten. NeatoOS bietet deshalb keine „Mit Claude anmelden“-Funktion.': 'Anthropic no permite a terceros ofrecer el inicio de sesión de Claude en sus propias apps ni hacer solicitudes con credenciales Free, Pro o Max. Por eso NeatoOS no ofrece la función «Iniciar sesión con Claude».',
     'ChatGPT hat die Anmeldung zuletzt nicht akzeptiert – bitte neu anmelden.': 'ChatGPT no aceptó el inicio de sesión la última vez: vuelve a iniciar sesión.',
     'Du hast dich angemeldet, aber die Nutzung deines ChatGPT-Abos nicht erlaubt.': 'Has iniciado sesión, pero no has permitido el uso de tu suscripción de ChatGPT.',
     'Deine ChatGPT-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte melde dich neu an.': 'Tu inicio de sesión en ChatGPT ha caducado o se ha revocado. Vuelve a iniciar sesión.',
@@ -446,7 +446,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
     'Stammdaten der Kontakte: Name, Firma, Ort, Land, Quelle, Tags, eigene Felder (keine Anschrift, kein Geburtsdatum).': 'Datos maestros de los contactos: nombre, empresa, ciudad, país, origen, etiquetas, campos personalizados (sin dirección postal ni fecha de nacimiento).',
     'Achtung: personenbezogene Daten. Nur aktivieren, wenn Auftragsverarbeitung und Rechtsgrundlage geklärt sind.': 'Atención: datos personales. Actívalo solo cuando el encargo de tratamiento y la base jurídica estén aclarados.',
     'Gemerkte Hinweise (manuell)': 'Notas recordadas (manuales)',
-    'Hinweise, die jemand ausdrücklich merken lässt (Tool „ghl_memory_remember“ oder die Oberfläche). Sie liegen auch in HyperLevel und lassen sich dort löschen.': 'Notas que alguien pide recordar expresamente (herramienta «ghl_memory_remember» o la interfaz). También se guardan en HyperLevel y se pueden eliminar allí.',
+    'Hinweise, die jemand ausdrücklich merken lässt (Tool „ghl_memory_remember“ oder die Oberfläche). Sie liegen auch in NeatoOS und lassen sich dort löschen.': 'Notas que alguien pide recordar expresamente (herramienta «ghl_memory_remember» o la interfaz). También se guardan en NeatoOS y se pueden eliminar allí.',
     // --- Gedächtnis: connection test and server posture (cognee.ts, cognee/client.ts) ---------------------------
     'Der Server beantwortet Anfragen ohne Anmeldung.': 'El servidor responde a solicitudes sin inicio de sesión.',
     'Anmeldung ist Pflicht, ob die Zugriffskontrolle je Dataset aktiv ist, lässt sich nicht erkennen.': 'El inicio de sesión es obligatorio; no se puede detectar si el control de acceso por dataset está activo.',
@@ -464,7 +464,7 @@ export const AI_SETTINGS_TEXTS: DataDict = {
     '{v0} Auf dem Cognee-Server muss ENABLE_BACKEND_ACCESS_CONTROL=true gesetzt sein – nur dann liegt jedes Dataset getrennt und jeder Cognee-Nutzer sieht nur seine eigenen.': '{v0} En el servidor de Cognee debe estar configurado ENABLE_BACKEND_ACCESS_CONTROL=true: solo así cada dataset queda separado y cada usuario de Cognee ve solo los suyos.',
     'Angemeldet als {v0}.': 'Sesión iniciada como {v0}.',
     'Angemeldet.': 'Sesión iniciada.',
-    '{v0} Dataset(s) sichtbar, davon {v1} von HyperLevel.': '{v0} dataset(s) visible(s), {v1} de ellos de HyperLevel.',
+    '{v0} Dataset(s) sichtbar, davon {v1} von NeatoOS.': '{v0} dataset(s) visible(s), {v1} de ellos de NeatoOS.',
     'E-Mail oder Passwort bei Cognee stimmen nicht.': 'El correo o la contraseña de Cognee no son correctos.',
     'Cognee hat die Anfrage abgelehnt': 'Cognee ha rechazado la solicitud',
     'Cognee hat die Anfrage abgelehnt: {v0}': 'Cognee ha rechazado la solicitud: {v0}',

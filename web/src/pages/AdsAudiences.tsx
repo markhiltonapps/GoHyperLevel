@@ -350,7 +350,7 @@ export function AdsLeads() {
             <details className="ads-more">
               <summary>{t('Webhook bei Meta einrichten (einmal pro Meta-App)')}</summary>
               <p className="small">
-                {t('Meta-App → Webhooks → Objekt')} <em>{t('Page')}</em> {t('→ Callback-URL')} <code>{s.webhook_url}</code>{t(', Verifizierungs-Token')} <code>{s.verify_token}</code>{t(', Feld')} <code>leadgen</code> {t('abonnieren. Ohne Webhook holt HyperLevel die Leads alle 10 Minuten ab. Details in docs/ads-manager.md.')}
+                {t('Meta-App → Webhooks → Objekt')} <em>{t('Page')}</em> {t('→ Callback-URL')} <code>{s.webhook_url}</code>{t(', Verifizierungs-Token')} <code>{s.verify_token}</code>{t(', Feld')} <code>leadgen</code> {t('abonnieren. Ohne Webhook holt NeatoOS die Leads alle 10 Minuten ab. Details in docs/ads-manager.md.')}
               </p>
             </details>
           </>
@@ -365,7 +365,7 @@ export function AdsLeads() {
           </button>
         </div>
         {(forms.data ?? []).length === 0 ? (
-          <p className="muted">{t('Noch keine Formulare von HyperLevel. Lege eines an und wähle es in der Kampagne.')}</p>
+          <p className="muted">{t('Noch keine Formulare von NeatoOS. Lege eines an und wähle es in der Kampagne.')}</p>
         ) : (
           <div className="table-wrap" style={{ marginTop: 10 }}>
             <table className="t">

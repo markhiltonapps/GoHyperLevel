@@ -1,7 +1,7 @@
 # Project planning & time tracking
 
 Real project management inside every sub-account – lists, boards, calendar and Gantt over the same tasks, a
-timer with timesheets, and invoices made from the hours. It extends the tasks HyperLevel always had (contacts
+timer with timesheets, and invoices made from the hours. It extends the tasks NeatoOS always had (contacts
 module, Todoist sync, mobile app, MCP) instead of living next to them: **every existing task is a planner task**,
 and a task written by anything else (plain task list, workflows, Todoist, the Android app) shows up in the
 planner without any change.

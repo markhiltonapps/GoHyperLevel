@@ -28,19 +28,19 @@ Subscriptions (recurring products) and payment plans stay with Stripe – PayPal
 ## Setting up PayPal
 
 1. [developer.paypal.com](https://developer.paypal.com) → *Apps & Credentials* → create an app (first in **Sandbox**, later **Live**). Copy the **Client ID** and the **Secret**.
-2. In the same app add a **webhook** with the address shown in HyperLevel (`https://<your-domain>/hooks/paypal/<locationId>`) and the events `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.DECLINED`. Copy the **Webhook ID**.
-3. In HyperLevel enter client ID, secret, webhook ID and the environment (*Sandbox* or *Live*) and press *Speichern und prüfen* – HyperLevel asks PayPal for an access token; wrong credentials are refused right away.
-4. **Pay Later** is on by default: PayPal shows *Später bezahlen* and *Ratenzahlung* on its own page to buyers who qualify (PayPal decides; it needs no extra setting in HyperLevel). Switch the hint off if you do not want it advertised.
+2. In the same app add a **webhook** with the address shown in NeatoOS (`https://<your-domain>/hooks/paypal/<locationId>`) and the events `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.DECLINED`. Copy the **Webhook ID**.
+3. In NeatoOS enter client ID, secret, webhook ID and the environment (*Sandbox* or *Live*) and press *Speichern und prüfen* – NeatoOS asks PayPal for an access token; wrong credentials are refused right away.
+4. **Pay Later** is on by default: PayPal shows *Später bezahlen* and *Ratenzahlung* on its own page to buyers who qualify (PayPal decides; it needs no extra setting in NeatoOS). Switch the hint off if you do not want it advertised.
 
-A payment is an **order** (Orders API v2, intent `CAPTURE`). The buyer approves it on PayPal's page; HyperLevel captures it as soon as they come back – or when `CHECKOUT.ORDER.APPROVED` arrives, whichever is first – and the capture settles the payment.
+A payment is an **order** (Orders API v2, intent `CAPTURE`). The buyer approves it on PayPal's page; NeatoOS captures it as soon as they come back – or when `CHECKOUT.ORDER.APPROVED` arrives, whichever is first – and the capture settles the payment.
 
 ## Setting up Mollie
 
 1. [my.mollie.com](https://my.mollie.com) → *Developers* → *API keys*: copy the **test** key (`test_…`) first, later the **live** key (`live_…`).
-2. Enter it in HyperLevel and press *Speichern und prüfen* – HyperLevel lists the methods active on your account.
-3. Optionally pick the methods HyperLevel offers (iDEAL, credit card, SEPA bank transfer, Klarna …); none picked = everything active in Mollie.
+2. Enter it in NeatoOS and press *Speichern und prüfen* – NeatoOS lists the methods active on your account.
+3. Optionally pick the methods NeatoOS offers (iDEAL, credit card, SEPA bank transfer, Klarna …); none picked = everything active in Mollie.
 
-There is **no webhook to set up**: HyperLevel sends Mollie its address (`https://<your-domain>/hooks/mollie/<locationId>`) with every payment. Klarna wants order lines; the store sends them when they add up to the amount exactly (otherwise Klarna is not offered for that payment). Klarna payments are authorised first and captured right away.
+There is **no webhook to set up**: NeatoOS sends Mollie its address (`https://<your-domain>/hooks/mollie/<locationId>`) with every payment. Klarna wants order lines; the store sends them when they add up to the amount exactly (otherwise Klarna is not offered for that payment). Klarna payments are authorised first and captured right away.
 
 ## Where buyers see the providers
 
@@ -57,7 +57,7 @@ There is **no webhook to set up**: HyperLevel sends Mollie its address (`https:/
 
 - Every payment is a **pay session** (`pay_sessions`): purpose (invoice, store order, booking, product), the amount, the gift-card part, the provider and its reference. A webhook, the buyer's return and a provider's second event all end in one place, so a payment is **settled once** – a retried webhook never books twice.
 - **Invoices** are booked through `recordPayment` of the invoice flow (finalising a draft on the way, GoBD number), with the rules of the Stripe payments: never more than is open, less is a part payment, any difference (too much, too little, another currency, nothing open any more) goes to the invoice's trail (`payment.mismatch`) and the contact's activity, so a refund is not forgotten. The payment method is the provider's name (*PayPal*, *Mollie*); a gift card is its own payment *Gutschein*.
-- Coming back from the provider, HyperLevel asks it right away, so the invoice or order is paid even when the webhook is late or not set up.
+- Coming back from the provider, NeatoOS asks it right away, so the invoice or order is paid even when the webhook is late or not set up.
 - A session nobody pays lapses after two days (a payment *in progress*, e.g. a Mollie bank transfer, after 30 days); a held gift card is released then.
 
 ## Refunds
@@ -67,7 +67,7 @@ There is **no webhook to set up**: HyperLevel sends Mollie its address (`https:/
 ## Security
 
 - **PayPal webhooks** are verified by PayPal itself (`/v1/notifications/verify-webhook-signature` with the webhook ID); unverified calls are refused with 400. Each event is processed once.
-- **Mollie webhooks** carry only a payment id; HyperLevel always reads the payment back from Mollie with the sub-account's key and checks that it belongs to the session – a forged call cannot pay anything.
+- **Mollie webhooks** carry only a payment id; NeatoOS always reads the payment back from Mollie with the sub-account's key and checks that it belongs to the session – a forged call cannot pay anything.
 - **Stripe** stays as it is: signed webhooks per sub-account ([stripe.md](stripe.md#what-happens-when-someone-pays)).
 - The pay page and the gift-card field are rate-limited per address; gift-card codes have 80 bits of randomness.
 
@@ -98,5 +98,5 @@ The registry is `services/pay-registry.ts`; `modules/pay-registry.ts` keeps the 
 
 - No PayPal or Mollie **subscriptions** and no payment plans – recurring billing stays with Stripe.
 - **PayPal Pay Later** is offered by PayPal on its page to eligible buyers; there is no separate Pay Later button and no on-site messaging banner.
-- No **disputes / chargebacks** handling for PayPal and Mollie (see their dashboards); a refund made in the provider's dashboard is not mirrored into HyperLevel.
+- No **disputes / chargebacks** handling for PayPal and Mollie (see their dashboards); a refund made in the provider's dashboard is not mirrored into NeatoOS.
 - Mollie's **Klarna** needs exact order lines; payments whose lines do not add up (a gift card in between) are offered without Klarna.

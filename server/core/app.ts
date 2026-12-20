@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { performance } from 'node:perf_hooks';
 import type { Duplex } from 'node:stream';
 import { compressBuffer, headerValue, isCompressible, MIN_COMPRESS_BYTES, pickEncoding, varyAcceptEncoding } from './compress.js';
+import { currencyInsertDefault, currencyScope } from './currency.js';
 import { Db } from './db.js';
 import { markSitesRequest, onSitesHost, SITES_PATHS, SITES_WS } from './domains.js';
 import { EventBus } from './events.js';
@@ -118,6 +119,7 @@ const CSRF_HEADER = 'x-pghl';
 
 export function createApp(config: Config, modules: Module[]) {
   const db = new Db(config.dbFile);
+  db.insertDefaults = currencyInsertDefault(db);
   const perf = new PerfMonitor();
   if (perf.slowQueryMs > 0) {
     db.slowMs = perf.slowQueryMs;
@@ -518,7 +520,8 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
   try {
     ctx.body = parseBody(ctx.rawBody, req.headers['content-type']);
     if (found.route.auth !== 'public') for (const g of app.guards) g(ctx, found.route.auth);
-    let result = await found.route.handler(ctx);
+    // Money values without a currency take the request's sub-account's (core/currency.ts).
+    let result = await currencyScope.run({ db: app.db, locationId: () => ctx.locationId }, () => found.route.handler(ctx));
     if (found.route.auth !== 'public') for (const f of app.resultFilters) result = f(ctx, found.route, result);
     // Public pages as they leave the server: modules may rewrite the HTML for this visitor or answer in its place (the cookie
     // banner blocks third-party code until consent). app.services.htmlTransforms = [(ctx, result) => void]; they only see

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import { bad } from '../core/http.js';
 import { MIN_AMOUNT_CENTS } from './stripe.js';
 import { addPeriod, money } from './creator-kit.js';
@@ -59,7 +60,7 @@ export function intervalLabel(p: Pick<PlanLike, 'interval' | 'interval_count'>):
 }
 
 /** "3 × 99,00 € monatlich" – with a different first payment "150,00 € + 2 × 99,00 € monatlich". */
-export function planLabel(p: PlanLike, currency = 'EUR'): string {
+export function planLabel(p: PlanLike, currency = defaultCurrency()): string {
   const every = intervalLabel(p);
   if (p.first_amount_cents && p.first_amount_cents !== p.amount_cents) {
     return p.installments === 2 ? `${money(p.first_amount_cents, currency)} + ${money(p.amount_cents, currency)} ${every}` : `${money(p.first_amount_cents, currency)} + ${p.installments - 1} × ${money(p.amount_cents, currency)} ${every}`;
@@ -68,7 +69,7 @@ export function planLabel(p: PlanLike, currency = 'EUR'): string {
 }
 
 /** The buyer's choice as one line each: the plan and the lump sum. */
-export const lumpLabel = (gross: number, currency = 'EUR') => `${money(gross, currency)} einmalig`;
+export const lumpLabel = (gross: number, currency = defaultCurrency()) => `${money(gross, currency)} einmalig`;
 
 export interface Instalment {
   n: number;

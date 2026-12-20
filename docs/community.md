@@ -169,7 +169,7 @@ submitted to a store.
 - **Push notifications:** members switch them on in *Profil → Benachrichtigungen aufs Gerät* for each device. Pushes go out for direct messages,
   mentions, replies, announcements and events, challenges and – only for members who asked for it – every new post. Each kind has its
   own switch. Push needs HTTPS and a browser that supports Web Push (on iPhone the app must be on the home screen, iOS 16.4 or newer).
-- **Android app:** the HyperLevel Android app is a WebView; open the member area with
+- **Android app:** the NeatoOS Android app is a WebView; open the member area with
   `https://<your-host>/portal/<sub-account>/community` as a link and it opens inside the app. Nothing changes in the Android code.
 
 The manifest, icons and worker are served from `/portal/<key>/manifest.webmanifest`, `/portal/<key>/icon/<size>.png` and
@@ -209,7 +209,7 @@ The event data below is what `{{event.…}}` can read; every event also carries 
 
 ### MCP tools
 
-For Claude, Codex and the HyperLevel agent (every tool respects the area permission of the key):
+For Claude, Codex and the NeatoOS agent (every tool respects the area permission of the key):
 
 | Tool | Use |
 | --- | --- |

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { Ctx, RawResult } from '../core/http.js';
 import { html, notFound, redirect } from '../core/http.js';
 import type { Module } from '../core/app.js';
@@ -140,7 +141,7 @@ export const dunningBillingModule: Module = {
         else if (open) (label = 'Zahlung offen'), (tone = 'err');
         else if (paused) (label = 'Pausiert'), (tone = 'warn');
         else if (cancelAt) (label = 'Gekündigt'), (tone = 'warn');
-        return { status, label, tone, next: end && !cancelAt && !paused && status !== 'canceled' ? new Date(end * 1000).toISOString() : '', amount: unit ? money(unit, String(item?.price?.currency ?? 'EUR')) : '', paused, cancelling: cancelAt, open, allow: { pause: false, cancel: false, cancelNow: false, switch: [] }, ...base } as View;
+        return { status, label, tone, next: end && !cancelAt && !paused && status !== 'canceled' ? new Date(end * 1000).toISOString() : '', amount: unit ? money(unit, String(item?.price?.currency ?? defaultCurrency())) : '', paused, cancelling: cancelAt, open, allow: { pause: false, cancel: false, cancelNow: false, switch: [] }, ...base } as View;
       };
       for (const p of plans) {
         const s = await live(p.stripe_subscription);

@@ -2,9 +2,9 @@ import { escapeHtml as h } from '../core/template.js';
 import type { Lang } from './landing-copy.js';
 
 /**
- * The hero's crowd: people drawn in light grey, the HyperLevel mark above them. One after another a line runs from the mark
+ * The hero's crowd: people drawn in light grey, the NeatoOS mark above them. One after another a line runs from the mark
  * to a person, the person comes into full contrast, a bubble types what bothers them about their CRM and tools today, then
- * what HyperLevel does about it; the person keeps a check mark. The people are Open Peeps by Pablo Stanley (CC0), rendered
+ * what NeatoOS does about it; the person keeps a check mark. The people are Open Peeps by Pablo Stanley (CC0), rendered
  * once into web/public/landing/peeps/ (react-peeps, MIT). Without the script the crowd stands still and the dialogues are in
  * a list for screen readers; with reduced motion one dialogue is shown without movement.
  */
@@ -25,7 +25,7 @@ interface CrowdCopy {
   pain: string;
   yes: string;
   label: string;
-  /** role, today, with HyperLevel */
+  /** role, today, with NeatoOS */
   d: (n: CrowdNums) => [string, string, string][];
 }
 

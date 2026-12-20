@@ -1,11 +1,11 @@
 **English** · [Español](team-chat.es.md)
 
-# Team-Chat – talk to your team inside HyperLevel
+# Team-Chat – talk to your team inside NeatoOS
 
 The Team-Chat is the internal messenger of a sub-account (and, if you want, of the whole agency): **channels**
 (public or private), **direct messages and small groups**, **threads**, emoji reactions, @mentions, files,
 pinned messages, search, typing indicators and presence. It is wired into the CRM: pasting a link to a contact or
-ticket shows a **live card**, `/aufgabe` creates a task, `/kontakt` shares a contact, `/agent` asks the HyperLevel
+ticket shows a **live card**, `/aufgabe` creates a task, `/kontakt` shares a contact, `/agent` asks the NeatoOS
 Agent in the channel. Notifications arrive as in-app counters, **web push** and on the **Android app**.
 
 Menu: **Team-Chat** (`/app/team-chat`, area `teamchat` in the member rights) with an unread badge. No extra
@@ -21,7 +21,7 @@ not duplicate other pieces:
 | Contacts, companies, tickets, Canvas, Wiki | Cards in messages (pasted links to `/app/contacts/…`, `/app/tickets/…` etc., or the share button); a message can be saved as an **internal note** on a contact (*… → Als Notiz an einem Kontakt speichern*). |
 | Slack bridge | Optional **one-way copy** of a channel to the Slack channel set up under *Einstellungen → Weitere Kanäle → Slack* (see below). |
 | Web push, Android feed | Push kind `chat`, feed event type `chat` – see notifications. |
-| HyperLevel Agent | `/agent` runs the agent with *your* rights; anything it wants to change waits for *your* click. |
+| NeatoOS Agent | `/agent` runs the agent with *your* rights; anything it wants to change waits for *your* click. |
 
 ## Using it
 
@@ -63,7 +63,7 @@ channel at once, including their open stream. A stream also ends with the login 
 | `/agent Wie viele Aufgaben sind überfällig?` | Posts your question and the agent's answer **in the channel – everybody there reads it**. The agent sees the last ten messages of that channel as context (as data, not as instructions) and has your rights. It reads freely; if it wants to **change** something (create a deal, send a message …) the message shows "Der Agent möchte etwas ändern" with **Ausführen / Ablehnen** buttons – **only the person who asked can confirm**, once, for exactly those arguments. The mode "automatic" of the agent settings is never used here: the most it can do is "ask". |
 
 Commands run with the caller's own rights through the normal routes, so they appear in the audit log like
-everything else. The agent needs the HyperLevel Agent to be switched on for the sub-account and a text model
+everything else. The agent needs the NeatoOS Agent to be switched on for the sub-account and a text model
 (*Einstellungen → KI-Agent*, *KI-Anbieter*); otherwise the command answers with that reason immediately.
 
 ## Notifications
@@ -94,11 +94,11 @@ Deleting a channel removes its messages and files for good.
 
 ## Realtime and self-hosting
 
-* One HyperLevel process serves the streams (an in-memory hub); a restart makes the browsers reconnect by themselves
+* One NeatoOS process serves the streams (an in-memory hub); a restart makes the browsers reconnect by themselves
   (`EventSource` retry 3 s) and the chat reloads what it missed. Capacity: 600 open streams, 8 per person; a full
   server answers 503 (the tab tries again when it is looked at again – no reconnect every 3 s); a heartbeat every 20 s
   keeps proxies from closing idle streams and drops dead ones.
-* **Reverse proxy:** the stream must not be buffered. HyperLevel sends `X-Accel-Buffering: no` and
+* **Reverse proxy:** the stream must not be buffered. NeatoOS sends `X-Accel-Buffering: no` and
   `Cache-Control: no-transform`; with nginx also set `proxy_read_timeout` generously (the heartbeat is 20 s) and
   never enable response buffering for `/api/team-chat/stream`. If the
   stream is blocked, the chat still works – messages appear after you send or reload – but not live.

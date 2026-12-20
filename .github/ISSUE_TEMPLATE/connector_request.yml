@@ -17,8 +17,8 @@ body:
   - type: textarea
     id: usecase
     attributes:
-      label: What should HyperLevel do with it?
-      description: Which data flows in which direction? Triggers (something happens there → workflow here) and actions (HyperLevel does something there)?
+      label: What should NeatoOS do with it?
+      description: Which data flows in which direction? Triggers (something happens there → workflow here) and actions (NeatoOS does something there)?
     validations:
       required: true
   - type: dropdown

@@ -1,15 +1,15 @@
-# Company playbook: running your company on HyperLevel
+# Company playbook: running your company on NeatoOS
 
 *We are our own first customer.* This playbook is the long-term operating manual for a small software company that runs
-itself on HyperLevel (today still called HyperLevel in the app) – written for the founder of a German GmbH or sole
-proprietorship selling HyperLevel Cloud (Solo 49,99 €, Team & Company 99,99 €, Agency 199 € per month; self-hosting is
+itself on NeatoOS (today still called NeatoOS in the app) – written for the founder of a German GmbH or sole
+proprietorship selling NeatoOS Cloud (Solo 49,99 €, Team & Company 99,99 €, Agency 199 € per month; self-hosting is
 free) in the DACH market. It works just as well for any small SaaS.
 
 It has three parts that belong together:
 
 - the template **„Software- & SaaS-Firma (HQ)“** – the building blocks, loaded into a sub-account in one click
   ([what it contains](#the-hq-template)),
-- the Academy course **„Deine Firma mit HyperLevel führen“** – ten lessons with a 10-minute task each
+- the Academy course **„Deine Firma mit NeatoOS führen“** – ten lessons with a 10-minute task each
   ([printable version](kurs-firma-fuehren.md)),
 - this playbook – the routines, numbers and decisions for the years after.
 
@@ -19,7 +19,7 @@ It has three parts that belong together:
 
 ## Quick start (one afternoon)
 
-1. Create a sub-account for your own company (*Einstellungen → Sub-Accounts*), e.g. „HyperLevel GmbH“.
+1. Create a sub-account for your own company (*Einstellungen → Sub-Accounts*), e.g. „NeatoOS GmbH“.
 2. *Agentur → Snapshots → Vorlagen von …* → **Software- & SaaS-Firma (HQ)** → *In Sub-Account laden*. Workflows arrive
    as drafts, help articles as drafts.
 3. Work through lesson 1 of the course (*Akademie → Kurs: Deine Firma führen*): company data, tax data, team, 2FA.
@@ -185,9 +185,9 @@ lawyer check the contract (Scheinselbstständigkeit is a real risk in Germany).
 | Forms | Warteliste & Newsletter (Double-Opt-in, always on), Demo-Anfrage, Support (creates tickets), Feature-Wunsch |
 | Workflows (drafts) | Waitlist DOI confirmed → welcome series · trial onboarding day 0/1/3/7/12 with a check-in task · trial ends (3 days before) → offer · became customer → clean up · cancellation → thanks, reason, winback after 45 days · SLA at risk → team + task · SLA breached → tag + escalate · feature wish → roadmap tag + thanks · demo request → task |
 | E-mail templates | 14 German mails in a friendly, honest du-tone (the workflows send the same texts) |
-| Products | HyperLevel Cloud Solo, Team & Company, Agency (monthly, 19 % VAT) |
+| Products | NeatoOS Cloud Solo, Team & Company, Agency (monthly, 19 % VAT) |
 | Helpdesk | Categories, auto-reply with the SLA promise, help-center title; four draft articles: Cloud vs. Self-Hosting, Preise, Umzug von HighLevel, DSGVO & AVV |
-| Community | Group „HyperLevel Community“ with eight channels (announcements, introductions, help, self-hosting, moving from HighLevel, templates, feature wishes, agency partners) |
+| Community | Group „NeatoOS Community“ with eight channels (announcements, introductions, help, self-hosting, moving from HighLevel, templates, feature wishes, agency partners) |
 | Dashboard | **CEO-Cockpit (SaaS)**: MRR, ARR, active subscriptions, running trials, lead → customer, new leads, cancellations, SLA rate, lifecycle funnel, leads per source, MRR per interval, support times |
 | Routines | Project **CEO-Routinen** with recurring tasks: daily round, weekly review, Friday roadmap round, month-end, quarterly review, yearly check |
 

@@ -2,7 +2,7 @@
 
 # Fehler & Wünsche
 
-Jeder Login – Agentur-Admins genauso wie Kunden-Logins, die nur ihren eigenen Sub-Account sehen – kann in HyperLevel
+Jeder Login – Agentur-Admins genauso wie Kunden-Logins, die nur ihren eigenen Sub-Account sehen – kann in NeatoOS
 Fehler melden, Fragen stellen und Funktionen wünschen. Alles landet als **Ticket im Helpdesk** eines
 Support-Sub-Accounts der Agentur (Pipeline „Fehler & Wünsche“); es gibt keinen zweiten Ticket-Speicher.
 Keine Zugangsdaten nötig.
@@ -10,7 +10,7 @@ Keine Zugangsdaten nötig.
 ## Wohin die Meldungen gehen
 
 *Agentur → Fehler & Wünsche → Support-Bereich für Fehlermeldungen*: der Sub-Account, dessen Tickets die Meldungen
-bekommen. Standard: beim ersten Bericht legt HyperLevel einen eigenen Sub-Account **„HyperLevel Support“** an (Name nach
+bekommen. Standard: beim ersten Bericht legt NeatoOS einen eigenen Sub-Account **„NeatoOS Support“** an (Name nach
 dem White-Label, Zufriedenheits-Umfrage dort aus). Du kannst stattdessen einen vorhandenen wählen, z. B. das Projekt
 „Mein Projekt“ – neue Meldungen gehen dann dorthin, ältere bleiben, wo sie sind.
 
@@ -44,7 +44,7 @@ Oben rechts **Feedback** (neben dem „?“ der Akademie) → *Fehler melden* �
   einmal (Tokens, `key=`/`token=` in URLs, E-Mail-Adressen, Kartennummern, lange Zufallsfolgen) und ergänzt
   Server-Version, Rolle und Sub-Account selbst.
 
-Danach zeigt HyperLevel die **Ticketnummer**. Die Agentur bekommt bei neuen Fehlern und Fragen eine Push-Mitteilung.
+Danach zeigt NeatoOS die **Ticketnummer**. Die Agentur bekommt bei neuen Fehlern und Fragen eine Push-Mitteilung.
 
 ## Meine Meldungen
 

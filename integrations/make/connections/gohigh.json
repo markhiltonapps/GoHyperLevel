@@ -1,12 +1,12 @@
 {
   "name": "gohigh",
-  "label": "HyperLevel",
+  "label": "NeatoOS",
   "type": "basic",
   "parameters": [
     {
       "name": "baseUrl",
       "type": "url",
-      "label": "Adresse deiner HyperLevel-Installation",
+      "label": "Adresse deiner NeatoOS-Installation",
       "required": true,
       "help": "z. B. https://crm.example.com – ohne /api"
     },

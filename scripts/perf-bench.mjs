@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * HTTP load test for a running HyperLevel server (docs/performance.md). Plain node:http with keep-alive,
+ * HTTP load test for a running NeatoOS server (docs/performance.md). Plain node:http with keep-alive,
  * no dependencies. Logs in as the perf admin (see scripts/perf-seed.ts), picks the biggest sub-account
  * and hammers about 20 key endpoints at concurrency 1 / 10 / 50, reporting req/s and p50 / p95 / p99.
  *

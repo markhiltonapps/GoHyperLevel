@@ -16,7 +16,7 @@ export interface ReferralLink {
   /** Always the counting redirect /go/<id>. */
   url: string;
   is_referral: boolean;
-  /** Whose partner link: the HyperLevel maintainer's default or one this installation's operator set. */
+  /** Whose partner link: the NeatoOS maintainer's default or one this installation's operator set. */
   sponsor?: 'gohigh' | 'operator';
 }
 export type Referrals = Record<string, ReferralLink>;
@@ -72,7 +72,7 @@ export const referralId = (id: string) => {
 };
 
 // German texts (message ids of the core catalog), shown through t()
-export const PARTNER_HINT = 'Über diesen Link unterstützt du die Entwicklung von HyperLevel – für dich ändert sich nichts.';
+export const PARTNER_HINT = 'Über diesen Link unterstützt du die Entwicklung von NeatoOS – für dich ändert sich nichts.';
 export const OPERATOR_HINT = 'Partner-Link des Betreibers dieser Installation – für dich ändert sich nichts.';
 
 /** The small „Partner-Link“ chip with its explanation as tooltip. */

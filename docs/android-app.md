@@ -1,6 +1,6 @@
 **English** · [Deutsch](android-app.de.md)
 
-# Android app “HyperLevel”
+# Android app “NeatoOS”
 
 A native app for Android 8 (API 26) and newer. It shows the complete web app and puts everything important on the
 home screen: 13 widgets, quick actions as small dialogs, notifications without Google services, and updates
@@ -10,12 +10,12 @@ straight from your own server. Developer info: [android/README.md](../android/RE
 
 1. On your phone, open `https://crm.example.com/android` (download page with a QR code) and download the APK.
 2. Android asks once for “Install apps from this source” – allow it for the browser.
-3. Open HyperLevel and sign in as usual. The app then connects by itself (the device appears under
+3. Open NeatoOS and sign in as usual. The app then connects by itself (the device appears under
    **Settings → My account → Devices (app)**) and asks for permission to send notifications.
 
 The admin uploads new versions (`PUT /api/mobile/app`, see the API docs). The app checks daily and at startup,
 shows “Update available”, downloads the APK, verifies the SHA-256 checksum and starts the installation. The first
-time, you allow HyperLevel to “Install apps from this source”.
+time, you allow NeatoOS to “Install apps from this source”.
 
 ## The app
 
@@ -100,7 +100,7 @@ to update. If the app is blank but starts, it offers the update on opening (dial
 
 ## Widgets
 
-Long-press the home screen → Widgets → HyperLevel. When adding one, you choose the project (“All projects”
+Long-press the home screen → Widgets → NeatoOS. When adding one, you choose the project (“All projects”
 or one sub-account) and, depending on the widget, further options; you can change them later via “Edit widget”. Widgets show
 the data loaded last right away (“3 min ago”), refresh in the background, after every action, when the app
 opens and with the ↻ button.
@@ -115,13 +115,13 @@ opens and with the ↻ button.
 | Projects | 3×2 – 5×4 | All projects with website status (green/red), open tasks, unread messages |
 | Quick actions | 4×1, 2×2, 4×2 | Contact, task, note, call, voice note, invoice, inbox – selection adjustable |
 | Revenue | 2×2 – 4×2 | Month, today, open invoices (overdue), curve |
-| Calls | 3×2 – 5×3 | Missed calls with voicemail note and call back (phone or through HyperLevel/Twilio) |
+| Calls | 3×2 – 5×3 | Missed calls with voicemail note and call back (phone or through NeatoOS/Twilio) |
 | Reviews | 2×2 – 4×2 | Stars, count, 30-day change, new reviews, latest review |
 | Voice note | 1×1, 2×1 | One tap, speak – becomes a task (with due date) or a note on the contact you name |
 | Number | 1×1, 2×1 | One key figure of your choice with a trend arrow (e.g. leads today, revenue this month, unread) |
 | Social | 3×2 – 4×3 | Next scheduled posts with time and channels |
 
-When signed out, widgets show “Sign in to HyperLevel”; after a revocation (password change, “Sign out all”, device
+When signed out, widgets show “Sign in to NeatoOS”; after a revocation (password change, “Sign out all”, device
 removed), “Sign in again” – a tap opens the app; if the web login is still valid, it reconnects immediately.
 
 ## Notifications
@@ -160,7 +160,7 @@ above) – the only new thing is the spot on the home page.
 **What is missing today:** (Server side for the gray-label app with server search, native push through the relay and branding after login: [apps.md](apps.md).) On first start the app does **not** ask for the server. It uses the
 address entered at build time (`-PgohighBaseUrl` or `GOHIGH_BASE_URL`, `https://crm.example.com` if not given); it can only be changed
 through the developer options (tap “Version” seven times). An APK that really works for everyone needs a
-start screen with two paths – “HyperLevel Cloud” (the built-in address) or “Own server” (enter the address,
+start screen with two paths – “NeatoOS Cloud” (the built-in address) or “Own server” (enter the address,
 the app checks `GET /api/version` and stores it in `AppSettings.baseUrl`) – and a note that App Links only work for the
 built-in domain (`/.well-known/assetlinks.json` names the certificate of this build). Until that exists:
 

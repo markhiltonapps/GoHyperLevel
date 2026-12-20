@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App, Module } from '../core/app.js';
 import { sandboxSitePage } from '../core/domains.js';
 import { parseJson } from '../core/db.js';
@@ -113,7 +114,7 @@ export const siteCmsModule: Module = {
 
     const collUrl = (f: any, c: Coll) => pageUrl(app, f, { slug: c.slug });
     const itemUrl = (f: any, c: Coll, it: Item) => `${collUrl(f, c)}/${it.slug}`;
-    const money = (cents: number, cur: string) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(cur || 'EUR').toUpperCase() }).format(cents / 100);
+    const money = (cents: number, cur: string) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: String(cur || defaultCurrency()).toUpperCase() }).format(cents / 100);
     /** Product field → name, price and buy link (only for products that can be bought). */
     const productOf = (loc: string) => (pid: string) => {
       if (!pid) return undefined;

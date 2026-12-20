@@ -116,7 +116,7 @@ async function handbooks(): Promise<[string, string][]> {
     HANDBOOK_FILES: Record<HandbookLang, string>;
     handbookDoc: (lang: HandbookLang, brand?: string) => string;
   };
-  return (['en', 'de', 'es'] as const).map((lang) => [join(root, mod.HANDBOOK_FILES[lang]), mod.handbookDoc(lang, 'HyperLevel')]);
+  return (['en', 'de', 'es'] as const).map((lang) => [join(root, mod.HANDBOOK_FILES[lang]), mod.handbookDoc(lang, 'NeatoOS')]);
 }
 
 async function main() {

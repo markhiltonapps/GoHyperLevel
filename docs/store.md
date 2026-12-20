@@ -77,7 +77,7 @@ The order's tax treatment comes from the existing invoice tax modes ([invoicing.
 | A **business** in another EU country with a valid VAT ID (format check), goods, and your own VAT ID set | *innergemeinschaftliche Lieferung* (0 %, both VAT IDs on the invoice) |
 | Everything else (Germany, EU consumers, digital products) | your rates per product (19 % / 7 %) |
 
-> **OSS:** sales to consumers in other EU countries are taxed with the German rates. Above the EU-wide threshold of 10,000 € a year (§ 3c UStG) the destination country's rates apply and are declared through the One-Stop-Shop – HyperLevel does not switch the rates per country; ask your tax advisor and adjust the rates if you are above it.
+> **OSS:** sales to consumers in other EU countries are taxed with the German rates. Above the EU-wide threshold of 10,000 € a year (§ 3c UStG) the destination country's rates apply and are declared through the One-Stop-Shop – NeatoOS does not switch the rates per country; ask your tax advisor and adjust the rates if you are above it.
 
 ## Orders
 
@@ -124,7 +124,7 @@ MCP `ghl_store_abandoned` (read only).
 - **Redeem** in the **store checkout**, on **invoices** (the pay page of an invoice, or *redeem* by hand with `invoice_id`), and in **booking payments** (the pay page of a paid booking). The amount is **held** on the card while the payment is running – two checkouts cannot spend the same balance – and committed when the payment is complete, released when it lapses. A rest too small for a provider (below 0,50 €) is avoided by taking a little less from the card.
 - **Expiry is optional.** Expired and blocked cards cannot be redeemed; the balance stays visible.
 
-> **VAT – multi-purpose vouchers (Mehrzweck-Gutscheine, § 3 Abs. 15 UStG).** HyperLevel treats every gift card as a *multi-purpose voucher*: it can be spent on goods and services with different VAT rates, so its sale is **not yet a taxable supply** – the invoice of a sold gift card shows it at 0 % with the note *die Umsatzsteuer entsteht erst bei der Einlösung (§ 3 Abs. 15 UStG)*. **VAT arises when the card is redeemed**: the order or invoice paid with it shows the goods with their full VAT, and the gift card is booked as a means of payment (*Gutschein*), not as a discount. *Single-purpose vouchers* (Einzweck-Gutscheine, § 3 Abs. 14 UStG – place and VAT known at the sale, taxed when sold) are not offered. The outstanding balance of unredeemed cards is a liability in the books. Not tax advice – check the treatment of your vouchers with your tax advisor.
+> **VAT – multi-purpose vouchers (Mehrzweck-Gutscheine, § 3 Abs. 15 UStG).** NeatoOS treats every gift card as a *multi-purpose voucher*: it can be spent on goods and services with different VAT rates, so its sale is **not yet a taxable supply** – the invoice of a sold gift card shows it at 0 % with the note *die Umsatzsteuer entsteht erst bei der Einlösung (§ 3 Abs. 15 UStG)*. **VAT arises when the card is redeemed**: the order or invoice paid with it shows the goods with their full VAT, and the gift card is booked as a means of payment (*Gutschein*), not as a discount. *Single-purpose vouchers* (Einzweck-Gutscheine, § 3 Abs. 14 UStG – place and VAT known at the sale, taxed when sold) are not offered. The outstanding balance of unredeemed cards is a liability in the books. Not tax advice – check the treatment of your vouchers with your tax advisor.
 
 ## Single-use discount codes
 

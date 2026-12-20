@@ -78,7 +78,7 @@ const DEFAULTS: CompanionState = {
   default_name: 'Assistent', // i18n-ignore (default name, replaced by the server's)
   avatar: '✨',
   wake_phrase: 'Hey Assistent', // i18n-ignore (default wake phrase, spoken)
-  agent: { id: null, name: 'HyperLevel Agent', emoji: '✨' }, // i18n-ignore (product name)
+  agent: { id: null, name: 'NeatoOS Agent', emoji: '✨' }, // i18n-ignore (product name)
   agent_missing: false,
   tz: '',
   intervals: [5, 10, 15, 20, 30, 45, 60, 120, 180, 240],

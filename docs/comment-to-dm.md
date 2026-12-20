@@ -54,7 +54,7 @@ Each step stands on its own: a refused public reply does not stop the message, a
 
 ## Story replies
 
-A rule of type *Antwort auf eine Instagram-Story* looks at **messages that answer your story** (they arrive with the `messages` field). When the text contains the keyword, HyperLevel sends the direct message into that conversation – the 24-hour window is open because the person just wrote. There is no public reply for stories.
+A rule of type *Antwort auf eine Instagram-Story* looks at **messages that answer your story** (they arrive with the `messages` field). When the text contains the keyword, NeatoOS sends the direct message into that conversation – the 24-hour window is open because the person just wrote. There is no public reply for stories.
 
 ## Messages with buttons
 
@@ -68,9 +68,9 @@ The action **Nachricht mit Buttons senden (Instagram/Messenger/WhatsApp)** (`met
 ## Meta's rules and our limits
 
 - **One private reply per comment**, within **7 days** of the comment, only for comments on your **own** posts and reels. After that, only the person's answer opens the 24-hour window for further messages.
-- Instagram allows roughly **750 private replies per hour** per account. HyperLevel brakes earlier: a limit per rule (default 60 per hour) and **200 private replies per hour per sub-account** – a comment over the limit is marked *gebremst* and gets no message.
+- Instagram allows roughly **750 private replies per hour** per account. NeatoOS brakes earlier: a limit per rule (default 60 per hour) and **200 private replies per hour per sub-account** – a comment over the limit is marked *gebremst* and gets no message.
 - Do not use rotating answers to hide spam; Meta can restrict accounts that send unwanted or repetitive messages. Offer something the person asked for (that is what the keyword means), keep the text honest and let people opt out ("STOP" sets *Nicht stören* for the contact).
-- A comment, a direct message and the contact are **personal data**: name your use in your privacy policy. HyperLevel stores the comment text, the username and the outcome (90 days in the event list).
+- A comment, a direct message and the contact are **personal data**: name your use in your privacy policy. NeatoOS stores the comment text, the username and the outcome (90 days in the event list).
 - Sending needs the **page token**: when it expires or loses a permission, *Einstellungen → Kanäle* shows the error and *Letzte Treffer* the failed messages.
 
 ## Workflows, API and MCP

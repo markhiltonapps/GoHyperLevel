@@ -6,14 +6,14 @@ import { slug } from './slug';
  * The printable course „Deine Firma mit … führen“ as Markdown, generated from the same data as the Academy lessons
  * (content/company.ts). docs/kurs-firma-fuehren.de.md is a copy – tests/company-course.test.ts keeps it current:
  *
- *   node --import tsx -e "import('./web/src/tour/company-course.ts').then((m) => require('node:fs').writeFileSync('docs/kurs-firma-fuehren.de.md', m.companyCourseMarkdown('HyperLevel')))"
+ *   node --import tsx -e "import('./web/src/tour/company-course.ts').then((m) => require('node:fs').writeFileSync('docs/kurs-firma-fuehren.de.md', m.companyCourseMarkdown('NeatoOS')))"
  */
 
 const plain = (s: string, brand: string) => s.replace(/\{brand\}/g, brand).replace(/\s+/g, ' ').trim();
 
 export const lessonHeading = (n: number, title: string) => `Lektion ${n}: ${title}`;
 
-export function companyCourseMarkdown(brand = 'HyperLevel'): string {
+export function companyCourseMarkdown(brand = 'NeatoOS'): string {
   const minutes = COMPANY_TOURS.reduce((s, t) => s + t.minutes, 0);
   const out: string[] = [
     '[English](kurs-firma-fuehren.md) · **Deutsch**',

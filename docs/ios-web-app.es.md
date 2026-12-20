@@ -3,7 +3,7 @@
 <a id="iphone-ipad-and-foldables-the-installable-web-app"></a>
 # iPhone, iPad y plegables: la app web instalable
 
-No hay una app nativa para iOS, y es a propósito: HyperLevel funciona en iPhone y iPad como una **app web desde la pantalla de inicio**: su propia ventana sin barras del navegador, un icono con el nombre y el logotipo de tu agencia, notificaciones push, un número en el icono y diseños pensados para el teléfono, el iPad (vertical, horizontal, Split View, Stage Manager) y dispositivos plegables como el iPhone Duo. Sin App Store, sin revisión, sin paso de compilación: una actualización es un despliegue.
+No hay una app nativa para iOS, y es a propósito: NeatoOS funciona en iPhone y iPad como una **app web desde la pantalla de inicio**: su propia ventana sin barras del navegador, un icono con el nombre y el logotipo de tu agencia, notificaciones push, un número en el icono y diseños pensados para el teléfono, el iPad (vertical, horizontal, Split View, Stage Manager) y dispositivos plegables como el iPhone Duo. Sin App Store, sin revisión, sin paso de compilación: una actualización es un despliegue.
 
 | Parte | Qué es | Dónde |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ Sé claro con esto cuando prometas algo a los clientes.
 <a id="install"></a>
 ## Instalación
 
-1. Abre HyperLevel en **Safari** e inicia sesión (cualquier otro navegador en iOS/iPadOS 16.4+ también puede añadir apps web; un navegador integrado en una app, como el de Instagram o Gmail, no puede: abre el enlace en Safari).
+1. Abre NeatoOS en **Safari** e inicia sesión (cualquier otro navegador en iOS/iPadOS 16.4+ también puede añadir apps web; un navegador integrado en una app, como el de Instagram o Gmail, no puede: abre el enlace en Safari).
 2. Toca **Compartir** (iPhone: la barra inferior; iPad: arriba a la derecha; en iOS más recientes puede estar bajo **⋯**), desplázate, toca **Añadir a pantalla de inicio**, deja activada la opción **Abrir como app web** y toca **Añadir**.
-3. A partir de ahora abre HyperLevel desde ese icono. Tienes que **iniciar sesión una vez más** dentro de la app: Safari y la app de la pantalla de inicio no comparten cookies. Después, la sesión dura tanto como tu inicio de sesión (la cookie tiene una vida útil, así que sobrevive al cierre de la app).
+3. A partir de ahora abre NeatoOS desde ese icono. Tienes que **iniciar sesión una vez más** dentro de la app: Safari y la app de la pantalla de inicio no comparten cookies. Después, la sesión dura tanto como tu inicio de sesión (la cookie tiene una vida útil, así que sobrevive al cierre de la app).
 
 La hoja aparece por sí sola unos segundos después de iniciar sesión en un iPhone o iPad en un navegador. *Entendido* la oculta durante dos semanas, la segunda vez durante dos meses, la tercera vez (o *No volver a mostrar*) para siempre; se recuerda por persona en ese dispositivo. Nunca se muestra dentro de la app instalada, dentro de la app de Android ni en otros sistemas. La misma guía está siempre en *Configuración → Mi cuenta → iPhone & iPad*.
 
@@ -43,16 +43,16 @@ El **nombre, el color y el logotipo** de la agencia (*Agencia → Branding*, o l
 - los **iconos táctiles** (120, 152, 167, 180 y 1024 px: opacos y a sangre completa, iOS redondea las esquinas por sí mismo) y los iconos de Android (192, 512 y un 512 maskable), dibujados en el servidor con el color de la marca y el logotipo (un PNG/JPEG subido o enlazado; un SVG o la falta de logotipo dan la primera letra del nombre),
 - las **imágenes de lanzamiento**: el icono de la app y el nombre sobre el color de fondo propio de la app, en claro y oscuro, para cada pantalla enumerada en `server/services/pwa-devices.ts`.
 
-Sin ningún cambio de marca se usan los iconos de HyperLevel incluidos (escalados desde `icon-1024.png`). Las imágenes se generan bajo demanda (unos pocos milisegundos; la imagen de iPad más grande, unos 150 ms), se mantienen en memoria y el navegador las guarda en caché durante una hora.
+Sin ningún cambio de marca se usan los iconos de NeatoOS incluidos (escalados desde `icon-1024.png`). Las imágenes se generan bajo demanda (unos pocos milisegundos; la imagen de iPad más grande, unos 150 ms), se mantienen en memoria y el navegador las guarda en caché durante una hora.
 
 > **iOS lee el nombre, el icono y la imagen de lanzamiento cuando se añade la app.** Después de cambiar la marca, quita la app de la pantalla de inicio y vuelve a añadirla para ver el nuevo aspecto.
 
 <a id="push-notifications-on-iphone-and-ipad"></a>
 ## Notificaciones push en iPhone y iPad
 
-Qué exige Apple y cómo lo cumple HyperLevel:
+Qué exige Apple y cómo lo cumple NeatoOS:
 
-| Requisito | En HyperLevel |
+| Requisito | En NeatoOS |
 | --- | --- |
 | iOS/iPadOS **16.4 o posterior** | La página de ajustes lo indica cuando la versión es anterior (`push-flow.ts`). |
 | La app debe estar **en la pantalla de inicio** (una pestaña de Safari no tiene `PushManager`) | `display: standalone` en el manifiesto; la página de ajustes explica «Primero añádela a la pantalla de inicio» con un botón para la guía. |
@@ -60,7 +60,7 @@ Qué exige Apple y cómo lo cumple HyperLevel:
 | **Cada** push debe mostrar una notificación (los push silenciosos hacen que se elimine la suscripción) | El service worker siempre muestra una, una genérica cuando la carga útil es ilegible. |
 | Un contacto **VAPID** válido | La dirección de correo del administrador, o `PGHL_PUSH_CONTACT` (una dirección `mailto:` o `https:`). Se acepta el endpoint de Apple `web.push.apple.com`. |
 
-La página de ajustes recorre los pasos: *Primero instalar* → *Activar notificaciones* → *activadas* (con la opción de elegir de qué recibir notificaciones y un botón de prueba); *bloqueadas* explica dónde está el interruptor (en iOS **Ajustes → Notificaciones → HyperLevel**); *Volver a conectar el dispositivo* aparece cuando iOS tiene permiso pero este dispositivo ya no está registrado (sustituyó la suscripción, o alguien más inició sesión). El service worker también vuelve a suscribirse por sí mismo cuando el servicio push sustituye una suscripción (`pushsubscriptionchange`).
+La página de ajustes recorre los pasos: *Primero instalar* → *Activar notificaciones* → *activadas* (con la opción de elegir de qué recibir notificaciones y un botón de prueba); *bloqueadas* explica dónde está el interruptor (en iOS **Ajustes → Notificaciones → NeatoOS**); *Volver a conectar el dispositivo* aparece cuando iOS tiene permiso pero este dispositivo ya no está registrado (sustituyó la suscripción, o alguien más inició sesión). El service worker también vuelve a suscribirse por sí mismo cuando el servicio push sustituye una suscripción (`pushsubscriptionchange`).
 
 **Enlaces profundos desde las notificaciones.** Un toque en una notificación abre o enfoca la app instalada y muestra la página a la que se refiere (`/app/conversations/<id>`, `/app/tasks`, …) en la subcuenta correcta (`?loc=`). Solo se abren rutas dentro de `/app`; cualquier otra cosa lleva a la página de inicio.
 
@@ -133,7 +133,7 @@ Existen imágenes de lanzamiento e iconos para ambas pantallas (`iphone-duo-fold
 - **Almacenamiento en iOS:** Safari elimina el almacenamiento escrito por scripts de un sitio tras 7 días sin visitarlo; **las apps añadidas a la pantalla de inicio están exentas de ese límite** (Intelligent Tracking Prevention de WebKit), pero iOS aún puede expulsar almacenamiento cuando el disco está lleno. La app pide almacenamiento persistente (`navigator.storage.persist()`, iOS 17+), mantiene las cachés pequeñas y nunca depende de ellas: una caché ausente significa un primer arranque más lento, no pérdida de datos (todo vive en tu servidor).
 - **Protección de arranque** (`web/public/boot-guard.js`): si la app no arranca en 10 segundos, sustituye la página en blanco por una página sencilla (qué salió mal, *Recargar*, *Borrar datos sin conexión*), dentro de las áreas seguras, y lo notifica para los usuarios que permitieron informes de errores.
 - **Cámara y archivos:** los campos de subida enumeran sus tipos de archivo (`accept="image/png,image/jpeg,…"`), así que iOS ofrece *Fototeca*, *Hacer foto* y *Archivos*; deliberadamente no se establece un atributo `capture`: forzaría la cámara y ocultaría la biblioteca.
-- **Destino de compartir:** la API Web Share Target (recibir contenido compartido desde otras apps) **no está disponible en Safari**, así que el manifiesto no tiene `share_target`. Compartir desde HyperLevel hacia fuera funciona (arriba).
+- **Destino de compartir:** la API Web Share Target (recibir contenido compartido desde otras apps) **no está disponible en Safari**, así que el manifiesto no tiene `share_target`. Compartir desde NeatoOS hacia fuera funciona (arriba).
 
 <a id="deep-links-what-ios-allows"></a>
 ## Enlaces profundos: qué permite iOS
@@ -165,8 +165,8 @@ Existen imágenes de lanzamiento e iconos para ambas pantallas (`iphone-duo-fold
 | --- | --- |
 | No aparece «Añadir a pantalla de inicio» en la hoja de Compartir | Navegador integrado en una app (Instagram, Gmail …): abre la página en Safari. Las pestañas de navegación privada en versiones antiguas de iOS tampoco pueden añadirla. |
 | Tras instalar, la app vuelve a pedir el inicio de sesión | Safari y la app de la pantalla de inicio guardan cookies separadas: inicia sesión una vez dentro de la app. |
-| No está «Activar notificaciones» | Sigues en Safari: abre HyperLevel desde el icono de la pantalla de inicio. iOS debe ser 16.4 o posterior. |
-| El diálogo de iOS nunca apareció / «bloqueadas» | El permiso se denegó una vez. En iOS, **Ajustes → Notificaciones → HyperLevel** (o el nombre de la app) → permitir. |
+| No está «Activar notificaciones» | Sigues en Safari: abre NeatoOS desde el icono de la pantalla de inicio. iOS debe ser 16.4 o posterior. |
+| El diálogo de iOS nunca apareció / «bloqueadas» | El permiso se denegó una vez. En iOS, **Ajustes → Notificaciones → NeatoOS** (o el nombre de la app) → permitir. |
 | Llega la notificación de prueba pero las reales no | Los modos de concentración y *Notificaciones → Entrega* las ocultan; comprueba también la elección de qué notificar (*Mi cuenta*). |
 | «Volver a conectar el dispositivo» | iOS sustituyó la suscripción. Toca el botón; solo necesita permiso una vez. |
 | No hay número en el icono | Las notificaciones deben estar permitidas; 0 sin leer no muestra nada. Comprueba *Mi cuenta → iPhone & iPad*. |

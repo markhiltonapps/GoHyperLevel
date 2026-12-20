@@ -1,12 +1,12 @@
 # Optional: custom domains on a host that already runs nginx + certbot (instead of Caddy/Traefik).
-# Add this service next to HyperLevel (e.g. `docker compose -f docker-compose.yml -f deploy/examples/nginx-domain-agent/compose.yaml up -d`).
+# Add this service next to NeatoOS (e.g. `docker compose -f docker-compose.yml -f deploy/examples/nginx-domain-agent/compose.yaml up -d`).
 #
 # Needs on the HOST: python3, nginx (sites-available/sites-enabled layout) and certbot with the nginx plugin.
 # The container is privileged and enters the host's namespaces with nsenter – it exists to manage the
 # host's nginx. It only touches files named pghl-* and refuses domains another site already serves.
 #
-# .env (shared with HyperLevel):
-#   PGHL_AGENT_TOKEN=<long random string>   – same value for HyperLevel and the agent
+# .env (shared with NeatoOS):
+#   PGHL_AGENT_TOKEN=<long random string>   – same value for NeatoOS and the agent
 #   PGHL_SERVER_IP=203.0.113.10              – this server's public IP(s), comma-separated
 #   PGHL_AGENT_PREFIX=pghl-                 – optional: a second instance on this host needs its own prefix (e.g. ghyl-)
 services:

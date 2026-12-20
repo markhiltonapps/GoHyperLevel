@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: Deal gewonnen → Rechnungsentwurf",
+  "name": "NeatoOS: Deal gewonnen → Rechnungsentwurf",
   "nodes": [
     {
       "parameters": {
@@ -42,7 +42,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       }
     },
@@ -68,7 +68,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       }
     }

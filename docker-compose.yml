@@ -1,7 +1,7 @@
-# HyperLevel – self-hosting with Docker Compose.
+# NeatoOS – self-hosting with Docker Compose.
 #
 #   cp .env.example .env                        # or let scripts/install.sh write it
-#   docker compose up -d                        # HyperLevel on http://127.0.0.1:4700 (builds the image if needed)
+#   docker compose up -d                        # NeatoOS on http://127.0.0.1:4700 (builds the image if needed)
 #   docker compose --profile caddy up -d        # + Caddy: automatic HTTPS for PGHL_DOMAIN and custom domains
 #   docker compose --profile openshorts up -d   # + OpenShorts for the Video-Studio (large CPU image)
 #   docker compose --profile nango up -d        # + self-hosted Nango (Auth + Proxy) for the Nango connector
@@ -51,7 +51,7 @@ services:
       - caddy-config:/config
 
   # Engine behind the Video-Studio (https://github.com/mutonby/openshorts, MIT – built from upstream,
-  # not bundled). Then in HyperLevel: Agentur → Integrationen → OpenShorts → http://openshorts:8000.
+  # not bundled). Then in NeatoOS: Agentur → Integrationen → OpenShorts → http://openshorts:8000.
   # Details, sizing and all options: deploy/openshorts/ and docs/video-studio.md.
   openshorts:
     profiles: [openshorts]
@@ -88,10 +88,10 @@ services:
           memory: ${OPENSHORTS_MEMORY:-6g}
 
   # Nango for the "Nango" connector (docs/nango.md, deploy/nango/README.md): the free self-hosted edition
-  # (Auth + Proxy – what HyperLevel uses; syncs, webhooks and Nango's MCP server need Nango Cloud/Enterprise).
-  # LICENCE: Nango is Elastic License 2.0 (source-available, NOT OSI open source). HyperLevel bundles no Nango
+  # (Auth + Proxy – what NeatoOS uses; syncs, webhooks and Nango's MCP server need Nango Cloud/Enterprise).
+  # LICENCE: Nango is Elastic License 2.0 (source-available, NOT OSI open source). NeatoOS bundles no Nango
   # code – this pulls the official image. Don't offer Nango itself as a hosted service to third parties.
-  # In HyperLevel: Agentur → Integrationen → Nango → http://nango-server:3003 + "internes Netz erlauben",
+  # In NeatoOS: Agentur → Integrationen → Nango → http://nango-server:3003 + "internes Netz erlauben",
   # or the public URL behind your proxy (NANGO_SERVER_URL – OAuth callbacks need a public HTTPS address).
   nango-server:
     image: ${NANGO_IMAGE:-nangohq/nango-server:hosted}

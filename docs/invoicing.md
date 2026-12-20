@@ -2,7 +2,7 @@
 
 **Umsatz → Rechnungen** writes invoices, credit notes and quotes the way German bookkeeping expects them: a finalised invoice has a **gap-free number** and **cannot be changed any more**, mistakes are corrected with a **Stornorechnung** or a **Gutschrift**, and every finalised invoice can be downloaded as a **PDF with a GiroCode**, as an **XRechnung 3.0** (EN 16931, CII or UBL) and as a **ZUGFeRD 2.3 / Factur-X 1.07** PDF with the XML inside. Everything is per sub-account and belongs to the area **Rechnungen & Zahlungen** (`payments`).
 
-> **Not legal or tax advice, and no certification.** HyperLevel gives you the technical means for GoBD-conformant invoicing (immutability, traceability, completeness) and for the e-invoice. Whether your process as a whole is compliant (process documentation / *Verfahrensdokumentation*, retention, who may do what) stays your responsibility and your tax advisor's call. See [open questions](#limits-and-open-questions).
+> **Not legal or tax advice, and no certification.** NeatoOS gives you the technical means for GoBD-conformant invoicing (immutability, traceability, completeness) and for the e-invoice. Whether your process as a whole is compliant (process documentation / *Verfahrensdokumentation*, retention, who may do what) stays your responsibility and your tax advisor's call. See [open questions](#limits-and-open-questions).
 
 - [States and what each one allows](#states-and-what-each-one-allows)
 - [Finalising (GoBD)](#finalising-gobd)
@@ -101,7 +101,7 @@ Covered: seller and buyer with address and contact (BG-4/5/6/8/9), VAT IDs and t
 
 ## ZUGFeRD / Factur-X (PDF with the XML inside)
 
-*Dokumente → ZUGFeRD-PDF* on a finalised invoice or credit note (or `GET /api/invoices/:id/zugferd`) gives a **hybrid invoice**: the same PDF as the PDF download, with the CII XML embedded the way **ZUGFeRD 2.3 / Factur-X 1.07** describe it. A person reads the PDF, a program (DATEV, lexoffice, sevDesk, the receipts inbox of another HyperLevel …) reads the XML.
+*Dokumente → ZUGFeRD-PDF* on a finalised invoice or credit note (or `GET /api/invoices/:id/zugferd`) gives a **hybrid invoice**: the same PDF as the PDF download, with the CII XML embedded the way **ZUGFeRD 2.3 / Factur-X 1.07** describe it. A person reads the PDF, a program (DATEV, lexoffice, sevDesk, the receipts inbox of another NeatoOS …) reads the XML.
 
 | | |
 | --- | --- |
@@ -109,10 +109,10 @@ Covered: seller and buyer with address and contact (BG-4/5/6/8/9), VAT IDs and t
 | XML | The CII generator and the own validator of the XRechnung (profile `en16931` relaxes only the XRechnung-only rules). Same data requirements – a missing seller phone number or IBAN answers `422` with the list. Checked in development against the Factur-X 1.07 EN 16931 XSD. |
 | Attachment | Embedded file stream `/Subtype text/xml` (compressed, `/Params` with size, MD5 and date), file specification with `/AFRelationship /Alternative`, the `EmbeddedFiles` name tree and the `/AF` array on the catalog. |
 | Metadata | XMP with `pdfaid:part 3` / `conformance B`, Dublin Core, the Factur-X PDF/A extension schema and `fx:DocumentType INVOICE`, `fx:DocumentFileName`, `fx:Version 1.0`, `fx:ConformanceLevel` (`EN 16931` or `XRECHNUNG`); an Info dictionary with the same title, author, subject and dates; a document ID. |
-| Colour | An OutputIntent `GTS_PDFA1` with an **sRGB ICC profile** (written by HyperLevel, ICC v2, no binary file in the repository). |
+| Colour | An OutputIntent `GTS_PDFA1` with an **sRGB ICC profile** (written by NeatoOS, ICC v2, no binary file in the repository). |
 | Archive | Every generated file goes into the invoice archive (`kind: zugferd`, SHA-256, retention 8 years; identical bytes once) with an audit entry `zugferd.generated`. |
 
-The file is made by a small post-processing step on HyperLevel's own PDF writer (it reads the PDF's cross-reference table and writes it again as one PDF 1.7 revision) – **no PDF library and no new dependency**.
+The file is made by a small post-processing step on NeatoOS's own PDF writer (it reads the PDF's cross-reference table and writes it again as one PDF 1.7 revision) – **no PDF library and no new dependency**.
 
 **Sending.** *Einstellungen → Rechnungen → ZUGFeRD-PDF statt einfachem PDF anhängen* (`attach_zugferd`, **off by default**) puts the hybrid PDF (profile EN 16931) into the invoice e-mail instead of the plain PDF and archives exactly that file. If the e-invoice cannot be made (data missing), the mail goes out with the plain PDF and the trail notes `zugferd.attach_skipped`. `POST /api/invoices/:id/send` takes `attach_zugferd: true | false` per call; an explicit `true` refuses with `422` instead of falling back.
 
@@ -122,12 +122,12 @@ The file is made by a small post-processing step on HyperLevel's own PDF writer 
 
 | From | What |
 | --- | --- |
-| 1 Jan 2025 | **Every business must be able to receive** e-invoices in the EN 16931 format (XRechnung, ZUGFeRD ≥ 2.0.1 EN16931/Extended). HyperLevel reads them in the receipts inbox ([backoffice.md](backoffice.md)). A plain PDF counts as a *sonstige Rechnung* and may still be issued during the transition. |
+| 1 Jan 2025 | **Every business must be able to receive** e-invoices in the EN 16931 format (XRechnung, ZUGFeRD ≥ 2.0.1 EN16931/Extended). NeatoOS reads them in the receipts inbox ([backoffice.md](backoffice.md)). A plain PDF counts as a *sonstige Rechnung* and may still be issued during the transition. |
 | 2025 – 2026 | Transition: paper and other formats (PDF) remain allowed for issuing, if the receiver agrees. |
 | 1 Jan 2027 | **Issuing** an e-invoice is mandatory for businesses with a **prior-year turnover above 800,000 €**. |
 | 1 Jan 2028 | Mandatory for **all** domestic B2B invoices. |
 
-Exceptions: invoices up to 250 € (*Kleinbetragsrechnung*), tickets, and invoices of **Kleinunternehmer (§ 19 UStG)** do not have to be e-invoices (they may be, and HyperLevel can produce them). B2C invoices are not covered. Details and edge cases (see the BMF letters on the e-invoice): ask your tax advisor.
+Exceptions: invoices up to 250 € (*Kleinbetragsrechnung*), tickets, and invoices of **Kleinunternehmer (§ 19 UStG)** do not have to be e-invoices (they may be, and NeatoOS can produce them). B2C invoices are not covered. Details and edge cases (see the BMF letters on the e-invoice): ask your tax advisor.
 
 ## PDF and GiroCode
 
@@ -195,6 +195,6 @@ Every invoice in the API carries `state`, `state_label`, `open_cents` and `days_
 - **VIES** is the simple lookup, not the *qualified confirmation* (qualifizierte Bestätigungsabfrage with proof for the tax office); do that at the BZSt if a dispute is likely.
 - **Rounding.** VAT per rate is the EN 16931 way; some accounting programs round per line. A receiver that recomputes per line can see a one-cent difference on invoices with many lines – the document is correct as stated.
 - **Paid in part, credited for the rest.** Such an invoice has nothing open but keeps the status *sent* (state *offen*): it is no longer dunned, counted as overdue or offered for payment, but it is not closed either. Whether it should become *paid* (what happens when the payment comes last) depends on how revenue should count credit notes that are not refunded – open for a decision.
-- **Corrections.** HyperLevel offers Storno plus a new invoice, and partial credit notes. A correction of a *Kleinunternehmer* invoice that wrongly showed VAT (§ 14c UStG) needs a tax advisor.
+- **Corrections.** NeatoOS offers Storno plus a new invoice, and partial credit notes. A correction of a *Kleinunternehmer* invoice that wrongly showed VAT (§ 14c UStG) needs a tax advisor.
 - **Verfahrensdokumentation.** The app helps with the technical part (immutability, audit trail, archive); the process documentation and the retention of the backups are yours.
 - Open for your tax advisor: whether the *Leistungsdatum* default "same as the invoice date" is acceptable in your cases; the e-invoice transition rules for your turnover; the retention of the XRechnung as the "original" (the XML is the original, the PDF a visualisation).

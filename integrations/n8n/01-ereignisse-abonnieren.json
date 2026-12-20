@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: REST-Hook abonnieren",
+  "name": "NeatoOS: REST-Hook abonnieren",
   "nodes": [
     {
       "parameters": {},
@@ -34,7 +34,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "NeatoOS API"
         }
       },
       "notes": "target_url = Produktions-URL des Webhook-Knotens aus Vorlage 02; event = ein Auslöser aus GET /api/hooks/triggers",

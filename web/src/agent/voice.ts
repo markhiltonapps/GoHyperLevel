@@ -3,7 +3,7 @@ import { getLocale, tr } from '../i18n';
 
 /**
  * Voice in the browser, Android WebView and PWA: recording with MediaRecorder (→ the server's speech to text, see
- * modules/voice.ts), playing spoken replies and cleaning text for speech. Used by the HyperLevel Agent panel
+ * modules/voice.ts), playing spoken replies and cleaning text for speech. Used by the NeatoOS Agent panel
  * (push-to-talk, read aloud) and by Einstellungen → Stimme (microphone test). No dependencies; every function
  * degrades quietly where the browser has no microphone or no MediaRecorder.
  */

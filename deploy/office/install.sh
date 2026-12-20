@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Installs the optional Office engines (headless command-line programs) and browser editors (static WebAssembly sites) for
-# HyperLevel's Office area from the pinned upstream releases in versions.env – downloaded from GitHub, checked against the pinned
-# sha256, unpacked. Nothing of it is part of HyperLevel's repository or image; see docs/office.md and THIRD-PARTY.md.
+# NeatoOS's Office area from the pinned upstream releases in versions.env – downloaded from GitHub, checked against the pinned
+# sha256, unpacked. Nothing of it is part of NeatoOS's repository or image; see docs/office.md and THIRD-PARTY.md.
 #
 #   deploy/office/install.sh --web-dir /opt/office/web --bin-dir /opt/office/bin
 #   deploy/office/install.sh --only bin --bin-dir /opt/office/bin      # engines only (agent reads/edits, PDF export)
 #   deploy/office/install.sh --only web --web-dir /opt/office/web --kinds docx,pdf
 #
-# Then: PGHL_OFFICE_DIR=/opt/office/web PGHL_OFFICE_BIN_DIR=/opt/office/bin (HyperLevel reads them at every call – no restart needed).
+# Then: PGHL_OFFICE_DIR=/opt/office/web PGHL_OFFICE_BIN_DIR=/opt/office/bin (NeatoOS reads them at every call – no restart needed).
 #
 # Needs: bash, curl, unzip, tar, sha256sum (or shasum); optional gzip/brotli (precompressed .gz/.br next to the large files,
-# HyperLevel serves them when the browser accepts them). Linux x86_64 or aarch64 for the engines (glibc ≥ 2.35 – Debian 12,
+# NeatoOS serves them when the browser accepts them). Linux x86_64 or aarch64 for the engines (glibc ≥ 2.35 – Debian 12,
 # Ubuntu 22.04 or newer; not Alpine/musl, see the Dockerfile).
 set -euo pipefail
 
@@ -64,7 +64,7 @@ fetch() {
   fi
 }
 
-# precompress DIR: .gz/.br next to the big text and wasm files, with the same mtime (HyperLevel ignores stale siblings)
+# precompress DIR: .gz/.br next to the big text and wasm files, with the same mtime (NeatoOS ignores stale siblings)
 precompress() {
   local f
   for f in "$1"/*.wasm "$1"/*.js; do
@@ -90,7 +90,7 @@ install_web() {
   rm -rf "$WEB_DIR/$kind.new" "$WEB_DIR/$kind.old"
   cp -R "$site" "$WEB_DIR/$kind.new"
   printf '%s %s\n' "$name-web" "$ver" > "$WEB_DIR/$kind.new/VERSION.txt"
-  # swap in one step: a running HyperLevel never serves a half-copied editor
+  # swap in one step: a running NeatoOS never serves a half-copied editor
   [ -d "$WEB_DIR/$kind" ] && mv "$WEB_DIR/$kind" "$WEB_DIR/$kind.old"
   mv "$WEB_DIR/$kind.new" "$WEB_DIR/$kind"
   rm -rf "$WEB_DIR/$kind.old"

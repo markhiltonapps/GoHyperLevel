@@ -1,6 +1,6 @@
-# HyperLevel für Zapier
+# NeatoOS für Zapier
 
-Private Zapier-App (Zapier Platform CLI) für eine selbst gehostete HyperLevel-Installation. Nichts davon wird automatisch veröffentlicht – du entscheidest, ob und wann du `zapier push` ausführst.
+Private Zapier-App (Zapier Platform CLI) für eine selbst gehostete NeatoOS-Installation. Nichts davon wird automatisch veröffentlicht – du entscheidest, ob und wann du `zapier push` ausführst.
 
 ## Was drin ist
 
@@ -11,7 +11,7 @@ Private Zapier-App (Zapier Platform CLI) für eine selbst gehostete HyperLevel-I
 | Aktionen | Kontakt anlegen/aktualisieren, Kontakt aktualisieren, Tag hinzufügen/entfernen, Opportunity anlegen, Opportunity verschieben, Aufgabe anlegen, Notiz hinzufügen, Nachricht senden, Rechnungsentwurf anlegen |
 | Suchen | Kontakt finden (auch „finden oder anlegen“), Opportunity finden |
 
-Zapier abonniert beim Einschalten eines Zaps `POST /api/hooks` mit seiner Ziel-URL und bestellt beim Ausschalten per `DELETE /api/hooks/<id>` ab. Die Abos und jede Zustellung siehst du in HyperLevel unter **Einstellungen → API & Webhooks** (Zustell-Protokoll). Beispieldaten für „Test trigger“ kommen aus `GET /api/hooks/triggers/<auslöser>/sample` (die letzten echten Ereignisse, sonst ein Muster).
+Zapier abonniert beim Einschalten eines Zaps `POST /api/hooks` mit seiner Ziel-URL und bestellt beim Ausschalten per `DELETE /api/hooks/<id>` ab. Die Abos und jede Zustellung siehst du in NeatoOS unter **Einstellungen → API & Webhooks** (Zustell-Protokoll). Beispieldaten für „Test trigger“ kommen aus `GET /api/hooks/triggers/<auslöser>/sample` (die letzten echten Ereignisse, sonst ein Muster).
 
 ## Hochladen (einmalig, als Agentur)
 
@@ -19,12 +19,12 @@ Zapier abonniert beim Einschalten eines Zaps `POST /api/hooks` mit seiner Ziel-U
 cd integrations/zapier
 npm install                 # nur hier, nicht im Hauptprojekt
 npx zapier login            # mit deinem Zapier-Konto
-npx zapier register "HyperLevel"   # legt die private App an (.zapierapprc)
+npx zapier register "NeatoOS"   # legt die private App an (.zapierapprc)
 npm test                    # läuft auch ohne Installation (node --test)
 npx zapier push             # lädt Version 1.0.0 hoch – bleibt privat
 ```
 
-Danach im Zapier-Editor die App „HyperLevel“ wählen, Adresse (z. B. `https://crm.example.com`) und API-Schlüssel eintragen.
+Danach im Zapier-Editor die App „NeatoOS“ wählen, Adresse (z. B. `https://crm.example.com`) und API-Schlüssel eintragen.
 
 - Mitglieder/Kunden einladen: `npx zapier users:add kunde@example.com 1.0.0` oder den Einladungslink aus <https://developer.zapier.com>.
 - Neue Version: `version` in `package.json` erhöhen, `npx zapier push`, dann `npx zapier promote <version>` und ggf. `npx zapier migrate <alt> <neu>`.

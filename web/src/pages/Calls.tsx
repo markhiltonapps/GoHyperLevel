@@ -367,7 +367,7 @@ export function TelephonySettings() {
                       <button
                         className="btn small"
                         onClick={async () => {
-                          if (n.voice_url && !confirmAsk(tx('Diese Nummer zeigt bisher auf {voice_url}. Auf HyperLevel umstellen?', { voice_url: String(n.voice_url) }))) return;
+                          if (n.voice_url && !confirmAsk(tx('Diese Nummer zeigt bisher auf {voice_url}. Auf NeatoOS umstellen?', { voice_url: String(n.voice_url) }))) return;
                           const r = await act(() => api.post(`/api/telephony/numbers/${n.sid}/connect`), tx('Webhooks eingetragen'));
                           if (r) {
                             data.setData(r.settings);

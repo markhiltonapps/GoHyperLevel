@@ -85,8 +85,8 @@ describe('reference data', () => {
   it('describes every field of the schema in the app language', async () => {
     const r = await get('/api/calc/schema');
     fullyTranslated(r);
-    expect(r.de.title).toBe('HyperLevel Gewinnrechner');
-    expect(r.en.title).toBe('HyperLevel profit calculator');
+    expect(r.de.title).toBe('NeatoOS Gewinnrechner');
+    expect(r.en.title).toBe('NeatoOS profit calculator');
     const hosting = (s: any) => s.properties.costs.properties.variable.properties.hosting.properties.per_customer.description;
     expect(hosting(r.de)).toBe('Hosting: pro Kunde und Monat [€/Monat]');
     expect(hosting(r.en)).toBe('Hosting: per customer and month [€/month]');
@@ -249,7 +249,7 @@ describe('dictionary', () => {
   });
 
   it('turns every example text of the presets into the app language (web app, on load)', () => {
-    const SAME = new Set(['Solo', 'Team', 'Premium', 'PayPal', 'HyperLevel Cloud', 'Standard']);
+    const SAME = new Set(['Solo', 'Team', 'Premium', 'PayPal', 'NeatoOS Cloud', 'Standard']);
     const texts = new Set<string>();
     for (const i of [defaultInput(), ...PRESETS.map((p) => presetInput(p.key)!)]) {
       i.pricing.plans.forEach((p) => [p.name, p.note].filter(Boolean).forEach((s) => texts.add(s)));

@@ -1,6 +1,6 @@
 [English](android-app.md) · **Deutsch**
 
-# Android-App „HyperLevel“
+# Android-App „NeatoOS“
 
 Native App für Android 8 (API 26) und neuer. Sie zeigt die komplette Web-App und bringt alles Wichtige auf den
 Home-Bildschirm: 13 Widgets, Schnellaktionen als kleine Dialoge, Mitteilungen ohne Google-Dienste und Updates
@@ -10,12 +10,12 @@ direkt vom eigenen Server. Entwickler-Infos: [android/README.md](../android/READ
 
 1. Auf dem Handy `https://crm.example.com/android` öffnen (Download-Seite mit QR-Code) und die APK laden.
 2. Android fragt einmalig nach „Apps aus dieser Quelle installieren“ – für den Browser erlauben.
-3. HyperLevel öffnen und wie gewohnt anmelden. Die App verbindet sich danach von selbst (Gerät erscheint unter
+3. NeatoOS öffnen und wie gewohnt anmelden. Die App verbindet sich danach von selbst (Gerät erscheint unter
    **Einstellungen → Mein Konto → Geräte (App)**) und fragt nach der Erlaubnis für Mitteilungen.
 
 Neue Versionen lädt der Admin hoch (`PUT /api/mobile/app`, siehe API-Doku). Die App prüft täglich und beim Start,
 zeigt „Update verfügbar“, lädt die APK, prüft die SHA-256-Prüfsumme und startet die Installation. Beim ersten Mal
-erlaubt man HyperLevel „Apps aus dieser Quelle installieren“.
+erlaubt man NeatoOS „Apps aus dieser Quelle installieren“.
 
 ## Die App
 
@@ -100,7 +100,7 @@ zwingen. Ist die App leer, aber startet, bietet sie das Update beim Öffnen an (
 
 ## Widgets
 
-Lange auf den Home-Bildschirm drücken → Widgets → HyperLevel. Beim Hinzufügen wählt man das Projekt („Alle Projekte“
+Lange auf den Home-Bildschirm drücken → Widgets → NeatoOS. Beim Hinzufügen wählt man das Projekt („Alle Projekte“
 oder ein Sub-Account) und je nach Widget weitere Optionen; später über „Widget bearbeiten“ änderbar. Widgets zeigen
 sofort die zuletzt geladenen Daten („vor 3 Min.“), aktualisieren sich im Hintergrund, nach jeder Aktion, beim Öffnen
 der App und über den ↻-Knopf.
@@ -115,13 +115,13 @@ der App und über den ↻-Knopf.
 | Projekte | 3×2 – 5×4 | Alle Projekte mit Website-Status (grün/rot), offenen Aufgaben, ungelesenen Nachrichten |
 | Schnellaktionen | 4×1, 2×2, 4×2 | Kontakt, Aufgabe, Notiz, Anruf, Sprach-Notiz, Rechnung, Posteingang – Auswahl einstellbar |
 | Umsatz | 2×2 – 4×2 | Monat, heute, offene Rechnungen (überfällige), Kurve |
-| Anrufe | 3×2 – 5×3 | Verpasste Anrufe mit Mailbox-Hinweis und Rückruf (Handy oder über HyperLevel/Twilio) |
+| Anrufe | 3×2 – 5×3 | Verpasste Anrufe mit Mailbox-Hinweis und Rückruf (Handy oder über NeatoOS/Twilio) |
 | Bewertungen | 2×2 – 4×2 | Sterne, Anzahl, Veränderung 30 Tage, neue Bewertungen, neueste Bewertung |
 | Sprach-Notiz | 1×1, 2×1 | Ein Tipp, sprechen – wird Aufgabe (mit Fälligkeit) oder Notiz am genannten Kontakt |
 | Zahl | 1×1, 2×1 | Eine Kennzahl nach Wahl mit Trendpfeil (z. B. Leads heute, Umsatz Monat, ungelesen) |
 | Social | 3×2 – 4×3 | Nächste geplante Beiträge mit Zeit und Kanälen |
 
-Abgemeldet zeigen Widgets „In HyperLevel anmelden“, nach einem Widerruf (Passwortwechsel, „Alle abmelden“, Gerät
+Abgemeldet zeigen Widgets „In NeatoOS anmelden“, nach einem Widerruf (Passwortwechsel, „Alle abmelden“, Gerät
 entfernt) „Neu anmelden“ – ein Tipp öffnet die App; ist der Web-Login noch gültig, verbindet sie sich sofort wieder.
 
 ## Mitteilungen
@@ -160,7 +160,7 @@ oben) – neu ist nur der Platz auf der Startseite.
 **Was heute fehlt:** (Server-Seite für die Gray-Label-App mit Server-Suche, nativer Push über das Relay und Branding nach dem Login: [apps.md](apps.md).) Die App fragt beim ersten Start **nicht** nach dem Server. Sie nutzt die beim Bau eingetragene
 Adresse (`-PgohighBaseUrl` bzw. `GOHIGH_BASE_URL`, ohne Angabe `https://crm.example.com`); umstellen lässt sie sich nur
 über die Entwickler-Optionen (siebenmal auf „Version“ tippen). Eine APK, die wirklich für alle funktioniert, braucht einen
-Startbildschirm mit zwei Wegen – „HyperLevel Cloud“ (die eingebaute Adresse) oder „Eigener Server“ (Adresse eingeben,
+Startbildschirm mit zwei Wegen – „NeatoOS Cloud“ (die eingebaute Adresse) oder „Eigener Server“ (Adresse eingeben,
 die App prüft `GET /api/version` und speichert sie in `AppSettings.baseUrl`) – und den Hinweis, dass App Links nur für die
 eingebaute Domain gelten (`/.well-known/assetlinks.json` nennt das Zertifikat dieses Builds). Bis es den gibt:
 

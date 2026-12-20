@@ -38,7 +38,7 @@ A click on the notification opens the matching page (and switches to the right s
 
 ## Android app
 
-Besides the web app there is a native Android app (package `org.gohigh.android` – your own package ID if you build it yourself –, name and colors from the branding, e.g. “HyperLevel”). It shows the inbox, tasks, appointments, deals, calls, figures and projects of **all** sub-accounts you have access to, brings home screen widgets and reports news as notifications. Everything else it opens as a web view of this interface.
+Besides the web app there is a native Android app (package `org.gohigh.android` – your own package ID if you build it yourself –, name and colors from the branding, e.g. “NeatoOS”). It shows the inbox, tasks, appointments, deals, calls, figures and projects of **all** sub-accounts you have access to, brings home screen widgets and reports news as notifications. Everything else it opens as a web view of this interface.
 
 ### Installing
 

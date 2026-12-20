@@ -91,7 +91,7 @@ function errorText(status: number, j: any): string {
 }
 
 /** Headers that mark a request as made with the account holder present (no daily limit at the bank). */
-export const psuHeaders = (ip: string, userAgent: string): Record<string, string> => (ip ? { 'Psu-Ip-Address': ip, 'Psu-User-Agent': userAgent.slice(0, 300) || 'HyperLevel' } : {});
+export const psuHeaders = (ip: string, userAgent: string): Record<string, string> => (ip ? { 'Psu-Ip-Address': ip, 'Psu-User-Agent': userAgent.slice(0, 300) || 'NeatoOS' } : {});
 
 export function ebClient(f: typeof fetch, c: EbCreds) {
   const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {

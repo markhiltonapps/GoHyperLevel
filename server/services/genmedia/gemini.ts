@@ -33,9 +33,30 @@ export function geminiAuth(conn: AdapterCtx['conn']) {
   return authFor({ ...conn, headers, authStyle: 'header:x-goog-api-key' }, 'header:x-goog-api-key');
 }
 
-const call = (ctx: AdapterCtx, path: string, body: unknown, timeoutMs = 180_000) => {
+/**
+ * Google retires models and then answers 404 "This model models/X is no longer available … use models/Y". Such an answer names
+ * the successor, so the call is repeated once with it and the swap is remembered – a saved connection keeps working without
+ * anyone editing its model.
+ */
+const retired = new Map<string, string>();
+export function successorOf(message: string): string | null {
+  const m = /no longer available[\s\S]*?\bmodels\/([\w.-]+[\w])/i.exec(message);
+  return m ? m[1] : null;
+}
+const call = async (ctx: AdapterCtx, path: string, body: unknown, timeoutMs = 180_000): Promise<any> => {
   const { headers } = geminiAuth(ctx.conn);
-  return jsonCall(ctx.fetch, 'POST', `${base(ctx)}/${path}`, headers, body, timeoutMs, 'Gemini');
+  const pm = /^models\/([^:]+)(:.*)$/.exec(path);
+  const swapped = pm && retired.get(pm[1]);
+  const go = (p: string) => jsonCall(ctx.fetch, 'POST', `${base(ctx)}/${p}`, headers, body, timeoutMs, 'Gemini');
+  if (pm && swapped) return go(`models/${swapped}${pm[2]}`);
+  try {
+    return await go(path);
+  } catch (e: any) {
+    const next = pm && successorOf(String(e?.message ?? ''));
+    if (!pm || !next || next === pm[1]) throw e;
+    retired.set(pm[1], next);
+    return go(`models/${next}${pm[2]}`);
+  }
 };
 
 /** inlineData parts of a generateContent answer. */
@@ -98,6 +119,7 @@ export const geminiAdapter: Adapter = {
       { id: 'lyria-3.5', label: 'Lyria 3.5' },
     ],
     stt: [
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Transkription)' },
       { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Transkription)' },
       { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Transkription)' },
     ],

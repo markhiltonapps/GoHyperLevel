@@ -1,6 +1,6 @@
 # Performance and sizing
 
-What makes HyperLevel fast, how we measure it, what a server needs, and the rules new modules follow so the
+What makes NeatoOS fast, how we measure it, what a server needs, and the rules new modules follow so the
 numbers stay where they are. Everything below was measured on one small VM-class machine with a single
 Node process (the app is single-threaded) – your numbers will differ, the ratios will not.
 
@@ -142,7 +142,7 @@ requests over the threshold per route.
 
 ## Sizing guide
 
-HyperLevel is one Node process with one SQLite file: it uses one core for requests, so a faster core helps more than
+NeatoOS is one Node process with one SQLite file: it uses one core for requests, so a faster core helps more than
 more cores, and you scale **up**, not out. What we saw with the data set above (200 MB database):
 
 | Load | Fits on | Notes |

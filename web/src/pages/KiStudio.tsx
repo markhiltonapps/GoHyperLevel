@@ -203,7 +203,7 @@ function Generator({ cap, meta, prefill, onStarted }: { cap: Capability; meta: G
           <Field label={tx('Endpunkt')} hint={tx('z. B. /api/v1/veo/generate oder /api/v1/jobs/createTask')}>
             <Input value={f.kie_endpoint} onChange={(v) => set({ kie_endpoint: v })} placeholder={tx('/api/v1/jobs/createTask')} />
           </Field>
-          <Field label={tx('JSON-Body')} hint={tx('callBackUrl setzt HyperLevel selbst')}>
+          <Field label={tx('JSON-Body')} hint={tx('callBackUrl setzt NeatoOS selbst')}>
             <Textarea className="mono" rows={5} value={f.kie_body} onChange={(v) => set({ kie_body: v })} placeholder={tx('{\n  "model": "google/nano-banana",\n  "input": { "prompt": "…" }\n}')} />
           </Field>
           <Field label={tx('Abfrage-Pfad (optional)')} hint={tx('Standard: /api/v1/jobs/recordInfo bzw. …/record-info')}>
@@ -502,7 +502,7 @@ function Templates({ meta, onChange }: { meta: GenMeta | undefined; onChange: ()
       <div className="card">
         <h2>{tx('Jeder andere Anbieter – ohne Code')}</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          {tx('Eine HTTP-Vorlage beschreibt, wie HyperLevel einen Dienst aufruft: Adresse, Kopfzeilen und ein JSON-Body mit Platzhaltern wie')} <code>{'{{prompt}}'}</code>, <code>{'{{aspect_ratio}}'}</code>, <code>{'{{image_url}}'}</code> {tx('oder')} <code>{'{{params.x}}'}</code>{tx(', wo die Datei-URL in der Antwort steht und – bei asynchronen Diensten – wie der Status abgefragt wird. Den Schlüssel trägst du als Verbindung „Eigener Anbieter (HTTP)“ unter Einstellungen → KI-Anbieter (BYOK) ein.')}
+          {tx('Eine HTTP-Vorlage beschreibt, wie NeatoOS einen Dienst aufruft: Adresse, Kopfzeilen und ein JSON-Body mit Platzhaltern wie')} <code>{'{{prompt}}'}</code>, <code>{'{{aspect_ratio}}'}</code>, <code>{'{{image_url}}'}</code> {tx('oder')} <code>{'{{params.x}}'}</code>{tx(', wo die Datei-URL in der Antwort steht und – bei asynchronen Diensten – wie der Status abgefragt wird. Den Schlüssel trägst du als Verbindung „Eigener Anbieter (HTTP)“ unter Einstellungen → KI-Anbieter (BYOK) ein.')}
         </p>
         {!custom.length && <p className="muted small">{tx('Noch keine Verbindung vom Typ „Eigener Anbieter“ – Vorlagen kannst du trotzdem schon anlegen.')}</p>}
         <div className="actions">

@@ -1,6 +1,6 @@
 # XR: Raum-Modus, Arbeitsfläche and boards in the headset
 
-HyperLevel is built to be used with eyes and a pinch, with controllers, and on the huge virtual screens of display glasses. XR is
+NeatoOS is built to be used with eyes and a pinch, with controllers, and on the huge virtual screens of display glasses. XR is
 three things that work together and one that makes them installable:
 
 | Part | What it is | Where |
@@ -10,7 +10,7 @@ three things that work together and one that makes them installable:
 | **In XR öffnen** | A Living Board as floating panels on a curved wall, a Canvas as a large plane, in a WebXR session or – without WebXR – as a 3D preview in the browser; grab and move, push-to-talk to the board | the button on a board and on a canvas |
 | **Installable** | The web app manifest asks for its own window and large launcher icons | `/manifest.webmanifest`, `icon-1024.png` |
 
-Nothing here needs a setting by the self-hoster, a new service or a new npm package. WebXR needs a **secure context**: serve HyperLevel
+Nothing here needs a setting by the self-hoster, a new service or a new npm package. WebXR needs a **secure context**: serve NeatoOS
 over HTTPS (or open it on `localhost`).
 
 ## What was tested, and what was not
@@ -206,7 +206,7 @@ You do not need a headset to test.
 1. **Browser preview:** open a board, press *3D-Vorschau* – the same scene, mouse orbit, grab with the mouse, wheel for distance. Works in any
    browser with WebGL2.
 2. **Immersive Web Emulator** (Meta's browser extension for Chrome/Edge, also on the Chrome Web Store as “Immersive Web Emulator”): install
-   it, open DevTools → *WebXR*, pick a device (Meta Quest 3), reload HyperLevel on `localhost` or HTTPS, open a board, press *In XR öffnen* → *In XR starten*, and
+   it, open DevTools → *WebXR*, pick a device (Meta Quest 3), reload NeatoOS on `localhost` or HTTPS, open a board, press *In XR öffnen* → *In XR starten*, and
    drive the emulated controllers from the DevTools panel (trigger = `select`).
 3. **Quest on the desk:** `adb reverse tcp:4700 tcp:4700` and open `http://localhost:4700/app` in the Quest Browser (localhost counts as secure);
    debug with `chrome://inspect`.

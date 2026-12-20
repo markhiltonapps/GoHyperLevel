@@ -116,7 +116,7 @@ Herramienta `ghl_ai_suggest_reply` (`conversation_id` o `contact_id`, opcionalme
 - **Límite mensual:** una vez alcanzado, el asistente rechaza más llamadas (mensaje en la bandeja de entrada y en el registro del workflow; el bot de chat pasa la conversación al equipo).
 - **Prompt caching:** las reglas fijas y el conocimiento están al principio del prompt del sistema y se guardan en caché; las peticiones repetidas pagan solo una fracción por ello (visible como “de ellas desde caché”).
 - **Secretos:** antes de enviar, se eliminan de todos los textos las claves de API, los tokens, las contraseñas (“Passwort: …”), los números de tarjeta y los IBAN; los campos personalizados con nombres como `passwort`, `token`, `iban`, `zugang` no se envían en absoluto.
-- Los **errores** de Anthropic (clave no válida, límite de peticiones, sobrecarga, petición rechazada) aparecen como un mensaje de error de HyperLevel; en caso de sobrecarga, reintenta una vez.
+- Los **errores** de Anthropic (clave no válida, límite de peticiones, sobrecarga, petición rechazada) aparecen como un mensaje de error de NeatoOS; en caso de sobrecarga, reintenta una vez.
 - Para Sonnet 5.5 y Opus 5.5 está activado el fallback del lado del servidor de Anthropic ante rechazos por seguridad (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`); si la cuenta no conoce la beta, reintenta sin ella.
 
 ## API

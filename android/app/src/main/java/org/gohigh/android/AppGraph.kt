@@ -38,7 +38,7 @@ class AppGraph(
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    val userAgent = "HyperLevel-Android/${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+    val userAgent = "NeatoOS-Android/${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
 
     /** Last failed API calls, attached to bug reports. */
     val apiErrors = ApiErrorLog(clock = clock)

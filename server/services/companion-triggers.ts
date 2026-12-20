@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 /**
  * Ereignis-Auslöser des Companions (docs/living-boards.md#ereignis-ausloser) – pure: the trigger registry, each trigger's words and
  * next action, and the routing rules (speak now / card / push / digest, rate limit, quiet hours). modules/companion-live.ts listens to
@@ -6,7 +7,7 @@
  * what to say and where it goes. No database, no app – unit-tested in tests/companion-live.test.ts.
  *
  * Words for people may name a contact (they are spoken to the person who may see that record); a next action's prompt for the
- * HyperLevel Agent never carries third-party text – the record travels as the agent's selected entity, like the briefing's steps.
+ * NeatoOS Agent never carries third-party text – the record travels as the agent's selected entity, like the briefing's steps.
  */
 
 export type TriggerPriority = 'interrupt' | 'digest';
@@ -88,7 +89,7 @@ export function isDuplicate(trigger: string, key: string, seen: Map<string, numb
 export interface NextAction {
   /** the button and what the companion offers */
   label: string;
-  /** for the HyperLevel Agent – never third-party text */
+  /** for the NeatoOS Agent – never third-party text */
   prompt?: string;
   /** or a page */
   url?: string;
@@ -111,7 +112,7 @@ const clip = (s: unknown, n: number) => {
 const personOf = (c: any) => clip([c?.first_name, c?.last_name].filter(Boolean).join(' ') || c?.name || c?.company || c?.email || c?.phone || '', 60);
 const euro = (cents: number, lang: Lang, cur = 'EUR') => {
   try {
-    return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { style: 'currency', currency: cur || 'EUR', maximumFractionDigits: 0 }).format((Number(cents) || 0) / 100);
+    return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { style: 'currency', currency: cur || defaultCurrency(), maximumFractionDigits: 0 }).format((Number(cents) || 0) / 100);
   } catch {
     return `${Math.round((Number(cents) || 0) / 100)} ${cur}`;
   }

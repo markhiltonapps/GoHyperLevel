@@ -20,7 +20,7 @@ fun testApi(server: MockWebServer, token: () -> String? = { "ghm_test" }, onUnau
         http = OkHttpClient.Builder().readTimeout(5, TimeUnit.SECONDS).build(),
         baseUrl = { server.url("/").toString() },
         token = token,
-        userAgent = "HyperLevel-Test",
+        userAgent = "NeatoOS-Test",
         appVersion = "1.0.0 (1)",
         onUnauthorized = onUnauthorized,
     )

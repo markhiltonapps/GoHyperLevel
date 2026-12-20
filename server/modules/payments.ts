@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { cached } from '../core/cache.js';
@@ -284,7 +285,7 @@ export function createInvoice(app: App, locationId: string, input: Record<string
   const mode: TaxMode = isTaxMode(input.tax_mode) ? input.tax_mode : s.tax_mode;
   const items = cleanItems(input.items, s.tax_rate, mode);
   if (input.contact_id && !getContact(app, locationId, input.contact_id)) throw bad('Kontakt nicht gefunden');
-  if (kind === 'invoice' && str(input.number, 'Nummer')) throw bad('Rechnungsnummern vergibt HyperLevel beim Festschreiben – fortlaufend und ohne Lücken');
+  if (kind === 'invoice' && str(input.number, 'Nummer')) throw bad('Rechnungsnummern vergibt NeatoOS beim Festschreiben – fortlaufend und ohne Lücken');
   const legal = cleanLegalFields({ ...input, tax_mode: mode }, { tax_mode: mode, tax_note: '' });
   if (legal.tax_note === undefined) legal.tax_note = mode === 'standard' ? '' : TAX_MODES[mode].note;
   if (legal.inv_type && legal.inv_type !== 'standard' && kind !== 'invoice') throw bad('Abschlags- und Schlussrechnungen gibt es nur bei Rechnungen');
@@ -299,7 +300,7 @@ export function createInvoice(app: App, locationId: string, input: Record<string
     contact_id: input.contact_id || null,
     title: str(input.title, 'Titel', { max: 300 }),
     items,
-    currency: /^[A-Z]{3}$/.test(input.currency ?? '') ? input.currency : 'EUR',
+    currency: /^[A-Z]{3}$/.test(input.currency ?? '') ? input.currency : defaultCurrency(),
     ...t,
     status: 'draft',
     notes: str(input.notes, 'Hinweise', { max: 5000 }),
@@ -591,7 +592,7 @@ export const paymentsModule: Module = {
         name: str(ctx.body.name, 'Name', { required: true, max: 200 }),
         description: str(ctx.body.description, 'Beschreibung', { max: 5000 }),
         price_cents: Math.round(num(ctx.body.price_cents)),
-        currency: /^[A-Z]{3}$/.test(ctx.body.currency ?? '') ? ctx.body.currency : 'EUR',
+        currency: /^[A-Z]{3}$/.test(ctx.body.currency ?? '') ? ctx.body.currency : defaultCurrency(),
         tax_rate: ctx.body.tax_rate === undefined || ctx.body.tax_rate === '' ? null : num(ctx.body.tax_rate),
         recurring: ['month', 'year'].includes(ctx.body.recurring) ? ctx.body.recurring : null,
         payment_link: str(ctx.body.payment_link, 'Zahlungslink', { max: 1000 }) || null,

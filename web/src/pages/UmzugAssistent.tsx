@@ -9,7 +9,7 @@ import './umzug.css';
 import { useT } from '../i18n';
 
 /**
- * Umzug zu HyperLevel: vom bisherigen Tool (Mailchimp bis sevDesk, die Liste kommt aus der Registry des Servers) hierher –
+ * Umzug zu NeatoOS: vom bisherigen Tool (Mailchimp bis sevDesk, die Liste kommt aus der Registry des Servers) hierher –
  * Quelle wählen → verbinden oder Datei hochladen → Vorschau mit Zuordnung → Probelauf → Import als Hintergrundjob → Bericht und Rückgängig.
  */
 
@@ -46,7 +46,7 @@ export function UmzugAssistent({ embedded }: { embedded?: boolean }) {
   const session = useSession();
   const [target, setTarget] = useState(session.locationId);
   const targetName = session.locations.find((l) => l.id === target)?.name ?? '';
-  const brand = session.branding?.name || 'HyperLevel';
+  const brand = session.branding?.name || 'NeatoOS';
   return (
     <div className="um-page" data-tour="um-page">
       {embedded ? (
@@ -266,7 +266,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
             </div>
             {existing.length > 0 && (
               <p className="muted small um-existing">
-                {t('Aus früheren Umzügen kennt HyperLevel schon:')} {existing.map(([k, n]) => `${n} ${t(EXISTING_LABELS[k] ?? k)}`).join(', ')}{t('. Die werden aktualisiert – nichts wird doppelt angelegt.')}
+                {t('Aus früheren Umzügen kennt NeatoOS schon:')} {existing.map(([k, n]) => `${n} ${t(EXISTING_LABELS[k] ?? k)}`).join(', ')}{t('. Die werden aktualisiert – nichts wird doppelt angelegt.')}
               </p>
             )}
           </div>

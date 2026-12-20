@@ -4,7 +4,7 @@ import { walkBlocks } from './site-layout.js';
 
 /**
  * Pictures for sites the AI writes (docs/site-ai.md#pictures): the AI describes a photo in an `image` block (`prompt`, `alt`), and
- * HyperLevel makes it with the sub-account's own image provider (KI-Studio, services/genmedia). A new AI site queues its pictures
+ * NeatoOS makes it with the sub-account's own image provider (KI-Studio, services/genmedia). A new AI site queues its pictures
  * in the background – each finished job puts its picture into its block (target `site_image`, engine.ts → applyTarget). A page or
  * section command waits for them, because its blocks go into the editor and are not saved yet.
  */

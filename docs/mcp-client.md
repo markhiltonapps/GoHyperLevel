@@ -1,16 +1,16 @@
 # External MCP servers (MCP client)
 
-HyperLevel is an MCP **server** (`/mcp`, [api.md](api.md#mcp-server)) – and also an MCP **client**: an
-admin adds any remote MCP server, HyperLevel reads its tools, the admin enables single tools, and HyperLevel
+NeatoOS is an MCP **server** (`/mcp`, [api.md](api.md#mcp-server)) – and also an MCP **client**: an
+admin adds any remote MCP server, NeatoOS reads its tools, the admin enables single tools, and NeatoOS
 calls them server-side. This is the most general connector: everything that speaks MCP (GitHub,
 Notion, Linear, Atlassian, Zapier, Make, Stripe, Supabase, Sentry, Cloudflare, a self-hosted
 [AnythingMCP](https://github.com/HelpCode-ai/anythingmcp) gateway in front of your ERP …) becomes
 available in
 
 1. the workflow action **„MCP-Werkzeug ausführen“**,
-2. the **HyperLevel Agent** (and every other consumer of `app.services.agentToolSources`),
-3. optionally HyperLevel's own **`/mcp`**, re-exposed as `ext_<server>_<tool>` – one HyperLevel connection in
-   Claude or Codex gives access to everything, scoped and logged by HyperLevel.
+2. the **NeatoOS Agent** (and every other consumer of `app.services.agentToolSources`),
+3. optionally NeatoOS's own **`/mcp`**, re-exposed as `ext_<server>_<tool>` – one NeatoOS connection in
+   Claude or Codex gives access to everything, scoped and logged by NeatoOS.
 
 ## Where
 
@@ -20,7 +20,7 @@ available in
   server that connects per sub-account or per user has its own „Verbinden“ there).
 
 Each server: name, URL, transport, sign-in, tools checklist, switches **Im KI-Agenten** (default on)
-and **Über HyperLevels /mcp** (default off), a try-out box and the log of the last calls.
+and **Über NeatoOS’ /mcp** (default off), a try-out box and the log of the last calls.
 
 ## Presets
 
@@ -47,7 +47,7 @@ Vendors move endpoints – every preset links its docs; check them if a test fai
   `Accept: application/json, text/event-stream`; JSON or SSE answers; `Mcp-Session-Id` and
   `MCP-Protocol-Version` on every request after `initialize`; `DELETE` ends the session.
 - **HTTP+SSE fallback** (2024-11-05): when the POST is answered with 400/404/405 (or the transport is set
-  to „SSE“), HyperLevel opens the event stream, waits for the `endpoint` event (same origin only) and posts
+  to „SSE“), NeatoOS opens the event stream, waits for the `endpoint` event (same origin only) and posts
   the messages there.
 - One session per operation (`initialize` → call → close). Server-initiated requests (sampling,
   elicitation) are not supported and ignored.
@@ -56,8 +56,8 @@ Vendors move endpoints – every preset links its docs; check them if a test fai
 
 - **None.**
 - **Token / API key:** stored sealed (AES-256-GCM), shown only as „gespeichert …1234“. Header
-  `Authorization` (HyperLevel adds `Bearer `) or any other header name (e.g. `X-API-Key`).
-- **OAuth 2.1** (MCP authorization spec): HyperLevel probes the server, reads the
+  `Authorization` (NeatoOS adds `Bearer `) or any other header name (e.g. `X-API-Key`).
+- **OAuth 2.1** (MCP authorization spec): NeatoOS probes the server, reads the
   **protected-resource metadata** (RFC 9728, from the 401's `resource_metadata` or
   `/.well-known/oauth-protected-resource[/path]`), then the **authorization-server metadata**
   (RFC 8414, OpenID Connect fallback; servers without metadata fall back to `/authorize`, `/token`,
@@ -65,7 +65,7 @@ Vendors move endpoints – every preset links its docs; check them if a test fai
   public client) – or uses a client id/secret you enter – and sends the browser to the authorization
   endpoint with **PKCE S256**, `state` (signed, single use, bound to the login session) and the
   **resource indicator** (RFC 8707). The callback is `https://<your-gohigh>/mcp-client/oauth/callback`
-  (enter it when you register an OAuth app by hand). Access and refresh tokens are sealed; HyperLevel
+  (enter it when you register an OAuth app by hand). Access and refresh tokens are sealed; NeatoOS
   refreshes them shortly before they expire and once after a 401 (rotating refresh tokens are handled;
   parallel refreshes are merged). A dead refresh token removes the connection and asks for „neu
   verbinden“. Servers that refuse S256 or publish non-https endpoints are refused.
@@ -82,7 +82,7 @@ Vendors move endpoints – every preset links its docs; check them if a test fai
 - Only **enabled** tools run – for every caller (workflow, agent, `/mcp`, REST). Arguments are rendered
   (merge fields) and checked against the tool's schema (required fields, types, enums) before the call.
 - **Rug-pull protection:** each enabled tool is stored with a hash of its name, description and schema.
-  When a reload shows a changed definition (or the tool is gone), HyperLevel switches it off and flags it
+  When a reload shows a changed definition (or the tool is gone), NeatoOS switches it off and flags it
   „geändert – bitte prüfen“ until an admin enables it again.
 - Tool names must match `[A-Za-z0-9_.-/]{1,128}`; descriptions are cut to 2000 characters and stripped of
   control/bidi characters; schemas above 16 KB are replaced by a generic object.
@@ -90,7 +90,7 @@ Vendors move endpoints – every preset links its docs; check them if a test fai
 ## Safety
 
 - **SSRF:** every request (MCP calls, metadata, registration, token endpoint, SSE stream) goes through
-  HyperLevel's guard (`safeFetch` / the same DNS check for the stream): private, loopback, link-local and
+  NeatoOS's guard (`safeFetch` / the same DNS check for the stream): private, loopback, link-local and
   metadata addresses are refused unless an **agency admin** ticked **„Internes Netz erlauben“** for that
   server. Tokens – also custom API-key headers – never follow a redirect to another origin. URLs are
   stored sealed (some, like Zapier's personal URLs, contain keys); the UI shows them masked.
@@ -100,7 +100,7 @@ Vendors move endpoints – every preset links its docs; check them if a test fai
   `untrusted`, wrapped again in `<tool_output trust="untrusted">`; a call to an external tool taints the
   run, so later sensitive actions need a confirmation. Tool descriptions get the prefix
   `[Externer MCP-Server „…“]`.
-- **HyperLevel Agent classes:** an external tool is **read** only when the server marks it
+- **NeatoOS Agent classes:** an external tool is **read** only when the server marks it
   `readOnlyHint: true` (and not `destructiveHint`); everything else is **sensitive** („may write / goes
   outbound“) and follows the agent's confirmation rules („Vor Änderungen fragen“ always asks,
   „Autonom“ asks unless an admin switched confirmations off). Members without the automations area
@@ -118,9 +118,9 @@ when it is JSON) is in the run log and available as `{{event.mcp_result.data.<pa
 **Ergebnis übernehmen** maps values into contact or custom fields. A tool answer with `isError` fails
 the step.
 
-## Re-exposure on HyperLevel's /mcp
+## Re-exposure on NeatoOS's /mcp
 
-With **Über HyperLevels /mcp** on, the enabled tools appear in `tools/list` of HyperLevel's MCP endpoint:
+With **Über NeatoOS’ /mcp** on, the enabled tools appear in `tools/list` of NeatoOS's MCP endpoint:
 
 - **sub-account keys / OAuth tokens:** the servers available to that sub-account, as
   `ext_<server>_<tool>` with the original schema;
@@ -133,7 +133,7 @@ with the same name in one list get a short id in their prefix.
 
 ## Agent tool sources
 
-`app.services.agentToolSources` is the generic hook through which modules give the HyperLevel Agent extra
+`app.services.agentToolSources` is the generic hook through which modules give the NeatoOS Agent extra
 tools (`server/services/agent-tool-sources.ts`):
 
 ```ts

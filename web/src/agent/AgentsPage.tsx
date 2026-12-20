@@ -18,7 +18,7 @@ const { AgentAiCreate } = lazyPages(() => import('./AgentAiCreate'), 'AgentAiCre
 
 /**
  * „KI-Agenten“: your own AI co-workers (like Custom GPTs) with a template gallery, approvals from
- * automations, how to use HyperLevel from ChatGPT/Claude with your subscription (connector, Custom GPT
+ * automations, how to use NeatoOS from ChatGPT/Claude with your subscription (connector, Custom GPT
  * actions, local bridge), models (KI-Anbieter) and usage.
  */
 
@@ -273,7 +273,7 @@ function Approvals() {
 }
 
 const LEGAL =
-  'ChatGPT- und Claude-Abos (Plus, Pro, Max) sind für die persönliche Nutzung in den Apps der Anbieter gedacht. HyperLevel nutzt sie nur auf den offiziellen Wegen: als Werkzeug in ChatGPT/Claude (Konnektor, Custom GPT) oder über die offiziellen CLIs auf deinem eigenen Rechner. HyperLevel speichert keine Abo-Zugangsdaten. Für Automationen, Teams und Kunden bitte API-Schlüssel (KI-Anbieter) nutzen.';
+  'ChatGPT- und Claude-Abos (Plus, Pro, Max) sind für die persönliche Nutzung in den Apps der Anbieter gedacht. NeatoOS nutzt sie nur auf den offiziellen Wegen: als Werkzeug in ChatGPT/Claude (Konnektor, Custom GPT) oder über die offiziellen CLIs auf deinem eigenen Rechner. NeatoOS speichert keine Abo-Zugangsdaten. Für Automationen, Teams und Kunden bitte API-Schlüssel (KI-Anbieter) nutzen.';
 
 function ConnectInfo() {
   const tx = useT('agents');
@@ -284,7 +284,7 @@ function ConnectInfo() {
   const [creating, setCreating] = useState(false);
   const [sel, setSel] = useState<string[] | null>(null);
   const [allowWrite, setAllowWrite] = useState(false);
-  const [name, setName] = useState('Mein HyperLevel-GPT');
+  const [name, setName] = useState('Mein NeatoOS-GPT');
   const [fresh, setFresh] = useState<any>(null);
   if (!info.data) return <Spinner />;
   const i = info.data;
@@ -292,9 +292,9 @@ function ConnectInfo() {
   return (
     <>
       <div className="card" data-tour="agent-connector">
-        <h2>{tx('1. HyperLevel als Werkzeug in ChatGPT oder Claude (empfohlen)')}</h2>
+        <h2>{tx('1. NeatoOS als Werkzeug in ChatGPT oder Claude (empfohlen)')}</h2>
         <p>
-          {tx('Du chattest in')} <strong>ChatGPT</strong> oder <strong>{tx('Claude.ai')}</strong> {tx('mit deinem eigenen Abo – HyperLevel ist dort ein Konnektor (MCP, Anmeldung per OAuth). Die Einrichtung steht auf der Seite')}{' '}
+          {tx('Du chattest in')} <strong>ChatGPT</strong> oder <strong>{tx('Claude.ai')}</strong> {tx('mit deinem eigenen Abo – NeatoOS ist dort ein Konnektor (MCP, Anmeldung per OAuth). Die Einrichtung steht auf der Seite')}{' '}
           <a href={`/app/${i.ai_tools_page}`} onClick={(e) => (e.preventDefault(), navigate(i.ai_tools_page))}>
             {tx('KI-Werkzeuge')}
           </a>
@@ -306,12 +306,12 @@ function ConnectInfo() {
         <ol className="agent-steps small">
           <li>{tx('ChatGPT: Einstellungen → Apps & Konnektoren → Entwicklermodus → „Erstellen“ → URL einfügen, Authentifizierung OAuth.')}</li>
           <li>{tx('Claude.ai: Einstellungen → Konnektoren → „Benutzerdefinierten Konnektor hinzufügen“ → URL einfügen.')}</li>
-          <li>{tx('Bei HyperLevel anmelden, Sub-Account wählen, „Zulassen“ – fertig. Die KI kann dann Kontakte suchen, Deals pflegen, Aufgaben anlegen … mit deinen Rechten.')}</li>
+          <li>{tx('Bei NeatoOS anmelden, Sub-Account wählen, „Zulassen“ – fertig. Die KI kann dann Kontakte suchen, Deals pflegen, Aufgaben anlegen … mit deinen Rechten.')}</li>
         </ol>
         {!i.oauth && <p className="muted small">{tx('Hinweis: Auf diesem Server ist OAuth für MCP nicht aktiv – dann mit einem Schlüssel (KI-Werkzeuge) verbinden.')}</p>}
       </div>
       <div className="card" data-tour="agent-gpt-actions">
-        <h2>{tx('2. Eigener Custom GPT mit HyperLevel-Aktionen')}</h2>
+        <h2>{tx('2. Eigener Custom GPT mit NeatoOS-Aktionen')}</h2>
         <p className="small">{tx('In ChatGPT unter „GPTs erstellen“ → Konfigurieren → „Aktion erstellen“: das Schema per URL importieren, Authentifizierung „API-Schlüssel“ → Typ „Bearer“ und den Schlüssel von hier eintragen. ChatGPT fragt vor jeder Aktion, die etwas ändert.')}</p>
         {!i.gpt_actions.enabled && <p className="muted">{tx('Custom-GPT-Aktionen sind für diese Agentur ausgeschaltet.')}</p>}
         {fresh && (
@@ -446,7 +446,7 @@ function Bridge() {
           <Badge tone="yellow">{tx('Experimentell')}</Badge> <strong>{tx('Läuft auf deinem Rechner mit deinem eigenen Abo – nur für dich selbst.')}</strong>
         </p>
         <p className="small">
-          {tx('Die Bridge ist ein kleines Node-Skript ohne Abhängigkeiten. Sie hält eine ausgehende Verbindung zu HyperLevel (keine offenen Ports), nimmt deine Chat-Aufträge an und startet die offizielle CLI, bei der du schon angemeldet bist:')} <strong>{tx('Codex CLI')}</strong> {tx('(„Sign in with ChatGPT“, Plus/Pro) oder')} <strong>{tx('Claude Code')}</strong> {tx('(Claude Pro/Max). Die CLI arbeitet nur mit den HyperLevel-Werkzeugen – mit deinen Rechten und Bestätigungen hier im Chat. Deine Abo-Anmeldung verlässt deinen Rechner nie.')}
+          {tx('Die Bridge ist ein kleines Node-Skript ohne Abhängigkeiten. Sie hält eine ausgehende Verbindung zu NeatoOS (keine offenen Ports), nimmt deine Chat-Aufträge an und startet die offizielle CLI, bei der du schon angemeldet bist:')} <strong>{tx('Codex CLI')}</strong> {tx('(„Sign in with ChatGPT“, Plus/Pro) oder')} <strong>{tx('Claude Code')}</strong> {tx('(Claude Pro/Max). Die CLI arbeitet nur mit den NeatoOS-Werkzeugen – mit deinen Rechten und Bestätigungen hier im Chat. Deine Abo-Anmeldung verlässt deinen Rechner nie.')}
         </p>
         {!st.data.enabled ? (
           <p className="muted">{session.user.role === 'admin' ? tx('Erst unter „In ChatGPT & Claude“ → „Lokale Bridge erlauben“ einschalten.') : tx('Die Bridge ist für diese Agentur nicht freigeschaltet – frag deinen Agentur-Admin.')}</p>
@@ -556,10 +556,10 @@ function Usage() {
         <div className="card">
           <h3>{tx('Einstellungen für diesen Sub-Account')}</h3>
           <Check checked={s.data.enabled !== false} onChange={(v) => void saveSettings({ enabled: v })} label={tx('KI-Agent im Sub-Account einschalten')} />
-          <Field label={tx('Modus des eingebauten HyperLevel Agent')}>
+          <Field label={tx('Modus des eingebauten NeatoOS Agent')}>
             <Select value={s.data.default_mode} onChange={(v) => void saveSettings({ default_mode: v })} options={Object.entries(MODE_LABEL).map(([k, l]) => [k, tx(l)])} />
           </Field>
-          <Check checked={!!s.data.web_fetch} onChange={(v) => void saveSettings({ web_fetch: v })} label={tx('HyperLevel Agent darf öffentliche Webseiten lesen')} />
+          <Check checked={!!s.data.web_fetch} onChange={(v) => void saveSettings({ web_fetch: v })} label={tx('NeatoOS Agent darf öffentliche Webseiten lesen')} />
         </div>
       )}
       <div className="card">

@@ -95,7 +95,7 @@ class FeedbackTest {
             http = OkHttpClient.Builder().readTimeout(5, TimeUnit.SECONDS).build(),
             baseUrl = { server.url("/").toString() },
             token = { "ghm_test" },
-            userAgent = "HyperLevel-Test",
+            userAgent = "NeatoOS-Test",
             onFailure = { m, p, s, msg -> failures += "$m $p $s $msg" },
         )
         try {

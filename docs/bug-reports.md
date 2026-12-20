@@ -3,14 +3,14 @@
 # Bug reports & wishes
 
 Every login – agency admins as well as client logins that only see their own sub-account – can report
-bugs, ask questions and wish for features in HyperLevel. Everything ends up as a **ticket in the helpdesk** of a
+bugs, ask questions and wish for features in NeatoOS. Everything ends up as a **ticket in the helpdesk** of a
 support sub-account of the agency (pipeline “Bug reports & wishes”); there is no second ticket store.
 No credentials needed.
 
 ## Where reports go
 
 *Agency → Bug reports & wishes → Support area for bug reports*: the sub-account whose tickets receive the reports.
-By default, HyperLevel creates a sub-account of its own, **“HyperLevel Support”**, with the first report (named after
+By default, NeatoOS creates a sub-account of its own, **“NeatoOS Support”**, with the first report (named after
 the white label, satisfaction survey off there). You can pick an existing one instead, e.g. the project
 “My project” – new reports then go there, older ones stay where they are.
 
@@ -44,7 +44,7 @@ At the top right, **Feedback** (next to the “?” of the academy) → *Report 
   more (tokens, `key=`/`token=` in URLs, e-mail addresses, card numbers, long random strings) and adds
   the server version, role and sub-account itself.
 
-After that, HyperLevel shows the **ticket number**. The agency gets a push notification for new bugs and questions.
+After that, NeatoOS shows the **ticket number**. The agency gets a push notification for new bugs and questions.
 
 ## My reports
 

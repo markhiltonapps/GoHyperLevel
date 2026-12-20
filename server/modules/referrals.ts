@@ -4,7 +4,7 @@ import { now } from '../core/util.js';
 import type { Tool } from './mcp.js';
 
 /**
- * Provider sign-up links ("Konto anlegen") next to every place where HyperLevel asks for a third-party
+ * Provider sign-up links ("Konto anlegen") next to every place where NeatoOS asks for a third-party
  * key or account. A link may be a referral (partner) link of the maintainer – always labelled in
  * the UI, and replaceable or switchable off by every self-hoster:
  *
@@ -32,7 +32,7 @@ const P = (id: string, name: string, category: string, signup: string | null): R
 
 export const REFERRAL_CATEGORIES = ['KI-Modelle', 'KI-Medien', 'Daten & Recherche', 'Automatisierung', 'E-Mail', 'SMS & Telefonie', 'Kanäle', 'Zahlungen & Finanzen', 'Hosting & Daten', 'Produktivität', 'Marketing & Analyse'] as const;
 
-/** Every provider HyperLevel (or a feature branch) asks the user to connect. Ids are stable – UI and links use them. */
+/** Every provider NeatoOS (or a feature branch) asks the user to connect. Ids are stable – UI and links use them. */
 export const REFERRAL_PROVIDERS: ReferralProvider[] = [
   // AI models (KI-Assistent, BYOK presets of the agent)
   P('openai', 'OpenAI', 'KI-Modelle', 'https://platform.openai.com/signup'),
@@ -130,7 +130,7 @@ export const REFERRAL_PROVIDERS: ReferralProvider[] = [
 
 /**
  * ═══ MAINTAINER'S PARTNER LINKS ═══════════════════════════════════════════════════════════════
- * Referral links of the HyperLevel maintainer. Clicking one supports the development of HyperLevel and
+ * Referral links of the NeatoOS maintainer. Clicking one supports the development of NeatoOS and
  * changes nothing for the person signing up. Empty = the plain sign-up link is used.
  * Self-hosters: replace them under Agentur → Partner-Links, with PGHL_REFERRALS, or switch all of
  * them off with PGHL_REFERRALS_DISABLED=1 (see docs/referrals.md). Only https URLs are used.
@@ -484,7 +484,7 @@ export const referralsModule: Module = {
       {
         name: 'ghl_provider_signup_link',
         title: 'Anmelde-Link eines Anbieters',
-        description: `Link „Konto anlegen“ für einen Anbieter, den der Nutzer für eine Integration braucht (z. B. KI-Schlüssel, E-Mail/SMS-Versand, Zahlungen). Gibt die Weiterleitung /go/<id> zurück. is_referral=true heißt: Partner-Link (sponsor gohigh = Maintainer von HyperLevel, operator = Betreiber dieser Installation) – beim Empfehlen offen als Partner-Link kennzeichnen. Anbieter-IDs: ${REFERRAL_PROVIDERS.map((p) => p.id).join(', ')}.`,
+        description: `Link „Konto anlegen“ für einen Anbieter, den der Nutzer für eine Integration braucht (z. B. KI-Schlüssel, E-Mail/SMS-Versand, Zahlungen). Gibt die Weiterleitung /go/<id> zurück. is_referral=true heißt: Partner-Link (sponsor gohigh = Maintainer von NeatoOS, operator = Betreiber dieser Installation) – beim Empfehlen offen als Partner-Link kennzeichnen. Anbieter-IDs: ${REFERRAL_PROVIDERS.map((p) => p.id).join(', ')}.`,
         inputSchema: { type: 'object', properties: { provider: { type: 'string', description: 'Anbieter-ID oder Name, z. B. kie, fal, openai, twilio, resend, stripe' } }, required: ['provider'], additionalProperties: false },
         annotations: { readOnlyHint: true, openWorldHint: false },
         run: async (_call, a) => {
@@ -505,7 +505,7 @@ export const referralsModule: Module = {
             note: !r.is_referral
               ? 'Normaler Anmelde-Link des Anbieters.'
               : r.source === 'default'
-                ? 'Partner-Link: Über diesen Link unterstützt der Nutzer die Entwicklung von HyperLevel – für ihn ändert sich nichts. Bitte als Partner-Link kennzeichnen.'
+                ? 'Partner-Link: Über diesen Link unterstützt der Nutzer die Entwicklung von NeatoOS – für ihn ändert sich nichts. Bitte als Partner-Link kennzeichnen.'
                 : 'Partner-Link des Betreibers dieser Installation – für den Nutzer ändert sich nichts. Bitte als Partner-Link kennzeichnen.',
           };
         },

@@ -1,3 +1,4 @@
+import { defaultCurrency } from '../core/currency.js';
 import type { LocationRow, Module } from '../core/app.js';
 import { siteOrigin } from '../services/site-url.js';
 import { bad, html, notFound, num, redirect, str, text, type Ctx, type RawResult } from '../core/http.js';
@@ -143,7 +144,7 @@ export const affiliatesModule: Module = {
     app.services.workflowTriggers = [...(app.services.workflowTriggers ?? []), ...AFFILIATE_TRIGGERS];
     const mailer = (loc: LocationRow, mail: OutMail): Promise<{ status: string }> => (app.services.affiliateMailer ?? deliverEmail)(loc, mail);
     const ipHash = (ip: string) => (ip ? sha256(`${app.config.secret}:ip:${ip}`).slice(0, 32) : '');
-    const money = (c: number, cur = 'EUR') => centsToMoney(c, cur);
+    const money = (c: number, cur = defaultCurrency()) => centsToMoney(c, cur);
 
     const program = (pid: string, locationId?: string) => db.get(`SELECT * FROM affiliate_programs WHERE id = ?${locationId ? ' AND location_id = ?' : ''}`, pid, ...(locationId ? [locationId] : []));
     const affiliate = (aid: string, locationId?: string) => db.get(`SELECT * FROM affiliates WHERE id = ?${locationId ? ' AND location_id = ?' : ''}`, aid, ...(locationId ? [locationId] : []));
@@ -533,7 +534,7 @@ export const affiliatesModule: Module = {
             skipped.push({ affiliate: a.name || a.email, balance_cents: sum, threshold_cents: a.payout_threshold_cents });
             continue;
           }
-          const o = { id: id(), location_id: ctx.locationId, affiliate_id: a.id, amount_cents: sum, currency: 'EUR', method: a.payout_method, reference: `Provision ${a.program_name} ${month} ${a.code}`.slice(0, 140), status: 'open', created_at: now() };
+          const o = { id: id(), location_id: ctx.locationId, affiliate_id: a.id, amount_cents: sum, currency: defaultCurrency(), method: a.payout_method, reference: `Provision ${a.program_name} ${month} ${a.code}`.slice(0, 140), status: 'open', created_at: now() };
           db.insert('affiliate_payouts', o);
           for (const r of rows) db.run('UPDATE affiliate_commissions SET payout_id = ? WHERE id = ?', o.id, r.id);
           created.push({ ...o, affiliate_name: a.name, email: a.email });

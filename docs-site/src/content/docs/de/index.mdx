@@ -1,13 +1,13 @@
 ---
-title: HyperLevel-Dokumentation
-description: HyperLevel betreiben, nutzen und erweitern – das Open-Source-Business-OS, auf dem deine KI-Agenten arbeiten.
+title: NeatoOS-Dokumentation
+description: NeatoOS betreiben, nutzen und erweitern – das Open-Source-Business-OS, auf dem deine KI-Agenten arbeiten.
 tableOfContents: false
 hero:
   title: Das Open-Source-Business-OS, <span class="hl-grad">auf dem deine KI-Agenten arbeiten</span>
   tagline: CRM, Funnels, Postfach, Automationen, Kurse, Helpdesk und Rechnungen in einer App – bedient von dir und deinen KI-Agenten über MCP und die REST-API. Selbst gehostet kostenlos, 0 € pro Platz.
   image:
     file: ../../../assets/home/dashboard.png
-    alt: Das HyperLevel-Dashboard mit Kontakten, Deals, Umsatz und Terminen
+    alt: Das NeatoOS-Dashboard mit Kontakten, Deals, Umsatz und Terminen
   actions:
     - text: Mit einem Befehl installieren
       link: '#installieren'
@@ -41,7 +41,7 @@ Auf jedem Linux-Server mit Docker und einer Domain, die auf ihn zeigt – ein Be
 
 <div class="hl-install">
 
-```bash title="HyperLevel installieren"
+```bash title="NeatoOS installieren"
 curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash
 ```
 
@@ -52,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 		```bash
 		git clone https://github.com/BAISESYSTEMS/GoHyperLevel.git hyperlevel && cd hyperlevel
 		cp .env.example .env                    # PGHL_BASE_URL und PGHL_DOMAIN setzen
-		docker compose --profile caddy up -d    # HyperLevel + Caddy (Let's Encrypt)
+		docker compose --profile caddy up -d    # NeatoOS + Caddy (Let's Encrypt)
 		```
 	</TabItem>
 	<TabItem label="Lokale Demo">
@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 	</TabItem>
 	<TabItem label="Agent verbinden">
 		```bash
-		# Claude Code – alle HyperLevel-Tools im Terminal
+		# Claude Code – alle NeatoOS-Tools im Terminal
 		claude mcp add --transport http hyperlevel https://<deine-domain>/mcp --header "Authorization: Bearer pghl_…"
 		```
 	</TabItem>
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scri
 
 Weitere Wege – Hostinger, Coolify, Railway, Render, Node.js: [Installationswege](/de/deploy/).
 
-## Warum HyperLevel
+## Warum NeatoOS
 
 <CardGrid>
 	<Card title="Gebaut für KI-Agenten" icon="seti:json">
@@ -104,6 +104,6 @@ Weitere Wege – Hostinger, Coolify, Railway, Render, Node.js: [Installationsweg
 	<LinkCard title="KI-Agenten verbinden" href="/de/ai-tools/" description="Claude Code, Codex, Cursor und ChatGPT über MCP" />
 	<LinkCard title="REST-API & MCP" href="/de/api/" description="Endpunkte, Anmeldung, OpenAPI unter /api/openapi.json" />
 	<LinkCard title="Self-Hosting-Referenz" href="/de/self-hosting/" description="Umgebungsvariablen, Backups, Updates" />
-	<LinkCard title="Sicherheit" href="/de/security/" description="Wie HyperLevel deine Daten schützt" />
+	<LinkCard title="Sicherheit" href="/de/security/" description="Wie NeatoOS deine Daten schützt" />
 	<LinkCard title="Mitmachen" href="https://github.com/BAISESYSTEMS/GoHyperLevel/blob/main/CONTRIBUTING.md" description="Good first issues, Übersetzungen, neue Module" />
 </CardGrid>

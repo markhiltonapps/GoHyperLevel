@@ -45,7 +45,7 @@ function NewFieldModal({ field, initial, onSave, onClose }: { field: SourceField
       <p className="muted small">
         {tx('Das Feld „{label}“ aus der Quelle bekommt ein neues Kontaktfeld. Es wird beim Import angelegt – schon vorhandene Felder mit gleichem Namen werden wiederverwendet.', { label: field.label })}
       </p>
-      <Field label={tx('Bezeichnung in HyperLevel')}>
+      <Field label={tx('Bezeichnung in NeatoOS')}>
         <Input value={label} onChange={setLabel} maxLength={100} autoFocus />
       </Field>
       <Field label={tx('Art des Feldes')}>

@@ -44,7 +44,7 @@ export interface Tool {
   inputSchema: Json;
   annotations: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
   agencyOnly?: boolean;
-  /** The HyperLevel Agent's class for this call when it depends on the arguments (e.g. plan only vs. build); defaults to the annotations. */
+  /** The NeatoOS Agent's class for this call when it depends on the arguments (e.g. plan only vs. build); defaults to the annotations. */
   klassFor?: (args: Json) => 'read' | 'write' | 'sensitive';
   /** The result is third-party text (messages, notes, search hits): the agent treats it as untrusted data (agent-tools.ts). */
   untrusted?: boolean;
@@ -440,7 +440,7 @@ export const COMPACT_TOOLS = [
     name: 'ghl_search',
     title: 'Werkzeug suchen',
     description:
-      'Sucht unter allen HyperLevel-Werkzeugen (CRM, Deals, Aufgaben, Inbox, Rechnungen, Social, Kurse, Buchhaltung …) nach Stichworten, deutsch oder englisch, und liefert die besten Treffer mit Name, Beschreibung und inputSchema. Danach mit ghl_execute ausführen. Für Routen ohne eigenes Werkzeug: ghl_api_routes und ghl_api.',
+      'Sucht unter allen NeatoOS-Werkzeugen (CRM, Deals, Aufgaben, Inbox, Rechnungen, Social, Kurse, Buchhaltung …) nach Stichworten, deutsch oder englisch, und liefert die besten Treffer mit Name, Beschreibung und inputSchema. Danach mit ghl_execute ausführen. Für Routen ohne eigenes Werkzeug: ghl_api_routes und ghl_api.',
     inputSchema: obj({ query: { type: 'string', description: 'Stichworte, z. B. "kontakt anlegen", "invoice", "deal stage"' }, limit: { type: 'integer', minimum: 1, maximum: 20, description: 'Anzahl Treffer (Standard 8)' } }, ['query']),
     annotations: { title: 'Werkzeug suchen', ...RO },
   },
@@ -943,9 +943,9 @@ export const mcpModule: Module = {
         complete({
           supportedVersions: SUPPORTED_VERSIONS,
           capabilities: { tools: { listChanged: false }, resources: {}, extensions: { [EXT.skills]: {}, [EXT.tasks]: {}, [EXT.files]: { upload: {} } } },
-          _meta: { [META.serverInfo]: { name: 'gohigh', title: app.services.brandName?.() ?? 'HyperLevel', version: APP_VERSION } },
+          _meta: { [META.serverInfo]: { name: 'gohigh', title: app.services.brandName?.() ?? 'NeatoOS', version: APP_VERSION } },
           instructions:
-            'HyperLevel-CRM: Jedes Projekt ist ein Sub-Account (location_id) – starte mit ghl_list_projects. Die Skills (hyperlevel-basics u. a.) erklären die Abläufe. Schreibende Tools wirken sofort und landen im Protokoll; vor Senden, Löschen und Bezahlen fragt der Server nach.',
+            'NeatoOS-CRM: Jedes Projekt ist ein Sub-Account (location_id) – starte mit ghl_list_projects. Die Skills (hyperlevel-basics u. a.) erklären die Abläufe. Schreibende Tools wirken sofort und landen im Protokoll; vor Senden, Löschen und Bezahlen fragt der Server nach.',
           ttlMs: 3_600_000,
           cacheScope: 'public',
         });
@@ -971,7 +971,7 @@ export const mcpModule: Module = {
               result = {
                 protocolVersion: PROTOCOL_VERSIONS.includes(wanted) ? wanted : PROTOCOL_VERSIONS[0],
                 capabilities: { tools: { listChanged: false }, resources: {}, extensions: { [EXT.skills]: {} } },
-                serverInfo: { name: 'gohigh', title: app.services.brandName?.() ?? 'HyperLevel', version: APP_VERSION },
+                serverInfo: { name: 'gohigh', title: app.services.brandName?.() ?? 'NeatoOS', version: APP_VERSION },
                 instructions:
                   (compact ? 'Kompaktmodus: Finde das passende Werkzeug mit ghl_search (Stichworte, z. B. „Kontakt anlegen“) und führe es mit ghl_execute {tool, arguments} aus. ' : '') +
                   (c.agency

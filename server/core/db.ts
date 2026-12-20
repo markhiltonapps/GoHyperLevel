@@ -25,6 +25,8 @@ export class Db {
   slowMs = 0;
   onSlow?: (sql: string, ms: number) => void;
   private statements = new Map<string, StatementSync>();
+  /** Fills columns a new row left out (core/currency.ts: the sub-account's currency); set by core/app.ts. */
+  insertDefaults?: (table: string, row: Row) => void;
 
   constructor(file: string) {
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
@@ -186,6 +188,7 @@ export class Db {
 
   /** Insert a plain object; objects/arrays are stored as JSON text. */
   insert(table: string, row: Row): void {
+    this.insertDefaults?.(table, row);
     const keys = Object.keys(row).filter((k) => row[k] !== undefined);
     const sql = `INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`;
     this.run(sql, ...keys.map((k) => toSql(row[k])));
