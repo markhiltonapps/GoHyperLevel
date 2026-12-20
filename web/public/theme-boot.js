@@ -2,6 +2,11 @@
  * Reads the cache that web/src/theme/store.ts writes ("pghl.look": preferences + the generated CSS of both
  * modes). A plain blocking script because the admin app's Content-Security-Policy allows no inline scripts. */
 (function () {
+  // The chosen app language before anything is painted, so the browser does not take the page for German and offer to translate it.
+  try {
+    var lang = localStorage.getItem('pghl.lang');
+    if (lang === 'de' || lang === 'en' || lang === 'es') document.documentElement.lang = lang;
+  } catch (e) {}
   try {
     var r = document.documentElement;
     var raw = localStorage.getItem('pghl.look');

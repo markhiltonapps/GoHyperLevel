@@ -149,7 +149,7 @@
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; padding: 0; font: inherit; }
 
 /* the test panel */
-.ab-test { position: sticky; top: 64px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); background: var(--panel); height: calc(100dvh - 170px); min-height: 420px; }
+.ab-test { position: sticky; top: 64px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); background: var(--panel); height: calc(100dvh - 170px); min-height: 420px; }
 .ab-test > .tabs { flex-shrink: 0; }
 .ab-test-head { display: flex; align-items: center; }
 .ab-test-hint { margin: 0; font-size: 12px; }
@@ -167,7 +167,7 @@
 .ab-test-tools { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; }
 .ab-msg.interim { opacity: .65; font-style: italic; }
 .ab-talk { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 2px; flex-shrink: 0; }
-.ab-orb { width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--brand) 55%, #fff), var(--brand) 70%); box-shadow: 0 6px 24px color-mix(in srgb, var(--brand) 40%, transparent); transition: transform .15s; }
+.ab-orb { width: 76px; height: 76px; flex-shrink: 0; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--brand) 55%, #fff), var(--brand) 70%); box-shadow: 0 6px 24px color-mix(in srgb, var(--brand) 40%, transparent); transition: transform .15s; }
 .ab-orb:hover { transform: scale(1.04); }
 .ab-orb:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 3px; }
 .ab-orb.listening { animation: ab-breathe 1.6s ease-in-out infinite; }
@@ -177,6 +177,14 @@
 @media (prefers-reduced-motion: reduce) { .ab-orb.listening, .ab-orb.speaking { animation: none; } }
 .ab-talk-status { font-weight: 600; font-size: 14px; }
 .ab-talk-engine { margin: 0; font-size: 12px; text-align: center; }
+.ab-talk.small { flex-direction: row; justify-content: center; gap: 10px; padding: 0; }
+.ab-talk.small .ab-orb { width: 44px; height: 44px; }
+.ab-talk.small .ab-orb svg { width: 20px; height: 20px; }
+/* the controls: always at the bottom of the panel */
+.ab-test-bar { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ab-call { width: 100%; justify-content: center; padding: 10px 14px; font-size: 15px; }
+.ab-test-tools .ab-talk-engine { align-self: center; }
+.ab-test-input input:disabled { cursor: not-allowed; }
 .ab-live { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; min-height: 380px; }
 
 @media (max-width: 1180px) {
@@ -191,3 +199,6 @@
   .ab-greet { grid-template-columns: 1fr; }
   .ab-hero { flex-direction: column; text-align: center; }
 }
+
+/* While the test panel is open the floating assistant orb would sit on its controls (bottom right): it steps aside. */
+body:has(.ab-test) .cmp-edge { display: none; }

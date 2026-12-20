@@ -5,13 +5,40 @@ import { api } from '../api';
 import { useLocale, useT } from '../i18n';
 import { useSession } from '../session';
 import { Empty, Tabs, toast, useLoad } from '../ui';
+
+/** Keeps the sticky panel inside the window: as tall as the room below its top edge, so the controls at its bottom stay in view. */
+function useFitHeight() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const fit = () => {
+      raf = 0;
+      if (getComputedStyle(el).position !== 'sticky') return void (el.style.height = '');
+      const top = Math.max(0, el.getBoundingClientRect().top);
+      el.style.height = `${Math.max(360, Math.floor(window.innerHeight - top - 12))}px`;
+    };
+    const soon = () => void (raf ||= requestAnimationFrame(fit));
+    fit();
+    window.addEventListener('resize', soon);
+    document.addEventListener('scroll', soon, { capture: true, passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', soon);
+      document.removeEventListener('scroll', soon, { capture: true });
+    };
+  }, []);
+  return ref;
+}
 import { startRealtime, type LiveState } from './agentLive';
 
 /**
  * Talking to an AI agent before it goes on a website (KI-Agenten → an agent → Testen). Nothing is stored and no contact is made.
- *  - Sprechen: a hands-free conversation. With a Google Gemini key it is the realtime voice (Gemini Live: instant answers, the
- *    agent can be interrupted); otherwise listen → answer → speak in the agent's voice → listen again, in a loop.
- *  - Schreiben: a typed chat, with the answers read aloud on request.
+ *  - Testen: one conversation, spoken or typed. "Gespräch starten" is hands-free: with a Google Gemini key it is the realtime
+ *    voice (Gemini Live: instant answers, the agent can be interrupted); otherwise listen → answer → speak in the agent's voice →
+ *    listen again, in a loop. Typed messages get typed answers, read aloud on request. The controls stay at the bottom of the
+ *    panel, and the panel is as tall as the window leaves room for (it never needs scrolling to reach them).
  *  - Website-Fenster: the real chat window of the agent's websites.
  * Server: modules/chat-agents.ts (…/test, …/voice, …/live-test) and modules/livechat-live.ts.
  */
@@ -50,6 +77,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
   // The running conversation: on, how to stop it, the recognizer and the answer being played.
   const talk = useRef<{ on: boolean; stop?: () => void; rec?: any; audio?: HTMLAudioElement; open?: 'user' | 'agent' | null; errors: number }>({ on: false, errors: 0 });
   const end = useRef<HTMLDivElement>(null);
+  const box = useFitHeight();
   const lang = a.voice_lang || (locale === 'en' ? 'en-US' : locale === 'es' ? 'es-ES' : 'de-DE');
   const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
 
@@ -167,7 +195,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
   const startClassic = () => {
     if (!SR) {
       stopTalk();
-      return void toast(t('Dieser Browser kann nicht zuhören – bitte Chrome oder Edge nutzen, oder den Live-Test.'));
+      return void setTurns([...turnsRef.current, { role: 'note', text: t('Dieser Browser kann nicht zuhören – bitte Chrome oder Edge nutzen, oder den Live-Test.') }]);
     }
     talk.current = { on: true, errors: 0 };
     setEngine('classic');
@@ -204,7 +232,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
           }
           if (!fallback) {
             stopTalk();
-            if (message) toast(message);
+            if (message) setTurns([...turnsRef.current, { role: 'note', text: message }]);
             return;
           }
           setTurns([...turnsRef.current, { role: 'note', text: message ? t('Echtzeit-Stimme nicht verfügbar ({why}) – weiter mit der Standard-Stimme.', { why: message }) : t('Echtzeit-Stimme nicht verfügbar – weiter mit der Standard-Stimme.') }]);
@@ -252,7 +280,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
   };
 
   const status: Record<Phase, string> = {
-    off: t('Tippen und lossprechen'),
+    off: t('Bereit zum Testen'),
     connecting: t('Verbinde …'),
     listening: t('Ich höre zu …'),
     thinking: t('Denkt nach …'),
@@ -261,7 +289,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
   const frame = `/chat/${encodeURIComponent(session.locationId ?? '')}/frame?ag=${encodeURIComponent(a.id)}&l=${encodeURIComponent(locale)}&page=${encodeURIComponent('NeatoOS test')}`;
   const bubbles = (
     <div className="ab-chat">
-      {!turns.length && <p className="muted">{mode === 'talk' ? t('Tipp auf das Mikrofon und sprich wie ein Besucher.') : t('Schreib oder sprich eine Frage, wie ein Besucher sie stellen würde.')}</p>}
+      {!turns.length && <p className="muted">{t('Schreib oder sprich eine Frage, wie ein Besucher sie stellen würde.')}</p>}
       {turns.map((x, i) => (
         <div key={i} className={`ab-msg ${x.role}`}>
           {x.text}
@@ -278,7 +306,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
   );
 
   return (
-    <aside className="ab-test" aria-label={t('Agent testen')}>
+    <aside className="ab-test" ref={box} aria-label={t('Agent testen')}>
       <div className="ab-test-head">
         <strong>{t('Agent testen')}</strong>
         <span className="ab-top-gap" />
@@ -291,8 +319,7 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
       </div>
       <Tabs
         tabs={[
-          ['talk', t('Sprechen')],
-          ['chat', t('Schreiben')],
+          ['talk', t('Testen')],
           ['site', t('Website-Fenster')],
         ]}
         value={mode}
@@ -303,46 +330,50 @@ export function TestPane({ a, dirty, save, onClose }: { a: TestAgent; dirty: boo
       />
       {mode === 'talk' && (
         <>
-          <div className="ab-talk">
-            <button className={`ab-orb ${phase}`} onClick={orb} aria-label={phase === 'off' ? t('Gespräch beginnen') : t('Gespräch beenden')}>
-              {phase === 'connecting' || phase === 'thinking' ? <LoaderCircle size={30} className="ab-spin" /> : <Icon name="mic" size={30} />}
+          <div className={`ab-talk${turns.length > 1 ? ' small' : ''}`}>
+            <button className={`ab-orb ${phase}`} onClick={orb} aria-label={phase === 'off' ? t('Gespräch starten') : t('Gespräch beenden')} title={phase === 'off' ? t('Gespräch starten') : t('Gespräch beenden')}>
+              {phase === 'connecting' || phase === 'thinking' ? <LoaderCircle size={28} className="ab-spin" /> : <Icon name="mic" size={28} />}
             </button>
             <div className="ab-talk-status" role="status">
               {status[phase]}
             </div>
-            {phase !== 'off' && (
-              <button className="btn small secondary" onClick={stopTalk}>
-                {t('Gespräch beenden')}
-              </button>
-            )}
-            <p className="muted ab-talk-engine">
-              {info.data?.realtime
-                ? t('Echtzeit-Stimme: antwortet sofort, du kannst jederzeit dazwischenreden.')
-                : t('Standard-Stimme: hört zu, antwortet und hört wieder zu. Für sofortige Antworten, die sich unterbrechen lassen, eine Verbindung „Google Gemini“ anlegen (Einstellungen → KI-Anbieter).')}
-            </p>
           </div>
           {bubbles}
-        </>
-      )}
-      {mode === 'chat' && (
-        <>
-          {bubbles}
-          <form
-            className="ab-test-input"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendTyped();
-            }}
-          >
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t('Nachricht an {name} …', { name: a.assistant_name || a.name })} aria-label={t('Testnachricht')} />
-            <button type="submit" className="icon-btn" disabled={busy || !input.trim()} aria-label={t('Senden')}>
-              <Icon name="send" size={17} />
-            </button>
-          </form>
-          <div className="ab-test-tools">
-            <button className="btn small ghost" onClick={() => setSpeak(!speak)}>
-              {speak ? <Volume2 size={14} /> : <VolumeX size={14} />} {speak ? t('Antworten werden vorgelesen') : t('Antworten vorlesen')}
-            </button>
+          <div className="ab-test-bar">
+            {phase === 'off' ? (
+              <button className="btn ab-call" onClick={orb}>
+                <Icon name="mic" size={16} /> {t('Gespräch starten')}
+              </button>
+            ) : (
+              <button className="btn danger ab-call" onClick={stopTalk}>
+                <X size={16} /> {t('Gespräch beenden')}
+              </button>
+            )}
+            <form
+              className="ab-test-input"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void sendTyped();
+              }}
+            >
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                disabled={phase !== 'off'}
+                placeholder={phase !== 'off' ? t('Während des Gesprächs einfach sprechen') : t('Oder schreib: Nachricht an {name} …', { name: a.assistant_name || a.name })}
+                aria-label={t('Testnachricht')}
+              />
+              <button type="submit" className="icon-btn" disabled={busy || !input.trim() || phase !== 'off'} aria-label={t('Senden')} title={t('Senden')}>
+                <Icon name="send" size={17} />
+              </button>
+            </form>
+            <div className="ab-test-tools">
+              <button className="btn small ghost" onClick={() => setSpeak(!speak)} aria-pressed={speak}>
+                {speak ? <Volume2 size={14} /> : <VolumeX size={14} />} {t('Geschriebene Antworten vorlesen')}
+              </button>
+              <span className="muted ab-talk-engine">{info.data?.realtime ? t('Echtzeit-Stimme') : t('Standard-Stimme')}</span>
+            </div>
+            {!info.data?.realtime && info.data && <p className="muted ab-test-hint">{t('Für sofortige Antworten, die sich unterbrechen lassen, eine Verbindung „Google Gemini“ anlegen (Einstellungen → KI-Anbieter).')}</p>}
           </div>
         </>
       )}

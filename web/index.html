@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" translate="no" class="notranslate">
   <head>
     <meta charset="utf-8" />
     <!-- viewport-fit=cover: the page may use the whole screen (notch, home indicator, Dynamic Island); the CSS keeps content inside env(safe-area-inset-*). Pinch zoom stays on (accessibility). -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- The app translates itself (de/en/es): browser translation would rewrite React's text nodes and break buttons. -->
+    <meta name="google" content="notranslate" />
     <title>NeatoOS</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
