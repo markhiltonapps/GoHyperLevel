@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Check, Field, Input, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';

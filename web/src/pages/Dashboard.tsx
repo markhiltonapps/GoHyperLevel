@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { Suspense, useState } from 'react';
 import { api, dt, euro, moneyList, name } from '../api';
 import { Link, PageHead, Select, Spinner, Stat, tileLink, useLoad } from '../ui';

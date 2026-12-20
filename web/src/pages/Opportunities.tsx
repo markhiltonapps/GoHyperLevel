@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { useEffect, useState } from 'react';
 import { ElsewhereHint } from './AgencyLists';
 import { api, name } from '../api';

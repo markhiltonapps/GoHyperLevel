@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import type { ReactNode } from 'react';
 import { money } from '../api';
 import { Badge, Check } from '../ui';

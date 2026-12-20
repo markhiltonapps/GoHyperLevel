@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { useEffect, useState, type ReactNode } from 'react';
 import { currentLocation } from '../api';
 import { api } from '../api';

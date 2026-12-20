@@ -1,4 +1,5 @@
 /** Fetch wrapper: JSON in/out, CSRF header, current sub-account header, readable errors. */
+import { currentCurrency, setCurrencies, setCurrencyLocation } from './currency';
 import { fmtDate, fmtDateTime, fmtMoney, getLocale, tr } from './i18n';
 
 const t = tr('core');
@@ -6,6 +7,7 @@ let locationId = localStorage.getItem('pghl.location') ?? '';
 
 export function setLocation(id: string) {
   locationId = id;
+  setCurrencyLocation(id);
   try {
     localStorage.setItem('pghl.location', id);
   } catch {
@@ -14,15 +16,8 @@ export function setLocation(id: string) {
 }
 export const currentLocation = () => locationId;
 
-// Each sub-account's currency (Settings → Company, server core/currency.ts), from /api/me: money without its own currency shows in it.
-const currencies = new Map<string, string>();
-let currencyDefault = 'EUR';
-export function setCurrencies(locs: { id: string; currency?: string }[], fallback?: string) {
-  currencies.clear();
-  for (const l of locs) if (l.currency) currencies.set(l.id, l.currency);
-  if (fallback) currencyDefault = fallback;
-}
-export const currentCurrency = () => currencies.get(locationId) ?? currencyDefault;
+export { currentCurrency, setCurrencies };
+setCurrencyLocation(locationId);
 
 export class ApiError extends Error {
   constructor(

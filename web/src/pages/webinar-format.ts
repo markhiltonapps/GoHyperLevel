@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { intlLocale, tr } from '../i18n';
 
 /** Pure helpers of the Webinare pages (no React, no browser): fields that take minutes or mm:ss, deep edits, labels. Tested in tests/webinar-ui.test.ts. */

@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { api } from '../api';

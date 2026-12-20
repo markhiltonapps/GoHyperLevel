@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ICONS, Icon, type IconName } from '../icons';
 import { api, d, dt } from '../api';

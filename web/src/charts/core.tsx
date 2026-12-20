@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { getLocale, intlLocale, tr } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';

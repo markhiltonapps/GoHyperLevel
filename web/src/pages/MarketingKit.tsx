@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { Badge, Select } from '../ui';
 import './marketing.css';

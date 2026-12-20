@@ -1,4 +1,4 @@
-import { currentCurrency } from '../../api';
+import { currentCurrency } from '../../currency';
 import type { ListRow, NumberFormat, Tone, View } from '../../boards/types';
 import { PX_PER_M } from './geometry';
 import { intlLocale, tr } from '../../i18n';

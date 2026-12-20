@@ -1,4 +1,4 @@
-import { currentCurrency } from '../api';
+import { currentCurrency } from '../currency';
 import { amount, d } from '../api';
 
 /** Small pure helpers shared by the deal board, the deal list and the Opportunities page. */
