@@ -1,10 +1,11 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, LoaderCircle, MessageSquare, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { type DragEvent as RDragEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, LoaderCircle, MessageSquare, Trash2, X } from 'lucide-react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { useLocale, useT } from '../i18n';
-import { useSession } from '../session';
+import { useT } from '../i18n';
 import { Badge, Check, CodeBox, Empty, Field, Input, Select, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { TestPane } from './AgentTest';
+import { uploadDoc } from './agentLive';
 import './agents.css';
 
 /**
@@ -25,6 +26,8 @@ interface Agent {
   greeting: string;
   color: string;
   voice_lang: string;
+  tts_voice: string;
+  live_voice: string;
   folder: string;
   use_site_pages: boolean;
   use_faq_blocks: boolean;
@@ -46,8 +49,10 @@ interface Item {
   created_at: string;
 }
 type Section = 'prompt' | 'knowledge' | 'tools' | 'look' | 'sites';
-const EDIT = ['name', 'enabled', 'voice', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'color', 'voice_lang', 'folder', 'use_site_pages', 'use_faq_blocks', 'use_project_profile', 'use_shared_knowledge'] as const;
+const EDIT = ['name', 'enabled', 'voice', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'color', 'voice_lang', 'tts_voice', 'live_voice', 'folder', 'use_site_pages', 'use_faq_blocks', 'use_project_profile', 'use_shared_knowledge'] as const;
 const PERSONA_MAX = 20_000;
+const DOC_TYPES = /\.(pdf|docx|docm|txt|md|markdown|csv|tsv|json|html?|xml|rtf|log)$/i;
+const DOC_ACCEPT = '.pdf,.docx,.docm,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/*';
 
 export function AgentBuilder({ id }: { id: string }) {
   const t = useT('settings');
@@ -190,14 +195,48 @@ function KnowledgePane({ a, set }: PaneProps) {
       list.reload();
     }
   };
-  const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    if (!/^text\/|json|csv|xml|markdown/.test(file.type) && !/\.(txt|md|csv|json|html?|xml|tsv)$/i.test(file.name)) return void toast(t('Bitte eine Textdatei (.txt, .md, .csv, .html). Aus PDFs und Word-Dateien den Text kopieren und als Text einfügen.'));
-    if (file.size > 2_000_000) return void toast(t('Die Datei ist zu groß (höchstens 2 MB).'));
-    let text = await file.text();
-    if (/\.html?$/i.test(file.name)) text = new DOMParser().parseFromString(text, 'text/html').body.innerText;
-    await add({ kind: 'file', source: file.name, title: file.name, content: text.slice(0, 60_000) });
+  const [drag, setDrag] = useState(false);
+  const [reading, setReading] = useState('');
+  /** PDFs, Word and text files – read on the server (several at once, one after another). */
+  const onFiles = async (files: FileList | File[] | null | undefined) => {
+    const docs = [...(files ?? [])];
     if (fileRef.current) fileRef.current.value = '';
+    for (const file of docs) {
+      if (!DOC_TYPES.test(file.name)) {
+        toast(t('„{name}“: bitte PDF, Word (.docx) oder eine Textdatei.', { name: file.name }));
+        continue;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        toast(t('„{name}“ ist zu groß (höchstens 15 MB).', { name: file.name }));
+        continue;
+      }
+      setReading(file.name);
+      try {
+        const r = await uploadDoc(owner, file);
+        toast(r.truncated ? t('„{name}“ hinzugefügt – sehr lang, nur der Anfang wurde übernommen.', { name: file.name }) : r.read_by === 'ai' ? t('„{name}“ hinzugefügt (von der KI gelesen).', { name: file.name }) : t('„{name}“ hinzugefügt.', { name: file.name }));
+      } catch (e) {
+        toast(`${file.name}: ${(e as Error).message}`);
+      }
+    }
+    setReading('');
+    if (docs.length) list.reload();
+  };
+  const dropProps = {
+    onDragOver: (e: RDragEvent) => {
+      if (![...e.dataTransfer.types].includes('Files')) return;
+      e.preventDefault();
+      setDrag(true);
+    },
+    onDragLeave: (e: RDragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);
+    },
+    onDrop: (e: RDragEvent) => {
+      if (!e.dataTransfer.files.length) return;
+      e.preventDefault();
+      setDrag(false);
+      setMode('file');
+      void onFiles(e.dataTransfer.files);
+    },
   };
   const remove = (k: Item) => confirmAsk(t('„{title}“ aus dem Wissen löschen?', { title: k.title })) && act(() => api.del(`/api/chat-agent-knowledge/${k.id}`)).then(list.reload);
   if (!list.data) return <Spinner />;
@@ -220,7 +259,8 @@ function KnowledgePane({ a, set }: PaneProps) {
     </li>
   );
   return (
-    <div className="ab-pane-wide">
+    <div className={`ab-pane-wide ab-dropzone${drag ? ' drag' : ''}`} {...dropProps}>
+      {drag && <div className="ab-drop-cover">{t('Dateien hier ablegen – PDF, Word oder Text')}</div>}
       <h2>{t('Wissen')}</h2>
       <p className="muted">{t('Alles, was der Agent wissen soll: Texte, Webseiten und Dateien. Er nutzt nur dieses Wissen, seine Websites und die Fakten – und erfindet nichts dazu.')}</p>
       <div className="ab-meter" title={t('{n} von {max} Zeichen im Prompt', { n: used.toLocaleString(), max: list.data.limit_chars.toLocaleString() })}>
@@ -257,10 +297,10 @@ function KnowledgePane({ a, set }: PaneProps) {
           </>
         )}
         {mode === 'file' && (
-          <div className="ab-drop">
-            <Icon name="upload" size={20} />
-            <span>{t('Textdatei hochladen (.txt, .md, .csv, .html)')}</span>
-            <input ref={fileRef} type="file" accept=".txt,.md,.csv,.tsv,.json,.html,.htm,.xml,text/*" onChange={(e) => void onFile(e.target.files?.[0])} aria-label={t('Datei')} />
+          <div className={`ab-drop${reading ? ' busy' : ''}`}>
+            {reading ? <LoaderCircle size={20} className="ab-spin" /> : <Icon name="upload" size={20} />}
+            <span>{reading ? t('Lese „{name}“ …', { name: reading }) : t('PDF, Word (.docx) oder Textdatei hierher ziehen oder klicken – bis 15 MB, mehrere auf einmal')}</span>
+            <input ref={fileRef} type="file" multiple disabled={!!reading} accept={DOC_ACCEPT} onChange={(e) => void onFiles(e.target.files)} aria-label={t('Datei')} />
           </div>
         )}
       </div>
@@ -321,12 +361,13 @@ function LookPane({ a, set }: PaneProps) {
       <h2>{t('Stimme & Aussehen')}</h2>
       <div className="card">
         <Check checked={a.voice} onChange={(v) => set({ voice: v })} label={t('Besucher können mit dem Agenten sprechen')} />
-        <Field label={t('Sprache der Erkennung')} hint={t('Leer: Sprache der Website bzw. des Browsers')}>
-          <Input value={a.voice_lang} onChange={(v) => set({ voice_lang: v })} placeholder={t('z. B. de-DE')} />
+        <Field label={t('Sprache des Agenten')} hint={t('In dieser Sprache hört der Agent zu und spricht. Automatisch: Sprache der Website bzw. des Browsers.')}>
+          <Select value={LANGS.some(([v]) => v === a.voice_lang) ? a.voice_lang : a.voice_lang ? 'other' : ''} onChange={(v) => v !== 'other' && set({ voice_lang: v })} aria={t('Sprache des Agenten')} options={[['', t('Automatisch')], ...LANGS, ...(a.voice_lang && !LANGS.some(([v]) => v === a.voice_lang) ? ([['other', a.voice_lang]] as [string, string][]) : [])]} />
         </Field>
-        <p className="muted">{t('Die Stimme selbst (Anbieter und Sprecher) gilt für alle Agenten: Einstellungen → Live-Chat.')}</p>
       </div>
+      <VoicePicker a={a} set={set} />
       <div className="card">
+        <h3>{t('Aussehen')}</h3>
         <div className="row">
           <Field label={t('Titel des Chatfensters')}>
             <Input value={a.title} onChange={(v) => set({ title: v })} maxLength={60} />
@@ -339,6 +380,157 @@ function LookPane({ a, set }: PaneProps) {
           </Field>
         </div>
       </div>
+    </div>
+  );
+}
+
+const LANGS: [string, string][] = [
+  ['en-US', 'English (US)'],
+  ['en-GB', 'English (UK)'],
+  ['en-AU', 'English (Australia)'],
+  ['es-ES', 'Español (España)'],
+  ['es-MX', 'Español (México)'],
+  ['de-DE', 'Deutsch'], // i18n-ignore (language names in their own language)
+  ['fr-FR', 'Français'], // i18n-ignore (language names in their own language)
+  ['it-IT', 'Italiano'], // i18n-ignore (language names in their own language)
+  ['pt-BR', 'Português (Brasil)'],
+  ['pt-PT', 'Português (Portugal)'],
+  ['nl-NL', 'Nederlands'], // i18n-ignore (language names in their own language)
+  ['pl-PL', 'Polski'], // i18n-ignore (language names in their own language)
+  ['tr-TR', 'Türkçe'], // i18n-ignore (language names in their own language)
+  ['ja-JP', '日本語'],
+  ['zh-CN', '中文'],
+  ['hi-IN', 'हिन्दी'],
+];
+
+interface LiveVoice {
+  id: string;
+  gender: 'male' | 'female';
+  tone: string;
+}
+interface ProviderVoice {
+  id: string;
+  name: string;
+  lang?: string;
+  gender?: string;
+  preview?: string;
+}
+
+/** Which voice the agent speaks with: the realtime voice (Gemini Live) and the voice of the sub-account's speech provider. */
+function VoicePicker({ a, set }: PaneProps) {
+  const t = useT('settings');
+  const info = useLoad(() => api.get<{ realtime: boolean; tts: boolean; tts_provider: string; live_voices: LiveVoice[] }>(`/api/chat-agents/${a.id}/voice`), [a.id]);
+  const [kind, setKind] = useState<'live' | 'tts' | ''>('');
+  const [gender, setGender] = useState('all');
+  const [q, setQ] = useState('');
+  const [playing, setPlaying] = useState('');
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const lang = a.voice_lang || '';
+  const voices = useLoad(
+    () => (info.data?.tts ? api.get<{ voices: ProviderVoice[]; connection: { label: string } }>(`/api/voice/voices${lang ? `?language=${encodeURIComponent(lang)}` : ''}`).catch(() => ({ voices: [] as ProviderVoice[], connection: { label: '' } })) : Promise.resolve(null)),
+    [info.data?.tts, lang],
+  );
+  useEffect(() => () => audio.current?.pause(), []);
+  if (!info.data) return <Spinner />;
+  const tab = kind || (info.data.realtime || !info.data.tts ? 'live' : 'tts');
+  const name = a.assistant_name || a.name;
+  const preview = async (k: 'live' | 'tts', voice: ProviderVoice | LiveVoice) => {
+    audio.current?.pause();
+    const key = `${k}:${voice.id}`;
+    if (playing === key) return setPlaying('');
+    setPlaying(key);
+    try {
+      const url = 'preview' in voice && voice.preview ? voice.preview : (await api.post<{ audio: string }>('/api/chat-agents/voice-preview', { kind: k, voice: voice.id, name, language: lang })).audio;
+      const el = new Audio(url);
+      audio.current = el;
+      el.onended = el.onerror = () => setPlaying((p) => (p === key ? '' : p));
+      await el.play();
+    } catch (e) {
+      setPlaying('');
+      toast((e as Error).message);
+    }
+  };
+  const isMale = (g?: string) => /^m(ale)?$|männlich|masculin/i.test(g ?? '');
+  const isFemale = (g?: string) => /^f(emale)?$|weiblich|femenin/i.test(g ?? '');
+  const genderOk = (g?: string) => gender === 'all' || (gender === 'male' ? isMale(g) : isFemale(g));
+  const gLabel = (g?: string) => (isMale(g) ? t('Männlich') : isFemale(g) ? t('Weiblich') : t('Neutral'));
+  const card = (k: 'live' | 'tts', v: ProviderVoice | LiveVoice, title: string, sub: string, selected: boolean, pick: () => void) => (
+    <div key={v.id} className={`ab-voice${selected ? ' on' : ''}`}>
+      <button className="ab-voice-play" onClick={() => void preview(k, v)} aria-label={t('Anhören: {name}', { name: title })} title={t('Anhören')}>
+        {playing === `${k}:${v.id}` ? <LoaderCircle size={16} className="ab-spin" /> : <Icon name="play" size={16} />}
+      </button>
+      <button className="ab-voice-pick" onClick={pick} aria-pressed={selected}>
+        <strong>{title}</strong>
+        <span className="muted">{sub}</span>
+      </button>
+      {selected && <Icon name="check" size={16} />}
+    </div>
+  );
+  const live = info.data.live_voices.filter((v) => genderOk(v.gender));
+  const provider = (voices.data?.voices ?? []).filter((v) => genderOk(v.gender) && (!q || `${v.name} ${v.id} ${v.lang ?? ''}`.toLowerCase().includes(q.toLowerCase()))).slice(0, 120);
+  return (
+    <div className="card">
+      <h3>{t('Stimme des Agenten')}</h3>
+      <p className="muted">{t('Wähle, wie der Agent klingt – männlich oder weiblich, ruhig oder lebhaft. Auf ▶ tippen zum Anhören.')}</p>
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <Tabs
+          tabs={[
+            ['live', t('Echtzeit-Stimme')],
+            ['tts', info.data.tts_provider ? t('Stimme von {provider}', { provider: info.data.tts_provider }) : t('Standard-Stimme')],
+          ]}
+          value={tab}
+          onChange={(v) => setKind(v as 'live' | 'tts')}
+        />
+        <Tabs
+          tabs={[
+            ['all', t('Alle')],
+            ['female', t('Weiblich')],
+            ['male', t('Männlich')],
+          ]}
+          value={gender}
+          onChange={setGender}
+        />
+      </div>
+      {tab === 'live' ? (
+        <>
+          <p className="muted">
+            {info.data.realtime
+              ? t('Für Gespräche in Echtzeit (Website und Test): antwortet sofort und lässt sich unterbrechen.')
+              : t('Die Echtzeit-Stimme braucht eine Verbindung „Google Gemini“ mit API-Schlüssel (Einstellungen → KI-Anbieter). Bis dahin spricht der Agent mit der Standard-Stimme.')}
+          </p>
+          <div className="ab-voices">
+            {card('live', { id: '', gender: 'male', tone: '' }, t('Standard'), t('Stimme des Unterkontos'), !a.live_voice, () => set({ live_voice: '' }))}
+            {live.map((v) => card('live', v, v.id, `${gLabel(v.gender)} · ${v.tone}`, a.live_voice === v.id, () => set({ live_voice: v.id })))}
+          </div>
+        </>
+      ) : info.data.tts ? (
+        <>
+          <Field label={t('Stimme suchen')}>
+            <Input value={q} onChange={setQ} placeholder={t('Name, Sprache …')} />
+          </Field>
+          {!voices.data ? (
+            <Spinner />
+          ) : (
+            <div className="ab-voices">
+              {card('tts', { id: '', name: '' }, t('Standard'), t('Stimme des Unterkontos'), !a.tts_voice, () => set({ tts_voice: '' }))}
+              {provider.map((v) => card('tts', v, v.name || v.id, [gLabel(v.gender), v.lang].filter(Boolean).join(' · '), a.tts_voice === v.id, () => set({ tts_voice: v.id })))}
+              {a.tts_voice && !(voices.data.voices ?? []).some((v) => v.id === a.tts_voice) && card('tts', { id: a.tts_voice, name: a.tts_voice }, a.tts_voice, t('Gewählt'), true, () => undefined)}
+            </div>
+          )}
+          {voices.data && !voices.data.voices.length && (
+            <Field label={t('Stimmen-ID')} hint={t('Dieser Anbieter liefert keine Liste – die ID der Stimme hier eintragen.')}>
+              <Input value={a.tts_voice} onChange={(v) => set({ tts_voice: v })} maxLength={160} />
+            </Field>
+          )}
+        </>
+      ) : (
+        <p className="muted">
+          {t('Noch kein Sprach-Anbieter eingerichtet – der Agent spricht mit der Stimme des Browsers.')}{' '}
+          <button className="link-btn" onClick={() => navigate('settings/voice')}>
+            {t('Stimme einrichten →')}
+          </button>
+        </p>
+      )}
     </div>
   );
 }
@@ -378,158 +570,5 @@ function SitesPane({ a, reload }: { a: Agent; reload: () => void }) {
         <CodeBox text={a.embed} />
       </div>
     </div>
-  );
-}
-
-interface Turn {
-  role: 'user' | 'agent' | 'note';
-  text: string;
-}
-
-/** Talking to the agent before it goes live: the quick test (nothing stored) and the real chat window with voice. */
-function TestPane({ a, dirty, save, onClose }: { a: Agent; dirty: boolean; save: () => Promise<boolean>; onClose: () => void }) {
-  const t = useT('settings');
-  const locale = useLocale();
-  const session = useSession();
-  const [mode, setMode] = useState('quick');
-  const [turns, setTurns] = useState<Turn[]>(() => (a.greeting ? [{ role: 'agent', text: a.greeting }] : []));
-  const [input, setInput] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [speak, setSpeak] = useState(false);
-  const [hearing, setHearing] = useState(false);
-  const [frameKey, setFrameKey] = useState(0);
-  const rec = useRef<any>(null);
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [turns, busy]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
-  const lang = a.voice_lang || (locale === 'en' ? 'en-US' : locale === 'es' ? 'es-ES' : 'de-DE');
-
-  const say = (text: string) => {
-    if (!speak || !window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  };
-  const send = async (text: string, voice = false) => {
-    const msg = text.trim();
-    if (!msg || busy) return;
-    if (dirty && !(await save())) return;
-    const next: Turn[] = [...turns, { role: 'user', text: msg }];
-    setTurns(next);
-    setInput('');
-    setBusy(true);
-    try {
-      const r = await api.post<{ reply: string; handoff: boolean; handoff_reason: string; handoff_message?: string }>(`/api/chat-agents/${a.id}/test`, { messages: next.filter((x) => x.role !== 'note'), voice });
-      const out: Turn[] = [];
-      if (r.reply) out.push({ role: 'agent', text: r.reply });
-      if (r.handoff) {
-        if (r.handoff_message) out.push({ role: 'agent', text: r.handoff_message });
-        out.push({ role: 'note', text: t('Übergabe an das Team: {why}', { why: r.handoff_reason }) });
-      }
-      setTurns([...next, ...out]);
-      const spoken = out.filter((x) => x.role === 'agent').map((x) => x.text).join(' ');
-      if (spoken) say(spoken);
-    } catch (e) {
-      setTurns([...next, { role: 'note', text: (e as Error).message }]);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
-  const listen = () => {
-    if (hearing) return rec.current?.stop();
-    if (!SR) return void toast(t('Dieser Browser kann nicht zuhören – bitte Chrome oder Edge nutzen, oder den Live-Test.'));
-    const r = new SR();
-    r.lang = lang;
-    r.interimResults = false;
-    r.onresult = (e: any) => {
-      const said = String(e.results?.[0]?.[0]?.transcript ?? '');
-      if (said) {
-        setSpeak(true);
-        void send(said, true);
-      }
-    };
-    r.onend = () => setHearing(false);
-    r.onerror = () => setHearing(false);
-    rec.current = r;
-    setHearing(true);
-    r.start();
-  };
-  const reset = () => {
-    window.speechSynthesis?.cancel();
-    setTurns(a.greeting ? [{ role: 'agent', text: a.greeting }] : []);
-  };
-  const frame = `/chat/${encodeURIComponent(session.locationId ?? '')}/frame?ag=${encodeURIComponent(a.id)}&l=${encodeURIComponent(locale)}&page=${encodeURIComponent('NeatoOS test')}`;
-
-  return (
-    <aside className="ab-test" aria-label={t('Agent testen')}>
-      <div className="ab-test-head">
-        <strong>{t('Agent testen')}</strong>
-        <span className="ab-top-gap" />
-        <button className="icon-btn" onClick={onClose} aria-label={t('Schließen')}>
-          <X size={16} />
-        </button>
-      </div>
-      <Tabs tabs={[['quick', t('Schnelltest')], ['live', t('Live-Test mit Stimme')]]} value={mode} onChange={setMode} />
-      {mode === 'quick' ? (
-        <>
-          <p className="muted ab-test-hint">{t('Antwortet mit demselben Wissen wie auf der Website. Nichts wird gespeichert, kein Kontakt angelegt.')}</p>
-          <div className="ab-chat">
-            {!turns.length && <p className="muted">{t('Schreib oder sprich eine Frage, wie ein Besucher sie stellen würde.')}</p>}
-            {turns.map((x, i) => (
-              <div key={i} className={`ab-msg ${x.role}`}>
-                {x.text}
-              </div>
-            ))}
-            {busy && (
-              <div className="ab-msg agent typing">
-                <LoaderCircle size={14} className="ab-spin" /> {t('schreibt …')}
-              </div>
-            )}
-            <div ref={end} />
-          </div>
-          <form
-            className="ab-test-input"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void send(input);
-            }}
-          >
-            <button type="button" className={`icon-btn${hearing ? ' hot' : ''}`} onClick={listen} aria-label={hearing ? t('Zuhören beenden') : t('Sprechen')} title={hearing ? t('Zuhören beenden') : t('Sprechen')}>
-              {hearing ? <Icon name="micOff" size={17} /> : <Icon name="mic" size={17} />}
-            </button>
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t('Nachricht an {name} …', { name: a.assistant_name || a.name })} aria-label={t('Testnachricht')} />
-            <button type="submit" className="icon-btn" disabled={busy || !input.trim()} aria-label={t('Senden')}>
-              <Icon name="send" size={17} />
-            </button>
-          </form>
-          <div className="ab-test-tools">
-            <button className="btn small ghost" onClick={() => setSpeak(!speak)}>
-              {speak ? <Volume2 size={14} /> : <VolumeX size={14} />} {speak ? t('Antworten werden vorgelesen') : t('Antworten vorlesen')}
-            </button>
-            <button className="btn small ghost" onClick={reset}>
-              <Icon name="reset" size={14} /> {t('Neu beginnen')}
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="muted ab-test-hint">{t('Das echte Chatfenster deiner Website – mit Mikrofon und Stimme. Dieses Gespräch landet wie jedes andere in Konversationen.')}</p>
-          {a.enabled ? (
-            <>
-              <iframe key={frameKey} className="ab-live" src={frame} title={t('Live-Test mit Stimme')} allow="microphone; autoplay" />
-              <button className="btn small ghost" onClick={() => setFrameKey(frameKey + 1)}>
-                <Icon name="reset" size={14} /> {t('Neu laden')}
-              </button>
-            </>
-          ) : (
-            <Empty>{t('Der Agent ist aus. Schalte ihn oben auf „Aktiv“ und speichere, um ihn live zu testen.')}</Empty>
-          )}
-        </>
-      )}
-    </aside>
   );
 }

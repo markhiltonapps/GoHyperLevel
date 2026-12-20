@@ -59,7 +59,7 @@ export const NAMESPACES = {
   settings: {
     complete: true,
     // Mein Konto's panels from other files (sign-in methods, push, app devices, iPhone app, calendar connections)
-    files: ['pages/Settings.tsx', 'pages/ChatAgents.tsx', 'pages/AgentCreate.tsx', 'pages/AgentBuilder.tsx', 'pages/SignInMethods.tsx', 'pages/PushSettings.tsx', 'ios/push-flow.ts', 'pages/MobileApp.tsx#AppDevices', 'ios/IosAppCard.tsx', 'ios/install.ts', 'pages/OAuthConnect.tsx#CalendarConnections,ConnectionCard'],
+    files: ['pages/Settings.tsx', 'pages/ChatAgents.tsx', 'pages/AgentCreate.tsx', 'pages/AgentBuilder.tsx', 'pages/AgentTest.tsx', 'pages/SignInMethods.tsx', 'pages/PushSettings.tsx', 'ios/push-flow.ts', 'pages/MobileApp.tsx#AppDevices', 'ios/IosAppCard.tsx', 'ios/install.ts', 'pages/OAuthConnect.tsx#CalendarConnections,ConnectionCard'],
   },
   invoices: { complete: true, files: ['pages/Payments.tsx', 'pages/InvoiceLegal.tsx#StateBadge', 'pages/Stripe.tsx#StripeStatusBadge,StripePaidBadge'] },
   // Live-Zusammenarbeit überall (top bar, sidebar avatars, banners, the Canvas header's people)

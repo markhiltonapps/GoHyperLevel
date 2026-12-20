@@ -133,7 +133,7 @@ export const livechatModule: Module = {
               'Mehrere Agenten: Ein Sub-Account kann beliebig viele Website-KI-Agenten haben, jeder mit eigenen Anweisungen, Fakten, Begrüßung und Stimme auf seinen eigenen Websites. Soll eine Website einen eigenen Agenten bekommen (z. B. einer je Immobilie oder je Kunden-Website), lege ihn mit ghl_save_chat_agent an und setze ihn per site auf die Website; ghl_list_chat_agents zeigt die vorhandenen. ghl_website_voice_agent richtet den Haupt-Agenten des Sub-Accounts ein.',
             ].join('\n'),
     ];
-    type Agent = { id: string; enabled: boolean; title: string; greeting: string; color: string; voice: boolean; voice_lang: string };
+    type Agent = { id: string; enabled: boolean; title: string; greeting: string; color: string; voice: boolean; voice_lang: string; tts_voice?: string; live_voice?: string };
     const agentOf = (locId: string, agentId: unknown): Agent | undefined => (agentId ? (app.services.chatAgents as { get: (l: string, a: unknown) => Agent | undefined } | undefined)?.get(locId, agentId) : undefined);
     /** The chat window's settings – for one website AI agent (modules/chat-agents.ts) its own title, greeting, colour and voice. */
     const settingsOf = (locId: string, agentId?: unknown) => {
@@ -439,12 +439,13 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
 
     /** An answer in this visitor's chat (named by its time), read aloud by the sub-account's own text-to-speech provider (voice mode). */
     /** The synthesis of one spoken answer, started once and shared; undefined over the daily cap. */
-    const speakJob = (locId: string, msgId: string, body: string, language?: string) => {
+    const speakJob = (locId: string, msgId: string, body: string, language?: string, voice?: string) => {
       let job = speechCache.get(msgId);
       if (job) return job;
       const words = speakable(body).slice(0, MAX_TTS_CHARS);
       if (!words || overDailyCap(locId)) return undefined;
-      job = synthesize(app, { locationId: locId, text: words, language }).then((r) => ({ mime: r.mime, data: r.data }));
+      // An AI agent's own voice (modules/chat-agents.ts) – else the sub-account's voice.
+      job = synthesize(app, { locationId: locId, text: words, language, ...(voice ? { voice } : {}) }).then((r) => ({ mime: r.mime, data: r.data }));
       job.catch(() => speechCache.delete(msgId));
       if (speechCache.size >= 40) speechCache.delete(speechCache.keys().next().value as string);
       speechCache.set(msgId, job);
@@ -455,7 +456,7 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
       prewarm: (locId: string, msgId: string, body: string, agentId?: string) => {
         const s = settingsOf(locId, agentId);
         if (!s || !s.chat.enabled || !s.chat.voice || !voiceOf(s.loc.id, s.chat).tts) return;
-        speakJob(s.loc.id, msgId, body, langOf(s.chat.voice_lang) || undefined)?.catch(() => {});
+        speakJob(s.loc.id, msgId, body, langOf(s.chat.voice_lang) || undefined, s.agent?.tts_voice || undefined)?.catch(() => {});
       },
     };
 
@@ -474,7 +475,7 @@ src.connect(proc);var g=L.inC.createGain();g.gain.value=0;proc.connect(g);g.conn
       );
       if (!m || Date.parse(m.created_at) < Date.now() - SPEECH_MAX_AGE_MS) throw notFound();
       if (!speechCache.has(m.id) && !speakable(m.body).slice(0, MAX_TTS_CHARS)) throw notFound();
-      const job = speakJob(s.loc.id, m.id, m.body, langOf(ctx.query.get('lang')) || undefined);
+      const job = speakJob(s.loc.id, m.id, m.body, langOf(ctx.query.get('lang')) || undefined, s.agent?.tts_voice || undefined);
       if (!job) throw new HttpError(429, 'Tageslimit für Sprachausgabe erreicht');
       let out: { mime: string; data: Buffer };
       try {

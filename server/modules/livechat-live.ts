@@ -35,7 +35,7 @@ const LIVE_MAX_TOTAL = 40;
 
 const TOOLS: FunctionDecl[] = [{ name: 'end_conversation', description: 'Ends the voice conversation after the visitor said goodbye or is done.', parameters: { type: 'object', properties: {} } }];
 
-type Settings = { loc: { id: string; name: string }; chat: { enabled: boolean; voice: boolean; voice_engine?: string; voice_lang: string }; lang: 'de' | 'en'; agent?: { id: string } };
+type Settings = { loc: { id: string; name: string }; chat: { enabled: boolean; voice: boolean; voice_engine?: string; voice_lang: string }; lang: 'de' | 'en'; agent?: { id: string; live_voice?: string } };
 interface Deps {
   settingsOf: (locId: string, agentId?: unknown) => Settings | undefined;
   /** chat_visitors rows ({token, contact_id, …}) */
@@ -69,7 +69,7 @@ function geminiOf(app: App, locId: string): { id: string; apiKey: string; option
 export function installChatLive(app: App, d: Deps) {
   const { db, router } = app;
   const bot = () => app.services.aiChatBot as Bot | undefined;
-  const tickets = new Map<string, { loc: string; visitor: string; agent: string; exp: number }>();
+  const tickets = new Map<string, { loc: string; visitor: string; agent: string; exp: number; test?: boolean }>();
   const running = new Map<string, number>();
   const total = () => [...running.values()].reduce((a, b) => a + b, 0);
 
@@ -99,6 +99,23 @@ export function installChatLive(app: App, d: Deps) {
     return { ticket: t, path: `/ws/chat-live?t=${t}`, visitor: visitor.token };
   });
 
+  /**
+   * A test conversation from the agent builder (modules/chat-agents.ts, the team member's session): the same realtime voice with
+   * the agent's prompt, knowledge and voice – also while the agent is still off – but nothing is stored and no visitor is made.
+   */
+  app.services.chatLiveHasGemini = (locId: string) => !!geminiOf(app, locId);
+  app.services.chatLiveTest = (locId: string, agentId: string): { ticket: string; path: string } => {
+    const s = d.settingsOf(locId, agentId);
+    if (!s || !s.agent) throw notFound();
+    if (!geminiOf(app, locId)) throw new HttpError(409, 'Für die Echtzeit-Stimme eine Verbindung „Google Gemini“ mit API-Schlüssel anlegen (Einstellungen → KI-Anbieter).');
+    if ((running.get(locId) ?? 0) >= LIVE_MAX_PER_LOCATION || total() >= LIVE_MAX_TOTAL) throw new HttpError(503, 'Gerade zu viele Gespräche – bitte gleich noch einmal.');
+    if (d.overDailyCap(locId)) throw new HttpError(429, 'Tageslimit für Sprachausgabe erreicht');
+    for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k);
+    const t = randomBytes(24).toString('base64url');
+    tickets.set(t, { loc: locId, visitor: '', agent: s.agent.id, exp: Date.now() + TICKET_MS, test: true });
+    return { ticket: t, path: `/ws/chat-live?t=${t}` };
+  };
+
   const upgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): boolean => {
     let url: URL;
     try {
@@ -112,9 +129,9 @@ export function installChatLive(app: App, d: Deps) {
     if (t) tickets.delete(key);
     if (!t || t.exp < Date.now()) return refuse(socket, 403, 'Forbidden'), true;
     const s = d.settingsOf(t.loc, t.agent || undefined);
-    const v = d.visitorOf(t.loc, t.visitor);
+    const v = t.test ? null : d.visitorOf(t.loc, t.visitor);
     const conn = geminiOf(app, t.loc);
-    if (!s || !v || !conn) return refuse(socket, 403, 'Forbidden'), true;
+    if (!s || (!v && !t.test) || !conn) return refuse(socket, 403, 'Forbidden'), true;
     const ws = acceptWebSocket(req, socket, head, { maxPayload: 256 * 1024, idleMs: 90_000 });
     if (!ws) return true;
     void run(ws, s, v, conn);
@@ -122,12 +139,13 @@ export function installChatLive(app: App, d: Deps) {
   };
   app.services.upgradeHandlers = [...(app.services.upgradeHandlers ?? []), upgrade];
 
-  const run = async (ws: ServerWs, s: Settings, v: { token: string; contact_id: string }, conn: { apiKey: string; options: Record<string, unknown> }) => {
+  /** v null: a test from the agent builder – nothing is stored. */
+  const run = async (ws: ServerWs, s: Settings, v: { token: string; contact_id: string } | null, conn: { apiKey: string; options: Record<string, unknown> }) => {
     const locId = s.loc.id;
     running.set(locId, (running.get(locId) ?? 0) + 1);
     const en = s.lang === 'en';
     const send = (o: Record<string, unknown>) => ws.send(JSON.stringify(o));
-    const convId = getOrCreateConversation(app, locId, v.contact_id);
+    const convId = v ? getOrCreateConversation(app, locId, v.contact_id) : '';
     let ended = false;
     // What was said in the current turn; stored in the chat when the turn ends (also when it was interrupted).
     let heard = '';
@@ -138,7 +156,7 @@ export function installChatLive(app: App, d: Deps) {
       const botWords = said.replace(/\s+/g, ' ').trim();
       heard = '';
       said = '';
-      if (!visitorWords && !botWords) return;
+      if (!v || (!visitorWords && !botWords)) return;
       saving = saving
         .then(async () => {
           const at = now();
@@ -176,8 +194,9 @@ export function installChatLive(app: App, d: Deps) {
         return null;
       }
     })();
-    // The voice chosen for the sub-account's speech (Einstellungen → Stimme) when it is a Gemini voice name like "Puck".
-    const voice = tts?.voice && /^[A-Z][a-z]{2,20}$/.test(tts.voice) ? tts.voice : DEFAULT_LIVE_VOICE;
+    // The agent's own realtime voice; else the voice chosen for the sub-account's speech (Einstellungen → Stimme) when it is a
+    // Gemini voice name like "Puck".
+    const voice = s.agent?.live_voice || (tts?.voice && /^[A-Z][a-z]{2,20}$/.test(tts.voice) ? tts.voice : DEFAULT_LIVE_VOICE);
     const make: WsClientFactory = (app.services.chatLiveWs as WsClientFactory | undefined) ?? voiceWs(app, { options: conn.options } as any);
     const session = new GeminiLiveSession({
       url: liveUrl(conn.apiKey, String(app.services.chatLiveBase ?? LIVE_HOST)),
@@ -232,5 +251,75 @@ export function installChatLive(app: App, d: Deps) {
     }
   };
 
+  /**
+   * A short sample of a realtime voice for the agent builder's voice picker: Gemini Live says `text` once in that voice – the very
+   * voice a conversation uses – and the PCM comes back as a WAV file. Kept a while per voice and text.
+   */
+  const previews = new Map<string, Promise<Buffer>>();
+  app.services.chatLivePreview = (locId: string, voice: string, text: string): Promise<Buffer> => {
+    const conn = geminiOf(app, locId);
+    if (!conn) return Promise.reject(new HttpError(409, 'Für die Echtzeit-Stimme eine Verbindung „Google Gemini“ mit API-Schlüssel anlegen (Einstellungen → KI-Anbieter).'));
+    if (!/^[A-Z][a-z]{2,20}$/.test(voice)) return Promise.reject(new HttpError(400, 'Unbekannte Echtzeit-Stimme'));
+    const key = `${conn.id}|${voice}|${text}`;
+    const hit = previews.get(key);
+    if (hit) return hit;
+    const job = new Promise<Buffer>((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      let done = false;
+      const finish = (err?: Error) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        session.close();
+        const pcm = Buffer.concat(chunks);
+        if (err && !pcm.length) return reject(err);
+        if (!pcm.length) return reject(new HttpError(502, 'Der Sprachdienst hat keine Sprachprobe geliefert'));
+        resolve(wavOf(pcm, 24000));
+      };
+      const timer = setTimeout(() => finish(new HttpError(504, 'Der Sprachdienst hat nicht rechtzeitig geantwortet')), 15_000);
+      timer.unref?.();
+      const make: WsClientFactory = (app.services.chatLiveWs as WsClientFactory | undefined) ?? voiceWs(app, { options: conn.options } as any);
+      const session = new GeminiLiveSession({
+        url: liveUrl(conn.apiKey, String(app.services.chatLiveBase ?? LIVE_HOST)),
+        ws: make,
+        setup: setupMessage({ model: liveModel(String(app.services.chatLiveModel ?? '')), voice, system: 'Read the user\'s message aloud exactly as written, warmly and naturally. Say nothing else.' }),
+        timeoutMs: Number(app.services.chatLiveTimeoutMs ?? 8000),
+        onEvent: (e) => {
+          if (e.type === 'audio') chunks.push(Buffer.from(e.pcm));
+          else if (e.type === 'turn_complete') finish();
+          else if (e.type === 'error') finish(new HttpError(502, e.message));
+        },
+        onClose: () => finish(new HttpError(502, 'Der Sprachdienst hat die Verbindung beendet')),
+      });
+      session.open().then(
+        () => session.sendText(text),
+        (e) => finish(new HttpError(502, (e as Error).message)),
+      );
+    });
+    job.catch(() => previews.delete(key));
+    if (previews.size >= 60) previews.delete(previews.keys().next().value as string);
+    previews.set(key, job);
+    return job;
+  };
+
   return { available, hasGemini: (locId: string) => !!geminiOf(app, locId) };
+}
+
+/** 16-bit mono PCM → a WAV file. */
+function wavOf(pcm: Buffer, rate: number): Buffer {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0);
+  h.writeUInt32LE(36 + pcm.length, 4);
+  h.write('WAVE', 8);
+  h.write('fmt ', 12);
+  h.writeUInt32LE(16, 16);
+  h.writeUInt16LE(1, 20);
+  h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24);
+  h.writeUInt32LE(rate * 2, 28);
+  h.writeUInt16LE(2, 32);
+  h.writeUInt16LE(16, 34);
+  h.write('data', 36);
+  h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
 }

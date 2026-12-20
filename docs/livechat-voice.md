@@ -53,20 +53,38 @@ with a key). The sub-account's own bot is the **main agent**: it answers on ever
 - **The agent builder** (`/app/ai-agents/<id>`): the name, an *Active* switch, **Test** and **Save** at the top, and on the left:
   - **Prompt** – the opening greeting, the name in the conversation, the prompt (up to 20 000 characters, structure it with
     `#` headings) and short facts.
-  - **Knowledge** – texts, web pages (read once when added) and text files (.txt, .md, .csv, .html, read in the browser; copy
-    the text of PDFs and Word files in as text). Each entry belongs to this agent or – *For all agents* – to the
+  - **Knowledge** – texts, web pages (read once when added) and documents: **PDF, Word (.docx)** and text files, up to 15 MB
+    each, several at once – drop them anywhere on the page or pick them. The server reads the text (PDF content streams with
+    the fonts' character maps, Word paragraphs and tables); a PDF without readable text, such as a scan, goes to the
+    sub-account's AI if it can read documents (Claude or OpenAI), else a message says so. Old .doc files: save them as .docx
+    or PDF. Each entry belongs to this agent or – *For all agents* – to the
     **shared knowledge** every agent uses unless you switch that off for it. A meter shows how much of the 40 000 characters
     the agent reads per answer; whatever goes beyond is not read. The agent answers only from its knowledge, facts and
     websites and makes nothing up.
   - **Tools & integrations** – what the agent reads (its websites' texts and FAQ, the company profile, the shared knowledge);
     contact capture, booking, hand-off and buying intent come from the sub-account's AI assistant.
-  - **Voice & look** – visitor voice on/off, recognition language, chat title, color and folder.
+  - **Voice & look** – visitor voice on/off, the language the agent listens and speaks in, and **the agent's voice**: filter
+    *Female / Male*, tap ▶ to hear a sample, tap a voice to choose it. Two lists:
+    - **Realtime voice** – the 30 voices of Gemini Live (e.g. *Kore*, *Aoede*, *Puck*, *Charon*), used for realtime
+      conversations on the website and in the test. The sample is spoken by Gemini Live itself, so it is exactly the voice the
+      agent uses. Needs a Google Gemini connection.
+    - **The speech provider's voices** (Cartesia, ElevenLabs, OpenAI … – whatever *Settings → Voice* uses): read aloud in the
+      classic voice mode. The list comes from the provider; a provider without a list takes a voice ID.
+
+    *Default* keeps the sub-account's voice. Chat title, color and folder are here too.
   - **Website widgets** – the websites it is on, *Put on a website*, *Remove* (back to the main agent) and the embed code for
     any outside website (`widget.js?agent=<id>`).
-- **Test before it goes live:** the builder's test panel has a **Quick test** – type or speak (Chrome, Edge) and the agent
-  answers with the same knowledge and instructions as on its websites, optionally read aloud; nothing is stored, no contact
-  is created, and it works while the agent is still off. Unsaved changes are saved first. **Live test with voice** shows the
-  real chat window of the website with microphone and voice; that conversation is a real one and lands in Conversations.
+- **Test before it goes live:** the builder's test panel answers with the same knowledge, prompt and voice as on the agent's
+  websites; nothing is stored, no contact is created, it works while the agent is still off, and unsaved changes are saved
+  first. Three tabs:
+  - **Talk** (hands-free): tap the microphone and talk. With a Google Gemini connection it is the **realtime voice** – the
+    agent answers instantly and you can interrupt it mid-sentence, like on a website. Without one it is the standard voice:
+    the browser listens (Chrome, Edge), the agent answers, speaks with its voice (or the browser's) and listens again, until
+    you end the conversation; tap while it speaks to interrupt. If the realtime voice fails, the test carries on with the
+    standard voice.
+  - **Type**: a typed chat, answers read aloud on request.
+  - **Website window**: the real chat window of the website with microphone and voice; that conversation is a real one and
+    lands in Conversations.
 - **Website settings → Show live chat → AI agent of this website** picks the agent of one website.
 - An agent that is switched off does not answer; deleting one puts its websites back on the main agent.
 - An agent answers on its websites even when the main bot is set to *Off* or the main live chat is off.
@@ -80,7 +98,13 @@ with a key). The sub-account's own bot is the **main agent**: it answers on ever
 - API: `GET/POST /api/chat-agents`, `GET/PATCH/DELETE /api/chat-agents/:id`, `POST /api/chat-agents/:id/site {site}`,
   `POST /api/chat-agents/starter {method: website|use_case|scratch, url, industry, use_cases, …}`,
   `POST /api/chat-agents/:id/test {messages: [{role: user|agent, text}]}` (stores nothing), `POST /api/chat-agents/bulk {enabled, ids}`,
-  `GET/POST /api/chat-agents/:id/knowledge` (`:id` = `shared` for the shared knowledge), `PATCH/DELETE /api/chat-agent-knowledge/:id`.
+  `GET/POST /api/chat-agents/:id/knowledge` (`:id` = `shared` for the shared knowledge), `PATCH/DELETE /api/chat-agent-knowledge/:id`,
+  `POST /api/chat-agents/:id/knowledge/upload?name=<file name>` (the raw file: PDF, .docx or text, up to 15 MB),
+  `GET /api/chat-agents/:id/voice` (realtime and speech provider available, the realtime voices),
+  `POST /api/chat-agents/voice-preview {kind: live|tts, voice, name?, text?}` → `{audio}`,
+  `POST /api/chat-agents/:id/live-test` → `{ticket, path}` (a realtime test conversation on `/ws/chat-live`, nothing stored);
+  `POST …/test` with `speak: true` also returns `audio` in the agent's voice when a speech provider is set up.
+  An agent's `tts_voice` (speech provider voice ID) and `live_voice` (a Gemini Live voice name) are saved with it.
 
 ## How a conversation runs
 

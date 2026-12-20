@@ -6,6 +6,9 @@ import { safeFetch } from '../services/net.js';
 import { htmlToText } from '../services/agent-tools.js';
 import { INDUSTRIES, USE_CASES, starterLang, starterPrompt, usefulLinks } from '../services/agent-starters.js';
 import { dataLang } from '../i18n/data.js';
+import { contentLang } from '../i18n/content-lang.js';
+import { DOC_MAX_BYTES, documentText } from '../services/doc-text.js';
+import { asHttp, loadVoiceSettings, peekConnection, synthesize } from '../services/voice-engine.js';
 
 /**
  * Website AI agents: as many chat and voice bots per sub-account as wanted (docs/livechat-voice.md#several-ai-agents).
@@ -37,6 +40,10 @@ export interface ChatAgent {
   use_shared_knowledge: boolean;
   /** Folder on the KI-Agenten page ('' = none). */
   folder: string;
+  /** The voice of the classic voice mode: a voice id of the sub-account's speech provider ('' = the sub-account's voice). */
+  tts_voice: string;
+  /** The voice of the realtime conversation: a Gemini Live voice name like "Kore" ('' = the sub-account's voice). */
+  live_voice: string;
   source: string;
   created_at: string;
   updated_at: string;
@@ -67,12 +74,46 @@ export interface KnowledgeItem {
   updated_at: string;
 }
 
-const MAX = { name: 120, assistant_name: 60, persona: 20_000, facts: 20_000, title: 60, greeting: 500, folder: 60 };
+const MAX = { name: 120, assistant_name: 60, persona: 20_000, facts: 20_000, title: 60, greeting: 500, folder: 60, tts_voice: 160 };
 const BOOLS = ['enabled', 'voice', 'use_site_pages', 'use_faq_blocks', 'use_project_profile', 'use_shared_knowledge'] as const;
 /** One knowledge item, and all of an agent's knowledge in the prompt (the model caches the knowledge block). */
 const ITEM_CHARS = 60_000;
 const KNOWLEDGE_CHARS = 40_000;
 const MAX_ITEMS = 200;
+
+/** The prebuilt voices of Gemini Live (the realtime voice), with how they sound – for the voice picker. */
+export const LIVE_VOICES: { id: string; gender: 'male' | 'female'; tone: string }[] = [
+  { id: 'Puck', gender: 'male', tone: 'Upbeat' },
+  { id: 'Charon', gender: 'male', tone: 'Informative' },
+  { id: 'Fenrir', gender: 'male', tone: 'Excitable' },
+  { id: 'Orus', gender: 'male', tone: 'Firm' },
+  { id: 'Enceladus', gender: 'male', tone: 'Breathy' },
+  { id: 'Iapetus', gender: 'male', tone: 'Clear' },
+  { id: 'Umbriel', gender: 'male', tone: 'Easy-going' },
+  { id: 'Algieba', gender: 'male', tone: 'Smooth' },
+  { id: 'Algenib', gender: 'male', tone: 'Gravelly' },
+  { id: 'Rasalgethi', gender: 'male', tone: 'Informative' },
+  { id: 'Alnilam', gender: 'male', tone: 'Firm' },
+  { id: 'Schedar', gender: 'male', tone: 'Even' },
+  { id: 'Achird', gender: 'male', tone: 'Friendly' },
+  { id: 'Zubenelgenubi', gender: 'male', tone: 'Casual' },
+  { id: 'Sadachbia', gender: 'male', tone: 'Lively' },
+  { id: 'Sadaltager', gender: 'male', tone: 'Knowledgeable' },
+  { id: 'Kore', gender: 'female', tone: 'Firm' },
+  { id: 'Aoede', gender: 'female', tone: 'Breezy' },
+  { id: 'Leda', gender: 'female', tone: 'Youthful' },
+  { id: 'Zephyr', gender: 'female', tone: 'Bright' },
+  { id: 'Callirrhoe', gender: 'female', tone: 'Easy-going' },
+  { id: 'Autonoe', gender: 'female', tone: 'Bright' },
+  { id: 'Despina', gender: 'female', tone: 'Smooth' },
+  { id: 'Erinome', gender: 'female', tone: 'Clear' },
+  { id: 'Laomedeia', gender: 'female', tone: 'Upbeat' },
+  { id: 'Achernar', gender: 'female', tone: 'Soft' },
+  { id: 'Gacrux', gender: 'female', tone: 'Mature' },
+  { id: 'Pulcherrima', gender: 'female', tone: 'Forward' },
+  { id: 'Vindemiatrix', gender: 'female', tone: 'Gentle' },
+  { id: 'Sulafat', gender: 'female', tone: 'Warm' },
+];
 const AGENT_ID = /^[\w-]{1,40}$/;
 
 const rowOut = (r: any): ChatAgent => ({ ...r, ...Object.fromEntries(BOOLS.map((k) => [k, !!r[k]])) });
@@ -84,13 +125,18 @@ const cleanLang = (v: unknown) => {
 /** The agent settings from a request body: only known fields, each checked. */
 function clean(b: Record<string, unknown>, cur?: ChatAgent): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const k of ['name', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'folder'] as const) if (b[k] !== undefined) out[k] = str(b[k], k, { max: MAX[k] });
+  for (const k of ['name', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'folder', 'tts_voice'] as const) if (b[k] !== undefined) out[k] = str(b[k], k, { max: MAX[k] });
   if (b.color !== undefined) {
     const c = String(b.color ?? '').trim();
     if (c && !/^#[0-9a-f]{6}$/i.test(c)) throw bad('Farbe bitte als #rrggbb');
     out.color = c;
   }
   if (b.voice_lang !== undefined) out.voice_lang = cleanLang(b.voice_lang);
+  if (b.live_voice !== undefined) {
+    const v = String(b.live_voice ?? '').trim();
+    if (v && !/^[A-Z][a-z]{2,20}$/.test(v)) throw bad('Unbekannte Echtzeit-Stimme');
+    out.live_voice = v;
+  }
   for (const k of BOOLS) if (b[k] !== undefined) out[k] = b[k] ? 1 : 0;
   const name = String(out.name ?? cur?.name ?? '').trim();
   if (!name) throw bad('Name fehlt');
@@ -268,6 +314,13 @@ export const chatAgentsModule: Module = {
       CREATE INDEX chat_agent_knowledge_loc ON chat_agent_knowledge(location_id, agent_id);
       `,
     ],
+    [
+      '003-voices',
+      `
+      ALTER TABLE chat_agents ADD COLUMN tts_voice TEXT NOT NULL DEFAULT '';
+      ALTER TABLE chat_agents ADD COLUMN live_voice TEXT NOT NULL DEFAULT '';
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -279,7 +332,7 @@ export const chatAgentsModule: Module = {
     // A full snapshot takes every agent; copying one website takes the agents its pages show. On applying, the copied
     // websites are pointed at the new agents (funnels are created before snapshot parts run). The plan limit of the
     // target sub-account counts: agents beyond it are left out and their websites use the main agent.
-    const FIELDS = ['name', 'enabled', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'color', 'voice', 'voice_lang', 'use_site_pages', 'use_faq_blocks', 'use_project_profile', 'use_shared_knowledge', 'folder'] as const;
+    const FIELDS = ['name', 'enabled', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'color', 'voice', 'voice_lang', 'use_site_pages', 'use_faq_blocks', 'use_project_profile', 'use_shared_knowledge', 'folder', 'tts_voice', 'live_voice'] as const;
     const snapshotPart: SnapshotPart = {
       key: 'chat_agents',
       export(_app, locationId, only) {
@@ -422,6 +475,98 @@ export const chatAgentsModule: Module = {
       return { ok: true };
     });
 
+    const hits = new Map<string, number[]>();
+    /** At most `max` calls a minute per key. */
+    const busy = (key: string, max: number) => {
+      const t = Date.now();
+      const list = (hits.get(key) ?? []).filter((x) => t - x < 60_000);
+      if (list.length >= max) return true;
+      list.push(t);
+      hits.set(key, list);
+      if (hits.size > 5000) hits.clear();
+      return false;
+    };
+    // --- documents (PDF, Word, text) dropped onto the knowledge page: read on the server, stored as text -------------------
+    const prevLimit = app.services.rawBodyLimit;
+    app.services.rawBodyLimit = (method: string, path: string, req: any, cookies: Record<string, string>): number | undefined =>
+      method === 'POST' && /^\/api\/chat-agents\/[^/]+\/knowledge\/upload$/.test(path) && (cookies.pghl_session || req.headers.authorization) ? DOC_MAX_BYTES + 1024 : prevLimit?.(method, path, req, cookies);
+    router.post('/api/chat-agents/:id/knowledge/upload', 'location', async (ctx) => {
+      const owner = knowledgeOwner(ctx.locationId, ctx.params.id);
+      if (busy(`doc:${ctx.user?.id ?? ctx.ip}`, 20)) throw new HttpError(429, 'Zu viele Anfragen – bitte eine Minute warten');
+      const data: Buffer | undefined = ctx.rawBuffer;
+      if (!data?.length) throw bad('Keine Datei empfangen');
+      if (data.length > DOC_MAX_BYTES) throw new HttpError(413, 'Die Datei ist zu groß (höchstens 15 MB)');
+      const name = String(ctx.query.get('name') ?? 'Dokument').replace(/[\x00-\x1f]/g, '').slice(0, 200) || 'Dokument';
+      const n = db.get<{ n: number }>('SELECT COUNT(*) AS n FROM chat_agent_knowledge WHERE location_id = ?', ctx.locationId)!.n;
+      if (n >= MAX_ITEMS * 5) throw bad('Zu viele Wissenseinträge – bitte alte löschen');
+      let got;
+      try {
+        got = await documentText(app, ctx.locationId, name, data);
+      } catch (e) {
+        throw bad((e as Error).message);
+      }
+      const text = got.text.replace(/\r\n?/g, '\n').trim();
+      if (text.length < 5) throw bad('In dieser Datei steht kaum Text');
+      const content = text.slice(0, ITEM_CHARS);
+      const row = { id: id(), location_id: ctx.locationId, agent_id: owner, kind: 'file', title: name.replace(/\.[a-z0-9]{2,5}$/i, '').slice(0, 200) || name, source: name, content, created_at: now(), updated_at: now() };
+      db.insert('chat_agent_knowledge', row);
+      return { ...itemOut(row as KnowledgeItem), read_by: got.via, doc_kind: got.kind, truncated: text.length > ITEM_CHARS };
+    });
+
+    // --- voices: what the agent can speak with, and a sample of each ---------------------------------------------------------
+    router.get('/api/chat-agents/:id/voice', 'location', (ctx) => {
+      const agentId = ctx.params.id === 'main' ? null : ctx.params.id;
+      if (agentId && !svc.get(ctx.locationId, agentId)) throw notFound('KI-Agent nicht gefunden');
+      let tts = false;
+      let stt = false;
+      let provider = '';
+      try {
+        const v = loadVoiceSettings(app, ctx.locationId);
+        const c = peekConnection(app, ctx.locationId, 'audio_tts', v.tts.connection_id || null);
+        tts = !!c;
+        provider = c ? String(c.label || c.provider || '') : '';
+        stt = !!peekConnection(app, ctx.locationId, 'stt', v.stt.connection_id || null);
+      } catch {
+        /* no voice settings yet */
+      }
+      const realtime = !!(app.services.chatLiveTest && (app.services.chatLiveHasGemini as ((l: string) => boolean) | undefined)?.(ctx.locationId));
+      return { realtime, tts, stt, tts_provider: provider, live_voices: LIVE_VOICES };
+    });
+    router.post('/api/chat-agents/voice-preview', 'location', async (ctx) => {
+      if (busy(`voice:${ctx.user?.id ?? ctx.ip}`, 20)) throw new HttpError(429, 'Zu viele Anfragen – bitte eine Minute warten');
+      const b = ctx.body ?? {};
+      const voice = str(b.voice, 'Stimme', { required: true, max: 160 });
+      // The sample in the agent's language (else the sub-account's content language).
+      const lang = (str(b.language, 'Sprache', { max: 12 }) || contentLang(app, ctx.locationId)).slice(0, 2).toLowerCase();
+      const name = str(b.name, 'Name', { max: 60 }) || voice;
+      const text =
+        str(b.text, 'Text', { max: 300 }) ||
+        (lang === 'de' ? `Hallo, ich bin ${name}. Schön, dass Sie da sind – wie kann ich helfen?` : lang === 'es' ? `Hola, soy ${name}. Gracias por escribirnos, ¿en qué puedo ayudarte hoy?` : `Hi, I'm ${name}. Thanks for reaching out – how can I help you today?`);
+      if (b.kind === 'live') {
+        const make = app.services.chatLivePreview as ((l: string, v: string, t: string) => Promise<Buffer>) | undefined;
+        if (!make) throw new HttpError(409, 'Die Echtzeit-Stimme ist nicht verfügbar');
+        try {
+          const wav = await make(ctx.locationId, voice, text);
+          return { audio: `data:audio/wav;base64,${wav.toString('base64')}` };
+        } catch (e) {
+          throw asHttp(e);
+        }
+      }
+      try {
+        const out = await synthesize(app, { locationId: ctx.locationId, text, voice, language: str(b.language, 'Sprache', { max: 12 }) || undefined });
+        return { audio: `data:${out.mime};base64,${out.data.toString('base64')}` };
+      } catch (e) {
+        throw asHttp(e);
+      }
+    });
+    /** A realtime test conversation (WebSocket ticket) with this agent – nothing is stored (modules/livechat-live.ts). */
+    router.post('/api/chat-agents/:id/live-test', 'location', (ctx) => {
+      if (!svc.get(ctx.locationId, ctx.params.id)) throw notFound('KI-Agent nicht gefunden');
+      const make = app.services.chatLiveTest as ((l: string, a: string) => { ticket: string; path: string }) | undefined;
+      if (!make) throw new HttpError(409, 'Die Echtzeit-Stimme ist nicht verfügbar');
+      return make(ctx.locationId, ctx.params.id);
+    });
+
     // --- test: talk to the agent before it goes on a website (nothing is stored, no contact, no conversation) -------------
     router.post('/api/chat-agents/:id/test', 'location', async (ctx) => {
       const agentId = ctx.params.id === 'main' ? null : ctx.params.id;
@@ -433,7 +578,18 @@ export const chatAgentsModule: Module = {
       if (!messages.length || messages[messages.length - 1].role !== 'user') throw bad('Bitte eine Testnachricht schreiben');
       const test = app.services.aiChatBot?.test as ((l: string, a: string | null, m: { role: string; text: string }[], o: { voice?: boolean }) => Promise<unknown>) | undefined;
       if (!test) throw new HttpError(409, 'Die KI ist nicht eingerichtet.');
-      return test(ctx.locationId, agentId, messages, { voice: !!ctx.body?.voice });
+      const r = (await test(ctx.locationId, agentId, messages, { voice: !!ctx.body?.voice || !!ctx.body?.speak })) as { reply?: string };
+      // "speak": the answer also as audio in the agent's voice (the sub-account's speech provider) – the browser's voice otherwise.
+      if (!ctx.body?.speak || !r?.reply) return r;
+      const agent = agentId ? svc.get(ctx.locationId, agentId) : undefined;
+      try {
+        const words = r.reply.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/[*_#`>]/g, '').slice(0, 1500).trim();
+        if (!words || !peekConnection(app, ctx.locationId, 'audio_tts', loadVoiceSettings(app, ctx.locationId).tts.connection_id || null)) return r;
+        const out = await synthesize(app, { locationId: ctx.locationId, text: words, ...(agent?.tts_voice ? { voice: agent.tts_voice } : {}), language: agent?.voice_lang || undefined });
+        return { ...r, audio: `data:${out.mime};base64,${out.data.toString('base64')}` };
+      } catch (e) {
+        return { ...r, audio_error: (e as Error).message };
+      }
     });
 
     // --- all on / all off -------------------------------------------------------------------------------------------------

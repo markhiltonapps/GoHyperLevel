@@ -1,8 +1,11 @@
 import { createServer, type Server } from 'node:http';
+import { deflateSync } from 'node:zlib';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startTestApp } from './helpers.js';
 import { retry } from '../server/services/anthropic.js';
 import { starterPrompt, usefulLinks } from '../server/services/agent-starters.js';
+import { zipStore } from '../server/services/zip-store.js';
+import { pdfPlainText } from '../server/services/doc-text.js';
 
 /**
  * The agent builder (KI-Agenten): starting points (blank, use case, website), a knowledge base per agent plus shared knowledge,
@@ -171,5 +174,84 @@ describe('knowledge, test chat, folders', () => {
   it('deletes knowledge with the agent', async () => {
     await t.api.del(`/api/chat-agents/${a.id}`);
     expect(t.app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM chat_agent_knowledge WHERE agent_id = ?', a.id)!.n).toBe(0);
+  });
+});
+
+describe('documents, voices and the voice test', () => {
+  let a: any;
+  const upload = (owner: string, name: string, data: Buffer) =>
+    t.api.raw(`/api/chat-agents/${owner}/knowledge/upload?name=${encodeURIComponent(name)}`, { method: 'POST', headers: { 'x-pghl': '1', cookie: t.api.cookie, 'x-location-id': t.api.location, 'content-type': 'application/octet-stream' }, body: new Uint8Array(data) });
+  beforeAll(async () => {
+    a = (await t.api.post('/api/chat-agents', { name: 'Voice agent' })).data;
+  });
+
+  it('reads a Word document into the knowledge', async () => {
+    const xml = '<?xml version="1.0"?><w:document xmlns:w="x"><w:body><w:p><w:r><w:t>Opening hours</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">Mon–Fri 8 to 5 &amp; Sat by appointment</w:t></w:r></w:p></w:body></w:document>';
+    const docx = zipStore([
+      { name: '[Content_Types].xml', data: '<Types/>' },
+      { name: 'word/document.xml', data: xml },
+    ]);
+    const r = await upload(a.id, 'Hours.docx', docx);
+    const j: any = await r.json();
+    expect(r.status).toBe(200);
+    expect(j).toMatchObject({ title: 'Hours', source: 'Hours.docx', kind: 'file', read_by: 'file', doc_kind: 'docx' });
+    const row = t.app.db.get<{ content: string }>('SELECT content FROM chat_agent_knowledge WHERE id = ?', j.id)!;
+    expect(row.content).toBe('Opening hours\nMon–Fri 8 to 5 & Sat by appointment');
+  });
+
+  it('reads the text of a PDF (plain and compressed)', async () => {
+    const words = 'We repair and calibrate truck scales anywhere in Northern California within two business days.';
+    const page = `BT /F1 12 Tf 72 720 Td (${words}) Tj ET`;
+    const mk = (stream: Buffer, filter: string) =>
+      Buffer.concat([Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Length ${stream.length}${filter} >>\nstream\n`, 'latin1'), stream, Buffer.from('\nendstream\nendobj\n%%EOF\n', 'latin1')]);
+    for (const pdf of [mk(Buffer.from(page, 'latin1'), ''), mk(deflateSync(Buffer.from(page, 'latin1')), ' /Filter /FlateDecode')]) {
+      const r = await upload(a.id, 'Service.pdf', pdf);
+      const j: any = await r.json();
+      expect(r.status).toBe(200);
+      expect(j.doc_kind).toBe('pdf');
+      expect(t.app.db.get<{ content: string }>('SELECT content FROM chat_agent_knowledge WHERE id = ?', j.id)!.content).toBe(words);
+    }
+    expect(pdfPlainText(Buffer.from('%PDF-1.4\n1 0 obj\n<< /Length 30 >>\nstream\nBT [(Hel) -50 (lo) -400 (World)] TJ ET\nendstream\nendobj', 'latin1'))).toBe('Hello World');
+    // Embedded fonts (Word, Chrome …): glyph codes read through the font's ToUnicode map; moves on the same line join.
+    const cmap = '/CIDInit /ProcSet findresource begin begincmap 1 begincodespacerange <0000> <FFFF> endcodespacerange 2 beginbfchar <0001> <0048> <0002> <0069> endbfchar 1 beginbfrange <0010> <0012> <0061> endbfrange endcmap end';
+    const content = 'BT /C0 12 Tf 72 700 Td <00010002> Tj 30 0 Td <0010> Tj 0 -14 Td <00110012> Tj ET';
+    const objs = [`<< /Type /Page /Resources << /Font << /C0 2 0 R >> >> /Contents 4 0 R >>`, `<< /Type /Font /Subtype /Type0 /ToUnicode 3 0 R >>`, `<< /Length ${cmap.length} >>\nstream\n${cmap}\nendstream`, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`];
+    const cid = Buffer.from(`%PDF-1.7\n${objs.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join('')}%%EOF`, 'latin1');
+    expect(pdfPlainText(cid)).toBe('Hia\nbc');
+  });
+
+  it('refuses files it cannot read', async () => {
+    const r = await upload(a.id, 'photo.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]));
+    expect(r.status).toBe(400);
+    expect(((await r.json()) as any).error).toContain('Dateiart');
+    // A PDF with nothing readable and an AI that is not asked for documents: a clear message.
+    const scan = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Subtype /Image /Length 3 >>\nstream\nabc\nendstream\nendobj', 'latin1');
+    expect((await upload(a.id, 'scan.pdf', scan)).status).toBe(400);
+    expect((await upload('nope', 'a.txt', Buffer.from('hello there'))).status).toBe(404);
+  });
+
+  it('keeps a voice per agent and lists the realtime voices', async () => {
+    const r = await t.api.patch(`/api/chat-agents/${a.id}`, { tts_voice: 'voice-abc_123', live_voice: 'Kore' });
+    expect(r.data).toMatchObject({ tts_voice: 'voice-abc_123', live_voice: 'Kore' });
+    expect((await t.api.patch(`/api/chat-agents/${a.id}`, { live_voice: 'kore; drop' })).status).toBe(400);
+    const v = (await t.api.get(`/api/chat-agents/${a.id}/voice`)).data;
+    expect(v).toMatchObject({ realtime: false, tts: false });
+    expect(v.live_voices.filter((x: any) => x.gender === 'female').map((x: any) => x.id)).toContain('Kore');
+    expect(v.live_voices.filter((x: any) => x.gender === 'male').map((x: any) => x.id)).toContain('Puck');
+    const part = (t.app.services.snapshotParts as any[]).find((p) => p.key === 'chat_agents');
+    expect(part.export(t.app, t.api.location).find((x: any) => x.id === a.id)).toMatchObject({ tts_voice: 'voice-abc_123', live_voice: 'Kore' });
+  });
+
+  it('needs a Gemini key for the realtime test and the realtime voice samples', async () => {
+    expect((await t.api.post(`/api/chat-agents/${a.id}/live-test`)).status).toBe(409);
+    expect((await t.api.post('/api/chat-agents/voice-preview', { kind: 'live', voice: 'Kore' })).status).toBe(409);
+    expect((await t.api.post('/api/chat-agents/nope/live-test')).status).toBe(404);
+  });
+
+  it('answers a spoken test without audio when there is no speech provider (the browser speaks)', async () => {
+    const r = await t.api.post(`/api/chat-agents/${a.id}/test`, { messages: [{ role: 'user', text: 'Hi' }], speak: true });
+    expect(r.status).toBe(200);
+    expect(r.data.reply).toBe('Hello from the test!');
+    expect(r.data.audio).toBeUndefined();
   });
 });

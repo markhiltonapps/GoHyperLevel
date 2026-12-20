@@ -31,6 +31,11 @@ async function fakeLive(): Promise<FakeLive> {
         return void ws.send(new Uint8Array(Buffer.from(JSON.stringify({ setupComplete: {} }))));
       }
       f.inputs.push(m);
+      // A voice sample (agent builder): the text comes as a client turn, the voice answers with audio.
+      if (m.clientContent) {
+        ws.send(JSON.stringify({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: Buffer.from([5, 0, 6, 0]).toString('base64') } }] } } }));
+        return void ws.send(JSON.stringify({ serverContent: { turnComplete: true } }));
+      }
       if (m.realtimeInput?.audio && f.inputs.length === 1) {
         ws.send(JSON.stringify({ serverContent: { inputTranscription: { text: 'What does a cleaning ' } } }));
         ws.send(JSON.stringify({ serverContent: { inputTranscription: { text: 'cost?' } } }));
@@ -154,5 +159,51 @@ describe('realtime voice of the website chat', () => {
     expect((await frameConfig()).voice.live).toBe(false);
     expect((await start()).status).toBe(409);
     await t.api.put('/api/ai/settings', { bot_mode: 'always' });
+  });
+});
+
+describe('realtime voice of one AI agent (agent builder)', () => {
+  it("speaks with the agent's own voice, and its test conversation stores nothing", async () => {
+    const a = (await t.api.post('/api/chat-agents', { name: 'Kore agent', assistant_name: 'Kim', live_voice: 'Kore', enabled: false })).data;
+    const before = t.app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM messages')!.n;
+    const r = await t.api.post(`/api/chat-agents/${a.id}/live-test`);
+    expect(r.status, JSON.stringify(r.data)).toBe(200);
+    expect(JSON.stringify(r.data)).not.toContain('AIza');
+    live.inputs.length = 0;
+    const got: any[] = [];
+    const ws = new WebSocket(`${t.base.replace('http', 'ws')}${r.data.path}`);
+    ws.binaryType = 'arraybuffer';
+    ws.onmessage = (ev) => typeof ev.data === 'string' && got.push(JSON.parse(ev.data));
+    await waitFor(() => got.some((m) => m.type === 'ready'));
+    const setup = live.setups.at(-1);
+    expect(JSON.stringify(setup.generationConfig)).toContain('"Kore"');
+    expect(setup.systemInstruction.parts[0].text).toContain('"Kim"');
+    ws.send(new Uint8Array([0, 1, 0, 1]));
+    await waitFor(() => got.some((m) => m.type === 'turn_complete'));
+    expect(got.filter((m) => m.type === 'transcript' && m.who === 'model').map((m) => m.text).join('')).toBe('A cleaning is ninety dollars.');
+    ws.send(JSON.stringify({ type: 'bye' }));
+    await new Promise((res) => setTimeout(res, 150));
+    expect(t.app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM messages')!.n).toBe(before);
+    // The website's own realtime voice uses the agent's voice too.
+    await t.api.patch(`/api/chat-agents/${a.id}`, { enabled: true, voice: true });
+    const s = await (await start({ agent: a.id })).json();
+    const ws2 = new WebSocket(`${t.base.replace('http', 'ws')}${s.path}`);
+    const got2: any[] = [];
+    ws2.onmessage = (ev) => typeof ev.data === 'string' && got2.push(JSON.parse(ev.data));
+    await waitFor(() => got2.some((m) => m.type === 'ready'));
+    expect(JSON.stringify(live.setups.at(-1).generationConfig)).toContain('"Kore"');
+    ws2.send(JSON.stringify({ type: 'bye' }));
+  });
+
+  it('plays a sample of a realtime voice as a WAV file', async () => {
+    const r = await t.api.post('/api/chat-agents/voice-preview', { kind: 'live', voice: 'Puck', name: 'Kim', language: 'en-US' });
+    expect(r.status, JSON.stringify(r.data)).toBe(200);
+    const wav = Buffer.from(r.data.audio.replace(/^data:audio\/wav;base64,/, ''), 'base64');
+    expect(wav.subarray(0, 4).toString()).toBe('RIFF');
+    expect(wav.readUInt32LE(24)).toBe(24000);
+    expect([...wav.subarray(44)]).toEqual([5, 0, 6, 0]);
+    expect(JSON.stringify(live.setups.at(-1).generationConfig)).toContain('"Puck"');
+    expect(live.inputs.at(-1).clientContent.turns[0].parts[0].text).toContain("I'm Kim");
+    expect((await t.api.post('/api/chat-agents/voice-preview', { kind: 'live', voice: 'puck' })).status).toBe(400);
   });
 });
