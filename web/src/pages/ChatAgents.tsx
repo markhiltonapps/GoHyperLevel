@@ -60,7 +60,7 @@ export function ChatAgents() {
   const remove = (a: Agent) => confirmAsk(t('KI-Agent „{name}“ löschen? Seine Websites bekommen wieder den Haupt-Agenten.', { name: a.name })) && act(() => api.del(`/api/chat-agents/${a.id}`)).then(list.reload);
 
   return (
-    <div className="card" style={{ maxWidth: 960, marginTop: 16 }} data-tour="settings-chat-agents">
+    <div className="card" style={{ maxWidth: 960 }} data-tour="settings-chat-agents">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>{t('Website-KI-Agenten')}</h2>
         <button className="btn" onClick={() => open()}>

@@ -358,6 +358,9 @@ function LiveChat() {
           {t('Speichern')}
         </button>
       </p>
+      <p className="muted">
+        {t('Eigene KI-Agenten je Website:')} <Link to="settings/agents">{t('Einstellungen → KI-Agenten')}</Link>
+      </p>
       <Field tour="settings-chat-embed" label={t('Einbau-Code für jede Website (vor </body>)')} hint={t('Bei eigenen Funnels reicht der Haken „Live-Chat anzeigen“ in den Funnel-Einstellungen. Nachrichten landen in Konversationen.')}>
         <CodeBox text={d.embed} />
       </Field>
@@ -916,6 +919,7 @@ export function Settings({ tab: rawTab = 'company' }: { tab?: string }) {
     ['stripe', t('Stripe & Zahlungen')],
     ['reviews', t('Bewertungen')],
     ['chat', t('Live-Chat')],
+    ['agents', t('KI-Agenten')],
     ['ai', t('KI-Assistent')],
     ['ai-tools', t('KI-Werkzeuge')],
     ['helpdesk', t('Service')],
@@ -985,12 +989,8 @@ export function Settings({ tab: rawTab = 'company' }: { tab?: string }) {
           <GoogleReviewSettings />
         </>
       )}
-      {tab === 'chat' && (
-        <>
-          <LiveChat />
-          <ChatAgents />
-        </>
-      )}
+      {tab === 'chat' && <LiveChat />}
+      {tab === 'agents' && <ChatAgents />}
       {tab === 'ai' && <AiSettings />}
       {tab === 'ai-tools' && <AiTools />}
       {tab === 'helpdesk' && <HelpdeskSettings />}

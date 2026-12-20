@@ -216,7 +216,11 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 1. In Votel, create a secret API key (`sk_…`); it is shown only once.
 2. Paste it, and enter your agency's address if you use Votel under your own domain (empty = `https://app.votel.ai`). Only `https://` addresses are accepted.
 3. **Check connection** shows how many contacts, pipelines and AI agents the key can see. Preview copies of agents (Votel's builder drafts, "Preview" in the name) are hidden unless you ask for them.
-4. Tick what should come along and the AI agents you want (search, *Select all shown*), then **Start import**. It runs in the background; the key stays in memory only.
+4. Tick what should come along and the AI agents you want (search, *Select all shown*), then **Start import**. It runs in the background.
+5. With *Remember this connection* (on by default) the address and key are saved for this sub-account – the key encrypted like
+   every other credential, and never shown again (only its last four characters). Next time the panel shows **Connected** with
+   **Update from Votel**: it runs the last selection again, adds what is new in Votel and updates what it brought over before.
+   The log says how many contacts, tasks and agents are new. *Disconnect* deletes the saved key; imported data stays.
 
 | Votel | NeatoOS |
 | --- | --- |
@@ -227,7 +231,7 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 | Tasks | Tasks with due date, done state and the linked contact |
 | AI agents (any number; the agent list is paged) | One [website AI agent](livechat-voice.md#several-ai-agents) each: name, chat name, instructions (up to 4,000 characters, the rest as facts), web greeting, title, color, recognition language and the knowledge websites/files as text. Put each on its website afterwards under Settings → Live chat |
 
-API: `POST /api/import/votel/probe` (the check), `POST /api/import/votel` (starts the job: `host`, `api_key`, `parts`, `agent_ids` as a list or `all`), `GET /api/import/votel/jobs/:id` (progress). Running it again updates what it imported before instead of duplicating (the mapping is kept in `votel_import_map`). Not carried over: the Votel voice (talking runs on Gemini Live here, see [livechat-voice.md](livechat-voice.md)), knowledge files themselves, workflows, websites, call and message history. The sub-account's own main bot is left as it is.
+API: `GET/PUT/DELETE /api/import/votel/connection` (the saved connection; `PUT {host, api_key}` checks the key first), `POST /api/import/votel/probe` (the check), `POST /api/import/votel` (starts the job: `host`, `api_key` – both left out with a saved connection –, `parts`, `agent_ids` as a list or `all`, or `update: true` for the last selection), `GET /api/import/votel/jobs/:id` (progress). Running it again updates what it imported before instead of duplicating (the mapping is kept in `votel_import_map`). Not carried over: the Votel voice (talking runs on Gemini Live here, see [livechat-voice.md](livechat-voice.md)), knowledge files themselves, workflows, websites, call and message history. The sub-account's own main bot is left as it is.
 
 ## Wechsel von einem anderen Tool (Anleitungen auf Deutsch)
 

@@ -8,7 +8,7 @@ import { safeFetch } from './net.js';
  * pipelines with their stages (a Votel contact sits in a pipeline column itself – here that becomes an opportunity), tasks,
  * and its AI agents as the sub-account's website AI agents (server/modules/chat-agents.ts), one each. Votel's public API takes a secret key (sk_…) in X-API-Key.
  * Idempotent: what was imported is remembered in votel_import_map, so a second run updates instead of duplicating.
- * The key is only held in memory for the run.
+ * The key is held in memory for the run, or saved sealed when the person saves the connection (modules/votel-import.ts).
  */
 
 export const VOTEL_DEFAULT_HOST = 'https://app.votel.ai';
@@ -365,7 +365,7 @@ export async function importFromVotel(
     const tags = arr(c.tags)
       .map((t: any) => s(typeof t === 'object' ? t?.name : t, 80))
       .filter(Boolean);
-    const { contact } = upsertContact(
+    const { contact, created } = upsertContact(
       app,
       locationId,
       {
@@ -388,6 +388,7 @@ export async function importFromVotel(
     contactOf.set(String(c.id), contact.id);
     remember('contact', c.id, contact.id);
     count('contacts');
+    if (created) count('contacts_new');
     const note = s(c.notes, 20_000);
     if (note && !alive('notes', mapped('note', c.id))) {
       const nid = id();
@@ -426,7 +427,7 @@ export async function importFromVotel(
         const more = j?.pagination?.has_next;
         if (!list.length || more === false || (more === undefined && list.length < 100)) break;
       }
-      say(`Contacts: ${progress.counts.contacts ?? 0}${progress.counts.opportunities ? `, opportunities: ${progress.counts.opportunities}` : ''}`);
+      say(`Contacts: ${progress.counts.contacts ?? 0} (${progress.counts.contacts_new ?? 0} new, the rest updated – nothing duplicated)${progress.counts.opportunities ? `, opportunities: ${progress.counts.opportunities}` : ''}`);
     } catch (e) {
       say(`Contacts stopped: ${(e as Error).message}`);
     }
@@ -460,13 +461,14 @@ export async function importFromVotel(
               const tid = id();
               db.insert('tasks', { id: tid, location_id: locationId, created_at: s(t.created_at, 40) || now(), ...row });
               remember('task', t.id, tid);
+              count('tasks_new');
             }
             count('tasks');
           }
         });
         progress.done += list.length;
       }
-      say(`Tasks: ${progress.counts.tasks ?? 0}`);
+      say(`Tasks: ${progress.counts.tasks ?? 0} (${progress.counts.tasks_new ?? 0} new)`);
     } catch (e) {
       say(`Tasks skipped: ${(e as Error).message}`);
     }
@@ -532,6 +534,7 @@ export async function importFromVotel(
           const known = mapped('chat_agent', info.id);
           const existing = known ? agents.get(locationId, known) : undefined;
           const saved = agents.save(locationId, input, existing?.id);
+          if (!existing) count('agents_new');
           remember('chat_agent', info.id, saved.id);
           names.push(info.name);
           count('agent');
@@ -547,12 +550,12 @@ export async function importFromVotel(
         names,
         next: [
           ...(bot?.ready(locationId) ? [] : ['Add an AI key under Settings → AI assistant and turn it on, otherwise the agents cannot answer.']),
-          'Put each agent on its website: Settings → Live chat → Website AI agents → "Put on a website" (or paste its embed code into an outside site).',
+          'Put each agent on its website: Settings → AI agents → "Put on a website" (or paste its embed code into an outside site).',
           ...(voices ? ['Votel voices do not carry over: talking uses Gemini Live.'] : []),
           ...(files ? ['Knowledge files stay in Votel: paste what matters into each agent\'s facts.'] : []),
         ],
       };
-      say(`AI agents: ${names.length} imported as website AI agents`);
+      say(`AI agents: ${names.length} (${progress.counts.agents_new ?? 0} new, the rest updated) – find them under Settings → AI agents`);
     } catch (e) {
       say(`AI agents skipped: ${(e as Error).message}`);
     }

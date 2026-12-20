@@ -22,7 +22,7 @@ export const SETTINGS_ESSENTIAL = ['company', 'messaging', 'ai-providers', 'team
 export const SETTINGS_BY_GOAL: Readonly<Record<string, readonly string[]>> = {
   leads: ['channels', 'chat'],
   courses: ['billing', 'stripe'],
-  agency: ['locations', 'channels'],
+  agency: ['locations', 'channels', 'agents'],
   office: ['billing', 'stripe'],
 };
 
@@ -30,7 +30,7 @@ export const SETTINGS_BY_GOAL: Readonly<Record<string, readonly string[]>> = {
 export const SETTINGS_GROUPS: readonly TabGroup[] = [
   { id: 'messages', tabs: ['messaging', 'deliverability', 'channels', 'more-channels', 'telephony', 'chat', 'inbox'] },
   { id: 'money', tabs: ['billing', 'stripe', 'reviews'] },
-  { id: 'ai', tabs: ['ai-providers', 'ai', 'ai-tools', 'voice', 'memory'] },
+  { id: 'ai', tabs: ['agents', 'ai-providers', 'ai', 'ai-tools', 'voice', 'memory'] },
   { id: 'service', tabs: ['helpdesk'] },
   { id: 'data', tabs: ['fields', 'custom-values', 'consent', 'api', 'import', 'umzug'] },
   { id: 'account', tabs: ['company', 'team', 'locations', 'subscription', 'appearance', 'account'] },
@@ -48,6 +48,7 @@ export const SETTINGS_KEYWORDS: Readonly<Record<string, string>> = {
   stripe: 'Stripe Zahlung PayPal Mollie bezahlen Checkout payments',
   reviews: 'Bewertung Google Rezension Sterne reviews',
   chat: 'Live-Chat Widget Website Einbau embed',
+  agents: 'KI-Agenten Website Bot Sprach-Agent Voice Agent Votel AI agents', // i18n-ignore (search keywords matched against typed text)
   ai: 'KI Assistent Antworten Bot assistant',
   'ai-tools': 'KI Werkzeuge MCP Tools',
   helpdesk: 'Service Tickets SLA Wissensdatenbank Kundenportal helpdesk',

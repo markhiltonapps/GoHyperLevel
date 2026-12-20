@@ -38,7 +38,7 @@ language, and it knows only the pages and FAQ blocks of **its own websites**. Th
 hand-off to the team and lead capture stay those of the sub-account's AI assistant (**Settings → AI assistant** must be on
 with a key). The sub-account's own bot is the **main agent**: it answers on every website without an agent of its own.
 
-- **Settings → Live chat → Website AI agents:** *+ AI agent* creates one; *Put on a website* turns on the chat of a NeatoOS
+- **Settings → AI agents:** *+ AI agent* creates one; *Put on a website* turns on the chat of a NeatoOS
   website and gives it this agent; *Embed code* is the snippet for any outside website (`widget.js?agent=<id>`).
 - **Website settings → Show live chat → AI agent of this website** picks the agent of one website.
 - An agent that is switched off does not answer; deleting one puts its websites back on the main agent.

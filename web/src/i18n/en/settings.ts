@@ -428,4 +428,7 @@ export default {
   "Kennt die Texte seiner Websites": "Knows the text of its websites",
   "Kennt die FAQ seiner Websites": "Knows the FAQs of its websites",
   "Kennt das Firmenprofil des Unterkontos": "Knows the sub-account’s company profile",
+  "Eigene KI-Agenten je Website:": "Your own AI agent per website:",
+  "Einstellungen → KI-Agenten": "Settings → AI agents",
+  "KI-Agenten": "AI agents",
 } satisfies Catalog;

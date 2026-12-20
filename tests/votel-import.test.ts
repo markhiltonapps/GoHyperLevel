@@ -185,6 +185,37 @@ describe('Votel.ai import', () => {
     expect((await t.api.get('/api/chat-agents')).data.agents).toHaveLength(list.length);
   });
 
+  it('remembers the connection (key sealed) and updates from Votel without duplicates', async () => {
+    expect((await t.api.get('/api/import/votel/connection')).data).toEqual({ connected: false });
+    expect((await t.api.post('/api/import/votel/probe', {})).status).toBe(400);
+    const r = await t.api.put('/api/import/votel/connection', { api_key: KEY });
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ connected: true, host: 'https://app.votel.ai', key_hint: '…_123' });
+    expect(r.data.probe.agents.length).toBeGreaterThan(0);
+    expect(JSON.stringify(r.data)).not.toContain(KEY);
+    const row = t.app.db.get<any>('SELECT key_sealed FROM votel_connections WHERE location_id = ?', t.api.location);
+    expect(row.key_sealed).not.toContain(KEY);
+    // after leaving the page: no key needed for the check or the import
+    expect((await t.api.post('/api/import/votel/probe', {})).status).toBe(200);
+    expect((await t.api.post('/api/import/votel', { update: true })).status).toBe(400); // nothing imported with the saved connection yet
+    const loc = t.api.location;
+    const count = () => t.app.db.get<any>('SELECT COUNT(*) n FROM contacts WHERE location_id = ?', loc).n;
+    const first = await runImport({ api_key: undefined, parts: ['contacts', 'agent'], agent_ids: ['A1'] });
+    expect(first.status).toBe('done');
+    const saved = (await t.api.get('/api/import/votel/connection')).data;
+    expect(saved).toMatchObject({ last_parts: ['contacts', 'agent'], last_agent_ids: ['A1'] });
+    expect(saved.last_import_at).toBeTruthy();
+    const before = count();
+    fake.leads.push({ id: 'L9', first_name: 'Nina', last_name: 'New', email: 'nina@example.com' } as any);
+    const up = await runImport({ api_key: undefined, update: true });
+    fake.leads.pop();
+    expect(up.status).toBe('done');
+    expect(count()).toBe(before + 1);
+    expect(up.progress.counts.contacts_new).toBe(1);
+    expect(up.progress.log.join(' ')).toMatch(/1 new, the rest updated/);
+    expect((await t.api.del('/api/import/votel/connection')).data).toEqual({ connected: false });
+  });
+
   it('pages through long agent lists', async () => {
     const all = Array.from({ length: 250 }, (_, i) => ({ agent_id: `X${i}`, metadata: { name: `Agent ${i}` } }));
     const asked: any[] = [];

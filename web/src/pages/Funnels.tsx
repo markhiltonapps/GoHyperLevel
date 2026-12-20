@@ -262,7 +262,7 @@ export function FunnelEditor({ id }: { id: string }) {
             </Field>
             <Check checked={!!s.chat_widget} onChange={(v) => funnel.setData({ ...f, settings: { ...s, chat_widget: v } })} label={t('Live-Chat anzeigen (einschalten unter Einstellungen → Live-Chat)')} />
             {!!s.chat_widget && (chatAgents.data?.agents.length ?? 0) > 1 && (
-              <Field label={t('KI-Agent dieser Website')} hint={t('Eigene Agenten anlegen unter Einstellungen → Live-Chat → Website-KI-Agenten.')}>
+              <Field label={t('KI-Agent dieser Website')} hint={t('Eigene Agenten anlegen unter Einstellungen → KI-Agenten.')}>
                 <Select value={s.chat_agent_id || 'main'} onChange={(v) => funnel.setData({ ...f, settings: { ...s, chat_agent_id: v === 'main' ? '' : v } })} aria={t('KI-Agent dieser Website')} options={(chatAgents.data?.agents ?? []).map((a) => [a.id, a.name] as [string, string])} />
               </Field>
             )}

@@ -428,4 +428,7 @@ export default {
   "Kennt die Texte seiner Websites": "Conoce los textos de sus webs",
   "Kennt die FAQ seiner Websites": "Conoce las preguntas frecuentes de sus webs",
   "Kennt das Firmenprofil des Unterkontos": "Conoce el perfil de empresa de la subcuenta",
+  "Eigene KI-Agenten je Website:": "Tu propio agente de IA por web:",
+  "Einstellungen → KI-Agenten": "Ajustes → Agentes de IA",
+  "KI-Agenten": "Agentes de IA",
 } satisfies Catalog;

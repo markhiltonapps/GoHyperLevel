@@ -956,5 +956,5 @@ export default {
   schlechter: 'peor',
   'kein klarer Unterschied': 'sin diferencia clara',
   "KI-Agent dieser Website": "Agente de IA de esta web",
-  "Eigene Agenten anlegen unter Einstellungen → Live-Chat → Website-KI-Agenten.": "Crea tus propios agentes en Ajustes → Chat en vivo → Agentes de IA para webs.",
+  "Eigene Agenten anlegen unter Einstellungen → KI-Agenten.": "Crea tus propios agentes en Ajustes → Agentes de IA.",
 } satisfies Catalog;
