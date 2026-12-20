@@ -687,7 +687,14 @@ export const metaChannelsModule: Module = {
     });
 
     // --- settings (Einstellungen → Kanäle) ---------------------------------------------------
-    router.get('/api/settings/meta', 'location', (ctx) => out(ensureAccount(ctx.locationId)));
+    // The settings screen creates the account (its verify token has to stay the same between views); `?peek=1` only
+    // reads – the agent and the integrations catalogue use it, so asking "what is connected?" changes nothing.
+    router.get('/api/settings/meta', 'location', (ctx) => {
+      const a = account(ctx.locationId);
+      if (a || ctx.query.get('peek') !== '1') return out(a ?? ensureAccount(ctx.locationId));
+      const blank: Account = { location_id: ctx.locationId, wa_phone_number_id: '', wa_business_account_id: '', wa_token: '', wa_display_phone: '', wa_verified_name: '', app_secret: '', verify_token: '', api_version: '', last_webhook_at: null, last_error: null };
+      return out(blank);
+    });
 
     const ID_LABEL: Record<string, string> = { wa_phone_number_id: 'Telefonnummer-ID', wa_business_account_id: 'WhatsApp-Business-Konto-ID', page_id: 'Seiten-ID', ig_account_id: 'Instagram-Konto-ID' };
     const cleanId = (b: any, f: string) => {

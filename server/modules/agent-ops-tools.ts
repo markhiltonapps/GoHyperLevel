@@ -353,6 +353,101 @@ export const OPS_TOOLS: Tool[] = [
       };
     },
   },
+  {
+    name: 'ghl_connections',
+    title: 'Verbindungen & Kanäle',
+    description:
+      'Was in diesem Sub-Account verbunden ist und was fehlt: Facebook Messenger, Instagram-Direktnachrichten und WhatsApp (Posteingang), Social-Media-Kanäle zum Posten (Social Planner), Website-Chat- und Sprach-Bot, KI-Assistent, Browser-Telefon/Twilio, Stripe, E-Mail- und SMS-Versand, Werbekonten, Google & Microsoft und mehr – je mit Status, Kurzinfo und Einstellungsseite. Rufe das IMMER auf, bevor du sagst, ob etwas verbunden ist oder was mit einer Verbindung möglich ist. Nur lesen; Zugangsdaten werden nie gezeigt.',
+    inputSchema: obj({}),
+    annotations: RO,
+    run: async (call, a) => {
+      const loc = { location: a.location_id };
+      // One area that fails (module missing, no rights) must not hide the others.
+      const read = async (path: string): Promise<any> => {
+        try {
+          return await call.api('GET', path, loc);
+        } catch {
+          return null;
+        }
+      };
+      const [catalog, meta, social, chat, ai, phone] = await Promise.all(['/api/integrations/catalog', '/api/settings/meta?peek=1', '/api/social', '/api/livechat', '/api/ai/status', '/api/phone/status'].map(read));
+      const out: Record<string, unknown> = {};
+      if (meta) {
+        out.inbox_channels = {
+          messenger: { connected: !!meta.messenger?.configured, page: meta.messenger?.page_name || meta.messenger?.page_id || undefined },
+          instagram: { connected: !!meta.instagram?.configured, account: meta.instagram?.username ? `@${meta.instagram.username}` : meta.instagram?.account_id || undefined },
+          whatsapp: { connected: !!meta.whatsapp?.configured, number: meta.whatsapp?.display_phone || undefined, name: meta.whatsapp?.verified_name || undefined },
+          pages: list(meta.pages).map((p) => ({ page: p.page_name || p.page_id, instagram: p.ig_username ? `@${p.ig_username}` : p.ig_account_id || undefined, messenger: !!p.messenger, instagram_dm: !!p.instagram })),
+          webhooks: meta.app_secret_set ? 'App-Secret gesetzt' : 'App-Secret fehlt – eingehende Nachrichten kommen nicht an',
+          last_message_received_at: meta.last_webhook_at || undefined,
+          last_error: cut(meta.last_error, 300) || undefined,
+          what_it_enables: 'Nachrichten aus Messenger/Instagram/WhatsApp landen im Posteingang beim Kontakt; Antworten (24-Stunden-Fenster), KI-Antwortvorschläge und Workflows auf diesen Kanälen.',
+          link: 'settings/channels',
+        };
+      }
+      if (social) {
+        out.social_posting = {
+          planner_ready: !!social.configured,
+          channels: list(social.channels).map((c) => ({ id: c.id, name: c.name, platform: c.identifier ?? c.providerIdentifier ?? c.provider ?? undefined, disabled: c.disabled || undefined })),
+          note: social.configured ? 'Kanäle zum Posten (ghl_create_social_post) – getrennt von den Posteingangs-Kanälen oben.' : 'Der Social Planner ist auf diesem Server nicht eingerichtet (Agentur → Integrationen).',
+          link: 'social',
+        };
+      }
+      if (chat) out.website_chat = { enabled: !!chat.enabled, voice: !!chat.voice, title: chat.title || undefined, realtime_voice_ready: !!chat.realtime_ready, link: 'settings/chat' };
+      if (ai) out.ai_assistant = { enabled: !!ai.enabled, bot_mode: ai.bot_mode, name: ai.assistant_name || undefined, link: 'settings/ai' };
+      if (phone) out.browser_phone = { enabled: !!phone.enabled, ready: !!phone.ready, number: phone.number || undefined, missing: list(phone.missing).length ? phone.missing : undefined };
+      if (catalog) {
+        out.integrations = list(catalog.items)
+          .filter((i) => i.status !== 'unavailable')
+          .map((i) => ({ key: i.key, name: i.name, status: i.status, detail: cut(i.detail, 200) || undefined, link: i.setup?.location || undefined }));
+        out.status_legend = { ok: 'verbunden', partial: 'teilweise eingerichtet', missing: 'nicht verbunden', info: 'bereit/Agentur' };
+      }
+      return out;
+    },
+  },
+  {
+    name: 'ghl_app_help',
+    title: 'App-Handbuch durchsuchen',
+    description:
+      'Durchsucht das eingebaute Handbuch der App (Anleitungen zu jedem Bereich: Kontakte, Posteingang, Kanäle wie Messenger/Instagram/WhatsApp, Websites & Funnels, KI-Agenten, Chat- und Sprach-Bot, Workflows, Kalender, Rechnungen, Sub-Accounts, Team, Import/Umzug …) und liefert die passendsten Abschnitte. Nutze es bei „Wie mache ich …?“, „Wo finde ich …?“ und „Was kann ich mit … machen?“, statt aus dem Gedächtnis zu antworten.',
+    inputSchema: obj({ query: { type: 'string', description: 'Worum es geht, z. B. "instagram messages inbox" oder "create sub-account"' }, limit: { type: 'integer', minimum: 1, maximum: 8 } }, ['query']),
+    annotations: RO,
+    run: async (call, a) => {
+      const words = String(a.query ?? '')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((w) => w.length >= 3);
+      if (!words.length) return { results: [] };
+      const names = list(await call.api('GET', '/api/academy/docs', { location: a.location_id })).filter((n: unknown) => typeof n === 'string' && !/\.(de|es)$/.test(n));
+      const sections: { doc: string; heading: string; text: string; score: number }[] = [];
+      for (const name of names as string[]) {
+        let md = '';
+        try {
+          md = String((await call.api('GET', `/api/academy/docs/${enc(name)}`, { location: a.location_id }))?.markdown ?? '');
+        } catch {
+          continue;
+        }
+        for (const part of md.split(/\n(?=#{1,3}\s)/)) {
+          const heading = part.match(/^#{1,3}\s+(.+)/)?.[1]?.trim() ?? name;
+          const body = part.toLowerCase();
+          const head = heading.toLowerCase();
+          let score = 0;
+          for (const w of words) {
+            const hits = body.split(w).length - 1;
+            if (hits) score += Math.min(hits, 6) + (head.includes(w) ? 4 : 0);
+          }
+          // every word present beats many hits of one
+          score *= words.filter((w) => body.includes(w)).length / words.length;
+          if (score > 0) sections.push({ doc: name, heading, text: part, score });
+        }
+      }
+      sections.sort((x, y) => y.score - x.score);
+      return {
+        results: sections.slice(0, limitOf(a.limit, 4, 8)).map((s) => ({ guide: s.doc, section: s.heading, text: cut(s.text.trim(), 2500) })),
+        note: 'Pfade in den Anleitungen sind deutsche Menünamen; nenne sie dem Nutzer in seiner Sprache.',
+      };
+    },
+  },
 ];
 
 export const agentOpsToolsModule: Module = {

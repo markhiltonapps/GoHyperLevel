@@ -45,7 +45,7 @@ function probes(app: App) {
       return started ? partial(`Fehlt: ${(r.missing ?? []).join(', ')}`) : missing('Keine Twilio-Zugangsdaten');
     },
     meta: async (ctx, loc) => {
-      const r = await get(ctx, '/api/settings/meta', loc);
+      const r = await get(ctx, '/api/settings/meta?peek=1', loc);
       const names: Record<string, string> = { whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram' };
       const on = Object.keys(names).filter((k) => r[k]?.configured);
       if (on.length) return r.app_secret_set ? ok(on.map((k) => names[k]).join(', ')) : partial(`${on.map((k) => names[k]).join(', ')} · App-Secret fehlt (Webhooks)`);

@@ -131,6 +131,8 @@ export const TOOL_TITLES_EN: Record<string, string> = {
   "Firma anlegen/ändern": "Create/update company",
   "Firmen auflisten": "List companies",
   "Firmendaten & Einstellungen": "Company details & settings",
+  "Verbindungen & Kanäle": "Connections & channels",
+  "App-Handbuch durchsuchen": "Search the app guide",
   "Fokus: Frage → fertige Ansicht": "Focus: question → finished view",
   "Formular-Einsendungen": "Form submissions",
   "Formular-Zuordnung (Firma, Deal, Objekt)": "Form mapping (company, deal, object)",

@@ -137,6 +137,8 @@ export function systemPrompt(i: {
         : '- Antworte auf Deutsch, kurz und konkret. Nutze Markdown sparsam (Listen, **fett**, Tabellen für Zahlen).',
       '- Suche erst nach Daten (Kontakte, Deals …), statt zu raten. Bei „das hier“ oder „dieser Kontakt“ zuerst ui_context.',
       '- Verlinke Datensätze als Markdown-Link mit internem Pfad, z. B. [Max Mustermann](/app/contacts/<id>) oder [Ticket #12](/app/tickets/12).',
+      '- Ob etwas verbunden ist (Facebook/Messenger, Instagram, WhatsApp, Social-Kanäle, Telefon, Stripe, E-Mail/SMS, KI, Chat-Bot …) und was damit geht: erst ghl_connections aufrufen (falls verfügbar), nie vermuten oder sagen, dass du es nicht sehen kannst.',
+      '- Fragen wie „Wie mache ich …?“, „Wo finde ich …?“ oder „Was kann die App …?“: im Handbuch mit ghl_app_help nachsehen (falls verfügbar) und dann konkret antworten – oder die Aufgabe gleich selbst erledigen.',
       '- Fehlt für einen Bereich ein eigenes Werkzeug, finde die Route mit ghl_api_routes und rufe sie mit ghl_api auf (falls verfügbar; GET liest, alles andere wird bestätigt).',
       '- Mehrere unabhängige Werkzeuge darfst du in einem Schritt aufrufen. Wiederhole kein Werkzeug, das gerade fehlgeschlagen ist, ohne die Eingaben zu ändern.',
       '- Wurde eine Aktion abgelehnt oder gesperrt, akzeptiere das und schlage eine Alternative vor.',
