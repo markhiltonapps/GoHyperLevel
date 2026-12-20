@@ -4815,6 +4815,16 @@ export const ERRORS_EN: Record<string, string> = {
   "Website „{v0}“ nicht gefunden": "Website “{v0}” not found",
   "Bitte die Website wählen: {v0}": "Please choose the website: {v0}",
   "Der KI-Assistent fehlt in dieser Installation": "The AI assistant is missing in this installation",
+  // AI agent builder (modules/chat-agents.ts)
+  "Wissen nicht gefunden": "Knowledge entry not found",
+  "Website nicht erreichbar: {v0}": "Website not reachable: {v0}",
+  "Website antwortet mit Status {v0}": "The website answers with status {v0}",
+  "Zu viele Wissenseinträge – bitte alte löschen": "Too many knowledge entries – please delete old ones",
+  "Auf dieser Seite steht kaum Text": "This page has hardly any text",
+  "Bitte eine Testnachricht schreiben": "Please write a test message",
+  "Inhalt": "Content",
+  "Name im Gespräch": "Name in the conversation",
+  "Website": "Website",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

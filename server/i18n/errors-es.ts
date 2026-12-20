@@ -4775,6 +4775,16 @@ export const ERRORS_ES: Record<string, string> = {
   "Team-Chat": "Chat de equipo",
   "Office (Dokumente, Tabellen, Präsentationen, PDF)": "Office (documentos, hojas de cálculo, presentaciones, PDF)",
   "Einstellungen des Sub-Accounts": "Configuración de la subcuenta",
+  // AI agent builder (modules/chat-agents.ts)
+  "Wissen nicht gefunden": "Entrada de conocimiento no encontrada",
+  "Website nicht erreichbar: {v0}": "Sitio web no accesible: {v0}",
+  "Website antwortet mit Status {v0}": "El sitio web responde con el estado {v0}",
+  "Zu viele Wissenseinträge – bitte alte löschen": "Demasiadas entradas de conocimiento: borra las antiguas",
+  "Auf dieser Seite steht kaum Text": "Esta página apenas tiene texto",
+  "Bitte eine Testnachricht schreiben": "Escribe un mensaje de prueba",
+  "Inhalt": "Contenido",
+  "Name im Gespräch": "Nombre en la conversación",
+  "Website": "Sitio web",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

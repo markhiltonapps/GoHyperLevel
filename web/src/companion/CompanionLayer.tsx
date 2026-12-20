@@ -66,6 +66,25 @@ export function CompanionLayer() {
   const tasks = useTaskList();
   const running = tasks.filter((x) => x.status === 'running').length;
   const shown = useRef(new Set<string>());
+  // the orb: a glowing ball you can drag anywhere (its place is kept per browser)
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('pghl.orb.pos') || 'null');
+      return p?.x >= 0 ? p : null;
+    } catch {
+      return null;
+    }
+  });
+  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved?: boolean } | null>(null);
+  const clampPos = (x: number, y: number) => ({ left: Math.max(4, Math.min(innerWidth - 68, x)), top: Math.max(56, Math.min(innerHeight - 72, y)), right: 'auto', bottom: 'auto' });
+  const orbMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6)) return;
+    d.moved = true;
+    const p = { x: d.ox + e.clientX - d.sx, y: d.oy + e.clientY - d.sy };
+    setPos(p);
+    localStorage.setItem('pghl.orb.pos', JSON.stringify(p));
+  };
   const wake = useRef<WakeListener | null>(null);
   const live = useRef({ phrase: c.wake_phrase, lang: locale, inFocus });
   live.current = { phrase: c.wake_phrase, lang: locale, inFocus };
@@ -249,8 +268,28 @@ export function CompanionLayer() {
   return (
     <>
       {!inFocus && (
-        <div className={`cmp-edge s-${state}${c.unseen ? ' has-news' : ''}`} data-tour="companion-edge">
-          <button type="button" className="cmp-edge-btn" onClick={() => (state === 'speaking' ? interruptSpeaking() : summon('tap'))} aria-label={label} title={label}>
+        <div className={`cmp-edge s-${state}${c.unseen ? ' has-news' : ''}`} data-tour="companion-edge" style={pos ? clampPos(pos.x, pos.y) : undefined}>
+          <button
+            type="button"
+            className="cmp-edge-btn"
+            onPointerDown={(e) => {
+              const r = e.currentTarget.parentElement!.getBoundingClientRect();
+              drag.current = e.button ? null : { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top };
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+            }}
+            onPointerMove={orbMove}
+            onClick={() => {
+              // the end of a drag is not a click
+              const moved = drag.current?.moved;
+              drag.current = null;
+              if (moved) return;
+              if (state === 'speaking') interruptSpeaking();
+              else summon('tap');
+            }}
+            aria-label={label}
+            title={`${label} · ${t('Ziehen zum Verschieben')}`}
+          >
+            <span className="cmp-orb-swirl" aria-hidden="true" />
             <span className="cmp-edge-face" aria-hidden="true">
               {c.avatar && c.avatar !== '✨' ? c.avatar : <AudioLines size={20} />}
             </span>

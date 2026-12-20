@@ -38,8 +38,35 @@ language, and it knows only the pages and FAQ blocks of **its own websites**. Th
 hand-off to the team and lead capture stay those of the sub-account's AI assistant (**Settings → AI assistant** must be on
 with a key). The sub-account's own bot is the **main agent**: it answers on every website without an agent of its own.
 
-- **AI agents** (left menu, next to Funnels & Websites): *+ AI agent* creates one; *Put on a website* turns on the chat of a NeatoOS
-  website and gives it this agent; *Embed code* is the snippet for any outside website (`widget.js?agent=<id>`).
+- **AI agents** (left menu, next to Funnels & Websites) shows every agent as a card – folders, search, sort, grid or list,
+  a switch per card and **Enable all / Disable all** (for the agents shown). A card opens the agent builder; its menu
+  duplicates, moves to a folder or deletes. The sub-account's main agent card opens *Settings → AI assistant*.
+- **Create AI agent** starts in one of three ways:
+  - **Start with a website** (recommended): enter the address and, if you like, the name in the conversation. NeatoOS reads
+    the home page and up to five useful pages of the same site (about, services, prices, FAQ, contact …), saves them as the
+    agent's knowledge, and the AI assistant writes facts and an FAQ from them. Without a working AI assistant the pages are
+    still saved and a note says so.
+  - **Start from a use case**: industry (18 to choose from), use cases (receptionist, qualify leads, book appointments,
+    customer service & FAQ, win back customers), identity, review. NeatoOS writes a structured prompt (*Identity, Style,
+    Response guidelines, Task & goals*), the greeting and the chat title in the app's language.
+  - **Start from scratch**: name and company, then write the prompt yourself.
+- **The agent builder** (`/app/ai-agents/<id>`): the name, an *Active* switch, **Test** and **Save** at the top, and on the left:
+  - **Prompt** – the opening greeting, the name in the conversation, the prompt (up to 20 000 characters, structure it with
+    `#` headings) and short facts.
+  - **Knowledge** – texts, web pages (read once when added) and text files (.txt, .md, .csv, .html, read in the browser; copy
+    the text of PDFs and Word files in as text). Each entry belongs to this agent or – *For all agents* – to the
+    **shared knowledge** every agent uses unless you switch that off for it. A meter shows how much of the 40 000 characters
+    the agent reads per answer; whatever goes beyond is not read. The agent answers only from its knowledge, facts and
+    websites and makes nothing up.
+  - **Tools & integrations** – what the agent reads (its websites' texts and FAQ, the company profile, the shared knowledge);
+    contact capture, booking, hand-off and buying intent come from the sub-account's AI assistant.
+  - **Voice & look** – visitor voice on/off, recognition language, chat title, color and folder.
+  - **Website widgets** – the websites it is on, *Put on a website*, *Remove* (back to the main agent) and the embed code for
+    any outside website (`widget.js?agent=<id>`).
+- **Test before it goes live:** the builder's test panel has a **Quick test** – type or speak (Chrome, Edge) and the agent
+  answers with the same knowledge and instructions as on its websites, optionally read aloud; nothing is stored, no contact
+  is created, and it works while the agent is still off. Unsaved changes are saved first. **Live test with voice** shows the
+  real chat window of the website with microphone and voice; that conversation is a real one and lands in Conversations.
 - **Website settings → Show live chat → AI agent of this website** picks the agent of one website.
 - An agent that is switched off does not answer; deleting one puts its websites back on the main agent.
 - An agent answers on its websites even when the main bot is set to *Off* or the main live chat is off.
@@ -50,7 +77,10 @@ with a key). The sub-account's own bot is the **main agent**: it answers on ever
 - **Snapshots** (*Agency → Snapshots*) take every agent along, and *Copy to another client* for one website takes the agent on
   it. In the new sub-account the copied websites show the copied agents; the plan limit there counts (agents beyond it
   are left out and their websites use the main agent).
-- API: `GET/POST /api/chat-agents`, `GET/PATCH/DELETE /api/chat-agents/:id`, `POST /api/chat-agents/:id/site {site}`.
+- API: `GET/POST /api/chat-agents`, `GET/PATCH/DELETE /api/chat-agents/:id`, `POST /api/chat-agents/:id/site {site}`,
+  `POST /api/chat-agents/starter {method: website|use_case|scratch, url, industry, use_cases, …}`,
+  `POST /api/chat-agents/:id/test {messages: [{role: user|agent, text}]}` (stores nothing), `POST /api/chat-agents/bulk {enabled, ids}`,
+  `GET/POST /api/chat-agents/:id/knowledge` (`:id` = `shared` for the shared knowledge), `PATCH/DELETE /api/chat-agent-knowledge/:id`.
 
 ## How a conversation runs
 

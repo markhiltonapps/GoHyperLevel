@@ -1,39 +1,51 @@
 /* Fokus-Modus mit Companion: the edge button and check-in card on every page (CompanionLayer), the chip, the agent's run and the
    briefing in focus mode, and the settings. Theme tokens only, so light, dark and every theme work. */
 
-/* --- the edge button: a tab on the right edge of every page (not in focus mode – the prompt's microphone is the companion there) --- */
-.cmp-edge { position: fixed; right: 0; top: 58%; z-index: 28; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+/* --- the orb: a glowing ball floating over every page (not in focus mode – the prompt's microphone is the companion there).
+   Drag it anywhere (CompanionLayer keeps its place); click it and the assistant comes up and listens. --- */
+.cmp-edge { position: fixed; right: 24px; bottom: 96px; z-index: 28; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .cmp-edge > * { pointer-events: auto; }
-.cmp-edge-btn { position: relative; width: 46px; height: 52px; border-radius: 16px 0 0 16px; border: 1px solid var(--line); border-right: 0; background: var(--panel); color: var(--text); display: grid; place-items: center; cursor: pointer; box-shadow: -6px 6px 22px rgba(15, 23, 42, .14); transition: width .15s, background .15s, color .15s; font-size: 20px; }
-.cmp-edge-btn:hover { width: 54px; background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
-.cmp-edge-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.cmp-edge-face { display: grid; place-items: center; color: color-mix(in srgb, var(--brand) 80%, var(--text)); }
+.cmp-edge-btn {
+  position: relative; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; cursor: grab; touch-action: none; color: #fff; display: grid; place-items: center; font-size: 22px;
+  background: radial-gradient(circle at 32% 28%, #e0fbff 0%, #67e8f9 18%, #06b6d4 42%, #0e7490 68%, #0b1d3a 100%);
+  box-shadow: 0 0 22px rgba(34, 211, 238, .55), 0 0 48px rgba(59, 130, 246, .25), inset -8px -10px 18px rgba(2, 6, 23, .45), inset 6px 8px 14px rgba(255, 255, 255, .45);
+  animation: cmp-orb-float 5s ease-in-out infinite; transition: transform .15s, box-shadow .2s;
+}
+.cmp-edge-btn:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(34, 211, 238, .75), 0 0 60px rgba(59, 130, 246, .35), inset -8px -10px 18px rgba(2, 6, 23, .45), inset 6px 8px 14px rgba(255, 255, 255, .5); }
+.cmp-edge-btn:active { cursor: grabbing; }
+.cmp-edge-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+/* the swirl inside the ball, and a shine on top */
+.cmp-orb-swirl { position: absolute; inset: 5px; border-radius: 50%; overflow: hidden; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 20%, rgba(255, 255, 255, .55) 28%, transparent 36% 60%, rgba(165, 243, 252, .5) 70%, transparent 80%);
+  mask: radial-gradient(circle, transparent 38%, #000 40%, #000 70%, transparent 72%); -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%, #000 70%, transparent 72%);
+  animation: cmp-spin 6s linear infinite; }
+.cmp-edge-btn::after { content: ''; position: absolute; top: 9px; left: 14px; width: 18px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .55); filter: blur(2px); transform: rotate(-25deg); pointer-events: none; }
+.cmp-edge-face { position: relative; display: grid; place-items: center; color: #fff; filter: drop-shadow(0 1px 2px rgba(2, 6, 23, .5)); }
 /* "hört zu": an ear mark that is always visible while the wake word is on */
-.cmp-edge-ear { position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--panel); }
-.cmp-edge.s-wake .cmp-edge-btn { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.cmp-edge-ear { position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--panel); }
 .cmp-edge.s-wake .cmp-edge-ear { animation: cmp-breathe 2.4s ease-in-out infinite; }
-.cmp-edge.s-hearing .cmp-edge-btn { background: var(--red-fill); color: #fff; border-color: var(--red-fill); animation: cmp-pulse 1.4s ease-out infinite; }
-.cmp-edge.s-hearing .cmp-edge-face { color: #fff; }
-.cmp-edge.s-thinking .cmp-edge-face { animation: cmp-spin 1.2s linear infinite; }
-.cmp-edge.s-speaking .cmp-edge-btn { background: color-mix(in srgb, var(--brand) 16%, var(--panel)); }
-.cmp-edge.has-news .cmp-edge-btn { animation: cmp-nudge 2.2s ease-in-out 3; }
-.cmp-edge-badge { position: absolute; top: -6px; left: -8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red-fill); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--panel); }
-.cmp-edge-off { width: 30px; height: 26px; border-radius: 10px 0 0 10px; border: 1px solid var(--line); border-right: 0; background: var(--panel); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.cmp-edge.s-hearing .cmp-edge-btn { background: radial-gradient(circle at 32% 28%, #ffe4e6 0%, #fb7185 22%, #e11d48 55%, #4c0519 100%); animation: cmp-pulse 1.4s ease-out infinite; }
+.cmp-edge.s-thinking .cmp-orb-swirl { animation-duration: 1.2s; }
+.cmp-edge.s-speaking .cmp-edge-btn { animation: cmp-orb-talk 1s ease-in-out infinite; }
+.cmp-edge.has-news .cmp-edge-btn { animation: cmp-nudge 2.2s ease-in-out 3, cmp-orb-float 5s ease-in-out infinite; }
+.cmp-edge-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red-fill); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--panel); }
+.cmp-edge-off { width: 30px; height: 26px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .cmp-edge-off:hover { color: var(--text); }
 .cmp-edge-off:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@keyframes cmp-orb-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes cmp-orb-talk { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
 @keyframes cmp-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes cmp-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 50%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 @keyframes cmp-spin { to { transform: rotate(360deg); } }
 @keyframes cmp-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(-6px); } 90% { transform: translateX(-2px); } }
 @media (max-width: 599.98px) {
-  .cmp-edge { top: auto; bottom: calc(150px + var(--sab, 0px)); }
-  .cmp-edge-btn { width: 40px; height: 46px; font-size: 18px; }
-  .cmp-edge-btn:hover { width: 40px; }
+  .cmp-edge { right: 14px; bottom: calc(150px + var(--sab, 0px)); }
+  .cmp-edge-btn { width: 50px; height: 50px; font-size: 19px; }
 }
 @media print { .cmp-edge, .cmp-card { display: none; } }
 
 /* --- a new check-in: a card next to the edge button --- */
-.cmp-card { position: fixed; right: 18px; bottom: 96px; z-index: 36; width: min(360px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 12px; border-radius: 14px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); box-shadow: 0 16px 44px rgba(15, 23, 42, .22); animation: cmp-in .25s ease-out; }
+.cmp-card { position: fixed; right: 18px; bottom: 172px; z-index: 36; width: min(360px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 12px; border-radius: 14px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); box-shadow: 0 16px 44px rgba(15, 23, 42, .22); animation: cmp-in .25s ease-out; }
 .cmp-card-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--brand-soft); color: color-mix(in srgb, var(--brand) 80%, var(--text)); }
 .cmp-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
 .cmp-card-main strong { font-size: 14px; }
@@ -42,7 +54,7 @@
 .cmp-card-main:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
 .cmp-card-x { flex: none; }
 @keyframes cmp-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 599.98px) { .cmp-card { right: 16px; bottom: calc(150px + var(--sab, 0px)); } }
+@media (max-width: 599.98px) { .cmp-card { right: 16px; bottom: calc(214px + var(--sab, 0px)); } }
 
 /* --- focus mode: the companion chip next to the prompt --- */
 .cmp-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); max-width: 100%; }

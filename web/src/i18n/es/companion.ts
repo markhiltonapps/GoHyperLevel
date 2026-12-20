@@ -222,4 +222,5 @@ export default {
   'Wochenbilanz von {name}': 'Balance semanal de {name}',
   'Wachstums-Briefing von {name}': 'Informe de crecimiento de {name}',
   'Chancen und Risiken': 'Oportunidades y riesgos',
+  "Ziehen zum Verschieben": "Arrastra para mover",
 } satisfies Catalog;

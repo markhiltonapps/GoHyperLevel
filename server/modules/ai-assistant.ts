@@ -76,6 +76,7 @@ export const PURPOSES: Record<string, string> = {
   canvas: 'Canvas',
   review_reply: 'Bewertungsantwort',
   snapshot_translate: 'Snapshot-Übersetzung',
+  agent_builder: 'KI-Agent-Builder',
 };
 const BOT_SOURCE = 'KI-Assistent';
 const DRAFT_SOURCE = 'KI-Entwurf';
@@ -358,8 +359,8 @@ export const aiAssistantModule: Module = {
     };
 
     // --- website AI agents (modules/chat-agents.ts) -----------------------------------------
-    type Agent = { id: string; enabled: boolean; name: string; assistant_name: string; persona: string; facts: string; use_site_pages: boolean; use_faq_blocks: boolean; use_project_profile: boolean };
-    const agents = () => app.services.chatAgents as { get: (l: string, a: unknown) => Agent | undefined; ofConversation: (l: string, c: string) => Agent | undefined; sitesOf: (l: string, a: string) => string[] } | undefined;
+    type Agent = { id: string; location_id: string; enabled: boolean; name: string; assistant_name: string; persona: string; facts: string; use_site_pages: boolean; use_faq_blocks: boolean; use_project_profile: boolean };
+    const agents = () => app.services.chatAgents as { get: (l: string, a: unknown) => Agent | undefined; ofConversation: (l: string, c: string) => Agent | undefined; sitesOf: (l: string, a: string) => string[]; knowledgeText?: (l: string, a: string) => string } | undefined;
     /**
      * The settings one agent answers with: its own name, instructions, facts and knowledge sources; model, key, hand-off, lead
      * capture and limits stay the sub-account's. An enabled agent answers always (it is on the website for that); a switched-off one
@@ -367,7 +368,7 @@ export const aiAssistantModule: Module = {
      */
     const withAgent = (s: AiSettings, a: Agent | undefined): AiSettings =>
       a
-        ? { ...s, assistant_name: a.assistant_name || a.name, persona: a.persona, facts: a.facts, knowledge: [], knowledge_text: '', use_site_pages: a.use_site_pages, use_faq_blocks: a.use_faq_blocks, use_project_profile: a.use_project_profile, bot_mode: a.enabled ? 'always' : 'off' }
+        ? { ...s, assistant_name: a.assistant_name || a.name, persona: a.persona, facts: a.facts, knowledge: [], knowledge_text: agents()?.knowledgeText?.(a.location_id, a.id) ?? '', use_site_pages: a.use_site_pages, use_faq_blocks: a.use_faq_blocks, use_project_profile: a.use_project_profile, bot_mode: a.enabled ? 'always' : 'off' }
         : s;
     const agentKnowledge = (locId: string, s: AiSettings, a: Agent | undefined) => knowledgeFor(locId, s, a ? (agents()?.sitesOf(locId, a.id) ?? []) : undefined);
     const openOpps = (contactId: string) =>
@@ -497,6 +498,26 @@ export const aiAssistantModule: Module = {
       /** Will the bot answer a chat message right now? The website chat shows "typing…" while it does. */
       answering: (locId: string, agentId?: string) => botActive(withAgent(load(locId).settings, agentId ? agents()?.get(locId, agentId) : undefined), tzOf(locId)) && hasKey(locId),
       get: (locId: string) => load(locId).settings,
+      /**
+       * The agent editor's test chat (modules/chat-agents.ts): one answer of an agent (null: the main agent) to a typed
+       * conversation, with the same knowledge, rules and model as on the website – but no contact, no conversation, nothing sent
+       * or stored, and also while the agent is switched off. The call counts towards the AI usage.
+       */
+      test: async (locId: string, agentId: string | null, history: { role: string; text: string }[], o: { voice?: boolean } = {}) => {
+        const agent = agentId ? agents()?.get(locId, agentId) : undefined;
+        const settings = { ...withAgent(load(locId).settings, agent), bot_mode: 'always' } as AiSettings;
+        const tz = tzOf(locId);
+        const start = Date.now() - history.length * 60_000;
+        const msgs = history.map((m, i) => ({ direction: m.role === 'user' ? 'in' : 'out', channel: 'chat', body: m.text, source: m.role === 'user' ? '' : BOT_SOURCE, status: 'sent', created_at: new Date(start + i * 60_000).toISOString() }));
+        const prompt = `${[contactBlock({ first_name: '', last_name: '' }), transcript(msgs, tz, 30), nowLine(tz, isOpenAt(settings.business_hours, tz))].join('\n\n')}\n\n${botTask(settings, missingLead(undefined), { voice: !!o.voice })}`;
+        const system = buildSystem(agent ? agentKnowledge(locId, settings, agent) : knowledgeFor(locId, settings));
+        const r = await runAi({ locationId: locId, purpose: 'chat_bot', user: prompt, schema: BOT_SCHEMA, effort: 'low', system });
+        const parsed = parseBotOutput(r.text);
+        if (!parsed.ok) return { reply: '', handoff: true, handoff_reason: `KI-Antwort unbrauchbar (${parsed.error})`, confidence: 0, buying_intent: false, intent_summary: '', lead: null, model: r.model };
+        const v = parsed.value;
+        const post = handoffAfter(v, settings.min_confidence);
+        return { reply: v.reply, handoff: !!post, handoff_reason: post ?? '', handoff_message: post ? settings.handoff_message : '', confidence: v.confidence, buying_intent: v.buying_intent, intent_summary: v.intent_summary, lead: v.lead, model: r.model };
+      },
       set: (locId: string, patch: { bot_mode?: string; assistant_name?: string; persona?: string; facts?: string; use_site_pages?: boolean; use_faq_blocks?: boolean; use_project_profile?: boolean }) => {
         const cur = load(locId);
         const next = cleanSettings({ ...patch, enabled: true }, cur.settings);
