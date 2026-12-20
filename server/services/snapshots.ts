@@ -194,6 +194,7 @@ export function snapshotSummary(d: SnapshotData) {
     courses: d.courses?.length ?? 0,
     lessons: (d.courses ?? []).reduce((n, c) => n + (Array.isArray(c.modules) ? c.modules.reduce((m: number, x: any) => m + (Array.isArray(x.lessons) ? x.lessons.length : 0), 0) : 0), 0),
     community_groups: d.community_groups?.length ?? 0,
+    website_agents: Array.isArray(d.chat_agents) ? d.chat_agents.length : 0,
   };
 }
 

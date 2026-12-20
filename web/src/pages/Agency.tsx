@@ -337,6 +337,7 @@ function Snapshots() {
                     {s.summary.blog_posts ? (' ' + tx('· {blog_posts} Blog-Beiträge', { blog_posts: String(s.summary.blog_posts) })) : ''}
                     {s.summary.courses ? (' ' + tx('· {courses} Kurse ({lessons} Lektionen)', { courses: String(s.summary.courses), lessons: String(s.summary.lessons) })) : ''}
                     {s.summary.community_groups ? (' ' + tx('· {community_groups} Community-Gruppen', { community_groups: String(s.summary.community_groups) })) : ''}
+                    {s.summary.website_agents ? (' ' + tx('· {n} Website-KI-Agenten', { n: String(s.summary.website_agents) })) : ''}
                     {hasKnowledge(s) && (
                       <div className="muted">
                         {tx('Wissen:')} {s.summary.agents} {tx('KI-Agenten ·')} {s.summary.memories} {tx('Notizen ·')} {s.summary.wiki_pages} {tx('Wiki-Seiten ·')} {s.summary.kb_articles} {tx('Hilfe-Artikel')}{s.summary.learnings ? (' ' + tx('· Learnings-Seite')) : ''}

@@ -148,3 +148,44 @@ describe('website AI agents', () => {
     expect(en.find((x) => x.name === 'ghl_save_chat_agent')).toMatchObject({ klass: 'write' });
   });
 });
+
+describe('website AI agents in snapshots', () => {
+  const inLoc = async <T>(loc: string, fn: () => Promise<T>): Promise<T> => {
+    const before = t.api.location;
+    t.api.setLocation(loc);
+    try {
+      return await fn();
+    } finally {
+      t.api.setLocation(before);
+    }
+  };
+
+  it('a snapshot takes every agent, and the copied websites show the copied agents', async () => {
+    const mine = (await t.api.get('/api/chat-agents')).data.agents.filter((a: any) => !a.main);
+    const kim = mine.find((a: any) => a.assistant_name === 'Kim');
+    const snap = await t.api.post('/api/snapshots', { location_id: loc(), name: 'With agents' });
+    expect(snap.status).toBe(200);
+    expect(snap.data.summary?.website_agents ?? (await t.api.get('/api/snapshots')).data.find((x: any) => x.id === snap.data.id).summary.website_agents).toBe(mine.length);
+    const client = (await t.api.post('/api/agency/clients', { name: 'Clone client', snapshot_id: snap.data.id })).data.location.id;
+    const copied = (await inLoc(client, () => t.api.get('/api/chat-agents'))).data.agents.filter((a: any) => !a.main);
+    expect(copied).toHaveLength(mine.length);
+    const kim2 = copied.find((a: any) => a.name === kim.name);
+    expect(kim2.id).not.toBe(kim.id);
+    expect(kim2.sites.map((x: any) => x.name)).toEqual(['Keystone Drive']);
+    const full = (await inLoc(client, () => t.api.get(`/api/chat-agents/${kim2.id}`))).data;
+    expect(full).toMatchObject({ assistant_name: 'Kim', persona: 'You sell Keystone Drive.', facts: 'Price: $450,000.', greeting: 'Hi, I am Kim!', source: 'snapshot' });
+    // the copied website names the new agent, never the original one
+    const site = (await inLoc(client, () => t.api.get('/api/funnels'))).data.find((f: any) => f.name === 'Keystone Drive');
+    const html = await (await t.api.raw(`/p/${site.slug}`)).text();
+    expect(html).toContain(`widget.js?agent=${kim2.id}`);
+    expect(html).not.toContain(kim.id);
+  });
+
+  it('copying one website takes only the agent on it', async () => {
+    const target = (await t.api.post('/api/agency/clients', { name: 'One site client' })).data.location.id;
+    expect((await t.api.post(`/api/funnels/${keystone.id}/copy`, { location_id: target })).status).toBe(200);
+    const copied = (await inLoc(target, () => t.api.get('/api/chat-agents'))).data.agents.filter((a: any) => !a.main);
+    expect(copied.map((a: any) => a.assistant_name)).toEqual(['Kim']);
+  });
+});
+

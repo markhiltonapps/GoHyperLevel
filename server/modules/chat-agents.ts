@@ -1,6 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str } from '../core/http.js';
 import { id, now } from '../core/util.js';
+import type { SnapshotPart } from '../services/snapshots.js';
 
 /**
  * Website AI agents: as many chat and voice bots per sub-account as wanted (docs/livechat-voice.md#several-ai-agents).
@@ -211,6 +212,58 @@ export const chatAgentsModule: Module = {
     const svc = chatAgentsService(app);
     app.services.chatAgents = svc;
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
+
+    // --- snapshots: the agents travel with the websites they are on ------------------------------------------------
+    // A full snapshot takes every agent; copying one website takes the agents its pages show. On applying, the copied
+    // websites are pointed at the new agents (funnels are created before snapshot parts run). The plan limit of the
+    // target sub-account counts: agents beyond it are left out and their websites use the main agent.
+    const FIELDS = ['name', 'enabled', 'assistant_name', 'persona', 'facts', 'title', 'greeting', 'color', 'voice', 'voice_lang', 'use_site_pages', 'use_faq_blocks', 'use_project_profile'] as const;
+    const snapshotPart: SnapshotPart = {
+      key: 'chat_agents',
+      export(_app, locationId, only) {
+        let rows = svc.list(locationId);
+        if (only) {
+          const used = new Set<string>();
+          for (const fid of only.funnelIds ?? []) {
+            const f = db.get<{ settings: string }>('SELECT settings FROM funnels WHERE id = ? AND location_id = ?', fid, locationId);
+            const agentId = f ? (JSON.parse(f.settings || '{}').chat_agent_id as string | undefined) : undefined;
+            if (agentId) used.add(agentId);
+          }
+          rows = rows.filter((a) => used.has(a.id));
+        }
+        return rows.map((a) => ({ id: a.id, ...Object.fromEntries(FIELDS.map((k) => [k, a[k]])) }));
+      },
+      apply(_app, locationId, items, ctx) {
+        const map = new Map<string, string>();
+        let n = 0;
+        for (const it of items.slice(0, 1000)) {
+          try {
+            const input = Object.fromEntries(FIELDS.filter((k) => it[k] !== undefined).map((k) => [k, it[k]]));
+            const fields = clean({ ...input, name: String(input.name ?? '').slice(0, MAX.name) });
+            if (app.services.stockGate?.(locationId, 'agents')) break;
+            const row = { id: id(), location_id: locationId, enabled: 1, voice: 1, use_site_pages: 1, use_faq_blocks: 1, use_project_profile: 1, source: 'snapshot', created_at: now(), updated_at: now(), ...fields };
+            db.insert('chat_agents', row);
+            if (typeof it.id === 'string') map.set(it.id, row.id);
+            n++;
+          } catch {
+            /* an item this version can't read is skipped */
+          }
+        }
+        const copied: { id: string }[] = ctx.created.funnels ?? [];
+        for (const f of copied) {
+          const raw = db.get<{ settings: string }>('SELECT settings FROM funnels WHERE id = ? AND location_id = ?', f.id, locationId);
+          if (!raw) continue;
+          const st = JSON.parse(raw.settings || '{}');
+          if (!st.chat_agent_id) continue;
+          const next = map.get(String(st.chat_agent_id));
+          if (next) st.chat_agent_id = next;
+          else delete st.chat_agent_id;
+          db.run('UPDATE funnels SET settings = ? WHERE id = ?', JSON.stringify(st), f.id);
+        }
+        ctx.created.chat_agents = n;
+      },
+    };
+    app.services.snapshotParts = [...(app.services.snapshotParts ?? []), snapshotPart];
 
     const sitesOut = (locId: string, agentId: string | null) =>
       db

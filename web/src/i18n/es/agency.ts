@@ -638,4 +638,5 @@ export default {
   'KI-Aufrufe diesen Monat': 'Llamadas de IA este mes',
   'Alle': 'Todos',
   "Website-KI-Agenten": "Agentes de IA para webs",
+  "· {n} Website-KI-Agenten": "· {n} agentes de IA para webs",
 } satisfies Catalog;

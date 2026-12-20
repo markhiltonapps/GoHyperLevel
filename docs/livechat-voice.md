@@ -47,6 +47,9 @@ with a key). The sub-account's own bot is the **main agent**: it answers on ever
 - The AI assistant does the same with the tools `ghl_list_chat_agents` and `ghl_save_chat_agent`
   (*"make an agent for Keystone Drive and put it on that website"*).
 - **Settings → Import → Votel.ai** brings Votel agents over as website AI agents – tick the ones you want, or all.
+- **Snapshots** (*Agency → Snapshots*) take every agent along, and *Copy to another client* for one website takes the agent on
+  it. In the new sub-account the copied websites show the copied agents; the plan limit there counts (agents beyond it
+  are left out and their websites use the main agent).
 - API: `GET/POST /api/chat-agents`, `GET/PATCH/DELETE /api/chat-agents/:id`, `POST /api/chat-agents/:id/site {site}`.
 
 ## How a conversation runs
