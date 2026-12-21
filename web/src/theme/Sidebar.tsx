@@ -187,6 +187,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
     const r = rootOf(f.path);
     return r === 'agency' ? session.user.role === 'admin' : entries.some((n) => n[0] === r);
   });
+  const favPaths = new Set(favs.map((f) => f.path));
   const inMenu = (r: string) => !split.simple || (split.core.includes(r) && r !== 'settings');
   const shown = entries.filter((n) => (n[0] === 'group' ? !split.simple : isShown(n[0]) && inMenu(n[0])));
   const items = shown.filter((n, i) => n[0] !== 'group' || (shown[i + 1] && shown[i + 1][0] !== 'group'));
@@ -294,13 +295,28 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
               onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setFly(null)}
               onPointerLeave={() => setFly(null)}
             >
-              <NavLink to={r} className={cur === r ? 'on' : ''} tour={`nav-${r}`} dept={DEPT_OF_ROUTE[r]} label={rail ? label : undefined} {...(Children ? flyFor(r, label) : tipFor(label))}>
-                <Icon name={icon} size={18} />
-                <span className="nav-label">{label}</span>
-                {AREA_BADGE[r] && !rail && <small className="nav-beta">{t(AREA_BADGE[r])}</small>}
-                {r === 'team-chat' && <ChatBadge />}
-                {dots(r, label)}
-              </NavLink>
+              <span className="nav-row">
+                <NavLink to={r} className={cur === r ? 'on' : ''} tour={`nav-${r}`} dept={DEPT_OF_ROUTE[r]} label={rail ? label : undefined} {...(Children ? flyFor(r, label) : tipFor(label))}>
+                  <Icon name={icon} size={18} />
+                  <span className="nav-label">{label}</span>
+                  {AREA_BADGE[r] && !rail && <small className="nav-beta">{t(AREA_BADGE[r])}</small>}
+                  {r === 'team-chat' && <ChatBadge />}
+                  {dots(r, label)}
+                </NavLink>
+                {/* ☆ on hover: pin the area to "Favoriten" at the top of the menu (also possible in Ctrl+K) */}
+                {!rail && (
+                  <button
+                    type="button"
+                    className={`side-iconbtn nav-star${favPaths.has(r) ? ' is-fav' : ''}`}
+                    onClick={() => toggleFav(session.user.id, { path: r, label, icon })}
+                    aria-pressed={favPaths.has(r)}
+                    aria-label={favPaths.has(r) ? t('{name} aus den Favoriten nehmen', { name: label }) : t('{name} zu den Favoriten', { name: label })}
+                    title={favPaths.has(r) ? t('Aus den Favoriten nehmen') : t('Oben in den Favoriten anheften')}
+                  >
+                    <Icon name="star" size={14} />
+                  </button>
+                )}
+              </span>
               {dotsKey(r, label)}
               {Children && !rail && <Later>{<Children cur={route} />}</Later>}
               {Children && rail && fly?.route === r && (

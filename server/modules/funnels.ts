@@ -1,7 +1,7 @@
 import type { Module } from '../core/app.js';
 import { siteOrigin, siteRoot } from '../services/site-url.js';
 import { parseJson, parseRows } from '../core/db.js';
-import { bad, html, notFound, num, str, text, type Ctx } from '../core/http.js';
+import { bad, html, notFound, num, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { messagePage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { SITE_SANDBOX, domainAlias, normalizeDomain, onSitesHost, sandboxSitePage, sitesHost } from '../core/domains.js';
@@ -86,6 +86,16 @@ export const funnelsModule: Module = {
     ],
     // Site builder 2.0: per-page layout options (header/footer on or off, language, translation group).
     ['002-page-layout', `ALTER TABLE funnel_pages ADD COLUMN layout TEXT NOT NULL DEFAULT '{}';`],
+    // Folders on the websites list (a site sits in one folder or none).
+    [
+      '003-folders',
+      `CREATE TABLE site_folders (
+        id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+      );
+      CREATE INDEX site_folders_loc ON site_folders(location_id, position);
+      ALTER TABLE funnels ADD COLUMN folder_id TEXT REFERENCES site_folders(id) ON DELETE SET NULL;`,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -97,6 +107,15 @@ export const funnelsModule: Module = {
       return slug;
     };
     const urlOf = (f: any, p?: any) => `${siteRoot(app, f)}${p ? `/${p.slug}` : ''}`;
+    /** A folder of this sub-account, or null (unknown ids are refused). */
+    const folderOf = (ctx: Ctx, v: unknown): string | null => {
+      if (v === undefined || v === null || v === '') return null;
+      if (!db.get('SELECT id FROM site_folders WHERE id = ? AND location_id = ?', String(v), ctx.locationId)) throw bad('Ordner nicht gefunden');
+      return String(v);
+    };
+    app.services.siteFolderOf = folderOf;
+    app.services.siteUniqueSlug = uniqueSlug;
+    app.services.siteUrlOf = (f: any) => urlOf(f);
     const withDomain = (f: any) => ({ ...f, domain_status: f.domain ? app.services.domainStatus?.(f.domain) : undefined });
 
     router.get('/api/funnels', 'location', (ctx) =>
@@ -107,13 +126,13 @@ export const funnelsModule: Module = {
           ctx.locationId,
         ),
         ['settings'],
-      ).map((f) => withDomain({ ...f, url: urlOf(f) })),
+      ).map((f) => withDomain({ ...f, url: urlOf(f), ...(f.kind === 'static' ? app.services.staticCounts?.(f.id) : {}) })),
     );
     router.post('/api/funnels', 'location', (ctx) => {
       const name = str(ctx.body.name, 'Name', { required: true, max: 120 });
       const kind = ctx.body.kind === 'website' ? 'website' : 'funnel';
       const tpl = TEMPLATES[ctx.body.template] ?? TEMPLATES[kind === 'website' ? 'website' : 'blank'];
-      const f = { id: id(), location_id: ctx.locationId, name, slug: uniqueSlug(ctx.body.slug || name), kind, settings: { color: '#2563eb', ...cleanSiteSettings(ctx.body.settings ?? {}) }, created_at: now(), updated_at: now() };
+      const f = { id: id(), location_id: ctx.locationId, name, slug: uniqueSlug(ctx.body.slug || name), kind, folder_id: folderOf(ctx, ctx.body.folder_id), settings: { color: '#2563eb', ...cleanSiteSettings(ctx.body.settings ?? {}) }, created_at: now(), updated_at: now() };
       db.tx(() => {
         db.insert('funnels', f);
         tpl.forEach((p, i) =>
@@ -145,12 +164,37 @@ export const funnelsModule: Module = {
         patch.domain = d || null;
       }
       if (ctx.body.settings) patch.settings = { ...f.settings, ...cleanSiteSettings(ctx.body.settings, f.settings) };
+      if (ctx.body.folder_id !== undefined) patch.folder_id = folderOf(ctx, ctx.body.folder_id);
       db.update('funnels', f.id, patch);
       const out = getFunnel(ctx.locationId, f.id)!;
       return withDomain({ ...out, url: urlOf(out) });
     });
     router.delete('/api/funnels/:id', 'location', (ctx) => {
       db.run('DELETE FROM funnels WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+      return { ok: true };
+    });
+
+    // --- folders on the websites list ---
+    router.get('/api/site-folders', 'location', (ctx) => db.all('SELECT id, name, position FROM site_folders WHERE location_id = ? ORDER BY position, created_at', ctx.locationId));
+    router.post('/api/site-folders', 'location', (ctx) => {
+      const name = str(ctx.body.name, 'Name', { required: true, max: 80 });
+      if (db.get<{ n: number }>('SELECT COUNT(*) AS n FROM site_folders WHERE location_id = ?', ctx.locationId)!.n >= 200) throw bad('Höchstens 200 Ordner');
+      const pos = db.get<{ n: number }>('SELECT COALESCE(MAX(position), -1) + 1 AS n FROM site_folders WHERE location_id = ?', ctx.locationId)!.n;
+      const row = { id: id(), location_id: ctx.locationId, name, position: pos, created_at: now() };
+      db.insert('site_folders', row);
+      return { id: row.id, name, position: pos };
+    });
+    router.patch('/api/site-folders/:id', 'location', (ctx) => {
+      const name = str(ctx.body.name, 'Name', { required: true, max: 80 });
+      if (!db.run('UPDATE site_folders SET name = ? WHERE id = ? AND location_id = ?', name, ctx.params.id, ctx.locationId).changes) throw notFound();
+      return { ok: true };
+    });
+    // Deleting a folder keeps its sites: they move to "no folder".
+    router.delete('/api/site-folders/:id', 'location', (ctx) => {
+      db.tx(() => {
+        db.run('UPDATE funnels SET folder_id = NULL WHERE folder_id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+        db.run('DELETE FROM site_folders WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+      });
       return { ok: true };
     });
 
@@ -228,6 +272,8 @@ export const funnelsModule: Module = {
       if (!f.domain && (ctx.method === 'GET' || ctx.method === 'HEAD') && sitesHost(app.config) && !onSitesHost(app.config, ctx.req.headers.host) && siteOrigin(app, f) !== app.baseUrl()) {
         return { __raw: true, status: 302, headers: { location: `${app.config.sitesUrl}${ctx.path}${ctx.url.search}`, 'cache-control': 'no-store' }, body: '' };
       }
+      // A copied website (modules/site-copy.ts) is served file by file, exactly as it was copied.
+      if (f.kind === 'static' && app.services.staticServe) return sandboxSitePage(app.services.staticServe(ctx, f, segments) as RawResult, ctx.req, f);
       const pages = pagesOf(f.id);
       if (pageSlug === 'sitemap.xml') {
         const urls = pages
@@ -265,7 +311,8 @@ export const funnelsModule: Module = {
         if (x.page) shown = x.page;
         extras.push(x);
       }
-      db.run('UPDATE funnel_pages SET views = views + 1 WHERE id = ?', page.id);
+      // The thumbnails of the websites list (?__thumb=1) are not visits.
+      if (!ctx.query?.get('__thumb')) db.run('UPDATE funnel_pages SET views = views + 1 WHERE id = ?', page.id);
       const r = html(renderPage(app, f, shown, page.id === pages[0]?.id, { ctx }));
       for (const x of extras) {
         if (x.transform) r.body = x.transform(String(r.body));

@@ -22,7 +22,7 @@
 .ab-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ab-toolbar select { width: auto; }
 .ab-viewswitch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.ab-viewswitch button { border: 0; background: var(--panel); color: var(--muted); padding: 6px 9px; cursor: pointer; display: grid; place-items: center; }
+.ab-viewswitch button { border: 0; background: var(--panel); color: var(--muted); padding: 6px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600; }
 .ab-viewswitch button.cur { background: var(--brand-soft); color: var(--brand-text); }
 .ab-folders { display: flex; flex-wrap: wrap; gap: 6px; }
 .ab-folder { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }

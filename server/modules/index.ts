@@ -16,6 +16,7 @@ import { formLibraryModule } from './form-library.js';
 import { formAnalyticsModule } from './form-analytics.js';
 import { formPaymentModule } from './form-payment.js';
 import { funnelsModule } from './funnels.js';
+import { siteCopyModule } from './site-copy.js';
 import { siteRoutingModule } from './site-routing.js';
 import { siteDesignModule } from './site-design.js';
 import { siteA11yModule } from './site-a11y.js';
@@ -364,6 +365,8 @@ export const MODULES: Module[] = [
   formAnalyticsModule,
   formPaymentModule,
   funnelsModule,
+  // Copied websites (kind "static"): file-by-file copies of sites from other hosts, their files, versions and AI edits.
+  siteCopyModule,
   conversationsModule,
   // Team-Posteingang (assignee, status, snooze, notes, SLA): right after the conversations so its message.inbound listener runs
   // before push, mobile feed and the AI assistant – they ask who the assignee is. Team people (availability) is shared with the Team-Kalender.

@@ -221,4 +221,6 @@ export default {
   "KI-Assistenten": "Asistentes de IA",
   "Menübreite ändern": "Cambiar el ancho del menú",
   "Ziehen ändert die Breite, Doppelklick setzt sie zurück": "Arrastra para cambiar el ancho, doble clic para restablecerlo",
+  "{name} zu den Favoriten": "Fijar {name} en favoritos",
+  "Oben in den Favoriten anheften": "Fijar arriba en Favoritos",
 } satisfies Catalog;

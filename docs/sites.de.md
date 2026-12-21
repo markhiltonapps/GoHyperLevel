@@ -6,6 +6,21 @@ Funnels und Websites (*Funnels & Websites* im Menü) bestehen aus Seiten, die au
 
 Alles hier gehört zum Bereich *Funnels & Websites*; ein Login darf nur die Seiten seiner Sub-Accounts bearbeiten, Schlüssel mit Leserechten dürfen nichts ändern.
 
+## Website-Liste
+
+*Funnels & Webseiten* beginnt mit einer Übersicht: **Kennzahlen** (Webseiten, Funnels, Seiten, Besuche), eine **Suche**, ein Filter nach Art (Webseite, kopierte Webseite, Funnel), Sortierung (zuletzt geändert, Name, Besuche) und ein Umschalter zwischen Karten mit Live-Vorschaubild und einer kompakten Liste. **Ordner** halten viele Seiten auseinander: Die Chips über der Liste zeigen *Alle*, jeden Ordner und *Ohne Ordner*; *In Ordner verschieben* im Menü einer Seite (oder dort gleich ein neuer Ordner) legt sie ab, und beim Löschen eines Ordners bleiben seine Seiten erhalten (sie landen in *Ohne Ordner*). Ein Sub-Account kann bis zu 200 Ordner haben.
+
+**Neue Webseite erstellen** bietet vier Wege: *Mit KI bauen*, *Aus einer Vorlage*, *Bestehende Webseite kopieren* und *Leere Webseite*.
+
+## Kopierte Webseiten
+
+*Webseite kopieren* nimmt bis zu 60 Adressen auf einmal (eine pro Zeile) und kopiert jede Seite **genau so, wie sie ist**: alle von der Startseite verlinkten Seiten derselben Website, Stylesheets, Skripte, Bilder, Schriften und Videos (bis zu 60 Seiten, 500 Dateien, 15 MB je Datei und 200 MB je Website). Bilder von anderen Hosts werden mitkopiert (unter `/_ext/<host>/`); Skripte von öffentlichen CDNs bleiben verlinkt. Alle Verweise werden umgeschrieben, sodass die Kopie unter eigener Adresse und eigener Domain funktioniert.
+
+- **Chat-Widget:** Trug die alte Seite das Chat-Widget einer anderen Plattform, wird es entfernt und der Chat dieses Sub-Accounts eingebaut (Schalter *Altes Chat-Widget ersetzen*, standardmäßig an). Wurden die Agenten dieser Plattform vorher importiert, spricht die Kopie mit demselben Agenten hier.
+- **Erneut kopieren:** Dieselbe Adresse noch einmal zu kopieren aktualisiert die Kopie (ihre Dateien werden ersetzt), statt eine zweite Seite anzulegen; Einstellungen, Domain und Ordner bleiben.
+- **Feinschliff:** Eine kopierte Webseite öffnet sich im eigenen Editor. *KI-Änderung* nimmt eine Anweisung in Alltagssprache und ändert die Seite in kleinen, genauen Schritten; jede Änderung lässt sich rückgängig machen, die Live-Vorschau (Desktop / Handy) zeigt das Ergebnis. *Code & Bilder* bearbeitet HTML, CSS und Skripte direkt und ersetzt oder lädt Bilder hoch. *Versionen* hält die letzten 30 Stände jeder Datei mit *Wiederherstellen*. *Einstellungen & Domain* setzt Name, Adresse, Domain, Chat-Agent und noindex sowie *Erneut vom Original kopieren*.
+- **Kopieren in einen Sub-Account** (und Snapshots) nimmt alle Dateien einer kopierten Seite mit.
+
 ## Der Editor
 
 Eine Seite öffnest du unter *Funnels & Websites → Website → Seiten*. Links steht der Editor, rechts die **Live-Vorschau** mit Umschalter für **Desktop, Tablet (820 px) und Handy (390 px)** – die Vorschau ist die echte Seite in dieser Breite, die Spalten brechen also genau so um wie bei Besuchern.

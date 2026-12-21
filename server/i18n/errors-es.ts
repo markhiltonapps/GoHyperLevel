@@ -4799,6 +4799,21 @@ export const ERRORS_ES: Record<string, string> = {
   "Inhalt": "Contenido",
   "Name im Gespräch": "Nombre en la conversación",
   "Website": "Sitio web",
+  // Copied websites (modules/site-copy.ts) and website folders
+  "Ungültiger Dateipfad": "Ruta de archivo no válida",
+  "Nur http- und https-Adressen": "Solo direcciones http y https",
+  "Unter dieser Adresse war keine Webseite zu finden": "No se encontró ninguna página web en esta dirección",
+  "Das ist keine kopierte Website": "Esto no es un sitio copiado",
+  "Bitte mindestens eine Adresse angeben": "Indica al menos una dirección",
+  "Höchstens {v0} Adressen auf einmal": "Como máximo {v0} direcciones a la vez",
+  "Ungültige Adresse: {v0}": "Dirección no válida: {v0}",
+  "Nur Textdateien (HTML, CSS, JS …) lassen sich als Text speichern": "Solo los archivos de texto (HTML, CSS, JS …) se pueden guardar como texto",
+  "Dieser Dateityp wird nicht unterstützt": "Este tipo de archivo no es compatible",
+  "Inhalt fehlt": "Falta el contenido",
+  "Die Website ist zu groß (höchstens 200 MB)": "El sitio es demasiado grande (máx. 200 MB)",
+  "Diese Datei lässt sich nicht mit der KI ändern": "Este archivo no se puede cambiar con IA",
+  "Die Datei ist zu groß für eine KI-Änderung": "El archivo es demasiado grande para un cambio con IA",
+  "Höchstens 200 Ordner": "Como máximo 200 carpetas",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

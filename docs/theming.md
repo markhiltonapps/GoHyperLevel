@@ -79,7 +79,7 @@ and the web app; the web side lives in `web/src/areas/`.
   at the top of the "Mehr" panel (*Oft genutzt – anheften?*), it never moves into the menu by itself (until 1.0.72 it did, at the
   next session start). Areas the person moved under "Mehr" themselves are never suggested. A page opened from "Mehr" shows in
   one fixed place above the "Mehr" button with a pin – the list itself does not shift any more.
-- **Favoriten** – ☆ next to any page or settings section in Strg/⌘+K (or *Diese Seite als Favorit anheften* there for the open
+- **Favoriten** – ☆ that appears when you point at any menu entry (filled once pinned), or ☆ next to any page or settings section in Strg/⌘+K (or *Diese Seite als Favorit anheften* there for the open
   page, deep links included) pins it at the top of the sidebar, in every menu mode; × next to a favourite removes it. Kept in
   this browser per login (`localStorage`).
 - **Profi-Funktionen** – `PRO_FEATURES` names expert fields (invoice details, website pro tools, team inbox views, contact

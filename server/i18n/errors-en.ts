@@ -4839,6 +4839,21 @@ export const ERRORS_EN: Record<string, string> = {
   "Inhalt": "Content",
   "Name im Gespräch": "Name in the conversation",
   "Website": "Website",
+  // Copied websites (modules/site-copy.ts) and website folders
+  "Ungültiger Dateipfad": "Invalid file path",
+  "Nur http- und https-Adressen": "Only http and https addresses",
+  "Unter dieser Adresse war keine Webseite zu finden": "No web page was found at this address",
+  "Das ist keine kopierte Website": "This is not a copied website",
+  "Bitte mindestens eine Adresse angeben": "Please enter at least one address",
+  "Höchstens {v0} Adressen auf einmal": "At most {v0} addresses at once",
+  "Ungültige Adresse: {v0}": "Invalid address: {v0}",
+  "Nur Textdateien (HTML, CSS, JS …) lassen sich als Text speichern": "Only text files (HTML, CSS, JS …) can be saved as text",
+  "Dieser Dateityp wird nicht unterstützt": "This file type is not supported",
+  "Inhalt fehlt": "Content is missing",
+  "Die Website ist zu groß (höchstens 200 MB)": "The website is too large (200 MB max.)",
+  "Diese Datei lässt sich nicht mit der KI ändern": "This file cannot be changed with AI",
+  "Die Datei ist zu groß für eine KI-Änderung": "The file is too large for an AI change",
+  "Höchstens 200 Ordner": "At most 200 folders",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

@@ -1,0 +1,24 @@
+/* The editor of a copied website (site/StaticEditor.tsx): AI change box beside a live preview, code, pictures, versions. */
+.se-layout { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.se-side { display: flex; flex-direction: column; gap: 10px; margin: 0; position: sticky; top: 10px; }
+.se-side .btn { justify-content: center; }
+.se-ideas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.se-ideas .ab-folder { font-size: 12px; padding: 4px 10px; text-align: left; }
+.se-changes { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.se-change { display: flex; align-items: flex-start; gap: 8px; justify-content: space-between; }
+.se-change .btn { flex: none; }
+.se-preview { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.se-preview-bar { display: flex; align-items: center; gap: 8px; }
+.se-frame { border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); overflow: hidden; background: #fff; height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 420px; margin: 0 auto; width: 100%; transition: width 0.2s; }
+.se-frame.phone { width: 390px; max-width: 100%; }
+.se-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.se-code { display: flex; flex-direction: column; gap: 14px; }
+.se-code .card { margin: 0; }
+.se-textarea { width: 100%; min-height: 60vh; min-height: 60dvh; font-size: 12.5px; line-height: 1.5; tab-size: 2; white-space: pre; resize: vertical; }
+.se-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.se-image { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.se-image:hover, .se-image:focus-visible { border-color: var(--brand); outline: 0; }
+.se-image img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius) - 2px); background: var(--bg-soft, #f3f4f6); }
+.se-image span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-image.add { align-items: center; justify-content: center; border-style: dashed; color: var(--brand-text); min-height: 120px; }
+@media (max-width: 900px) { .se-layout { grid-template-columns: 1fr; } .se-side { position: static; } }

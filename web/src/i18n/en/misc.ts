@@ -28,7 +28,7 @@ export default {
   'Alle Bereiche': 'All areas',
   'kein Canvas': 'no canvas',
   'Überall': 'Everywhere',
-  'Springen und suchen: Seite, Einstellung, Kontakt, Deal, Projekt – ☆ heftet Favoriten an': 'Jump and search: page, setting, contact, deal, project – ☆ pins favourites',
+  'Springen und suchen: Seite, Einstellung, Kontakt, Deal, Projekt – ☆ heftet Favoriten an': 'Jump and search: page, setting, contact, deal, project – ☆ pins favorites',
   'Assistent (Chat) öffnen – noch einmal drücken springt ins Eingabefeld': 'Open the assistant (chat) – press again to jump to the input field',
   'Alt J': 'Alt J',
   'Fokus-Modus: mit dem Assistenten sprechen (halten oder kurz drücken)': 'Focus mode: talk to the assistant (hold or press briefly)',

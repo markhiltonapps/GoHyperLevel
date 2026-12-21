@@ -6,11 +6,12 @@ import { useSession } from '../session';
 import { DomainBadge } from './Agency';
 import { BlogTab } from './Blog';
 import { AbTestTab, useRunningTests } from './AbTests';
-import { act, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, ActionMenu, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, Select, Spinner, Stat, Tabs, Textarea, tileLink, toast, useLoad } from '../ui';
 import { QrButton } from '../QrCode';
 import { useT } from '../i18n';
 import { MoreFields, useSimple } from '../areas/fields';
-import { SortableGrid } from '../sortable/Sortable';
+import './agents.css';
+import './site/sites-list.css';
 
 // The page editor, the design, collections, redirects, statistics, accessibility check and the template gallery load as their own chunks
 // (web/src/pages/site): none of it is part of the first download.
@@ -24,6 +25,10 @@ const { TemplateGallery } = lazyPages(() => import('./site/Templates'), 'Templat
 // Funnel & Website AI: "Mit KI erstellen" and the banner of an unpublished AI draft (docs/site-ai.md).
 const { SiteAiCreate } = lazyPages(() => import('./site/AiCreate'), 'SiteAiCreate');
 const { SiteAiDraftBanner } = lazyPages(() => import('./site/AiPanel'), 'SiteAiDraftBanner');
+// "Create New Website" (four ways to start), copying existing websites by address, folder names (docs/sites.md#websites-list).
+const { CreateWebsiteModal, CopySiteModal, FolderNameModal } = lazyPages(() => import('./site/SiteCreate'), 'CreateWebsiteModal', 'CopySiteModal', 'FolderNameModal');
+// The editor of a copied website: live preview, AI changes, code, versions (docs/sites.md#copied-websites).
+const { StaticSiteEditor } = lazyPages(() => import('./site/StaticEditor'), 'StaticSiteEditor');
 // SEO-Check, structured data, password protection, URL text and own fonts (docs/sites.md#seo-check).
 const { SiteSeoTab, SiteFonts } = lazyPages(() => import('./SiteSeo'), 'SiteSeoTab', 'SiteFonts');
 
@@ -56,6 +61,13 @@ export function FunnelEditor({ id }: { id: string }) {
   const simple = useSimple();
   if (!funnel.data) return <Spinner />;
   const f = funnel.data;
+  // A copied website is edited file by file: live preview, AI changes, code and versions (site/StaticEditor.tsx).
+  if (f.kind === 'static')
+    return (
+      <Later>
+        <StaticSiteEditor funnel={f} reload={funnel.reload} agents={chatAgents.data?.agents ?? []} serverIp={domainInfo.data?.server_ip} autoHttps={!!domainInfo.data?.agent} />
+      </Later>
+    );
   const page = f.pages.find((p: any) => p.id === pageId) ?? f.pages[0];
   const s = f.settings ?? {};
   const saveSettings = (patch: any) => act(() => api.patch(`/api/funnels/${id}`, patch), t('Gespeichert')).then(() => funnel.reload());
@@ -302,24 +314,129 @@ export function FunnelEditor({ id }: { id: string }) {
   );
 }
 
+type SiteFolder = { id: string; name: string; position: number };
+type Kind = 'all' | 'website' | 'funnel' | 'static';
+
+/** A live look at the site, scaled down; loads when the card scrolls into view and is not counted as a visit. */
+function SiteThumb({ url }: { url: string }) {
+  const t = useT('sites');
+  const src = `${url}${url.includes('?') ? '&' : '?'}__thumb=1`;
+  return (
+    <div className="sl-thumb" aria-hidden="true">
+      <iframe src={src} loading="lazy" tabIndex={-1} title={t('Vorschau')} sandbox="allow-scripts" referrerPolicy="no-referrer" />
+    </div>
+  );
+}
+
+/**
+ * The websites list: key figures, folders, search and filters, a card per site with a live preview, and "Create New Website" with
+ * its four ways to start (site/SiteCreate.tsx). Copied websites (kind "static") open the AI editor for copied sites.
+ */
 export function Funnels() {
   const t = useT('sites');
   const list = useLoad(() => api.get<any[]>('/api/funnels'), []);
-  const [modal, setModal] = useState(false);
+  const folderList = useLoad(() => api.get<SiteFolder[]>('/api/site-folders').catch(() => [] as SiteFolder[]), []);
+  const folders = folderList.data ?? [];
+  const [folder, setFolderState] = useState<string | null>(() => localStorage.getItem('pghl.sites.folder') || null);
+  const setFolder = (v: string | null) => (setFolderState(v), v === null ? localStorage.removeItem('pghl.sites.folder') : localStorage.setItem('pghl.sites.folder', v));
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState<Kind>('all');
+  const [sort, setSort] = useState('updated');
+  const [view, setViewState] = useState(() => localStorage.getItem('pghl.sites.view') === 'list' ? 'list' : 'grid');
+  const setView = (v: string) => (setViewState(v), localStorage.setItem('pghl.sites.view', v));
+  const [create, setCreate] = useState<null | 'menu' | 'blank' | 'copy'>(null);
   const [gallery, setGallery] = useState(false);
   const [aiCreate, setAiCreate] = useState(false);
-  const [f, setF] = useState({ name: '', kind: 'funnel', template: 'leadmagnet' });
+  const [naming, setNaming] = useState<null | { id?: string; name: string }>(null);
+  const [moving, setMoving] = useState<any>(null);
+  const [f, setF] = useState({ name: '', kind: 'website', template: 'website' });
+
+  const all = list.data ?? [];
+  // A folder that was deleted elsewhere: back to all.
+  const curFolder = folder && folder !== 'none' && !folders.some((x) => x.id === folder) && folderList.data ? null : folder;
+  const inFolder = (x: any) => (curFolder === null ? true : curFolder === 'none' ? !x.folder_id : x.folder_id === curFolder);
+  const needle = q.trim().toLowerCase();
+  const shown = all
+    .filter(inFolder)
+    .filter((x) => kind === 'all' || (kind === 'website' ? x.kind === 'website' || x.kind === 'static' : x.kind === kind))
+    .filter((x) => !needle || [x.name, x.domain, x.slug].some((v) => String(v ?? '').toLowerCase().includes(needle)))
+    .sort((a, b) => (sort === 'name' ? String(a.name).localeCompare(String(b.name)) : sort === 'views' ? (b.views ?? 0) - (a.views ?? 0) : String(b.updated_at).localeCompare(String(a.updated_at))));
+  const sum = (k: string, rows = all) => rows.reduce((n, x) => n + (Number(x[k]) || 0), 0);
+  const kindLabel = (x: any) => (x.kind === 'static' ? t('Kopierte Website') : x.kind === 'website' ? t('Website') : t('Funnel'));
+  const reloadAll = () => (list.reload(), folderList.reload());
+
+  const removeFolder = async (fo: SiteFolder) => {
+    if (!(await confirmAsk(t('Ordner „{name}“ löschen? Die Websites darin bleiben erhalten.', { name: fo.name })))) return;
+    if (await act(() => api.del(`/api/site-folders/${fo.id}`))) (setFolder(null), reloadAll());
+  };
+  const removeSite = async (x: any) => {
+    if (!(await confirmAsk(t('„{name}“ mit allen Seiten löschen?', { name: x.name })))) return;
+    if (await act(() => api.del(`/api/funnels/${x.id}`), t('Gelöscht'))) list.reload();
+  };
+  const duplicate = async (x: any) => {
+    if (await act(() => api.post(`/api/funnels/${x.id}/copy`, {}), t('Kopie angelegt'))) list.reload();
+  };
+  const current = folders.find((x) => x.id === curFolder);
+
+  const card = (x: any) => (
+    <article key={x.id} className="sl-card" {...tileLink(`funnels/${x.id}`)} aria-label={x.name}>
+      {view === 'grid' ? x.pages ? <SiteThumb url={x.url} /> : <div className="sl-thumb"><span className="sl-thumb-none"><Icon name={x.kind === 'funnel' ? 'funnels' : 'website'} size={28} /></span></div> : null}
+      <div className="sl-body">
+        <div className="sl-title">
+          <strong title={x.name}>{x.name}</strong>
+          <Badge tone={x.kind === 'static' ? 'blue' : x.kind === 'website' ? 'green' : 'gray'}>{kindLabel(x)}</Badge>
+        </div>
+        <div className="sl-meta">
+          <span>
+            <Icon name="file" size={12} /> {t.plural(x.pages ?? 0, { one: '{n} Seite', other: '{n} Seiten' })}
+          </span>
+          <span>
+            <Icon name="eye" size={12} /> {t.plural(x.views ?? 0, { one: '{n} Aufruf', other: '{n} Aufrufe' })}
+          </span>
+          <span>{dt(x.updated_at)}</span>
+          {x.folder_id && curFolder === null && (
+            <span>
+              <Icon name="project" size={12} /> {folders.find((fo) => fo.id === x.folder_id)?.name}
+            </span>
+          )}
+        </div>
+        <div className="sl-foot">
+          <span className="sl-url muted">
+            {x.domain ? (
+              <>
+                <Icon name="link" size={12} /> {x.domain} <DomainBadge status={x.domain_status} />
+              </>
+            ) : (
+              String(x.url ?? '').replace(/^https?:\/\//, '')
+            )}
+          </span>
+          <ActionMenu label={t('Aktionen für {name}', { name: x.name })}>
+            <button onClick={() => navigate(`funnels/${x.id}`)}>{x.kind === 'static' ? t('Mit KI bearbeiten') : t('Bearbeiten')}</button>
+            <a href={x.url} target="_blank" rel="noreferrer" role="menuitem">
+              {t('Website ansehen')}
+            </a>
+            <button onClick={() => setMoving(x)}>{t('In Ordner verschieben')}</button>
+            <button onClick={() => duplicate(x)}>{t('Duplizieren')}</button>
+            <button className="danger" onClick={() => removeSite(x)}>
+              {t('Löschen')}
+            </button>
+          </ActionMenu>
+        </div>
+      </div>
+    </article>
+  );
+
   return (
     <>
-      <PageHead title={t('Funnels & Websites')} sub={t('Landingpages, Funnels und ganze Webseiten mit Formularen und Kalendern')}>
+      <PageHead title={t('Websites & Funnels')} sub={t('Websites, Landingpages und Funnels – mit KI erstellen, aus Vorlagen starten oder bestehende Websites kopieren')}>
+        <button className="btn" data-tour="funnels-new" onClick={() => setCreate('menu')}>
+          <Icon name="plus" size={15} /> {t('Neue Website erstellen')}
+        </button>
+        <button className="btn secondary" data-tour="funnels-copy" onClick={() => setCreate('copy')}>
+          <Icon name="copy" size={15} /> {t('Website kopieren')}
+        </button>
         <button className="btn secondary" data-tour="funnels-templates" onClick={() => setGallery(true)}>
           {t('Vorlagen ansehen')}
-        </button>
-        <button className="btn ai" data-tour="funnels-ai" onClick={() => setAiCreate(true)}>
-          <Icon name="ai" size={15} /> {t('Mit KI erstellen')}
-        </button>
-        <button className="btn" data-tour="funnels-new" onClick={() => setModal(true)}>
-          {t('+ Neu')}
         </button>
       </PageHead>
       {gallery && (
@@ -332,51 +449,134 @@ export function Funnels() {
           <SiteAiCreate onClose={() => setAiCreate(false)} onCreated={(r) => (setAiCreate(false), navigate(`funnels/${r.funnel_id}`))} />
         </Later>
       )}
+      {create === 'menu' && (
+        <Later>
+          <CreateWebsiteModal
+            onClose={() => setCreate(null)}
+            onAi={() => (setCreate(null), setAiCreate(true))}
+            onTemplate={() => (setCreate(null), setGallery(true))}
+            onCopy={() => setCreate('copy')}
+            onBlank={() => setCreate('blank')}
+          />
+        </Later>
+      )}
+      {create === 'copy' && (
+        <Later>
+          <CopySiteModal folders={folders} folder={curFolder && curFolder !== 'none' ? curFolder : ''} onClose={() => (setCreate(null), list.reload())} onDone={list.reload} />
+        </Later>
+      )}
+      {naming && (
+        <Later>
+          <FolderNameModal
+            title={naming.id ? t('Ordner umbenennen') : t('Neuer Ordner')}
+            initial={naming.name}
+            onClose={() => setNaming(null)}
+            onSave={async (name) => {
+              const r = naming.id ? await act(() => api.patch(`/api/site-folders/${naming.id}`, { name })) : await act(() => api.post<SiteFolder>('/api/site-folders', { name }));
+              if (r && !naming.id) setFolder((r as SiteFolder).id);
+              folderList.reload();
+            }}
+          />
+        </Later>
+      )}
+      {moving && <MoveSiteModal site={moving} folders={folders} onClose={() => setMoving(null)} onDone={list.reload} />}
       {list.loading && !list.data ? (
         <Spinner />
-      ) : list.data?.length ? (
-        <SortableGrid id="funnels-list" className="stats" data-tour="funnels-list">
-          {list.data.map((x) => (
-            <div key={x.id} className="card" style={{ cursor: 'pointer' }} {...pressable(() => navigate(`funnels/${x.id}`))}>
-              <div className="muted small">{x.kind === 'website' ? <><Icon name="website" /> {t('Website')}</> : <><Icon name="funnels" /> {t('Funnel')}</>}</div>
-              <h2 style={{ margin: '4px 0' }}>{x.name}</h2>
-              <div className="muted small">
-                {[t.plural(x.pages, { other: '{n} Seiten' }), t.plural(x.views, { other: '{n} Aufrufe' }), dt(x.updated_at)].join(' · ')}
-              </div>
-              {x.domain && (
-                <div className="small">
-                  <Icon name="link" /> {x.domain} <DomainBadge status={x.domain_status} />
-                </div>
+      ) : (
+        <div className="sl-page">
+          {all.length > 0 && (
+            <div className="sl-stats" data-tour="funnels-stats">
+              <Stat label={t('Websites')} value={all.filter((x) => x.kind !== 'funnel').length} />
+              <Stat label={t('Funnels')} value={all.filter((x) => x.kind === 'funnel').length} />
+              <Stat label={t('Seiten')} value={sum('pages').toLocaleString()} />
+              <Stat label={t('Aufrufe')} value={sum('views').toLocaleString()} />
+            </div>
+          )}
+          <div className="ab-toolbar">
+            <label className="ab-search">
+              <Icon name="search" size={15} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Websites suchen …')} aria-label={t('Websites suchen …')} />
+            </label>
+            <Select value={kind} onChange={(v) => setKind(v as Kind)} aria={t('Art')} options={[['all', t('Alle Arten')], ['website', t('Websites')], ['static', t('Kopierte Websites')], ['funnel', t('Funnels')]]} />
+            <Select value={sort} onChange={setSort} aria={t('Sortieren')} options={[['updated', t('Zuletzt geändert')], ['name', t('Name')], ['views', t('Meiste Aufrufe')]]} />
+            <span className="ab-top-gap" />
+            {current && (
+              <span className="sl-folder-acts">
+                <button className="btn small secondary" onClick={() => setNaming({ id: current.id, name: current.name })}>
+                  {t('Ordner umbenennen')}
+                </button>
+                <button className="btn small secondary" onClick={() => removeFolder(current)}>
+                  {t('Ordner löschen')}
+                </button>
+              </span>
+            )}
+            <span className="ab-viewswitch" role="group" aria-label={t('Ansicht')}>
+              <button className={view === 'grid' ? 'cur' : ''} onClick={() => setView('grid')} aria-pressed={view === 'grid'} title={t('Als Karten anzeigen')}>
+                <Icon name="grid" size={15} /> <span>{t('Karten')}</span>
+              </button>
+              <button className={view === 'list' ? 'cur' : ''} onClick={() => setView('list')} aria-pressed={view === 'list'} title={t('Als Liste anzeigen')}>
+                <Icon name="list" size={15} /> <span>{t('Liste')}</span>
+              </button>
+            </span>
+          </div>
+          <div className="ab-folders" role="tablist" aria-label={t('Ordner')} data-tour="funnels-folders">
+            <button role="tab" aria-selected={curFolder === null} className={`ab-folder${curFolder === null ? ' cur' : ''}`} onClick={() => setFolder(null)}>
+              {t('Alle')} <span>{all.length}</span>
+            </button>
+            {folders.map((fo) => (
+              <button role="tab" aria-selected={curFolder === fo.id} key={fo.id} className={`ab-folder${curFolder === fo.id ? ' cur' : ''}`} onClick={() => setFolder(fo.id)}>
+                <Icon name="project" size={14} /> {fo.name} <span>{all.filter((x) => x.folder_id === fo.id).length}</span>
+              </button>
+            ))}
+            {folders.length > 0 && (
+              <button role="tab" aria-selected={curFolder === 'none'} className={`ab-folder${curFolder === 'none' ? ' cur' : ''}`} onClick={() => setFolder('none')}>
+                {t('Ohne Ordner')} <span>{all.filter((x) => !x.folder_id).length}</span>
+              </button>
+            )}
+            <button className="ab-folder" onClick={() => setNaming({ name: '' })}>
+              <Icon name="plus" size={13} /> {t('Neuer Ordner')}
+            </button>
+          </div>
+          {!all.length ? (
+            <Empty
+              learn
+              action={
+                <>
+                  <button className="btn" onClick={() => setCreate('menu')}>
+                    {t('Neue Website erstellen')}
+                  </button>{' '}
+                  <button className="btn secondary" onClick={() => setCreate('copy')}>
+                    {t('Website kopieren')}
+                  </button>
+                </>
+              }
+            >
+              {t('Noch keine Seiten.')}
+            </Empty>
+          ) : shown.length ? (
+            <div className={view === 'grid' ? 'sl-cards' : 'sl-cards rows'} data-tour="funnels-list">
+              {shown.map(card)}
+              {!needle && kind === 'all' && (
+                <button className="sl-card sl-card-new" onClick={() => setCreate('menu')}>
+                  <Icon name="plus" size={22} />
+                  <span>{t('Neue Website erstellen')}</span>
+                </button>
               )}
             </div>
-          ))}
-        </SortableGrid>
-      ) : (
-        <Empty
-          learn
-          action={
-            <>
-              <button className="btn" onClick={() => setGallery(true)}>
-                {t('Aus Vorlage starten')}
-              </button>{' '}
-              <button className="btn secondary" onClick={() => setModal(true)}>
-                {t('Leer anfangen')}
-              </button>
-            </>
-          }
-        >
-          {t('Noch keine Seiten.')}
-        </Empty>
+          ) : (
+            <Empty>{t('Keine Websites gefunden.')}</Empty>
+          )}
+        </div>
       )}
-      {modal && (
+      {create === 'blank' && (
         <Modal
           title={t('Neuer Funnel / Website')}
-          onClose={() => setModal(false)}
+          onClose={() => setCreate(null)}
           footer={
             <button
               className="btn"
               onClick={async () => {
-                const r = await act(() => api.post('/api/funnels', { ...f, name: f.name || t('Neuer Funnel') }));
+                const r = await act(() => api.post('/api/funnels', { ...f, name: f.name || t('Neuer Funnel'), folder_id: curFolder && curFolder !== 'none' ? curFolder : null }));
                 if (r) {
                   toast(t('Angelegt'));
                   navigate(`funnels/${r.id}`);
@@ -411,3 +611,43 @@ export function Funnels() {
   );
 }
 
+function MoveSiteModal({ site, folders, onClose, onDone }: { site: any; folders: SiteFolder[]; onClose: () => void; onDone: () => void }) {
+  const t = useT('sites');
+  const [to, setTo] = useState<string>(site.folder_id ?? '');
+  const [name, setName] = useState('');
+  const save = async () => {
+    let target = to;
+    if (name.trim()) {
+      const fo = await act(() => api.post<SiteFolder>('/api/site-folders', { name: name.trim() }));
+      if (!fo) return;
+      target = fo.id;
+    }
+    if (await act(() => api.patch(`/api/funnels/${site.id}`, { folder_id: target || null }), t('Verschoben'))) (onClose(), onDone());
+  };
+  return (
+    <Modal
+      title={t('„{name}“ in Ordner verschieben', { name: site.name })}
+      onClose={onClose}
+      footer={
+        <button className="btn" onClick={save}>
+          {t('Verschieben')}
+        </button>
+      }
+    >
+      <div className="ab-folders">
+        {folders.map((fo) => (
+          <button key={fo.id} className={`ab-folder${to === fo.id && !name ? ' cur' : ''}`} onClick={() => (setTo(fo.id), setName(''))}>
+            <Icon name="project" size={14} /> {fo.name}
+          </button>
+        ))}
+        <button className={`ab-folder${to === '' && !name ? ' cur' : ''}`} onClick={() => (setTo(''), setName(''))}>
+          {t('Ohne Ordner')}
+        </button>
+      </div>
+      <label className="ab-search" style={{ marginTop: 12 }}>
+        <Icon name="plus" size={15} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Oder neuer Ordner, z. B. Kunden-Demos')} maxLength={80} aria-label={t('Neuer Ordner')} />
+      </label>
+    </Modal>
+  );
+}

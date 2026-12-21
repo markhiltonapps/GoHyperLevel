@@ -11,11 +11,22 @@
 .side-here > a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .side-here > a .nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-herepin { flex: none; width: 28px; height: 28px; }
-.nav-fav { display: flex; align-items: center; }
+.nav-fav, .side nav .nav-item.nav-fav { display: flex; align-items: center; }
+.side nav .nav-favs { display: flex; flex-direction: column; gap: 1px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, .15); }
 .nav-fav > a { flex: 1; min-width: 0; }
 .nav-fav-x { flex: none; width: 26px; height: 26px; font-size: 16px; opacity: 0; }
 .nav-fav:hover .nav-fav-x, .nav-fav-x:focus-visible { opacity: 1; }
 @media (hover: none) { .nav-fav-x { opacity: .6; } }
+/* ☆ on every menu entry: shows on hover / keyboard focus, stays visible (filled) once the entry is a favourite */
+.side nav .nav-row { position: relative; display: flex; align-items: center; }
+.side nav .nav-row > a { flex: 1; min-width: 0; }
+.side nav .nav-star { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; opacity: 0; }
+.side nav .nav-row:hover .nav-star, .side nav .nav-star:focus-visible { opacity: 1; }
+.side nav .nav-row:hover > a { padding-right: 34px; }
+.side nav .nav-star.is-fav { opacity: .75; color: #fbbf24; }
+.side nav .nav-star.is-fav svg { fill: currentColor; }
+.side nav .nav-row > a.on ~ .nav-star { color: var(--on-brand, #fff); }
+.side nav .nav-row > a.on ~ .nav-star.is-fav { color: #fbbf24; }
 
 /* --- top bar ---------------------------------------------------------------------------------------------------------- */
 .omni-btn { flex: 1; max-width: 460px; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); font: inherit; cursor: text; text-align: left; }

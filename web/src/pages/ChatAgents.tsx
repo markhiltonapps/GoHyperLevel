@@ -164,11 +164,11 @@ export function AiAgentsPage() {
               {t('Alle ausschalten')}
             </button>
             <span className="ab-viewswitch" role="group" aria-label={t('Ansicht')}>
-              <button className={view === 'grid' ? 'cur' : ''} onClick={() => setViewKeep('grid')} aria-pressed={view === 'grid'} aria-label={t('Kacheln')} title={t('Kacheln')}>
-                <Icon name="grid" size={15} />
+              <button className={view === 'grid' ? 'cur' : ''} onClick={() => setViewKeep('grid')} aria-pressed={view === 'grid'} title={t('Als Karten anzeigen')}>
+                <Icon name="grid" size={15} /> <span>{t('Karten')}</span>
               </button>
-              <button className={view === 'list' ? 'cur' : ''} onClick={() => setViewKeep('list')} aria-pressed={view === 'list'} aria-label={t('Liste')} title={t('Liste')}>
-                <Icon name="list" size={15} />
+              <button className={view === 'list' ? 'cur' : ''} onClick={() => setViewKeep('list')} aria-pressed={view === 'list'} title={t('Als Liste anzeigen')}>
+                <Icon name="list" size={15} /> <span>{t('Liste')}</span>
               </button>
             </span>
           </div>

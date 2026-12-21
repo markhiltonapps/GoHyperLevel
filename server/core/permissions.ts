@@ -172,6 +172,10 @@ const ROUTES: [prefix: string, perm: Permission, readableByAll?: boolean][] = [
   ['/api/site-items', 'funnels'],
   ['/api/site-redirects', 'funnels'],
   ['/api/site-fonts', 'funnels'],
+  // Folders of the websites list, copying a website from its address, and the files of a copied website.
+  ['/api/site-folders', 'funnels'],
+  ['/api/site-copy', 'funnels'],
+  ['/api/static-sites', 'funnels'],
   ['/api/seo-audit', 'funnels'],
   ['/api/wordpress-plugin', 'forms'],
   ['/api/course-ai', 'courses'],

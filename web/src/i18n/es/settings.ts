@@ -446,7 +446,6 @@ export default {
   "Alle einschalten": "Activar todos",
   "Alle ausschalten": "Desactivar todos",
   "Ansicht": "Vista",
-  "Kacheln": "Cuadrícula",
   "Ordner": "Carpeta",
   "Alle Agenten": "Todos los agentes",
   "Ohne Ordner": "Sin carpeta",
@@ -645,4 +644,7 @@ export default {
   'Oder schreib: Nachricht an {name} …': 'O escribe un mensaje a {name}…',
   'Geschriebene Antworten vorlesen': 'Leer en voz alta las respuestas escritas',
   'Für sofortige Antworten, die sich unterbrechen lassen, eine Verbindung „Google Gemini“ anlegen (Einstellungen → KI-Anbieter).': 'Para respuestas instantáneas que puedes interrumpir, añade una conexión de Google Gemini (Ajustes → Proveedores de IA).',
+  "Als Karten anzeigen": "Mostrar como tarjetas",
+  "Karten": "Tarjetas",
+  "Als Liste anzeigen": "Mostrar como lista",
 } satisfies Catalog;

@@ -80,7 +80,7 @@ export const NAMESPACES = {
   // accessibility check, template gallery, blog, A/B tests of pages
   sites: {
     complete: true,
-    files: ['pages/Funnels.tsx', 'pages/site/Editor.tsx', 'pages/site/Inspector.tsx', 'pages/site/Tree.tsx', 'pages/site/Fields.tsx', 'pages/site/blocks.ts', 'pages/site/model.ts', 'pages/site/Design.tsx', 'pages/site/Cms.tsx', 'pages/site/Redirects.tsx', 'pages/site/A11y.tsx', 'pages/site/Analytics.tsx', 'pages/site/Templates.tsx', 'pages/Blog.tsx', 'pages/AbTests.tsx'],
+    files: ['pages/Funnels.tsx', 'pages/site/Editor.tsx', 'pages/site/Inspector.tsx', 'pages/site/Tree.tsx', 'pages/site/Fields.tsx', 'pages/site/blocks.ts', 'pages/site/model.ts', 'pages/site/Design.tsx', 'pages/site/Cms.tsx', 'pages/site/Redirects.tsx', 'pages/site/A11y.tsx', 'pages/site/Analytics.tsx', 'pages/site/Templates.tsx', 'pages/site/SiteCreate.tsx', 'pages/site/StaticEditor.tsx', 'pages/Blog.tsx', 'pages/AbTests.tsx'],
   },
   // forms & surveys: list, builder (field types, options, jumps, conditions), design & flow, scoring, security, analytics,
   // submissions, template gallery, consent setting

@@ -58,6 +58,8 @@ export interface SafeResponse {
   ok: boolean;
   headers: Record<string, string | string[] | undefined>;
   text(): Promise<string>;
+  /** The raw body (images, fonts …). */
+  bytes?(): Promise<Buffer>;
 }
 
 export async function safeFetch(
@@ -119,5 +121,5 @@ export async function safeFetch(
     const headers = nextUrl.origin === u.origin ? init.headers : Object.fromEntries(Object.entries(init.headers ?? {}).filter(([k]) => !/^(authorization|cookie|proxy-authorization)$/i.test(k) && !secret.has(k.toLowerCase())));
     return safeFetch(nextUrl.toString(), { ...init, headers, method, body: method === 'GET' ? undefined : init.body }, redirects - 1);
   }
-  return { status: res.status, ok: res.status >= 200 && res.status < 300, headers: res.headers, text: async () => res.body.toString('utf8') };
+  return { status: res.status, ok: res.status >= 200 && res.status < 300, headers: res.headers, text: async () => res.body.toString('utf8'), bytes: async () => res.body };
 }

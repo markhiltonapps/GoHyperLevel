@@ -307,7 +307,7 @@ export function applySnapshot(app: App, locationId: string, data: SnapshotData, 
       const fid = id();
       const slug = uniqueSlug(app, 'funnels', f.slug || f.name, loc.name);
       if (f.id) maps.funnels.set(f.id, fid);
-      db.insert('funnels', { id: fid, location_id: locationId, name: String(f.name), slug, kind: f.kind === 'website' ? 'website' : 'funnel', settings: f.settings ?? {}, created_at: now(), updated_at: now() });
+      db.insert('funnels', { id: fid, location_id: locationId, name: String(f.name), slug, kind: f.kind === 'website' || f.kind === 'static' ? f.kind : 'funnel', settings: f.settings ?? {}, created_at: now(), updated_at: now() });
       f.pages.forEach((p, i) =>
         db.insert('funnel_pages', {
           id: id(),

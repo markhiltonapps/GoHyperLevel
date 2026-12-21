@@ -446,7 +446,6 @@ export default {
   "Alle einschalten": "Enable all",
   "Alle ausschalten": "Disable all",
   "Ansicht": "View",
-  "Kacheln": "Grid",
   "Ordner": "Folder",
   "Alle Agenten": "All agents",
   "Ohne Ordner": "No folder",
@@ -645,4 +644,7 @@ export default {
   'Oder schreib: Nachricht an {name} …': 'Or type a message to {name}…',
   'Geschriebene Antworten vorlesen': 'Read typed answers aloud',
   'Für sofortige Antworten, die sich unterbrechen lassen, eine Verbindung „Google Gemini“ anlegen (Einstellungen → KI-Anbieter).': 'For instant answers you can interrupt, add a Google Gemini connection (Settings → AI providers).',
+  "Als Karten anzeigen": "Show as cards",
+  "Karten": "Cards",
+  "Als Liste anzeigen": "Show as a list",
 } satisfies Catalog;
