@@ -2296,6 +2296,7 @@ export const PUBLIC_EN: Record<string, string> = {
   "Widerrufen am ": "Revoked on ",
   "Wie bezahle ich?": "How do I pay?",
   "Wie läuft die Testphase?": "How does the trial work?",
+  "Wie können wir helfen?": "How can we help?",
   "Wie war es bei ": "How was your experience with ",
   "Wie zufrieden warst du mit unserer Hilfe?": "How satisfied were you with our help?",
   "Wie zufrieden warst du?": "How satisfied were you?",

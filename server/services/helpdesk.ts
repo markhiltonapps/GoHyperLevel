@@ -91,7 +91,34 @@ export interface HelpdeskSettings {
 
 const policy = (first: number, resolution: number): SlaPolicy => ({ first_response_min: first, resolution_min: resolution, business_hours: true });
 
+/** The customer-facing default texts (confirmation mail, satisfaction survey, help center heading) in the install's content language. */
+const DEFAULT_TEXTS = {
+  de: {
+    auto_reply: {
+      subject: 'Wir haben deine Anfrage erhalten [Ticket #{{ticket.number}}]',
+      body: 'Hallo {{contact.first_name|}},\n\ndanke für deine Nachricht. Wir haben dein Anliegen als Ticket #{{ticket.number}} aufgenommen und melden uns so schnell wie möglich.\n\nViele Grüße\n{{location.name}}',
+    },
+    csat: {
+      subject: 'Wie zufrieden warst du? [Ticket #{{ticket.number}}]',
+      body: 'Hallo {{contact.first_name|}},\n\nwir haben dein Anliegen „{{ticket.subject}}“ gelöst. Wie zufrieden warst du mit unserer Hilfe? Ein Klick genügt:\n\n{{csat_link}}\n\nDanke!\n{{location.name}}',
+    },
+    help_center: { intro: 'Wie können wir helfen?' },
+  },
+  en: {
+    auto_reply: {
+      subject: 'We received your request [Ticket #{{ticket.number}}]',
+      body: 'Hi {{contact.first_name|}},\n\nthanks for your message. We have logged your request as ticket #{{ticket.number}} and will get back to you as soon as possible.\n\nBest regards\n{{location.name}}',
+    },
+    csat: {
+      subject: 'How satisfied were you? [Ticket #{{ticket.number}}]',
+      body: 'Hi {{contact.first_name|}},\n\nwe have resolved your request “{{ticket.subject}}”. How satisfied were you with our help? One click is enough:\n\n{{csat_link}}\n\nThank you!\n{{location.name}}',
+    },
+    help_center: { intro: 'How can we help?' },
+  },
+} as const;
+
 export function defaultHelpdeskSettings(): HelpdeskSettings {
+  const text = DEFAULT_TEXTS[fmtLocale() === 'en-US' ? 'en' : 'de'];
   return {
     // the built-in categories in the installation's content language (English install: General, Technical …)
     categories: fmtLocale() === 'en-US' ? ['General', 'Technical', 'Billing', 'Complaint'] : ['Allgemein', 'Technik', 'Rechnung', 'Reklamation'],
@@ -108,20 +135,10 @@ export function defaultHelpdeskSettings(): HelpdeskSettings {
     },
     assignment: { mode: 'manual', default_team_id: '', rules: [] },
     email_to_ticket: { mode: 'off', addresses: [], keywords: [], domains: [], include_imported: false, priority: 'normal', category: '' },
-    auto_reply: {
-      enabled: false,
-      subject: 'Wir haben deine Anfrage erhalten [Ticket #{{ticket.number}}]',
-      body: 'Hallo {{contact.first_name|}},\n\ndanke für deine Nachricht. Wir haben dein Anliegen als Ticket #{{ticket.number}} aufgenommen und melden uns so schnell wie möglich.\n\nViele Grüße\n{{location.name}}',
-    },
-    csat: {
-      enabled: true,
-      delay_min: 0,
-      channel: 'auto',
-      subject: 'Wie zufrieden warst du? [Ticket #{{ticket.number}}]',
-      body: 'Hallo {{contact.first_name|}},\n\nwir haben dein Anliegen „{{ticket.subject}}“ gelöst. Wie zufrieden warst du mit unserer Hilfe? Ein Klick genügt:\n\n{{csat_link}}\n\nDanke!\n{{location.name}}',
-    },
+    auto_reply: { enabled: false, subject: text.auto_reply.subject, body: text.auto_reply.body },
+    csat: { enabled: true, delay_min: 0, channel: 'auto', subject: text.csat.subject, body: text.csat.body },
     portal: { enabled: true, any_contact: false },
-    help_center: { enabled: false, slug: '', title: '', intro: 'Wie können wir helfen?', color: '', domain: '', seo_title: '', seo_description: '', contact_text: '' },
+    help_center: { enabled: false, slug: '', title: '', intro: text.help_center.intro, color: '', domain: '', seo_title: '', seo_description: '', contact_text: '' },
     health: defaultHealthConfig(),
   };
 }
@@ -138,12 +155,20 @@ export function withHelpdeskDefaults(stored: any): HelpdeskSettings {
     sla: { ...merge(d.sla, s.sla), policies: { ...d.sla.policies, ...(s.sla?.policies ?? {}) } },
     assignment: merge(d.assignment, s.assignment),
     email_to_ticket: merge(d.email_to_ticket, s.email_to_ticket),
-    auto_reply: merge(d.auto_reply, s.auto_reply),
-    csat: merge(d.csat, s.csat),
+    auto_reply: untouched(merge(d.auto_reply, s.auto_reply), d.auto_reply, 'auto_reply'),
+    csat: untouched(merge(d.csat, s.csat), d.csat, 'csat'),
     portal: merge(d.portal, s.portal),
-    help_center: merge(d.help_center, s.help_center),
+    help_center: untouched(merge(d.help_center, s.help_center), d.help_center, 'help_center'),
     health: { ...merge(d.health, s.health), weights: { ...d.health.weights, ...(s.health?.weights ?? {}) } },
   };
+}
+
+/** A text still saved as the German default (settings saved before the install wrote English) reads as the current default. */
+function untouched<T extends Record<string, any>>(v: T, d: T, section: keyof typeof DEFAULT_TEXTS.de): T {
+  const german: Record<string, string> = DEFAULT_TEXTS.de[section];
+  const out: Record<string, any> = { ...v };
+  for (const k of Object.keys(german)) if (out[k] === german[k]) out[k] = d[k];
+  return out as T;
 }
 
 function pick(o: any, keys: string[]) {

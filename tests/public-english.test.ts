@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp } from './helpers.js';
 import { PUBLIC_EN, publicEn } from '../server/i18n/public-en.js';
+import { defaultHelpdeskSettings, withHelpdeskDefaults } from '../server/services/helpdesk.js';
 
 /** An English install (PGHL_CONTENT_LANGUAGE=en) shows its visitors English pages: booking, messages, public errors. */
 
@@ -56,5 +57,22 @@ describe('visitor pages of an English install', () => {
     expect(Object.keys(PUBLIC_EN).length).toBeGreaterThan(500);
     for (const en of Object.values(PUBLIC_EN)) expect(en).not.toMatch(/[äöüß„]/);
     expect(publicEn('<script>var a = "Namensraum";</script>')).toBe('<script>var a = "Namensraum";</script>');
+  });
+
+  it('writes the help center heading, ticket confirmation and survey mail in English, also when saved earlier in German', () => {
+    delete process.env.PGHL_CONTENT_LANGUAGE;
+    const german = defaultHelpdeskSettings();
+    expect(german.help_center.intro).toBe('Wie können wir helfen?');
+    process.env.PGHL_CONTENT_LANGUAGE = 'en';
+    const en = defaultHelpdeskSettings();
+    expect(en.help_center.intro).toBe('How can we help?');
+    expect(en.auto_reply.subject).toMatch(/^We received your request/);
+    expect(en.csat.body).toContain('{{csat_link}}');
+    // settings saved while the defaults were still German read as English; texts the user wrote stay as written
+    const saved = withHelpdeskDefaults({ help_center: { enabled: true, intro: german.help_center.intro }, auto_reply: { enabled: true, subject: german.auto_reply.subject, body: 'Own text' }, csat: german.csat });
+    expect(saved.help_center).toMatchObject({ enabled: true, intro: 'How can we help?' });
+    expect(saved.auto_reply).toMatchObject({ enabled: true, subject: en.auto_reply.subject, body: 'Own text' });
+    expect(saved.csat.subject).toBe(en.csat.subject);
+    expect(publicEn('<h1>Wie können wir helfen?</h1>')).toBe('<h1>How can we help?</h1>');
   });
 });

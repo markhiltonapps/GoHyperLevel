@@ -6,7 +6,7 @@ import { domainAlias } from '../core/domains.js';
 import { id, now, sha256, slugify, uniq } from '../core/util.js';
 import { portalUrl } from '../services/courses.js';
 import { excerptOf, renderMarkdown, safeUrl, stripMarkdown } from '../services/markdown.js';
-import { articleScore, searchTerms, sign, verifySig } from '../services/helpdesk.js';
+import { articleScore, defaultHelpdeskSettings, searchTerms, sign, verifySig } from '../services/helpdesk.js';
 import { loadHelpdeskSettings } from '../services/tickets.js';
 import type { Tool } from './mcp.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
@@ -154,7 +154,7 @@ export const knowledgeBaseModule: Module = {
         origin: base.startsWith('http') ? '' : origin,
         title: hc.title || `${name} Hilfe-Center`,
         name,
-        intro: hc.intro || 'Wie können wir helfen?',
+        intro: hc.intro || defaultHelpdeskSettings().help_center.intro,
         color: [hc.color, brand.color].find((c) => /^#[0-9a-f]{6}$/i.test(c ?? '')) ?? '#2563eb',
         logo: brand.logo_url || l.logo_url || '',
         seoTitle: hc.seo_title,
