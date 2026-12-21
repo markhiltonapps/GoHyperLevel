@@ -5,6 +5,7 @@ import { render } from '../core/template.js';
 import { addDaysYmd, formatInTz, ymdInTz, zonedToUtc } from '../core/time.js';
 import { id, normalizeEmail, normalizePhone, now } from '../core/util.js';
 import { dataLang, localizeData, type DataLang } from '../i18n/data.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 import { STATUS_TEXTS } from '../i18n/data/status.js';
 import { SUMMARY_SCHEMA, contactBlock, nowLine, parseSummary, redactSecrets } from '../services/ai-context.js';
 import { contactName, contactVars, getContact, logActivity, upsertContact, type Contact } from '../services/contacts.js';
@@ -13,8 +14,9 @@ import { createOpportunity, getPipeline } from '../services/opportunities.js';
 import { isOpen, twiml, usableNumber, voicemailTwiml } from '../services/twilio.js';
 import {
   OUTCOMES,
-  SUMMARY_TASK_VOICE,
-  VOICES,
+  phoneLine,
+  phoneVoices,
+  summaryTaskVoice,
   VOICE_SCHEMA,
   cleanVoiceSettings,
   dialogue,
@@ -187,8 +189,9 @@ export const voiceAiModule: Module = {
 
     const gather = (loc: string, s: VoiceAiSettings, ses: Session, line: string) => gatherTwiml({ say: line, voice: s.voice, action: `${hook('voice-ai', loc)}?t=${ses.turns}` });
     /** Replies with every delivery the transports need (see PhoneReply). */
-    const listen = (loc: string, s: VoiceAiSettings, ses: Session, line: string): PhoneReply => ({ say: line, then: 'listen', twiml: gather(loc, s, ses, line), next: '' });
-    const hangUp = (s: VoiceAiSettings, line: string): PhoneReply => ({ say: line, then: 'hangup', twiml: sayHangup(line, s.voice), next: sayHangup('', s.voice) });
+    // `say` also goes to an own voice provider (modules/voice-phone.ts), so the built-in lines are in the install's language here too.
+    const listen = (loc: string, s: VoiceAiSettings, ses: Session, line: string): PhoneReply => ({ say: phoneLine(line), then: 'listen', twiml: gather(loc, s, ses, line), next: '' });
+    const hangUp = (s: VoiceAiSettings, line: string): PhoneReply => ({ say: phoneLine(line), then: 'hangup', twiml: sayHangup(line, s.voice), next: sayHangup('', s.voice) });
 
     /** Ends the call from our side; finalizeCall fires call.completed, which finishes the session. */
     const endCall = (ses: Session, reason: string) => {
@@ -215,7 +218,7 @@ export const voiceAiModule: Module = {
       }
       // Telephony's recording hook stores it as the call's voicemail (call.voicemail → session ends).
       const vm = voicemailTwiml({ greeting: '', record: true, maxLength: cfg.s.max_length, action: hook('voice-recording', loc.id), transcribe: cfg.s.transcribe });
-      return { say: line, then: 'voicemail', twiml: vm.replace('<Response>', `<Response>${sayWith(line, s.voice)}`), next: vm };
+      return { say: phoneLine(line), then: 'voicemail', twiml: vm.replace('<Response>', `<Response>${sayWith(line, s.voice)}`), next: vm };
     };
 
     // --- prompt context --------------------------------------------------------------
@@ -379,6 +382,7 @@ export const voiceAiModule: Module = {
                 ignoreDnd: true,
               }).catch(() => undefined);
             }
+            if (fmtLocale() === 'en-US') return { line: `I have booked your appointment for ${when}.${sms ? ' You will get a text with the details in a moment.' : ''} Is there anything else I can do for you?` };
             return { line: `Ich habe Ihren Termin eingetragen: ${when}.${sms ? ' Sie bekommen gleich eine SMS mit den Details.' : ''} Kann ich sonst noch etwas für Sie tun?` };
           } catch (e) {
             const msg = e instanceof HttpError && e.status === 409 ? 'Dieser Termin ist leider nicht (mehr) frei.' : (e as Error).message;
@@ -444,7 +448,7 @@ export const voiceAiModule: Module = {
           say(ses, 'agent', line);
           const cfg = telephonyConfig(app, loc.id);
           const dial = { voice: s.voice, numbers: tg.numbers, clients: tg.clients, action: `${hook('voice-ai-transfer', loc.id)}?t=${ses.turns}`, timeout: cfg.s.ring_timeout };
-          return { reply: { say: line, then: 'transfer', twiml: transferTwiml({ say: line, ...dial }), next: transferTwiml({ say: '', ...dial }) } };
+          return { reply: { say: phoneLine(line), then: 'transfer', twiml: transferTwiml({ say: line, ...dial }), next: transferTwiml({ say: '', ...dial }) } };
         }
         case 'end_call': {
           const line = speakable(out.say) || s.goodbye;
@@ -686,7 +690,7 @@ export const voiceAiModule: Module = {
           const r = await app.services.aiRun({
             locationId: loc.id,
             purpose: 'voice_agent',
-            user: [contactBlock(contact), `<anruf>\nErgebnis: ${OUTCOMES[outcome]}\n${ses.actions.filter((a) => a.ok).map((a) => a.detail).join('\n')}\n</anruf>`, dialogue(ses.transcript, 80), SUMMARY_TASK_VOICE].join('\n\n'),
+            user: [contactBlock(contact), `<anruf>\nErgebnis: ${OUTCOMES[outcome]}\n${ses.actions.filter((a) => a.ok).map((a) => a.detail).join('\n')}\n</anruf>`, dialogue(ses.transcript, 80), summaryTaskVoice()].join('\n\n'),
             schema: SUMMARY_SCHEMA,
             maxTokens: 1200,
             contactId: ses.contact_id,
@@ -785,7 +789,7 @@ export const voiceAiModule: Module = {
       return {
         settings: s,
         // the voices' labels in the web app's language (server/i18n/data/status.ts); ai_problem is translated in send()
-        voices: localizeData(VOICES, lang, STATUS_TEXTS, ['label']),
+        voices: localizeData(phoneVoices(), lang, STATUS_TEXTS, ['label']),
         outcomes: OUTCOMES,
         calendars: db.all('SELECT id, name, active, slug FROM calendars WHERE location_id = ? ORDER BY name', locId),
         pipelines: parseRows(db.all('SELECT id, name, stages FROM pipelines WHERE location_id = ? ORDER BY name', locId), ['stages']),

@@ -28,6 +28,21 @@ export const VOICES: { id: string; label: string }[] = [
   { id: 'Google.de-DE-Wavenet-B', label: 'Google WaveNet B – männlich' },
 ];
 export const LANGUAGE = 'de-DE';
+/** English neural voices for an English install (PGHL_CONTENT_LANGUAGE=en). */
+export const VOICES_EN: { id: string; label: string }[] = [
+  { id: 'Polly.Joanna-Neural', label: 'Joanna – female (Amazon Polly, neural)' },
+  { id: 'Polly.Matthew-Neural', label: 'Matthew – male (Amazon Polly, neural)' },
+  { id: 'Google.en-US-Neural2-F', label: 'Google Neural2 F – female' },
+  { id: 'Google.en-US-Neural2-C', label: 'Google Neural2 C – female' },
+  { id: 'Google.en-US-Neural2-D', label: 'Google Neural2 D – male' },
+  { id: 'Google.en-US-Neural2-J', label: 'Google Neural2 J – male' },
+];
+const english = () => fmtLocale() === 'en-US';
+/** The voices and the speech language of the phone agent: English on an English install, German otherwise. */
+export const phoneVoices = () => (english() ? VOICES_EN : VOICES);
+export const phoneLanguage = () => (english() ? 'en-US' : LANGUAGE);
+/** A stored voice of the other language (or an unknown one) becomes the first voice of the install's language. */
+const usableVoice = (v: string) => (phoneVoices().some((x) => x.id === v) ? v : phoneVoices()[0].id);
 
 export interface VoiceAiSettings {
   mode: VoiceMode;
@@ -54,15 +69,49 @@ export interface VoiceAiSettings {
 
 export const DEFAULT_GREETING = 'Guten Tag, Sie sprechen mit dem digitalen Assistenten von {{location.name}}. Wie kann ich Ihnen helfen?';
 export const DEFAULT_GOODBYE = 'Vielen Dank für Ihren Anruf. Auf Wiederhören!';
+const DEFAULT_GREETING_EN = 'Hello, you are speaking with the digital assistant of {{location.name}}. How can I help you?';
+const DEFAULT_GOODBYE_EN = 'Thank you for calling. Goodbye!';
+
+/**
+ * The sentences the phone agent speaks on its own (not Claude's answers) in English on an English install. Claude is told to
+ * answer in the install's language, so everything a caller hears is in one language.
+ */
+const PHONE_EN: Record<string, string> = {
+  [DEFAULT_GREETING]: DEFAULT_GREETING_EN,
+  [DEFAULT_GOODBYE]: DEFAULT_GOODBYE_EN,
+  'Entschuldigung, ich habe gerade eine technische Störung. Bitte hinterlassen Sie nach dem Signalton Ihren Namen, Ihre Nummer und Ihr Anliegen – wir rufen zurück.':
+    'Sorry, I am having a technical problem right now. Please leave your name, your number and what you need after the tone, and we will call you back.',
+  'Entschuldigung, ich habe gerade eine technische Störung. Bitte rufen Sie später noch einmal an.': 'Sorry, I am having a technical problem right now. Please call again later.',
+  'Leider kann ich Ihnen gerade keine SMS schicken. Möchten Sie den Termin direkt mit mir ausmachen?': 'Sorry, I cannot send you a text right now. Would you like to set up the appointment with me directly?',
+  'Die SMS ließ sich leider gerade nicht senden. Möchten Sie den Termin direkt mit mir ausmachen?': 'Sorry, the text could not be sent just now. Would you like to set up the appointment with me directly?',
+  'Leider kann ich gerade niemanden erreichen. Ich nehme Ihr Anliegen aber gern als Nachricht auf – worum geht es?': 'Sorry, I cannot reach anyone right now. I am happy to take a message, though. What is it about?',
+  'Ich verbinde Sie, einen Moment bitte.': 'I will connect you, one moment please.',
+  'Entschuldigung, das habe ich nicht ganz verstanden. Können Sie es bitte noch einmal anders sagen?': 'Sorry, I did not quite understand that. Could you say it another way?',
+  'Wie kann ich Ihnen sonst helfen?': 'How else can I help you?',
+  'Das hat leider nicht geklappt. Soll ich es anders versuchen, oder nehme ich Ihr Anliegen als Nachricht für das Team auf?': 'Sorry, that did not work. Should I try another way, or shall I take a message for the team?',
+  'Einen Moment bitte.': 'One moment please.',
+  'Ich bin gleich so weit.': 'I will be right with you.',
+  'Ich höre Sie leider nicht. Rufen Sie gern noch einmal an. Auf Wiederhören!': 'Sorry, I cannot hear you. Please feel free to call again. Goodbye!',
+  'Sind Sie noch da? Wie kann ich Ihnen helfen?': 'Are you still there? How can I help you?',
+  'Vielen Dank, ich habe alles notiert. Unser Team meldet sich bei Ihnen. Auf Wiederhören!': 'Thank you, I have noted everything. Our team will get back to you. Goodbye!',
+  'Entschuldigung, wie bitte?': 'Sorry, could you repeat that?',
+  'Entschuldigung, da ist etwas schiefgegangen. Können Sie das bitte noch einmal sagen?': 'Sorry, something went wrong. Could you say that again?',
+  'Entschuldigung, ich habe Sie gerade nicht verstanden. Können Sie das bitte noch einmal sagen?': 'Sorry, I did not understand you just now. Could you say that again?',
+  'Leider ist gerade niemand erreichbar. Ich nehme Ihr Anliegen aber gern als Nachricht für das Team auf. Worum geht es?': 'Sorry, no one is available right now. I am happy to take a message for the team, though. What is it about?',
+};
+/** A built-in German line in the install's language (English install: English); anything else unchanged. */
+export function phoneLine(text: string): string {
+  return english() ? (PHONE_EN[text.trim()] ?? text) : text;
+}
 
 export function defaultVoiceSettings(): VoiceAiSettings {
   return {
     mode: 'off',
-    greeting: DEFAULT_GREETING,
+    greeting: english() ? DEFAULT_GREETING_EN : DEFAULT_GREETING,
     persona: '',
     instructions: '',
-    voice: VOICES[0].id,
-    language: LANGUAGE,
+    voice: phoneVoices()[0].id,
+    language: phoneLanguage(),
     max_minutes: 8,
     max_turns: 16,
     transfer: true,
@@ -76,7 +125,7 @@ export function defaultVoiceSettings(): VoiceAiSettings {
     stage_id: '',
     notify_email: true,
     notify_push: true,
-    goodbye: DEFAULT_GOODBYE,
+    goodbye: english() ? DEFAULT_GOODBYE_EN : DEFAULT_GOODBYE,
   };
 }
 
@@ -84,7 +133,13 @@ export function defaultVoiceSettings(): VoiceAiSettings {
 export function withVoiceDefaults(stored: Partial<VoiceAiSettings> | null | undefined): VoiceAiSettings {
   const d = defaultVoiceSettings();
   const s = { ...d, ...(stored ?? {}) } as Record<string, unknown>;
-  return Object.fromEntries(Object.keys(d).map((k) => [k, s[k]])) as unknown as VoiceAiSettings;
+  const out = Object.fromEntries(Object.keys(d).map((k) => [k, s[k]])) as unknown as VoiceAiSettings;
+  // Settings saved before the install wrote English: the German default texts and voice follow the install's language.
+  out.greeting = phoneLine(String(out.greeting ?? ''));
+  out.goodbye = phoneLine(String(out.goodbye ?? ''));
+  out.voice = usableVoice(String(out.voice ?? ''));
+  out.language = phoneLanguage();
+  return out;
 }
 
 const bool = (v: unknown) => v === true || v === 'true' || v === 1;
@@ -101,15 +156,15 @@ export function cleanVoiceSettings(b: any, cur: VoiceAiSettings): VoiceAiSetting
     if (!VOICE_MODES.includes(b.mode)) throw bad('Unbekannter Modus');
     out.mode = b.mode;
   }
-  if (b.greeting !== undefined) out.greeting = str(b.greeting, 'Begrüßung', { max: 500 }) || DEFAULT_GREETING;
-  if (b.goodbye !== undefined) out.goodbye = str(b.goodbye, 'Verabschiedung', { max: 300 }) || DEFAULT_GOODBYE;
+  if (b.greeting !== undefined) out.greeting = str(b.greeting, 'Begrüßung', { max: 500 }) || defaultVoiceSettings().greeting;
+  if (b.goodbye !== undefined) out.goodbye = str(b.goodbye, 'Verabschiedung', { max: 300 }) || defaultVoiceSettings().goodbye;
   if (b.persona !== undefined) out.persona = str(b.persona, 'Persona', { max: 2000 });
   if (b.instructions !== undefined) out.instructions = str(b.instructions, 'Anweisungen', { max: 6000 });
   if (b.voice !== undefined) {
-    if (!VOICES.some((v) => v.id === b.voice)) throw bad('Unbekannte Stimme');
+    if (!phoneVoices().some((v) => v.id === b.voice)) throw bad('Unbekannte Stimme');
     out.voice = b.voice;
   }
-  if (b.language !== undefined && b.language !== LANGUAGE) throw bad('Sprache: nur Deutsch (de-DE)');
+  if (b.language !== undefined && b.language !== phoneLanguage()) throw bad(english() ? 'Sprache: nur Englisch (en-US)' : 'Sprache: nur Deutsch (de-DE)');
   if (b.max_minutes !== undefined) out.max_minutes = clampInt(b.max_minutes, 1, 30, 'Höchstdauer (Minuten)');
   if (b.max_turns !== undefined) out.max_turns = clampInt(b.max_turns, 2, 40, 'Höchstzahl Gesprächsrunden');
   if (b.transfer_number !== undefined) {
@@ -137,7 +192,7 @@ export function shouldAnswer(mode: VoiceMode, stage: 'inbound' | 'unanswered', o
 
 // --- TwiML ----------------------------------------------------------------------------------
 
-export const sayWith = (text: string, voice: string) => (text.trim() ? `<Say${attrs({ voice, language: LANGUAGE })}>${xml(text.trim())}</Say>` : '');
+export const sayWith = (text: string, voice: string) => (text.trim() ? `<Say${attrs({ voice: usableVoice(voice), language: phoneLanguage() })}>${xml(phoneLine(text.trim()))}</Say>` : '');
 
 /**
  * Says the text inside a speech <Gather> (the caller may interrupt it – barge-in) and posts what was
@@ -145,7 +200,7 @@ export const sayWith = (text: string, voice: string) => (text.trim() ? `<Say${at
  */
 export function gatherTwiml(o: { say: string; voice: string; action: string; timeout?: number }): string {
   return twiml(
-    `<Gather${attrs({ input: 'speech', language: LANGUAGE, speechTimeout: 'auto', timeout: o.timeout ?? 6, action: o.action, method: 'POST', actionOnEmptyResult: true, bargeIn: true })}>${sayWith(o.say, o.voice)}</Gather><Redirect method="POST">${xml(o.action)}</Redirect>`,
+    `<Gather${attrs({ input: 'speech', language: phoneLanguage(), speechTimeout: 'auto', timeout: o.timeout ?? 6, action: o.action, method: 'POST', actionOnEmptyResult: true, bargeIn: true })}>${sayWith(o.say, o.voice)}</Gather><Redirect method="POST">${xml(o.action)}</Redirect>`,
   );
 }
 
@@ -184,6 +239,7 @@ export function spokenWhen(at: Date | string, tz: string): string {
   const d = typeof at === 'string' ? new Date(at) : at;
   const date = new Intl.DateTimeFormat(fmtLocale(), { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
   const [h, m] = hmInTz(d, tz).split(':').map(Number);
+  if (english()) return `${date} at ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
   return `${date}, um ${h} Uhr${m ? ` ${m}` : ''}`;
 }
 
@@ -324,9 +380,11 @@ So sprichst du am Telefon:
 Werkzeuge – Feld "action", Angaben in "args" (nicht benötigte Felder als ""):
 ${tools.map((t) => TOOL_TEXT[t]).join('\n')}
 Nennt der Anrufer Vor- und Nachnamen oder E-Mail, trag sie bei jeder Aktion in args.first_name, args.last_name und args.email ein.
-Antworte nur als JSON: {"say": "…", "action": "…", "args": {…}}.`;
+Antworte nur als JSON: {"say": "…", "action": "…", "args": {…}}.${english() ? `\n\nThe caller speaks English: write "say" only in English, address the caller politely, say times like "10:30 AM" and dates like "Tuesday, October 6".` : ''}`;
 }
 
+/** The summary task in the install's language (an English install's team reads English). */
+export const summaryTaskVoice = () => (english() ? `${SUMMARY_TASK_VOICE} Write "summary" and "next_step" in English.` : SUMMARY_TASK_VOICE);
 export const SUMMARY_TASK_VOICE =
   'Aufgabe: Fasse dieses Telefonat zwischen dem KI-Telefonassistenten und dem Anrufer für das Team zusammen. "summary": 2–4 Sätze (wer, Anliegen, was erledigt wurde, was offen ist). "next_step": der sinnvollste nächste Schritt fürs Team in einem Satz (leer, wenn nichts zu tun ist).';
 

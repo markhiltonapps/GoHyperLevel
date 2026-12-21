@@ -4,7 +4,7 @@ import { now } from '../core/util.js';
 import { SUMMARY_SCHEMA, parseSummary } from '../services/ai-context.js';
 import { logActivity } from '../services/contacts.js';
 import { ACCOUNT_SID, RECORDING_SID, twiml, xml } from '../services/twilio.js';
-import { fillerTwiml } from '../services/voice-ai.js';
+import { fillerTwiml, phoneLine } from '../services/voice-ai.js';
 import { bumpUsage, liveTts, loadVoiceSettings, openLiveStt, phonePlan, synthesize, transcribe, voiceConnection } from '../services/voice-engine.js';
 import { FILLER, PhoneSession, type PhoneCall, type StartInfo } from '../services/voice-phone.js';
 import { AudioStore, PhraseCache, playNoun, prependTo, recordTurnNoun, streamToken, streamTwiml, turnTwiml, verifyStreamToken, wsUrl } from '../services/voice-twiml.js';
@@ -132,7 +132,7 @@ export const voicePhoneModule: Module = {
             const hit = phraseStream.get(key);
             if (hit) return yield* hit;
             // The greeting and the filler are the same every call: kept, so they start without a provider round trip.
-            const keep: Buffer[] | null = t === info.greeting || t === FILLER ? [] : null;
+            const keep: Buffer[] | null = t === info.greeting || t === phoneLine(FILLER) ? [] : null;
             for await (const chunk of live.stream(t, signal)) {
               keep?.push(chunk);
               yield chunk;
@@ -220,7 +220,7 @@ export const voicePhoneModule: Module = {
       let play = '';
       if (reply.say.trim()) {
         try {
-          play = playNoun(await speakFile(loc, vs, reply.say, greeting || reply.say === FILLER));
+          play = playNoun(await speakFile(loc, vs, reply.say, greeting || reply.say === phoneLine(FILLER)));
         } catch (e) {
           const msg = (e as Error).message;
           console.warn(`[voice-phone] ${loc.id}: Sprachausgabe fehlgeschlagen – ${msg}`);

@@ -751,6 +751,7 @@ export default {
   'KI-Assistent einrichten': 'Set up the AI assistant',
   'Erst oben Twilio-Zugang und Nummer eintragen.': 'First enter the Twilio access and number above.',
   'Wann nimmt der Agent ab?': 'When does the agent pick up?',
+  'Englisch (en-US), neuronale Stimmen von Amazon Polly und Google über Twilio. Eigene Stimme (ElevenLabs, OpenAI, Deepgram …) und Live-Stream:': 'English (en-US), neural voices from Amazon Polly and Google via Twilio. Your own voice (ElevenLabs, OpenAI, Deepgram …) and live stream:',
   'Deutsch (de-DE), neuronale Stimmen von Amazon Polly und Google über Twilio. Eigene Stimme (ElevenLabs, OpenAI, Deepgram …) und Live-Stream:': 'German (de-DE), neural voices from Amazon Polly and Google via Twilio. Your own voice (ElevenLabs, OpenAI, Deepgram …) and live stream:',
   'Einstellungen → Stimme': 'Settings → Voice',
   'Begrüßung': 'Greeting',

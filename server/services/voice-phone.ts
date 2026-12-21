@@ -1,5 +1,6 @@
 import { FrameSlicer, Vad, ulawToPcm } from './voice-audio.js';
 import { twiml } from './twilio.js';
+import { phoneLine } from './voice-ai.js';
 import type { LiveStt, LiveSttHandlers, PhoneReply, TurnMetrics } from './voice-types.js';
 import type { WsLike } from './voice-ws.js';
 
@@ -295,7 +296,7 @@ export class PhoneSession {
       reply = r.reply;
       if (!reply && r.job) {
         if (call.settings.filler) {
-          this.timers.filler = setTimeout(() => void this.say(FILLER), phoneTiming.fillerMs);
+          this.timers.filler = setTimeout(() => void this.say(phoneLine(FILLER)), phoneTiming.fillerMs);
           this.timers.filler.unref?.();
         }
         reply = await r.job;

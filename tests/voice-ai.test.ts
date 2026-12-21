@@ -16,6 +16,8 @@ import {
   spokenWhen,
   transferTwiml,
   voiceTask,
+  withVoiceDefaults,
+  sayWith,
 } from '../server/services/voice-ai.js';
 import { voiceTiming } from '../server/modules/voice-ai.js';
 
@@ -161,6 +163,32 @@ describe('voice agent building blocks', () => {
     expect(task).toContain('"take_message"');
     expect(task).not.toContain('"transfer"');
     expect(task).toContain('Wir duzen.');
+  });
+
+  it('speaks and listens in English on an English install, also with settings saved in German', () => {
+    const before = process.env.PGHL_CONTENT_LANGUAGE;
+    const german = defaultVoiceSettings();
+    process.env.PGHL_CONTENT_LANGUAGE = 'en';
+    try {
+      const d = defaultVoiceSettings();
+      expect(d).toMatchObject({ voice: 'Polly.Joanna-Neural', language: 'en-US' });
+      expect(d.greeting).toMatch(/^Hello, you are speaking with the digital assistant of/);
+      // the German defaults saved earlier follow the install's language; a voice of the other language becomes an English one
+      const saved = withVoiceDefaults({ ...german, mode: 'always' });
+      expect(saved).toMatchObject({ mode: 'always', voice: 'Polly.Joanna-Neural', language: 'en-US', greeting: d.greeting, goodbye: d.goodbye });
+      const x = gatherTwiml({ say: 'Einen Moment bitte.', voice: 'Polly.Vicki-Neural', action: 'https://x/a' });
+      expect(x).toContain('<Gather input="speech" language="en-US"');
+      expect(x).toContain('<Say voice="Polly.Joanna-Neural" language="en-US">One moment please.</Say>');
+      expect(sayWith('Your own words stay.', 'Google.en-US-Neural2-D')).toBe('<Say voice="Google.en-US-Neural2-D" language="en-US">Your own words stay.</Say>');
+      expect(spokenWhen('2026-10-06T08:30:00Z', 'UTC')).toBe('Tuesday, October 6 at 8:30 AM');
+      expect(spokenWhen('2026-10-06T14:00:00Z', 'UTC')).toBe('Tuesday, October 6 at 2 PM');
+      expect(voiceTask({ persona: '', instructions: '' }, 'Acme', ['none'])).toContain('write "say" only in English');
+      expect(() => cleanVoiceSettings({ voice: 'Polly.Vicki-Neural' }, d)).toThrow('Unbekannte Stimme');
+      expect(cleanVoiceSettings({ voice: 'Polly.Matthew-Neural', greeting: '' }, d)).toMatchObject({ voice: 'Polly.Matthew-Neural', greeting: d.greeting });
+    } finally {
+      if (before === undefined) delete process.env.PGHL_CONTENT_LANGUAGE;
+      else process.env.PGHL_CONTENT_LANGUAGE = before;
+    }
   });
 
   it('maps the routes to areas', () => {
