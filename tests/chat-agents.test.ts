@@ -78,6 +78,17 @@ describe('website AI agents', () => {
     expect((await t.api.patch(`/api/chat-agents/${a2.id}`, { color: '' })).status).toBe(200);
   });
 
+  it('keeps one conversation per website and agent, and names the website in the chat header', async () => {
+    const page = (slug: string) => encodeURIComponent(`https://sites.example.com/p/${slug}`);
+    const onMaple = await (await t.api.raw(`/chat/${loc()}/frame?ag=${a2.id}&page=${page(maple.slug)}`)).text();
+    expect(onMaple).toContain('>Maple Court</div>');
+    const onKeystone = await (await t.api.raw(`/chat/${loc()}/frame?ag=${a1.id}&page=${page(keystone.slug)}`)).text();
+    expect(onKeystone).toContain('>Keystone Drive</div>');
+    // the browser's stored chat is keyed by sub-account, agent and website – never by the sub-account alone
+    expect(onMaple).toContain("key='pghl_chat_'+C.loc+'|'+(C.agent||'')+'|'+site");
+    expect(onMaple).not.toContain("key='pghl_chat_'+C.loc,");
+  });
+
   it('puts each agent on its own website; the page loads that agent', async () => {
     expect((await t.api.post(`/api/chat-agents/${a1.id}/site`, { site: keystone.slug })).data).toMatchObject({ ok: true, site: keystone.id });
     expect((await t.api.post(`/api/chat-agents/${a2.id}/site`, { site: 'Maple Court' })).status).toBe(200);

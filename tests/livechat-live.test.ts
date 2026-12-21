@@ -70,7 +70,7 @@ let t: Awaited<ReturnType<typeof startTestApp>>;
 let live: FakeLive;
 const loc = () => t.api.location;
 const setChat = (chat: Record<string, unknown>) => t.api.patch('/api/location', { settings: { chat: { enabled: true, ask_email: false, voice: true, ...chat } } });
-const frameConfig = async () => JSON.parse(/var C=(\{.*?\}),key=/.exec(await (await t.api.raw(`/chat/${loc()}/frame`)).text())![1]);
+const frameConfig = async () => JSON.parse(/var C=(\{.*?\}),vis=/.exec(await (await t.api.raw(`/chat/${loc()}/frame`)).text())![1]);
 const start = (body: Record<string, unknown> = {}) => t.api.raw(`/api/public/chat/${loc()}/live`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 beforeAll(async () => {

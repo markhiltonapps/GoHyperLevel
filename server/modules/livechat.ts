@@ -220,6 +220,20 @@ document.body.appendChild(f);document.body.appendChild(h);})();`;
       return r;
     });
 
+    /** The website the chat is on (its name for the chat header), from the page address: `/p/<slug>` or a connected domain. */
+    const siteName = (locId: string, page: string): string => {
+      try {
+        const u = new URL(page);
+        const slug = /^\/p\/([^/]+)/.exec(u.pathname)?.[1];
+        const row = slug
+          ? app.db.get<{ name: string }>('SELECT name FROM funnels WHERE location_id = ? AND slug = ?', locId, decodeURIComponent(slug))
+          : app.db.get<{ name: string }>('SELECT name FROM funnels WHERE location_id = ? AND domain = ?', locId, u.hostname.toLowerCase());
+        return row?.name ?? '';
+      } catch {
+        return '';
+      }
+    };
+
     router.get('/chat/:loc/frame', 'public', (ctx) => {
       const s = settingsOf(ctx.params.loc, ctx.query.get('ag'));
       if (!s || !s.chat.enabled) return html(s?.lang === 'en' ? '<p>Chat is off.</p>' : '<p>Chat ist aus.</p>', 404);
@@ -240,7 +254,7 @@ document.body.appendChild(f);document.body.appendChild(h);})();`;
       };
       const body = `
 <div id="app" style="display:flex;flex-direction:column;height:100vh">
-  <div style="background:var(--brand);color:#fff;padding:14px 16px"><strong>${escapeHtml(s.chat.title)}</strong><div style="font-size:12px;opacity:.85">${escapeHtml(s.loc.name)}</div></div>
+  <div style="background:var(--brand);color:#fff;padding:14px 16px"><strong>${escapeHtml(s.chat.title)}</strong><div style="font-size:12px;opacity:.85">${escapeHtml(siteName(s.loc.id, ctx.query.get('page') ?? '') || s.loc.name)}</div></div>
   <div id="msgs" role="log" aria-live="polite" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9fafb"></div>
   <form id="who" style="padding:10px;border-top:1px solid var(--line)" hidden>
     <input name="name" placeholder="Dein Name" aria-label="Dein Name" autocomplete="name" style="margin-bottom:6px"><input name="email" type="email" placeholder="E-Mail (für die Antwort)" aria-label="E-Mail (für die Antwort)" autocomplete="email" style="margin-bottom:6px">
@@ -262,7 +276,11 @@ document.body.appendChild(f);document.body.appendChild(h);})();`;
 @keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.dot,.typing i{animation:none!important}}</style>
 <script src="/a2ui-renderer.js"></script>
 <script>
-var C=${jsonForScript(cfg)},key='pghl_chat_'+C.loc,vis=null,last='';
+var C=${jsonForScript(cfg)},vis=null,last='';
+// One conversation per website and agent: copied sites share a sub-account and an address, so the sub-account alone would carry
+// a visitor's chat from one business's site to the next.
+var site='';try{var pu=new URL(C.page),pm=pu.pathname.match(/^\/p\/[^\/]+/);site=pu.host+(pm?pm[0]:'')}catch(e){}
+var key='pghl_chat_'+C.loc+'|'+(C.agent||'')+'|'+site;
 // The talk window continues exactly the chat it was opened from – never an older one this browser kept – or starts a new one.
 if(C.talk)vis=C.visitor||null;else try{vis=localStorage.getItem(key)}catch(e){}
 function adopt(v){vis=v;try{if(!C.talk)localStorage.setItem(key,v)}catch(e){}try{if(C.talk&&window.opener)window.opener.postMessage({pghl:'chat-visitor',loc:C.loc,v:v},'*')}catch(e){}}

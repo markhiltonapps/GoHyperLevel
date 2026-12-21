@@ -77,6 +77,8 @@ with a key). The sub-account's own bot is the **main agent**: it answers on ever
     slowly turning orb (still for visitors who turn motion off); it sits in its own shadow root, so the page's styles cannot hide
     it. The label takes the chat color when that reads well on white. A color too light for white text (an imported white widget
     color, say) is replaced by the default blue, so the header and *Tap to start talking* never disappear.
+    The browser keeps a visitor's conversation per website and agent (not per sub-account), so the chat on one copied site never
+    shows the conversation from another; the header names the website the chat is on (falling back to the sub-account's name).
 - **Test before it goes live:** the builder's test panel answers with the same knowledge, prompt and voice as on the agent's
   websites; nothing is stored, no contact is created, it works while the agent is still off, and unsaved changes are saved
   first. Three tabs:

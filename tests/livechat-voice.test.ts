@@ -50,7 +50,7 @@ const log = async (visitor: string, q = '') => (await (await t.api.raw(`/api/pub
 const setChat = (chat: Record<string, unknown>) => t.api.patch('/api/location', { settings: { chat: { enabled: true, ask_email: false, ...chat } } });
 const frameConfig = async () => {
   const page = await (await t.api.raw(`/chat/${loc()}/frame?l=en-US`)).text();
-  return JSON.parse(/var C=(\{.*?\}),key=/.exec(page)![1]);
+  return JSON.parse(/var C=(\{.*?\}),vis=/.exec(page)![1]);
 };
 const sourceOf = (visitor: string) =>
   t.app.db.get<{ source: string }>(`SELECT m.source FROM messages m JOIN chat_visitors v ON v.contact_id = m.contact_id WHERE v.token = ? AND m.direction = 'in' ORDER BY m.created_at DESC LIMIT 1`, visitor)!.source;
