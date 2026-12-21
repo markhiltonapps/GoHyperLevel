@@ -21,6 +21,10 @@ import {
   cleanVoiceSettings,
   dialogue,
   fillerTwiml,
+  liveToolCall,
+  liveToolDecls,
+  liveVoiceTask,
+  phoneLanguage,
   gatherTwiml,
   parseVoiceOutput,
   resolveOutcome,
@@ -217,7 +221,7 @@ export const voiceAiModule: Module = {
         return hangUp(s, line);
       }
       // Telephony's recording hook stores it as the call's voicemail (call.voicemail → session ends).
-      const vm = voicemailTwiml({ greeting: '', record: true, maxLength: cfg.s.max_length, action: hook('voice-recording', loc.id), transcribe: cfg.s.transcribe });
+      const vm = voicemailTwiml({ greeting: '', record: true, maxLength: cfg.s.max_length, action: hook('voice-recording', loc.id), transcribe: cfg.s.transcribe && !app.services.ownVoicemailText?.(loc.id) });
       return { say: phoneLine(line), then: 'voicemail', twiml: vm.replace('<Response>', `<Response>${sayWith(line, s.voice)}`), next: vm };
     };
 
@@ -633,6 +637,81 @@ export const voiceAiModule: Module = {
       note: (locId, callSid, type, ok, detail) => {
         const ses = sessionBySid(locId, callSid);
         if (ses) record(ses, type, ok, detail);
+      },
+      // Realtime (Gemini Live): the model hears and speaks itself; the same tools run here as function calls.
+      live: (locId, callSid) => {
+        const loc = app.location(locId);
+        const first = sessionBySid(locId, callSid);
+        if (!loc || !first || first.status !== 'active' || first.ended_at) return null;
+        const s = load(locId);
+        const cals = s.booking ? allowedCalendars(locId, s) : [];
+        const tools = toolsFor(loc, s, first, cals);
+        const greeting = first.transcript.find((t) => t.role === 'agent')?.text ?? '';
+        const contact = first.contact_id ? getContact(app, loc.id, first.contact_id) : undefined;
+        const cfg = telephonyConfig(app, loc.id);
+        const extras = ((app.services.voicePromptExtras ?? []) as ((ses: Record<string, any>) => string | undefined)[]).map((fn) => fn(first) ?? '');
+        const system = [
+          callBlock(first, s, tools),
+          ...extras,
+          contactBlock(contact),
+          tools.includes('book_appointment') ? slotsBlock(cals) : '',
+          nowLine(loc.timezone, isOpen(cfg.s.hours_mode, cfg.s.hours, loc.timezone)),
+          liveVoiceTask(s, loc.name, greeting),
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+        const current = () => sessionBySid(locId, callSid);
+        let greeted = false;
+        return {
+          system,
+          tools: liveToolDecls(tools),
+          greeting,
+          maxMs: s.max_minutes * 60_000,
+          language: phoneLanguage(),
+          hangup: sayHangup('', s.voice),
+          heard: (text) => {
+            const ses = current();
+            if (!ses) return;
+            say(ses, 'caller', text.slice(0, 1000));
+            save(ses, { turns: ses.turns + 1 });
+          },
+          said: (text) => {
+            const ses = current();
+            if (!ses) return;
+            // The greeting is already in the transcript (written when the call was taken) – its spoken version is not added twice.
+            if (!greeted) {
+              greeted = true;
+              if (ses.transcript.length === 1 && ses.transcript[0].role === 'agent') return;
+            }
+            say(ses, 'agent', text);
+          },
+          tool: async (name, args) => {
+            const ses = current();
+            if (!ses || ses.status !== 'active') return { response: { error: 'The call is over.' } };
+            const allowed = toolsFor(loc, s, ses, cals);
+            const parsed = liveToolCall(name, args, allowed);
+            if (!parsed.ok) {
+              record(ses, 'invalid', false, `Ungültiger Werkzeugaufruf ${name}: ${parsed.error}`);
+              return { response: { error: parsed.error } };
+            }
+            // Lines the tool code would speak go back to the model (it speaks them itself), not into the transcript.
+            const before = ses.transcript.length;
+            const step = await runTool(loc, s, ses, parsed.value, cals);
+            const after = sessionById(ses.id)!;
+            const lines = after.transcript.slice(before).filter((t) => t.role === 'agent').map((t) => t.text);
+            if (after.transcript.length > before) save(after, { transcript: after.transcript.slice(0, before) });
+            if (step.reply) {
+              const why = step.reply.then === 'transfer' ? 'transfer' : 'agent';
+              return { response: { ok: true, result: why === 'transfer' ? 'Connecting the caller now.' : 'The call ends now.' }, end: { next: step.reply.next || step.reply.twiml, why } };
+            }
+            if (step.followUp) {
+              say(after, 'system', step.followUp.split('\n')[0]);
+              return { response: { result: step.followUp } };
+            }
+            const line = phoneLine(step.line || lines.join(' ') || '');
+            return { response: { ok: true, ...(line ? { say_to_caller: line } : {}) } };
+          },
+        };
       },
     };
     app.services.voiceBrain = brain;

@@ -116,7 +116,7 @@ Without a speech recognition connection the panel falls back to the browser's We
 
 ## Voicemail and summaries
 
-With *Voicemails transcribieren*, a stored voicemail is fetched from Twilio, transcribed with your STT connection and written to the call (and thereby the inbox and the contact timeline). *Zusammenfassung* adds two lines – who, what, next step – written by the AI assistant (counts towards its monthly limit). Turn off Twilio's own transcription (Settings → Telefonie) to avoid two transcripts.
+With *Voicemails transcribieren*, a stored voicemail is fetched from Twilio, transcribed with your STT connection and written to the call (and thereby the inbox and the contact timeline). *Zusammenfassung* adds two lines – who, what, next step – written by the AI assistant (counts towards its monthly limit). While your own speech recognition is connected, Twilio is no longer asked for its paid transcription – also when only Telephony's *Voicemail transkribieren* switch is on: the recording is then transcribed here (a Google Gemini connection with transcription costs a fraction of Twilio's per-minute price). Without an own provider Twilio transcribes as before.
 
 ## API
 
@@ -124,7 +124,7 @@ All under the sub-account (login with `x-location-id`, sub-account API key or ag
 
 | Endpoint | |
 | --- | --- |
-| `GET/PUT /api/voice/settings` | `{settings: {tts: {connection_id, model, voice, language, speed, instructions}, stt: {connection_id, model, language}, phone: {engine: twilio\|own, transport: auto\|stream\|turns, tts_connection_id, tts_model, tts_voice, stt_connection_id, stt_model, tts_ws, endpoint_ms, barge_in, filler}, agent: {read_aloud, auto_send}, voicemail_transcribe, call_summary}, connections, routed, phone: {plan, twilio_ready, agent_ready, public_https}, usage, latency, limits}` – PUT takes a partial patch |
+| `GET/PUT /api/voice/settings` | `{settings: {tts: {connection_id, model, voice, language, speed, instructions}, stt: {connection_id, model, language}, phone: {engine: twilio\|own\|realtime, live_voice, transport: auto\|stream\|turns, tts_connection_id, tts_model, tts_voice, stt_connection_id, stt_model, tts_ws, endpoint_ms, barge_in, filler}, agent: {read_aloud, auto_send}, voicemail_transcribe, call_summary}, connections, routed, phone: {plan, twilio_ready, agent_ready, public_https}, usage, latency, limits}` – PUT takes a partial patch |
 | `GET /api/voice/voices?connection_id=&language=&refresh=1` | `{voices: [{id, name, lang?, gender?, preview?}], connection, free_text: true}` |
 | `POST /api/voice/test` | `{text?, voice?, model?, connection_id?, language?, speed?, instructions?}` → `{audio: "data:audio/mpeg;base64,…", provider, model, voice, chars, bytes, ms}` |
 | `POST /api/voice/transcribe?language=&vocabulary=` | the raw recording as body (WebM, Ogg, MP3, WAV, M4A, FLAC; type decided from the bytes) or JSON `{data: "data:audio/…;base64,…"}` → `{text, provider, model, ms, bytes}` |
@@ -136,6 +136,26 @@ All under the sub-account (login with `x-location-id`, sub-account API key or ag
 | Native app | `POST /api/mobile/voice/transcribe` `{location_id, data: "data:audio/…;base64,…", language?}`, `POST /api/mobile/voice/speak` `{location_id, text}` → `{audio, mime}` (device token `ghm_…`) |
 
 **MCP tools** (usable by the NeatoOS Agent, Claude and Codex): `ghl_voice_get_settings`, `ghl_voice_update_settings`, `ghl_voice_list_voices`, `ghl_voice_test_voice` (no audio is returned), `ghl_voice_transcribe` (`upload_id` or `url`), `ghl_voice_phone_latency`. All writes appear in the audit log.
+
+## Realtime phone calls (Gemini Live)
+
+*Einstellungen → Stimme → Telefon → Echtzeit (Gemini Live)*: one model hears the caller and speaks itself – no speech recognition per sentence, no separate text to speech, no pause after each sentence, and the caller can interrupt at any time. It needs a **Google Gemini** connection with an API key (*Einstellungen → KI-Anbieter*); pick one of eight voices (*Charon* is the default).
+
+```
+caller ──µ-law 8 kHz──▶ Twilio ──wss──▶ NeatoOS ──PCM 16 kHz──▶ Gemini Live ──PCM 24 kHz──▶ NeatoOS ──µ-law──▶ Twilio ──▶ caller
+                                                                     │ function calls (book, message, task, transfer, end_call)
+                                                                     ▼
+                                                        the phone agent's own tool code
+```
+
+- **Same agent, same rules.** The system prompt carries what the classic path gives the LLM – the call block, outbound goal and script, the contact, the free appointment times, the opening hours, persona and instructions – and the agent's tools become function declarations (only those allowed on this call). Every function call is checked exactly like the classic JSON answer (`liveToolCall` → `parseVoiceOutput`) and runs through the same `runTool` (booking, messages, tasks, opportunities, booking link by SMS, transfer, hang-up). Lines the tool code would speak go back to the model as the function's result; it says them in its own words.
+- **The stream:** Twilio opens `wss://<your-address>/hooks/twilio/live/<sub-account>` (same token, limits and proxy needs as the live stream above). Caller audio is resampled to 16 kHz PCM and sent in 40 ms pieces; the model's audio is resampled to 8 kHz µ-law. When Gemini detects that the caller talks over the agent (`interrupted`), Twilio's buffer is cleared.
+- **Transcript:** Gemini's input and output transcriptions are written to the call like a classic call (the greeting once), so summaries, notes and the inbox work unchanged.
+- **Silence and limits:** after 12 s without speech the model is asked to check whether the caller is still there, then to say goodbye; the call's maximum length works the same way.
+- **Fallback:** Gemini does not start (8 s) or drops → the call carries on with Twilio's voices (`<Gather>` + `<Say>`); the reason is in the call's actions. Without a Gemini connection the settings page shows the problem and calls use Twilio's voice.
+- Server-side only: the key goes into the upstream URL of the server, never to a browser. Model override for tests or self-hosters: `app.services.phoneLiveModel` (falls back to the chat's realtime model).
+
+Files: `server/services/voice-phone-live.ts` (the session – pure, tested with fake sockets), `brain.live` in `server/modules/voice-ai.ts`, `liveEnv` in `server/modules/voice-phone.ts`, `liveVoiceTask` / `liveToolDecls` / `liveToolCall` in `server/services/voice-ai.ts`.
 
 ## For developers
 
@@ -152,7 +172,7 @@ All under the sub-account (login with `x-location-id`, sub-account API key or ag
 | `server/modules/voice-outbound.ts` | outbound AI calls: workflow action `voice_ai_call`, the gate (dialer verdict + daily limit), Twilio call with AMD, the four result triggers; goal and script reach the agent through `app.services.voicePromptExtras` |
 | `web/src/pages/Voice.tsx`, `web/src/agent/voice.ts` | the settings page; recorder, transcription and playback helpers |
 
-Hooks: `app.services.voicePromptExtras` (list of `(session) => text | undefined` – extra prompt context per call), `VoiceAgentInput.stage: 'outbound'` with `greeting` and `party`, `app.services.voiceOutbound.start(loc, input)`, `app.services.voiceBrain` (set by `voice-ai.ts`: `open`, `turn`, `silence`, `degrade`, `note`), `voiceTransport` (set by `voice-phone.ts`, read by `voice-ai.ts` when it takes a call), `upgradeHandlers` (HTTP upgrades), `voiceTurnLog`. Test hooks: `voiceFetch` (streaming provider calls), `voiceWs` (WebSocket factory), `genmediaFetch` (one-shot calls), `twilioFetch`. A new provider is one adapter (`registerAdapter`), optionally a streamer in `TTS_STREAMERS` / an opener in `STT_OPENERS`, and a preset in `ai-presets.ts` (with the `realtime` flag).
+Hooks: `app.services.voicePromptExtras` (list of `(session) => text | undefined` – extra prompt context per call), `VoiceAgentInput.stage: 'outbound'` with `greeting` and `party`, `app.services.voiceOutbound.start(loc, input)`, `app.services.voiceBrain` (set by `voice-ai.ts`: `open`, `turn`, `silence`, `degrade`, `note`, `live`), `ownVoicemailText` (set by `voice-phone.ts`: whether voicemails are transcribed here instead of by Twilio), `voiceTransport` (set by `voice-phone.ts`, read by `voice-ai.ts` when it takes a call), `upgradeHandlers` (HTTP upgrades), `voiceTurnLog`. Test hooks: `voiceFetch` (streaming provider calls), `voiceWs` (WebSocket factory), `genmediaFetch` (one-shot calls), `twilioFetch`. A new provider is one adapter (`registerAdapter`), optionally a streamer in `TTS_STREAMERS` / an opener in `STT_OPENERS`, and a preset in `ai-presets.ts` (with the `realtime` flag).
 
 Providers' endpoints follow their public documentation (October 2026) and are tested against fakes, never against live accounts.
 
@@ -165,7 +185,8 @@ Everything above is covered by tests with fake providers, a fake Twilio and a re
 2. **Each provider's live endpoints**: Deepgram `listen` (WebSocket with the `token` sub-protocol), AssemblyAI streaming v3 (token endpoint), ElevenLabs `stream-input`.
 3. **Recorded turns** need Twilio's recording URL to be fetchable right after the `<Record>` action (NeatoOS retries on 404).
 4. **Proxy:** WebSocket upgrades through your reverse proxy.
-5. **The assistant's voice:** a kie.ai connection (ElevenLabs Turbo 2.5, voice *Brian*, told the app's language – [living-boards.md](living-boards.md#the-companions-voice)) or Google Cloud Text-to-Speech `de-DE-Chirp3-HD-Iapetus` (German UI) / `en-US-Chirp3-HD-Iapetus` (English UI) with your own key (Text-to-Speech API enabled) and the browser fallback (a natural male voice of the language, e.g. *Microsoft Conrad Online (Natural)* in Edge) in focus mode.
+5. **Realtime calls (Gemini Live):** audio quality of the 24 kHz → 8 kHz path on a real line, Gemini's interruption timing on phone audio, and the function calls of your Live model.
+6. **The assistant's voice:** a kie.ai connection (ElevenLabs Turbo 2.5, voice *Brian*, told the app's language – [living-boards.md](living-boards.md#the-companions-voice)) or Google Cloud Text-to-Speech `de-DE-Chirp3-HD-Iapetus` (German UI) / `en-US-Chirp3-HD-Iapetus` (English UI) with your own key (Text-to-Speech API enabled) and the browser fallback (a natural male voice of the language, e.g. *Microsoft Conrad Online (Natural)* in Edge) in focus mode.
 
 ## Troubleshooting
 

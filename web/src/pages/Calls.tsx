@@ -452,7 +452,7 @@ export function TelephonySettings() {
             <Field label={tx('Höchstlänge (Sekunden)')}>
               <Input type="number" value={s.max_length} onChange={(v) => set({ max_length: Number(v) })} min={10} max={600} />
             </Field>
-            <Check checked={s.transcribe} onChange={(v) => set({ transcribe: v })} label={tx('Voicemail transkribieren (Twilio, bis 2 Minuten; zuverlässig nur auf Englisch, kostet extra)')} />
+            <Check checked={s.transcribe} onChange={(v) => set({ transcribe: v })} label={tx('Voicemail transkribieren – mit deiner eigenen Spracherkennung (z. B. Google Gemini, sehr günstig), sonst mit Twilio (kostet extra)')} />
           </MoreFields>
         )}
         <Check checked={s.notify_voicemail} onChange={(v) => set({ notify_voicemail: v })} label={tx('Team per E-Mail über neue Voicemails informieren')} />

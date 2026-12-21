@@ -112,4 +112,20 @@ export interface VoiceBrain {
   degrade(locationId: string, callSid: string, line: string, reason: string): PhoneReply | null;
   /** Journal entry on the session (shown with the call). */
   note(locationId: string, callSid: string, type: string, ok: boolean, detail: string): void;
+  /** Realtime calls (Gemini Live): what the model needs, and the hooks for its tools and transcript. */
+  live?(locationId: string, callSid: string): LiveBrainCall | null;
+}
+
+export interface LiveBrainCall {
+  system: string;
+  tools: { name: string; description: string; parameters: Record<string, unknown> }[];
+  greeting: string;
+  maxMs: number;
+  language: string;
+  /** Runs one function call of the model; `end` = the call leaves the stream (TwiML that follows). */
+  tool(name: string, args: Record<string, unknown>): Promise<{ response: Record<string, unknown>; end?: { next: string; why: string } }>;
+  heard(text: string): void;
+  said(text: string): void;
+  /** TwiML that ends the call (time limit, silence). */
+  hangup: string;
 }

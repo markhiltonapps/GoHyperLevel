@@ -1,3 +1,4 @@
+import { fmtLocale } from '../i18n/fmt-locale.js';
 import type { App } from '../core/app.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { HttpError } from '../core/http.js';
@@ -373,9 +374,9 @@ export async function openLiveStt(app: App, locationId: string, conn: AiConnecti
 
 export interface PhonePlan {
   /** What the sub-account chose. */
-  engine: 'twilio' | 'own';
-  /** What is used for the next call: Twilio's voices, a live stream or recorded turns. */
-  transport: 'twilio' | 'stream' | 'turns';
+  engine: 'twilio' | 'own' | 'realtime';
+  /** What is used for the next call: Twilio's voices, a live stream, recorded turns or realtime (Gemini Live). */
+  transport: 'twilio' | 'stream' | 'turns' | 'realtime';
   tts?: { id: string; provider: string; label: string; stream: 'native' | 'wav' | null };
   stt?: { id: string; provider: string; label: string; live: boolean };
   /** Why "own" cannot be used right now (the call then falls back to Twilio's voices). */
@@ -396,6 +397,14 @@ export function publicHttps(baseUrl: string): boolean {
 /** The connections and transport the next phone call of a sub-account uses (pure reading, no network). */
 export function phonePlan(app: App, locationId: string): PhonePlan {
   const vs = loadVoiceSettings(app, locationId);
+  if (vs.phone.engine === 'realtime') {
+    const problems: string[] = [];
+    const en = fmtLocale() === 'en-US';
+    if (!app.services.chatLiveHasGemini?.(locationId)) problems.push(en ? 'Realtime voice needs a "Google Gemini" connection with an API key (Settings → AI providers).' : 'Für die Echtzeit-Stimme eine Verbindung „Google Gemini“ mit API-Schlüssel anlegen (Einstellungen → KI-Anbieter).');
+    if (!publicHttps(app.baseUrl())) problems.push(en ? 'Twilio can only reach the server over a public https address (PGHL_BASE_URL).' : 'Twilio erreicht den Server nur über eine öffentliche https-Adresse (PGHL_BASE_URL).');
+    // Without a public https address it is only a warning (as for "own"): a tunnel or proxy may still reach the server.
+    return { engine: 'realtime', transport: app.services.chatLiveHasGemini?.(locationId) ? 'realtime' : 'twilio', problems };
+  }
   if (vs.phone.engine !== 'own') return { engine: 'twilio', transport: 'twilio', problems: [] };
   const problems: string[] = [];
   const tts = peekConnection(app, locationId, 'audio_tts', vs.phone.tts_connection_id || vs.tts.connection_id || null);

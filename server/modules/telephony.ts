@@ -802,7 +802,9 @@ export const telephonyModule: Module = {
       // Without voicemail the caller only hears the greeting – the call counts as missed right away.
       if (!record) finalizeCall(app, call, 'missed');
       const action = `${hook('voice-recording', loc.id)}${o.box ? `?box=${encodeURIComponent(o.box.slice(0, 80))}` : ''}`;
-      return voicemailTwiml({ greeting, record, maxLength: cfg.s.max_length, action, transcribe: cfg.s.transcribe });
+      // With its own speech recognition (e.g. Gemini) the sub-account transcribes the recording itself (modules/voice-phone.ts) –
+      // Twilio's paid transcription is then not asked for.
+      return voicemailTwiml({ greeting, record, maxLength: cfg.s.max_length, action, transcribe: cfg.s.transcribe && !app.services.ownVoicemailText?.(loc.id) });
     };
     const isOpenNow = (loc: LocationRow, cfg: Config) => isOpen(cfg.s.hours_mode, cfg.s.hours, loc.timezone);
     /** Nobody took the call: the KI-Telefonagent (if it wants it), otherwise greeting + voicemail. */

@@ -8,15 +8,17 @@ import { MODEL_RE } from './ai-presets.js';
  * connection ids here are optional overrides per use.
  */
 
-export const PHONE_ENGINES = ['twilio', 'own'] as const;
+export const PHONE_ENGINES = ['twilio', 'own', 'realtime'] as const;
 export const PHONE_TRANSPORTS = ['auto', 'stream', 'turns'] as const;
 
 export interface VoiceSettings {
   tts: { connection_id: string; model: string; voice: string; language: string; speed: number; instructions: string };
   stt: { connection_id: string; model: string; language: string };
   phone: {
-    /** "Stimme & Spracherkennung": Twilio's own (default) or the sub-account's provider. */
+    /** "Stimme & Spracherkennung": Twilio's own (default), the sub-account's provider, or realtime (Gemini Live hears and speaks). */
     engine: (typeof PHONE_ENGINES)[number];
+    /** realtime: the Gemini Live voice (empty = the default). */
+    live_voice: string;
     /** own provider: live stream (Twilio Media Streams), recorded turns (<Record> → <Play>) or automatic. */
     transport: (typeof PHONE_TRANSPORTS)[number];
     tts_connection_id: string;
@@ -43,7 +45,7 @@ export function defaultVoiceSettings(lang = 'de'): VoiceSettings {
   return {
     tts: { connection_id: '', model: '', voice: '', language: lang, speed: 1, instructions: '' },
     stt: { connection_id: '', model: '', language: lang },
-    phone: { engine: 'twilio', transport: 'auto', tts_connection_id: '', tts_model: '', tts_voice: '', stt_connection_id: '', stt_model: '', tts_ws: false, endpoint_ms: 700, barge_in: true, filler: true },
+    phone: { engine: 'twilio', live_voice: '', transport: 'auto', tts_connection_id: '', tts_model: '', tts_voice: '', stt_connection_id: '', stt_model: '', tts_ws: false, endpoint_ms: 700, barge_in: true, filler: true },
     agent: { read_aloud: false, auto_send: false },
     voicemail_transcribe: false,
     call_summary: false,
@@ -107,8 +109,13 @@ export function cleanVoiceSettings(b: any, cur: VoiceSettings): VoiceSettings {
   if (s.language !== undefined) out.stt.language = lang(s.language, 'Sprache der Spracherkennung');
   const p = obj(b.phone);
   if (p.engine !== undefined) {
-    if (!PHONE_ENGINES.includes(p.engine)) throw bad('Telefon: Twilio oder eigener Anbieter');
+    if (!PHONE_ENGINES.includes(p.engine)) throw bad('Telefon: Twilio, eigener Anbieter oder Echtzeit');
     out.phone.engine = p.engine;
+  }
+  if (p.live_voice !== undefined) {
+    const v = str(p.live_voice, 'Echtzeit-Stimme', { max: 30 });
+    if (v && !/^[A-Z][a-z]{2,20}$/.test(v)) throw bad('Echtzeit-Stimme: ein Name wie Aoede oder Puck');
+    out.phone.live_voice = v;
   }
   if (p.transport !== undefined) {
     if (!PHONE_TRANSPORTS.includes(p.transport)) throw bad('Übertragung: automatisch, Live-Stream oder Aufnahme-Runden');

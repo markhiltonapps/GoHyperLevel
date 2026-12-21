@@ -35,7 +35,9 @@ const TRANSPORTS: [string, string][] = [
   ['stream', 'Live-Stream (schnell, Anrufer können unterbrechen)'],
   ['turns', 'Aufnahme-Runden (langsamer, geht mit jedem Anbieter)'],
 ];
-const TRANSPORT_NAME: Record<string, string> = { twilio: 'Twilio-Stimme', stream: 'Live-Stream', turns: 'Aufnahme-Runden' };
+const TRANSPORT_NAME: Record<string, string> = { twilio: 'Twilio-Stimme', stream: 'Live-Stream', turns: 'Aufnahme-Runden', realtime: 'Echtzeit (Gemini Live)' };
+/** Gemini Live voices for realtime phone calls (the name is the voice). */
+const LIVE_VOICES: [string, 'm' | 'f'][] = [['Charon', 'm'], ['Puck', 'm'], ['Fenrir', 'm'], ['Orus', 'm'], ['Kore', 'f'], ['Aoede', 'f'], ['Leda', 'f'], ['Zephyr', 'f']]; // i18n-ignore (voice names)
 
 type Conn = { id: string; provider: string; label: string; model: string; live: boolean; stream: string | null };
 
@@ -335,11 +337,19 @@ export function VoiceSettingsPage() {
           <h2>
             <Icon name="phone" size={18} /> {tx('Telefon (KI-Telefonagent)')}
           </h2>
-          <Badge tone={plan.engine === 'own' && plan.transport !== 'twilio' ? 'green' : 'gray'}>{tx(TRANSPORT_NAME[plan.transport])}</Badge>
+          <Badge tone={plan.engine !== 'twilio' && plan.transport !== 'twilio' ? 'green' : 'gray'}>{tx(TRANSPORT_NAME[plan.transport])}</Badge>
         </div>
         <Field label={tx('Stimme und Zuhören am Telefon')} tour="voice-phone-engine">
-          <Select value={s.phone.engine} onChange={(v) => set('phone', { engine: v })} options={[['twilio', tx('Twilio (Standard) – deutsche Stimmen von Amazon Polly und Google')], ['own', tx('Eigener Anbieter – deine Stimme und Spracherkennung')]]} />
+          <Select value={s.phone.engine} onChange={(v) => set('phone', { engine: v })} options={[['twilio', tx('Twilio (Standard) – deutsche Stimmen von Amazon Polly und Google')], ['own', tx('Eigener Anbieter – deine Stimme und Spracherkennung')], ['realtime', tx('Echtzeit (Gemini Live) – natürlich, unterbrechbar, am günstigsten')]]} />
         </Field>
+        {s.phone.engine === 'realtime' && (
+          <>
+            <p className="muted small">{tx('Eine KI hört zu und spricht selbst – ohne Pause nach jedem Satz, und Anrufer können sie jederzeit unterbrechen. Braucht eine Verbindung „Google Gemini“ mit API-Schlüssel (Einstellungen → KI-Anbieter). Termine, Nachrichten, Aufgaben und Weiterverbinden funktionieren wie gewohnt.')}</p>
+            <Field label={tx('Stimme am Telefon')}>
+              <Select value={s.phone.live_voice || 'Charon'} onChange={(v) => set('phone', { live_voice: v })} options={LIVE_VOICES.map(([n, g]): [string, string] => [n, `${n} (${g === 'm' ? tx('männlich') : tx('weiblich')})`])} />
+            </Field>
+          </>
+        )}
         {own && (
           <>
             <Field label={tx('Übertragung')} hint={tx('Live-Stream: Twilio öffnet eine WebSocket-Verbindung zu deinem Server (öffentliche https-Adresse nötig). Aufnahme-Runden: nach jedem Satz wird aufgenommen, erkannt und die Antwort abgespielt – ohne Unterbrechen.')}>
@@ -380,6 +390,8 @@ export function VoiceSettingsPage() {
           <div className="small">
             {plan.engine === 'twilio' ? (
               tx('Twilio-Stimme (Standard).')
+            ) : plan.engine === 'realtime' ? (
+              tx(TRANSPORT_NAME[plan.transport])
             ) : (
               <>
                 {tx(TRANSPORT_NAME[plan.transport])}
@@ -393,8 +405,8 @@ export function VoiceSettingsPage() {
               {p}
             </div>
           ))}
-          {own && !d.phone.twilio_ready && <div className="voice-warn small">{tx('Twilio-Zugang und Nummer fehlen noch (Einstellungen → Telefonie).')}</div>}
-          {own && !d.phone.agent_ready && <div className="voice-warn small">{tx('Der KI-Telefonagent braucht den eingeschalteten KI-Assistenten (Einstellungen → Telefonie).')}</div>}
+          {(own || s.phone.engine === 'realtime') && !d.phone.twilio_ready && <div className="voice-warn small">{tx('Twilio-Zugang und Nummer fehlen noch (Einstellungen → Telefonie).')}</div>}
+          {(own || s.phone.engine === 'realtime') && !d.phone.agent_ready && <div className="voice-warn small">{tx('Der KI-Telefonagent braucht den eingeschalteten KI-Assistenten (Einstellungen → Telefonie).')}</div>}
           <div className="muted small">{tx('Fällt der eigene Anbieter mitten im Gespräch aus, spricht Twilio weiter – der Anruf bleibt nie stumm.')}</div>
         </div>
         <h3 style={{ marginTop: 16 }}>{tx('Antwortzeiten der letzten Anrufe')}</h3>
@@ -420,7 +432,7 @@ export function VoiceSettingsPage() {
           <Check checked={s.voicemail_transcribe} onChange={(v) => setS({ ...s, voicemail_transcribe: v })} label={tx('Voicemails mit der eigenen Spracherkennung transkribieren')} />
           <Check checked={s.call_summary} onChange={(v) => setS({ ...s, call_summary: v })} label={tx('Kurze Zusammenfassung mit nächstem Schritt dazuschreiben (nutzt den KI-Assistenten)')} />
         </div>
-        <p className="muted small">{tx('Der Text erscheint am Anruf und im Posteingang. Die Transkription von Twilio (Einstellungen → Telefonie) dann bitte ausschalten.')}</p>
+        <p className="muted small">{tx('Der Text erscheint am Anruf und im Posteingang. Twilios kostenpflichtige Transkription wird dann nicht mehr genutzt. Am günstigsten: eine Verbindung „Google Gemini“ mit Transkription.')}</p>
       </div>
 
       <div className="card">

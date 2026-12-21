@@ -20,7 +20,7 @@ const q = (params: Record<string, unknown>) => {
 
 const SETTINGS_SCHEMA = {
   type: 'object',
-  description: 'Nur die Felder angeben, die sich ändern. tts: {connection_id, model, voice, language, speed 0.5–2, instructions}. stt: {connection_id, model, language}. phone: {engine "twilio"|"own", transport "auto"|"stream"|"turns", tts_connection_id, tts_model, tts_voice, stt_connection_id, stt_model, tts_ws, endpoint_ms 300–2500, barge_in, filler}. agent: {read_aloud, auto_send}. voicemail_transcribe, call_summary (Booleans).',
+  description: 'Nur die Felder angeben, die sich ändern. tts: {connection_id, model, voice, language, speed 0.5–2, instructions}. stt: {connection_id, model, language}. phone: {engine "twilio"|"own"|"realtime", live_voice (Gemini-Stimme, z. B. Kore), transport "auto"|"stream"|"turns", tts_connection_id, tts_model, tts_voice, stt_connection_id, stt_model, tts_ws, endpoint_ms 300–2500, barge_in, filler}. agent: {read_aloud, auto_send}. voicemail_transcribe, call_summary (Booleans).',
   additionalProperties: true,
 };
 

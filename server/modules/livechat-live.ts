@@ -104,6 +104,8 @@ export function installChatLive(app: App, d: Deps) {
    * the agent's prompt, knowledge and voice – also while the agent is still off – but nothing is stored and no visitor is made.
    */
   app.services.chatLiveHasGemini = (locId: string) => !!geminiOf(app, locId);
+  /** The realtime phone agent (modules/voice-phone.ts) uses the same Gemini connection – server side only. */
+  app.services.geminiLiveConn = (locId: string) => geminiOf(app, locId);
   app.services.chatLiveTest = (locId: string, agentId: string): { ticket: string; path: string } => {
     const s = d.settingsOf(locId, agentId);
     if (!s || !s.agent) throw notFound();

@@ -5,11 +5,13 @@ import { SUMMARY_SCHEMA, parseSummary } from '../services/ai-context.js';
 import { logActivity } from '../services/contacts.js';
 import { ACCOUNT_SID, RECORDING_SID, twiml, xml } from '../services/twilio.js';
 import { fillerTwiml, phoneLine } from '../services/voice-ai.js';
-import { bumpUsage, liveTts, loadVoiceSettings, openLiveStt, phonePlan, synthesize, transcribe, voiceConnection } from '../services/voice-engine.js';
+import { bumpUsage, liveTts, loadVoiceSettings, openLiveStt, peekConnection, phonePlan, synthesize, transcribe, voiceConnection, voiceWs } from '../services/voice-engine.js';
+import { DEFAULT_LIVE_VOICE, LIVE_HOST, liveModel, liveUrl, setupMessage } from '../services/gemini-live.js';
+import { LivePhoneSession, type LiveCall } from '../services/voice-phone-live.js';
 import { FILLER, PhoneSession, type PhoneCall, type StartInfo } from '../services/voice-phone.js';
 import { AudioStore, PhraseCache, playNoun, prependTo, recordTurnNoun, streamToken, streamTwiml, turnTwiml, verifyStreamToken, wsUrl } from '../services/voice-twiml.js';
 import type { PhoneReply, VoiceBrain } from '../services/voice-types.js';
-import { acceptWebSocket, refuse } from '../services/voice-ws.js';
+import { acceptWebSocket, refuse, type WsClientFactory } from '../services/voice-ws.js';
 import { syncMessage, telephonyConfig, twilioRequest, verifyTwilio, type Config } from './telephony.js';
 import { voiceTiming } from './voice-ai.js';
 
@@ -89,6 +91,14 @@ export const voicePhoneModule: Module = {
     // --- choosing the transport for a call (hook of modules/voice-ai.ts) ---------------------------------------------
     app.services.voiceTransport = (input: { loc: LocationRow; call: Record<string, any>; sessionId: string; greeting: string }): string | undefined => {
       const plan = phonePlan(app, input.loc.id);
+      if (plan.engine === 'realtime') {
+        if (plan.transport !== 'realtime' || !brain()?.live) {
+          console.warn(`[voice-phone] ${input.loc.id}: Echtzeit-Stimme nicht möglich – Twilio-Stimme. ${plan.problems.join(' ')}`);
+          brain()?.note(input.loc.id, input.call.sid, 'voice_fallback', true, `Twilio-Stimme statt Echtzeit-Stimme: ${plan.problems.join(' ').slice(0, 300)}`);
+          return undefined;
+        }
+        return streamTwiml({ url: wsUrl(app.baseUrl(), `/hooks/twilio/live/${input.loc.id}`), action: hook('voice-ai-stream-end', input.loc.id), params: { token: streamToken(app.config.secret, input.loc.id, String(input.call.sid)) } });
+      }
       if (plan.engine !== 'own') return undefined;
       if (plan.transport === 'twilio') {
         console.warn(`[voice-phone] ${input.loc.id}: eigene Stimme nicht möglich – Twilio-Stimme. ${plan.problems.join(' ')}`);
@@ -155,6 +165,52 @@ export const voicePhoneModule: Module = {
       },
     });
 
+    // --- realtime: Twilio's stream straight into one Gemini Live session (services/voice-phone-live.ts) --------------------
+    const liveEnv = (loc: LocationRow) => ({
+      async begin(start: StartInfo): Promise<LiveCall | null> {
+        if (!verifyStreamToken(app.config.secret, start.params.token, loc.id, start.callSid)) {
+          console.warn(`[voice-phone] ${loc.id}: Echtzeit-Stream mit ungültigem Token abgewiesen`);
+          return null;
+        }
+        const cfg = telephonyConfig(app, loc.id);
+        if (start.accountSid && cfg.accountSid && start.accountSid !== cfg.accountSid) return null;
+        const b = brain();
+        const sid = start.callSid;
+        const call = b?.live?.(loc.id, sid);
+        const conn = app.services.geminiLiveConn?.(loc.id) as { apiKey: string; options?: unknown } | null | undefined;
+        if (!b || !call) return null;
+        if (!conn?.apiKey) {
+          // The connection disappeared since the call was routed here: Twilio's voices take over (via stream-end).
+          streamEnd.set(sid, { next: b.degrade(loc.id, sid, '', 'Keine Gemini-Verbindung')?.twiml ?? null, at: Date.now() });
+          return null;
+        }
+        const vs = loadVoiceSettings(app, loc.id);
+        const voice = /^[A-Z][a-z]{2,20}$/.test(vs.phone.live_voice) ? vs.phone.live_voice : DEFAULT_LIVE_VOICE;
+        const ws: WsClientFactory = (app.services.chatLiveWs as WsClientFactory | undefined) ?? voiceWs(app, { options: conn.options } as any);
+        const started = Date.now();
+        active.set(loc.id, (active.get(loc.id) ?? 0) + 1);
+        return {
+          url: liveUrl(conn.apiKey, String(app.services.chatLiveBase ?? LIVE_HOST)),
+          ws,
+          setup: setupMessage({ model: liveModel(String(app.services.phoneLiveModel ?? app.services.chatLiveModel ?? '')), voice, system: call.system, tools: call.tools as any }),
+          timeoutMs: Number(app.services.chatLiveTimeoutMs ?? 8000),
+          maxMs: call.maxMs,
+          hangup: call.hangup,
+          tool: (name, args) => call.tool(name, args),
+          heard: (t) => call.heard(t),
+          said: (t) => call.said(t),
+          degrade: (reason, greeted) => b.degrade(loc.id, sid, greeted ? '' : call.greeting, reason)?.twiml ?? null,
+          note: (type, ok, detail) => b.note(loc.id, sid, type, ok, detail),
+          finish: (next, why) => {
+            active.set(loc.id, Math.max(0, (active.get(loc.id) ?? 1) - 1));
+            streamEnd.set(sid, { next, at: Date.now() });
+            bumpUsage(app, loc.id, 'phone', 0, Date.now() - started);
+            if (why !== 'caller') b.note(loc.id, sid, 'stream_end', true, `Echtzeit-Stream beendet (${why})`);
+          },
+        };
+      },
+    });
+
     const upgrade = (req: import('node:http').IncomingMessage, socket: import('node:stream').Duplex, head: Buffer): boolean => {
       let path = '';
       try {
@@ -162,15 +218,15 @@ export const voicePhoneModule: Module = {
       } catch {
         return false;
       }
-      const m = /^\/hooks\/twilio\/stream\/([A-Za-z0-9_-]{6,64})$/.exec(path);
+      const m = /^\/hooks\/twilio\/(stream|live)\/([A-Za-z0-9_-]{6,64})$/.exec(path);
       if (!m) return false;
-      const loc = app.location(m[1]);
+      const loc = app.location(m[2]);
       if (!loc) return refuse(socket, 404, 'Not Found'), true;
       const total = [...active.values()].reduce((a, b) => a + b, 0);
       if (total >= MAX_STREAMS || (active.get(loc.id) ?? 0) >= MAX_STREAMS_PER_LOCATION) return refuse(socket, 503, 'Service Unavailable'), true;
       const ws = acceptWebSocket(req, socket, head, { maxPayload: 64 * 1024, idleMs: 120_000 });
       if (!ws) return true;
-      const session = new PhoneSession(ws, streamEnv(loc));
+      const session = m[1] === 'live' ? new LivePhoneSession(ws, liveEnv(loc)) : new PhoneSession(ws, streamEnv(loc));
       ws.on('message', (d, bin) => session.onMessage(d, bin));
       ws.on('close', () => session.onClose());
       ws.on('error', () => undefined);
@@ -312,9 +368,20 @@ export const voicePhoneModule: Module = {
     });
 
     // --- voicemails: own speech recognition, optional summary ------------------------------------------------------------
+    /**
+     * Whether voicemails are transcribed here, with the sub-account's own speech recognition (e.g. Gemini, a fraction of
+     * Twilio's per-minute price): asked for in the voice settings, or Telephony's "transcribe" switch while a provider exists.
+     */
+    const ownVoicemailText = (locId: string) => {
+      const vs = loadVoiceSettings(app, locId);
+      if (!vs.voicemail_transcribe && !telephonyConfig(app, locId).s.transcribe) return false;
+      return !!peekConnection(app, locId, 'stt', vs.stt.connection_id || null);
+    };
+    app.services.ownVoicemailText = ownVoicemailText;
+
     app.events.on('call.voicemail', async (e) => {
       const vs = loadVoiceSettings(app, e.locationId);
-      if (!vs.voicemail_transcribe && !vs.call_summary) return;
+      if (!vs.voicemail_transcribe && !vs.call_summary && !ownVoicemailText(e.locationId)) return;
       const call = e.data.callId ? db.get<any>('SELECT * FROM calls WHERE id = ? AND location_id = ?', e.data.callId, e.locationId) : undefined;
       if (!call?.recording_sid) return;
       const cfg = telephonyConfig(app, e.locationId);

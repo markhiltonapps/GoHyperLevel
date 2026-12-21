@@ -555,11 +555,185 @@ describe('voicemail with the own speech recognition', () => {
     expect(providerCalls.length).toBe(before);
   });
 
+  it('transcribes with the own provider instead of Twilio’s paid transcription when Telephony asks for transcripts', async () => {
+    await setVoice({ voicemail_transcribe: false, call_summary: false });
+    await t.api.put('/api/telephony/settings', { transcribe: true });
+    try {
+      transcript = 'Hier ist Frau Beispiel, bitte rufen Sie zurück.';
+      const sid = callSid(34);
+      await t.api.put('/api/voice-ai/settings', { mode: 'off' });
+      await hook('voice', { CallSid: sid, From: '+4917022222', To: TWILIO_NUMBER, CallStatus: 'ringing' });
+      const vm = await hook('voice-dial', { CallSid: sid, DialCallStatus: 'no-answer' });
+      expect(vm.text).toContain('<Record');
+      expect(vm.text).not.toContain('transcribe=');
+      await hook('voice-recording', { CallSid: sid, RecordingSid: `RE${'b'.repeat(32)}`, RecordingDuration: '9', RecordingStatus: 'completed' });
+      await flush();
+      await sleep(30);
+      await flush();
+      expect(transcription(sid).transcription).toBe('Hier ist Frau Beispiel, bitte rufen Sie zurück.');
+      // Without an own provider Twilio still transcribes, as before.
+      t.app.db.run(`UPDATE ai_connections SET enabled = 0 WHERE id = ?`, deepgramId);
+      try {
+        await hook('voice', { CallSid: callSid(35), From: '+4917022222', To: TWILIO_NUMBER, CallStatus: 'ringing' });
+        expect((await hook('voice-dial', { CallSid: callSid(35), DialCallStatus: 'no-answer' })).text).toContain('transcribe="true"');
+      } finally {
+        t.app.db.run(`UPDATE ai_connections SET enabled = 1 WHERE id = ?`, deepgramId);
+      }
+    } finally {
+      await t.api.put('/api/telephony/settings', { transcribe: false });
+    }
+  });
+
   it('keeps the voicemail when transcription fails (recording not available)', async () => {
     await setVoice({ voicemail_transcribe: true });
     recordingStatus = 404;
     const sid = callSid(33);
     await leaveVoicemail(sid, `RE${'c'.repeat(32)}`);
     expect(transcription(sid)).toMatchObject({ status: 'voicemail', transcription: '' });
+  });
+});
+
+describe('realtime (Gemini Live) over the Media Stream', () => {
+  /** Fake Gemini Live upstream: answers the setup, records what the server sends, lets the test push frames. */
+  class GemSock {
+    readyState = 0;
+    binaryType = '';
+    sent: any[] = [];
+    onopen: any = null;
+    onmessage: any = null;
+    onerror: any = null;
+    onclose: any = null;
+    constructor(readonly url: string) {
+      setTimeout(() => {
+        this.readyState = 1;
+        this.onopen?.({});
+      }, 1);
+    }
+    send(d: unknown) {
+      const m = JSON.parse(String(d));
+      this.sent.push(m);
+      if (m.setup) setTimeout(() => this.push({ setupComplete: {} }), 1);
+    }
+    close() {
+      this.readyState = 3;
+    }
+    push(m: unknown) {
+      this.onmessage?.({ data: JSON.stringify(m) });
+    }
+    get texts(): string[] {
+      return this.sent.filter((m) => m.clientContent).map((m) => m.clientContent.turns[0].parts[0].text);
+    }
+  }
+  const gems: GemSock[] = [];
+  let geminiId = '';
+
+  beforeAll(async () => {
+    const { liveTiming } = await import('../server/services/voice-phone-live.js');
+    liveTiming.endGraceMs = 20;
+    await t.api.put('/api/voice-ai/settings', { mode: 'always' });
+    t.app.services.chatLiveWs = (url: string) => {
+      const g = new GemSock(url);
+      gems.push(g);
+      return g;
+    };
+  });
+  beforeEach(() => {
+    gems.length = 0;
+  });
+
+  it('stays with Twilio’s voice (and says why) while there is no Gemini connection', async () => {
+    await setVoice({ phone: { engine: 'realtime' } });
+    const sid = callSid(40);
+    const r = await inbound(sid);
+    expect(r.text).toContain('<Gather input="speech"');
+    expect(session(sid).actions.find((a: any) => a.type === 'voice_fallback').detail).toMatch(/Gemini/);
+    expect((await t.api.get('/api/voice/settings')).data.phone.plan).toMatchObject({ engine: 'realtime', transport: 'twilio' });
+  });
+
+  it('talks through one Gemini Live session: greeting, transcript, tools, goodbye and the TwiML that follows', async () => {
+    geminiId = (await t.api.post('/api/ai-connections', { provider: 'gemini', api_key: 'AIza-phone-live-test-1234567890', capabilities: ['audio_tts'] })).data.id;
+    await setVoice({ phone: { engine: 'realtime', live_voice: 'Kore' } });
+    expect((await t.api.get('/api/voice/settings')).data.phone.plan).toMatchObject({ engine: 'realtime', transport: 'realtime' });
+    const sid = callSid(41);
+    const twiml = (await inbound(sid)).text;
+    expect(twiml).toContain(`<Stream url="ws://localhost/hooks/twilio/live/${loc}">`);
+    const token = /name="token" value="([^"]+)"/.exec(twiml)![1];
+
+    const s = openStream(`/hooks/twilio/live/${loc}`);
+    await s.ready();
+    s.start(sid, { token });
+    await until(() => gems.length === 1 && gems[0].texts.length === 1);
+    const g = gems[0];
+    // The key goes only into the server-side URL; the setup carries the voice, the call's context and the allowed tools.
+    expect(g.url).toContain('key=AIza-phone-live-test-1234567890');
+    const setup = g.sent[0].setup;
+    expect(setup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe('Kore');
+    const system = setup.systemInstruction.parts[0].text;
+    expect(system).toContain('Guten Tag, Sie sprechen mit dem digitalen Assistenten von Testfirma');
+    expect(system).toContain('<anruf>');
+    const tools = setup.tools[0].functionDeclarations.map((f: any) => f.name);
+    expect(tools).toContain('take_message');
+    expect(tools).toContain('end_call');
+    expect(tools).not.toContain('none');
+    expect(g.texts[0]).toBe('[call connected]');
+
+    // Caller audio reaches Gemini as 16 kHz PCM; the model's 24 kHz audio reaches Twilio as µ-law.
+    for (let i = 0; i < 4; i++) s.send({ event: 'media', streamSid: STREAM_SID, media: { track: 'inbound', payload: Buffer.alloc(160, 0x40).toString('base64') } });
+    await until(() => g.sent.some((m) => m.realtimeInput?.audio));
+    g.push({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: Buffer.alloc(9600, 1).toString('base64') } }] }, outputTranscription: { text: 'Guten Tag, Sie sprechen mit dem digitalen Assistenten.' }, turnComplete: true } });
+    await until(() => s.audioBytes() > 1000);
+
+    g.push({ serverContent: { inputTranscription: { text: 'Bitte richten Sie aus, dass Max zurückrufen soll.' } } });
+    g.push({ toolCall: { functionCalls: [{ id: 't1', name: 'take_message', args: { message: 'Rückruf wegen Rechnung, heute ab 15 Uhr', first_name: 'Max', last_name: 'Muster' } }] } });
+    await until(() => g.sent.some((m) => m.toolResponse));
+    expect(g.sent.find((m) => m.toolResponse).toolResponse.functionResponses[0]).toMatchObject({ id: 't1', name: 'take_message', response: { ok: true } });
+    // An argument the classic path would refuse is refused here too.
+    g.push({ toolCall: { functionCalls: [{ id: 't2', name: 'book_appointment', args: { date: 'morgen', time: '10' } }] } });
+    await until(() => g.sent.filter((m) => m.toolResponse).length === 2);
+    expect(g.sent.filter((m) => m.toolResponse)[1].toolResponse.functionResponses[0].response.error).toBeTruthy();
+    g.push({ serverContent: { outputTranscription: { text: 'Ich habe es notiert, Max meldet sich.' }, turnComplete: true } });
+
+    g.push({ serverContent: { inputTranscription: { text: 'Danke, tschüss.' } } });
+    g.push({ serverContent: { outputTranscription: { text: 'Auf Wiederhören!' } } });
+    g.push({ toolCall: { functionCalls: [{ id: 't3', name: 'end_call', args: {} }] } });
+    await until(() => s.state.closed !== null);
+    expect(s.state.closed!.code).toBe(1000);
+    const next = await hook('voice-ai-stream-end', { CallSid: sid });
+    expect(next.text).toContain('<Hangup/>');
+    expect(next.text).not.toContain('<Say');
+    await flush();
+
+    const ses = session(sid);
+    expect(ses).toMatchObject({ status: 'ended', end_reason: 'agent' });
+    expect(ses.outcomes).toContain('message');
+    expect(ses.message).toContain('Rückruf wegen Rechnung');
+    // The greeting is in the transcript once; tool lines are spoken by the model, not added on top.
+    expect(ses.transcript.map((x: any) => `${x.role}: ${x.text}`)).toEqual([
+      'agent: Guten Tag, Sie sprechen mit dem digitalen Assistenten von Testfirma. Wie kann ich Ihnen helfen?',
+      'caller: Bitte richten Sie aus, dass Max zurückrufen soll.',
+      'agent: Ich habe es notiert, Max meldet sich.',
+      'caller: Danke, tschüss.',
+      'agent: Auf Wiederhören!',
+    ]);
+    const contact = t.app.db.get<any>('SELECT first_name, last_name FROM contacts WHERE id = ?', ses.contact_id);
+    expect(contact).toMatchObject({ first_name: 'Max', last_name: 'Muster' });
+    expect(t.app.db.get<any>('SELECT status FROM calls WHERE sid = ?', sid)!.status).toBe('completed');
+  });
+
+  it('carries on with Twilio’s voice when Gemini drops mid-call', async () => {
+    const sid = callSid(42);
+    const token = /name="token" value="([^"]+)"/.exec((await inbound(sid)).text)![1];
+    const s = openStream(`/hooks/twilio/live/${loc}`);
+    await s.ready();
+    s.start(sid, { token });
+    await until(() => gems.length === 1 && gems[0].texts.length === 1);
+    gems[0].push({ serverContent: { outputTranscription: { text: 'Guten Tag!' }, turnComplete: true } });
+    gems[0].readyState = 3;
+    gems[0].onclose?.({ code: 1011, reason: 'internal' });
+    await until(() => s.state.closed !== null);
+    const next = await hook('voice-ai-stream-end', { CallSid: sid });
+    expect(next.text).toContain('<Gather input="speech"');
+    expect(session(sid).actions.some((a: any) => a.type === 'voice_fallback')).toBe(true);
+    await t.api.del(`/api/ai-connections/${geminiId}`);
   });
 });
