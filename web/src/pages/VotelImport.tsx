@@ -88,6 +88,15 @@ export function VotelImport() {
       <p className="muted">
         {t('Holt Kontakte (mit Tags, eigenen Feldern und Notizen), Pipelines, Aufgaben und auf Wunsch deine KI-Agenten aus Votel in den aktuellen Sub-Account. Mehrfach ausführbar – neue Einträge kommen dazu, bekannte werden aktualisiert, nichts wird verdoppelt.')}
       </p>
+      {/* Websites are not in Votel's API: they come over by address (modules/site-copy.ts, docs/sites.md#copied-websites) */}
+      <div className="card" style={{ background: 'var(--bg)', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }} data-tour="votel-websites">
+        <p className="small" style={{ margin: 0, flex: '1 1 320px' }}>
+          <strong>{t('Websites')}</strong> · {t('Votel gibt Websites nicht über seine Schnittstelle heraus. Kopiere sie unter Websites → „Website kopieren“ (Adressen einmal einfügen); „Alle Kopien aktualisieren“ holt später alle Änderungen nach – ohne Doppelte.')}
+        </p>
+        <button className="btn small secondary" onClick={() => navigate('funnels')}>
+          {t('Zu den Websites')}
+        </button>
+      </div>
       {saved ? (
         <div className="card" style={{ background: 'var(--bg)' }}>
           <p style={{ marginTop: 0 }}>

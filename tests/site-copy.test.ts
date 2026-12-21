@@ -128,7 +128,10 @@ describe('copying a website', () => {
     const before = (await t.api.get('/api/funnels')).data.length;
     const job = await copy({ urls: [`${ORIGIN}/`] });
     expect(job.items[0]).toMatchObject({ status: 'done', updated: true, funnel_id: siteId });
-    expect((await t.api.get('/api/funnels')).data.length).toBe(before);
+    const list = (await t.api.get('/api/funnels')).data;
+    expect(list.length).toBe(before);
+    // the visits counted so far survive the update
+    expect(list.find((f: any) => f.id === siteId).views).toBe(2);
   });
 
   it('reports addresses without a website as failed, in the language of the app', async () => {

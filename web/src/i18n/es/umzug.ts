@@ -329,4 +329,7 @@ export default {
   "„Aus Votel aktualisieren“ holt mit derselben Auswahl wie beim letzten Mal, was in Votel neu oder geändert ist – ohne Doppelte.": "«Actualizar desde Votel» usa la misma selección que la última vez y trae lo nuevo o cambiado en Votel, sin duplicados.",
   "Verbindung merken (Schlüssel verschlüsselt gespeichert)": "Recordar la conexión (la clave se guarda cifrada)",
   "Zu den KI-Agenten": "Ir a los agentes de IA",
+  "Websites": "Sitios web",
+  "Votel gibt Websites nicht über seine Schnittstelle heraus. Kopiere sie unter Websites → „Website kopieren“ (Adressen einmal einfügen); „Alle Kopien aktualisieren“ holt später alle Änderungen nach – ohne Doppelte.": "Votel no entrega los sitios web por su API. Cópialos en Sitios web → «Copiar sitio web» (pega las direcciones una vez); «Actualizar todas las copias» trae los cambios posteriores, sin duplicados.",
+  "Zu den Websites": "Ir a Sitios web",
 } satisfies Catalog;

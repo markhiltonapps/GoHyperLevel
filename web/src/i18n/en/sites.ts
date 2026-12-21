@@ -968,7 +968,6 @@ export default {
   "Bild gespeichert: {path}": "Image saved: {path}",
   "Bild hochgeladen": "Image uploaded",
   "Bilder": "Images",
-  "Bis zu 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.": "Up to 60 pages and 500 files per website. Only copy websites you own or are allowed to use.",
   "Bitte mindestens eine Adresse angeben": "Please enter at least one address",
   "Code": "Code",
   "Code & Bilder": "Code & images",
@@ -1050,4 +1049,10 @@ export default {
   "Als Karten anzeigen": "Show as cards",
   "Karten": "Cards",
   "Als Liste anzeigen": "Show as a list",
+  "Alle {n} kopierten Websites neu von ihren Originalen holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.": {"one": "Fetch the copied website again from its original? Changes you made to it here will be replaced.", "other": "Fetch all {n} copied websites again from their originals? Changes you made to them here will be replaced."},
+  "Holt jede kopierte Website noch einmal von ihrer Originaladresse – neue Inhalte kommen dazu, ohne doppelte Websites": "Fetches every copied website again from its original address – new content comes in, without duplicate websites",
+  "Alle Kopien aktualisieren": "Update all copies",
+  "Kopien vom Original aktualisieren": "Update copies from the originals",
+  "Bis zu 200 Adressen auf einmal, 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.": "Up to 200 addresses at once, 60 pages and 500 files per website. Only copy websites you own or are allowed to use.",
+  "{done} von {n} Websites aktualisiert": "{done} of {n} websites updated",
 } satisfies Catalog;

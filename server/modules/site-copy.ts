@@ -30,7 +30,7 @@ const MAX_PAGES = 60;
 const MAX_FILES = 500;
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const MAX_SITE_BYTES = 200 * 1024 * 1024;
-const MAX_URLS = 60;
+const MAX_URLS = 200;
 const VERSIONS_KEPT = 30;
 const AI_MAX_CHARS = 300_000;
 
@@ -607,7 +607,9 @@ export const siteCopyModule: Module = {
             f = existing;
             const settings = { ...existing.settings, ...chat, copied_at: now() };
             db.run('UPDATE funnels SET settings = ?, updated_at = ? WHERE id = ?', JSON.stringify(settings), now(), f.id);
-            db.run('DELETE FROM site_files WHERE funnel_id = ?', f.id);
+            // Files gone from the original go; the rest are overwritten in place (writeFile upserts), so visit counts stay.
+            const keep = new Set(res.files.map((x) => x.path));
+            for (const old of db.all<{ path: string }>('SELECT path FROM site_files WHERE funnel_id = ?', f.id)) if (!keep.has(old.path)) db.run('DELETE FROM site_files WHERE funnel_id = ? AND path = ?', f.id, old.path);
             item.updated = true;
           } else {
             const name = siteName(res.title, host);

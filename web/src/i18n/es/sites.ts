@@ -968,7 +968,6 @@ export default {
   "Bild gespeichert: {path}": "Imagen guardada: {path}",
   "Bild hochgeladen": "Imagen subida",
   "Bilder": "Imágenes",
-  "Bis zu 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.": "Hasta 60 páginas y 500 archivos por sitio. Copia solo sitios que te pertenezcan o que puedas usar.",
   "Bitte mindestens eine Adresse angeben": "Indica al menos una dirección",
   "Code": "Código",
   "Code & Bilder": "Código e imágenes",
@@ -1050,4 +1049,10 @@ export default {
   "Als Karten anzeigen": "Mostrar como tarjetas",
   "Karten": "Tarjetas",
   "Als Liste anzeigen": "Mostrar como lista",
+  "Alle {n} kopierten Websites neu von ihren Originalen holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.": {"one": "¿Volver a traer el sitio web copiado desde su original? Los cambios que le hiciste aquí se reemplazarán.", "other": "¿Volver a traer los {n} sitios web copiados desde sus originales? Los cambios que les hiciste aquí se reemplazarán."},
+  "Holt jede kopierte Website noch einmal von ihrer Originaladresse – neue Inhalte kommen dazu, ohne doppelte Websites": "Vuelve a traer cada sitio web copiado desde su dirección original: llega el contenido nuevo, sin sitios duplicados",
+  "Alle Kopien aktualisieren": "Actualizar todas las copias",
+  "Kopien vom Original aktualisieren": "Actualizar copias desde los originales",
+  "Bis zu 200 Adressen auf einmal, 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.": "Hasta 200 direcciones a la vez, 60 páginas y 500 archivos por sitio. Copia solo sitios web que te pertenezcan o que puedas usar.",
+  "{done} von {n} Websites aktualisiert": "{done} de {n} sitios web actualizados",
 } satisfies Catalog;

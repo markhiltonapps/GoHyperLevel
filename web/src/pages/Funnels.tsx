@@ -344,7 +344,8 @@ export function Funnels() {
   const [sort, setSort] = useState('updated');
   const [view, setViewState] = useState(() => localStorage.getItem('pghl.sites.view') === 'list' ? 'list' : 'grid');
   const setView = (v: string) => (setViewState(v), localStorage.setItem('pghl.sites.view', v));
-  const [create, setCreate] = useState<null | 'menu' | 'blank' | 'copy'>(null);
+  const [create, setCreate] = useState<null | 'menu' | 'blank' | 'copy' | 'refresh'>(null);
+  const [refreshUrls, setRefreshUrls] = useState<string[]>([]);
   const [gallery, setGallery] = useState(false);
   const [aiCreate, setAiCreate] = useState(false);
   const [naming, setNaming] = useState<null | { id?: string; name: string }>(null);
@@ -352,6 +353,14 @@ export function Funnels() {
   const [f, setF] = useState({ name: '', kind: 'website', template: 'website' });
 
   const all = list.data ?? [];
+  // "Update all copies": every copied website (in the open folder) fetched again from its original address
+  const copiedFrom = (xs: any[]) => [...new Set(xs.filter((x) => x.kind === 'static' && x.settings?.copied_from).map((x) => String(x.settings.copied_from)))];
+  const refreshAll = async (urls: string[]) => {
+    if (!urls.length) return;
+    if (!(await confirmAsk(t.plural(urls.length, { one: 'Die kopierte Website neu vom Original holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.', other: 'Alle {n} kopierten Websites neu von ihren Originalen holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.' })))) return;
+    setRefreshUrls(urls);
+    setCreate('refresh');
+  };
   // A folder that was deleted elsewhere: back to all.
   const curFolder = folder && folder !== 'none' && !folders.some((x) => x.id === folder) && folderList.data ? null : folder;
   const inFolder = (x: any) => (curFolder === null ? true : curFolder === 'none' ? !x.folder_id : x.folder_id === curFolder);
@@ -460,6 +469,11 @@ export function Funnels() {
           />
         </Later>
       )}
+      {create === 'refresh' && (
+        <Later>
+          <CopySiteModal folders={folders} refresh={refreshUrls} onClose={() => (setCreate(null), list.reload())} onDone={list.reload} />
+        </Later>
+      )}
       {create === 'copy' && (
         <Later>
           <CopySiteModal folders={folders} folder={curFolder && curFolder !== 'none' ? curFolder : ''} onClose={() => (setCreate(null), list.reload())} onDone={list.reload} />
@@ -509,6 +523,11 @@ export function Funnels() {
                   {t('Ordner löschen')}
                 </button>
               </span>
+            )}
+            {copiedFrom(all.filter(inFolder)).length > 0 && (
+              <button className="btn small secondary" data-tour="funnels-refresh" onClick={() => void refreshAll(copiedFrom(all.filter(inFolder)))} title={t('Holt jede kopierte Website noch einmal von ihrer Originaladresse – neue Inhalte kommen dazu, ohne doppelte Websites')}>
+                <Icon name="refresh" size={14} /> {t('Alle Kopien aktualisieren')}
+              </button>
             )}
             <span className="ab-viewswitch" role="group" aria-label={t('Ansicht')}>
               <button className={view === 'grid' ? 'cur' : ''} onClick={() => setView('grid')} aria-pressed={view === 'grid'} title={t('Als Karten anzeigen')}>

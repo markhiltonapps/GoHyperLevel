@@ -54,9 +54,13 @@ interface CopyJob {
 }
 
 /** Copy one or more websites by address; shows the progress of this job until every site is copied. */
-export function CopySiteModal({ folders, folder, onClose, onDone }: { folders: { id: string; name: string }[]; folder?: string | null; onClose: () => void; onDone: () => void }) {
+/**
+ * Copy websites by address. With `refresh` (the "Update all copies" button) it starts right away with the addresses of the
+ * copies – the server matches each address to its copy and replaces that copy's files (docs/sites.md#copied-websites).
+ */
+export function CopySiteModal({ folders, folder, refresh, onClose, onDone }: { folders: { id: string; name: string }[]; folder?: string | null; refresh?: string[]; onClose: () => void; onDone: () => void }) {
   const t = useT('sites');
-  const [urls, setUrls] = useState('');
+  const [urls, setUrls] = useState((refresh ?? []).join('\n'));
   const [folderId, setFolderId] = useState(folder || '');
   const [replaceChat, setReplaceChat] = useState(true);
   const [job, setJob] = useState<CopyJob | null>(null);
@@ -83,6 +87,10 @@ export function CopySiteModal({ folders, folder, onClose, onDone }: { folders: {
     const r = await act(() => api.post<CopyJob>('/api/site-copy', { urls: list, folder_id: folderId || null, replace_chat: replaceChat }));
     if (r) setJob(r);
   };
+  useEffect(() => {
+    if (refresh?.length) void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when opened for a refresh
+  }, []);
 
   const done = job?.items.filter((i) => i.status === 'done').length ?? 0;
   const status = (i: CopyItem) =>
@@ -90,7 +98,7 @@ export function CopySiteModal({ folders, folder, onClose, onDone }: { folders: {
 
   return (
     <Modal
-      title={t('Bestehende Website kopieren')}
+      title={refresh ? t('Kopien vom Original aktualisieren') : t('Bestehende Website kopieren')}
       onClose={onClose}
       wide
       footer={
@@ -119,12 +127,12 @@ export function CopySiteModal({ folders, folder, onClose, onDone }: { folders: {
             </Field>
           )}
           <Check checked={replaceChat} onChange={setReplaceChat} label={t('Das Chat-Widget der alten Plattform durch meinen KI-Agenten ersetzen')} />
-          <p className="muted small">{t('Bis zu 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.')}</p>
+          <p className="muted small">{t('Bis zu 200 Adressen auf einmal, 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.')}</p>
         </>
       ) : (
         <>
           <p style={{ marginTop: 0 }}>
-            <strong>{t('{done} von {n} Websites kopiert', { done, n: job.items.length })}</strong>
+            <strong>{refresh ? t('{done} von {n} Websites aktualisiert', { done, n: job.items.length }) : t('{done} von {n} Websites kopiert', { done, n: job.items.length })}</strong>
             {running && <span className="muted"> · {t('Du kannst dieses Fenster schließen, das Kopieren läuft weiter.')}</span>}
           </p>
           <div className="sl-copy-list">
