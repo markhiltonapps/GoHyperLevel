@@ -2,6 +2,7 @@ import type { App } from '../core/app.js';
 import { id, now } from '../core/util.js';
 import { upsertContact } from './contacts.js';
 import { safeFetch } from './net.js';
+import { luminance } from './form-themes.js';
 
 /**
  * Pulls a Votel.ai account (or a white-label copy of it) into a sub-account: custom fields, contacts with their notes,
@@ -530,7 +531,7 @@ export async function importFromVotel(
             title: s(widget.title ?? widget.headerTitle, 60) || `Talk to ${botName}`.slice(0, 60),
             greeting,
             voice_lang: /^[a-z]{2}(-[A-Za-z]{2})?$/.test(lang) ? lang : '',
-            color: /^#[0-9a-f]{6}$/i.test(color) ? color : '',
+            color: /^#[0-9a-f]{6}$/i.test(color) && luminance(color) <= 0.6 ? color : '', // a white widget colour would hide the chat's header and buttons
             use_site_pages: true,
             use_faq_blocks: true,
             use_project_profile: !opts.forSite,

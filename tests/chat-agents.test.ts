@@ -66,6 +66,18 @@ describe('website AI agents', () => {
     expect((await t.api.post('/api/chat-agents', { name: 'x', color: 'red' })).status).toBe(400);
   });
 
+  it('never draws the chat in a colour too light to read (a white imported widget colour), and the launcher is the orb pill', async () => {
+    expect((await t.api.patch(`/api/chat-agents/${a2.id}`, { color: '#ffffff' })).status).toBe(200);
+    const frame = await (await t.api.raw(`/chat/${loc()}/frame?ag=${a2.id}`)).text();
+    expect(frame).toContain('--brand: #2563eb');
+    expect(frame).not.toContain('--brand: #ffffff');
+    const js = await (await t.api.raw(`/chat/${loc()}/widget.js?agent=${a2.id}`)).text();
+    expect(js).toContain('attachShadow');
+    expect(js).toMatch(/Chat with us|Chat mit uns/);
+    expect(js).not.toContain('color:#ffffff');
+    expect((await t.api.patch(`/api/chat-agents/${a2.id}`, { color: '' })).status).toBe(200);
+  });
+
   it('puts each agent on its own website; the page loads that agent', async () => {
     expect((await t.api.post(`/api/chat-agents/${a1.id}/site`, { site: keystone.slug })).data).toMatchObject({ ok: true, site: keystone.id });
     expect((await t.api.post(`/api/chat-agents/${a2.id}/site`, { site: 'Maple Court' })).status).toBe(200);

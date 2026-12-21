@@ -12,6 +12,7 @@ import { getOrCreateConversation, notifyTeam } from '../services/messaging.js';
 import { MAX_TTS_CHARS, asHttp, loadVoiceSettings, peekConnection, synthesize, transcribe } from '../services/voice-engine.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { installChatLive } from './livechat-live.js';
+import { contrast, luminance } from '../services/form-themes.js';
 
 /**
  * Live chat for any website: a bubble (widget.js) opens a small chat window (an iframe from this
@@ -151,6 +152,8 @@ export const livechatModule: Module = {
       chat.voice_lang = langOf(chat.voice_lang);
       const agent = agentOf(locId, agentId);
       if (agent) Object.assign(chat, { enabled: agent.enabled, voice: agent.voice, title: agent.title || chat.title, greeting: agent.greeting || chat.greeting, color: agent.color || chat.color, voice_lang: langOf(agent.voice_lang) || chat.voice_lang });
+      // A colour too light to carry white text (an imported widget's white, say) would make the header, buttons and the bubble vanish.
+      if (!/^#[0-9a-f]{6}$/i.test(String(chat.color)) || luminance(String(chat.color)) > 0.6) chat.color = '#2563eb';
       return { loc, chat, lang, agent };
     };
     /** Which of the sub-account's own speech providers are set up (Einstellungen → Stimme / KI-Anbieter). */
@@ -178,17 +181,40 @@ export const livechatModule: Module = {
     router.get('/chat/:loc/widget.js', 'public', (ctx) => {
       const s = settingsOf(ctx.params.loc, ctx.query.get('agent'));
       if (!s || !s.chat.enabled) return text('/* chat off */', 'text/javascript; charset=utf-8');
-      const color = /^#[0-9a-f]{6}$/i.test(s.chat.color) ? s.chat.color : '#2563eb';
-      const [openL, closeL] = s.lang === 'en' ? ['Open chat', 'Close chat'] : ['Chat öffnen', 'Chat schließen'];
+      const [openL, closeL, pillL, closeShort] = s.lang === 'en' ? ['Open chat', 'Close chat', 'Chat with us', 'Close'] : ['Chat öffnen', 'Chat schließen', 'Chat mit uns', 'Schließen'];
+      // The launcher: a pill with a glowing, slowly turning orb (like the assistant orb in the app) to draw the eye. It lives in a
+      // shadow root, so the page's own styles can neither hide nor restyle it; the chat window stays a plain iframe.
+      // The label carries the chat's colour when it reads well on the white pill.
+      const ink = contrast(s.chat.color, '#ffffff') >= 3 ? s.chat.color : '#0f172a';
+      const css =
+        ':host{all:initial}' +
+        'button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;height:62px;padding:6px 22px 6px 6px;border-radius:999px;background:#fff;color:' + ink + ';' +
+        'font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(2,6,23,.28),0 0 0 1px rgba(15,23,42,.06);animation:fl 5s ease-in-out infinite;transition:transform .15s}' +
+        'button:hover{transform:scale(1.04)}button:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}' +
+        '.o{position:relative;width:50px;height:50px;border-radius:50%;flex:none;overflow:hidden;background:radial-gradient(circle at 32% 28%,#e0fbff 0%,#67e8f9 18%,#06b6d4 42%,#0e7490 68%,#0b1d3a 100%);' +
+        'box-shadow:0 0 18px rgba(34,211,238,.6),inset -6px -8px 14px rgba(2,6,23,.45),inset 5px 6px 12px rgba(255,255,255,.45);animation:gl 2.6s ease-in-out infinite}' +
+        '.s{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 20%,rgba(255,255,255,.6) 28%,transparent 36% 60%,rgba(165,243,252,.55) 70%,transparent 80%);' +
+        '-webkit-mask:radial-gradient(circle,transparent 30%,#000 34%,#000 70%,transparent 74%);mask:radial-gradient(circle,transparent 30%,#000 34%,#000 70%,transparent 74%);animation:sp 6s linear infinite}' +
+        '.d{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 65% 30%,rgba(255,255,255,.8) 0 1.2px,transparent 1.8px),' +
+        'radial-gradient(circle at 55% 68%,rgba(255,255,255,.85) 0 1.4px,transparent 2px),radial-gradient(circle at 38% 72%,rgba(165,243,252,.9) 0 1.2px,transparent 1.8px),radial-gradient(circle at 72% 55%,rgba(165,243,252,.9) 0 1.3px,transparent 1.9px);animation:sp 9s linear infinite reverse}' +
+        '.o::after{content:"";position:absolute;top:7px;left:11px;width:15px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);filter:blur(2px);transform:rotate(-25deg)}' +
+        '.x{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-size:20px;font-weight:700;text-shadow:0 1px 2px rgba(2,6,23,.6)}' +
+        'button[aria-expanded=true] .x{display:grid}button[aria-expanded=true] .d{display:none}' +
+        '@keyframes fl{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes sp{to{rotate:360deg}}' +
+        '@keyframes gl{0%,100%{box-shadow:0 0 14px rgba(34,211,238,.5),inset -6px -8px 14px rgba(2,6,23,.45),inset 5px 6px 12px rgba(255,255,255,.45)}50%{box-shadow:0 0 26px rgba(34,211,238,.9),0 0 44px rgba(59,130,246,.35),inset -6px -8px 14px rgba(2,6,23,.45),inset 5px 6px 12px rgba(255,255,255,.45)}}' +
+        '@media (max-width:480px){.l{display:none}button{padding:6px}}' +
+        '@media (prefers-reduced-motion:reduce){button,.o,.s,.d{animation:none}}';
       const js = `(function(){if(window.__pghlChat)return;window.__pghlChat=1;
 var cur=document.currentScript,base=cur?new URL(cur.src).origin:location.origin,loc=${jsonForScript(ctx.params.loc)},ag=${jsonForScript(s.agent?.id ?? '')};
-var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',${jsonForScript(openL)});b.setAttribute('aria-expanded','false');b.innerHTML='💬';
-b.style.cssText='position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:${color};color:#fff;font-size:26px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:2147483646';
+var h=document.createElement('div');h.style.cssText='position:fixed;right:20px;bottom:20px;z-index:2147483646';
+var root=h.attachShadow?h.attachShadow({mode:'open'}):h;
+root.innerHTML='<style>'+${jsonForScript(css)}+'</style><button type="button" aria-expanded="false"><span class="o" aria-hidden="true"><span class="s"></span><span class="d"></span><span class="x">\\u2715</span></span><span class="l"></span></button>';
+var b=root.querySelector('button'),l=root.querySelector('.l');l.textContent=${jsonForScript(pillL)};b.setAttribute('aria-label',${jsonForScript(openL)});
 var f=document.createElement('iframe');f.title='Chat';f.setAttribute('allow','microphone; autoplay');
 var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+encodeURIComponent(location.href)+'&a='+encodeURIComponent(window.pghlAttr||'')+'&r='+encodeURIComponent(document.referrer||'')+'&l='+encodeURIComponent(document.documentElement.lang||'')+(ag?'&ag='+encodeURIComponent(ag):'')};
-f.style.cssText='position:fixed;right:20px;bottom:90px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
-b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';b.innerHTML=open?'✕':'💬';b.setAttribute('aria-label',open?${jsonForScript(closeL)}:${jsonForScript(openL)});b.setAttribute('aria-expanded',String(open))};
-document.body.appendChild(f);document.body.appendChild(b);})();`;
+f.style.cssText='position:fixed;right:20px;bottom:96px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 130px);border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
+b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';l.textContent=open?${jsonForScript(closeShort)}:${jsonForScript(pillL)};b.setAttribute('aria-label',open?${jsonForScript(closeL)}:${jsonForScript(openL)});b.setAttribute('aria-expanded',String(open))};
+document.body.appendChild(f);document.body.appendChild(h);})();`;
       const r = text(js, 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=300';
       return r;

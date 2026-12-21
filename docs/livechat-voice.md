@@ -73,7 +73,10 @@ with a key). The sub-account's own bot is the **main agent**: it answers on ever
 
     *Default* keeps the sub-account's voice. Chat title, color and folder are here too.
   - **Website widgets** – the websites it is on, *Put on a website*, *Remove* (back to the main agent) and the embed code for
-    any outside website (`widget.js?agent=<id>`).
+    any outside website (`widget.js?agent=<id>`). On the page the chat opens from a white *Chat with us* pill with a glowing,
+    slowly turning orb (still for visitors who turn motion off); it sits in its own shadow root, so the page's styles cannot hide
+    it. The label takes the chat color when that reads well on white. A color too light for white text (an imported white widget
+    color, say) is replaced by the default blue, so the header and *Tap to start talking* never disappear.
 - **Test before it goes live:** the builder's test panel answers with the same knowledge, prompt and voice as on the agent's
   websites; nothing is stored, no contact is created, it works while the agent is still off, and unsaved changes are saved
   first. Three tabs:
