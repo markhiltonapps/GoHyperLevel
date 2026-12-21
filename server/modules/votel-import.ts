@@ -2,7 +2,7 @@ import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, str } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { openSecret, sealSecret } from '../core/secrets.js';
-import { VOTEL_PARTS, VotelClient, VotelError, importFromVotel, probeVotel, votelHost, type VotelPart, type VotelProgress } from '../services/votel-import.js';
+import { VOTEL_PARTS, VotelClient, VotelError, importFromVotel, listVotelAgents, probeVotel, votelHost, type VotelPart, type VotelProgress } from '../services/votel-import.js';
 
 interface Job {
   id: string;
@@ -74,6 +74,29 @@ export const votelImportModule: Module = {
       const c = conn(locId);
       if (!c) throw bad('Bitte den geheimen API-Schlüssel eintragen');
       return new VotelClient(c.host, openSecret(app, c.key_sealed), votelTest.fetch, votelTest.pauseMs);
+    };
+
+    /**
+     * The local agent for a Votel agent that sits on a copied website (modules/site-copy.ts): the one imported before, or – with
+     * the sub-account's saved connection – that single agent imported now. Read-only towards Votel. undefined: no connection,
+     * or the agent is not in the account (any more).
+     */
+    const agentLists = new Map<string, { at: number; list: any[] }>();
+    app.services.votelSiteAgent = async (locId: string, extId: string): Promise<string | undefined> => {
+      const mapped = () => db.get<{ local_id: string }>("SELECT local_id FROM votel_import_map WHERE location_id = ? AND kind = 'chat_agent' AND ext_id = ?", locId, extId)?.local_id;
+      const known = mapped();
+      if (known) return known;
+      const c = conn(locId);
+      if (!c) return undefined;
+      const client = new VotelClient(c.host, openSecret(app, c.key_sealed), votelTest.fetch, votelTest.pauseMs);
+      let cached = agentLists.get(locId);
+      if (!cached || Date.now() - cached.at > 10 * 60_000) {
+        cached = { at: Date.now(), list: await listVotelAgents(client) };
+        agentLists.set(locId, cached);
+      }
+      if (!cached.list.some((a) => String(a?.agent_id ?? a?.id) === extId)) return undefined;
+      await importFromVotel(app, locId, client, { parts: ['agent'], agentIds: [extId], agentList: cached.list, forSite: true });
+      return mapped();
     };
 
     router.get('/api/import/votel/connection', 'location', (ctx) => connOut(ctx.locationId));

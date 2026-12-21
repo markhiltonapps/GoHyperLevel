@@ -96,7 +96,13 @@ describe('copying a website', () => {
     const list = (await t.api.get('/api/funnels')).data;
     const site = list.find((f: any) => f.id === siteId);
     expect(site).toMatchObject({ kind: 'static', folder_id: folderId, pages: 3 });
-    expect(site.settings).toMatchObject({ copied_from: `${ORIGIN}/`, chat_widget: true });
+    expect(site.settings).toMatchObject({ copied_from: `${ORIGIN}/`, chat_widget: true, source_agent_id: 'ext-agent-123456' });
+    // the old platform's agent is not here (no saved connection): the site gets an agent of its own, made from its text –
+    // never the sub-account's main agent, which knows other businesses' pages
+    const agents = (await t.api.get('/api/chat-agents')).data;
+    const own = agents.agents.find((a: any) => a.id === site.settings.chat_agent_id);
+    expect(own).toMatchObject({ name: 'Sunny Dental – website', use_project_profile: false, use_site_pages: false });
+    expect(own.facts).toContain('About');
   });
 
   it('serves the copy under /p/<site> with prefixed paths, counts visits but not thumbnails', async () => {
@@ -105,7 +111,7 @@ describe('copying a website', () => {
     const html = await page.text();
     expect(html).toContain(`href="/p/${slug}/about"`);
     expect(html).toContain(`src="/p/${slug}/hero.webp"`);
-    expect(html).toMatch(/<script src="\/chat\/[^"]+\/widget\.js" async><\/script><\/body>/);
+    expect(html).toMatch(/<script src="\/chat\/[^"]+\/widget\.js\?agent=[^"]+" async><\/script><\/body>/);
     expect(page.headers.get('content-security-policy')).toMatch(/sandbox/);
 
     const about = await t.api.raw(`/p/${slug}/about`);
@@ -126,12 +132,24 @@ describe('copying a website', () => {
 
   it('copying the same address again updates the copy instead of adding a second site', async () => {
     const before = (await t.api.get('/api/funnels')).data.length;
+    const agentsBefore = (await t.api.get('/api/chat-agents')).data;
     const job = await copy({ urls: [`${ORIGIN}/`] });
     expect(job.items[0]).toMatchObject({ status: 'done', updated: true, funnel_id: siteId });
+    // the copy keeps its agent instead of making another one
+    expect((await t.api.get('/api/chat-agents')).data.agents.length).toBe(agentsBefore.agents.length);
     const list = (await t.api.get('/api/funnels')).data;
     expect(list.length).toBe(before);
     // the visits counted so far survive the update
     expect(list.find((f: any) => f.id === siteId).views).toBe(2);
+  });
+
+  it('uses the agent imported from the old platform when there is one', async () => {
+    const mine = (await t.api.post('/api/chat-agents', { name: 'Sunny Dental (imported)' })).data;
+    t.app.db.run("INSERT INTO votel_import_map (location_id, kind, ext_id, local_id, updated_at) VALUES (?, 'chat_agent', 'ext-agent-123456', ?, ?)", t.api.location, mine.id, new Date().toISOString());
+    await copy({ urls: [`${ORIGIN}/`] });
+    const site = (await t.api.get('/api/funnels')).data.find((f: any) => f.id === siteId);
+    expect(site.settings.chat_agent_id).toBe(mine.id);
+    expect(await (await t.api.raw(`/p/${slug}`)).text()).toContain(`widget.js?agent=${mine.id}`);
   });
 
   it('reports addresses without a website as failed, in the language of the app', async () => {

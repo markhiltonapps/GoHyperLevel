@@ -242,7 +242,12 @@ export async function importFromVotel(
   app: App,
   locationId: string,
   client: VotelClient,
-  opts: { parts: VotelPart[]; agentIds?: string[] | 'all'; agentId?: string },
+  /**
+   * agentList: an already fetched agent list (one site after another asks for its own agent).
+   * forSite: the agent answers for one copied website – the sub-account's company profile is left out, since a sub-account
+   * may hold many businesses' sites (docs/sites.md#copied-websites).
+   */
+  opts: { parts: VotelPart[]; agentIds?: string[] | 'all'; agentId?: string; agentList?: any[]; forSite?: boolean },
   progress: VotelProgress = { part: '', done: 0, log: [], counts: {} },
 ) {
   const db = app.db;
@@ -481,7 +486,7 @@ export async function importFromVotel(
       const agents = app.services.chatAgents as import('../modules/chat-agents.js').ChatAgentsService | undefined;
       const bot = app.services.aiChatBot as { ready: (l: string) => boolean } | undefined;
       if (!agents) throw new Error('website AI agents are missing in this installation');
-      const all = await listVotelAgents(client);
+      const all = opts.agentList ?? (await listVotelAgents(client));
       const pick = wantedAgents === 'all' ? all.filter((a) => !agentInfo(a).preview) : all.filter((a) => wantedAgents.includes(String(a?.agent_id ?? a?.id)));
       if (!pick.length) throw new Error('agent not found in this Votel account');
       progress.total = pick.length;
@@ -528,7 +533,7 @@ export async function importFromVotel(
             color: /^#[0-9a-f]{6}$/i.test(color) ? color : '',
             use_site_pages: true,
             use_faq_blocks: true,
-            use_project_profile: true,
+            use_project_profile: !opts.forSite,
             source: 'votel',
           };
           const known = mapped('chat_agent', info.id);

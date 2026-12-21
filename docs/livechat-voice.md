@@ -178,7 +178,7 @@ Gemini Live is billed by Google per token on the connection's key.
 ## Websites-only address (`PGHL_SITES_URL`)
 
 Sites without a domain of their own (demos for prospects, for example) can live on a second hostname of the same app, set as
-`PGHL_SITES_URL` (e.g. `https://hyperlevel-sites-production.up.railway.app`). There:
+`PGHL_SITES_URL` (e.g. `https://neatoos-sites-production.up.railway.app`). There:
 
 - **nobody signs in**: the app's session cookie and API keys are ignored, a session is never set, and only website paths are
   served – `/p/…`, `/chat/…`, forms and booking pages, uploads, `/api/public/…`, `/api/site-unlock` and the realtime voice

@@ -577,12 +577,74 @@ export const siteCopyModule: Module = {
 
     // --- copying -------------------------------------------------------------------------------------------------------------
     /** The local agent for an agent id of the platform the site came from, if the agents were imported from there. */
-    const localAgent = (locationId: string, ext?: string) => {
-      if (!ext) return undefined;
+    /** Readable text of a copied site's pages (index first) – the knowledge of an agent made for the site. */
+    const siteText = (files: { path: string; type: string; body: Buffer }[], max = 15_000) => {
+      const pages = files.filter((f) => f.type.startsWith('text/html')).sort((x, y) => (x.path === '/index.html' ? -1 : y.path === '/index.html' ? 1 : x.path.localeCompare(y.path)));
+      const out: string[] = [];
+      let used = 0;
+      for (const p of pages) {
+        const text = p.body
+          .toString('utf8')
+          .replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, ' ')
+          .replace(/<!--[\s\S]*?-->/g, ' ')
+          .replace(/<br\s*\/?>|<\/(p|div|h[1-6]|li|section|tr)>/gi, '\n')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&nbsp;/g, ' ')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;|&apos;/g, "'")
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/[ \t\f\v\r]+/g, ' ')
+          .replace(/\s*\n\s*/g, '\n')
+          .trim();
+        if (!text) continue;
+        const part = `## Page ${p.path.replace(/\/index\.html$/, '/') || '/'}\n${text}`.slice(0, max - used);
+        out.push(part);
+        used += part.length + 2;
+        if (used >= max) break;
+      }
+      return out.join('\n\n');
+    };
+    type Agents = import('./chat-agents.js').ChatAgentsService;
+    /**
+     * The AI agent a copied site talks to. Only sites that carried another platform's chat with an agent of their own get one:
+     * (1) the agent imported from that platform before, or imported now over the sub-account's saved connection
+     * (`app.services.votelSiteAgent`); (2) the agent this copy had already, if it still exists; (3) a new agent made from the
+     * site's own text. Never the sub-account's main agent – a sub-account may hold many businesses' sites, and the main agent
+     * knows the sub-account's own pages (a dentist's agent answering on an electrician's site).
+     */
+    const siteAgent = async (locId: string, res: CopyResult, name: string, existing: any): Promise<string | undefined> => {
+      if (!res.chatRemoved || !res.agentId) return undefined;
+      const agents = app.services.chatAgents as Agents | undefined;
+      if (!agents) return undefined;
+      const valid = (aid?: string) => (aid && agents.get(locId, aid) ? aid : undefined);
+      const fromPlatform = app.services.votelSiteAgent as ((l: string, ext: string) => Promise<string | undefined>) | undefined;
+      const imported = valid(await fromPlatform?.(locId, res.agentId).catch(() => undefined));
+      if (imported) return imported;
+      const had = valid(existing?.settings?.chat_agent_id);
+      const facts = siteText(res.files);
+      const input = {
+        name: `${name} – website`.slice(0, 120),
+        assistant_name: 'Assistant',
+        persona: `You are the website assistant of ${name}. Answer visitors' questions about ${name} only, using the facts below (the text of its website). If something is not in the facts, say you are not sure and offer to pass the question on. Never talk about other businesses.`,
+        facts,
+        enabled: true,
+        voice: true,
+        use_site_pages: false,
+        use_faq_blocks: false,
+        use_project_profile: false,
+        source: 'site-copy',
+      };
       try {
-        return db.get<{ local_id: string }>("SELECT local_id FROM votel_import_map WHERE location_id = ? AND kind = 'chat_agent' AND ext_id = ?", locationId, ext)?.local_id;
+        if (had) {
+          // a copy's own agent follows the site's text; an agent the person picked or wrote stays untouched
+          if (agents.get(locId, had)?.source === 'site-copy') agents.save(locId, { facts }, had);
+          return had;
+        }
+        return agents.save(locId, input).id;
       } catch {
-        return undefined;
+        return undefined; // e.g. the plan's agent limit – the site keeps the chat of the sub-account
       }
     };
 
@@ -599,8 +661,8 @@ export const siteCopyModule: Module = {
         });
         const host = new URL(item.url).hostname;
         const existing = parseJson(db.get("SELECT * FROM funnels WHERE location_id = ? AND kind = 'static' AND json_extract(settings, '$.copied_from') = ?", job.location_id, item.url), ['settings']);
-        const agent = localAgent(job.location_id, res.agentId);
-        const chat = res.chatRemoved ? { chat_widget: true, ...(agent ? { chat_agent_id: agent } : {}) } : {};
+        const agent = await siteAgent(job.location_id, res, existing?.name ?? siteName(res.title, host), existing);
+        const chat = res.chatRemoved ? { chat_widget: true, ...(agent ? { chat_agent_id: agent } : {}), ...(res.agentId ? { source_agent_id: res.agentId } : {}) } : {};
         let f: any;
         db.tx(() => {
           if (existing) {

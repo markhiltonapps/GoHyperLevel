@@ -216,6 +216,22 @@ describe('Votel.ai import', () => {
     expect((await t.api.del('/api/import/votel/connection')).data).toEqual({ connected: false });
   });
 
+  it('imports one agent on demand for a copied website, without the company profile', async () => {
+    const loc = t.api.location;
+    const svc = (t.app.services as any).votelSiteAgent as (l: string, id: string) => Promise<string | undefined>;
+    t.app.db.run("DELETE FROM votel_import_map WHERE location_id = ? AND kind = 'chat_agent'", loc);
+    expect(await svc(loc, 'A1')).toBeUndefined(); // no saved connection yet
+    expect((await t.api.put('/api/import/votel/connection', { api_key: KEY })).status).toBe(200);
+    expect(await svc(loc, 'NOPE')).toBeUndefined(); // not in the Votel account
+    const id = await svc(loc, 'A1');
+    expect(id).toBeTruthy();
+    const full = (await t.api.get(`/api/chat-agents/${id}`)).data;
+    expect(full).toMatchObject({ source: 'votel', use_project_profile: false });
+    expect(full.name).toContain('Pine Tree Lane');
+    expect(await svc(loc, 'A1')).toBe(id); // second call reuses the mapping
+    await t.api.del('/api/import/votel/connection');
+  });
+
   it('pages through long agent lists', async () => {
     const all = Array.from({ length: 250 }, (_, i) => ({ agent_id: `X${i}`, metadata: { name: `Agent ${i}` } }));
     const asked: any[] = [];
