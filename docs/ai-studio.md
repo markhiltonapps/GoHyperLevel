@@ -1,8 +1,8 @@
-# AI Studio
+# App Builder (AI Studio)
 
 A chat-first builder for small static apps and websites, like HighLevel's AI Studio or Lovable/Bolt – but **BYOK**: the agent runs on
 the sub-account's own text connection (Anthropic Claude, OpenAI, OpenRouter or any other provider of the [AI providers](ai-providers.md)).
-In the app it lives at `/app/ai-studio`: menu entry **AI Studio** with a *Beta* pill under *Seiten* (permission area *Funnels & Websites*); in
+In the app it lives at `/app/ai-studio`: menu entry **App Builder** in English (*Creador de apps* in Spanish, *AI Studio* in German – renamed so it is not mistaken for the website *AI agents*) with a *Beta* pill under *Seiten* (permission area *Funnels & Websites*); in
 the Einfach-Modus it sits under "Mehr" until someone uses it a few times, then the adaptive menu promotes it. The Academy has a short tour
 (*AI Studio: Apps im Chat bauen*).
 

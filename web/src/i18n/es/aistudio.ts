@@ -3,7 +3,7 @@ import type { Catalog } from '../registry';
 /** Spanish – AI Studio (pages/AiStudio.tsx, modules/ai-studio.ts). */
 export default {
   'Apps und Websites im Chat bauen – mit deinem eigenen KI-Anbieter.': 'Crea apps y sitios web en un chat, con tu propio proveedor de IA.',
-  'AI Studio': 'AI Studio',
+  'AI Studio': 'Creador de apps',
   React: 'React',
   'Neues Projekt': 'Nuevo proyecto',
   '{n} Tokens': '{n} tokens',
@@ -28,7 +28,7 @@ export default {
   'Noch keine Projekte. Starte mit einem Beispiel:': 'Aún no hay proyectos. Empieza con un ejemplo:',
   Veröffentlichen: 'Publicar',
   'Verbinde deinen Claude-, OpenAI- oder OpenRouter-Key': 'Conecta tu clave de Claude, OpenAI u OpenRouter',
-  'Das AI Studio arbeitet mit deinem eigenen KI-Anbieter: Du zahlst direkt dort, die Kosten jeder Anfrage siehst du hier.': 'AI Studio funciona con tu propio proveedor de IA: pagas directamente allí y aquí ves el coste de cada solicitud.',
+  'Das AI Studio arbeitet mit deinem eigenen KI-Anbieter: Du zahlst direkt dort, die Kosten jeder Anfrage siehst du hier.': 'El creador de apps funciona con tu propio proveedor de IA: pagas directamente allí y aquí ves el coste de cada solicitud.',
   'Zu den KI-Anbietern': 'Ir a los proveedores de IA',
   Landingpage: 'Landing page',
   'Buchungs-Widget': 'Widget de reservas',

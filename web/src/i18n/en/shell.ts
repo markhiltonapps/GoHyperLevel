@@ -37,7 +37,7 @@ export default {
   Webinare: 'Webinars',
   'Kommentar-zu-DM': 'Comment to DM',
   'Funnels & Websites': 'Funnels & websites',
-  'AI Studio': 'AI Studio',
+  'AI Studio': 'App Builder',
   'Formulare & Umfragen': 'Forms & surveys',
   Kurse: 'Courses',
   'Quiz & Zertifikate': 'Quizzes & certificates',

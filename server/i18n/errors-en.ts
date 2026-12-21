@@ -1920,7 +1920,7 @@ export const ERRORS_EN: Record<string, string> = {
   "Projekt nicht gefunden": "Project not found",
   "Adresse: 3–48 Zeichen, nur a–z, 0–9 und Bindestriche, nicht am Anfang oder Ende.": "Address: 3–48 characters, only a–z, 0–9 and hyphens, not at the start or end.",
   "Diese Adresse ist schon vergeben.": "This address is already taken.",
-  "Eigene Domains für AI-Studio-Apps gibt es in der Cloud noch nicht – nutze die /apps/-Adresse.": "Custom domains for AI Studio apps are not available in the cloud yet; use the /apps/ address.",
+  "Eigene Domains für AI-Studio-Apps gibt es in der Cloud noch nicht – nutze die /apps/-Adresse.": "Custom domains for App Builder apps are not available in the cloud yet; use the /apps/ address.",
   "Diese Domain ist schon vergeben.": "This domain is already taken.",
   "Build fehlgeschlagen – nichts veröffentlicht: {v0}": "Build failed, nothing published: {v0}",
   "Diese App ist nicht (mehr) veröffentlicht.": "This app is no longer published.",

@@ -1920,7 +1920,7 @@ export const ERRORS_ES: Record<string, string> = {
   "Projekt nicht gefunden": "Proyecto no encontrado",
   "Adresse: 3–48 Zeichen, nur a–z, 0–9 und Bindestriche, nicht am Anfang oder Ende.": "Dirección: de 3 a 48 caracteres, solo a–z, 0–9 y guiones, sin guion al principio ni al final.",
   "Diese Adresse ist schon vergeben.": "Esta dirección ya está en uso.",
-  "Eigene Domains für AI-Studio-Apps gibt es in der Cloud noch nicht – nutze die /apps/-Adresse.": "Los dominios propios para apps de AI Studio aún no existen en la nube – usa la dirección /apps/.",
+  "Eigene Domains für AI-Studio-Apps gibt es in der Cloud noch nicht – nutze die /apps/-Adresse.": "Los dominios propios para apps del creador de apps aún no existen en la nube – usa la dirección /apps/.",
   "Diese Domain ist schon vergeben.": "Este dominio ya está en uso.",
   "Build fehlgeschlagen – nichts veröffentlicht: {v0}": "La compilación falló – no se publicó nada: {v0}",
   "Diese App ist nicht (mehr) veröffentlicht.": "Esta app no está (o ya no está) publicada.",
