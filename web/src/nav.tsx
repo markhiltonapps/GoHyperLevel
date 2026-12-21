@@ -315,7 +315,7 @@ export function ProjectSwitcher() {
 
 // --- favourites and recent pages --------------------------------------------------------------------------------------------
 
-/** A page the person pinned as a favourite: shown at the top of the menu and of Ctrl+K (kept in this browser, per login). */
+/** A page the person pinned as a favourite: shown at the top of the menu and of Ctrl+K (saved with the login, so it follows the person to every computer; this browser keeps a copy). */
 export interface Fav {
   path: string;
   label: string;
@@ -330,12 +330,38 @@ function readFavs(uid: string): Fav[] {
   let list: Fav[] = [];
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(favKey(uid)) ?? '[]');
-    if (Array.isArray(raw)) list = raw.filter((f) => f && typeof f.path === 'string' && typeof f.label === 'string' && typeof f.icon === 'string').slice(0, FAV_MAX);
+    if (Array.isArray(raw)) list = raw.filter(okFav).slice(0, FAV_MAX);
   } catch {
     /* storage blocked (private mode): no favourites */
   }
   favCache = { uid, list };
+  syncFavs(uid, list);
   return list;
+}
+const okFav = (f: any): f is Fav => f && typeof f.path === 'string' && typeof f.label === 'string' && typeof f.icon === 'string';
+let favSynced = '';
+/** Once per login and tab: take the saved favourites from the server; favourites kept only in this browser so far are saved there. */
+function syncFavs(uid: string, local: Fav[]) {
+  if (favSynced === uid) return;
+  favSynced = uid;
+  api
+    .get<{ favs: unknown[] }>('/api/me/nav-favs')
+    .then((r) => {
+      const remote = (Array.isArray(r?.favs) ? r.favs : []).filter(okFav).slice(0, FAV_MAX);
+      if (!remote.length) {
+        if (local.length) void api.put('/api/me/nav-favs', { favs: local }).catch(() => undefined);
+        return;
+      }
+      if (favCache?.uid !== uid) return;
+      favCache = { uid, list: remote };
+      try {
+        localStorage.setItem(favKey(uid), JSON.stringify(remote));
+      } catch {
+        /* storage blocked: only for this tab */
+      }
+      favSubs.forEach((f) => f());
+    })
+    .catch(() => undefined);
 }
 const subscribeFavs = (f: () => void) => (favSubs.add(f), () => void favSubs.delete(f));
 /** The person's favourites, kept fresh across the tab. */
@@ -355,6 +381,7 @@ export function toggleFav(uid: string, fav: Fav) {
     /* storage blocked: only for this tab */
   }
   favSubs.forEach((f) => f());
+  void api.put('/api/me/nav-favs', { favs: next }).catch(() => undefined);
 }
 
 const RECENT_PAGES = 'pghl.nav.recent';

@@ -80,8 +80,9 @@ and the web app; the web side lives in `web/src/areas/`.
   next session start). Areas the person moved under "Mehr" themselves are never suggested. A page opened from "Mehr" shows in
   one fixed place above the "Mehr" button with a pin – the list itself does not shift any more.
 - **Favoriten** – ☆ that appears when you point at any menu entry (filled once pinned), or ☆ next to any page or settings section in Strg/⌘+K (or *Diese Seite als Favorit anheften* there for the open
-  page, deep links included) pins it at the top of the sidebar, in every menu mode; × next to a favourite removes it. Kept in
-  this browser per login (`localStorage`).
+  page, deep links included) pins it at the top of the sidebar, in every menu mode; × next to a favourite removes it. Saved with the
+  login (`GET|PUT /api/me/nav-favs`, up to 12), so they follow the person to every computer and browser; the browser keeps a copy
+  (`localStorage`), and favourites kept only there so far are saved to the login the first time the app opens.
 - **Profi-Funktionen** – `PRO_FEATURES` names expert fields (invoice details, website pro tools, team inbox views, contact
   pro tools) that are hidden in Einfach-Modus until switched on; the preference is `pro`. Outside Einfach-Modus nothing is
   hidden.

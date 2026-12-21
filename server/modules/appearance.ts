@@ -177,6 +177,13 @@ export const appearanceModule: Module = {
         data TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL
       );`,
     ],
+    [
+      '002-nav-favs',
+      `CREATE TABLE nav_favs (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        data TEXT NOT NULL DEFAULT '[]', updated_at TEXT NOT NULL
+      );`,
+    ],
   ],
   register(app) {
     const { router, db } = app;
@@ -214,6 +221,33 @@ export const appearanceModule: Module = {
       applyChanges(own, changes);
       db.run('INSERT INTO user_prefs (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at', ctx.user!.id, JSON.stringify(own), now());
       return state(app, ctx);
+    });
+
+    // --- menu favourites: per login, so they follow the person to every computer -------------------------
+    const favsOf = (userId: string): unknown[] => {
+      try {
+        const v: unknown = JSON.parse(db.get<{ data: string }>('SELECT data FROM nav_favs WHERE user_id = ?', userId)?.data ?? '[]');
+        return Array.isArray(v) ? v : [];
+      } catch {
+        return [];
+      }
+    };
+    router.get('/api/me/nav-favs', 'user', (ctx) => ({ favs: favsOf(ctx.user!.id) }));
+    router.put('/api/me/nav-favs', 'user', (ctx) => {
+      const raw = (ctx.body as any)?.favs;
+      if (!Array.isArray(raw)) throw bad('favs fehlt');
+      const seen = new Set<string>();
+      const favs: { path: string; label: string; icon: string }[] = [];
+      for (const f of raw.slice(0, 50)) {
+        const path = typeof f?.path === 'string' ? f.path.slice(0, 300) : '';
+        const label = typeof f?.label === 'string' ? f.label.slice(0, 120) : '';
+        const icon = typeof f?.icon === 'string' && /^[a-z0-9-]{1,40}$/i.test(f.icon) ? f.icon : 'star';
+        if (!path || !label || seen.has(path)) continue;
+        seen.add(path);
+        favs.push({ path, label, icon });
+      }
+      db.run('INSERT INTO nav_favs (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at', ctx.user!.id, JSON.stringify(favs.slice(-12)), now());
+      return { favs: favsOf(ctx.user!.id) };
     });
 
     router.get('/api/appearance/public', 'public', (ctx) => {

@@ -1955,6 +1955,7 @@ export const ERRORS_EN: Record<string, string> = {
   "keine Antwort": "no reply",
   "url muss mit http(s):// beginnen": "url must start with http(s)://",
   "Nichts zu speichern": "Nothing to save",
+  "favs fehlt": "favs is missing",
   "Unbekanntes Label „{v0}“ für {v1} ↔ {v2}": "Unknown label “{v0}” for {v1} ↔ {v2}",
   "Nicht verknüpft": "Not linked",
   "Ein Datensatz kann nicht mit sich selbst verknüpft werden": "A record cannot be linked with itself",

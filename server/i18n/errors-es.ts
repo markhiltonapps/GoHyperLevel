@@ -1955,6 +1955,7 @@ export const ERRORS_ES: Record<string, string> = {
   "keine Antwort": "sin respuesta",
   "url muss mit http(s):// beginnen": "url debe empezar por http(s)://",
   "Nichts zu speichern": "No hay nada que guardar",
+  "favs fehlt": "falta favs",
   "Unbekanntes Label „{v0}“ für {v1} ↔ {v2}": "Etiqueta desconocida «{v0}» para {v1} ↔ {v2}",
   "Nicht verknüpft": "Sin vincular",
   "Ein Datensatz kann nicht mit sich selbst verknüpft werden": "Un registro no se puede vincular consigo mismo",

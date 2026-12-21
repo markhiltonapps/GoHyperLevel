@@ -265,3 +265,33 @@ describe('appearance API', () => {
     expect((await send('big.png', dataUrl('image/png', Buffer.concat([PNG, Buffer.alloc(1100 * 1024)])))).status).toBe(400);
   });
 });
+
+describe('menu favourites', () => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  beforeAll(async () => {
+    t = await startTestApp();
+    await t.setup();
+  });
+  afterAll(async () => t.close());
+
+  it('are saved with the login, cleaned, and the same on every computer', async () => {
+    expect((await t.api.get('/api/me/nav-favs')).data).toEqual({ favs: [] });
+    expect((await t.api.put('/api/me/nav-favs', {})).status).toBe(400);
+    const favs = [
+      { path: 'funnels', label: 'Websites', icon: 'globe' },
+      { path: 'funnels', label: 'Twice', icon: 'globe' },
+      { path: 'settings', label: 'Settings', icon: '<script>' },
+      { path: '', label: 'Empty', icon: 'x' },
+    ];
+    const r = await t.api.put('/api/me/nav-favs', { favs });
+    expect(r.status).toBe(200);
+    expect(r.data.favs).toEqual([
+      { path: 'funnels', label: 'Websites', icon: 'globe' },
+      { path: 'settings', label: 'Settings', icon: 'star' },
+    ]);
+    // another computer = a fresh request with the same login
+    expect((await t.api.get('/api/me/nav-favs')).data.favs).toHaveLength(2);
+    const many = Array.from({ length: 20 }, (_, i) => ({ path: `p${i}`, label: `P${i}`, icon: 'star' }));
+    expect((await t.api.put('/api/me/nav-favs', { favs: many })).data.favs).toHaveLength(12);
+  });
+});
