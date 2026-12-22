@@ -4,6 +4,7 @@
 .set-tabs { display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .set-tabs > .tabs { flex: 1; min-width: 0; border-bottom: 0; margin-bottom: 0; }
 .set-more { position: relative; flex: none; padding: 4px 0; }
+.set-tabs > .tabs-select { flex: 1; min-width: 0; margin-bottom: 8px; }
 .set-more > .btn { white-space: nowrap; }
 .set-more-bg { position: fixed; inset: 0; z-index: 40; }
 .set-more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 41; width: min(340px, calc(100vw - 32px)); max-height: min(70vh, 560px); max-height: min(70dvh, 560px); display: flex; flex-direction: column; background: var(--panel, var(--bg)); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .16); }
@@ -19,6 +20,7 @@
   .set-tabs { flex-direction: column-reverse; gap: 0; }
   .set-tabs > .tabs { width: 100%; }
   .set-more { align-self: flex-end; }
+  .set-tabs > .tabs-select { order: 2; }
 }
 
 .setup-card { max-width: 720px; }

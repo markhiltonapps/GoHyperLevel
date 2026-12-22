@@ -224,4 +224,6 @@ export default {
   "unbekannt": "Desconocido",
   "storniert": "Cancelado",
   "inaktiv": "Inactivo",
+  "Bereich": "Sección",
+  "Bitte wählen …": "Elige …",
 } satisfies Catalog;

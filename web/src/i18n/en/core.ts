@@ -224,4 +224,6 @@ export default {
   "unbekannt": "Unknown",
   "storniert": "Cancelled",
   "inaktiv": "Inactive",
+  "Bereich": "Section",
+  "Bitte wählen …": "Please choose …",
 } satisfies Catalog;

@@ -310,14 +310,33 @@ export function Check({ checked, onChange, label, tour, aria }: { checked: boole
 
 /** `wrap`: long tab rows (Settings, Agency) break onto more lines instead of scrolling sideways, so every tab – and the open one – stays visible. */
 export function Tabs({ tabs, value, onChange, wrap }: { tabs: [string, string][]; value: string; onChange: (v: string) => void; wrap?: boolean }) {
+  const t = useT('core');
+  // Many tabs that would wrap onto several rows: on a phone they become one "Bereich" dropdown (CSS shows one or the other).
+  const many = !!wrap && tabs.length > 6;
+  const known = tabs.some(([k]) => k === value);
   return (
-    <div className={wrap ? 'tabs wrap' : 'tabs'}>
-      {tabs.map(([k, l]) => (
-        <button key={k} className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)} data-tour={`tab-${k}`}>
-          {l}
-        </button>
-      ))}
-    </div>
+    <>
+      {many && (
+        <label className="tabs-select" data-tour="tabs-select">
+          <span>{t('Bereich')}</span>
+          <select value={known ? value : ''} onChange={(e) => e.target.value && onChange(e.target.value)}>
+            {!known && <option value="">{t('Bitte wählen …')}</option>}
+            {tabs.map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className={`${wrap ? 'tabs wrap' : 'tabs'}${many ? ' has-select' : ''}`}>
+        {tabs.map(([k, l]) => (
+          <button key={k} className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)} data-tour={`tab-${k}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
