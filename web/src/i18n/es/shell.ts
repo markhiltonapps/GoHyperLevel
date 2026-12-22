@@ -225,4 +225,6 @@ export default {
   "Oben in den Favoriten anheften": "Fijar arriba en Favoritos",
   "Aufklappen": "Desplegar",
   "Zuklappen": "Plegar",
+  "Häufig": "Habituales",
+  "Alle Zeitzonen": "Todas las zonas horarias",
 } satisfies Catalog;

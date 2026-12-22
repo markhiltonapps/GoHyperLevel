@@ -225,4 +225,6 @@ export default {
   "Oben in den Favoriten anheften": "Pin to Favorites at the top",
   "Aufklappen": "Expand",
   "Zuklappen": "Collapse",
+  "Häufig": "Common",
+  "Alle Zeitzonen": "All time zones",
 } satisfies Catalog;
