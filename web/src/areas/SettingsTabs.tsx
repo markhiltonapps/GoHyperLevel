@@ -36,10 +36,10 @@ export function AgencyTabs(props: TabsProps) {
 
 function FoldedTabs({ tabs, value, onChange, split, groups, keywords, title, tour }: TabsProps & { split: { main: string[]; more: string[] }; groups: readonly TabGroup[]; keywords: Readonly<Record<string, string>>; title: string; tour: string }) {
   const [open, setOpen] = useState(false);
-  if (!split.more.length) return <Tabs tabs={tabs} value={value} onChange={onChange} />;
+  if (!split.more.length) return <Tabs tabs={tabs} value={value} onChange={onChange} wrap />;
   return (
     <div className="set-tabs">
-      <Tabs tabs={tabs.filter(([k]) => split.main.includes(k))} value={value} onChange={onChange} />
+      <Tabs tabs={tabs.filter(([k]) => split.main.includes(k))} value={value} onChange={onChange} wrap />
       <div className="set-more">
         <button type="button" className="btn secondary small" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} data-tour={tour}>
           {title} <span className="muted">({split.more.length})</span>

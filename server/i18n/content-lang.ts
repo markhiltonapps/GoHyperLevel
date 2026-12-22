@@ -121,6 +121,7 @@ export const SITE_PARTS_EN: readonly (readonly [string | RegExp, string])[] = [
   ['n">Vorname<', 'n">First name<'],
   ['e">E-Mail<', 'e">Email<'],
   ['>Vorschau – hier erscheint dein Formular.<', '>Preview – your form appears here.<'],
+  ['<button type="button">Absenden</button></p></form>', '<button type="button">Submit</button></p></form>'],
   ['>Vorschau – hier erscheint dein Terminkalender.<', '>Preview – your booking calendar appears here.<'],
   ['>Vorschau – wähle im Block ein Produkt.<', '>Preview – choose a product in the block.<'],
   ['>Name, Beschreibung und Preis kommen aus deinem Produkt.<', '>Name, description and price come from your product.<'],

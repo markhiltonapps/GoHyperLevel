@@ -339,7 +339,7 @@ function ApprovalsTab() {
                 <td>{s.location}</td>
                 <td>{usd(s.spent_usd)}</td>
                 <td>
-                  {usd(s.limit_usd)} {s.spent_usd >= s.limit_usd && <Badge tone="red">aufgebraucht</Badge>}
+                  {usd(s.limit_usd)} {s.spent_usd >= s.limit_usd && <Badge tone="red">{tx('aufgebraucht')}</Badge>}
                 </td>
               </tr>
             ))}

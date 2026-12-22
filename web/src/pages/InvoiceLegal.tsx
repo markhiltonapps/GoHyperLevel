@@ -495,7 +495,7 @@ export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (pa
               {vat.vies?.checked ? (
                 <>
                   {' '}
-                  {tx('· VIES:')} {vat.vies.valid ? <Badge tone="green">{tx('gültig')}{vat.vies.name ? ` – ${vat.vies.name}` : ''}</Badge> : <Badge tone="red">unbekannt</Badge>}
+                  {tx('· VIES:')} {vat.vies.valid ? <Badge tone="green">{tx('gültig')}{vat.vies.name ? ` – ${vat.vies.name}` : ''}</Badge> : <Badge tone="red">{tx('unbekannt')}</Badge>}
                 </>
               ) : vat.vies_enabled ? (
                 <span className="muted"> {tx('· VIES nicht erreichbar')}</span>

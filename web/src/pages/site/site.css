@@ -179,3 +179,6 @@
 .tpl-frame-wrap .preview-frame { height: 68vh; height: 68dvh; }
 .tpl-side { position: sticky; top: 0; }
 .tpl-notes li { margin-bottom: 6px; }
+
+/* "Build a funnel": what a funnel is, above the funnel templates (Templates.tsx) */
+.tpl-funnel-intro { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius); background: color-mix(in srgb, #f59e0b 10%, var(--panel)); border: 1px solid color-mix(in srgb, #f59e0b 30%, transparent); line-height: 1.5; }

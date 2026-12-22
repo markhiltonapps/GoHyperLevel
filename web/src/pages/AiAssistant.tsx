@@ -91,7 +91,7 @@ export function AiSettings() {
       <div className="card ai-status" data-tour="ai-status">
         <Icon name="ai" size={20} />
         <div className="grow">
-          <strong>{t('KI-Assistent')} {d.settings.enabled ? <Badge tone="green">an</Badge> : <Badge>aus</Badge>}</strong>
+          <strong>{t('KI-Assistent')} {d.settings.enabled ? <Badge tone="green">{t('an')}</Badge> : <Badge>{t('aus')}</Badge>}</strong>
           <div className="muted small">
             {d.settings.enabled
               ? t('{v0} · Live-Chat-Bot: {v1}{v2}', { v0: String(savedOpenai ? t('OpenAI · {model}', { model: String(d.provider.model) }) : (d.models.find((m: any) => m.id === d.settings.model)?.label ?? d.settings.model)), v1: t(MODES.find(([k]) => k === d.settings.bot_mode)?.[1] ?? ''), v2: d.settings.bot_mode !== 'off' ? (d.bot_active_now ? (' ' + t('(antwortet gerade)')) : (' ' + t('(schweigt gerade)'))) : '' })
@@ -204,7 +204,7 @@ export function AiSettings() {
           <Field label={t('Weiteres Wissen (Freitext)')} hint={t('Abläufe, Bedingungen, Lieferzeiten, Garantie, Datenschutz-Hinweise … Keine Passwörter oder Zugangsdaten eintragen.')}>
             <Textarea value={s.knowledge_text} onChange={(v) => set({ knowledge_text: v })} rows={8} />
           </Field>
-          <Check checked={s.use_project_profile} onChange={(v) => set({ use_project_profile: v })} label={<>{t('Projekt-Steckbrief mitschicken')} {d.sources.profile ? <Badge tone="green">vorhanden</Badge> : <Badge>leer</Badge>}</>} />
+          <Check checked={s.use_project_profile} onChange={(v) => set({ use_project_profile: v })} label={<>{t('Projekt-Steckbrief mitschicken')} {d.sources.profile ? <Badge tone="green">{t('vorhanden')}</Badge> : <Badge>{t('leer')}</Badge>}</>} />
           <Check checked={s.use_faq_blocks} onChange={(v) => set({ use_faq_blocks: v })} label={<>{t('FAQ-Blöcke aus Funnels & Websites mitschicken')} <Badge tone={d.sources.faq_count ? 'green' : 'gray'}>{d.sources.faq_count} {t('Fragen')}</Badge></>} />
           <Check checked={s.use_site_pages ?? true} onChange={(v) => set({ use_site_pages: v })} label={<>{t('Texte der Website-Seiten mitschicken')} <Badge tone={d.sources.page_count ? 'green' : 'gray'}>{d.sources.page_count ?? 0} {t('Seiten')}</Badge></>} />
           <p className="muted small">{t('Kontaktdaten, die letzten 20 Nachrichten und dieses Wissen gehen bei jeder Anfrage an Claude; Schlüssel, Passwörter, Kartennummern und IBANs werden vorher entfernt. Das Wissen wird zwischengespeichert (Prompt-Caching), wiederholte Anfragen kosten dafür nur einen Bruchteil.')}</p>
@@ -446,7 +446,7 @@ export function AiPanel({ conversationId, refreshKey }: { conversationId: string
           <div className="muted small">{t('Live-Chat-Bot')}</div>
           {d.bot_status === 'active' && (
             <p>
-              <Badge tone="green">aktiv</Badge> <span className="small muted">{d.bot_replies} {t('Antworten')}</span>
+              <Badge tone="green">{t('aktiv')}</Badge> <span className="small muted">{d.bot_replies} {t('Antworten')}</span>
             </p>
           )}
           {d.bot_status === 'handoff' && (
@@ -460,7 +460,7 @@ export function AiPanel({ conversationId, refreshKey }: { conversationId: string
           )}
           {d.bot_status === 'paused' && (
             <p>
-              <Badge>pausiert</Badge>
+              <Badge>{t('pausiert')}</Badge>
             </p>
           )}
           {d.bot_status === 'active' ? (

@@ -486,7 +486,7 @@ function Entries({ accounts, lockedThrough }: { accounts: any[]; lockedThrough: 
                     <strong>{e.text}</strong>
                     <div className="muted small">
                       {SOURCES[e.source] ? tx(SOURCES[e.source]) : e.source}
-                      {e.party_name ? ` · ${e.party_name}` : ''} {e.reverses_id && <Badge tone="purple">{tx('Storno')}</Badge>} {e.reversed_by && <Badge tone="red">storniert</Badge>}
+                      {e.party_name ? ` · ${e.party_name}` : ''} {e.reverses_id && <Badge tone="purple">{tx('Storno')}</Badge>} {e.reversed_by && <Badge tone="red">{tx('storniert')}</Badge>}
                     </div>
                   </td>
                   <td>{e.doc_ref || '–'}</td>

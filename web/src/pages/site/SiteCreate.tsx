@@ -6,14 +6,15 @@ import { act, Check, Field, Input, Modal, navigate, Select, Textarea, toast } fr
 import './sites-list.css';
 
 /**
- * "Create New Website": one popup with the four ways to start – build with AI, start from a template, copy an existing website
- * (any public address, e.g. a site from another page builder), or start blank. Copying runs in the background on the server
+ * "Create New Website": one popup with the ways to start – build with AI, build a funnel (the template gallery showing funnels only),
+ * start from a template, copy an existing website (any public address, e.g. a site from another page builder), or start blank. Copying runs in the background on the server
  * (server/modules/site-copy.ts); the dialog shows each site's progress and opens the copy when it is ready.
  */
-export function CreateWebsiteModal({ onClose, onAi, onTemplate, onCopy, onBlank }: { onClose: () => void; onAi: () => void; onTemplate: () => void; onCopy: () => void; onBlank: () => void }) {
+export function CreateWebsiteModal({ onClose, onAi, onTemplate, onFunnel, onCopy, onBlank }: { onClose: () => void; onAi: () => void; onTemplate: () => void; onFunnel: () => void; onCopy: () => void; onBlank: () => void }) {
   const t = useT('sites');
   const choices: { icon: IconName; title: string; text: string; go: () => void; tour: string; tone?: string }[] = [
     { icon: 'ai', title: t('Mit KI erstellen'), text: t('Beschreibe das Unternehmen – die KI baut die ganze Website mit Texten und Bildern.'), go: onAi, tour: 'site-create-ai', tone: 'ai' },
+    { icon: 'funnels', title: t('Funnel bauen'), text: t('Eine Seitenfolge mit einem Ziel: Leads sammeln, Termine buchen, Webinar-Anmeldungen oder Verkäufe. Vorlage wählen, Texte anpassen, fertig.'), go: onFunnel, tour: 'site-create-funnel', tone: 'funnel' },
     { icon: 'website', title: t('Aus Vorlage starten'), text: t('Eine fertige Vorlage aussuchen und anpassen.'), go: onTemplate, tour: 'site-create-template' },
     { icon: 'copy', title: t('Bestehende Website kopieren'), text: t('Adresse einfügen – die Website wird Seite für Seite genau so übernommen, wie sie ist.'), go: onCopy, tour: 'site-create-copy' },
     { icon: 'plus', title: t('Leer anfangen'), text: t('Mit einer leeren Website oder einem Funnel beginnen.'), go: onBlank, tour: 'site-create-blank' },

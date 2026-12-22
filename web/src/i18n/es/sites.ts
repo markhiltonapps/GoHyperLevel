@@ -1055,4 +1055,11 @@ export default {
   "Kopien vom Original aktualisieren": "Actualizar copias desde los originales",
   "Bis zu 200 Adressen auf einmal, 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.": "Hasta 200 direcciones a la vez, 60 páginas y 500 archivos por sitio. Copia solo sitios web que te pertenezcan o que puedas usar.",
   "{done} von {n} Websites aktualisiert": "{done} de {n} sitios web actualizados",
+  // "Build a funnel" (site/SiteCreate.tsx, site/Templates.tsx, Funnels.tsx)
+  "Funnel bauen": "Crear un embudo",
+  "Was ist ein Funnel?": "¿Qué es un embudo?",
+  "Eine kurze Folge von Seiten mit genau einem Ziel – ohne Menü, das ablenkt. Zum Beispiel: Angebot → Formular → Danke-Seite. Wer das Formular ausfüllt, landet als Kontakt im CRM, und du kannst automatisch nachfassen.": "Una serie corta de páginas con un solo objetivo, sin menú que distraiga. Por ejemplo: oferta → formulario → página de agradecimiento. Quien rellena el formulario entra como contacto en el CRM y puedes hacer seguimiento automático.",
+  "Wähle unten eine Vorlage. Sie wird mit allen Seiten angelegt; danach änderst du Texte und Bilder im Editor (Reiter „Seiten“).": "Elige una plantilla abajo. Se crea con todas sus páginas; después cambias textos e imágenes en el editor (pestaña «Páginas»).",
+  "Eine Seitenfolge mit einem Ziel: Leads sammeln, Termine buchen, Webinar-Anmeldungen oder Verkäufe. Vorlage wählen, Texte anpassen, fertig.": "Una serie de páginas con un objetivo: captar leads, reservar citas, inscripciones a webinars o ventas. Elige una plantilla, ajusta los textos y listo.",
+  "Name deines Funnels": "Nombre de tu embudo",
 } satisfies Catalog;

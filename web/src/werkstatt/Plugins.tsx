@@ -135,7 +135,7 @@ function PluginCard({ p }: { p: PluginBrief }) {
         <div className="wk-badges">
           <ScopeBadge scope={p.scope} />
           {p.status !== 'active' && <Badge tone={p.status === 'killed' ? 'red' : 'purple'}>{t(STATUS_LABEL[p.status] ?? p.status)}</Badge>}
-          {p.active_here && !p.enabled_here && <Badge tone="gray">ausgeschaltet</Badge>}
+          {p.active_here && !p.enabled_here && <Badge tone="gray">{t('ausgeschaltet')}</Badge>}
           {errors > 0 && <Badge tone="yellow">{t('{errors} Fehler (7 Tage)', { errors })}</Badge>}
           {entrySummary(p.entries).slice(0, 2).map((s) => (
             <span key={s} className="muted small">
@@ -545,7 +545,7 @@ export function PluginDetail({ id }: { id: string }) {
                 {p.versions.map((v) => (
                   <tr key={v.id}>
                     <td>
-                      <strong>{v.version}</strong> {v.active && <Badge tone="green">aktiv</Badge>}
+                      <strong>{v.version}</strong> {v.active && <Badge tone="green">{t('aktiv')}</Badge>}
                     </td>
                     <td>
                       {v.changelog || '–'}
@@ -577,7 +577,7 @@ export function PluginDetail({ id }: { id: string }) {
           <ul className="wk-entries">
             {p.installs.map((i) => (
               <li key={i.id}>
-                {i.location} · {i.private ? t('nur für die Autorin bzw. den Autor') : t('ganzer Sub-Account')} {!i.enabled && <Badge tone="gray">aus</Badge>}
+                {i.location} · {i.private ? t('nur für die Autorin bzw. den Autor') : t('ganzer Sub-Account')} {!i.enabled && <Badge tone="gray">{t('aus')}</Badge>}
               </li>
             ))}
           </ul>

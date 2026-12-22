@@ -346,7 +346,7 @@ export function Funnels() {
   const setView = (v: string) => (setViewState(v), localStorage.setItem('pghl.sites.view', v));
   const [create, setCreate] = useState<null | 'menu' | 'blank' | 'copy' | 'refresh'>(null);
   const [refreshUrls, setRefreshUrls] = useState<string[]>([]);
-  const [gallery, setGallery] = useState(false);
+  const [gallery, setGallery] = useState<false | 'all' | 'funnel'>(false);
   const [aiCreate, setAiCreate] = useState(false);
   const [naming, setNaming] = useState<null | { id?: string; name: string }>(null);
   const [moving, setMoving] = useState<any>(null);
@@ -441,16 +441,19 @@ export function Funnels() {
         <button className="btn" data-tour="funnels-new" onClick={() => setCreate('menu')}>
           <Icon name="plus" size={15} /> {t('Neue Website erstellen')}
         </button>
+        <button className="btn secondary" data-tour="funnels-funnel" onClick={() => setGallery('funnel')}>
+          <Icon name="funnels" size={15} /> {t('Funnel bauen')}
+        </button>
         <button className="btn secondary" data-tour="funnels-copy" onClick={() => setCreate('copy')}>
           <Icon name="copy" size={15} /> {t('Website kopieren')}
         </button>
-        <button className="btn secondary" data-tour="funnels-templates" onClick={() => setGallery(true)}>
+        <button className="btn secondary" data-tour="funnels-templates" onClick={() => setGallery('all')}>
           {t('Vorlagen ansehen')}
         </button>
       </PageHead>
       {gallery && (
         <Later>
-          <TemplateGallery onClose={() => setGallery(false)} onApplied={(r) => (setGallery(false), navigate(`funnels/${r.id}`))} />
+          <TemplateGallery only={gallery === 'funnel' ? 'funnel' : undefined} onClose={() => setGallery(false)} onApplied={(r) => (setGallery(false), navigate(`funnels/${r.id}`))} />
         </Later>
       )}
       {aiCreate && (
@@ -463,7 +466,8 @@ export function Funnels() {
           <CreateWebsiteModal
             onClose={() => setCreate(null)}
             onAi={() => (setCreate(null), setAiCreate(true))}
-            onTemplate={() => (setCreate(null), setGallery(true))}
+            onTemplate={() => (setCreate(null), setGallery('all'))}
+            onFunnel={() => (setCreate(null), setGallery('funnel'))}
             onCopy={() => setCreate('copy')}
             onBlank={() => setCreate('blank')}
           />

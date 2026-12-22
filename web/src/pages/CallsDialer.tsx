@@ -452,7 +452,7 @@ export function CallsDialer() {
                   onClick={() => setOpen(l)}
                   side={
                     <>
-                      {l.status === 'paused' && <Badge tone="yellow">pausiert</Badge>}
+                      {l.status === 'paused' && <Badge tone="yellow">{t('pausiert')}</Badge>}
                       {l.counts.callback > 0 && <Badge tone="blue">{l.counts.callback} {t('Rückruf')}{l.counts.callback > 1 ? 'e' : ''}</Badge>}
                       {l.counts.blocked > 0 && <Badge>{l.counts.blocked} gesperrt</Badge>}
                       <button

@@ -10,7 +10,7 @@ Everything here belongs to the area *Funnels & websites*; a login may only edit 
 
 *Funnels & websites* opens with one overview: **stats** (websites, funnels, pages, visits), a **search**, a filter by kind (website, copied website, funnel), sorting (last changed, name, visits) and a switch between cards with a live thumbnail and a compact list. **Folders** keep many sites apart: the chips above the list show *All*, every folder and *No folder*; *Move to folder* in a site's menu (or a new folder right there) files it, and deleting a folder keeps its sites (they go to *No folder*). A sub-account may have up to 200 folders.
 
-**Create New Website** offers four ways to start: *Build with AI* (describe the business), *Start from a template*, *Copy an existing website* and *Blank website*.
+**Create New Website** offers five ways to start: *Build with AI* (describe the business), *Build a funnel*, *Start from a template*, *Copy an existing website* and *Blank website*. **Build a funnel** (also a button at the top of the page) opens the template gallery with only the funnel templates – lead magnet, webinar, course sales, event, call booking and more – and explains what a funnel is: a short series of pages with one goal and no menu.
 
 ## Copied websites
 

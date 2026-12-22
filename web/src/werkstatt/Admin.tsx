@@ -104,7 +104,7 @@ function SandboxCard({ s }: { s: Sandbox }) {
       <h3>{t('Sandbox für Skripte')}</h3>
       {s.ok ? (
         <p>
-          <Badge tone="green">bereit</Badge> {t('Node {node} · Netzwerk:', { node: s.node })}
+          <Badge tone="green">{t('bereit')}</Badge> {t('Node {node} · Netzwerk:', { node: s.node })}
           {s.network === 'namespace' ? t('eigener Netzwerk-Namensraum (stärkste Isolation)') : t('nur durch die Sperre im Prozess (Node blockiert das Netzwerk im Rechtemodell nicht selbst)')}
         </p>
       ) : (
@@ -417,7 +417,7 @@ export function FlagsTab() {
                       {t('{length} Personen · {length2} Sub-Accounts', { length: f.users.length, length2: f.locations.length })}
                     </div>
                   </td>
-                  <td>{f.on_for_me ? <Badge tone="green">an</Badge> : <Badge tone="gray">aus</Badge>}</td>
+                  <td>{f.on_for_me ? <Badge tone="green">{t('an')}</Badge> : <Badge tone="gray">{t('aus')}</Badge>}</td>
                   <td>
                     <button className="btn secondary small" onClick={() => setEdit(f)}>
                       {t('Bearbeiten')}

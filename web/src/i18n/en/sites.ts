@@ -1055,4 +1055,11 @@ export default {
   "Kopien vom Original aktualisieren": "Update copies from the originals",
   "Bis zu 200 Adressen auf einmal, 60 Seiten und 500 Dateien pro Website. Kopiere nur Websites, die dir gehören oder die du verwenden darfst.": "Up to 200 addresses at once, 60 pages and 500 files per website. Only copy websites you own or are allowed to use.",
   "{done} von {n} Websites aktualisiert": "{done} of {n} websites updated",
+  // "Build a funnel" (site/SiteCreate.tsx, site/Templates.tsx, Funnels.tsx)
+  "Funnel bauen": "Build a funnel",
+  "Was ist ein Funnel?": "What's a funnel?",
+  "Eine kurze Folge von Seiten mit genau einem Ziel – ohne Menü, das ablenkt. Zum Beispiel: Angebot → Formular → Danke-Seite. Wer das Formular ausfüllt, landet als Kontakt im CRM, und du kannst automatisch nachfassen.": "A short series of pages with exactly one goal – no menu to distract. For example: offer → form → thank-you page. Whoever fills in the form becomes a contact in the CRM, and you can follow up automatically.",
+  "Wähle unten eine Vorlage. Sie wird mit allen Seiten angelegt; danach änderst du Texte und Bilder im Editor (Reiter „Seiten“).": "Pick a template below. It's created with all its pages; then you change texts and pictures in the editor (the “Pages” tab).",
+  "Eine Seitenfolge mit einem Ziel: Leads sammeln, Termine buchen, Webinar-Anmeldungen oder Verkäufe. Vorlage wählen, Texte anpassen, fertig.": "A series of pages with one goal: collect leads, book appointments, webinar sign-ups or sales. Pick a template, adjust the text, done.",
+  "Name deines Funnels": "Name of your funnel",
 } satisfies Catalog;

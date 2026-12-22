@@ -374,7 +374,7 @@ export function SalesQuotes() {
                   </td>
                   <td data-label="Status">
                     <StatusBadge status={x.status} label={x.expired && x.status !== 'expired' ? tx('Abgelaufen') : x.status_label} />
-                    {x.paid_at && <Badge tone="green">bezahlt</Badge>}
+                    {x.paid_at && <Badge tone="green">{tx('bezahlt')}</Badge>}
                   </td>
                   <td data-label="Kontakt">{x.contact?.name ?? '–'}</td>
                   <td className="r" data-label="Summe">{eur(x.total_cents, x.currency)}</td>

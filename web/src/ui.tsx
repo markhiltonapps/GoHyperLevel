@@ -280,9 +280,10 @@ export function Check({ checked, onChange, label, tour, aria }: { checked: boole
   );
 }
 
-export function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; value: string; onChange: (v: string) => void }) {
+/** `wrap`: long tab rows (Settings, Agency) break onto more lines instead of scrolling sideways, so every tab – and the open one – stays visible. */
+export function Tabs({ tabs, value, onChange, wrap }: { tabs: [string, string][]; value: string; onChange: (v: string) => void; wrap?: boolean }) {
   return (
-    <div className="tabs">
+    <div className={wrap ? 'tabs wrap' : 'tabs'}>
       {tabs.map(([k, l]) => (
         <button key={k} className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)} data-tour={`tab-${k}`}>
           {l}

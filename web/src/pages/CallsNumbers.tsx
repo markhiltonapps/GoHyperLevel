@@ -358,7 +358,7 @@ function Pools({ reg, reload }: { reg: any; reload: () => void }) {
                 onClick={() => setEdit(p)}
                 side={
                   <>
-                    {!p.enabled && <Badge>aus</Badge>}
+                    {!p.enabled && <Badge>{t('aus')}</Badge>}
                     <Badge tone="blue">{p.numbers.length} {t('Nummer')}{p.numbers.length === 1 ? '' : 'n'}</Badge>
                     <button
                       className="icon-btn"

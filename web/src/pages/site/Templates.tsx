@@ -62,15 +62,18 @@ function Thumb({ id, page }: { id: string; page?: string }) {
 }
 
 /** The 23 templates: categories, search, a large preview per page and device, and the step that builds the site. */
-export function TemplateGallery({ onClose, onApplied }: { onClose: () => void; onApplied: (site: { id: string }) => void }) {
+export function TemplateGallery({ onClose, onApplied, only }: { onClose: () => void; onApplied: (site: { id: string }) => void; only?: 'funnel' | 'website' }) {
   const t = useT('sites');
   const list = useLoad(() => api.get<{ categories: string[]; templates: Meta[] }>('/api/site-templates'), []);
   const [cat, setCat] = useState('');
-  const [kind, setKind] = useState('');
+  const [kind, setKind] = useState<string>(only ?? '');
   const [q, setQ] = useState('');
   const [pick, setPick] = useState<Meta | null>(null);
   const [done, setDone] = useState<any>(null);
 
+  // With a kind chosen ("Funnels only"), only the categories that hold such templates, and their count.
+  const ofKind = (list.data?.templates ?? []).filter((x) => !kind || x.kind === kind);
+  const cats = (list.data?.categories ?? []).filter((c) => ofKind.some((x) => x.category === c));
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
     return (list.data?.templates ?? []).filter((x) => (!cat || x.category === cat) && (!kind || x.kind === kind) && (!s || `${x.name} ${x.description} ${x.tags.join(' ')} ${x.category}`.toLowerCase().includes(s)));
@@ -109,20 +112,27 @@ export function TemplateGallery({ onClose, onApplied }: { onClose: () => void; o
     );
 
   return (
-    <Modal title={pick ? t('Vorlage: {name}', { name: pick.name }) : t('Vorlagen')} wide className="tpl-modal" onClose={onClose}>
+    <Modal title={pick ? t('Vorlage: {name}', { name: pick.name }) : only === 'funnel' ? t('Funnel bauen') : t('Vorlagen')} wide className="tpl-modal" onClose={onClose}>
       {pick ? (
         <Detail tpl={pick} onBack={() => setPick(null)} onDone={setDone} />
       ) : (
         <div data-tour="site-templates">
+          {kind === 'funnel' && (
+            <div className="tpl-funnel-intro" data-tour="funnel-intro">
+              <b>{t('Was ist ein Funnel?')}</b>{' '}
+              {t('Eine kurze Folge von Seiten mit genau einem Ziel – ohne Menü, das ablenkt. Zum Beispiel: Angebot → Formular → Danke-Seite. Wer das Formular ausfüllt, landet als Kontakt im CRM, und du kannst automatisch nachfassen.')}
+              <span className="muted small"> {t('Wähle unten eine Vorlage. Sie wird mit allen Seiten angelegt; danach änderst du Texte und Bilder im Editor (Reiter „Seiten“).')}</span>
+            </div>
+          )}
           <div className="tpl-filters">
             <Input value={q} onChange={setQ} placeholder={t('Suchen: Coach, Restaurant, Webinar …')} aria-label={t('Vorlagen durchsuchen')} />
-            <Select value={kind} onChange={setKind} placeholder={t('Websites & Funnels')} options={[['website', t('Nur Websites')], ['funnel', t('Nur Funnels')]]} />
+            <Select value={kind} onChange={(v) => (setKind(v), setCat(''))} placeholder={t('Websites & Funnels')} options={[['website', t('Nur Websites')], ['funnel', t('Nur Funnels')]]} />
           </div>
           <div className="tpl-cats" role="group" aria-label={t('Kategorien')}>
             <button className={`btn small ${cat ? 'secondary' : ''}`} onClick={() => setCat('')}>
-              {t('Alle ({n})', { n: list.data?.templates.length ?? 0 })}
+              {t('Alle ({n})', { n: ofKind.length })}
             </button>
-            {(list.data?.categories ?? []).map((c) => (
+            {cats.map((c) => (
               <button key={c} className={`btn small ${cat === c ? '' : 'secondary'}`} onClick={() => setCat(c === cat ? '' : c)}>
                 {c}
               </button>
@@ -230,7 +240,7 @@ function Detail({ tpl, onBack, onDone }: { tpl: Meta; onBack: () => void; onDone
         <p>
           <Badge tone={tpl.kind === 'website' ? 'blue' : 'purple'}>{tpl.kind === 'website' ? t('Website') : t('Funnel')}</Badge> <span className="muted small">{tpl.category}</span>
         </p>
-        <Field label={t('Name deiner Website')}>
+        <Field label={tpl.kind === 'funnel' ? t('Name deines Funnels') : t('Name deiner Website')}>
           <Input value={name} onChange={setName} placeholder={t('z. B. Müller Coaching')} autoFocus />
         </Field>
         {tpl.needs.includes('form') && (
