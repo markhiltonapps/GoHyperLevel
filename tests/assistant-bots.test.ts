@@ -275,6 +275,23 @@ describe('assistant bots: e-mail', () => {
     expect((await t.api.post(`/api/assistant-bots/${mailBot.id}/test`, {})).status).toBe(400);
   });
 
+  it('without incoming mail: sends the brief to the own login address in one click', async () => {
+    const b = (await t.api.post('/api/assistant-bots', { channel: 'email', address: 'brief@neato.example', schedule: { time: '07:30', prompt: 'Morning brief please.' } })).data;
+    expect(b).toMatchObject({ paired: false, mail_seen_at: null });
+    const me = (await t.api.get('/api/assistant-bots')).data.my_email;
+    expect(me).toBe('chef@example.com');
+    const n = mails.length;
+    const r = await t.api.post(`/api/assistant-bots/${b.id}/pair-self`);
+    expect(r.data).toMatchObject({ paired: true, status: 'connected' });
+    expect(mails.at(-1)).toMatchObject({ to: 'chef@example.com', subject: 'Your NeatoOS assistant is connected' });
+    expect(mails.at(-1)!.text).toMatch(/sends its messages to this e-mail address/);
+    model.reply(sse(anthropicSse([say('Good morning, here is your brief.')])));
+    expect((await t.api.post(`/api/assistant-bots/${b.id}/send-now`)).data).toEqual({ sent: 1 });
+    expect(mails.at(-1)).toMatchObject({ to: 'chef@example.com', text: 'Good morning, here is your brief.' });
+    expect(mails.length).toBe(n + 2);
+    await t.api.del(`/api/assistant-bots/${b.id}`);
+  });
+
   it('deletes a bot with its pairings', async () => {
     expect((await t.api.del(`/api/assistant-bots/${mailBot.id}`)).status).toBe(200);
     expect(t.app.db.get('SELECT COUNT(*) AS n FROM assistant_bot_peers WHERE bot_id = ?', mailBot.id)).toEqual({ n: 0 });

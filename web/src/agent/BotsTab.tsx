@@ -128,16 +128,16 @@ function NewBot({ sender, https, onClose, onCreated }: { sender: string; https: 
         <button className={`card bot-channel${channel === 'telegram' ? ' on' : ''}`} onClick={() => setChannel('telegram')} aria-pressed={channel === 'telegram'}>
           <MessageCircle size={20} />{' '}
           <strong>
-            {tx('Telegram')} <Badge tone="green">{tx('Empfohlen')}</Badge>
+            {tx('Telegram')} <Badge tone="green">{tx('Zum Chatten')}</Badge>
           </strong>
           <span className="muted small">{tx('Chatte mit deinem Assistenten in der Telegram-App.')}</span>
         </button>
         <button className={`card bot-channel${channel === 'email' ? ' on' : ''}`} onClick={() => setChannel('email')} aria-pressed={channel === 'email'}>
           <Mail size={20} />{' '}
           <strong>
-            {tx('E-Mail')} <Badge tone="yellow">{tx('Fortgeschritten')}</Badge>
+            {tx('E-Mail')}
           </strong>
-          <span className="muted small">{tx('Nur wenn NeatoOS schon eingehende E-Mails empfängt (eigene Einrichtung nötig). Im Zweifel: Telegram.')}</span>
+          <span className="muted small">{tx('Die Nachrichten des Bots – z. B. das Morgen-Briefing – kommen in dein Postfach.')}</span>
         </button>
       </div>
       {channel === 'telegram' ? (
@@ -285,16 +285,20 @@ function TestBot({ bot, onClose }: { bot: any; onClose: () => void }) {
   );
 }
 
-/** E-mail bots only work once mail to the address reaches NeatoOS – until the first one arrives, say so plainly. */
-function MailHint({ bot }: { bot: any }) {
+/** E-mail: sending (the brief …) always works; writing *to* the bot needs incoming mail – say that plainly until a first mail arrives. */
+function MailHint({ bot, me }: { bot: any; me?: string }) {
   const tx = useT('agents');
   if (bot.channel !== 'email' || bot.mail_seen_at) return null;
   return (
     <div className="bot-warn small">
-      <b>{tx('Bei {v0} ist noch keine E-Mail in NeatoOS angekommen.', { v0: bot.address })}</b>{' '}
-      {tx('Mails an diese Adresse landen noch in deinem normalen Postfach – deshalb hat der Bot deinen Code nicht bekommen.')}{' '}
-      {tx('Damit der Bot Mails bekommt, muss die Adresse an NeatoOS weitergeleitet werden (Einstellungen → E-Mail & SMS, eingehende Mails). Nimm dafür am besten eine eigene Adresse, nicht eine, die du schon benutzt.')}{' '}
-      <b>{tx('Einfacher: Leg einen Telegram-Bot an – das klappt in 2 Minuten ohne Einrichtung.')}</b>
+      {bot.paired ? (
+        <>{tx('Die Nachrichten des Bots (z. B. dein Morgen-Briefing) kommen in dein Postfach.')} </>
+      ) : (
+        <>
+          <b>{tx('Klick auf „An meine E-Mail senden“')}</b> – {me ? tx('dann schickt der Bot seine Nachrichten (z. B. das Morgen-Briefing) an {v0}.', { v0: me }) : tx('dann schickt der Bot seine Nachrichten (z. B. das Morgen-Briefing) an deine Login-Adresse.')}{' '}
+        </>
+      )}
+      <span className="muted">{tx('Dem Bot per E-Mail zurückschreiben geht erst, wenn NeatoOS eingehende E-Mails empfängt (Einstellungen → E-Mail & SMS). Zum Hin-und-her-Schreiben ist Telegram einfacher.')}</span>
     </div>
   );
 }
@@ -355,7 +359,7 @@ export function BotsTab() {
   const [pair, setPair] = useState<any>(null);
   const [test, setTest] = useState<any>(null);
   if (!st.data) return <Spinner />;
-  const { bots, can_manage, public_https, sender } = st.data;
+  const { bots, can_manage, public_https, sender, my_email } = st.data;
   return (
     <>
       <div className="card">
@@ -384,7 +388,7 @@ export function BotsTab() {
             </div>
             {b.instructions && <p className="small muted bot-instr">{b.instructions}</p>}
             {b.schedule?.time && <p className="small">⏰ {scheduleText(b.schedule, tx)}</p>}
-            <MailHint bot={b} />
+            <MailHint bot={b} me={my_email} />
             {b.last_error && (
               <p className="small" style={{ color: 'var(--danger, #b91c1c)' }}>
                 {tx('Problem:')} {b.last_error}{' '}
@@ -404,9 +408,16 @@ export function BotsTab() {
                   ⏰ {tx('Meine Nachricht jetzt senden')}
                 </button>
               )}
-              <button className={b.paired ? 'btn secondary' : 'btn'} onClick={() => setPair(b)}>
-                {b.paired ? tx('Weiteres Gerät verbinden') : b.channel === 'telegram' ? tx('Mein Telegram verbinden') : tx('Meine E-Mail verbinden')}
-              </button>
+              {b.channel === 'email' && !b.paired && (
+                <button className="btn" data-tour="bot-pair-self" onClick={async () => (await act(() => api.post(`/api/assistant-bots/${b.id}/pair-self`, {}))) && (toast(tx('Verbunden – schau in dein Postfach')), st.reload())}>
+                  <Mail size={15} /> {tx('An meine E-Mail senden')}
+                </button>
+              )}
+              {(b.channel === 'telegram' || b.mail_seen_at) && (
+                <button className={b.paired ? 'btn secondary' : 'btn'} onClick={() => setPair(b)}>
+                  {b.paired ? tx('Weiteres Gerät verbinden') : b.channel === 'telegram' ? tx('Mein Telegram verbinden') : tx('Meine E-Mail verbinden')}
+                </button>
+              )}
               <button className="btn secondary" onClick={openChat}>
                 {tx('Unterhaltungen im Chat ansehen')}
               </button>

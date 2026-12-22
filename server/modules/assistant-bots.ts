@@ -78,6 +78,7 @@ const TEXT: Record<Lang, Record<string, string>> = {
     mailSubject: 'Your NeatoOS assistant is connected',
     mailConnected: 'Connected! I am your NeatoOS assistant and work as {name}.\n\nJust reply to this e-mail to talk to me. Important: always write to {address} – save it as a contact. That address is your personal key; mail to the plain bot address is ignored.\n\nStart a new e-mail (instead of a reply) for a fresh conversation.',
     briefing: 'Scheduled: {name}',
+    mailSelf: 'Connected! From now on {bot} sends its messages to this e-mail address – for example your morning brief.',
   },
   de: {
     connected: 'Verbunden! Ich bin dein NeatoOS-Assistent und arbeite als {name}. Frag mich alles zu deinem CRM. /new startet eine neue Unterhaltung, /disconnect trennt diesen Chat.',
@@ -100,6 +101,7 @@ const TEXT: Record<Lang, Record<string, string>> = {
     mailSubject: 'Dein NeatoOS-Assistent ist verbunden',
     mailConnected: 'Verbunden! Ich bin dein NeatoOS-Assistent und arbeite als {name}.\n\nAntworte einfach auf diese E-Mail, um mit mir zu sprechen. Wichtig: schreib immer an {address} – speichere die Adresse als Kontakt. Sie ist dein persönlicher Schlüssel; Mails an die einfache Bot-Adresse werden ignoriert.\n\nFür eine neue Unterhaltung schreib eine neue E-Mail statt einer Antwort.',
     briefing: 'Geplant: {name}',
+    mailSelf: 'Verbunden! Ab jetzt schickt {bot} seine Nachrichten an diese E-Mail-Adresse – zum Beispiel dein Morgen-Briefing.',
   },
   es: {
     connected: '¡Conectado! Soy tu asistente de NeatoOS y trabajo como {name}. Pregúntame lo que quieras sobre tu CRM. /new inicia una conversación nueva, /disconnect desconecta este chat.',
@@ -122,6 +124,7 @@ const TEXT: Record<Lang, Record<string, string>> = {
     mailSubject: 'Tu asistente de NeatoOS está conectado',
     mailConnected: '¡Conectado! Soy tu asistente de NeatoOS y trabajo como {name}.\n\nResponde a este correo para hablar conmigo. Importante: escribe siempre a {address} y guárdala como contacto. Esa dirección es tu clave personal; los correos a la dirección simple del bot se ignoran.\n\nEscribe un correo nuevo (en lugar de responder) para una conversación nueva.',
     briefing: 'Programado: {name}',
+    mailSelf: '¡Conectado! A partir de ahora {bot} envía sus mensajes a esta dirección de correo, por ejemplo tu resumen matutino.',
   },
 };
 
@@ -636,6 +639,8 @@ export const assistantBotsModule: Module = {
         can_manage: mayManage(ctx),
         public_https: app.baseUrl().startsWith('https://'),
         sender: (loc?.settings as any)?.email?.fromEmail ?? '',
+        // the person's own login address: "Send it to my e-mail" delivers there
+        my_email: ctx.user?.email ?? '',
       };
     });
 
@@ -784,6 +789,25 @@ export const assistantBotsModule: Module = {
       await converse(b, peer, text, async (t) => void replies.push(plainText(t)), { automatic: scheduled, fresh: ctx.body.fresh === true });
       const waiting = !!db.get<{ pending: string | null }>('SELECT pending FROM assistant_bot_peers WHERE id = ?', peer.id)?.pending;
       return { replies, waiting, conversation_id: db.get<{ conversation_id: string | null }>('SELECT conversation_id FROM assistant_bot_peers WHERE id = ?', peer.id)?.conversation_id ?? null };
+    });
+
+    // E-mail without incoming mail: deliver the bot's messages (the morning brief …) to the person's own login address. Sending
+    // needs nothing but the sub-account's sender, and the login address is already the person's – no code to mail in.
+    router.post('/api/assistant-bots/:id/pair-self', 'location', async (ctx) => {
+      const u = ctx.user;
+      if (!u || ctx.via !== 'session') throw new HttpError(403, 'Koppeln geht nur angemeldet im Browser.');
+      const b = getBot(ctx.params.id, ctx.locationId);
+      if (!b || b.channel !== 'email') throw notFound('Bot nicht gefunden');
+      const address = String(u.email ?? '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw bad('Dein Konto hat keine gültige E-Mail-Adresse.');
+      const secret = token(9).toLowerCase().replace(/[^a-z0-9]/g, 'x');
+      pairPeer(b, u.id, address, address, sha256(secret));
+      const lang = langOf(u.id, b.location_id);
+      // With incoming mail working, replies reach the bot too – then the mail says how; otherwise it only announces the messages.
+      const text = b.info.mail_seen_at ? say(lang, 'mailConnected', { name: u.name, address: mailAddress(b, secret) }) : say(lang, 'mailSelf', { bot: b.name });
+      ctx.skipAfterWrite = true;
+      await mailSend(b, { address }, say(lang, 'mailSubject'), text, secret);
+      return out(getBot(b.id)!, ctx);
     });
 
     // "Send my brief now": the scheduled message right away to the person's own connected chat or mailbox – to see it arrive.

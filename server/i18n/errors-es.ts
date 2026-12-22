@@ -4819,6 +4819,7 @@ export const ERRORS_ES: Record<string, string> = {
   "Die Datei ist zu groß für eine KI-Änderung": "El archivo es demasiado grande para un cambio con IA",
   "Höchstens 200 Ordner": "Como máximo 200 carpetas",
   // Bots (modules/assistant-bots.ts)
+  'Dein Konto hat keine gültige E-Mail-Adresse.': "Tu cuenta no tiene una dirección de correo válida.",
   'Verbinde zuerst dein Telegram bzw. deine E-Mail mit diesem Bot – dorthin schickt er die Nachricht.': "Primero conecta tu Telegram (o correo) con este bot: ahí es donde envía el mensaje.",
   'Testen geht nur angemeldet im Browser.': "Probar solo funciona con sesión iniciada en el navegador.",
   "Bots anlegen und ändern dürfen nur Personen mit Zugriff auf die Einstellungen.": "Solo las personas con acceso a Ajustes pueden crear y cambiar bots.",
