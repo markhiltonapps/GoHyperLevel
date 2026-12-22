@@ -159,4 +159,5 @@ export default {
   'Zwei-Faktor-Login einschalten': 'Activa el inicio de sesión en dos factores',
   'Schützt dein Admin-Konto mit einem Code aus einer App.': 'Protege tu cuenta de administrador con un código de una app.',
   "Chat- und Sprach-Agenten für deine Websites": "Agentes de chat y voz para tus webs",
+  'Dateien, Medien, Vorlagen und Brand-Kit an einem Ort': "Archivos, medios, plantillas y kit de marca en un solo lugar",
 } satisfies Catalog;

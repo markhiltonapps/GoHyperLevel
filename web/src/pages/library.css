@@ -1,0 +1,31 @@
+/* Library (pages/Library.tsx): tabs that reuse other pages, the media grid and the brand kit. */
+.lib-body { margin-top: 14px; }
+/* An embedded page keeps its actions; the Library already names the area. */
+.lib-embed .page-head h1,
+.lib-embed .page-head [data-tour='page-title'] p { display: none; }
+.lib-embed .page-head { margin-top: 0; min-height: 0; }
+.lib-lead { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 12px; }
+.lib-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.lib-card { margin: 0; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; overflow: hidden; background: var(--card, #fff); display: flex; flex-direction: column; }
+.lib-thumb { display: flex; align-items: center; justify-content: center; height: 140px; background: var(--soft, #f3f4f6); color: var(--muted, #6b7280); }
+.lib-thumb img, .lib-thumb video { width: 100%; height: 100%; object-fit: cover; }
+.lib-thumb audio { width: 92%; }
+.lib-card figcaption { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.lib-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-meta { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.lib-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.lib-choice { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 16px; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; background: var(--card, #fff); cursor: pointer; color: inherit; font: inherit; }
+.lib-choice:hover { border-color: var(--accent, #2563eb); }
+.lib-brand-grid { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; min-width: 0; }
+.lib-brand-grid > .card { margin: 0; }
+.lib-brand-grid .card h3 { margin: 0 0 10px; font-size: 15px; }
+.lib-logo { height: 72px; border: 1px dashed var(--line, #d1d5db); border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 6px; background: #fff; }
+.lib-logo.dark { background: #111827; }
+.lib-logo img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.lib-colors { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.lib-color { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 8px; align-items: center; width: 100%; }
+.lib-color input[type='color'] { width: 40px; height: 36px; padding: 0; border: 1px solid var(--line, #d1d5db); border-radius: 8px; background: none; cursor: pointer; }
+.lib-font-sample { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 8px; background: var(--soft, #f3f4f6); }
+.lib-font-sample strong { font-size: 20px; }
+.lib-save { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 12px 0; background: linear-gradient(transparent, var(--bg, #fff) 40%); }

@@ -4858,6 +4858,8 @@ export const ERRORS_EN: Record<string, string> = {
   "Diese Datei lässt sich nicht mit der KI ändern": "This file cannot be changed with AI",
   "Die Datei ist zu groß für eine KI-Änderung": "The file is too large for an AI change",
   "Höchstens 200 Ordner": "At most 200 folders",
+  // Brand kit (modules/brand-kit.ts)
+  'Das Brand-Kit ändern dürfen nur Personen mit Zugriff auf die Einstellungen.': 'Only people with access to the settings may change the brand kit.',
   // Bots (modules/assistant-bots.ts)
   'E-Mail-Versand ist für dieses Sub-Konto noch nicht eingerichtet – E-Mails werden nur gespeichert, nicht verschickt. Richte ihn unter Einstellungen → E-Mail & SMS ein.': "Email sending isn't set up yet – emails are only recorded, not sent. Set it up under Settings → Email & SMS.",
   'Dein Konto hat keine gültige E-Mail-Adresse.': "Your account has no valid e-mail address.",

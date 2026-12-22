@@ -112,6 +112,10 @@ function Generator({ cap, meta, prefill, onStarted }: { cap: Capability; meta: G
   const [kieTask, setKieTask] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // Library → Brand kit: its image style and colours go into image and video prompts (on when the kit has them).
+  const kit = useLoad(() => api.get<{ kit: { image_style: string; colors: unknown[] } }>('/api/brand-kit').catch(() => null), []);
+  const hasKit = !!(kit.data?.kit.image_style || kit.data?.kit.colors.length);
+  const [useBrand, setUseBrand] = useState(true);
   const set = (p: Record<string, any>) => setF((x) => ({ ...x, ...p }));
   const listId = useRef(`gm-m-${Math.random().toString(36).slice(2)}`).current;
   const voiceList = useRef(`gm-v-${Math.random().toString(36).slice(2)}`).current;
@@ -167,6 +171,7 @@ function Generator({ cap, meta, prefill, onStarted }: { cap: Capability; meta: G
       params,
       kie_task,
       template_id: isCustom ? f.template_id || undefined : undefined,
+      use_brand: hasKit && useBrand && (cap === 'image' || cap === 'video') ? true : undefined,
       ...(ref ? { [refKey]: ref.file } : {}),
     };
     setBusy(true);
@@ -240,6 +245,13 @@ function Generator({ cap, meta, prefill, onStarted }: { cap: Capability; meta: G
           <Field label={tx('Negativ-Prompt (optional)')}>
             <Input value={f.negative_prompt} onChange={(v) => set({ negative_prompt: v })} placeholder={tx('z. B. Text, Wasserzeichen, unscharf')} />
           </Field>
+          {hasKit ? (
+            <Check checked={useBrand} onChange={setUseBrand} label={tx('Brand-Kit verwenden (Bildstil und Farben)')} tour="gm-brand" />
+          ) : (
+            <p className="muted small" data-tour="gm-brand">
+              {tx('Tipp: Leg unter Bibliothek → Brand-Kit Bildstil und Farben fest – dann passen KI-Bilder automatisch zu deiner Marke.')}
+            </p>
+          )}
           <div className="grid3">
             <Field label={tx('Seitenverhältnis')} tour="gm-aspect">
               <Select value={f.aspect_ratio ?? ''} onChange={(v) => set({ aspect_ratio: v })} options={[['', tx('Standard')], ...meta.aspects.map((a) => [a, a] as [string, string])]} />

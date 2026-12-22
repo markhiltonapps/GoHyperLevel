@@ -116,6 +116,8 @@ const { WishesPage } = lazyPages(() => import('./pages/Wishes'), 'WishesPage');
 const { Wiki } = lazyPages(() => import('./pages/Wiki'), 'Wiki');
 // Office (documents, spreadsheets, presentations, PDF): list, file view and the editor bridge – a chunk of its own (docs/office.md).
 const { Office } = lazyPages(() => import('./pages/Office'), 'Office');
+// Library: files, media, templates, snapshots and the brand kit in one place – a chunk of its own (docs/library.md).
+const { Library } = lazyPages(() => import('./pages/Library'), 'Library');
 const { TeamChat } = lazyPages(() => import('./pages/TeamChat'), 'TeamChat');
 // Live-Zusammenarbeit überall: who is on which page, "saved here", cursors – a chunk of its own (docs/collaboration.md).
 const { PresenceBar, PresenceLayer } = lazyPages(() => import('./presence/Presence'), 'PresenceBar', 'PresenceLayer');
@@ -156,6 +158,7 @@ const NAV: (['group', string] | NavItem)[] = [
   ['canvas', 'canvas', 'Canvas', 'canvas'],
   ['wiki', 'wiki', 'Wiki', 'wiki'],
   ['office', 'office', 'Office', 'office'],
+  ['library', 'library', 'Bibliothek', 'dashboard'],
   ['team-chat', 'teamchat', 'Team-Chat', 'teamchat'],
   ['group', 'Service'],
   ['tickets', 'ticket', 'Tickets', 'helpdesk'],
@@ -402,6 +405,8 @@ function Page({ route, session }: { route: string[]; session: Session }) {
       return <Wiki id={id} />;
     case 'office':
       return <Office id={id} />;
+    case 'library':
+      return <Library tab={id} />;
     case 'team-chat':
       return <TeamChat id={id} />;
     case 'apps':

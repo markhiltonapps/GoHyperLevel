@@ -4818,6 +4818,8 @@ export const ERRORS_ES: Record<string, string> = {
   "Diese Datei lässt sich nicht mit der KI ändern": "Este archivo no se puede cambiar con IA",
   "Die Datei ist zu groß für eine KI-Änderung": "El archivo es demasiado grande para un cambio con IA",
   "Höchstens 200 Ordner": "Como máximo 200 carpetas",
+  // Brand kit (modules/brand-kit.ts)
+  'Das Brand-Kit ändern dürfen nur Personen mit Zugriff auf die Einstellungen.': 'Solo las personas con acceso a los ajustes pueden cambiar el kit de marca.',
   // Bots (modules/assistant-bots.ts)
   'E-Mail-Versand ist für dieses Sub-Konto noch nicht eingerichtet – E-Mails werden nur gespeichert, nicht verschickt. Richte ihn unter Einstellungen → E-Mail & SMS ein.': "El envío de correo aún no está configurado: los correos solo se guardan, no se envían. Configúralo en Ajustes → Correo y SMS.",
   'Dein Konto hat keine gültige E-Mail-Adresse.': "Tu cuenta no tiene una dirección de correo válida.",

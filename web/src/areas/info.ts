@@ -27,6 +27,7 @@ export const AREA_DESC: Record<string, string> = {
   canvas: 'Whiteboards und Designs',
   wiki: 'Wissen und Anleitungen des Teams',
   office: 'Dokumente, Tabellen, Präsentationen und PDF',
+  library: 'Dateien, Medien, Vorlagen und Brand-Kit an einem Ort',
   'team-chat': 'Chat mit dem Team in Kanälen',
   tickets: 'Support-Anfragen mit Zuständigkeit und Fristen',
   'help-center': 'Hilfeartikel für Kunden',

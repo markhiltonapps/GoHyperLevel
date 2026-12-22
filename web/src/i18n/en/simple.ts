@@ -159,4 +159,5 @@ export default {
   'Zwei-Faktor-Login einschalten': 'Turn on two-factor login',
   'Schützt dein Admin-Konto mit einem Code aus einer App.': 'Protects your admin account with a code from an app.',
   "Chat- und Sprach-Agenten für deine Websites": "Chat and voice agents for your websites",
+  'Dateien, Medien, Vorlagen und Brand-Kit an einem Ort': "Files, media, templates and brand kit in one place",
 } satisfies Catalog;

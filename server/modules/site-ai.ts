@@ -1,3 +1,4 @@
+import { brandKitOf, brandKitText } from '../services/brand-kit.js';
 import { defaultCurrency } from '../core/currency.js';
 import type { Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
@@ -188,7 +189,11 @@ export const siteAiModule: Module = {
         product: safe(() => db.all<{ id: string; name: string; price_cents: number; currency: string }>('SELECT id, name, price_cents, currency FROM products WHERE location_id = ? ORDER BY name LIMIT 30', loc).map((p) => ({ id: p.id, name: p.name, price: `${(Number(p.price_cents) / 100).toFixed(2).replace('.', ',')} ${p.currency || defaultCurrency()}` })), []),
       };
     };
-    const system = (rules: string, refs: AccountRefs): SystemBlock[] => [{ text: `${rules}${catalogFor(registry())}`, cache: true }, { text: `KONTO (nur diese IDs gibt es)\n${refsText(refs)}` }];
+    // The sub-account's brand kit (Library → Brand kit) after the account block: name, voice, colours, fonts, logo.
+    const system = (rules: string, refs: AccountRefs, locId: string): SystemBlock[] => {
+      const brand = brandKitText(brandKitOf(app, locId));
+      return [{ text: `${rules}${catalogFor(registry())}`, cache: true }, { text: `KONTO (nur diese IDs gibt es)\n${refsText(refs)}${brand ? `\n\n${brand}` : ''}` }];
+    };
     const funnelOf = (ctx: Ctx, fid: string) => {
       const f = parseJson(db.get('SELECT * FROM funnels WHERE id = ? AND location_id = ?', fid, ctx.locationId), ['settings']);
       if (!f) throw notFound('Website/Funnel nicht gefunden');
@@ -321,7 +326,7 @@ export const siteAiModule: Module = {
       const r = await askChecked<{ pages: DraftPage[]; notes: string[] }>(app, ctx, {
         purpose: PURPOSE,
         what: 'Seiteninhalt',
-        system: system(RULES_BLOCKS, refs),
+        system: system(RULES_BLOCKS, refs, ctx.locationId),
         user: `BRIEFING\n${briefText(brief)}\n\nSEITENPLAN\n${planText(plan)}`,
         maxTokens: Math.min(16_000, 1500 + plan.pages.length * 2600),
         timeoutMs: 240_000,
@@ -374,7 +379,7 @@ export const siteAiModule: Module = {
       const r = await askChecked<{ blocks: Block[]; summary: string }>(app, ctx, {
         purpose: PURPOSE,
         what: 'Seiteninhalt',
-        system: system(RULES_BLOCKS, refs),
+        system: system(RULES_BLOCKS, refs, ctx.locationId),
         user,
         maxTokens: 6000,
         timeoutMs: 150_000,
@@ -415,7 +420,7 @@ export const siteAiModule: Module = {
       const r = await askChecked(app, ctx, {
         purpose: PURPOSE,
         what: 'Abschnitt',
-        system: system(RULES_SECTION, refs),
+        system: system(RULES_SECTION, refs, ctx.locationId),
         user,
         maxTokens: 4000,
         timeoutMs: 120_000,

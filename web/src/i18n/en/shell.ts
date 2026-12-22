@@ -227,4 +227,5 @@ export default {
   "Zuklappen": "Collapse",
   "Häufig": "Common",
   "Alle Zeitzonen": "All time zones",
+  Bibliothek: "Library",
 } satisfies Catalog;

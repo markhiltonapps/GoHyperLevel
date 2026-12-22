@@ -227,4 +227,5 @@ export default {
   "Zuklappen": "Plegar",
   "Häufig": "Habituales",
   "Alle Zeitzonen": "Todas las zonas horarias",
+  Bibliothek: "Biblioteca",
 } satisfies Catalog;

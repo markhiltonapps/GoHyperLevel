@@ -28,6 +28,7 @@ import {
 } from '../services/genmedia/engine.js';
 import { adapterFor, catalogue } from '../services/genmedia/index.js';
 import { dataLang, dataText } from '../i18n/data.js';
+import { brandImageHint, brandKitOf } from '../services/brand-kit.js';
 import { AI_SETTINGS_TEXTS } from '../i18n/data/ai-settings.js';
 import { ASPECTS, EXT, MAX_INPUT_BYTES, parseRange, sniff } from '../services/genmedia/media.js';
 import { GENMEDIA_TOOLS, workflowActions } from '../services/genmedia/tools.js';
@@ -189,7 +190,13 @@ export const genmediaModule: Module = {
       return rows.map((r) => jobOut(app, getJob(app, r.id)));
     });
     router.post('/api/genmedia/jobs', 'location', async (ctx) => {
-      const job = await asBad(() => createJob(app, { locationId: ctx.locationId, userId: ctx.user?.id ?? null, body: ctx.body ?? {}, source: ctx.body?.source ?? (ctx.viaApiKey ? 'api' : 'studio') }));
+      // "Use brand kit": the sub-account's image style and colours appended to an image or video prompt.
+      const body = { ...(ctx.body ?? {}) };
+      if (body.use_brand === true && typeof body.prompt === 'string' && /^(image|video)/.test(String(body.capability ?? ''))) {
+        const hint = brandImageHint(brandKitOf(app, ctx.locationId));
+        if (hint) body.prompt = `${body.prompt.trim()}\n\n${hint}`;
+      }
+      const job = await asBad(() => createJob(app, { locationId: ctx.locationId, userId: ctx.user?.id ?? null, body, source: ctx.body?.source ?? (ctx.viaApiKey ? 'api' : 'studio') }));
       kick(app, job.id);
       return jobOut(app, job);
     });

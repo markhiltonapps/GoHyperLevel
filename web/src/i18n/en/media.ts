@@ -583,4 +583,6 @@ export default {
   "{n} Mio.": "{n}M",
   "{n} Tsd.": "{n}K",
   "kostenlos": "free",
+  "Brand-Kit verwenden (Bildstil und Farben)": "Use brand kit (image style and colours)",
+  "Tipp: Leg unter Bibliothek → Brand-Kit Bildstil und Farben fest – dann passen KI-Bilder automatisch zu deiner Marke.": "Tip: set an image style and colours under Library → Brand kit – then AI images match your brand automatically.",
 } satisfies Catalog;
