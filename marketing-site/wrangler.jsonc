@@ -1,0 +1,8 @@
+{
+  // Neato_OS marketing site: static files only, served by Workers static assets (free, no Worker code).
+  "name": "neatoos-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./www"
+  }
+}

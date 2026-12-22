@@ -24,3 +24,6 @@ tests
 coverage
 .vscode
 .idea
+
+# The marketing website (deployed on its own, not part of the app image)
+marketing-site
