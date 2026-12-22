@@ -70,4 +70,6 @@ export default {
   "z. B. helle Fotos mit natürlichem Licht, echte Menschen, viel Weißraum, keine Cartoons": "p. ej. fotos luminosas con luz natural, personas reales, mucho espacio en blanco, sin dibujos",
   "{n} Datei(en) hochgeladen": "{n} archivo(s) subido(s)",
   "Überschriften": "Titulares",
+  "Loslassen zum Hochladen": "Suelta para subir",
+  "Tipp: Dateien einfach hierher ziehen und loslassen.": "Consejo: arrastra los archivos aquí y suéltalos.",
 } satisfies Catalog;

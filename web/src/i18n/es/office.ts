@@ -21,7 +21,6 @@ export default {
   'Dateien suchen …': 'Buscar archivos …',
   'Dateien suchen': 'Buscar archivos',
   'Keine passenden Dateien.': 'No hay archivos que coincidan.',
-  'Noch keine Dateien – lege ein Dokument an oder lade eine Datei hoch.': 'Aún no hay archivos: crea un documento o sube un archivo.',
   'Verknüpft mit': 'Vinculado a',
   Version: 'Versión',
   Geändert: 'Modificado',
@@ -119,4 +118,6 @@ export default {
   'Auch in Office ablegen': 'Guardar también en Office',
   'Nein, danke': 'No, gracias',
   'Editor: {name}': 'Editor: {name}',
+  "Loslassen zum Hochladen": "Suelta para subir",
+  "Noch keine Dateien – lege ein Dokument an, lade eine Datei hoch oder zieh sie einfach hierher.": "Aún no hay archivos: crea un documento, sube un archivo o arrástralo aquí.",
 } satisfies Catalog;

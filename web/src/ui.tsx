@@ -1,4 +1,4 @@
-import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { serverText, useT } from './i18n';
 import { LearnLink } from './tour/learn';
 
@@ -53,6 +53,34 @@ export function Link({ to, children, className, tour, label }: { to: string; chi
 }
 
 // --- data loading ---------------------------------------------------------------
+/**
+ * Drag and drop files onto an area: spread `props` on it, show a hint while `over` is true. Ignores drags that carry no
+ * files (text, links, items moved inside the page).
+ */
+export function useFileDrop(onFiles: (files: FileList) => void, enabled = true) {
+  const [over, setOver] = useState(false);
+  const props = enabled
+    ? {
+        onDragOver: (e: DragEvent<HTMLElement>) => {
+          if (![...e.dataTransfer.types].includes('Files')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          setOver(true);
+        },
+        onDragLeave: (e: DragEvent<HTMLElement>) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+        },
+        onDrop: (e: DragEvent<HTMLElement>) => {
+          if (!e.dataTransfer.files.length) return;
+          e.preventDefault();
+          setOver(false);
+          onFiles(e.dataTransfer.files);
+        },
+      }
+    : {};
+  return { over, props };
+}
+
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | undefined>();
   const [error, setError] = useState('');

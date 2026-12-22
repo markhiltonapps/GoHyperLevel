@@ -2334,3 +2334,11 @@ table.bo-cal td.abs.req { background-image: repeating-linear-gradient(45deg, rgb
 /* while a window edge or the assistant is dragged: no text selection, frames don't swallow the pointer */
 html.dragging, html.dragging * { user-select: none; -webkit-user-select: none; }
 html.dragging iframe { pointer-events: none; }
+
+/* Drag and drop of files (useFileDrop in ui.tsx): the area gets an outline and a hint while files hover over it. */
+.drop-area { position: relative; }
+.drop-area.drop-over::after {
+  content: attr(data-drop-hint); position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  border: 2px dashed var(--accent, #2563eb); border-radius: 12px; background: color-mix(in srgb, var(--accent, #2563eb) 8%, var(--bg, #f4f6fa));
+  color: var(--accent, #2563eb); font-weight: 600; font-size: 16px; pointer-events: none; min-height: 160px;
+}

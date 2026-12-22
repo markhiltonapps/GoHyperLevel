@@ -21,7 +21,6 @@ export default {
   'Dateien suchen …': 'Search files …',
   'Dateien suchen': 'Search files',
   'Keine passenden Dateien.': 'No matching files.',
-  'Noch keine Dateien – lege ein Dokument an oder lade eine Datei hoch.': 'No files yet – create a document or upload a file.',
   'Verknüpft mit': 'Linked to',
   Version: 'Version',
   Geändert: 'Changed',
@@ -119,4 +118,6 @@ export default {
   'Auch in Office ablegen': 'Keep it in Office too',
   'Nein, danke': 'No, thanks',
   'Editor: {name}': 'Editor: {name}',
+  "Loslassen zum Hochladen": "Drop to upload",
+  "Noch keine Dateien – lege ein Dokument an, lade eine Datei hoch oder zieh sie einfach hierher.": "No files yet – create a document, upload a file or just drag it here.",
 } satisfies Catalog;

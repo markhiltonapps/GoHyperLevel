@@ -12,6 +12,11 @@ nothing is copied and nothing moves:
 | **Snapshots** | Packages (forms, automations, agents, websites …) to load into an account – agency admins only | Agency → Snapshots |
 | **Brand kit** | Name, logos, colours, fonts, voice and image style – see below | – |
 
+**Drag and drop:** on **Files** and **Media** you can drag files from your computer onto the page and let go – they are
+uploaded like with the Upload button. Files takes Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and PDF up to 25 MB;
+Media takes PNG, JPG, GIF, WebP and PDF up to 8 MB. Dropping a single document on Files opens it right away. The Office
+page accepts dropped files the same way.
+
 ## Brand kit
 
 Set it once per sub-account; the AI follows it wherever it makes something:

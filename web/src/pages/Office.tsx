@@ -3,7 +3,7 @@ import { Upload } from 'lucide-react';
 import './office.css';
 import { ago, api } from '../api';
 import { useT } from '../i18n';
-import { Badge, Empty, Field, Input, Modal, PageHead, Spinner, Tabs, act, navigate, pressable, toastError, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Modal, PageHead, Spinner, Tabs, act, navigate, pressable, toastError, useFileDrop, useLoad } from '../ui';
 import { ACCEPT, MIME, OFFICE_KINDS, postBytes, sizeLabel, type OfficeFileRow, type OfficeKind, type OfficeStatus } from './office-kit';
 import { Faces, KindIcon, SetupNote, kindLabels, useOpenBy } from './OfficeParts';
 import { OfficeFile } from './OfficeFile';
@@ -91,8 +91,10 @@ function OfficeList() {
   };
 
   const rows = list.data ?? [];
+  // Drag and drop: files dropped anywhere on the list are uploaded like the "Hochladen" button does.
+  const drop = useFileDrop((files) => void upload(files), !uploading);
   return (
-    <div className="of-page">
+    <div className={`of-page drop-area${drop.over ? ' drop-over' : ''}`} {...drop.props} data-drop-hint={t('Loslassen zum Hochladen')}>
       <PageHead title={t('Office')} sub={t('Dokumente, Tabellen, Präsentationen und PDFs – im Browser bearbeiten, mit Versionen, Kommentaren und dem KI-Agenten.')}>
         <div className="of-new" data-tour="office-new">
           <button className="btn" onClick={() => setNewKind('docx')}>
@@ -119,7 +121,7 @@ function OfficeList() {
         <Spinner />
       ) : !rows.length ? (
         <Empty tour="office-empty" action={<button className="btn" onClick={() => setNewKind('docx')}>{t('Neues Dokument')}</button>}>
-          {q || kind ? t('Keine passenden Dateien.') : t('Noch keine Dateien – lege ein Dokument an oder lade eine Datei hoch.')}
+          {q || kind ? t('Keine passenden Dateien.') : t('Noch keine Dateien – lege ein Dokument an, lade eine Datei hoch oder zieh sie einfach hierher.')}
         </Empty>
       ) : (
         <div className="table-wrap">

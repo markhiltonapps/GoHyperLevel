@@ -29,3 +29,4 @@
 .lib-font-sample { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 8px; background: var(--soft, #f3f4f6); }
 .lib-font-sample strong { font-size: 20px; }
 .lib-save { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 12px 0; background: linear-gradient(transparent, var(--bg, #fff) 40%); }
+.lib-drop-tip { margin-top: 14px; }

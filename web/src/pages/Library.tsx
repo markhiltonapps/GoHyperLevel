@@ -3,7 +3,7 @@ import { FileText, Image as ImageIcon, LayoutTemplate, Package, Palette, Plus, T
 import { api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, navigate, toast, useLoad } from '../ui';
+import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, navigate, toast, useFileDrop, useLoad } from '../ui';
 import { Later, lazyPages } from '../lazy';
 import { Office } from './Office';
 import { EmailGallery } from './EmailGallery';
@@ -80,6 +80,8 @@ function MediaTab() {
   const [filter, setFilter] = useState<'all' | 'upload' | 'image' | 'video' | 'audio'>('all');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const pickRef = useRef<(files: FileList | null) => Promise<void>>(async () => {});
+  const drop = useFileDrop((files) => void pickRef.current(files), !busy);
   const uploads = useLoad(() => api.get<any[]>('/api/uploads').catch(() => []), []);
   const jobs = useLoad(() => api.get<any[]>('/api/genmedia/jobs?status=succeeded&limit=100').catch(() => []), []);
   if ((uploads.loading && !uploads.data) || (jobs.loading && !jobs.data)) return <Spinner />;
@@ -102,6 +104,7 @@ function MediaTab() {
     }
     if (input.current) input.current.value = '';
   };
+  pickRef.current = pick;
   const chips: [typeof filter, string][] = [
     ['all', t('Alle')],
     ['upload', t('Hochgeladen')],
@@ -110,7 +113,7 @@ function MediaTab() {
     ['audio', t('KI-Audio')],
   ];
   return (
-    <>
+    <div className={`drop-area${drop.over ? ' drop-over' : ''}`} {...drop.props} data-drop-hint={t('Loslassen zum Hochladen')} data-tour="library-drop">
       <div className="lib-bar">
         <div className="actions" role="group" aria-label={t('Filter')}>
           {chips.map(([k, label]) => (
@@ -159,7 +162,8 @@ function MediaTab() {
           ))}
         </div>
       )}
-    </>
+      <p className="muted small lib-drop-tip">{t('Tipp: Dateien einfach hierher ziehen und loslassen.')}</p>
+    </div>
   );
 }
 

@@ -70,4 +70,6 @@ export default {
   "z. B. helle Fotos mit natürlichem Licht, echte Menschen, viel Weißraum, keine Cartoons": "e.g. bright photos with natural light, real people, lots of white space, no cartoons",
   "{n} Datei(en) hochgeladen": "{n} file(s) uploaded",
   "Überschriften": "Headings",
+  "Loslassen zum Hochladen": "Drop to upload",
+  "Tipp: Dateien einfach hierher ziehen und loslassen.": "Tip: just drag files here and drop them.",
 } satisfies Catalog;
