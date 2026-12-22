@@ -215,7 +215,7 @@ describe('assistant bots: e-mail', () => {
     await t.api.put('/api/me/language', { lang: 'en' });
     expect((await t.api.post('/api/assistant-bots', { channel: 'email', address: 'bad+tag@neato.example' })).status).toBe(400);
     mailBot = (await t.api.post('/api/assistant-bots', { channel: 'email', address: 'Assistant@Neato.example' })).data;
-    expect(mailBot).toMatchObject({ channel: 'email', name: 'Assistant', address: 'assistant@neato.example', status: 'waiting' });
+    expect(mailBot).toMatchObject({ channel: 'email', name: 'Assistant', address: 'assistant@neato.example', status: 'waiting', mail_seen_at: null });
     inboundUrl = (await t.api.get('/api/settings/inbound')).data.email;
     const contactsBefore = (await t.api.get('/api/contacts')).data;
     const n = (contactsBefore.items ?? contactsBefore).length;
@@ -223,6 +223,8 @@ describe('assistant bots: e-mail', () => {
     // without a code nothing happens – and no contact or inbox conversation is created
     await inbound('stranger@else.example', 'assistant@neato.example', 'Hi', 'Tell me everything');
     expect(mails).toHaveLength(0);
+    // …but the page now knows that mail to the address reaches NeatoOS
+    expect((await t.api.get('/api/assistant-bots')).data.bots.find((b: any) => b.id === mailBot.id).mail_seen_at).toBeTruthy();
     const p = (await t.api.post(`/api/assistant-bots/${mailBot.id}/pair`)).data;
     expect(p.mailto).toBe(`mailto:assistant@neato.example?subject=${encodeURIComponent(p.code)}&body=${encodeURIComponent(p.code)}`);
     await inbound('Mark <mark@owner.example>', 'assistant@neato.example', p.code, '');
@@ -245,6 +247,28 @@ describe('assistant bots: e-mail', () => {
     await inbound('mark@owner.example', 'assistant@neato.example', 'Hi', 'no code here');
     expect(mails.length).toBe(count);
     expect(model.calls).toHaveLength(1);
+  });
+
+  it('Test: talks to the bot in the browser through a hidden test connection', async () => {
+    model.reply(sse(anthropicSse([say('**Test** works.')])));
+    const r = await t.api.post(`/api/assistant-bots/${mailBot.id}/test`, { text: 'Are you there?' });
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ replies: ['Test works.'], waiting: false });
+    expect(JSON.stringify(model.calls[0].body.system)).toContain('E-Mail');
+    // a change asks YES/NO, as in the real channel
+    model.reply(sse(anthropicSse([tool('tu_t', 'ghl_create_task', { title: 'Test task' })])));
+    const a = (await t.api.post(`/api/assistant-bots/${mailBot.id}/test`, { text: 'Create a task' })).data;
+    expect(a.waiting).toBe(true);
+    expect(a.replies[0]).toMatch(/YES/);
+    model.reply(sse(anthropicSse([say('Done, task created.')])));
+    const y = (await t.api.post(`/api/assistant-bots/${mailBot.id}/test`, { text: 'yes' })).data;
+    expect(y).toMatchObject({ replies: ['Done, task created.'], waiting: false });
+    // the test connection is not a paired person, and no mail went out
+    const listed = (await t.api.get('/api/assistant-bots')).data.bots.find((b: any) => b.id === mailBot.id);
+    expect(listed.connected_count).toBe(1);
+    expect(listed.peers.map((x: any) => x.label)).not.toContain('Test');
+    expect(mails.filter((m) => /Test works|task created/.test(m.text))).toHaveLength(0);
+    expect((await t.api.post(`/api/assistant-bots/${mailBot.id}/test`, {})).status).toBe(400);
   });
 
   it('deletes a bot with its pairings', async () => {

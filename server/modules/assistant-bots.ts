@@ -42,6 +42,8 @@ import { userFromRow } from './agent.js';
 
 const CODE_TTL_MS = 10 * 60_000;
 const MAX_PEERS = 50;
+/** The hidden test connection of the Test button (address `test:<user id>`) is no paired person: not counted, listed or briefed. */
+const REAL = "address NOT LIKE 'test:%'";
 const IDLE_NEW_MS = 12 * 3600_000;
 const RATE_MAX = 30;
 const RATE_WINDOW_MS = 10 * 60_000;
@@ -134,7 +136,7 @@ interface Bot {
   agent_id: string | null;
   schedule: { time?: string; days?: string[]; prompt?: string };
   secrets: { bot_token?: string; webhook_secret?: string };
-  info: { tg_id?: string; username?: string; tg_name?: string; address?: string; webhook_set_at?: string };
+  info: { tg_id?: string; username?: string; tg_name?: string; address?: string; webhook_set_at?: string; mail_seen_at?: string };
   enabled: boolean;
   last_error: string | null;
   last_message_at: string | null;
@@ -265,6 +267,8 @@ export const assistantBotsModule: Module = {
       return l === 'de' || l === 'en' || l === 'es' ? l : contentLang(app, locId);
     };
     const say = (lang: Lang, key: string, vars: Record<string, string> = {}) => (TEXT[lang][key] ?? TEXT.en[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+    // Error messages of the assistant are German ids: in the person's language, as in the app.
+    const errIn = (lang: Lang, msg: string) => (lang === 'en' ? errorText(msg) : lang === 'es' ? errorTextEs(msg) : msg);
     const tooFast = (peerId: string) => {
       const t = Date.now();
       const xs = (rate.get(peerId) ?? []).filter((x) => t - x < RATE_WINDOW_MS);
@@ -312,7 +316,7 @@ export const assistantBotsModule: Module = {
         db.run('UPDATE assistant_bot_peers SET user_id = ?, label = ?, tag_hash = ?, conversation_id = NULL, pending = NULL, last_seen_at = ? WHERE id = ?', userId, label.slice(0, 120), tagHash, now(), cur.id);
         return cur.id as string;
       }
-      const n = db.get<{ n: number }>('SELECT COUNT(*) AS n FROM assistant_bot_peers WHERE bot_id = ?', b.id)?.n ?? 0;
+      const n = db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM assistant_bot_peers WHERE bot_id = ? AND ${REAL}`, b.id)?.n ?? 0;
       if (n >= MAX_PEERS) throw bad('Dieser Bot hat schon die höchste Zahl an verbundenen Personen.');
       const pid = newId();
       db.insert('assistant_bot_peers', { id: pid, bot_id: b.id, user_id: userId, address, label: label.slice(0, 120), tag_hash: tagHash, created_at: now(), last_seen_at: now() });
@@ -348,7 +352,7 @@ export const assistantBotsModule: Module = {
           try {
             r = await svc().confirm({ user, locationId: b.location_id, pendingId: pending.id, token: pending.token, approve });
           } catch (e) {
-            await reply(say(lang, (e as HttpError).status === 410 || /abgelaufen|expired/i.test((e as Error).message) ? 'expired' : 'error', { msg: (e as Error).message }));
+            await reply(say(lang, (e as HttpError).status === 410 || /abgelaufen|expired/i.test((e as Error).message) ? 'expired' : 'error', { msg: errIn(lang, (e as Error).message) }));
             return;
           }
           if (!approve && !r.text) {
@@ -369,7 +373,7 @@ export const assistantBotsModule: Module = {
           }
           if (!opts.automatic) db.run('UPDATE assistant_bot_peers SET conversation_id = ? WHERE id = ?', r.conversation_id, peer.id);
         }
-        const parts = [r.text || (r.status === 'error' ? say(lang, 'error', { msg: r.error || '?' }) : '')];
+        const parts = [r.text || (r.status === 'error' ? say(lang, 'error', { msg: errIn(lang, r.error || '?') }) : '')];
         const ask = (r.pending ?? []).find((p: any) => !p.deferred);
         const later = (r.pending ?? []).filter((p: any) => p.deferred);
         if (ask && !opts.automatic) {
@@ -380,7 +384,7 @@ export const assistantBotsModule: Module = {
         await reply(parts.filter(Boolean).join('\n\n') || say(lang, 'done'));
       } catch (e) {
         const msg = (e as Error).message;
-        await reply(say(lang, /arbeitet in dieser Unterhaltung noch/.test(msg) ? 'busy' : 'error', { msg })).catch(() => undefined);
+        await reply(say(lang, /arbeitet in dieser Unterhaltung noch/.test(msg) ? 'busy' : 'error', { msg: errIn(lang, msg) })).catch(() => undefined);
       } finally {
         busy.delete(peer.id);
         if (inflight.get(user.id) === b.id) inflight.delete(user.id);
@@ -524,6 +528,7 @@ export const assistantBotsModule: Module = {
         const own = splitAddress(b.info.address ?? '');
         const hit = to.map(splitAddress).find((a) => a.base === own.base && a.domain === own.domain);
         if (!hit) continue;
+        if (!b.info.mail_seen_at) setInfo(b, { mail_seen_at: now() });
         const from = String(input.from ?? '').trim().toLowerCase();
         // Loops and robots: our own mail, bounces and auto-replies never reach the assistant.
         if (from === mailAddress(b) || /mailer-daemon|postmaster|no-?reply/i.test(from) || /^(auto(matic)? ?(reply|antwort)|out of office|abwesen)/i.test(String(input.subject ?? ''))) return true;
@@ -549,7 +554,7 @@ export const assistantBotsModule: Module = {
         const days = b.schedule.days?.length ? b.schedule.days : [...DAYS];
         if (!days.includes(weekday(at, zone))) continue;
         const today = ymdInTz(at, zone);
-        for (const peer of db.all<any>(`SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND COALESCE(last_briefing_on, '') <> ?`, b.id, today)) {
+        for (const peer of db.all<any>(`SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND ${REAL} AND COALESCE(last_briefing_on, '') <> ?`, b.id, today)) {
           db.run('UPDATE assistant_bot_peers SET last_briefing_on = ? WHERE id = ?', today, peer.id);
           const prompt = b.schedule.prompt || b.instructions || b.name;
           const reply: Reply = b.channel === 'telegram' ? (t) => tgSend(b, peer.address, t) : (t) => mailSend(b, peer, `${b.emoji ? `${b.emoji} ` : ''}${b.name} – ${today}`, t, '');
@@ -586,13 +591,13 @@ export const assistantBotsModule: Module = {
       return String(v);
     };
     const peersOut = (b: Bot, ctx: Ctx) => {
-      const all = db.all<any>('SELECT p.id, p.user_id, p.label, p.created_at, p.last_seen_at, u.name AS user_name FROM assistant_bot_peers p LEFT JOIN users u ON u.id = p.user_id WHERE p.bot_id = ? ORDER BY p.created_at', b.id);
+      const all = db.all<any>(`SELECT p.id, p.user_id, p.label, p.created_at, p.last_seen_at, u.name AS user_name FROM assistant_bot_peers p LEFT JOIN users u ON u.id = p.user_id WHERE p.bot_id = ? AND p.${REAL} ORDER BY p.created_at`, b.id);
       const mine = (p: any) => p.user_id === ctx.user?.id;
       return (mayManage(ctx) ? all : all.filter(mine)).map((p) => ({ id: p.id, user_name: p.user_name ?? '', label: p.label, mine: mine(p), created_at: p.created_at, last_seen_at: p.last_seen_at }));
     };
     const out = (b: Bot, ctx: Ctx) => {
       const peers = peersOut(b, ctx);
-      const total = db.get<{ n: number }>('SELECT COUNT(*) AS n FROM assistant_bot_peers WHERE bot_id = ?', b.id)?.n ?? 0;
+      const total = db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM assistant_bot_peers WHERE bot_id = ? AND ${REAL}`, b.id)?.n ?? 0;
       return {
         id: b.id,
         channel: b.channel,
@@ -607,6 +612,8 @@ export const assistantBotsModule: Module = {
         link: b.info.username ? deepLink(b.info.username) : null,
         address: b.channel === 'email' ? mailAddress(b) : null,
         webhook_set: !!b.info.webhook_set_at,
+        // E-mail: when mail to the address first reached NeatoOS – null means the routing is not set up (yet).
+        mail_seen_at: b.channel === 'email' ? (b.info.mail_seen_at ?? null) : null,
         status: total > 0 ? 'connected' : 'waiting',
         connected_count: total,
         peers,
@@ -751,6 +758,29 @@ export const assistantBotsModule: Module = {
         address: b.channel === 'email' ? mailAddress(b) : null,
         mailto: b.channel === 'email' ? `mailto:${mailAddress(b)}?subject=${encodeURIComponent(code)}&body=${encodeURIComponent(code)}` : null,
       };
+    });
+
+    // Test: talk to the bot right here. It is the bot's real path (its instructions, the agent it speaks as, YES/NO before
+    // changes, the scheduled message) through a hidden test connection of the person – only the channel is the browser.
+    router.post('/api/assistant-bots/:id/test', 'location', async (ctx) => {
+      const u = ctx.user;
+      if (!u || ctx.via !== 'session') throw new HttpError(403, 'Testen geht nur angemeldet im Browser.');
+      const b = getBot(ctx.params.id, ctx.locationId);
+      if (!b) throw notFound('Bot nicht gefunden');
+      const scheduled = ctx.body.scheduled === true;
+      const text = scheduled ? b.schedule.prompt || b.instructions || b.name : str(ctx.body.text, 'Nachricht', { required: true, max: 4000 });
+      const address = `test:${u.id}`;
+      let peer = db.get<any>('SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND address = ?', b.id, address);
+      if (!peer) {
+        db.insert('assistant_bot_peers', { id: newId(), bot_id: b.id, user_id: u.id, address, label: 'Test', tag_hash: '', created_at: now(), last_seen_at: now() });
+        peer = db.get<any>('SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND address = ?', b.id, address);
+      }
+      if (tooFast(peer.id)) return { replies: [say(langOf(u.id, b.location_id), 'slow')], waiting: false };
+      const replies: string[] = [];
+      ctx.skipAfterWrite = true;
+      await converse(b, peer, text, async (t) => void replies.push(plainText(t)), { automatic: scheduled, fresh: ctx.body.fresh === true });
+      const waiting = !!db.get<{ pending: string | null }>('SELECT pending FROM assistant_bot_peers WHERE id = ?', peer.id)?.pending;
+      return { replies, waiting, conversation_id: db.get<{ conversation_id: string | null }>('SELECT conversation_id FROM assistant_bot_peers WHERE id = ?', peer.id)?.conversation_id ?? null };
     });
 
     router.delete('/api/assistant-bots/:id/peers/:peer', 'location', (ctx) => {

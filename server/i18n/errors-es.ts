@@ -4819,6 +4819,7 @@ export const ERRORS_ES: Record<string, string> = {
   "Die Datei ist zu groß für eine KI-Änderung": "El archivo es demasiado grande para un cambio con IA",
   "Höchstens 200 Ordner": "Como máximo 200 carpetas",
   // Bots (modules/assistant-bots.ts)
+  'Testen geht nur angemeldet im Browser.': "Probar solo funciona con sesión iniciada en el navegador.",
   "Bots anlegen und ändern dürfen nur Personen mit Zugriff auf die Einstellungen.": "Solo las personas con acceso a Ajustes pueden crear y cambiar bots.",
   "Dieser Bot hat schon die höchste Zahl an verbundenen Personen.": "Este bot ya tiene el número máximo de personas conectadas.",
   "Uhrzeit bitte als HH:MM (z. B. 07:30)": "Introduce la hora como HH:MM (p. ej. 07:30)",

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Mail, MessageCircle, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { FlaskConical, Mail, MessageCircle, Plus, Send } from 'lucide-react';
 import { ago, api, dt } from '../api';
 import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
 import { useT } from '../i18n';
@@ -126,12 +126,18 @@ function NewBot({ sender, https, onClose, onCreated }: { sender: string; https: 
     >
       <div className="bot-channels">
         <button className={`card bot-channel${channel === 'telegram' ? ' on' : ''}`} onClick={() => setChannel('telegram')} aria-pressed={channel === 'telegram'}>
-          <MessageCircle size={20} /> <strong>{tx('Telegram')}</strong>
+          <MessageCircle size={20} />{' '}
+          <strong>
+            {tx('Telegram')} <Badge tone="green">{tx('Empfohlen')}</Badge>
+          </strong>
           <span className="muted small">{tx('Chatte mit deinem Assistenten in der Telegram-App.')}</span>
         </button>
         <button className={`card bot-channel${channel === 'email' ? ' on' : ''}`} onClick={() => setChannel('email')} aria-pressed={channel === 'email'}>
-          <Mail size={20} /> <strong>{tx('E-Mail')}</strong>
-          <span className="muted small">{tx('Schreib deinem Assistenten eine E-Mail und bekomme die Antwort per Mail.')}</span>
+          <Mail size={20} />{' '}
+          <strong>
+            {tx('E-Mail')} <Badge tone="yellow">{tx('Fortgeschritten')}</Badge>
+          </strong>
+          <span className="muted small">{tx('Nur wenn NeatoOS schon eingehende E-Mails empfängt (eigene Einrichtung nötig). Im Zweifel: Telegram.')}</span>
         </button>
       </div>
       {channel === 'telegram' ? (
@@ -211,6 +217,88 @@ function EditBot({ bot, onClose, onSaved }: { bot: any; onClose: () => void; onS
   );
 }
 
+/** Test: chat with the bot right here – the same answers, instructions and YES/NO questions as in Telegram or by e-mail. */
+function TestBot({ bot, onClose }: { bot: any; onClose: () => void }) {
+  const tx = useT('agents');
+  const [log, setLog] = useState<{ me: boolean; text: string }[]>([]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: 'end' });
+  }, [log, busy]);
+  const send = async (body: { text?: string; scheduled?: boolean; fresh?: boolean }, shown: string) => {
+    setLog((l) => [...l, { me: true, text: shown }]);
+    setText('');
+    setBusy(true);
+    const r = await act(() => api.post<{ replies: string[]; waiting: boolean }>(`/api/assistant-bots/${bot.id}/test`, body));
+    setBusy(false);
+    if (r) (setLog((l) => [...l, ...r.replies.map((x) => ({ me: false, text: x }))]), setWaiting(r.waiting));
+  };
+  const go = () => text.trim() && !busy && send({ text: text.trim(), fresh: !log.length }, text.trim());
+  return (
+    <Modal title={tx('{v0} testen', { v0: `${bot.emoji ?? ''} ${bot.name}`.trim() })} onClose={onClose} wide>
+      <p className="small muted">
+        {bot.channel === 'telegram' ? tx('So antwortet der Bot in Telegram – nur eben hier im Browser.') : tx('So antwortet der Bot per E-Mail – nur eben hier im Browser.')}{' '}
+        {tx('Er arbeitet mit deinen Rechten: Sagst du bei einer Änderung „JA“, wird sie wirklich ausgeführt.')}
+      </p>
+      <div className="bot-test-log" aria-live="polite">
+        {!log.length && <p className="muted small">{tx('Schreib etwas, z. B. „Was steht heute an?“')}</p>}
+        {log.map((m, i) => (
+          <div key={i} className={`bot-msg${m.me ? ' me' : ''}`}>
+            {m.text}
+          </div>
+        ))}
+        {busy && <div className="bot-msg muted">{tx('schreibt …')}</div>}
+        <div ref={end} />
+      </div>
+      {waiting && (
+        <div className="row" style={{ gap: 8, margin: '8px 0' }}>
+          <button className="btn small" disabled={busy} onClick={() => send({ text: 'YES' }, 'YES')}>
+            {tx('JA')}
+          </button>
+          <button className="btn small secondary" disabled={busy} onClick={() => send({ text: 'NO' }, 'NO')}>
+            {tx('NEIN')}
+          </button>
+        </div>
+      )}
+      <form className="bot-test-input" onSubmit={(e) => (e.preventDefault(), go())}>
+        <Input value={text} onChange={setText} placeholder={tx('Nachricht an den Bot …')} autoFocus aria-label={tx('Nachricht an den Bot')} />
+        <button className="btn" type="submit" disabled={busy || !text.trim()} aria-label={tx('Senden')}>
+          <Send size={15} />
+        </button>
+      </form>
+      <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+        {bot.schedule?.time && (
+          <button className="btn small secondary" disabled={busy} onClick={() => send({ scheduled: true }, tx('(Geplante Nachricht von {v0} jetzt ausprobieren)', { v0: bot.schedule.time }))}>
+            ⏰ {tx('Geplante Nachricht jetzt ausprobieren')}
+          </button>
+        )}
+        {!!log.length && (
+          <button className="btn small ghost" disabled={busy} onClick={() => (setLog([]), setWaiting(false))}>
+            {tx('Neu anfangen')}
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/** E-mail bots only work once mail to the address reaches NeatoOS – until the first one arrives, say so plainly. */
+function MailHint({ bot }: { bot: any }) {
+  const tx = useT('agents');
+  if (bot.channel !== 'email' || bot.mail_seen_at) return null;
+  return (
+    <div className="bot-warn small">
+      <b>{tx('Bei {v0} ist noch keine E-Mail in NeatoOS angekommen.', { v0: bot.address })}</b>{' '}
+      {tx('Mails an diese Adresse landen noch in deinem normalen Postfach – deshalb hat der Bot deinen Code nicht bekommen.')}{' '}
+      {tx('Damit der Bot Mails bekommt, muss die Adresse an NeatoOS weitergeleitet werden (Einstellungen → E-Mail & SMS, eingehende Mails). Nimm dafür am besten eine eigene Adresse, nicht eine, die du schon benutzt.')}{' '}
+      <b>{tx('Einfacher: Leg einen Telegram-Bot an – das klappt in 2 Minuten ohne Einrichtung.')}</b>
+    </div>
+  );
+}
+
 function PairBot({ bot, onClose }: { bot: any; onClose: () => void }) {
   const tx = useT('agents');
   const code = useLoad(() => api.post<any>(`/api/assistant-bots/${bot.id}/pair`, {}), [bot.id]);
@@ -237,6 +325,7 @@ function PairBot({ bot, onClose }: { bot: any; onClose: () => void }) {
         </>
       ) : (
         <>
+          <MailHint bot={bot} />
           <p>{tx('Schreib von deiner eigenen E-Mail-Adresse eine Mail an {v0} mit diesem Code im Betreff:', { v0: c.address })}</p>
           <CodeBox text={c.code} />
           <p style={{ marginTop: 12 }}>
@@ -264,6 +353,7 @@ export function BotsTab() {
   const [creating, setCreating] = useState(false);
   const [edit, setEdit] = useState<any>(null);
   const [pair, setPair] = useState<any>(null);
+  const [test, setTest] = useState<any>(null);
   if (!st.data) return <Spinner />;
   const { bots, can_manage, public_https, sender } = st.data;
   return (
@@ -294,6 +384,7 @@ export function BotsTab() {
             </div>
             {b.instructions && <p className="small muted bot-instr">{b.instructions}</p>}
             {b.schedule?.time && <p className="small">⏰ {scheduleText(b.schedule, tx)}</p>}
+            <MailHint bot={b} />
             {b.last_error && (
               <p className="small" style={{ color: 'var(--danger, #b91c1c)' }}>
                 {tx('Problem:')} {b.last_error}{' '}
@@ -305,7 +396,10 @@ export function BotsTab() {
               </p>
             )}
             <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
-              <button className="btn" onClick={() => setPair(b)}>
+              <button className="btn" onClick={() => setTest(b)} data-tour="bot-test">
+                <FlaskConical size={15} /> {tx('Testen')}
+              </button>
+              <button className={b.paired ? 'btn secondary' : 'btn'} onClick={() => setPair(b)}>
                 {b.paired ? tx('Weiteres Gerät verbinden') : b.channel === 'telegram' ? tx('Mein Telegram verbinden') : tx('Meine E-Mail verbinden')}
               </button>
               <button className="btn secondary" onClick={openChat}>
@@ -341,8 +435,9 @@ export function BotsTab() {
           </div>
         ))}
       </div>
-      {creating && <NewBot sender={sender} https={public_https} onClose={() => setCreating(false)} onCreated={(b) => (setCreating(false), st.reload(), setPair(b))} />}
+      {creating && <NewBot sender={sender} https={public_https} onClose={() => setCreating(false)} onCreated={(b) => (setCreating(false), st.reload(), setTest(b))} />}
       {edit && <EditBot bot={edit} onClose={() => setEdit(null)} onSaved={() => (setEdit(null), st.reload())} />}
+      {test && <TestBot bot={test} onClose={() => (setTest(null), st.reload())} />}
       {pair && <PairBot bot={pair} onClose={() => (setPair(null), st.reload())} />}
     </>
   );
