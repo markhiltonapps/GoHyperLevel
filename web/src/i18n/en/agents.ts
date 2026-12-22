@@ -397,4 +397,7 @@ export default {
   "Fortgeschritten": "Advanced",
   "Empfohlen": "Recommended",
   "Nur wenn NeatoOS schon eingehende E-Mails empfängt (eigene Einrichtung nötig). Im Zweifel: Telegram.": "Only if NeatoOS already receives incoming email (needs its own setup). If unsure: Telegram.",
+  "Gesendet – schau in Telegram": "Sent – check Telegram",
+  "Gesendet – schau in dein Postfach": "Sent – check your inbox",
+  "Meine Nachricht jetzt senden": "Send my brief now",
 } satisfies Catalog;

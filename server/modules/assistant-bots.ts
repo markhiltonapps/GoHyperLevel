@@ -540,6 +540,12 @@ export const assistantBotsModule: Module = {
 
     // --- scheduled messages (Morning briefing …) ---------------------------------------------------------------------
     const weekday = (at: Date, zone: string) => new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: zone }).format(at).toLowerCase().slice(0, 3);
+    /** The scheduled message to one paired person, on the bot's channel. Automatic: it reads and reports; changes wait for the person. */
+    const brief = (b: Bot, peer: any, today: string) => {
+      const prompt = b.schedule.prompt || b.instructions || b.name;
+      const reply: Reply = b.channel === 'telegram' ? (t) => tgSend(b, peer.address, t) : (t) => mailSend(b, peer, `${b.emoji ? `${b.emoji} ` : ''}${b.name} – ${today}`, t, '');
+      return converse(b, peer, prompt, reply, { automatic: true });
+    };
     const runDue = async (at: Date = new Date()) => {
       let sent = 0;
       const rows = db.all<any>(`SELECT * FROM assistant_bots WHERE enabled = 1 AND json_extract(schedule, '$.time') IS NOT NULL`).map(toBot);
@@ -556,10 +562,7 @@ export const assistantBotsModule: Module = {
         const today = ymdInTz(at, zone);
         for (const peer of db.all<any>(`SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND ${REAL} AND COALESCE(last_briefing_on, '') <> ?`, b.id, today)) {
           db.run('UPDATE assistant_bot_peers SET last_briefing_on = ? WHERE id = ?', today, peer.id);
-          const prompt = b.schedule.prompt || b.instructions || b.name;
-          const reply: Reply = b.channel === 'telegram' ? (t) => tgSend(b, peer.address, t) : (t) => mailSend(b, peer, `${b.emoji ? `${b.emoji} ` : ''}${b.name} – ${today}`, t, '');
-          // Scheduled runs are automatic: they read and report; changes wait for the person.
-          await converse(b, peer, prompt, reply, { automatic: true }).catch((e) => noteError(b.id, (e as Error).message));
+          await brief(b, peer, today).catch((e) => noteError(b.id, (e as Error).message));
           sent++;
         }
       }
@@ -781,6 +784,20 @@ export const assistantBotsModule: Module = {
       await converse(b, peer, text, async (t) => void replies.push(plainText(t)), { automatic: scheduled, fresh: ctx.body.fresh === true });
       const waiting = !!db.get<{ pending: string | null }>('SELECT pending FROM assistant_bot_peers WHERE id = ?', peer.id)?.pending;
       return { replies, waiting, conversation_id: db.get<{ conversation_id: string | null }>('SELECT conversation_id FROM assistant_bot_peers WHERE id = ?', peer.id)?.conversation_id ?? null };
+    });
+
+    // "Send my brief now": the scheduled message right away to the person's own connected chat or mailbox – to see it arrive.
+    router.post('/api/assistant-bots/:id/send-now', 'location', async (ctx) => {
+      const u = ctx.user;
+      if (!u || ctx.via !== 'session') throw new HttpError(403, 'Testen geht nur angemeldet im Browser.');
+      const b = getBot(ctx.params.id, ctx.locationId);
+      if (!b) throw notFound('Bot nicht gefunden');
+      const peers = db.all<any>(`SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND user_id = ? AND ${REAL}`, b.id, u.id);
+      if (!peers.length) throw bad('Verbinde zuerst dein Telegram bzw. deine E-Mail mit diesem Bot – dorthin schickt er die Nachricht.');
+      ctx.skipAfterWrite = true;
+      const today = ymdInTz(new Date(), tz(b.location_id));
+      for (const peer of peers) await brief(b, peer, today);
+      return { sent: peers.length };
     });
 
     router.delete('/api/assistant-bots/:id/peers/:peer', 'location', (ctx) => {

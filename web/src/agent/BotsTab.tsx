@@ -399,6 +399,11 @@ export function BotsTab() {
               <button className="btn" onClick={() => setTest(b)} data-tour="bot-test">
                 <FlaskConical size={15} /> {tx('Testen')}
               </button>
+              {b.schedule?.time && b.paired && (
+                <button className="btn" data-tour="bot-send-now" onClick={async () => (await act(() => api.post(`/api/assistant-bots/${b.id}/send-now`, {}))) && (toast(b.channel === 'telegram' ? tx('Gesendet – schau in Telegram') : tx('Gesendet – schau in dein Postfach')), st.reload())}>
+                  ⏰ {tx('Meine Nachricht jetzt senden')}
+                </button>
+              )}
               <button className={b.paired ? 'btn secondary' : 'btn'} onClick={() => setPair(b)}>
                 {b.paired ? tx('Weiteres Gerät verbinden') : b.channel === 'telegram' ? tx('Mein Telegram verbinden') : tx('Meine E-Mail verbinden')}
               </button>

@@ -184,6 +184,10 @@ describe('assistant bots: Telegram', () => {
     expect(lastTo('4242')).toBe('Good morning! 2 meetings today.');
     expect(JSON.stringify(model.calls[0].body.messages)).toContain('Give me my morning briefing.');
     expect(await t.app.services.assistantBots.runDue(at)).toBe(0);
+    // "Send my brief now": the same message right away to the person's own chat
+    model.reply(sse(anthropicSse([say('Here is your brief.')])));
+    expect((await t.api.post(`/api/assistant-bots/${bot.id}/send-now`)).data).toEqual({ sent: 1 });
+    expect(lastTo('4242')).toBe('Here is your brief.');
   });
 
   it('members without settings access pair themselves but cannot create or delete bots', async () => {
