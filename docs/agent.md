@@ -211,6 +211,22 @@ How it works: the bridge keeps an **outbound** long-poll (`GET /api/agent/bridge
 
 Extra arguments: `GOHIGH_CLAUDE_ARGS`, `GOHIGH_CODEX_ARGS`; other binaries: `GOHIGH_CLAUDE_BIN`, `GOHIGH_CODEX_BIN`. `node gohigh-bridge.mjs status` shows the pairing and installed CLIs, `unpair` removes it (devices can also be removed in NeatoOS). The bridge is for interactive chats only – never for automations or other people.
 
+## Bots
+
+**KI-Assistenten → Bots** puts your assistant in a messaging app. A bot is either a **Telegram bot** or an **e-mail address**, and it is not a customer channel: messages to a bot never become contacts or inbox conversations.
+
+1. **Create** (people with access to Settings): choose a starting point (Blank, Morning briefing, Inbox helper, Sales follow-up, Day planner, Customer lookup), then the channel.
+   - *Telegram:* in Telegram, send `/newbot` to @BotFather and paste the token. Use a separate bot, not the Telegram bot of your inbox (NeatoOS refuses that token). The token is stored encrypted and never shown again. NeatoOS sets the webhook itself; this needs a public https address (`PGHL_BASE_URL`). After an address change, use **Connect again**.
+   - *E-mail:* an address on your sending domain, e.g. `assistant@yourcompany.com`. Mail to it must reach NeatoOS the same way as the inbox (Settings → E-Mail, incoming mail: forwarding webhook or a provider with inbound mail). The forwarding must keep plus addresses (`assistant+…@`). Replies go out through the sub-account's normal sender.
+   - Name (optional; the bot's own name or the address otherwise), icon, instructions, the agent the bot **speaks as** (the NeatoOS Agent or a custom agent), and an optional **schedule**: a time and weekdays (sub-account time zone) at which the bot writes on its own, e.g. a morning briefing.
+   - Channel, token and address can't be changed. To change them, delete the bot and create it again.
+2. **Connect** (everyone, for themselves): **Connect my Telegram / my email** creates a one-time code (10 minutes). Telegram: open the link or scan the QR code and tap *Start*, or send the code to the bot. E-mail: send the code from your own address to the bot's address. A bot counts as connected once at least one person has paired.
+3. **Talk:** the bot works as the person who writes: their login, their permissions, their conversation history (bot conversations appear in their chat history with the label *Bot*). Changes need a confirmation, here a reply of **YES** or **NO**. Actions that need an approval go to **KI-Assistenten → Freigaben**. Telegram commands: `/new` (fresh conversation), `/help`, `/disconnect`. By e-mail, a reply continues the conversation and a new e-mail starts a fresh one.
+
+Security: Telegram updates must carry the bot's secret header. Strangers get one short "this assistant is private" hint per hour and nothing else. E-mail can't prove who sent it, so after pairing each person writes to a **personal address** (`assistant+<secret>@…`) that only they received; the sender has to match too, otherwise the mail is ignored without an answer. Bounces, auto-replies and the bot's own mail are ignored. Scheduled messages run automatically: they read and report, and changes wait for a person. At most 30 messages per person in 10 minutes and 50 connected people per bot. A person who loses access to the sub-account is disconnected at their next message.
+
+API (`x-location-id`): `GET /api/assistant-bots`, `POST /api/assistant-bots` `{channel: telegram|email, bot_token | address, name?, emoji?, template?, instructions?, agent_id?, schedule?: {time: "HH:MM", days: [mon…sun], prompt?}}`, `PATCH /api/assistant-bots/:id` (name, emoji, instructions, agent_id, schedule, enabled), `DELETE /api/assistant-bots/:id`, `POST /api/assistant-bots/:id/webhook`, `POST /api/assistant-bots/:id/pair` (signed in in the browser; `{code, expires_at, link, qr_svg, address, mailto}`), `DELETE /api/assistant-bots/:id/peers/:peer`. Telegram posts to `POST /hooks/assistant-bot/:id`.
+
 ## MCP, mobile app and API
 
 - **MCP:** `ghl_list_agents` and `ghl_run_agent` (`location_id`, `agent_id`, `prompt`) run a custom agent within the caller's scope: sub-account keys see shared agents only; the agent runs as its owner (limited to that sub-account); confirmations become approvals.
@@ -225,7 +241,7 @@ Model calls are logged in the KI-Assistent's usage log (purpose *KI-Agent* / *KI
 
 ## For developers
 
-- Modules: `server/modules/agent.ts` (chat, confirmations, history, files, memory, approvals, usage, `app.services.agent`), `agent-custom.ts` (agents, templates, workflow action, schedules, auto-reply, `app.services.agentDefs`), `agent-connect.ts` (GPT actions, MCP tools, mobile API), `agent-bridge.ts` (bridge), `ai-connections.ts` (BYOK registry).
+- Modules: `server/modules/agent.ts` (chat, confirmations, history, files, memory, approvals, usage, `app.services.agent`), `agent-custom.ts` (agents, templates, workflow action, schedules, auto-reply, `app.services.agentDefs`), `agent-connect.ts` (GPT actions, MCP tools, mobile API), `agent-bridge.ts` (bridge), `assistant-bots.ts` (Bots in Telegram and by e-mail; hooks `app.services.assistantBotMail` in `receiveMessage`, `app.services.assistantBots.{idle, runDue}`), `ai-connections.ts` (BYOK registry).
 - Services: `services/agent-llm.ts` (neutral messages, SSE parser, Anthropic + OpenAI-compatible adapters, `chatWithTools`), `agent-runtime.ts` (tool loop, prompt, resumable state), `agent-safety.ts` (classes, decisions, route checks, wrapping, argument hashes), `agent-tools.ts` (MCP bridge in-process, agent tools), `agent-templates.ts`, `ai-presets.ts`, `ai-compat.ts`.
 - External tools: `externalTools`/`withExternal` in `services/agent-tools.ts` adapt `app.services.agentToolSources` (`services/agent-tool-sources.ts`) for each run, confirmation and approved deferred action.
 - Test hooks: `app.services.agentFetch` (model calls of the agent), `app.services.aiConnectionsFetch` (model lists, connection tests, quick texts through the registry). Tests: `tests/agent*.test.ts`, `tests/ai-connections.test.ts` (fake Anthropic/OpenAI streams, a fake Claude Code CLI for the bridge).

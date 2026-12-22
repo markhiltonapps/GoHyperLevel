@@ -4818,6 +4818,18 @@ export const ERRORS_ES: Record<string, string> = {
   "Diese Datei lässt sich nicht mit der KI ändern": "Este archivo no se puede cambiar con IA",
   "Die Datei ist zu groß für eine KI-Änderung": "El archivo es demasiado grande para un cambio con IA",
   "Höchstens 200 Ordner": "Como máximo 200 carpetas",
+  // Bots (modules/assistant-bots.ts)
+  "Bots anlegen und ändern dürfen nur Personen mit Zugriff auf die Einstellungen.": "Solo las personas con acceso a Ajustes pueden crear y cambiar bots.",
+  "Dieser Bot hat schon die höchste Zahl an verbundenen Personen.": "Este bot ya tiene el número máximo de personas conectadas.",
+  "Uhrzeit bitte als HH:MM (z. B. 07:30)": "Introduce la hora como HH:MM (p. ej. 07:30)",
+  "Diesen Agenten gibt es hier nicht": "Ese agente no existe aquí",
+  "Kanal: telegram oder email": "Canal: telegram o email",
+  "Dieser Telegram-Bot ist schon als Kanal im Posteingang verbunden. Lege bei @BotFather einen eigenen Bot für den Assistenten an.": "Este bot de Telegram ya está conectado como canal de la bandeja de entrada. Crea un bot aparte para el asistente con @BotFather.",
+  "Die Bot-Adresse darf nur Buchstaben, Ziffern, Punkt, Binde- und Unterstrich enthalten (kein +).": "La dirección del bot solo puede tener letras, números, puntos, guiones y guiones bajos (sin +).",
+  "Dieser Bot ist schon angelegt": "Este bot ya existe",
+  "Bot nicht gefunden": "Bot no encontrado",
+  "Kanal, Token und Adresse lassen sich nicht ändern – Bot löschen und neu anlegen.": "El canal, el token y la dirección no se pueden cambiar: elimina el bot y vuelve a crearlo.",
+  "Webhook nicht gesetzt": "Webhook no configurado",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

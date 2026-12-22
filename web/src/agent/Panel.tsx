@@ -138,7 +138,7 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 /** Where a conversation came from (the history list). */
-const SOURCE_LABEL: Record<string, string> = { workflow: 'Workflow', schedule: 'Zeitplan', inbound: 'Auto-Antwort', mobile: 'App', mcp: 'MCP', focus: 'Fokus' };
+const SOURCE_LABEL: Record<string, string> = { workflow: 'Workflow', schedule: 'Zeitplan', inbound: 'Auto-Antwort', mobile: 'App', mcp: 'MCP', focus: 'Fokus', bot: 'Bot' };
 
 const STATUS_TEXT: Record<string, string> = { running: 'läuft …', ok: 'erledigt', error: 'Fehler', blocked: 'gesperrt (Nur lesen)', rejected: 'abgelehnt', deferred: 'zur Freigabe', pending: 'offen' };
 

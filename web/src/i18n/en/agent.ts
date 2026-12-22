@@ -155,4 +155,5 @@ export default {
   "Breite ändern": "Change width",
   "Ziehen ändert die Breite": "Drag to change the width",
   "Zum Verschieben ziehen": "Drag to move",
+  "Bot": "Bot",
 } satisfies Catalog;

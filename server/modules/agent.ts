@@ -48,7 +48,7 @@ export interface RunOptions {
   text: string;
   files?: string[];
   ui?: UiContext | null;
-  source: 'chat' | 'focus' | 'mobile' | 'mcp' | 'workflow' | 'schedule' | 'inbound' | 'gpt';
+  source: 'chat' | 'focus' | 'mobile' | 'mcp' | 'workflow' | 'schedule' | 'inbound' | 'gpt' | 'bot';
   automatic: boolean;
   emit?: (ev: AgentEvent) => void;
   signal?: AbortSignal;
@@ -484,7 +484,7 @@ export const agentModule: Module = {
         conversationId: o.conv.id,
         automatic: o.automatic,
         ui,
-        system: systemPrompt({ lang: (dataLang(o.baseCtx?.req) ?? installContentLang()) === 'en' ? 'en' : 'de', brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
+        system: systemPrompt({ lang: (dataLang(o.baseCtx?.req) ?? installContentLang()) === 'en' ? 'en' : 'de', brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string; conversationId: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source, conversationId: String(o.conv?.id ?? '') })).filter(Boolean) }),
         contextNote,
         emit: (ev) => {
           if (ev.type === 'tool_result') toolLog.push({ name: String(ev.name ?? ''), status: String(ev.status) });

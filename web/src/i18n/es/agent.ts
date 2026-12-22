@@ -155,4 +155,5 @@ export default {
   "Breite ändern": "Cambiar el ancho",
   "Ziehen ändert die Breite": "Arrastra para cambiar el ancho",
   "Zum Verschieben ziehen": "Arrastra para mover",
+  "Bot": "Bot",
 } satisfies Catalog;

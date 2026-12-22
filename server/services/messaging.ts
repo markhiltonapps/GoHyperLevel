@@ -285,6 +285,8 @@ export function composeEmail(o: { body: string; isHtml?: boolean; text?: string;
 /** Records an inbound message (from a webhook or IMAP bridge) and fires message.inbound. */
 export function receiveMessage(app: App, locationId: string, input: { channel: Channel; from: string; subject?: string; body: string; name?: string; to?: string }) {
   const isEmail = input.channel === 'email';
+  // Mail to an assistant bot's address (modules/assistant-bots.ts) talks to the assistant: no contact, no inbox conversation.
+  if (isEmail && app.services.assistantBotMail?.(locationId, input) === true) return null;
   const { contact } = upsertContact(app, locationId, { [isEmail ? 'email' : 'phone']: input.from, name: input.name }, { source: isEmail ? 'E-Mail' : 'SMS' });
   const conversationId = getOrCreateConversation(app, locationId, contact.id);
   const msg = {

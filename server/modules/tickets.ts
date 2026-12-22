@@ -527,6 +527,7 @@ export const ticketsModule: Module = {
       if (!firstSeen(app, ctx.params.loc, 'support-hook', inboundMessageId(b))) return { ok: true, duplicate: true, ticket: null };
       const to = String(b.to ?? b.recipient ?? b.To ?? '').slice(0, 1000);
       const msg = receiveMessage(app, ctx.params.loc, { channel: 'email', from: email, name, subject: String(b.subject ?? b.Subject ?? '').slice(0, 300), body, to });
+      if (!msg) return { ok: true, ticket: null };
       const r = routeInbound(app, ctx.params.loc, msg, { to: addresses(to), forceTicket: true });
       return { ok: true, ticket: r ? { id: r.ticket.id, number: r.ticket.number, created: r.created } : null };
     });

@@ -157,11 +157,13 @@ export const conversationsModule: Module = {
       const rawFrom = String(b.from ?? b.sender ?? b.From ?? '');
       const email = rawFrom.match(/<([^>]+)>/)?.[1] ?? rawFrom;
       const name = rawFrom.match(/^"?([^"<]+)"?\s*</)?.[1]?.trim();
-      const body = scalar(b.text ?? b['body-plain'] ?? b.body ?? b.html ?? '');
+      const subject = String(b.subject ?? b.Subject ?? '');
+      // A mail with only a subject (a pairing code for an assistant bot, a short note) is still a mail.
+      const body = scalar(b.text ?? b['body-plain'] ?? b.body ?? b.html ?? '') || (subject.trim() ? '(ohne Text)' : '');
       if (!email.includes('@') || !body) throw bad('from/text fehlen');
       // Forwarding services retry when they miss our answer: the same Message-Id is taken once.
       if (!firstSeen(app, ctx.params.loc, 'email-hook', inboundMessageId(b))) return { ok: true, duplicate: true };
-      receiveMessage(app, ctx.params.loc, { channel: 'email', from: email.trim(), name, subject: String(b.subject ?? b.Subject ?? ''), body, to: String(b.to ?? b.recipient ?? b.To ?? '').slice(0, 1000) });
+      receiveMessage(app, ctx.params.loc, { channel: 'email', from: email.trim(), name, subject, body, to: String(b.to ?? b.recipient ?? b.To ?? '').slice(0, 1000) });
       return { ok: true };
     });
   },

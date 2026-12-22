@@ -4858,6 +4858,18 @@ export const ERRORS_EN: Record<string, string> = {
   "Diese Datei lässt sich nicht mit der KI ändern": "This file cannot be changed with AI",
   "Die Datei ist zu groß für eine KI-Änderung": "The file is too large for an AI change",
   "Höchstens 200 Ordner": "At most 200 folders",
+  // Bots (modules/assistant-bots.ts)
+  "Bots anlegen und ändern dürfen nur Personen mit Zugriff auf die Einstellungen.": "Only people with access to Settings can create and change bots.",
+  "Dieser Bot hat schon die höchste Zahl an verbundenen Personen.": "This bot already has the maximum number of connected people.",
+  "Uhrzeit bitte als HH:MM (z. B. 07:30)": "Please enter the time as HH:MM (e.g. 07:30)",
+  "Diesen Agenten gibt es hier nicht": "That agent does not exist here",
+  "Kanal: telegram oder email": "Channel: telegram or email",
+  "Dieser Telegram-Bot ist schon als Kanal im Posteingang verbunden. Lege bei @BotFather einen eigenen Bot für den Assistenten an.": "This Telegram bot is already connected as an inbox channel. Create a separate bot for the assistant with @BotFather.",
+  "Die Bot-Adresse darf nur Buchstaben, Ziffern, Punkt, Binde- und Unterstrich enthalten (kein +).": "The bot address may only contain letters, digits, dots, hyphens and underscores (no +).",
+  "Dieser Bot ist schon angelegt": "This bot already exists",
+  "Bot nicht gefunden": "Bot not found",
+  "Kanal, Token und Adresse lassen sich nicht ändern – Bot löschen und neu anlegen.": "Channel, token and address can't be changed – delete the bot and create it again.",
+  "Webhook nicht gesetzt": "Webhook not set",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */
