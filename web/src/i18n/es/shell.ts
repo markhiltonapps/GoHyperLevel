@@ -223,4 +223,6 @@ export default {
   "Ziehen ändert die Breite, Doppelklick setzt sie zurück": "Arrastra para cambiar el ancho, doble clic para restablecerlo",
   "{name} zu den Favoriten": "Fijar {name} en favoritos",
   "Oben in den Favoriten anheften": "Fijar arriba en Favoritos",
+  "Aufklappen": "Desplegar",
+  "Zuklappen": "Plegar",
 } satisfies Catalog;

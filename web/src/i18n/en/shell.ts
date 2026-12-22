@@ -223,4 +223,6 @@ export default {
   "Ziehen ändert die Breite, Doppelklick setzt sie zurück": "Drag to change the width, double-click to reset",
   "{name} zu den Favoriten": "Pin {name} to favorites",
   "Oben in den Favoriten anheften": "Pin to Favorites at the top",
+  "Aufklappen": "Expand",
+  "Zuklappen": "Collapse",
 } satisfies Catalog;

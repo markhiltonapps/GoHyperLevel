@@ -36,6 +36,11 @@ import '../areas/shell.css';
 type NavItem = [string, IconName, string, string];
 export type NavEntry = ['group', string] | NavItem;
 
+/** Collapsed menu headings, per browser (`localStorage`). */
+const CLOSED_KEY = 'pghl.nav.closed';
+const FAV_KEY = '#favs';
+const SUB_KEY = '#sub-account';
+
 // Live-Zusammenarbeit: colleagues' avatars next to the entry they are on ("Team im Menü zeigen", presence/Presence.tsx),
 // and for the keyboard a button right after the link that opens the same details.
 const { NavDots, NavPeopleKey } = lazyPages(() => import('../presence/Presence'), 'NavDots', 'NavPeopleKey');
@@ -193,6 +198,47 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   const items = shown.filter((n, i) => n[0] !== 'group' || (shown[i + 1] && shown[i + 1][0] !== 'group'));
   const moreCount = split.more.filter((r) => r !== 'settings').length;
   const hiddenCount = entries.filter((n) => n[0] !== 'group' && hidden.includes(n[0]) && n[0] !== cur).length;
+  // Collapsible headings (Favoriten, Sub-Account, Service, Marketing, …): closed ones are remembered in this browser. The page
+  // that is open stays visible under a closed heading, so the menu always shows where you are. Not in the narrow rail.
+  const [closed, setClosed] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]');
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+  const isClosed = (key: string) => !rail && closed.includes(key);
+  const flip = (key: string) =>
+    setClosed((c) => {
+      const next = c.includes(key) ? c.filter((x) => x !== key) : [...c, key];
+      try {
+        localStorage.setItem(CLOSED_KEY, JSON.stringify(next));
+      } catch {
+        /* private mode: only for this visit */
+      }
+      return next;
+    });
+  // The heading above each entry (the admin's "Sub-Account" heading covers the entries before the first group).
+  const groupOf: string[] = [];
+  {
+    let g = session.user.role === 'admin' ? SUB_KEY : '';
+    for (const n of items) {
+      if (n[0] === 'group') g = n[1] || '';
+      groupOf.push(g);
+    }
+  }
+  const heading = (key: string, label: string, extra?: { dept?: string }) =>
+    rail ? (
+      <div className="group" data-dept={extra?.dept}>
+        {label}
+      </div>
+    ) : (
+      <button type="button" className="group group-toggle" data-dept={extra?.dept} aria-expanded={!isClosed(key)} onClick={() => flip(key)} title={isClosed(key) ? t('Aufklappen') : t('Zuklappen')}>
+        <span className="group-label">{label}</span>
+        <span className="group-chev" aria-hidden="true" />
+      </button>
+    );
   const deptOfGroup = (i: number) => {
     const next = items.slice(i + 1).find((n) => n[0] !== 'group');
     return next ? DEPT_OF_ROUTE[next[0]] : undefined;
@@ -247,8 +293,8 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
       <nav>
         {favs.length > 0 && (
           <div className="nav-favs" data-tour="nav-favs">
-            <div className="group">{t('Favoriten')}</div>
-            {favs.map((f) => (
+            {heading(FAV_KEY, t('Favoriten'))}
+            {favs.filter((f) => !isClosed(FAV_KEY) || here === f.path).map((f) => (
               <span key={`fav-${f.path}`} className="nav-item nav-fav">
                 <NavLink to={f.path} className={here === f.path ? 'on' : ''} dept={DEPT_OF_ROUTE[rootOf(f.path)]} label={rail ? f.label : undefined} {...tipFor(f.label)}>
                   <Icon name={f.icon} size={18} />
@@ -273,18 +319,20 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
               </NavLink>
               {dotsKey('agency', t('Agentur'))}
             </span>
-            <div className="group">{t('Sub-Account')}</div>
+            {heading(SUB_KEY, t('Sub-Account'))}
           </>
         )}
         {items.map((n, i) => {
           if (n[0] === 'group') {
+            if (!n[1]) return <div key={`g${i}`} className="group" />;
             return (
-              <div key={`g${i}`} className="group" data-dept={n[1] ? deptOfGroup(i) : undefined}>
-                {n[1]}
-              </div>
+              <span key={`g${i}`} className="group-wrap">
+                {heading(n[1], n[1], { dept: deptOfGroup(i) })}
+              </span>
             );
           }
           const [r, icon, label] = n as NavItem;
+          if (isClosed(groupOf[i]) && r !== cur) return null;
           const Children = childrenOf[r];
           const isHidden = hidden.includes(r);
           return (
