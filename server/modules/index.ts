@@ -228,6 +228,7 @@ import { agentConnectModule } from './agent-connect.js';
 import { agentBridgeModule } from './agent-bridge.js';
 import { assistantBotsModule } from './assistant-bots.js';
 import { brandKitModule } from './brand-kit.js';
+import { libraryFilesModule } from './library-files.js';
 import { genmediaModule } from './genmedia.js';
 import { licenseModule } from './license.js';
 import { flagsModule } from './flags.js';
@@ -557,6 +558,7 @@ export const MODULES: Module[] = [
   // Bots: the assistant in Telegram and by e-mail, paired per person with a code (docs/agent.md#bots).
   assistantBotsModule,
   brandKitModule,
+  libraryFilesModule,
   // "KI-Agent mit KI erstellen": a description → a checked custom-agent config, saved as a draft agent (docs/agent.md#build-with-ai).
   agentAiModule,
   // Abo-Anmeldung: "Mit ChatGPT anmelden" as a personal connection (Claude: bridge or API key, see the module's header).

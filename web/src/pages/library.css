@@ -30,3 +30,31 @@
 .lib-font-sample strong { font-size: 20px; }
 .lib-save { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 12px 0; background: linear-gradient(transparent, var(--bg, #fff) 40%); }
 .lib-drop-tip { margin-top: 14px; }
+/* Files tab: one list of Office documents and the file store. */
+.lib-search { flex: 1; min-width: 180px; max-width: 360px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; }
+.lib-table-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow-x: auto; }
+.lib-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lib-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.lib-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.lib-table tr:last-child td { border-bottom: 0; }
+.lib-file-name { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; text-decoration: none; text-align: left; max-width: 100%; }
+.lib-file-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+.lib-file-name:hover span { text-decoration: underline; }
+.lib-inline-audio { display: block; height: 32px; margin-top: 6px; max-width: 280px; }
+.lib-row-actions { white-space: nowrap; text-align: right; }
+.lib-row-actions > * { margin-left: 4px; }
+.lib-ic { flex: none; color: var(--muted); }
+.lib-ic.doc { color: #2563eb; }
+.lib-ic.sheet { color: #16a34a; }
+.lib-ic.slides { color: #ea580c; }
+.lib-ic.pdf { color: #dc2626; }
+.lib-ic.media { color: #7c3aed; }
+.lib-ic.code { color: #0891b2; }
+@media (max-width: 760px) {
+  .lib-hide-sm { display: none; }
+  .lib-file-name span { max-width: 46vw; }
+  .lib-inline-audio { max-width: 58vw; }
+  .lib-table td { padding: 8px 8px; }
+  .lib-row-actions > * { margin-left: 2px; }
+  .lib-search { max-width: none; flex-basis: 100%; }
+}

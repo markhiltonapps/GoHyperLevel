@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react';
-import { FileText, Image as ImageIcon, LayoutTemplate, Package, Palette, Plus, Trash2, Upload } from 'lucide-react';
-import { api } from '../api';
+import { useRef, useState, type ReactElement } from 'react';
+import { Download, ExternalLink, File as FileIcon, FileArchive, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Image as ImageIcon, LayoutTemplate, Package, Palette, Pencil, Plus, Presentation, Trash2, Upload } from 'lucide-react';
+import { ago, api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, navigate, toast, useFileDrop, useLoad } from '../ui';
+import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, toastError, useFileDrop, useLoad } from '../ui';
 import { Later, lazyPages } from '../lazy';
-import { Office } from './Office';
+import { postBytes, sizeLabel, type OfficeFileRow } from './office-kit';
 import { EmailGallery } from './EmailGallery';
 import { SnapshotTemplates } from './SnapshotTemplates';
 import './library.css';
@@ -13,7 +13,8 @@ import './library.css';
 const { TemplateGallery } = lazyPages(() => import('./site/Templates'), 'TemplateGallery');
 
 /**
- * Library: the sub-account's assets in one place – files (Office), media (uploads and AI Studio results), website and
+ * Library: the sub-account's assets in one place – files of any type (Office documents plus the library file store,
+ * modules/library-files.ts), media (uploads, AI Studio results, audio and video), website and
  * funnel templates, e-mail templates, snapshots (agency admins) and the brand kit the AI follows (modules/brand-kit.ts).
  * The tabs reuse the existing pages; nothing is copied. docs/library.md.
  */
@@ -42,17 +43,188 @@ export function Library({ tab: initial }: { tab?: string }) {
       <PageHead title={t('Bibliothek')} sub={t('Alles an einem Ort: Dateien, Bilder und Videos, Vorlagen und dein Brand-Kit.')} />
       <Tabs value={tab} onChange={go} tabs={tabs} />
       <div className="lib-body" data-tour={`library-${tab}`}>
-        {tab === 'files' && (
-          <div className="lib-embed">
-            <Office />
-          </div>
-        )}
+        {tab === 'files' && <FilesTab />}
         {tab === 'media' && <MediaTab />}
         {tab === 'websites' && <WebsitesTab />}
         {tab === 'emails' && <EmailGallery />}
         {tab === 'snapshots' && admin && <SnapshotsTab />}
         {tab === 'brand' && <BrandKit />}
       </div>
+    </div>
+  );
+}
+
+// --- Files: every file of the account, any type ---------------------------------------------------------------------
+
+type LibFile = { id: string; name: string; mime: string; kind: 'image' | 'audio' | 'video' | 'pdf' | 'document' | 'other'; size: number; created_by_name: string; created_at: string; url: string };
+type Listing = { files: LibFile[]; used: number; quota: number; max_file: number };
+type Row = { key: string; name: string; size: number; when: string; who: string; icon: ReactElement; typeLabel: string; office?: OfficeFileRow; lib?: LibFile };
+
+const OFFICE_MAX = 25 * 1024 * 1024;
+const OFFICE_EXT = ['docx', 'xlsx', 'pptx', 'pdf'] as const;
+const extOf = (name: string) => (/\.([A-Za-z0-9]{1,8})$/.exec(name)?.[1] ?? '').toLowerCase();
+
+/** Word, Excel, PowerPoint and PDF go to Office (editable, with versions); anything else – or bigger than Office takes – to the file store. */
+async function storeFile(f: File): Promise<{ office?: OfficeFileRow; lib?: LibFile }> {
+  const ext = extOf(f.name);
+  if ((OFFICE_EXT as readonly string[]).includes(ext) && f.size <= OFFICE_MAX) return { office: await postBytes<OfficeFileRow>('/api/office/files', f, { name: f.name, kind: ext }) };
+  return { lib: await postBytes<LibFile>('/api/library-files', f, { name: f.name }) };
+}
+
+function iconFor(kind: string, ext: string) {
+  if (ext === 'docx' || ext === 'doc' || ext === 'odt' || ext === 'rtf' || ext === 'txt' || ext === 'md') return <FileText size={18} className="lib-ic doc" />;
+  if (ext === 'xlsx' || ext === 'xls' || ext === 'csv' || ext === 'ods') return <FileSpreadsheet size={18} className="lib-ic sheet" />;
+  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp' || ext === 'key') return <Presentation size={18} className="lib-ic slides" />;
+  if (ext === 'zip' || ext === 'rar' || ext === '7z' || ext === 'gz') return <FileArchive size={18} className="lib-ic" />;
+  if (ext === 'html' || ext === 'htm' || ext === 'css' || ext === 'js' || ext === 'json' || ext === 'xml') return <FileCode size={18} className="lib-ic code" />;
+  if (kind === 'image') return <FileImage size={18} className="lib-ic media" />;
+  if (kind === 'audio') return <FileAudio size={18} className="lib-ic media" />;
+  if (kind === 'video') return <FileVideo size={18} className="lib-ic media" />;
+  if (kind === 'pdf') return <FileText size={18} className="lib-ic pdf" />;
+  return <FileIcon size={18} className="lib-ic" />;
+}
+
+function FilesTab() {
+  const t = useT('library');
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const pickRef = useRef<(files: FileList | null) => Promise<void>>(async () => {});
+  const drop = useFileDrop((files) => void pickRef.current(files), !busy);
+  const office = useLoad(() => api.get<OfficeFileRow[]>('/api/office/files').catch(() => [] as OfficeFileRow[]), []);
+  const lib = useLoad(() => api.get<Listing>('/api/library-files'), []);
+  if ((office.loading && !office.data) || (lib.loading && !lib.data)) return <Spinner />;
+  const reload = () => (office.reload(), lib.reload());
+  const pick = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const list = Array.from(files);
+    let n = 0;
+    let last: OfficeFileRow | undefined;
+    for (const [i, f] of list.entries()) {
+      setBusy(list.length > 1 ? t('Lädt hoch … ({i} von {n})', { i: i + 1, n: list.length }) : t('Lädt hoch …'));
+      try {
+        const r = await storeFile(f);
+        last = r.office ?? last;
+        n++;
+      } catch (e) {
+        toastError(e);
+      }
+    }
+    setBusy('');
+    if (input.current) input.current.value = '';
+    if (n) toast(t('{n} Datei(en) hochgeladen', { n }));
+    reload();
+    if (n === 1 && list.length === 1 && last) navigate(`office/${last.id}`);
+  };
+  pickRef.current = pick;
+  const create = async (kind: 'docx' | 'xlsx' | 'pptx') => {
+    const name = { docx: t('Neues Dokument'), xlsx: t('Neue Tabelle'), pptx: t('Neue Präsentation') }[kind];
+    const r = await act(() => api.post<OfficeFileRow>('/api/office/files', { kind, name }));
+    if (r) navigate(`office/${r.id}`);
+  };
+  const rename = async (f: LibFile) => {
+    const name = window.prompt(t('Neuer Name'), f.name)?.trim();
+    if (name && name !== f.name && (await act(() => api.patch(`/api/library-files/${f.id}`, { name })))) lib.reload();
+  };
+  const remove = async (r: Row) => {
+    if (!confirmAsk(t('„{name}“ löschen?', { name: r.name }))) return;
+    const ok = r.lib ? await act(() => api.del(`/api/library-files/${r.lib!.id}`)) : await act(() => api.del(`/api/office/files/${r.office!.id}`));
+    if (ok) reload();
+  };
+  const OFFICE_LABEL: Record<string, string> = { docx: t('Word'), xlsx: t('Excel'), pptx: t('PowerPoint'), pdf: t('PDF') };
+  const rows: Row[] = [
+    ...(office.data ?? []).map((o) => ({ key: `o-${o.id}`, name: o.name, size: o.size, when: o.updated_at ?? o.created_at, who: o.updated_by_name || o.created_by_name, icon: iconFor(o.kind === 'pdf' ? 'pdf' : 'document', o.kind), typeLabel: OFFICE_LABEL[o.kind] ?? o.kind, office: o })),
+    ...(lib.data?.files ?? []).map((f) => ({ key: `l-${f.id}`, name: f.name, size: f.size, when: f.created_at, who: f.created_by_name, icon: iconFor(f.kind, extOf(f.name)), typeLabel: extOf(f.name).toUpperCase() || t('Datei'), lib: f })),
+  ].sort((a, b) => String(b.when).localeCompare(String(a.when)));
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? rows.filter((r) => r.name.toLowerCase().includes(needle)) : rows;
+  const l = lib.data;
+  return (
+    <div className={`drop-area${drop.over ? ' drop-over' : ''}`} {...drop.props} data-drop-hint={t('Loslassen zum Hochladen')} data-tour="library-files-drop">
+      <div className="lib-bar">
+        <input type="search" className="lib-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Dateien suchen …')} aria-label={t('Dateien suchen …')} />
+        <div className="actions">
+          <button type="button" className="btn secondary" onClick={() => void create('docx')}>
+            <FileText size={15} /> {t('Dokument')}
+          </button>
+          <button type="button" className="btn secondary" onClick={() => void create('xlsx')}>
+            <FileSpreadsheet size={15} /> {t('Tabelle')}
+          </button>
+          <button type="button" className="btn secondary" onClick={() => void create('pptx')}>
+            <Presentation size={15} /> {t('Präsentation')}
+          </button>
+          <button type="button" className="btn" disabled={!!busy} onClick={() => input.current?.click()} data-tour="library-files-upload">
+            <Upload size={15} /> {busy || t('Hochladen')}
+          </button>
+          <input ref={input} type="file" hidden multiple onChange={(e) => void pick(e.target.files)} aria-label={t('Hochladen')} />
+        </div>
+      </div>
+      {!shown.length ? (
+        <Empty>{needle ? t('Keine passenden Dateien.') : t('Noch keine Dateien. Zieh beliebige Dateien hierher – Musik, Videos, Bilder, PDFs, Word, Excel, Webseiten, ZIP … – oder klick auf „Hochladen“.')}</Empty>
+      ) : (
+        <div className="lib-table-wrap">
+          <table className="lib-table">
+            <thead>
+              <tr>
+                <th>{t('Name')}</th>
+                <th className="lib-hide-sm">{t('Art')}</th>
+                <th className="lib-hide-sm">{t('Größe')}</th>
+                <th className="lib-hide-sm">{t('Geändert')}</th>
+                <th aria-label={t('Aktionen')} />
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.key}>
+                  <td>
+                    {r.office ? (
+                      <button type="button" className="lib-file-name" onClick={() => navigate(`office/${r.office!.id}`)}>
+                        {r.icon} <span>{r.name}</span>
+                      </button>
+                    ) : (
+                      <a className="lib-file-name" href={r.lib!.url} target="_blank" rel="noreferrer">
+                        {r.icon} <span>{r.name}</span>
+                      </a>
+                    )}
+                    {r.lib?.kind === 'audio' && <audio className="lib-inline-audio" src={r.lib.url} controls preload="none" />}
+                  </td>
+                  <td className="lib-hide-sm">
+                    <Badge tone={r.office ? 'blue' : 'gray'}>{r.typeLabel}</Badge>
+                  </td>
+                  <td className="lib-hide-sm muted small">{sizeLabel(r.size)}</td>
+                  <td className="lib-hide-sm muted small">
+                    {ago(r.when)} {r.who && <span>· {r.who}</span>}
+                  </td>
+                  <td className="lib-row-actions">
+                    {r.office ? (
+                      <button type="button" className="btn ghost small" onClick={() => navigate(`office/${r.office!.id}`)} title={t('Öffnen und bearbeiten')}>
+                        <ExternalLink size={14} /> <span className="lib-hide-sm">{t('Öffnen')}</span>
+                      </button>
+                    ) : (
+                      <>
+                        <Copy text={r.lib!.url} label={t('Link')} />
+                        <a className="btn ghost small lib-hide-sm" href={r.lib!.url} download={r.lib!.name} title={t('Herunterladen')} aria-label={t('Herunterladen')}>
+                          <Download size={14} />
+                        </a>
+                        <button type="button" className="btn ghost small lib-hide-sm" onClick={() => void rename(r.lib!)} title={t('Umbenennen')} aria-label={t('Umbenennen')}>
+                          <Pencil size={14} />
+                        </button>
+                      </>
+                    )}
+                    <button type="button" className="btn ghost small" onClick={() => void remove(r)} title={t('Löschen')} aria-label={t('Löschen')}>
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="muted small lib-drop-tip">
+        {t('Jede Art von Datei ist erlaubt (bis {max} pro Datei). Word, Excel, PowerPoint und PDF kannst du direkt im Browser bearbeiten; Webseiten (HTML) und andere Dateien werden zum Herunterladen gespeichert.', { max: sizeLabel(l?.max_file ?? 0) })}
+        {l && <> {t('Belegt: {used} von {quota}.', { used: sizeLabel(l.used), quota: sizeLabel(l.quota) })}</>}
+      </p>
     </div>
   );
 }
@@ -70,9 +242,13 @@ const readDataUrl = (file: File) =>
     r.readAsDataURL(file);
   });
 
-async function upload(file: File) {
-  const data = await readDataUrl(file);
-  return api.post<{ url: string }>('/api/uploads', { name: file.name, data });
+/** Website images (PNG, JPG, GIF, WebP, PDF up to 8 MB) go to the uploads the page editors use; audio, video and the rest to the file store. */
+async function upload(file: File): Promise<{ url: string }> {
+  if (/^(image\/(png|jpeg|gif|webp)|application\/pdf)$/.test(file.type) && file.size <= 8 * 1024 * 1024) {
+    const data = await readDataUrl(file);
+    return api.post<{ url: string }>('/api/uploads', { name: file.name, data });
+  }
+  return postBytes<{ url: string }>('/api/library-files', file, { name: file.name });
 }
 
 function MediaTab() {
@@ -84,9 +260,11 @@ function MediaTab() {
   const drop = useFileDrop((files) => void pickRef.current(files), !busy);
   const uploads = useLoad(() => api.get<any[]>('/api/uploads').catch(() => []), []);
   const jobs = useLoad(() => api.get<any[]>('/api/genmedia/jobs?status=succeeded&limit=100').catch(() => []), []);
-  if ((uploads.loading && !uploads.data) || (jobs.loading && !jobs.data)) return <Spinner />;
+  const lib = useLoad(() => api.get<Listing>('/api/library-files').catch(() => null), []);
+  if ((uploads.loading && !uploads.data) || (jobs.loading && !jobs.data) || (lib.loading && !lib.data)) return <Spinner />;
   const items: Item[] = [
     ...(uploads.data ?? []).map((u) => ({ key: `u-${u.id}`, kind: kindOf(String(u.mime)), name: String(u.name), url: String(u.url), when: String(u.created_at), source: 'upload' as const })),
+    ...(lib.data?.files ?? []).filter((f) => f.kind === 'image' || f.kind === 'audio' || f.kind === 'video').map((f) => ({ key: `l-${f.id}`, kind: kindOf(f.mime), name: f.name, url: f.url, when: f.created_at, source: 'upload' as const })),
     ...(jobs.data ?? []).flatMap((j) =>
       (j.results ?? []).map((r: any, i: number) => ({ key: `j-${j.id}-${i}`, kind: kindOf(String(r.mime)), name: String(j.prompt || r.name || ''), url: String(r.url), when: String(j.created_at), source: 'ai' as const })),
     ),
@@ -101,6 +279,7 @@ function MediaTab() {
     if (n) {
       toast(t('{n} Datei(en) hochgeladen', { n }));
       uploads.reload();
+      lib.reload();
     }
     if (input.current) input.current.value = '';
   };
@@ -129,11 +308,11 @@ function MediaTab() {
           <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()} data-tour="library-upload">
             <Upload size={15} /> {busy ? t('Lädt hoch …') : t('Hochladen')}
           </button>
-          <input ref={input} type="file" hidden multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" onChange={(e) => void pick(e.target.files)} />
+          <input ref={input} type="file" hidden multiple accept="image/*,audio/*,video/*,application/pdf" onChange={(e) => void pick(e.target.files)} />
         </div>
       </div>
       {!shown.length ? (
-        <Empty>{t('Noch nichts hier. Lade Bilder oder PDFs hoch oder erstelle Bilder und Videos im KI-Studio.')}</Empty>
+        <Empty>{t('Noch nichts hier. Lade Bilder, Musik oder Videos hoch oder erstelle welche im KI-Studio.')}</Empty>
       ) : (
         <div className="lib-grid">
           {shown.map((x) => (

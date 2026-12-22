@@ -4858,6 +4858,11 @@ export const ERRORS_EN: Record<string, string> = {
   "Diese Datei lässt sich nicht mit der KI ändern": "This file cannot be changed with AI",
   "Die Datei ist zu groß für eine KI-Änderung": "The file is too large for an AI change",
   "Höchstens 200 Ordner": "At most 200 folders",
+  // Library files (modules/library-files.ts)
+  "Die Datei ist leer.": "The file is empty.",
+  "Dateiname fehlt.": "The file name is missing.",
+  "Der Speicher der Bibliothek ist voll – lösche Dateien, die du nicht mehr brauchst.": "The library storage is full – delete files you no longer need.",
+  "Umbenennen oder Löschen darf nur, wer die Datei hochgeladen hat, oder wer Zugriff auf die Einstellungen hat.": "Only the person who uploaded the file, or someone with access to the settings, may rename or delete it.",
   // Brand kit (modules/brand-kit.ts)
   'Das Brand-Kit ändern dürfen nur Personen mit Zugriff auf die Einstellungen.': 'Only people with access to the settings may change the brand kit.',
   // Bots (modules/assistant-bots.ts)
