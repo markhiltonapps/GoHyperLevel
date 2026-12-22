@@ -286,9 +286,17 @@ function TestBot({ bot, onClose }: { bot: any; onClose: () => void }) {
 }
 
 /** E-mail: sending (the brief …) always works; writing *to* the bot needs incoming mail – say that plainly until a first mail arrives. */
-function MailHint({ bot, me }: { bot: any; me?: string }) {
+function MailHint({ bot, me, live = true }: { bot: any; me?: string; live?: boolean }) {
   const tx = useT('agents');
-  if (bot.channel !== 'email' || bot.mail_seen_at) return null;
+  if (bot.channel !== 'email') return null;
+  if (!live)
+    return (
+      <div className="bot-warn small">
+        <b>{tx('E-Mail-Versand ist noch nicht eingerichtet.')}</b> {tx('Im Moment speichert NeatoOS E-Mails nur, verschickt sie aber nicht – deshalb kommt nichts an.')}{' '}
+        <a href="/app/settings/messaging">{tx('Einstellungen → E-Mail & SMS öffnen')}</a>
+      </div>
+    );
+  if (bot.mail_seen_at) return null;
   return (
     <div className="bot-warn small">
       {bot.paired ? (
@@ -359,7 +367,7 @@ export function BotsTab() {
   const [pair, setPair] = useState<any>(null);
   const [test, setTest] = useState<any>(null);
   if (!st.data) return <Spinner />;
-  const { bots, can_manage, public_https, sender, my_email } = st.data;
+  const { bots, can_manage, public_https, sender, my_email, mail_live } = st.data;
   return (
     <>
       <div className="card">
@@ -388,7 +396,7 @@ export function BotsTab() {
             </div>
             {b.instructions && <p className="small muted bot-instr">{b.instructions}</p>}
             {b.schedule?.time && <p className="small">⏰ {scheduleText(b.schedule, tx)}</p>}
-            <MailHint bot={b} me={my_email} />
+            <MailHint bot={b} me={my_email} live={mail_live !== false} />
             {b.last_error && (
               <p className="small" style={{ color: 'var(--danger, #b91c1c)' }}>
                 {tx('Problem:')} {b.last_error}{' '}

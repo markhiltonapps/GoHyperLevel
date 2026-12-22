@@ -402,4 +402,7 @@ export default {
   "An meine E-Mail senden": "Send to my email",
   "Die Nachrichten des Bots – z. B. das Morgen-Briefing – kommen in dein Postfach.": "The bot's messages – e.g. the morning brief – arrive in your inbox.",
   "Zum Chatten": "Best for chatting",
+  "E-Mail-Versand ist noch nicht eingerichtet.": "Email sending isn't set up yet.",
+  "Im Moment speichert NeatoOS E-Mails nur, verschickt sie aber nicht – deshalb kommt nichts an.": "Right now NeatoOS only records emails and doesn't send them – that's why nothing arrives.",
+  "Einstellungen → E-Mail & SMS öffnen": "Open Settings → Email & SMS",
 } satisfies Catalog;

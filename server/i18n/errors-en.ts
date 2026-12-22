@@ -4859,6 +4859,7 @@ export const ERRORS_EN: Record<string, string> = {
   "Die Datei ist zu groß für eine KI-Änderung": "The file is too large for an AI change",
   "Höchstens 200 Ordner": "At most 200 folders",
   // Bots (modules/assistant-bots.ts)
+  'E-Mail-Versand ist für dieses Sub-Konto noch nicht eingerichtet – E-Mails werden nur gespeichert, nicht verschickt. Richte ihn unter Einstellungen → E-Mail & SMS ein.': "Email sending isn't set up for this sub-account yet – emails are only recorded, not sent. Set it up under Settings → Email & SMS.",
   'Dein Konto hat keine gültige E-Mail-Adresse.': "Your account has no valid e-mail address.",
   'Verbinde zuerst dein Telegram bzw. deine E-Mail mit diesem Bot – dorthin schickt er die Nachricht.': "First connect your Telegram (or email) to this bot – that's where it sends the message.",
   'Testen geht nur angemeldet im Browser.': "Testing only works signed in in the browser.",

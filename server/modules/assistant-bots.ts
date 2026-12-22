@@ -290,6 +290,12 @@ export const assistantBotsModule: Module = {
       const { base, domain } = splitAddress(b.info.address ?? '');
       return tag ? `${base}+${tag}@${domain}` : `${base}@${domain}`;
     };
+    /** Whether the sub-account really sends e-mail ('log' – the default – only records it). */
+    const mailLive = (locId: string) => {
+      const p = (app.location(locId)?.settings as any)?.email?.provider;
+      return !!p && p !== 'log';
+    };
+    const MAIL_OFF = 'E-Mail-Versand ist für dieses Sub-Konto noch nicht eingerichtet – E-Mails werden nur gespeichert, nicht verschickt. Richte ihn unter Einstellungen → E-Mail & SMS ein.';
     const mailSend = async (b: Bot, peer: { address: string }, subject: string, text: string, replyTag: string) => {
       const loc = app.location(b.location_id);
       if (!loc) return;
@@ -641,6 +647,7 @@ export const assistantBotsModule: Module = {
         sender: (loc?.settings as any)?.email?.fromEmail ?? '',
         // the person's own login address: "Send it to my e-mail" delivers there
         my_email: ctx.user?.email ?? '',
+        mail_live: mailLive(ctx.locationId),
       };
     });
 
@@ -800,6 +807,7 @@ export const assistantBotsModule: Module = {
       if (!b || b.channel !== 'email') throw notFound('Bot nicht gefunden');
       const address = String(u.email ?? '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw bad('Dein Konto hat keine gültige E-Mail-Adresse.');
+      if (!mailLive(b.location_id)) throw bad(MAIL_OFF);
       const secret = token(9).toLowerCase().replace(/[^a-z0-9]/g, 'x');
       pairPeer(b, u.id, address, address, sha256(secret));
       const lang = langOf(u.id, b.location_id);
@@ -818,6 +826,7 @@ export const assistantBotsModule: Module = {
       if (!b) throw notFound('Bot nicht gefunden');
       const peers = db.all<any>(`SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND user_id = ? AND ${REAL}`, b.id, u.id);
       if (!peers.length) throw bad('Verbinde zuerst dein Telegram bzw. deine E-Mail mit diesem Bot – dorthin schickt er die Nachricht.');
+      if (b.channel === 'email' && !mailLive(b.location_id)) throw bad(MAIL_OFF);
       ctx.skipAfterWrite = true;
       const today = ymdInTz(new Date(), tz(b.location_id));
       for (const peer of peers) await brief(b, peer, today);

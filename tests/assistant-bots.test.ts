@@ -289,6 +289,12 @@ describe('assistant bots: e-mail', () => {
     expect((await t.api.post(`/api/assistant-bots/${b.id}/send-now`)).data).toEqual({ sent: 1 });
     expect(mails.at(-1)).toMatchObject({ to: 'chef@example.com', text: 'Good morning, here is your brief.' });
     expect(mails.length).toBe(n + 2);
+    // test mode ('log' only records mail): say so instead of a silent "connected"
+    await t.api.patch('/api/location', { settings: { email: { provider: 'log' } } });
+    expect((await t.api.get('/api/assistant-bots')).data.mail_live).toBe(false);
+    const off = await t.api.post(`/api/assistant-bots/${b.id}/send-now`).catch((e: any) => e.response ?? e);
+    expect(off.status).toBe(400);
+    await t.api.patch('/api/location', { settings: { email: { provider: 'capture', fromEmail: 'info@neato.example' } } });
     await t.api.del(`/api/assistant-bots/${b.id}`);
   });
 

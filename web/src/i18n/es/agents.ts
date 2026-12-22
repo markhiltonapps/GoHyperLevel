@@ -402,4 +402,7 @@ export default {
   "An meine E-Mail senden": "Enviar a mi correo",
   "Die Nachrichten des Bots – z. B. das Morgen-Briefing – kommen in dein Postfach.": "Los mensajes del bot, p. ej. el resumen matutino, llegan a tu bandeja de entrada.",
   "Zum Chatten": "Ideal para chatear",
+  "E-Mail-Versand ist noch nicht eingerichtet.": "El envío de correo aún no está configurado.",
+  "Im Moment speichert NeatoOS E-Mails nur, verschickt sie aber nicht – deshalb kommt nichts an.": "Ahora mismo NeatoOS solo guarda los correos y no los envía: por eso no llega nada.",
+  "Einstellungen → E-Mail & SMS öffnen": "Abrir Ajustes → Correo y SMS",
 } satisfies Catalog;
