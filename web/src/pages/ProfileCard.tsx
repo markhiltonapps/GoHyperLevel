@@ -28,15 +28,46 @@ async function squareJpeg(file: File, size = 320): Promise<string> {
 }
 
 /**
+ * A logo, scaled to fit 600 × 200 with its proportions kept, as PNG (a transparent background stays transparent);
+ * a large photo-like logo falls back to WebP so it stays under the 1 MB limit.
+ */
+async function logoPng(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, fail) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => fail(new Error('image'));
+      i.src = url;
+    });
+    const k = Math.min(1, 600 / img.naturalWidth, 200 / img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const png = c.toDataURL('image/png');
+    return png.length < 1.3e6 ? png : c.toDataURL('image/webp', 0.9);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
  * Settings → My account: your name and profile picture (server/modules/profile.ts). Both show to the team – Team chat,
- * meetings, tasks, the menu – and the name also on meeting invitations and your earlier chat messages.
+ * meetings, tasks, the menu – and the name also on meeting invitations and your earlier chat messages. Company name and logo
+ * show on your name bar in meetings and recordings.
  */
 export function ProfileCard() {
   const t = useT('settings');
   const s = useSession();
   const [name, setName] = useState(s.user.name);
+  const [company, setCompany] = useState(s.user.company ?? '');
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const logoFile = useRef<HTMLInputElement>(null);
+  const logo = s.user.company_logo_url;
   const pic = s.user.avatar_url;
   const initials = (s.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
@@ -59,6 +90,30 @@ export function ProfileCard() {
     const ok = await act(() => api.del('/api/me/avatar'), t('Profilbild entfernt'));
     if (ok) await Promise.all([s.reload(), refreshAvatars()]);
     setBusy(false);
+  };
+  const uploadLogo = async (f: File | undefined) => {
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp|gif|svg\+xml)$/i.test(f.type) && !/\.(jpe?g|png|webp|gif|svg)$/i.test(f.name)) return toastError(t('Bitte ein Bild wählen (PNG, JPG, WebP oder SVG).'));
+    setBusy(true);
+    try {
+      const data = await logoPng(f).catch(() => null);
+      if (!data) return toastError(t('Dieses Bild kann der Browser nicht öffnen – bitte als JPG oder PNG speichern.'));
+      const ok = await act(() => api.post('/api/me/company-logo', { data }), t('Logo gespeichert'));
+      if (ok) await s.reload();
+    } finally {
+      setBusy(false);
+      if (logoFile.current) logoFile.current.value = '';
+    }
+  };
+  const removeLogo = async () => {
+    setBusy(true);
+    const ok = await act(() => api.del('/api/me/company-logo'), t('Logo entfernt'));
+    if (ok) await s.reload();
+    setBusy(false);
+  };
+  const saveCompany = async () => {
+    const ok = await act(() => api.put('/api/me/profile', { company: company.trim() }), t('Firma gespeichert'));
+    if (ok) await s.reload();
   };
   const saveName = async () => {
     const ok = await act(() => api.put('/api/me/profile', { name }), t('Name gespeichert'));
@@ -93,6 +148,31 @@ export function ProfileCard() {
           </button>
         </div>
       </Field>
+      <Field label={t('Firma')} hint={t('Steht in Besprechungen unter deinem Namen, z. B. „MUSTER GMBH · GASTGEBER“.')}>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Input value={company} onChange={setCompany} maxLength={60} autoComplete="organization" placeholder={t('z. B. Muster GmbH')} />
+          <button type="button" className="btn" onClick={() => void saveCompany()} disabled={company.trim() === (s.user.company ?? '')}>
+            {t('Speichern')}
+          </button>
+        </div>
+      </Field>
+      <div className="profile-row profile-logo-row">
+        <button type="button" className="profile-logo" onClick={() => logoFile.current?.click()} disabled={busy} aria-label={t('Firmenlogo ändern')}>
+          {logo ? <img src={logo} alt="" /> : <span>{t('Logo')}</span>}
+        </button>
+        <div className="profile-actions">
+          <button type="button" className="btn" onClick={() => logoFile.current?.click()} disabled={busy}>
+            {logo ? t('Anderes Logo …') : t('Firmenlogo hochladen …')}
+          </button>
+          {logo && (
+            <button type="button" className="btn ghost" onClick={() => void removeLogo()} disabled={busy}>
+              {t('Logo entfernen')}
+            </button>
+          )}
+          <p className="muted small">{t('Erscheint in Besprechungen auf einem hellen Feld vorn in deiner Namensleiste. Am besten ein PNG mit durchsichtigem Hintergrund, eher breit als hoch.')}</p>
+        </div>
+        <input ref={logoFile} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden onChange={(e) => void uploadLogo(e.target.files?.[0])} />
+      </div>
       <p className="muted small">
         {t('Anmelde-E-Mail')}: {s.user.email}
       </p>

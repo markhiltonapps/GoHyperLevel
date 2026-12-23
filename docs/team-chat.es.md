@@ -148,6 +148,7 @@ Inicia una videollamada desde cualquier canal o mensaje directo con el botón **
 La sala de reuniones tiene aspecto de estudio de televisión (*Estudio de noticias*), para que las reuniones con clientes se vean profesionales:
 
 - **Barra de nombre:** cada imagen muestra el nombre de la persona como un rótulo de noticiero: una barra de color, el nombre en mayúsculas y una línea pequeña debajo con **Anfitrión**, **Invitado**, **Tú**, *Cámara apagada* o *conectando …*. Un micrófono tachado delante del nombre indica que esa persona está silenciada.
+- **Nombre y logo de la empresa:** añádelos en **Configuración → Mi cuenta** y tu barra de nombre muestra tu logo sobre un pequeño fondo blanco y tu empresa en la línea pequeña, p. ej. **ACME S.L. · ANFITRIÓN**; paso a paso en [Nombre y logo de la empresa](profile.es.md#company). Los invitados pueden escribir su empresa en la pantalla de entrada.
 - **Marcos:** cada imagen tiene un marco fino que brilla en azul en dos esquinas. Quien habla recibe un suave brillo azul alrededor de su imagen.
 - **Cámara apagada:** la [foto de perfil](profile.es.md) de la persona (o su inicial) aparece en un anillo luminoso, con su barra de nombre debajo.
 - **Fondo:** detrás de las imágenes hay un estudio azul oscuro con una luz suave que se mueve despacio. Si tu dispositivo tiene activado *reducir movimiento* (un ajuste de accesibilidad), el fondo se queda quieto.

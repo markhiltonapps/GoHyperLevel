@@ -32,6 +32,7 @@ describe('app help ranking', () => {
     ['name bar on the video in a meeting', 'team-chat', 'How the meeting room looks: name bars, frames and studio background'],
     ['kicked out of the meeting connection lost', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['how do I send a private message to one person', 'team-chat', 'The chat screen: Chats, Channels and a private message (direct message) to one person'],
+    ['add my company logo to my name in meetings', 'profile', 'Company name and company logo on your meeting name bar'],
     ['where are the files shared in team chat', 'team-chat', 'Files shared in the chat'],
     ['share a file with my team', 'team-chat', 'Files shared in the chat'],
     ['chat with my teammates', 'team-chat', undefined],

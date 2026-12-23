@@ -12,7 +12,9 @@ export type RecSource = {
   cam: boolean;
   screen: boolean;
   avatar?: string | null;
-  /** The small line under the name, already in the viewer's language (e.g. "Host"). */
+  /** company logo, drawn on a light plate at the start of the name bar */
+  logo?: string | null;
+  /** The small line under the name, already in the viewer's language (e.g. "Acme · Host"). */
   role?: string;
 };
 
@@ -377,25 +379,41 @@ export class MeetingRecorder {
     const nw = g.measureText(name).width;
     subFont();
     const sw = sub ? g.measureText(sub).width : 0;
-    const bw = Math.min(w - 20, Math.max(nw, sw) + pad * 2);
     const bh = sub ? nameSize + subSize + 12 : nameSize + 10;
+    // the company logo on a white plate, as tall as the bar minus a margin, at most 2.6 × as wide
+    const logo = s.logo ? this.image(s.logo) : null;
+    const lh = bh - 8 * k;
+    const lw = logo ? Math.min(lh * 2.6, (logo.naturalWidth / logo.naturalHeight) * lh) : 0;
+    const plate = logo ? lw + 10 * k : 0;
+    const textX = pad + (logo ? plate + 8 * k : 0);
+    const bw = Math.min(w - 20, Math.max(nw, sw) + pad + textX);
     const bx = x + 2;
     const by = y + h - (live ? 14 : 12) * k - bh;
     g.fillStyle = 'rgba(6,12,34,0.86)';
     g.fillRect(bx, by, bw, bh);
     g.fillStyle = ACCENT;
     g.fillRect(bx, by, Math.max(4, 6 * k), bh);
+    if (logo) {
+      const px = bx + pad - 2 * k;
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.roundRect(px, by + 4 * k, plate, bh - 8 * k, 3);
+      g.fill();
+      const ih = lh - 6 * k;
+      const iw = Math.min(lw - 2 * k, (logo.naturalWidth / logo.naturalHeight) * ih);
+      g.drawImage(logo, px + (plate - iw) / 2, by + 4 * k + (bh - 8 * k - ih) / 2, iw, ih);
+    }
     g.save();
     g.beginPath();
     g.rect(bx, by, bw - 4, bh);
     g.clip();
     g.fillStyle = '#fff';
     nameFont();
-    g.fillText(name, bx + pad, by + 4 + nameSize * 0.9);
+    g.fillText(name, bx + textX, by + 4 + nameSize * 0.9);
     if (sub) {
       g.fillStyle = '#c7d2fe';
       subFont();
-      g.fillText(sub, bx + pad, by + bh - 6);
+      g.fillText(sub, bx + textX, by + bh - 6);
     }
     font(g.font, 0, 0);
     g.restore();

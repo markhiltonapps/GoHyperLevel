@@ -70,4 +70,33 @@ describe('profile', () => {
     expect((await t.api.get('/api/avatars')).data.items).toEqual({});
     expect((await fetch(t.base + again.data.avatar_url, { headers: { cookie: maria.cookie() } })).status).toBe(404);
   });
+
+  it('keeps a company name and a logo; only real pictures, only for signed-in people or the meeting', async () => {
+    expect((await maria('GET', '/api/me')).data.user).toMatchObject({ company: '', company_logo_url: null });
+    // company alone, without touching the name
+    const r = await maria('PUT', '/api/me/profile', { company: '  Acme   Studios ' });
+    expect(r.status).toBe(200);
+    expect(r.data.company).toBe('Acme Studios');
+    expect((await maria('GET', '/api/me')).data.user).toMatchObject({ company: 'Acme Studios', name: 'Maria Schmidt' });
+    expect((await maria('PUT', '/api/me/profile', { company: 'x'.repeat(61) })).status).toBe(400);
+
+    expect((await maria('POST', '/api/me/company-logo', { data: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' })).status).toBe(400);
+    const up = await maria('POST', '/api/me/company-logo', { data: PNG });
+    expect(up.status).toBe(200);
+    const me = (await maria('GET', '/api/me')).data.user;
+    expect(me.company_logo_url).toBe(up.data.company_logo_url);
+    expect(me.company_logo_url).toMatch(new RegExp(`^/api/company-logos/${me.id}\\?v=`));
+    const file = await fetch(t.base + me.company_logo_url, { headers: { cookie: maria.cookie() } });
+    expect(file.status).toBe(200);
+    expect(file.headers.get('content-type')).toBe('image/png');
+    expect(file.headers.get('content-security-policy')).toContain('sandbox');
+    expect((await fetch(t.base + me.company_logo_url)).status).toBe(401);
+    expect((await fetch(`${t.base}/api/public/meet/logo/nope/${me.id}`)).status).toBe(404);
+
+    // empty company removes it; removing the logo
+    expect((await maria('PUT', '/api/me/profile', { company: '' })).data.company).toBe('');
+    expect((await maria('DELETE', '/api/me/company-logo')).data.company_logo_url).toBeNull();
+    expect((await maria('GET', '/api/me')).data.user).toMatchObject({ company: '', company_logo_url: null });
+    expect((await fetch(t.base + up.data.company_logo_url, { headers: { cookie: maria.cookie() } })).status).toBe(404);
+  });
 });

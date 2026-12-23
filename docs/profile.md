@@ -1,6 +1,6 @@
 **English** · [Español](profile.es.md)
 
-# Your profile – profile picture (avatar) and name
+# Your profile – profile picture (avatar), name, company and logo
 
 Your **profile** is how your teammates see you in NeatoOS: your **name** and your **profile picture** (a photo of you, an
 avatar or your logo). Everyone changes their own; nobody needs an admin for it.
@@ -25,8 +25,25 @@ show in a coloured circle, as before.
 **On a phone:** bottom bar → **More** → **Settings** → **My account** → **Profile**, then the same steps. On a phone you can
 take a new photo with the camera or pick one from your gallery.
 
-**Right before a meeting:** the join screen of a team meeting shows *You join as …* with your picture. Click **Change name and
-picture** to fix either one without leaving the meeting page.
+**Right before a meeting:** the join screen of a team meeting shows *You join as …* with your picture and company. Click
+**Change name, picture and company** to fix any of them without leaving the meeting page.
+
+<a id="company"></a>
+## Company name and company logo on your meeting name bar
+
+In [meetings](team-chat.md#look) your name shows like a TV news caption. Add your **company name** and **company logo** and
+they show there too: the logo on a small white panel at the front of the bar, and the company in the small line under your
+name, e.g. **ACME INC · HOST**. Recordings show the same.
+
+1. Open **Settings → My account** (phone: bottom bar → **More** → **Settings** → **My account**).
+2. In **Company**, type your company name and click **Save**.
+3. Click **Upload company logo …** (or the white logo box) and choose your logo. PNG, JPG, WebP and SVG work. Best is a PNG
+   with a transparent background that is wider than it is tall; it is shrunk to fit, never cropped.
+4. **Different logo …** replaces it; **Remove logo** takes it off. Empty the Company field and click **Save** to remove the
+   name.
+
+**Guests** (people who join with the guest link) can type their company on the join screen in **Company (optional)**; it
+shows under their name. Guests cannot add a logo.
 
 ## Good to know
 
@@ -36,8 +53,11 @@ picture** to fix either one without leaving the meeting page.
   meeting see it too, but only while you are in the meeting – the picture is not on the public internet.
 - The picture is made small (320 × 320 pixels) in your browser before it is uploaded, so even large phone photos are quick.
   Pictures over 1 MB after that are refused.
-- Meeting guests who are not on your team have no profile – they type their name on the join screen.
+- Meeting guests who are not on your team have no profile – they type their name (and, if they like, their company) on the
+  join screen.
+- **Who sees your logo:** like your picture, your team, and the guests of a meeting while you are in it.
 - A new picture can take a moment to replace the old one in a page that is already open; reload the page if it does not.
 
-Search words: profile picture, avatar, photo, change my name, display name, edit name, my account, upload picture, user
+Search words: company logo, company name, business name, logo on name bar, brand in meetings, lower third logo,
+profile picture, avatar, photo, change my name, display name, edit name, my account, upload picture, user
 picture, headshot.

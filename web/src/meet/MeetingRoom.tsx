@@ -120,7 +120,7 @@ const sizeText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n /
 
 type Float = { key: number; from: string; emoji: string };
 
-function Tile({ stream, name, avatar, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored }: { stream: MediaStream; name: string; avatar?: string | null; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
+function Tile({ stream, name, avatar, company, logo, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored }: { stream: MediaStream; name: string; avatar?: string | null; company?: string | null; logo?: string | null; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
   const t = useT('meet');
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -152,17 +152,24 @@ function Tile({ stream, name, avatar, me, mic, cam, screen, status, hand, host, 
           <span key={f.key}>{f.emoji}</span>
         ))}
       </div>
-      {/* the name as a TV lower third: name, then role and state */}
-      <div className="meet-name">
-        <span className="meet-name-main">
-          {!mic && <MicOff size={small ? 12 : 14} aria-label={t('Stumm')} />}
-          <b>{name}</b>
+      {/* the name as a TV lower third: the company logo on a light plate, the name, then company, role and state */}
+      <div className={`meet-name${logo ? ' has-logo' : ''}`}>
+        {logo && (
+          <span className="meet-logo">
+            <img src={logo} alt={company || ''} />
+          </span>
+        )}
+        <span className="meet-name-text">
+          <span className="meet-name-main">
+            {!mic && <MicOff size={small ? 12 : 14} aria-label={t('Stumm')} />}
+            <b>{name}</b>
+          </span>
+          {(() => {
+            const bad = status === 'failed';
+            const sub = [me ? t('Du') : null, company || null, host ? t('Gastgeber') : guest ? t('Gast') : null, status === 'connecting' || status === 'new' ? t('verbindet …') : bad ? t('keine Verbindung') : !showVideo ? t('Kamera ist aus') : null].filter(Boolean);
+            return !small && sub.length > 0 && <span className={`meet-name-sub${bad ? ' meet-bad' : ''}`}>{sub.join(' · ')}</span>;
+          })()}
         </span>
-        {(() => {
-          const bad = status === 'failed';
-          const sub = [me ? t('Du') : null, host ? t('Gastgeber') : guest ? t('Gast') : null, status === 'connecting' || status === 'new' ? t('verbindet …') : bad ? t('keine Verbindung') : !showVideo ? t('Kamera ist aus') : null].filter(Boolean);
-          return !small && sub.length > 0 && <span className={`meet-name-sub${bad ? ' meet-bad' : ''}`}>{sub.join(' · ')}</span>;
-        })()}
       </div>
     </div>
   );
@@ -448,8 +455,8 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const sources = (): RecSource[] => {
     const list: RecSource[] = [];
     const self = client.me;
-    if (self) list.push({ id: self.id, name: self.name, video: client.preview.getVideoTracks()[0] ?? null, audio: client.local.getAudioTracks()[0] ?? null, cam: client.cam, screen: client.sharing, avatar: self.avatar, role: self.host ? t('Gastgeber') : undefined });
-    for (const p of client.peers) list.push({ id: p.id, name: p.name, video: p.stream.getVideoTracks()[0] ?? null, audio: p.stream.getAudioTracks()[0] ?? null, cam: p.cam, screen: p.screen, avatar: p.avatar, role: p.host ? t('Gastgeber') : p.guest ? t('Gast') : undefined });
+    if (self) list.push({ id: self.id, name: self.name, video: client.preview.getVideoTracks()[0] ?? null, audio: client.local.getAudioTracks()[0] ?? null, cam: client.cam, screen: client.sharing, avatar: self.avatar, logo: self.logo, role: [self.company, self.host ? t('Gastgeber') : null].filter(Boolean).join(' · ') || undefined });
+    for (const p of client.peers) list.push({ id: p.id, name: p.name, video: p.stream.getVideoTracks()[0] ?? null, audio: p.stream.getAudioTracks()[0] ?? null, cam: p.cam, screen: p.screen, avatar: p.avatar, logo: p.logo, role: [p.company, p.host ? t('Gastgeber') : p.guest ? t('Gast') : null].filter(Boolean).join(' · ') || undefined });
     return list;
   };
   const startRec = async () => {
@@ -510,8 +517,8 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const bigRatio = focusValid ? (focusValid === sharer ? 16 / 9 : 4 / 3) : sharing ? 16 / 9 : 4 / 3;
   const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio, GRID_GAP) : 0;
   // your own picture is mirrored like a mirror – but not over a background picture: a logo on it would read backwards
-  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} avatar={me.avatar} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
-  const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} avatar={p.avatar} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
+  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} avatar={me.avatar} company={me.company} logo={me.logo} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
+  const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} avatar={p.avatar} company={p.company} logo={p.logo} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
   const share = async (files: FileList | File[] | null) => {
     for (const f of [...(files ?? [])].slice(0, 5)) {
       if (f.size > MAX_FILE_BYTES) {
@@ -860,9 +867,12 @@ function JoinAs() {
   return (
     <div className="meet-joinas">
       <span className="meet-person-av">{s.user.avatar_url ? <img src={s.user.avatar_url} alt="" /> : (s.user.name || '?').slice(0, 1).toUpperCase()}</span>
-      <span className="grow">{t('Du trittst bei als {name}', { name: s.user.name })}</span>
+      <span className="grow">
+        {t('Du trittst bei als {name}', { name: s.user.name })}
+        {s.user.company ? <span className="muted"> · {s.user.company}</span> : null}
+      </span>
       <button type="button" className="btn ghost small" onClick={() => setEdit(true)}>
-        {t('Name und Bild ändern')}
+        {t('Name, Bild und Firma ändern')}
       </button>
       {edit && (
         <Modal title={t('Dein Profil')} onClose={() => setEdit(false)}>
@@ -975,6 +985,7 @@ export function GuestMeeting({ token }: { token: string }) {
   const [info, setInfo] = useState<GuestInfo | null>(null);
   const [err, setErr] = useState('');
   const [name, setName] = useState(() => localStorage.getItem('pghl.meet.name') ?? '');
+  const [company, setCompany] = useState(() => localStorage.getItem('pghl.meet.company') ?? '');
   const [start, setStart] = useState({ mic: true, cam: true });
   const { client, state, setState, join } = useJoin();
   useEffect(() => {
@@ -1025,12 +1036,17 @@ export function GuestMeeting({ token }: { token: string }) {
         onJoin={() => {
           if (!name.trim()) return toast(t('Bitte gib deinen Namen ein.'));
           localStorage.setItem('pghl.meet.name', name.trim());
-          void join(() => api.post(`/api/public/meet/${encodeURIComponent(token)}/ticket`, { name: name.trim() }), start).catch((e) => toast((e as Error).message));
+          localStorage.setItem('pghl.meet.company', company.trim());
+          void join(() => api.post(`/api/public/meet/${encodeURIComponent(token)}/ticket`, { name: name.trim(), company: company.trim() }), start).catch((e) => toast((e as Error).message));
         }}
       >
         <label className="field meet-guest-name">
           <span>{t('Dein Name')}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus autoComplete="name" />
+        </label>
+        <label className="field meet-guest-name">
+          <span>{t('Firma (freiwillig)')}</span>
+          <input value={company} onChange={(e) => setCompany(e.target.value)} maxLength={60} autoComplete="organization" />
         </label>
       </Lobby>
     );

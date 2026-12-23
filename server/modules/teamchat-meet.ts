@@ -5,7 +5,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { Module } from '../core/app.js';
 import { contentMatches } from '../core/files.js';
-import { avatarOf, avatarResponse } from './profile.js';
+import { avatarOf, avatarResponse, companyLogoOf, companyOf } from './profile.js';
 import { HttpError, bad, notFound, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
@@ -33,11 +33,12 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  *   POST /api/team-chat/meetings/:id/guests     location – {on} guest link on/off (whoever started it, or the channel's owner)
  *   POST /api/team-chat/meetings/:id/end        location – end for everyone (the same people)
  *   GET  /api/public/meet/:token                public – title and state for the guest page (/app/join/:token)
- *   POST /api/public/meet/:token/ticket         public – {name} → ticket
+ *   POST /api/public/meet/:token/ticket         public – {name, company?} → ticket
  *   POST /api/public/meet/files                 public – {key, name, data} a file shared in the room (key: the person's room key
  *                                               from "welcome"); also saved in the conversation, so it stays in its Files
  *   GET  /api/public/meet/f/:key                public – that file, while the meeting runs
  *   GET  /api/public/meet/avatar/:meeting/:user public – the profile picture of someone in that running meeting
+ *   GET  /api/public/meet/logo/:meeting/:user   public – their company logo (shown on their name bar)
  *   GET  /api/team-chat/backgrounds             location – the team's own meeting backgrounds (pictures for behind you)
  *   POST /api/team-chat/backgrounds             location – {name, data} upload one (JPEG, PNG or WebP, ≤ 3 MB, ≤ 60 per team)
  *   DELETE /api/team-chat/backgrounds/:id       location – whoever uploaded it, or an admin
@@ -106,9 +107,9 @@ type Meeting = {
   /** When the first person joined; until then a planned meeting waits. Meetings started right away have it at once. */
   opened_at?: string | null;
 };
-type Peer = { id: string; name: string; userId: string | null; guest: boolean; host: boolean; ws: ServerWs; mic: boolean; cam: boolean; screen: boolean; hand: number; key: string; files: number; reactedAt: number; avatar: string | null };
+type Peer = { id: string; name: string; userId: string | null; guest: boolean; host: boolean; ws: ServerWs; mic: boolean; cam: boolean; screen: boolean; hand: number; key: string; files: number; reactedAt: number; avatar: string | null; company: string; logo: string | null };
 type ChatLine = { from: string; name: string; text: string; at: string; file?: { name: string; mime: string; size: number; image: boolean; url: string } };
-type Ticket = { meeting: string; name: string; userId: string | null; guest: boolean; host: boolean; exp: number };
+type Ticket = { meeting: string; name: string; userId: string | null; guest: boolean; host: boolean; exp: number; company?: string };
 type Waiting = { id: string; name: string; guest: boolean; ws: ServerWs; t: Ticket; since: string };
 type Room = {
   peers: Map<string, Peer>;
@@ -215,7 +216,7 @@ export const teamchatMeetModule: Module = {
       return r;
     };
     const getMeeting = (id: string) => db.get<Meeting>('SELECT * FROM teamchat_meetings WHERE id = ?', String(id));
-    const card = (p: Peer) => ({ id: p.id, name: p.name, avatar: p.avatar, guest: p.guest, host: p.host, mic: p.mic, cam: p.cam, screen: p.screen, hand: p.hand });
+    const card = (p: Peer) => ({ id: p.id, name: p.name, avatar: p.avatar, company: p.company || null, logo: p.logo, guest: p.guest, host: p.host, mic: p.mic, cam: p.cam, screen: p.screen, hand: p.hand });
     const peopleIn = (id: string) => [...(rooms.get(id)?.peers.values() ?? [])].map(card);
     const banKey = (t: { userId: string | null; name: string }) => (t.userId ? `u:${t.userId}` : `g:${t.name.trim().toLowerCase()}`);
 
@@ -447,7 +448,8 @@ export const teamchatMeetModule: Module = {
       if (m.ended_at) throw new HttpError(409, 'Diese Besprechung ist schon beendet.');
       const name = str(ctx.body?.name, 'Name', { max: 60 }).trim();
       if (!name) throw bad('Bitte gib deinen Namen ein.');
-      return issue(m, name, null, true, false);
+      const company = str(ctx.body?.company, 'Firma', { max: 60 }).replace(/\s+/g, ' ').trim();
+      return issue(m, name, null, true, false, company);
     });
 
     /** May this person come in now? (full, locked, removed) – checked for the ticket and again at the socket. */
@@ -458,13 +460,13 @@ export const teamchatMeetModule: Module = {
       if ((room?.peers.size ?? 0) >= MAX_PEERS) return 'Die Besprechung ist voll.';
       return '';
     };
-    const issue = (m: Meeting, name: string, userId: string | null, guest: boolean, host: boolean) => {
+    const issue = (m: Meeting, name: string, userId: string | null, guest: boolean, host: boolean, company?: string) => {
       const no = admission(m, { name, userId, host });
       if (no) throw new HttpError(409, no);
       for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k);
       if (tickets.size > 5000) throw new HttpError(503, 'Gerade zu viele Anfragen – bitte gleich noch einmal.');
       const t = randomBytes(24).toString('base64url');
-      tickets.set(t, { meeting: m.id, name, userId, guest, host, exp: Date.now() + TICKET_MS });
+      tickets.set(t, { meeting: m.id, name, userId, guest, host, exp: Date.now() + TICKET_MS, company });
       return { ticket: t, path: `/ws/meet?t=${t}` };
     };
 
@@ -528,10 +530,12 @@ export const teamchatMeetModule: Module = {
     };
 
     const enter = (m: Meeting, room: Room, ws: ServerWs, t: Ticket) => {
-      const me: Peer = { id: newId(), name: t.name, userId: t.userId, guest: t.guest, host: t.host, ws, mic: true, cam: true, screen: false, hand: 0, key: randomBytes(18).toString('base64url'), files: 0, reactedAt: 0, avatar: null };
+      const me: Peer = { id: newId(), name: t.name, userId: t.userId, guest: t.guest, host: t.host, ws, mic: true, cam: true, screen: false, hand: 0, key: randomBytes(18).toString('base64url'), files: 0, reactedAt: 0, avatar: null, company: t.userId ? companyOf(db, t.userId) : (t.company ?? ''), logo: null };
       // the profile picture, through the meeting (guests have no login): only while this person is in this room
       const pic = me.userId ? avatarOf(db, app.config.dataDir, me.userId) : null;
       if (pic) me.avatar = `/api/public/meet/avatar/${m.id}/${me.userId}?v=${pic.v}`;
+      const logo = me.userId ? companyLogoOf(db, app.config.dataDir, me.userId) : null;
+      if (logo) me.logo = `/api/public/meet/logo/${m.id}/${me.userId}?v=${logo.v}`;
       const others = () => [...room.peers.values()].filter((p) => p.id !== me.id);
       const everyone = (o: unknown) => {
         for (const p of room.peers.values()) send(p, o);
@@ -680,6 +684,13 @@ export const teamchatMeetModule: Module = {
       const pic = inRoom ? avatarOf(db, app.config.dataDir, ctx.params.user) : null;
       if (!pic) throw notFound('Kein Profilbild');
       return avatarResponse(pic, 'private, max-age=3600');
+    });
+    router.get('/api/public/meet/logo/:meeting/:user', 'public', (ctx): RawResult => {
+      const room = rooms.get(ctx.params.meeting);
+      const inRoom = room && [...room.peers.values()].some((p) => p.userId === ctx.params.user);
+      const logo = inRoom ? companyLogoOf(db, app.config.dataDir, ctx.params.user) : null;
+      if (!logo) throw notFound('Kein Logo');
+      return avatarResponse(logo, 'private, max-age=3600');
     });
 
     // --- the team's meeting backgrounds ----------------------------------------------------------------------------------

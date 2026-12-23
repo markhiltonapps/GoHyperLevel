@@ -150,7 +150,6 @@ export default {
   "Weichzeichnen": "Blur",
   "„{name}“ für das ganze Team löschen?": "Delete “{name}” for the whole team?",
   "Du trittst bei als {name}": "You join as {name}",
-  "Name und Bild ändern": "Change name and picture",
   "Dein Profil": "Your profile",
   "Aufgaben": "Action items",
   "Aufgenommen von {name} · {when} · {len}": "Recorded by {name} · {when} · {len}",
@@ -183,4 +182,6 @@ export default {
   "{by} nimmt die Besprechung jetzt auf. Alle hier sind in der Aufnahme.": "{by} is now recording the meeting. Everyone here is in the recording.",
   "Kamera ist aus": "Camera off",
   "Verbindung wird wiederhergestellt …": "Reconnecting …",
+  "Name, Bild und Firma ändern": "Change name, picture and company",
+  "Firma (freiwillig)": "Company (optional)",
 } satisfies Catalog;

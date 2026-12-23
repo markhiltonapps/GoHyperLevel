@@ -141,6 +141,7 @@ Start a video meeting from any channel or direct message with the **Meeting** bu
 The meeting room has a TV studio look (*Broadcast studio*), so meetings with customers look polished:
 
 - **Name bar:** each picture shows the person's name like a TV news caption (a *lower third*): a coloured bar, the name in capitals and a small line underneath with **Host**, **Guest**, **You**, *Camera off* or *connecting …*. A crossed-out microphone in front of the name means that person is muted.
+- **Company name and logo:** add them under **Settings → My account** and your name bar shows your logo on a small white panel and your company in the small line, e.g. **ACME INC · HOST** – step by step in [Company name and company logo](profile.md#company). Guests can type their company on the join screen.
 - **Frames:** every picture sits in a thin frame that shines blue at two corners. Whoever is talking gets a soft blue glow around their picture.
 - **Camera off:** the person's [profile picture](profile.md) (or their first letter) shows in a glowing ring, with their name bar underneath.
 - **Background:** behind the pictures is a deep blue studio with soft light that drifts slowly. If your device is set to *reduce motion* (an accessibility setting), the background stays still.

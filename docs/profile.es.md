@@ -26,8 +26,25 @@ foto, se ven tus iniciales en un círculo de color, como antes.
 **En el móvil:** barra inferior → **Más** → **Configuración** → **Mi cuenta** → **Perfil**, y los mismos pasos. En el móvil
 puedes hacer una foto nueva con la cámara o elegir una de la galería.
 
-**Justo antes de una reunión:** la pantalla para entrar a una reunión del equipo muestra *Entras como …* con tu foto. Haz clic
-en **Cambiar nombre e imagen** para corregir cualquiera de los dos sin salir de la página de la reunión.
+**Justo antes de una reunión:** la pantalla para entrar a una reunión del equipo muestra *Entras como …* con tu foto y tu
+empresa. Haz clic en **Cambiar nombre, foto y empresa** para corregir cualquiera de ellos sin salir de la página de la reunión.
+
+<a id="company"></a>
+## Nombre y logo de la empresa en tu barra de nombre de las reuniones
+
+En las [reuniones](team-chat.es.md#look) tu nombre aparece como un rótulo de noticiero. Si añades el **nombre de tu empresa** y
+el **logo de la empresa**, también aparecen ahí: el logo sobre un pequeño fondo blanco al principio de la barra y la empresa en
+la línea pequeña bajo tu nombre, p. ej. **ACME S.L. · ANFITRIÓN**. Las grabaciones muestran lo mismo.
+
+1. Abre **Configuración → Mi cuenta** (móvil: barra inferior → **Más** → **Configuración** → **Mi cuenta**).
+2. En **Empresa**, escribe el nombre de tu empresa y haz clic en **Guardar**.
+3. Haz clic en **Subir logo de la empresa …** (o en el recuadro blanco del logo) y elige tu logo. Sirven PNG, JPG, WebP y SVG.
+   Lo mejor es un PNG con fondo transparente, más ancho que alto; se reduce para que quepa, nunca se recorta.
+4. **Otro logo …** lo cambia; **Quitar logo** lo elimina. Para quitar el nombre, vacía el campo Empresa y haz clic en
+   **Guardar**.
+
+Los **invitados** (quienes entran con el enlace de invitado) pueden escribir su empresa en la pantalla de entrada, en
+**Empresa (opcional)**; aparece bajo su nombre. Los invitados no pueden añadir un logo.
 
 ## Conviene saber
 
@@ -38,8 +55,10 @@ en **Cambiar nombre e imagen** para corregir cualquiera de los dos sin salir de 
   los invitados de esa reunión, pero solo mientras estás en ella; la foto no está en internet de forma pública.
 - La foto se reduce (320 × 320 píxeles) en tu navegador antes de subirla, así que incluso las fotos grandes del móvil van
   rápido. Las que aun así pasan de 1 MB se rechazan.
-- Los invitados a una reunión que no son del equipo no tienen perfil: escriben su nombre en la pantalla de entrada.
+- Los invitados a una reunión que no son del equipo no tienen perfil: escriben su nombre (y, si quieren, su empresa) en la
+  pantalla de entrada.
+- **Quién ve tu logo:** igual que tu foto, tu equipo y los invitados de una reunión mientras estás en ella.
 - Una foto nueva puede tardar un momento en sustituir a la antigua en una página ya abierta; recarga la página si no cambia.
 
-Palabras de búsqueda: foto de perfil, avatar, foto, cambiar mi nombre, nombre visible, editar nombre, mi cuenta, subir foto,
+Palabras de búsqueda: logo de la empresa, nombre de la empresa, logo en la barra de nombre, marca en reuniones, foto de perfil, avatar, foto, cambiar mi nombre, nombre visible, editar nombre, mi cuenta, subir foto,
 imagen de usuario.

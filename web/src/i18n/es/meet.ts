@@ -150,7 +150,6 @@ export default {
   "Weichzeichnen": "Desenfocar",
   "„{name}“ für das ganze Team löschen?": "¿Eliminar «{name}» para todo el equipo?",
   "Du trittst bei als {name}": "Entras como {name}",
-  "Name und Bild ändern": "Cambiar nombre e imagen",
   "Dein Profil": "Tu perfil",
   "Aufgaben": "Tareas",
   "Aufgenommen von {name} · {when} · {len}": "Grabado por {name} · {when} · {len}",
@@ -183,4 +182,6 @@ export default {
   "{by} nimmt die Besprechung jetzt auf. Alle hier sind in der Aufnahme.": "{by} está grabando la reunión. Todos los presentes aparecen en la grabación.",
   "Kamera ist aus": "Cámara apagada",
   "Verbindung wird wiederhergestellt …": "Reconectando …",
+  "Name, Bild und Firma ändern": "Cambiar nombre, foto y empresa",
+  "Firma (freiwillig)": "Empresa (opcional)",
 } satisfies Catalog;

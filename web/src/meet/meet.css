@@ -16,6 +16,10 @@
 .meet-avatar { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 600; background: #374151; color: #fff; }
 .meet-name { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px; background: rgba(0, 0, 0, 0.55); font-size: 13px; }
 .meet-name .muted { color: #cbd5e1; }
+/* the company logo on a light plate at the start of the name bar (docs/team-chat.md#look) */
+.meet-name-text { display: grid; min-width: 0; }
+.meet-logo { flex: none; display: grid; place-items: center; height: 22px; max-width: 70px; padding: 2px 4px; border-radius: 4px; background: #fff; box-sizing: border-box; }
+.meet-logo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
 .meet-bad { color: #fca5a5; }
 .meet-alone { text-align: center; padding: 4px 12px 2px; color: #9ca3af; font-size: 14px; }
 .meet-chat { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; background: #1a1f29; border-radius: 12px; overflow: hidden; }
@@ -240,6 +244,9 @@
   background: rgba(6, 12, 34, 0.86); border-left: 6px solid var(--meet-accent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); z-index: 2;
 }
 .meet[data-look='broadcast'] .meet-name-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.meet[data-look='broadcast'] .meet-name.has-logo { display: flex; align-items: center; gap: 10px; padding-left: 8px; }
+.meet[data-look='broadcast'] .meet-logo { height: 36px; max-width: 96px; padding: 3px 6px; border-radius: 3px; }
+.meet[data-look='broadcast'] .meet-tile.small .meet-logo { height: 20px; max-width: 52px; padding: 2px 3px; }
 .meet[data-look='broadcast'] .meet-name-main b { font-family: var(--meet-cond); font-weight: 700; font-size: 19px; line-height: 22px; letter-spacing: 0.05em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meet[data-look='broadcast'] .meet-name-main svg { color: #fca5a5; flex: none; }
 .meet[data-look='broadcast'] .meet-name-sub { font-size: 11px; line-height: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: #c7d2fe; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -267,6 +274,8 @@
   .meet[data-look='broadcast'] .meet-name { bottom: 8px; padding: 3px 9px 4px 7px; border-left-width: 4px; max-width: calc(100% - 14px); }
   .meet[data-look='broadcast'] .meet-name-main b { font-size: 14px; line-height: 17px; }
   .meet[data-look='broadcast'] .meet-name-sub { font-size: 9px; line-height: 12px; letter-spacing: 0.08em; }
+  .meet[data-look='broadcast'] .meet-name.has-logo { gap: 6px; padding-left: 5px; }
+  .meet[data-look='broadcast'] .meet-logo { height: 26px; max-width: 60px; padding: 2px 4px; }
   .meet[data-look='broadcast'] .meet-avatar, .meet[data-look='broadcast'] .meet-tile:not(.small) .meet-avatar:has(img) { width: 30%; min-width: 0; top: 38%; border-width: 3px; font-size: 22px; }
   .meet[data-look='broadcast'] .meet-pin { width: 26px; height: 26px; top: 6px; right: 6px; }
 }

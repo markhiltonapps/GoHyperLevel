@@ -6,7 +6,7 @@
  * screen only swap or pause tracks – nothing has to be renegotiated. Whoever joins makes the offers to the people already there.
  */
 
-export type PeerState = { id: string; name: string; guest: boolean; host?: boolean; mic: boolean; cam: boolean; screen: boolean; hand?: number; /** profile picture (team members who set one), through the meeting */ avatar?: string | null };
+export type PeerState = { id: string; name: string; guest: boolean; host?: boolean; mic: boolean; cam: boolean; screen: boolean; hand?: number; /** profile picture (team members who set one), through the meeting */ avatar?: string | null; /** company name and logo on the name bar */ company?: string | null; logo?: string | null };
 export type PeerView = PeerState & { stream: MediaStream; status: RTCPeerConnectionState | 'new' };
 export type ChatFile = { name: string; mime: string; size: number; image: boolean; url: string };
 export type ChatLine = { from: string; name: string; text: string; at: string; file?: ChatFile };
