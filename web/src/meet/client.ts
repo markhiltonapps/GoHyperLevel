@@ -26,7 +26,7 @@ export async function getLocalMedia(): Promise<{ stream: MediaStream; mic: boole
   const md = navigator.mediaDevices;
   if (!md?.getUserMedia) return { stream: new MediaStream(), mic: false, cam: false };
   try {
-    const s = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } });
+    const s = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 960 }, height: { ideal: 720 }, aspectRatio: { ideal: 4 / 3 }, facingMode: 'user' } });
     return { stream: s, mic: s.getAudioTracks().length > 0, cam: s.getVideoTracks().length > 0 };
   } catch {
     try {

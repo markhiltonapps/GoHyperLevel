@@ -413,6 +413,21 @@ export const teamchatModule: Module = {
       if (ch.archived_at) throw new HttpError(409, 'Dieser Kanal ist archiviert');
       return saveFile(app, ctx, ch, ctx.body ?? {});
     });
+    // every file shared in the conversation, newest first (the Files panel, like a Files tab)
+    router.get('/api/team-chat/channels/:id/files', 'location', (ctx) => {
+      const { ch } = loadChannel(app, ctx, ctx.params.id);
+      const q = String(ctx.query.get('q') ?? '').trim().toLowerCase().slice(0, 80);
+      const rows = db.all<any>(
+        `SELECT f.id, f.name, f.mime, f.size, f.created_at, m.id AS message_id, m.thread_id, m.author_name
+           FROM teamchat_files f JOIN teamchat_messages m ON m.id = f.message_id
+          WHERE f.channel_id = ? AND m.deleted_at IS NULL ${q ? "AND lower(f.name) LIKE ? ESCAPE '\\'" : ''}
+          ORDER BY f.created_at DESC LIMIT 300`,
+        ...(q ? [ch.id, likePattern(q)] : [ch.id]),
+      );
+      return {
+        files: rows.map((f) => ({ id: f.id, name: f.name, mime: f.mime, size: f.size, image: String(f.mime).startsWith('image/'), url: `/api/team-chat/files/${f.id}`, created_at: f.created_at, message_id: f.message_id, thread_id: f.thread_id, by: f.author_name })),
+      };
+    });
     router.get('/api/team-chat/files/:id', 'location', (ctx): RawResult => {
       const f = db.get<any>('SELECT * FROM teamchat_files WHERE id = ?', ctx.params.id);
       if (!f) throw notFound('Datei nicht gefunden');

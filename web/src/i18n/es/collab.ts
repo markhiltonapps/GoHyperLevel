@@ -507,4 +507,10 @@ export default {
   "Kalender": "Calendario",
   "Die Besprechung absagen? Eingeladene Gäste bekommen eine Absage per E-Mail.": "¿Cancelar la reunión? Los invitados reciben una cancelación por correo.",
   "Absagen": "Cancelar reunión",
+  "Datei suchen …": "Buscar archivos …",
+  "Keine Datei mit diesem Namen.": "Ningún archivo con ese nombre.",
+  "Noch keine Dateien. Über die Büroklammer, per Einfügen oder per Drag & Drop teilst du Dateien im Chat – sie erscheinen dann hier.": "Aún no hay archivos. Comparte archivos en el chat con el clip, pegándolos o arrastrándolos: aparecerán aquí.",
+  "Öffnen": "Abrir",
+  "Herunterladen": "Descargar",
+  "Dateien in dieser Unterhaltung": "Archivos de esta conversación",
 } satisfies Catalog;

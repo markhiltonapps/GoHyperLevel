@@ -3,7 +3,7 @@
 <a id="team-chat--talk-to-your-team-inside-hyperlevel"></a>
 # Chat del equipo: habla con tu equipo dentro de NeatoOS
 
-El Chat del equipo es el mensajero interno de una subcuenta (y, si quieres, de toda la agencia): **canales**
+El Chat del equipo es donde hablas con tus compañeros: mensajería de equipo, chat interno, mensajes directos, chats de grupo, archivos compartidos y videorreuniones en un solo lugar. Es el mensajero interno de una subcuenta (y, si quieres, de toda la agencia): **canales**
 (públicos o privados), **mensajes directos y grupos pequeños**, **hilos**, reacciones con emoji, @menciones, archivos,
 mensajes fijados, búsqueda, indicadores de escritura y presencia. Está conectado con el CRM: al pegar un enlace a un
 contacto o a un ticket se muestra una **tarjeta en vivo**, `/aufgabe` crea una tarea, `/kontakt` comparte un contacto,
@@ -37,7 +37,7 @@ no duplica otras piezas:
 | Reaccionar | Pasa el cursor → 😀＋, o haz clic en una reacción existente. Una reacción por persona y emoji. |
 | Fijar | *… → Fijar* (hasta 100 por canal); el botón de fijados del encabezado los lista. |
 | Editar / eliminar | *…* → *Editar* (mensajes propios) / *Eliminar* (propios; los propietarios del canal y, en canales públicos, los administradores de la agencia para los de otros). Un mensaje eliminado deja una línea "eliminada"; su texto, archivos y reacciones desaparecen. |
-| Archivos | Clip, pegar o soltar (hasta 10 por mensaje, 8 MB cada uno; PNG, JPEG, GIF, WebP, PDF, texto/CSV, Office, ZIP; SVG/HTML se rechazan). Las imágenes se muestran en línea. |
+| Archivos | Clip, pegar o soltar (hasta 10 por mensaje, 8 MB cada uno; PNG, JPEG, GIF, WebP, PDF, texto/CSV, Office, ZIP; SVG/HTML se rechazan). Las imágenes se muestran en línea. Todos los archivos de una conversación: el botón **Archivos** de su encabezado; consulta [Archivos](#files). |
 | Búsqueda | El campo sobre la lista de canales: encuentra mensajes en todos los canales y conversaciones que puedes leer; un resultado salta al mensaje. |
 | No leídos | Nombres en negrita y contadores (rojo = te mencionaron); una línea "Nuevo" marca dónde dejaste de leer. La entrada del menú muestra el total de los canales que no están silenciados. |
 | Silenciar / volumen | Campana en el encabezado de cada canal: *Todos los mensajes*, *Solo menciones*, *Silenciado*. |
@@ -75,9 +75,28 @@ subcuenta y un modelo de texto (*Configuración → Agente de IA*, *Proveedor de
 inmediato con ese motivo.
 
 <a id="notifications"></a>
+<a id="files"></a>
+## Archivos compartidos en el chat
+
+Comparte documentos, fotos, PDF y hojas de cálculo con tu equipo directamente en la conversación y encuéntralos después en una sola lista, como una carpeta compartida por canal.
+
+**Compartir un archivo:**
+
+1. Abre la conversación en **Chat del equipo** (en el móvil: **Más** → **Chat del equipo** → el canal o la persona).
+2. Toca el **clip** bajo el cuadro de mensaje y elige el archivo, o arrástralo al chat, o pega una captura de pantalla.
+3. Añade unas palabras si quieres y envía. Hasta 10 archivos por mensaje, 8 MB cada uno.
+
+**Encontrar archivos compartidos:**
+
+1. En la conversación, toca el botón **Archivos** (el icono de hojas apiladas) arriba, junto al de fijados.
+2. Aparecen todos los archivos compartidos ahí, del más nuevo al más antiguo, con quién y cuándo los compartió. Escribe en el buscador para encontrar uno por su nombre.
+3. Toca un archivo para abrirlo, **Descargar** para guardarlo o **Ir al mensaje** para verlo en el chat.
+
+Solo quienes pueden leer la conversación ven sus archivos. Al eliminar un mensaje se eliminan también sus archivos.
+
 ## Reuniones
 
-Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, integradas) se hacen dentro del chat del equipo.
+Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, integradas) se hacen dentro del chat del equipo. La imagen de cada persona se muestra en el formato clásico 4:3, una junto a otra y del mayor tamaño que cabe; mientras alguien comparte su pantalla, las imágenes pasan a panorámico para que el texto se lea bien.
 
 **Iniciar una, paso a paso:**
 

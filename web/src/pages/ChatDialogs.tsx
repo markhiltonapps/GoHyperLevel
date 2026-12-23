@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import './collab.css';
 import { ago, api } from '../api';
 import { Check as CheckBox, Empty, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
-import { Avatar, Dialog, Snippet, useDebounced, useEscape, useFocusReturn, type CardStore, type Person } from './CollabKit';
+import { Avatar, Dialog, Snippet, sizeLabel, useDebounced, withLocation, useEscape, useFocusReturn, type CardStore, type Person } from './CollabKit';
 import { MessageView, Composer, upsertMsg, type Chan, type Me, type Msg } from './ChatParts';
 import { useT } from '../i18n';
 
@@ -499,6 +499,52 @@ export function PinsPanel({ ch, me, store, onClose, onJump }: { ch: Chan; me: Me
             <button className="btn small ghost" onClick={() => onJump(m)}>
               {t('Zur Nachricht springen')}
             </button>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+type SharedFile = { id: string; name: string; mime: string; size: number; image: boolean; url: string; created_at: string; message_id: string; thread_id: string | null; by: string };
+
+/** Every file shared in the conversation, newest first: open, download or jump to the message (docs/team-chat.md#files). */
+export function FilesPanel({ ch, onClose, onJump }: { ch: Chan; onClose: () => void; onJump: (m: { id: string; channel_id: string; thread_id: string | null }) => void }) {
+  const t = useT('collab');
+  useFocusReturn();
+  useEscape(onClose);
+  const [q, setQ] = useState('');
+  const dq = useDebounced(q.trim(), 250);
+  const list = useLoad<{ files: SharedFile[] }>(() => api.get(`/api/team-chat/channels/${ch.id}/files${dq ? `?q=${encodeURIComponent(dq)}` : ''}`), [ch.id, dq]);
+  const files = list.data?.files ?? [];
+  return (
+    <aside className="tc-panel" aria-label={t('Dateien')} data-tour="chat-files-panel">
+      <PanelHead title={t('Dateien')} onClose={onClose} />
+      <div className="tc-panel-body">
+        <Input value={q} onChange={setQ} placeholder={t('Datei suchen …')} aria-label={t('Datei suchen …')} style={{ width: '100%', marginBottom: 8 }} />
+        {list.loading && !list.data && <Spinner />}
+        {!list.loading && !files.length && <Empty>{dq ? t('Keine Datei mit diesem Namen.') : t('Noch keine Dateien. Über die Büroklammer, per Einfügen oder per Drag & Drop teilst du Dateien im Chat – sie erscheinen dann hier.')}</Empty>}
+        {files.map((f) => (
+          <div key={f.id} className="tc-file-row">
+            <a className="tc-file-thumb" href={withLocation(f.url)} target="_blank" rel="noreferrer" title={t('Öffnen')}>
+              {f.image ? <img src={withLocation(f.url)} alt="" loading="lazy" /> : <span>{(f.name.split('.').pop() || '?').slice(0, 4).toUpperCase()}</span>}
+            </a>
+            <div className="tc-file-main">
+              <a href={withLocation(f.url)} target="_blank" rel="noreferrer" className="tc-file-name">
+                {f.name}
+              </a>
+              <span className="tc-time">
+                {f.by} · {ago(f.created_at)} · {sizeLabel(f.size)}
+              </span>
+              <span className="tc-file-actions">
+                <a className="btn small ghost" href={withLocation(`${f.url}?download=1`)} download={f.name}>
+                  {t('Herunterladen')}
+                </a>
+                <button className="btn small ghost" onClick={() => onJump({ id: f.message_id, channel_id: ch.id, thread_id: f.thread_id })}>
+                  {t('Zur Nachricht springen')}
+                </button>
+              </span>
+            </div>
           </div>
         ))}
       </div>

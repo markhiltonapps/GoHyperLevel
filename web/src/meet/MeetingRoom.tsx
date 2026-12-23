@@ -16,6 +16,34 @@ type GuestInfo = { title: string; host: string; company: string; ended: boolean;
 /** "Planned for Tue, Dec 29, 3:00 PM · 30 min" while a planned meeting waits for its time. */
 const plannedLine = (t: ReturnType<typeof useT>, at?: string | null, min?: number) => (at ? t('Geplant für {when} · {n} Min.', { when: fmtDateTime(at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), n: min ?? 30 }) : '');
 
+/**
+ * The tile width that fits n tiles of the given ratio (4:3 for cameras) into a w × h stage with the largest tiles:
+ * try every column count, keep the one whose tiles come out biggest. Like a video-call gallery view.
+ */
+export function galleryTileWidth(n: number, w: number, h: number, ratio = 4 / 3, gap = 10): number {
+  let best = 0;
+  for (let cols = 1; cols <= Math.max(1, n); cols++) {
+    const rows = Math.ceil(n / cols);
+    const byW = (w - gap * (cols - 1)) / cols;
+    const byH = ((h - gap * (rows - 1)) / rows) * ratio;
+    best = Math.max(best, Math.min(byW, byH));
+  }
+  return Math.max(120, Math.floor(best));
+}
+
+function useSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
+
 function Tile({ stream, name, me, mic, cam, screen, status }: { stream: MediaStream; name: string; me?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string }) {
   const t = useT('meet');
   const ref = useRef<HTMLVideoElement>(null);
@@ -54,6 +82,10 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const me = client.me;
   const peers = client.peers;
   const count = peers.length + 1;
+  // camera pictures are 4:3; while someone shares a screen, the wider 16:9 keeps text readable
+  const sharing = client.sharing || peers.some((p) => p.screen);
+  const [stage, size] = useSize<HTMLDivElement>();
+  const tileW = size.w ? galleryTileWidth(count, size.w, size.h, sharing ? 16 / 9 : 4 / 3) : 0;
   return (
     <div className="meet">
       <div className="meet-top">
@@ -63,11 +95,13 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
         </span>
       </div>
       <div className="meet-body">
-        <div className={`meet-grid n${Math.min(count, 9)}`}>
+        <div className="meet-stage">
+        <div ref={stage} className={`meet-grid${sharing ? ' wide' : ''}`} style={tileW ? ({ '--tile-w': `${tileW}px` } as React.CSSProperties) : undefined}>
           {me && <Tile stream={client.preview} name={me.name} me mic={client.mic} cam={client.cam} screen={client.sharing} />}
           {peers.map((p) => (
             <Tile key={p.id} stream={p.stream} name={p.name} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} />
           ))}
+        </div>
           {!peers.length && <div className="meet-alone muted">{t('Noch niemand da. Die anderen sehen die Besprechung im Chat und können beitreten.')}</div>}
         </div>
         {chatOpen && (

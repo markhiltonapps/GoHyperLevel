@@ -2,7 +2,7 @@
 
 # Team-Chat – talk to your team inside NeatoOS
 
-The Team-Chat is the internal messenger of a sub-account (and, if you want, of the whole agency): **channels**
+Team chat is where you talk to your teammates – team messaging, internal chat, direct messages, group chats, file sharing and video meetings in one place. It is the internal messenger of a sub-account (and, if you want, of the whole agency): **channels**
 (public or private), **direct messages and small groups**, **threads**, emoji reactions, @mentions, files,
 pinned messages, search, typing indicators and presence. It is wired into the CRM: pasting a link to a contact or
 ticket shows a **live card**, `/aufgabe` creates a task, `/kontakt` shares a contact, `/agent` asks the NeatoOS
@@ -29,22 +29,22 @@ not duplicate other pieces:
 | --- | --- |
 | Send | Enter sends, Shift + Enter starts a new line. A message is Markdown-light: `**bold**`, `*italic*`, `` `code` ``, code blocks, lists, quotes, links. |
 | Mention | `@` and a name (or the picker); `@alle` (also `@channel`, `@here`) addresses everybody in the channel. |
-| Reply in a thread | Hover a message → ↳. Replies stay together; the channel shows "3 Antworten". Threads are one level deep. |
+| Reply in a thread | Hover a message → ↳. Replies stay together; the channel shows "3 replies". Threads are one level deep. |
 | React | Hover → 😀＋, or click an existing reaction. One reaction per person and emoji. |
-| Pin | *… → Anpinnen* (up to 100 per channel); the pin button in the header lists them. |
-| Edit / delete | *…* → *Bearbeiten* (own messages) / *Löschen* (own; channel owners and – in public channels – agency admins for others). A deleted message leaves a "gelöscht" line, its text, files and reactions are gone. |
-| Files | Paperclip, paste or drop (up to 10 per message, 8 MB each; PNG, JPEG, GIF, WebP, PDF, text/CSV, Office, ZIP – SVG/HTML refused). Images show inline. |
+| Pin | *… → Pin* (up to 100 per channel); the pin button in the header lists them. |
+| Edit / delete | *…* → *Edit* (own messages) / *Delete* (own; channel owners and – in public channels – agency admins for others). A deleted message leaves a "deleted" line, its text, files and reactions are gone. |
+| Share files | Paperclip, paste or drop (up to 10 per message, 8 MB each; PNG, JPEG, GIF, WebP, PDF, text/CSV, Office, ZIP – SVG/HTML refused). Images show inline. All files of a conversation: the **Files** button in its header – see [Files](#files). |
 | Search | The field above the channel list: finds messages in every channel and conversation you may read; a hit jumps to the message. |
-| Unread | Bold names and counters (red = you were mentioned); a "Neu" line marks where you stopped reading. The menu entry shows the total of channels that are not muted. |
-| Mute / loudness | Bell in the header per channel: *Alle Nachrichten*, *Nur Erwähnungen*, *Stumm*. |
+| Unread | Bold names and counters (red = you were mentioned); a "New" line marks where you stopped reading. The menu entry shows the total of channels that are not muted. |
+| Mute / loudness | Bell in the header per channel: *All messages*, *Mentions only*, *Muted*. |
 
 ### Channels, direct messages and who can read what
 
 | Kind | Who can read and join |
 | --- | --- |
-| **Public channel** | Everyone with the `teamchat` right in that sub-account can read it and joins by writing (or the *Kanal beitreten* button). |
+| **Public channel** | Everyone with the `teamchat` right in that sub-account can read it and joins by writing (or the *Join channel* button). |
 | **Private channel** | Invited members only. **Agency admins cannot read it** either – it is invisible to everybody else (a request answers "not found"). |
-| **Agency-wide channel** (admins create it, *Gilt für: Die ganze Agentur*) | Shows up in every sub-account for agency admins (public ones readable, join by writing) and for members who were invited; nobody else sees it. |
+| **Agency-wide channel** (admins create it, *Applies to: The whole agency*) | Shows up in every sub-account for agency admins (public ones readable, join by writing) and for members who were invited; nobody else sees it. |
 | **Direct message / group** (up to 8 people) | The participants only – not even agency admins. They belong to the person, not to a sub-account. |
 
 Rules worth knowing: a channel owner (the creator) renames, sets the topic, archives, invites to private channels and
@@ -67,9 +67,28 @@ Commands run with the caller's own rights through the normal routes, so they app
 everything else. The agent needs the NeatoOS Agent to be switched on for the sub-account and a text model
 (*Einstellungen → KI-Agent*, *KI-Anbieter*); otherwise the command answers with that reason immediately.
 
+<a id="files"></a>
+## Files shared in the chat
+
+Share documents, photos, PDFs and spreadsheets with your team right in the conversation, and find a file someone sent you again later in one list – like a shared folder for each channel or direct message.
+
+**Share a file:**
+
+1. Open the conversation in **Team chat** (on a phone: **More** → **Team chat** → the channel or person).
+2. Tap the **paperclip** under the message box and pick the file – or drag it into the chat, or paste a screenshot.
+3. Add a few words if you like and send. Up to 10 files per message, 8 MB each.
+
+**Find shared files:**
+
+1. In the conversation, tap the **Files** button (the stacked-pages icon) at the top, next to the pin.
+2. Every file shared there is listed, newest first, with who shared it and when. Type in the search box to find one by name.
+3. Tap a file to open it, **Download** to save it, or **Jump to message** to see it in the chat.
+
+Only people who can read the conversation see its files. Deleting a message also deletes its files.
+
 ## Meetings
 
-Video meetings (a video call or video conference, like Zoom or Teams, built in) happen inside Team chat.
+Video meetings (a video call or video conference, like Zoom or Teams, built in) happen inside Team chat. Everyone's picture is shown in the classic 4:3 shape, side by side, sized to fill the screen; while someone shares their screen, the pictures switch to widescreen so text stays readable.
 
 **Start one, step by step:**
 

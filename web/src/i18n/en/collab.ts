@@ -507,4 +507,10 @@ export default {
   "Kalender": "Calendar",
   "Die Besprechung absagen? Eingeladene Gäste bekommen eine Absage per E-Mail.": "Cancel the meeting? Invited guests get a cancellation by email.",
   "Absagen": "Cancel meeting",
+  "Datei suchen …": "Search files …",
+  "Keine Datei mit diesem Namen.": "No file with that name.",
+  "Noch keine Dateien. Über die Büroklammer, per Einfügen oder per Drag & Drop teilst du Dateien im Chat – sie erscheinen dann hier.": "No files yet. Share files in the chat with the paperclip, by pasting or by drag and drop – they then show up here.",
+  "Öffnen": "Open",
+  "Herunterladen": "Download",
+  "Dateien in dieser Unterhaltung": "Files in this conversation",
 } satisfies Catalog;

@@ -394,6 +394,35 @@ describe('team chat: files', () => {
   });
 });
 
+describe('team chat: Files panel', () => {
+  it('lists the files shared in a conversation, newest first, to its members only', async () => {
+    const priv = await mkChannel(maria, 'dateien-liste', 'private');
+    const list = (c = maria, q = '') => c('GET', `/api/team-chat/channels/${priv.id}/files${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+    expect((await list()).data.files).toEqual([]);
+    const a = await maria('POST', `/api/team-chat/channels/${priv.id}/files`, { name: 'Angebot 100%.pdf', data: `data:application/pdf;base64,${Buffer.from('%PDF-1.4\n%x').toString('base64')}` });
+    const b = await maria('POST', `/api/team-chat/channels/${priv.id}/files`, { name: 'foto.png', data: REAL_PNG });
+    // an upload that was not sent yet is not listed
+    expect((await list()).data.files).toEqual([]);
+    const m1 = await say(maria, priv.id, 'Angebot', { files: [a.data.id] });
+    t.app.db.run('UPDATE teamchat_files SET created_at = ? WHERE id = ?', new Date(Date.now() - 60_000).toISOString(), a.data.id);
+    const m2 = await say(maria, priv.id, 'Foto', { files: [b.data.id] });
+    const files = (await list()).data.files;
+    expect(files.map((f: any) => f.name)).toEqual(['foto.png', 'Angebot 100%.pdf']);
+    expect(files[0]).toMatchObject({ image: true, url: b.data.url, message_id: m2.id, thread_id: null });
+    expect(files[1]).toMatchObject({ image: false, message_id: m1.id });
+    expect(files[1].by).toBeTruthy();
+    // search by name; % is a plain character, not a wildcard
+    expect((await list(maria, 'angebot')).data.files.map((f: any) => f.name)).toEqual(['Angebot 100%.pdf']);
+    expect((await list(maria, '0%.')).data.files).toHaveLength(1);
+    expect((await list(maria, '%')).data.files).toHaveLength(1);
+    // people outside the private channel see nothing
+    for (const c of [vera, admin]) expect((await list(c)).status).toBe(404);
+    // a deleted message takes its file off the list
+    await maria('DELETE', `/api/team-chat/messages/${m2.id}`);
+    expect((await list()).data.files.map((f: any) => f.name)).toEqual(['Angebot 100%.pdf']);
+  });
+});
+
 describe('team chat: mentions, unread counters and notifications', () => {
   let ch = '';
   beforeAll(async () => {

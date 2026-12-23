@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users, Video } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, Files, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users, Video } from 'lucide-react';
 import { ScheduleMeeting } from '../meet/ScheduleMeeting';
 import './collab.css';
 import { api, currentLocation } from '../api';
@@ -7,7 +7,7 @@ import { Empty, Spinner, act, navigate, toast, toastError, useLoad } from '../ui
 import { useSession } from '../session';
 import { Avatar, Menu, dayLabel, replaceRoute, useCardStore, type CardStore } from './CollabKit';
 import { Composer, MessageView, upsertMsg, type Chan, type Me, type Msg } from './ChatParts';
-import { ChannelSettingsDialog, ChatSettingsDialog, NewChannelDialog, NewDmDialog, NoteDialog, PinsPanel, SearchPanel, ThreadPanel, type Bus, type PersonRow } from './ChatDialogs';
+import { ChannelSettingsDialog, ChatSettingsDialog, NewChannelDialog, NewDmDialog, NoteDialog, FilesPanel, PinsPanel, SearchPanel, ThreadPanel, type Bus, type PersonRow } from './ChatDialogs';
 import { useT } from '../i18n';
 
 /**
@@ -34,7 +34,7 @@ function makeBus() {
 const watching = () => document.visibilityState === 'visible' && document.hasFocus();
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 
-type Panel = null | { kind: 'thread'; id: string } | { kind: 'pins' } | { kind: 'search'; q: string };
+type Panel = null | { kind: 'thread'; id: string } | { kind: 'pins' } | { kind: 'files' } | { kind: 'search'; q: string };
 type Typing = Record<string, Record<string, { name: string; at: number }>>;
 
 export function TeamChat({ id }: { id?: string }) {
@@ -615,6 +615,9 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
           />
         )}
         {planFor && <ScheduleMeeting channelId={planFor} onClose={() => setPlanFor(null)} />}
+        <button className="btn secondary small" onClick={() => setPanel(panel?.kind === 'files' ? null : { kind: 'files' })} title={t('Dateien in dieser Unterhaltung')} aria-label={t('Dateien in dieser Unterhaltung')} aria-pressed={panel?.kind === 'files'} data-tour="chat-files">
+          <Files size={15} />
+        </button>
         <button className="btn secondary small" onClick={() => setPanel(panel?.kind === 'pins' ? null : { kind: 'pins' })} title={t('Angepinnte Nachrichten')} aria-label={t('Angepinnte Nachrichten')} aria-pressed={panel?.kind === 'pins'} data-tour="chat-pins">
           <Pin size={15} />
         </button>
@@ -724,6 +727,7 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
           onParentChange={change}
         />
       )}
+      {panel?.kind === 'files' && <FilesPanel ch={ch} onClose={() => setPanel(null)} onJump={(m) => (setPanel(null), setTimeout(() => openHit(m), 50))} />}
       {panel?.kind === 'pins' && <PinsPanel ch={ch} me={me} store={store} onClose={() => setPanel(null)} onJump={(m) => (setPanel(null), setTimeout(() => onJumpTo(m), 50))} />}
       {panel?.kind === 'search' && <SearchPanel q={panel.q} onClose={() => setPanel(null)} onOpen={(h) => (setPanel(null), openHit(h))} />}
       {slackOn && ch.slack_mirror && <span className="ck-sr">{t('Nachrichten dieses Kanals werden auch nach Slack gespiegelt.')}</span>}
