@@ -27,7 +27,7 @@ interface Note {
   created_at: string;
 }
 
-const ICONS: Record<string, string> = { mention: 'chat', assigned: 'contact', due: 'schedule', overdue: 'flag', comment: 'chat', status: 'ok', timer: 'wait', timesheet: 'schedule', watch: 'opened', budget: 'price', approval: 'shield' };
+const ICONS: Record<string, string> = { mention: 'chat', assigned: 'contact', due: 'schedule', overdue: 'flag', comment: 'chat', status: 'ok', timer: 'wait', timesheet: 'schedule', watch: 'opened', budget: 'price', approval: 'shield', ai_job: 'bot' };
 
 function Clock({ since }: { since: string }) {
   useTick(1000);

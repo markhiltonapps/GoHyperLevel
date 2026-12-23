@@ -228,6 +228,16 @@ Security: Telegram updates must carry the bot's secret header. Strangers get one
 
 API (`x-location-id`): `GET /api/assistant-bots`, `POST /api/assistant-bots` `{channel: telegram|email, bot_token | address, name?, emoji?, template?, instructions?, agent_id?, schedule?: {time: "HH:MM", days: [mon…sun], prompt?}}`, `PATCH /api/assistant-bots/:id` (name, emoji, instructions, agent_id, schedule, enabled), `DELETE /api/assistant-bots/:id`, `POST /api/assistant-bots/:id/webhook`, `POST /api/assistant-bots/:id/test` `{text | scheduled: true, fresh?}` → `{replies, waiting}` (signed in in the browser), `POST /api/assistant-bots/:id/send-now` → `{sent}` (the scheduled message to your own connections), `POST /api/assistant-bots/:id/pair-self` (e-mail bots: deliver to your login address), `POST /api/assistant-bots/:id/pair` (signed in in the browser; `{code, expires_at, link, qr_svg, address, mailto}`), `DELETE /api/assistant-bots/:id/peers/:peer`. Telegram posts to `POST /hooks/assistant-bot/:id`.
 
+## Scheduled jobs
+
+**KI-Assistenten → Geplante Aufgaben** lets the assistant do a job by itself at a set time: for example a weekly review every Monday at 8, or the leads without a reply every weekday morning. Each job has a name, an instruction, a time, the days it runs and the agent that does it (the NeatoOS agent or one of your own).
+
+- **With your login.** A job runs as the person who saved it, with their rights, in the sub-account's time zone. Nobody else sees or runs your jobs.
+- **Reads and reports.** Like the bots' morning brief, a scheduled run is automatic: anything that would change something (sending an e-mail, changing data) is not done but waits for your OK under **Freigaben**.
+- **Where the result goes.** Every run is a new conversation in the assistant chat (*Scheduled: <name>*), so you can read the whole answer and continue it. The bell at the top gets a short version (plus a phone notification when those are on); a click opens the conversation. You can also have it sent by e-mail to your login address, or through one of your bots (you need to be connected to the bot).
+- **Run now** runs a job at once, to try the instruction. The card shows the last run and its first lines; errors show there too.
+- A job runs once a day on its days, from its time up to an hour late (for example after a restart). Up to 25 jobs per person and sub-account.
+
 ## MCP, mobile app and API
 
 - **MCP:** `ghl_list_agents` and `ghl_run_agent` (`location_id`, `agent_id`, `prompt`) run a custom agent within the caller's scope: sub-account keys see shared agents only; the agent runs as its owner (limited to that sub-account); confirmations become approvals.
@@ -242,7 +252,7 @@ Model calls are logged in the KI-Assistent's usage log (purpose *KI-Agent* / *KI
 
 ## For developers
 
-- Modules: `server/modules/agent.ts` (chat, confirmations, history, files, memory, approvals, usage, `app.services.agent`), `agent-custom.ts` (agents, templates, workflow action, schedules, auto-reply, `app.services.agentDefs`), `agent-connect.ts` (GPT actions, MCP tools, mobile API), `agent-bridge.ts` (bridge), `assistant-bots.ts` (Bots in Telegram and by e-mail; hooks `app.services.assistantBotMail` in `receiveMessage`, `app.services.assistantBots.{idle, runDue}`), `ai-connections.ts` (BYOK registry).
+- Modules: `server/modules/agent.ts` (chat, confirmations, history, files, memory, approvals, usage, `app.services.agent`), `agent-custom.ts` (agents, templates, workflow action, schedules, auto-reply, `app.services.agentDefs`), `agent-connect.ts` (GPT actions, MCP tools, mobile API), `agent-bridge.ts` (bridge), `assistant-bots.ts` (Bots in Telegram and by e-mail; hooks `app.services.assistantBotMail` in `receiveMessage`, `app.services.assistantBots.{idle, runDue, sendTo}`), `assistant-jobs.ts` (scheduled jobs: `/api/assistant-jobs`, `app.services.assistantJobs.runDue`; results in `pm_notifications` with kind `ai_job`), `ai-connections.ts` (BYOK registry).
 - Services: `services/agent-llm.ts` (neutral messages, SSE parser, Anthropic + OpenAI-compatible adapters, `chatWithTools`), `agent-runtime.ts` (tool loop, prompt, resumable state), `agent-safety.ts` (classes, decisions, route checks, wrapping, argument hashes), `agent-tools.ts` (MCP bridge in-process, agent tools), `agent-templates.ts`, `ai-presets.ts`, `ai-compat.ts`.
 - External tools: `externalTools`/`withExternal` in `services/agent-tools.ts` adapt `app.services.agentToolSources` (`services/agent-tool-sources.ts`) for each run, confirmation and approved deferred action.
 - Test hooks: `app.services.agentFetch` (model calls of the agent), `app.services.aiConnectionsFetch` (model lists, connection tests, quick texts through the registry). Tests: `tests/agent*.test.ts`, `tests/ai-connections.test.ts` (fake Anthropic/OpenAI streams, a fake Claude Code CLI for the bridge).

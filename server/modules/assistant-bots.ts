@@ -843,6 +843,17 @@ export const assistantBotsModule: Module = {
       return { ok: true };
     });
 
-    app.services.assistantBots = { idle: async () => void (await Promise.all([...work])), runDue };
+    /** Scheduled jobs (assistant-jobs.ts): a finished result to one person through a bot they paired. False = not paired there. */
+    const sendTo = async (botId: string, userId: string, title: string, text: string): Promise<boolean> => {
+      const row = db.get<any>('SELECT * FROM assistant_bots WHERE id = ? AND enabled = 1', botId);
+      if (!row) return false;
+      const b = toBot(row);
+      const peer = db.get<any>(`SELECT * FROM assistant_bot_peers WHERE bot_id = ? AND user_id = ? AND ${REAL} ORDER BY created_at LIMIT 1`, b.id, userId);
+      if (!peer) return false;
+      if (b.channel === 'telegram') await tgSend(b, peer.address, `${title}\n\n${text}`);
+      else await mailSend(b, peer, title, text, '');
+      return true;
+    };
+    app.services.assistantBots = { idle: async () => void (await Promise.all([...work])), runDue, sendTo };
   },
 };

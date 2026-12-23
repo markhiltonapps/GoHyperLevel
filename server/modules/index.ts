@@ -227,6 +227,7 @@ import { agentCustomModule } from './agent-custom.js';
 import { agentConnectModule } from './agent-connect.js';
 import { agentBridgeModule } from './agent-bridge.js';
 import { assistantBotsModule } from './assistant-bots.js';
+import { assistantJobsModule } from './assistant-jobs.js';
 import { brandKitModule } from './brand-kit.js';
 import { visibilityModule } from './visibility.js';
 import { libraryFilesModule } from './library-files.js';
@@ -558,6 +559,7 @@ export const MODULES: Module[] = [
   agentBridgeModule,
   // Bots: the assistant in Telegram and by e-mail, paired per person with a code (docs/agent.md#bots).
   assistantBotsModule,
+  assistantJobsModule,
   brandKitModule,
   visibilityModule,
   libraryFilesModule,

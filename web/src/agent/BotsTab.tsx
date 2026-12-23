@@ -12,7 +12,7 @@ import { useT } from '../i18n';
 type Schedule = { time?: string; days?: string[]; prompt?: string };
 type Template = { key: string; emoji: string; name: string; text: string; instructions: string; schedule?: Schedule };
 
-const WEEKDAYS: [string, string][] = [
+export const WEEKDAYS: [string, string][] = [
   ['mon', 'Mo'],
   ['tue', 'Di'],
   ['wed', 'Mi'],
@@ -21,7 +21,7 @@ const WEEKDAYS: [string, string][] = [
   ['sat', 'Sa'],
   ['sun', 'So'],
 ];
-const WORKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
+export const WORKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 /** Opens the assistant chat; bot conversations are listed there with the person's other chats. */
 const openChat = () => window.dispatchEvent(new CustomEvent('pghl:agent', { detail: { agentId: null, reload: true } }));
 
@@ -66,7 +66,7 @@ function ScheduleFields({ value, onChange }: { value: Schedule; onChange: (s: Sc
   );
 }
 
-function AgentPick({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+export function AgentPick({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
   const tx = useT('agents');
   const list = useLoad(() => api.get<any[]>('/api/agents').catch(() => []), []);
   return (

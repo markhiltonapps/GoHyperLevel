@@ -7,6 +7,7 @@ import { Slot } from '../slots';
 import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
 import { AgentEditor } from './AgentEditor';
 import { BotsTab } from './BotsTab';
+import { JobsTab } from './JobsTab';
 import { MODE_LABEL } from './Panel';
 import { AiConnections } from '../pages/AiConnections';
 import { lazyPages } from '../lazy';
@@ -611,6 +612,7 @@ export function AgentsPage({ tab = 'agents' }: { tab?: string }) {
     ['templates', 'Vorlagen'],
     ['approvals', 'Freigaben'],
     ['bots', 'Bots'],
+    ['jobs', 'Geplante Aufgaben'],
     ['connect', 'In ChatGPT & Claude'],
     ['bridge', 'Mit deinem Abo'],
     ...(can(session, 'settings') ? ([['models', 'Modelle'], ['tests', 'Prompt-Tests']] as [string, string][]) : []),
@@ -628,6 +630,7 @@ export function AgentsPage({ tab = 'agents' }: { tab?: string }) {
       {tab === 'templates' && <Templates />}
       {tab === 'approvals' && <Approvals />}
       {tab === 'bots' && <BotsTab />}
+      {tab === 'jobs' && <JobsTab />}
       {tab === 'connect' && <ConnectInfo />}
       {tab === 'bridge' && <Bridge />}
       {tab === 'models' && <AiConnections />}
