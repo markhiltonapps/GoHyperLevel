@@ -481,7 +481,7 @@ export function TelephonySettings() {
               label={tx('Jeden Anruf mit KI-Zusammenfassung beim Kontakt festhalten')}
             />
             <p className="muted small">{tx('Anrufe aus der App und angenommene Anrufe werden aufgezeichnet (mit Ansage), danach transkribiert und zusammengefasst; Zusammenfassung, nächster Schritt und Aufgaben landen in der Chronik des Kontakts. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat, und deine Notizen.')}</p>
-            {!intel.data.stt_ready && <p className="small"><b>{tx('Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), Art „Sprache zu Text“ (z. B. Google Gemini).')}</b></p>}
+            {!intel.data.stt_ready && <p className="small"><b>{tx('Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), eine Verbindung mit „Transkription“ (z. B. Google Gemini).')}</b></p>}
           </Callout>
         )}
         <Check checked={s.record_outbound} onChange={(v) => set({ record_outbound: v })} label={tx('Klick-Anrufe aufzeichnen')} />

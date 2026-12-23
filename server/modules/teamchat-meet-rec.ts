@@ -222,12 +222,21 @@ export const teamchatMeetRecModule: Module = {
         const parts = partsOf(r).sort((a, b) => a.n - b.n);
         if (!parts.length) throw new Error('Kein Ton aufgenommen');
         const said: { start: number; text: string }[] = [];
+        let firstError: unknown = null;
         for (const p of parts) {
           const file = join(dirOf(r.id), p.file);
           if (!existsSync(file)) continue;
-          const heard = await transcribe(app, { locationId: loc, audio: readFileSync(file), hint: p.file });
-          said.push({ start: p.start, text: heard.text });
+          try {
+            const heard = await transcribe(app, { locationId: loc, audio: readFileSync(file), hint: p.file });
+            said.push({ start: p.start, text: heard.text });
+          } catch (e) {
+            // a missing or wrong connection fails the whole recording (with the reason); one part the provider
+            // could not read (silence, a hiccup) is left out so the rest of the meeting still gets its transcript
+            if (e instanceof HttpError) throw e;
+            firstError ??= e;
+          }
         }
+        if (!said.length && firstError) throw firstError;
         const transcript = joinTranscript(said);
         db.run('UPDATE teamchat_meet_recordings SET transcript = ? WHERE id = ?', transcript, id);
         let summary: Summary | null = null;

@@ -168,7 +168,7 @@ export default {
   "Diese Besprechung wird aufgenommen ({by}).": "Esta reunión se está grabando ({by}).",
   "Entscheidungen": "Decisiones",
   "Erneut versuchen": "Reintentar",
-  "Für das Transkript braucht das Unterkonto eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“, z. B. Google Gemini).": "Para la transcripción, la subcuenta necesita una conexión de voz (Ajustes → Conexiones de IA, tipo «Voz a texto», p. ej. Google Gemini).",
+  "Für das Transkript braucht das Unterkonto eine KI-Verbindung mit „Transkription“ (Einstellungen → KI-Anbieter, z. B. Google Gemini). Danach „Erneut versuchen“ tippen.": "Para la transcripción, la subcuenta necesita una conexión de IA con «Transcripción» (Configuración → Proveedores de IA, p. ej. Google Gemini). Después toca «Reintentar».",
   "Im Ton war nichts zu verstehen – es gibt kein Transkript.": "No se pudo entender nada en el audio: no hay transcripción.",
   "Im Video dorthin springen": "Saltar a ese punto del vídeo",
   "Keine KI-Zusammenfassung – der KI-Assistent ist für dieses Unterkonto nicht eingerichtet.": "Sin resumen de IA: el asistente de IA no está configurado para esta subcuenta.",

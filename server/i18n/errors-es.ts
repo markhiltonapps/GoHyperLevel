@@ -4931,7 +4931,7 @@ export const ERRORS_ES: Record<string, string> = {
   "Kein Ton aufgenommen": "No se grabó sonido",
   "Das ist kein Video (erlaubt: WebM, MP4)": "Esto no es un vídeo (permitido: WebM, MP4)",
   "Das ist keine Tonaufnahme (erlaubt: WebM, Ogg, MP4)": "Esto no es una grabación de audio (permitido: WebM, Ogg, MP4)",
-  "Für die Spracherkennung fehlt ein Anbieter: unter Einstellungen → KI-Anbieter eine Verbindung mit „Transkription“ anlegen (z. B. OpenAI, Deepgram, ElevenLabs, AssemblyAI, Groq oder ein lokaler Whisper-Server).": "El reconocimiento de voz no tiene proveedor: en Ajustes → Proveedores de IA, añade una conexión con «Transcripción» (p. ej. Google Gemini, OpenAI, Deepgram, ElevenLabs, AssemblyAI, Groq o un servidor Whisper local).",
+  "Für die Spracherkennung fehlt ein Anbieter: unter Einstellungen → KI-Anbieter eine Verbindung mit „Transkription“ anlegen (z. B. Google Gemini, OpenAI, Deepgram, ElevenLabs, AssemblyAI, Groq oder ein lokaler Whisper-Server).": "El reconocimiento de voz no tiene proveedor: en Ajustes → Proveedores de IA, añade una conexión con «Transcripción» (p. ej. Google Gemini, OpenAI, Deepgram, ElevenLabs, AssemblyAI, Groq o un servidor Whisper local).",
   "Die Besprechung ist voll.": "La reunión está llena.",
   "Gerade zu viele Anfragen – bitte gleich noch einmal.": "Demasiadas solicitudes ahora mismo – inténtalo de nuevo en un momento.",
   "Nur mit Login.": "Solo con sesión iniciada.",

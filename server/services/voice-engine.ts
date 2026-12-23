@@ -31,7 +31,7 @@ export const MAX_TTS_CHARS = 4000;
 export const MAX_STT_BYTES = 15 * 1024 * 1024;
 
 const NO_TTS = 'Für die Sprachausgabe fehlt ein Anbieter: unter Einstellungen → KI-Anbieter eine Verbindung mit „Sprachausgabe“ anlegen (z. B. OpenAI, ElevenLabs, Deepgram, Cartesia, Azure, Google oder ein lokaler Sprachserver).';
-const NO_STT = 'Für die Spracherkennung fehlt ein Anbieter: unter Einstellungen → KI-Anbieter eine Verbindung mit „Transkription“ anlegen (z. B. OpenAI, Deepgram, ElevenLabs, AssemblyAI, Groq oder ein lokaler Whisper-Server).';
+const NO_STT = 'Für die Spracherkennung fehlt ein Anbieter: unter Einstellungen → KI-Anbieter eine Verbindung mit „Transkription“ anlegen (z. B. Google Gemini, OpenAI, Deepgram, ElevenLabs, AssemblyAI, Groq oder ein lokaler Whisper-Server).';
 
 let registered = false;
 /** Registers the speech adapters with the media engine once (idempotent; the voice module calls it on start). */

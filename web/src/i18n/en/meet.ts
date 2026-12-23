@@ -168,7 +168,7 @@ export default {
   "Diese Besprechung wird aufgenommen ({by}).": "This meeting is being recorded ({by}).",
   "Entscheidungen": "Decisions",
   "Erneut versuchen": "Try again",
-  "Für das Transkript braucht das Unterkonto eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“, z. B. Google Gemini).": "For the transcript the sub-account needs a speech connection (Settings → AI connections, type “Speech to text”, e.g. Google Gemini).",
+  "Für das Transkript braucht das Unterkonto eine KI-Verbindung mit „Transkription“ (Einstellungen → KI-Anbieter, z. B. Google Gemini). Danach „Erneut versuchen“ tippen.": "For the transcript, the sub-account needs an AI connection with “Transcription” (Settings → AI providers, e.g. Google Gemini). Then tap “Try again”.",
   "Im Ton war nichts zu verstehen – es gibt kein Transkript.": "Nothing could be understood in the sound – there is no transcript.",
   "Im Video dorthin springen": "Jump there in the video",
   "Keine KI-Zusammenfassung – der KI-Assistent ist für dieses Unterkonto nicht eingerichtet.": "No AI summary – the AI assistant is not set up for this sub-account.",

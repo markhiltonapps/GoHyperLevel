@@ -34,7 +34,18 @@ const piece = (path: string, body: Buffer) => t.api.raw(path, { method: 'POST', 
 
 const stt: string[] = [];
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json' } });
-const fakeStt = (async (url: string) => (String(url).endsWith('/audio/transcriptions') ? json({ text: stt.shift() ?? 'Hello.' }) : json({ error: 'no route' }, 404))) as unknown as typeof fetch;
+// OpenAI answers /audio/transcriptions; Gemini answers generateContent with the text in a candidate (an empty one = silence)
+const geminiSaw: string[] = [];
+const fakeStt = (async (url: string, init: any = {}) => {
+  if (String(url).endsWith('/audio/transcriptions')) return json({ text: stt.shift() ?? 'Hello.' });
+  if (String(url).includes('generativelanguage.googleapis.com') && String(url).includes(':generateContent')) {
+    const part = JSON.parse(init.body).contents[0].parts.find((x: any) => x.inline_data);
+    geminiSaw.push(part.inline_data.mime_type);
+    const text = stt.shift() ?? '';
+    return json({ candidates: [{ content: { parts: text ? [{ text }] : [] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } });
+  }
+  return json({ error: 'no route' }, 404);
+}) as unknown as typeof fetch;
 const prompts: string[] = [];
 const NOTES = { summary: 'The team planned the spring launch and agreed on the budget.', decisions: ['Launch on March 3'], action_items: [{ owner: 'Dana', task: 'Send the press release by Friday' }], topics: ['launch', 'budget'] };
 const fakeClaude = (async (_u: string, init: any = {}) => {
@@ -207,5 +218,29 @@ describe('recording a meeting', () => {
       delete process.env.PGHL_MEET_REC_MIN_FREE_MB;
     }
     h2.ws.close();
+  });
+  it('writes the transcript with a Google Gemini connection and leaves out a part Gemini could not read', async () => {
+    // only Gemini can transcribe now
+    const conns = (await t.api.get('/api/ai-connections')).data;
+    for (const c of conns.connections ?? conns.items ?? conns) if (c.provider === 'openai' && !c.implicit) expect((await t.api.del(`/api/ai-connections/${c.id}`)).status).toBeLessThan(300);
+    expect((await t.api.post('/api/ai-connections', { provider: 'gemini', api_key: 'AIzaSyTestKey-abcdefghijklmnopqrstuvw' })).status).toBeLessThan(300);
+    const m2 = (await t.api.post(`/api/team-chat/channels/${ch.id}/meetings`, {})).data;
+    const h = open((await t.api.post(`/api/team-chat/meetings/${m2.id}/ticket`, {})).data.path);
+    await waitFor(() => h.has('welcome'));
+    const id = (await t.api.post(`/api/team-chat/meetings/${m2.id}/recording`, {})).data.id;
+    expect((await piece(`/api/team-chat/recordings/${id}/video?seq=0`, WEBM(100))).status).toBe(200);
+    expect((await piece(`/api/team-chat/recordings/${id}/audio?part=0&start=0`, WEBM(100))).status).toBe(200);
+    expect((await piece(`/api/team-chat/recordings/${id}/audio?part=1&start=600`, WEBM(100))).status).toBe(200);
+    geminiSaw.length = 0;
+    stt.length = 0;
+    stt.push('', 'We agreed to ship on Monday.');
+    expect((await t.api.post(`/api/team-chat/recordings/${id}/finish`, {})).status).toBe(200);
+    await waitFor(async () => (await t.api.get(`/api/team-chat/recordings/${id}`)).data.status !== 'processing' && (await t.api.get(`/api/team-chat/recordings/${id}`)).data.status !== 'uploading');
+    const rec = (await t.api.get(`/api/team-chat/recordings/${id}`)).data;
+    expect(rec.status).toBe('ready');
+    expect(rec.transcript).toBe('[10:00] We agreed to ship on Monday.');
+    // the browser's WebM sound goes to Gemini as it is (Gemini reads audio/webm)
+    expect(geminiSaw).toEqual(['audio/webm', 'audio/webm']);
+    h.ws.close();
   });
 });

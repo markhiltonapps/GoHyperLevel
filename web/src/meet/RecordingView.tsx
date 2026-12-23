@@ -137,7 +137,7 @@ export function MeetingRecording({ id }: { id: string }) {
         <div className="card">
           <b>{t('Das Transkript konnte nicht erstellt werden.')}</b>
           {rec.error && <p className="muted small">{rec.error}</p>}
-          <p className="muted small">{t('Für das Transkript braucht das Unterkonto eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“, z. B. Google Gemini).')}</p>
+          <p className="muted small">{t('Für das Transkript braucht das Unterkonto eine KI-Verbindung mit „Transkription“ (Einstellungen → KI-Anbieter, z. B. Google Gemini). Danach „Erneut versuchen“ tippen.')}</p>
         </div>
       )}
 

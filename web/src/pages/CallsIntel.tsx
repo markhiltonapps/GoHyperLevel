@@ -49,7 +49,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         </button>
       }
     >
-      {!d.stt_ready && <Callout tone="warn">{tx('Für die Transkription fehlt eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“).')}</Callout>}
+      {!d.stt_ready && <Callout tone="warn">{tx('Für die Transkription fehlt eine KI-Verbindung mit „Transkription“ (Einstellungen → KI-Anbieter, z. B. Google Gemini).')}</Callout>}
       {d.ai_problem && <Callout tone="warn">{tx('Für Zusammenfassung und Aufgaben fehlt der KI-Assistent:')} {d.ai_problem} {tx('Ohne ihn zählt die Auswertung nur Redeanteile, Füllwörter und Stichwörter.')}</Callout>}
       <Check checked={s.auto_calls} onChange={(v) => set({ auto_calls: v })} label={tx('Jedes aufgezeichnete Gespräch automatisch auswerten')} tour="intel-auto" />
       <p className="muted small" style={{ margin: '0 0 12px 32px' }}>
@@ -387,7 +387,7 @@ export function CallsIntel({ open }: { open?: string }) {
     <Tl name="intel">
       {settings.data && !settings.data.stt_ready && (
         <Callout tone="warn">
-          {tx('Für die Transkription fehlt eine Sprach-Verbindung. Trage bei den KI-Verbindungen einen Sprachanbieter ein (Art „Sprache zu Text“), dann lassen sich Anrufe und Aufnahmen auswerten.')}
+          {tx('Für die Transkription fehlt eine KI-Verbindung mit „Transkription“. Lege unter Einstellungen → KI-Anbieter eine an (z. B. Google Gemini), dann lassen sich Anrufe und Aufnahmen auswerten.')}
         </Callout>
       )}
       {st && (
