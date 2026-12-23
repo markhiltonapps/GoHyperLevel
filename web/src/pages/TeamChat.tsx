@@ -591,7 +591,7 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
         </div>
         {ch.can.post && ch.joined && !ch.archived && (
           <button
-            className="btn secondary small"
+            className="btn small tc-meet-btn"
             data-tour="chat-meet"
             title={t('Besprechung mit Video starten')}
             aria-label={t('Besprechung mit Video starten')}

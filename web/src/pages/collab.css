@@ -360,7 +360,9 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
   .tc.in-chat .tc-side { display: none; }
   .tc.in-chat .tc-main { display: flex; }
   .tc .tc-back { display: inline-flex; }
-  .tc-head { padding: 6px 10px; }
+  .tc-head { padding: 6px 10px; flex-wrap: wrap; row-gap: 6px; }
+  /* phone: back + channel name on the first row, the buttons (Meeting, pins, bell, members) on the second */
+  .tc-head .ck-grow { flex: 1 1 55%; min-width: 0; }
   .tc-feed { padding: 8px 12px 4px; }
   .tc-compose { padding: 0 10px 10px; }
   .tc-panel { width: 100%; border-left: 0; }
@@ -372,4 +374,8 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 .tc-meet .ck-grow { display: grid; }
 .tc-meet-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--soft, rgba(0, 0, 0, 0.05)); color: var(--muted); }
 .tc-meet.live .tc-meet-icon { background: color-mix(in srgb, #16a34a 16%, transparent); color: #16a34a; }
-@media (max-width: 760px) { .tc-meet-label { display: none; } }
+/* phone: the meeting button keeps its word, and Join gets a full row (clear of the floating assistant and the message menu) */
+@media (max-width: 760px) {
+  .tc-meet { flex-wrap: wrap; max-width: none; }
+  .tc-meet > .btn { flex: 1 0 100%; justify-content: center; min-height: 40px; }
+}

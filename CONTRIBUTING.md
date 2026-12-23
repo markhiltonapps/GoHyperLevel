@@ -73,6 +73,11 @@ exists, and `CHANGELOG.md` has one `### Added` / `### Changed` / `### Fixed` hea
 endpoint of the Android app (`GoHighApi.kt`) must be a route with that method. Pages written in German
 stay German; the READMEs and `docs/deploy/` are English first (`README.de.md` is the German twin).
 
+**Every feature, change or fix that a user can notice updates its help page in the same commit** – what it does, where
+to find it (with the phone path when it differs), step by step, and the words people would search for. The in-app
+assistant answers "how do I …?" from these pages ([App help](docs/agent.md#app-help)), so a feature without its help
+text is a feature the assistant cannot explain.
+
 For visual changes, attach a screenshot (light and dark mode, and a narrow mobile width) to the PR.
 `npm run screenshots` renders the README screenshots from a seeded demo with headless Chromium.
 `node scripts/qa-smoke.mjs` (after `npm run build`) checks what only a real layout engine can tell – dialog ✕ size and focus trap, a drawer

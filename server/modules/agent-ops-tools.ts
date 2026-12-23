@@ -27,6 +27,44 @@ const q = (params: Record<string, unknown>) => {
   return out ? `?${out}` : '';
 };
 const cut = (v: unknown, n = 300) => (typeof v === 'string' && v.length > n ? `${v.slice(0, n)}…` : v);
+/** Words of a help question worth searching for: no filler, plural "s" dropped ("rooms" finds "room"). */
+const HELP_STOP = new Set('how the and for with can what where when does this that are you your get use want need into from have please about which there here then also just some show tell find make wie und der die das ist ein eine mit für wo was kann ich mein meine como para con que una los las por donde puedo'.split(' '));
+export function helpWords(q: string): string[] {
+  const out = q
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 3 && !HELP_STOP.has(w))
+    .map((w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+  return [...new Set(out)];
+}
+/** Pages written for developers and operators: still found, but ranked below the user guides. */
+const DEV_DOC = /^(api|architecture|security-review-.*|roadmap|performance|incident-runbook|translating|a2ui|mcp-client|cognee)$/;
+/**
+ * Rank help sections for a question (docs/agent.md#app-help): rare words weigh more than common ones (IDF), a word in
+ * the heading counts extra, sections with every word win, developer pages count a third.
+ */
+export function rankHelp<T extends { doc: string; head: string; body: string }>(parts: T[], words: string[]): (T & { score: number })[] {
+  const n = parts.length || 1;
+  const idf = new Map(words.map((w) => [w, Math.log(1 + n / (1 + parts.filter((p) => p.body.includes(w)).length))]));
+  const out: (T & { score: number })[] = [];
+  for (const p of parts) {
+    let score = 0;
+    let found = 0;
+    for (const w of words) {
+      const hits = p.body.split(w).length - 1;
+      if (!hits) continue;
+      found++;
+      score += (Math.min(hits, 6) + (p.head.includes(w) ? 6 : 0)) * (idf.get(w) ?? 1);
+    }
+    if (!score) continue;
+    score *= (found / words.length) ** 2;
+    // the words side by side ("video call") beat the same words scattered over a long page
+    if (words.length > 1 && p.body.includes(words.join(' '))) score *= 2.5;
+    if (DEV_DOC.test(p.doc)) score /= 3;
+    out.push({ ...p, score });
+  }
+  return out;
+}
 const name = (r: any) => [r?.first_name, r?.last_name].filter(Boolean).join(' ') || r?.name || r?.email || undefined;
 const limitOf = (v: unknown, def: number, max: number) => Math.min(Math.max(Number(v) || def, 1), max);
 const list = (r: any): any[] => (Array.isArray(r) ? r : (r?.items ?? r?.rows ?? []));
@@ -413,13 +451,10 @@ export const OPS_TOOLS: Tool[] = [
     inputSchema: obj({ query: { type: 'string', description: 'Worum es geht, z. B. "instagram messages inbox" oder "create sub-account"' }, limit: { type: 'integer', minimum: 1, maximum: 8 } }, ['query']),
     annotations: RO,
     run: async (call, a) => {
-      const words = String(a.query ?? '')
-        .toLowerCase()
-        .split(/[^\p{L}\p{N}]+/u)
-        .filter((w) => w.length >= 3);
+      const words = helpWords(String(a.query ?? ''));
       if (!words.length) return { results: [] };
       const names = list(await call.api('GET', '/api/academy/docs', { location: a.location_id })).filter((n: unknown) => typeof n === 'string' && !/\.(de|es)$/.test(n));
-      const sections: { doc: string; heading: string; text: string; score: number }[] = [];
+      const parts: { doc: string; heading: string; text: string; head: string; body: string }[] = [];
       for (const name of names as string[]) {
         let md = '';
         try {
@@ -429,18 +464,10 @@ export const OPS_TOOLS: Tool[] = [
         }
         for (const part of md.split(/\n(?=#{1,3}\s)/)) {
           const heading = part.match(/^#{1,3}\s+(.+)/)?.[1]?.trim() ?? name;
-          const body = part.toLowerCase();
-          const head = heading.toLowerCase();
-          let score = 0;
-          for (const w of words) {
-            const hits = body.split(w).length - 1;
-            if (hits) score += Math.min(hits, 6) + (head.includes(w) ? 4 : 0);
-          }
-          // every word present beats many hits of one
-          score *= words.filter((w) => body.includes(w)).length / words.length;
-          if (score > 0) sections.push({ doc: name, heading, text: part, score });
+          parts.push({ doc: name, heading, text: part, head: heading.toLowerCase(), body: part.toLowerCase() });
         }
       }
+      const sections = rankHelp(parts, words);
       sections.sort((x, y) => y.score - x.score);
       return {
         results: sections.slice(0, limitOf(a.limit, 4, 8)).map((s) => ({ guide: s.doc, section: s.heading, text: cut(s.text.trim(), 2500) })),

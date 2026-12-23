@@ -77,6 +77,17 @@ inmediato con ese motivo.
 <a id="notifications"></a>
 ## Reuniones
 
+Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, integradas) se hacen dentro del chat del equipo.
+
+**Iniciar una, paso a paso:**
+
+1. Abre **Chat del equipo** (en el móvil: **Más** en la barra inferior → **Chat del equipo**).
+2. Toca el canal o la persona con quien quieres reunirte.
+3. Toca **Reunión** (el botón de la cámara) arriba en la conversación.
+4. Toca **Unirse** y permite la cámara y el micrófono cuando el navegador lo pida.
+
+**Unirse:** toca **Unirse** en la tarjeta de la reunión en la conversación. **Invitar a un cliente o a alguien sin cuenta:** en la reunión, toca el botón de enlace en la barra inferior, activa el enlace de invitado y envíaselo (SMS, correo, WhatsApp …).
+
 Inicia una videollamada desde cualquier canal o mensaje directo con el botón **Reunión** en la parte superior de la conversación. La reunión aparece en la conversación como una tarjeta con un botón **Unirse**, y los miembros reciben la notificación habitual. Puede unirse cualquiera que pueda leer la conversación; la tarjeta muestra cuántas personas hay dentro y, al terminar, cuánto duró.
 
 - **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), un chat lateral (lo ven todos en la reunión, no se guarda) y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente.

@@ -1,0 +1,31 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { helpWords, rankHelp } from '../server/modules/agent-ops-tools.js';
+
+// The assistant's "how do I …" search over docs/ (docs/agent.md#app-help): user guides must win over developer pages.
+const parts: { doc: string; heading: string; head: string; body: string }[] = [];
+for (const f of readdirSync('docs').filter((f) => f.endsWith('.md') && !/\.(de|es)\.md$/.test(f))) {
+  for (const part of readFileSync(`docs/${f}`, 'utf8').split(/\n(?=#{1,3}\s)/)) {
+    const heading = part.match(/^#{1,3}\s+(.+)/)?.[1]?.trim() ?? f;
+    parts.push({ doc: f.slice(0, -3), heading, head: heading.toLowerCase(), body: part.toLowerCase() });
+  }
+}
+const top = (q: string) => rankHelp(parts, helpWords(q)).sort((a, b) => b.score - a.score)[0];
+
+describe('app help ranking', () => {
+  it('drops filler words and plural s', () => {
+    expect(helpWords('How do I start the meeting rooms?')).toEqual(['start', 'meeting', 'room']);
+  });
+  it.each([
+    ['meeting rooms', 'team-chat', 'Meetings'],
+    ['how do I start a video meeting on my phone', 'team-chat', 'Meetings'],
+    ['video call', 'team-chat', 'Meetings'],
+    ['invite a customer to a video call', 'team-chat', 'Meetings'],
+    ['schedule the assistant every monday', 'agent', 'Scheduled jobs'],
+    ['connect instagram messages', 'meta-channels', undefined],
+  ])('"%s" finds %s', (q, doc, heading) => {
+    const hit = top(q);
+    expect(hit.doc).toBe(doc);
+    if (heading) expect(hit.heading).toBe(heading);
+  });
+});

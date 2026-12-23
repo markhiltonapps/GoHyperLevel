@@ -69,6 +69,17 @@ everything else. The agent needs the NeatoOS Agent to be switched on for the sub
 
 ## Meetings
 
+Video meetings (a video call or video conference, like Zoom or Teams, built in) happen inside Team chat.
+
+**Start one, step by step:**
+
+1. Open **Team chat** (on a phone: **More** in the bottom bar → **Team chat**).
+2. Tap the channel or the person you want to meet with.
+3. Tap **Meeting** (the camera button) at the top of the conversation.
+4. Tap **Join** and allow the camera and microphone when the browser asks.
+
+**Join one:** tap **Join** on the meeting card in the conversation. **Invite a customer or anyone without a login:** in the meeting, tap the link button in the bottom bar, switch on the guest link and send it to them (text, email, WhatsApp …).
+
 Start a video meeting from any channel or direct message with the **Meeting** button at the top of the conversation. The meeting appears in the conversation as a card with a **Join** button, and members get the usual notification. Everyone who can read the conversation can join; the card shows how many people are in, and how long the meeting lasted once it is over.
 
 - **In the room:** camera, microphone and screen sharing (on computers), a chat on the side (seen by everyone in the meeting, not saved), and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type.
