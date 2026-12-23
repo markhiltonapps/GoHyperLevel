@@ -228,4 +228,6 @@ export default {
   "Häufig": "Habituales",
   "Alle Zeitzonen": "Todas las zonas horarias",
   Bibliothek: "Biblioteca",
+  "Werkzeuge ausblenden": "Ocultar herramientas",
+  "Weitere Werkzeuge": "Más herramientas",
 } satisfies Catalog;

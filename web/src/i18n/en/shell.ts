@@ -228,4 +228,6 @@ export default {
   "Häufig": "Common",
   "Alle Zeitzonen": "All time zones",
   Bibliothek: "Library",
+  "Werkzeuge ausblenden": "Hide tools",
+  "Weitere Werkzeuge": "More tools",
 } satisfies Catalog;

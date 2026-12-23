@@ -162,4 +162,5 @@ export default {
   'Dateien, Medien, Vorlagen und Brand-Kit an einem Ort': "Files, media, templates and brand kit in one place",
   "Einstellungen": "Settings",
   "Ganzes Menü": "Full menu",
+  "Filter": "Filter",
 } satisfies Catalog;

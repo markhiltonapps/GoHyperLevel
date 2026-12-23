@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
 import { ShareButton } from '../ios/ShareButton';
 import { api, d, money, moneyList, name } from '../api';
 import { sumByCurrency } from '../format';
 import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
-import { MoreFields } from '../areas/fields';
+import { MoreFields, useCardLabels } from '../areas/fields';
+import '../areas/easy-core.css';
 import { ProductBuyLink, StripeInvoiceBox, StripePaidBadge, StripeStatusBadge, useProductLinks, useStripePayments } from './Stripe';
 import { fmtNumber, useT } from '../i18n';
 import { AuditBox, CreditNoteModal, DocsBox, FinaliseModal, LegalFields, LockBar, PaymentModal, PaymentsBox, StateBadge, StornoModal, TYPE_LABEL, fromCents, numberLabel, toCents, useInvoiceSettings } from './InvoiceLegal';
@@ -29,6 +30,8 @@ export function Invoices() {
   // per currency – 100 € and 100 $ are not 200 € (no exchange rates); a paid final invoice counts without its deducted partial invoices
   const openSum = moneyList(sumByCurrency(rows.filter(isOpen), (i) => i.open_cents));
   const paidSum = moneyList(sumByCurrency(rows.filter((i) => i.state === 'paid'), (i) => i.total_cents - (i.deducted_cents ?? 0)));
+  const tableRef = useRef<HTMLTableElement>(null);
+  useCardLabels(tableRef);
   return (
     <>
       <PageHead title={t('Rechnungen & Angebote')} sub={kind === 'invoice' ? t('Offen: {open} · Bezahlt: {paid}', { open: openSum, paid: paidSum }) : undefined}>
@@ -53,7 +56,7 @@ export function Invoices() {
         <Spinner />
       ) : rows.length ? (
         <div className="table-wrap" data-tour="invoices-list">
-          <table className="t">
+          <table className="t cards" ref={tableRef}>
             <thead>
               <tr>
                 <th>{t('Nr.')}</th>
@@ -67,7 +70,7 @@ export function Invoices() {
             <tbody>
               {rows.map((i) => (
                 <tr key={i.id} className="click" {...pressable(() => navigate(`invoices/${i.id}`))}>
-                  <td>
+                  <td className="card-main">
                     <strong>{numberLabel(i)}</strong>
                     <div className="muted small">
                       {i.doc_title !== 'Rechnung' && i.doc_title !== 'Angebot' ? `${t(i.doc_title)}${i.title ? ' · ' : ''}` : ''}

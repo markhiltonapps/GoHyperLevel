@@ -76,7 +76,7 @@ const { UndoLayer, HistoryButton } = lazyPages(() => import('./undo/Undo'), 'Und
 const { Trash } = lazyPages(() => import('./pages/Trash'), 'Trash');
 const { UmzugAssistent } = lazyPages(() => import('./pages/UmzugAssistent'), 'UmzugAssistent');
 import { DEFAULT_BRANDING, SessionCtx, applyBranding, can, takeLocParam, type Branding, type Session } from './session';
-import { Menu, Search as SearchIcon } from 'lucide-react';
+import { Menu, MoreHorizontal, Search as SearchIcon } from 'lucide-react';
 import { Icon, type IconName } from './icons';
 import { CommandPalette } from './nav';
 import { InstallHint, registerPwa } from './pwa';
@@ -443,6 +443,8 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const route = useRoute();
   const [open, setOpen] = useState(false);
   const [moreSignal, setMoreSignal] = useState(0);
+  // phones: the rarely used top-bar tools fold behind "⋯" (web/src/ios/ios.css), so the page starts right below one row
+  const [topMore, setTopMore] = useState(false);
   const look = useLook();
   const modules = useModules();
   // After an undo the page loads what it shows again (everything it held may be out of date).
@@ -482,7 +484,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
       )}
       <Sidebar session={session} cur={cur} route={route} open={open} entries={nav} childrenOf={NAV_CHILDREN} preload={preloadRoute} moreSignal={moreSignal} onFullMenu={() => setOpen(true)} />
       <div className="main" data-dept={DEPT_OF_ROUTE[cur]}>
-        <div className="topbar">
+        <div className={`topbar${topMore ? ' top-open' : ''}`}>
           <button className="btn secondary small menu-btn" data-tour="menu" onClick={() => setOpen(!open)} aria-label={t('Menü')} aria-expanded={open} aria-controls="side-nav">
             <Menu size={18} />
           </button>
@@ -501,6 +503,9 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
             <FeedbackButton />
             <HelpButton />
           </Deferred>
+          <button type="button" className="btn secondary small top-more" onClick={() => setTopMore(!topMore)} aria-expanded={topMore} aria-label={topMore ? t('Werkzeuge ausblenden') : t('Weitere Werkzeuge')}>
+            <MoreHorizontal size={18} />
+          </button>
         </div>
         <div className="content" key={session.locationId}>
           <SaasBanner account={session.saas as any} onChange={session.reload} />

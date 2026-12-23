@@ -12,3 +12,32 @@
 .grid2 > .more-fields, .grid3 > .more-fields { grid-column: 1 / -1; }
 .grid2 > .more-fields > .more-fields-body { grid-template-columns: 1fr 1fr; gap: 0 14px; }
 @media (max-width: 700px) { .grid2 > .more-fields > .more-fields-body { grid-template-columns: 1fr; } }
+
+/* Phones: one "Filter" button instead of a stack of dropdowns (FilterFold in fields.tsx), table rows as cards (useCardLabels). */
+.filter-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.filter-btn.on { border-color: var(--brand); color: var(--brand); }
+.filter-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.filter-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.filter-panel > * { width: 100% !important; max-width: none; }
+.filter-panel select, .filter-panel .select { width: 100%; }
+@media (max-width: 600px) {
+  .table-wrap:has(> table.t.cards) { overflow: visible; border: 0; background: transparent; box-shadow: none; }
+  table.t.cards thead { display: none; }
+  table.t.cards, table.t.cards tbody { display: block; }
+  /* a card: the main cell as its title, the other cells as short "Label value" pieces that wrap side by side */
+  table.t.cards tr { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table.t.cards td { display: block; padding: 0 !important; border: 0; min-height: 0; height: auto !important; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 13px; background: transparent !important; }
+  table.t.cards td:empty { display: none; }
+  table.t.cards td.card-main { flex: 0 0 100%; font-size: 15px; }
+  table.t.cards td.card-main .md-sub { display: none; }
+  table.t.cards tr:has(td.card-check) { padding-left: 60px; }
+  table.t.cards td.card-check { position: absolute; left: 12px; top: 10px; }
+  table.t.cards td:not(.card-main):not(.card-check):not(.card-plain)::before { content: attr(data-label); margin-right: 6px; color: var(--muted); font-size: 12px; }
+  table.t.cards td.card-actions { flex: 0 0 100%; margin-top: 6px; }
+  table.t.cards td.card-actions::before { content: none !important; }
+  /* the search keeps its line with the "Filter" button instead of pushing it down */
+  .row:has(> .filter-btn) > .grow { flex: 1 1 0; }
+  /* saved lists above a list: one row that scrolls sideways instead of wrapping */
+  .sl-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sl-tabs > * { flex: 0 0 auto; }
+}

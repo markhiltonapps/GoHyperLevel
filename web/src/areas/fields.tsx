@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react';
+import { Icon } from '../icons';
 import { isSimple } from '../../../server/services/areas-model';
 import { useT } from '../i18n';
 import { useLook } from '../theme/store';
@@ -36,8 +37,10 @@ function readStored(id: string): boolean | null {
 export function MoreFields({ id, children, values, label, count }: { id: string; children: ReactNode; values?: readonly unknown[]; label?: string; count?: number }) {
   const t = useT('simple');
   const simple = useSimple();
+  const inFold = useContext(InFilterFold);
   const [open, setOpen] = useState(() => moreFieldsOpen({ simple, stored: readStored(id), hasValue: values ? anyFilled(values) : false }));
-  if (!simple) return <>{children}</>;
+  // inside an opened phone "Filter" panel the filters are already folded once – no second toggle
+  if (!simple || inFold) return <>{children}</>;
   const text = label ?? t('Weitere Felder');
   return (
     <details
@@ -114,4 +117,65 @@ export function useSimpleColumns(id: string, cols: readonly string[], essential:
     </details>
   );
   return { visible, picker, has };
+}
+
+// --- phones: filters behind one button, table rows as cards ------------------------------------------------------------
+
+/** True while the window is at most `px` wide (follows rotation and resizing). */
+export function useNarrow(px = 600): boolean {
+  const q = `(max-width: ${px}px)`;
+  const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof matchMedia === 'undefined') return;
+    const m = matchMedia(q);
+    const on = () => setNarrow(m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [q]);
+  return narrow;
+}
+
+const InFilterFold = createContext(false);
+
+/**
+ * The filters of a list toolbar. Wide screens: inline, as before. Phones: one "Filter (n)" button next to the search; the
+ * filters open in a panel below the toolbar row (the row must wrap – `.row` does). `count` = filters in use.
+ */
+export function FilterFold({ children, count = 0 }: { children: ReactNode; count?: number }) {
+  const t = useT('simple');
+  const narrow = useNarrow();
+  const [open, setOpen] = useState(false);
+  if (!narrow) return <>{children}</>;
+  return (
+    <>
+      <button type="button" className={`btn secondary filter-btn${open || count ? ' on' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="filter" size={16} /> {t('Filter')}
+        {count ? <span className="filter-count">{count}</span> : null}
+      </button>
+      {open && (
+        <div className="filter-panel">
+          <InFilterFold.Provider value>{children}</InFilterFold.Provider>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Table rows as cards on phones (CSS: table.t.cards in easy-core.css). Copies each column heading into its cells as
+ * `data-label`, so a card can show "Phone  0171 …" without each page writing the labels twice. Runs after every render –
+ * cheap for a page of rows.
+ */
+export function useCardLabels(ref: RefObject<HTMLTableElement | null>) {
+  useLayoutEffect(() => {
+    const table = ref.current;
+    if (!table) return;
+    const heads = [...table.querySelectorAll('thead th')].map((th) => (th.textContent ?? '').replace(/[↑↓]/g, '').trim());
+    for (const row of table.querySelectorAll('tbody tr')) {
+      [...row.children].forEach((td, i) => {
+        if (heads[i] && td.getAttribute('data-label') !== heads[i]) td.setAttribute('data-label', heads[i]);
+      });
+    }
+  });
 }

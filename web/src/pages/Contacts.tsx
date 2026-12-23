@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, channelIcon } from '../icons';
 import { api, d, dt, euro, msgStatus, name } from '../api';
 import { ElsewhereHint } from './AgencyLists';
@@ -24,7 +24,7 @@ import { Later, PageSuspense, lazyPages } from '../lazy';
 import { IMPORT_CONSENT_DEFAULT, ImportConsentFields, type ImportConsent } from './ConsentKit';
 import { useT } from '../i18n';
 import { readCsvFile } from '../csv-file';
-import { MoreFields, useSimple, useSimpleColumns } from '../areas/fields';
+import { FilterFold, MoreFields, useCardLabels, useSimple, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
 import { ContactBulkOwner } from './ContactBulkOwner';
@@ -242,6 +242,8 @@ export function Contacts() {
   );
   const visible = cols ?? columns.visible;
   const col = (k: string) => visible.includes(k);
+  const tableRef = useRef<HTMLTableElement>(null);
+  useCardLabels(tableRef);
   const onSort = (s: string, way: string) => (setSort(s), setDir(way), setPage(0));
   const filter = { q, tags: tag ? [tag] : [], ...attr, ...company, ...score, ...(health ? { health } : {}) };
   const view: ContactView = { filter, columns: visible, sort, sort_dir: dir };
@@ -280,26 +282,28 @@ export function Contacts() {
         <div className="grow" data-tour="contacts-search">
           <Input value={q} onChange={(v) => (setQ(v), setPage(0))} placeholder={t('Name, E-Mail, Telefon, Firma…')} aria-label={t('Kontakte durchsuchen')} />
         </div>
-        <div style={{ width: 200 }} data-tour="contacts-tags">
-          <Select value={tag} onChange={(v) => (setTag(v), setPage(0))} placeholder={t('Alle Tags')} aria={t('Nach Tag filtern')} options={tags} />
-        </div>
-        <span className="filter-fold">
-          <MoreFields id="contacts-filters" label={t('Weitere Filter')} values={[extraFilters || '']} count={extraFilters}>
-            <AttributionFilter value={attr} onChange={(v) => (setAttr(v), setPage(0))} />
-            <CompanyFilter value={company} onChange={(v) => (setCompany(v), setPage(0))} />
-            <LeadScoreFilter value={score} onChange={(v) => (setScore(v), setPage(0))} />
-            <FollowUpFilter value={followUp} onChange={(v) => (setFollowUp(v), setPage(0))} />
-            <HealthFilter value={health} onChange={(v) => (setHealth(v), setPage(0))} />
-          </MoreFields>
-        </span>
-        {cols || !columns.picker ? <ColumnsButton fields={fields} value={visible} onChange={setCols} /> : columns.picker}
+        <FilterFold count={(tag ? 1 : 0) + (extraFilters || 0)}>
+          <div style={{ width: 200 }} data-tour="contacts-tags">
+            <Select value={tag} onChange={(v) => (setTag(v), setPage(0))} placeholder={t('Alle Tags')} aria={t('Nach Tag filtern')} options={tags} />
+          </div>
+          <span className="filter-fold">
+            <MoreFields id="contacts-filters" label={t('Weitere Filter')} values={[extraFilters || '']} count={extraFilters}>
+              <AttributionFilter value={attr} onChange={(v) => (setAttr(v), setPage(0))} />
+              <CompanyFilter value={company} onChange={(v) => (setCompany(v), setPage(0))} />
+              <LeadScoreFilter value={score} onChange={(v) => (setScore(v), setPage(0))} />
+              <FollowUpFilter value={followUp} onChange={(v) => (setFollowUp(v), setPage(0))} />
+              <HealthFilter value={health} onChange={(v) => (setHealth(v), setPage(0))} />
+            </MoreFields>
+          </span>
+          {cols || !columns.picker ? <ColumnsButton fields={fields} value={visible} onChange={setCols} /> : columns.picker}
+        </FilterFold>
       </div>
       {sel.length > 0 && <BulkBar ids={sel} workflows={workflows.data ?? []} onDone={() => (setSel([]), reload())} />}
       {loading && !data ? (
         <Spinner />
       ) : all.length ? (
         <div className="table-wrap" data-tour="contacts-table">
-          <table className="t">
+          <table className="t cards" ref={tableRef}>
             <thead>
               <tr>
                 <th style={{ width: 30 }}>
@@ -325,19 +329,19 @@ export function Contacts() {
             <tbody>
               {all.map((c: any) => (
                 <tr key={c.id} className={`click${c.id === openId ? ' on' : ''}`} aria-selected={c.id === openId || undefined} {...pressable(() => navigate(`contacts/${c.id}`))}>
-                  <td onClick={(e) => e.stopPropagation()}>
+                  <td className="card-check" onClick={(e) => e.stopPropagation()}>
                     <input type="checkbox" checked={sel.includes(c.id)} onChange={(e) => setSel(e.target.checked ? [...sel, c.id] : sel.filter((x) => x !== c.id))} aria-label={t('Wählen')} />
                   </td>
-                  <td>
+                  <td className="card-main">
                     <strong>{name(c)}</strong> {c.dnd ? <Badge tone="red">DND</Badge> : null}
                     {c.company && <div className="muted small">{c.company}</div>}
                     {/* only shown in the narrow list next to an open contact (web/src/ios/ios.css) */}
                     {c.email && <div className="muted small md-sub">{c.email}</div>}
                   </td>
-                  {col('email') && <td>{c.email}</td>}
-                  {col('phone') && <td>{c.phone}</td>}
+                  {col('email') && <td className="card-plain">{c.email}</td>}
+                  {col('phone') && <td className="card-plain">{c.phone}</td>}
                   {col('tags') && (
-                    <td>
+                    <td className="card-plain">
                       <TagChips tags={c.tags} max={4} />
                     </td>
                   )}

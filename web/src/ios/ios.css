@@ -106,6 +106,7 @@ html[data-keyboard='open'] .modal { max-height: calc(var(--vv-h, 100dvh) - 16px)
 @media (max-width: 399.98px) { .tab-label { font-size: 10px; letter-spacing: -.02em; } .tab-ico { width: 48px; } }
 @media (prefers-reduced-motion: reduce) { .side, .tab-ico { transition: none; } }
 
+.topbar .top-more { display: none; }
 /* topbar on narrow screens: row 1 menu + search, row 2 the tools; it scrolls away with the page (the bar below stays) */
 @media (max-width: 599.98px) {
   :root .topbar { position: static; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; }
@@ -115,6 +116,11 @@ html[data-keyboard='open'] .modal { max-height: calc(var(--vv-h, 100dvh) - 16px)
   :root .topbar::after { content: ''; order: 1; flex: 0 0 100%; height: 0; }
   :root .topbar .btn.small { padding-left: 4px; padding-right: 4px; min-width: 44px; justify-content: center; }
   :root .topbar .jump-btn { display: none; }
+  /* one row: menu, search, notifications, a running timer and "⋯"; the other tools only after "⋯" (main.tsx → topMore) */
+  :root .topbar .top-more { display: inline-flex; order: 1; }
+  :root .topbar .pm-bell, :root .topbar .pm-chip { order: 1; }
+  :root .topbar:not(.top-open) > :not(.menu-btn):not(.search):not(.top-more):not(.pm-bell):not(.pm-chip) { display: none; }
+  :root .topbar:not(.top-open)::after { display: none; }
   /* a conversation fills the screen like in Messages: no header above it, "‹ Liste" and the bar below get you out */
   :root .main:has(.inbox.has-sel) > .topbar, :root .page-head:has(+ .inbox.has-sel) { display: none; }
   :root .page-head:has(+ .inbox) p.muted { display: none; }

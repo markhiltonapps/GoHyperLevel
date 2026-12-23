@@ -162,4 +162,5 @@ export default {
   'Dateien, Medien, Vorlagen und Brand-Kit an einem Ort': "Archivos, medios, plantillas y kit de marca en un solo lugar",
   "Einstellungen": "Ajustes",
   "Ganzes Menü": "Menú completo",
+  "Filter": "Filtros",
 } satisfies Catalog;
