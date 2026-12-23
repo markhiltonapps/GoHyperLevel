@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
 import { Copy, Modal, Spinner, act, confirmAsk, confirmDialog, navigate, toast, toastError } from '../ui';
@@ -114,6 +114,42 @@ function chime(high = false) {
   } catch {
     /* no sound then */
   }
+}
+
+/** Web addresses in a chat line become links: https://…, www.… and name.com/… (the same rule as Team chat, server/services/wiki-markdown.ts). */
+const BARE_HOST =
+  /^(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|co|ai|app|dev|biz|info|me|tv|us|uk|ca|au|nz|ie|de|at|ch|es|fr|it|nl|be|eu|se|no|dk|fi|pl|pt|br|mx|in|jp|xyz|site|online|store|shop|tech|cloud|page|link|ly|gg|fm|so|edu|gov)(?![a-z0-9-])(?=$|[/?#:]|[.,;:!?'")\]}]*(?:\s|$))/i;
+function linked(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let plain = '';
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (/[a-z0-9]/i.test(c) && (i === 0 || /[\s(]/.test(text[i - 1]))) {
+      const scheme = /^https?:\/\//i.test(text.slice(i, i + 8));
+      if (scheme || BARE_HOST.test(text.slice(i, i + 260))) {
+        let k = i;
+        while (k < text.length && !/[\s<>"]/.test(text[k])) k++;
+        let url = text.slice(i, k);
+        while (/[.,;:!?'*_~\])}]$/.test(url) && !(url.endsWith(')') && url.includes('('))) url = url.slice(0, -1);
+        if (!url.includes('@') && /^(?:https?:\/\/)?[^/\s]+\.[^/\s]+/i.test(url)) {
+          if (plain) out.push(plain);
+          plain = '';
+          out.push(
+            <a key={i} href={scheme ? url : `https://${url}`} target="_blank" rel="noopener noreferrer nofollow">
+              {url}
+            </a>,
+          );
+          i += url.length;
+          continue;
+        }
+      }
+    }
+    plain += c;
+    i++;
+  }
+  if (plain) out.push(plain);
+  return out;
 }
 
 const sizeText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
@@ -640,7 +676,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
               {client.chat.map((l, i) => (
                 <div key={i} className="meet-line">
                   <b>{l.from === me?.id ? t('Du') : l.name}</b> <span className="muted small">{new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                  {l.text && <div>{l.text}</div>}
+                  {l.text && <div>{linked(l.text)}</div>}
                   {l.file &&
                     (l.file.image ? (
                       <a className="meet-file-img" href={l.file.url} target="_blank" rel="noopener noreferrer">
@@ -867,11 +903,11 @@ function JoinAs() {
   return (
     <div className="meet-joinas">
       <span className="meet-person-av">{s.user.avatar_url ? <img src={s.user.avatar_url} alt="" /> : (s.user.name || '?').slice(0, 1).toUpperCase()}</span>
-      <span className="grow">
-        {t('Du trittst bei als {name}', { name: s.user.name })}
-        {s.user.company ? <span className="muted"> · {s.user.company}</span> : null}
+      <span className="meet-joinas-text">
+        <span>{t('Du trittst bei als {name}', { name: s.user.name })}</span>
+        {s.user.company ? <span className="muted small">{s.user.company}</span> : null}
       </span>
-      <button type="button" className="btn ghost small" onClick={() => setEdit(true)}>
+      <button type="button" className="btn ghost small meet-joinas-edit" onClick={() => setEdit(true)}>
         {t('Name, Bild und Firma ändern')}
       </button>
       {edit && (

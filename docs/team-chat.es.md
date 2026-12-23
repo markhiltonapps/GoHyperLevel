@@ -58,7 +58,7 @@ distinto: eso publica en el canal para todos los que están en él y solo avisa 
 
 | Acción | Cómo |
 | --- | --- |
-| Enviar | Intro envía, Mayús + Intro inicia una nueva línea. Un mensaje es Markdown ligero: `**bold**`, `*italic*`, `` `code` ``, bloques de código, listas, citas, enlaces. |
+| Enviar | Intro envía, Mayús + Intro inicia una nueva línea. Un mensaje es Markdown ligero: `**bold**`, `*italic*`, `` `code` ``, bloques de código, listas, citas, enlaces. Una dirección web se convierte sola en un enlace (hipervínculo): con `https://`, con `www.` o solo `ejemplo.com/pagina`. |
 | Mencionar | `@` y un nombre (o el selector); `@alle` (también `@channel`, `@here`) se dirige a todos los del canal. |
 | Responder en un hilo | Pasa el cursor sobre un mensaje → ↳. Las respuestas se quedan juntas; el canal muestra "3 respuestas". Los hilos tienen un solo nivel de profundidad. |
 | Reaccionar | Pasa el cursor → 😀＋, o haz clic en una reacción existente. Una reacción por persona y emoji. |
@@ -166,10 +166,10 @@ Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
 | --- | --- |
 | Micrófono | Silenciarte o activar tu micrófono. |
 | Cámara | Apagar o encender tu cámara. |
-| Pantalla (solo ordenadores) | Compartir tu pantalla, una ventana o una pestaña. |
+| Pantalla (solo ordenadores) | Compartir tu pantalla, una ventana o una pestaña. **Tu cámara sigue encendida mientras compartes:** tu vídeo aparece en una burbuja redonda en la esquina inferior derecha de lo que compartes, así todos ven tu cara y tu pantalla a la vez (vídeo y pantalla compartida juntos, imagen en imagen). Si apagas la cámara, solo se ve la pantalla. |
 | Mano | **Levantar la mano**: aparece una mano amarilla en tu imagen y pasas arriba en la lista de participantes, para que el anfitrión vea que quieres hablar. Tócalo otra vez para bajarla. |
 | Carita | **Reacciones**: 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 suben sobre tu imagen unos segundos, para todos. |
-| Bocadillo | **Chat**: mensajes para todos en la reunión. Un número rojo indica los no leídos. |
+| Bocadillo | **Chat**: mensajes para todos en la reunión. Un número rojo indica los no leídos. Una dirección web que escribas (`https://…`, `www.ejemplo.com` o solo `ejemplo.com`) se convierte en un enlace en el que se puede hacer clic. |
 | Personas | **Participantes**: todos en la sala, quién está silenciado, quién tiene la cámara apagada, manos levantadas, anfitrión e invitados. |
 | ⋯ (Más) | Fondo (desenfocar o poner una imagen detrás de ti), elegir cámara, micrófono y altavoz, pantalla completa, compartir un archivo, invitar a invitados, grabar la reunión (anfitriones), terminar para todos. |
 | Salir | Salir de la reunión (sigue para los demás). |

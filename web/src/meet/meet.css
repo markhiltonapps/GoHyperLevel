@@ -18,8 +18,9 @@
 .meet-name .muted { color: #cbd5e1; }
 /* the company logo on a light plate at the start of the name bar (docs/team-chat.md#look) */
 .meet-name-text { display: grid; min-width: 0; }
-.meet-logo { flex: none; display: grid; place-items: center; height: 22px; max-width: 70px; padding: 2px 4px; border-radius: 4px; background: #fff; box-sizing: border-box; }
-.meet-logo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+/* flex, not grid: a percentage height inside a grid cell counts as "no limit", and a square logo grew past the bar */
+.meet-logo { flex: none; display: flex; align-items: center; justify-content: center; height: 22px; max-width: 70px; padding: 2px 4px; border-radius: 4px; background: #fff; box-sizing: border-box; overflow: hidden; }
+.meet-logo img { display: block; height: 100%; width: auto; max-width: 100%; min-width: 0; object-fit: contain; }
 .meet-bad { color: #fca5a5; }
 .meet-alone { text-align: center; padding: 4px 12px 2px; color: #9ca3af; font-size: 14px; }
 .meet-chat { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; background: #1a1f29; border-radius: 12px; overflow: hidden; }
@@ -28,6 +29,7 @@
 .meet-chat-feed { flex: 1; overflow: auto; padding: 10px 12px; display: grid; gap: 10px; align-content: start; }
 .meet-chat-feed .muted { color: #9ca3af; }
 .meet-line div { white-space: pre-wrap; word-break: break-word; }
+.meet-line a { color: var(--accent, #3b82f6); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .meet-chat-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #2b3240; }
 .meet-chat-form input { flex: 1; min-width: 0; background: #0f131a; color: inherit; border: 1px solid #2b3240; border-radius: 8px; padding: 7px 9px; }
 .meet-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: #1a1f29; border-radius: 10px; }
@@ -42,7 +44,7 @@
 .meet-btn.leave { background: #dc2626; color: #fff; padding: 0 16px; }
 .meet-btn.leave:hover { background: #b91c1c; }
 .meet-dot { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 11px; display: grid; place-items: center; padding: 0 4px; }
-.meet-lobby { max-width: 460px; margin: 24px auto; text-align: center; display: grid; gap: 10px; justify-items: center; padding: 28px; }
+.meet-lobby { max-width: 520px; margin: 24px auto; text-align: center; display: grid; gap: 10px; justify-items: center; padding: 28px; }
 .meet-lobby h2 { margin: 0; }
 .meet-lobby p { margin: 0; }
 .meet-lobby-icon { color: var(--brand, #2563eb); }
@@ -162,7 +164,11 @@
 .meet-tile:not(.small) .meet-avatar:has(img) { width: 128px; height: 128px; }
 .meet-person-av { overflow: hidden; }
 .meet-person-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.meet-joinas { display: flex; align-items: center; gap: 10px; text-align: left; margin: 8px auto 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; max-width: 420px; }
+/* "You join as …": picture and name on one line, the change button beside it – or, when there is no room
+   (large text, Room mode), on its own line underneath instead of squeezing the name to one word per line */
+.meet-joinas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; text-align: left; margin: 8px auto 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 100%; max-width: 460px; box-sizing: border-box; }
+.meet-joinas-text { flex: 1 1 180px; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.meet-joinas-edit { flex: 0 1 auto; margin-left: auto; white-space: normal; }
 .meet-joinas .meet-person-av { color: #fff; }
 /* recording (docs/team-chat.md#recording): everyone sees it */
 .meet-rec { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: #b91c1c; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }

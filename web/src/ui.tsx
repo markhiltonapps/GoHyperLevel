@@ -250,13 +250,30 @@ export function pressable(onPress: (e: React.MouseEvent<HTMLElement> | React.Key
   };
 }
 
+/**
+ * Where dialogs are drawn: straight into <body> (or into the element that is full screen, e.g. a meeting), never inside the
+ * page. A box with a glass effect (backdrop-filter, Raum-Modus) or a transform would otherwise become the frame of the
+ * dialog's "position: fixed" and squeeze it into that box – the meeting's background picker on a Chromebook.
+ */
+function useDialogHost(): Element | null {
+  const pick = () => (typeof document === 'undefined' ? null : (document.fullscreenElement ?? document.body));
+  const [host, setHost] = useState<Element | null>(pick);
+  useEffect(() => {
+    const on = () => setHost(pick());
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  return host;
+}
+
 export function Modal({ title, onClose, children, wide, footer, className }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode; className?: string }) {
   const t = useT('core');
   const box = useRef<HTMLDivElement>(null);
+  const host = useDialogHost();
   // Focus moves into the dialog and – after ✕, Esc or a click outside – back to what opened it; Esc in a dialog on top of
   // another one closes only the top one.
   useFocusLayer(box, onClose);
-  return (
+  const dialog = (
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} tabIndex={-1} className={`modal${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={title} data-tour="modal">
         <div className="modal-head">
@@ -270,6 +287,7 @@ export function Modal({ title, onClose, children, wide, footer, className }: { t
       </div>
     </div>
   );
+  return host ? createPortal(dialog, host) : dialog;
 }
 
 export function Field({ label, children, hint, tour }: { label: string; children: ReactNode; hint?: ReactNode; tour?: string }) {

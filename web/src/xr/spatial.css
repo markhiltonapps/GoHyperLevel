@@ -182,7 +182,9 @@ html[data-spatial='1'] .doc-actions, html[data-spatial='1'] .chip-x, html[data-s
 html[data-spatial='1'] .eb-sec-tools { display: flex; }
 html[data-spatial='1'] .eb-blk-label { display: block; }
 html[data-spatial='1'] .bd-card-tools, html[data-spatial='1'] .bd-resize, html[data-spatial='1'] .cv-board-actions, html[data-spatial='1'] .wkp-add, html[data-spatial='1'] .pm-cal-add, html[data-spatial='1'] .pm-g-conn { opacity: 1; }
-html[data-spatial='1'] .tc-tools { display: flex; }
+/* always there in Room mode, but beside the message (a column at its edge), never over the name or the card below */
+html[data-spatial='1'] .tc-tools { display: flex; position: static; flex: none; align-self: flex-start; margin-top: 2px; box-shadow: none; background: transparent; border-color: transparent; opacity: 0.55; }
+html[data-spatial='1'] .tc-msg:hover .tc-tools, html[data-spatial='1'] .tc-msg:focus-within .tc-tools, html[data-spatial='1'] .tc-msg.sel .tc-tools { opacity: 1; background: var(--panel); border-color: var(--line); }
 html[data-spatial='1'] .meet-pin, html[data-spatial='1'] .meet-bg-del { opacity: 1; }
 html[data-spatial='1'] .nav-fav-x, html[data-spatial='1'] .palette-fav, html[data-spatial='1'] .side nav .nav-star, html[data-spatial='1'] .side nav .group-chev { opacity: 1; }
 

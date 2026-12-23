@@ -114,6 +114,10 @@ export function safeImageSrc(raw: string): string | null {
   return null;
 }
 
+/** A web address without https:// (www.… or name.com…): a host ending in a common top-level domain, then the end, a path or punctuation. */
+export const BARE_HOST =
+  /^(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|co|ai|app|dev|biz|info|me|tv|us|uk|ca|au|nz|ie|de|at|ch|es|fr|it|nl|be|eu|se|no|dk|fi|pl|pt|br|mx|in|jp|xyz|site|online|store|shop|tech|cloud|page|link|ly|gg|fm|so|edu|gov)(?![a-z0-9-])(?=$|[/?#:]|[.,;:!?'")\]}]*(?:\s|$))/i;
+
 // --- inline ------------------------------------------------------------------------------------
 
 interface Flags {
@@ -326,18 +330,23 @@ function inline(src: string, f: Flags, depth = 0): string {
         continue;
       }
     }
-    // bare links
-    if ((c === 'h' || c === 'H') && !f.inLink && /^https?:\/\//i.test(src.slice(i, i + 8)) && (i === 0 || /[\s(>]/.test(src[i - 1]))) {
-      let k = i;
-      while (k < n && !/[\s<>"]/.test(src[k]) && k - i < 1500) k++;
-      let url = src.slice(i, k);
-      while (/[.,;:!?'*_~\])}]$/.test(url) && !(url.endsWith(')') && url.includes('('))) url = url.slice(0, -1);
-      const href = safeHref(url);
-      if (href && /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(href)) {
-        flush();
-        out += `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(url.length > 90 ? `${url.slice(0, 87)}…` : url)}</a>`;
-        i += url.length;
-        continue;
+    // bare links: https://…, www.… and plain web addresses like neatoventures.com/pricing (known endings only, so
+    // "file.txt" or "Node.js" stay text; an e-mail address is left alone – its "@" is no word start)
+    if (!f.inLink && /[a-z0-9]/i.test(c) && (i === 0 || /[\s(>]/.test(src[i - 1]))) {
+      const scheme = /^https?:\/\//i.test(src.slice(i, i + 8));
+      const bare = scheme ? null : BARE_HOST.exec(src.slice(i, i + 260));
+      if (scheme || bare) {
+        let k = i;
+        while (k < n && !/[\s<>"]/.test(src[k]) && k - i < 1500) k++;
+        let url = src.slice(i, k);
+        while (/[.,;:!?'*_~\])}]$/.test(url) && !(url.endsWith(')') && url.includes('('))) url = url.slice(0, -1);
+        const href = bare ? (url.includes('@') ? null : safeHref(`https://${url}`)) : safeHref(url);
+        if (href && /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(href)) {
+          flush();
+          out += `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(url.length > 90 ? `${url.slice(0, 87)}…` : url)}</a>`;
+          i += url.length;
+          continue;
+        }
       }
     }
     buf += c;

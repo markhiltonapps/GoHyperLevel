@@ -54,7 +54,7 @@ The chat then stays in **Chats** with their picture. Only the two of you can rea
 
 | Do | How |
 | --- | --- |
-| Send | Enter sends, Shift + Enter starts a new line. A message is Markdown-light: `**bold**`, `*italic*`, `` `code` ``, code blocks, lists, quotes, links. |
+| Send | Enter sends, Shift + Enter starts a new line. A message is Markdown-light: `**bold**`, `*italic*`, `` `code` ``, code blocks, lists, quotes, links. A web address becomes a clickable link by itself (hyperlink) – with `https://`, with `www.` or just `example.com/page`. |
 | Mention | `@` and a name (or the picker); `@alle` (also `@channel`, `@here`) addresses everybody in the channel. |
 | Reply in a thread | Hover a message → ↳. Replies stay together; the channel shows "3 replies". Threads are one level deep. |
 | React | Hover → 😀＋, or click an existing reaction. One reaction per person and emoji. |
@@ -159,10 +159,10 @@ The buttons along the bottom of the meeting (on a phone they wrap into two rows)
 | --- | --- |
 | Microphone | Mute or unmute yourself. |
 | Camera | Turn your camera off or on. |
-| Screen (computers only) | Share your screen, a window or a browser tab. |
+| Screen (computers only) | Share your screen, a window or a browser tab. **Your camera stays on while you share:** your video sits in a round bubble in the bottom-right corner of what you share, so everyone sees your face and your screen at the same time (video and screen share together, picture-in-picture). Turn your camera off and only the screen shows. |
 | Hand | **Raise hand** – a yellow hand shows on your picture and you move to the top of the people list, so the host sees you want to speak. Tap it again to lower it. |
 | Smiley | **Reactions** – 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 float up over your picture for everyone for a few seconds. |
-| Speech bubble | **Chat** – messages to everyone in the meeting. A red number shows unread messages. |
+| Speech bubble | **Chat** – messages to everyone in the meeting. A red number shows unread messages. A web address you type (`https://…`, `www.example.com` or just `example.com`) becomes a clickable link. |
 | People | **People** – everyone in the room, who is muted, whose camera is off, raised hands, host and guests. |
 | ⋯ (More) | Background (blur or a picture behind you), camera, microphone and speaker choice, full screen, share a file, invite guests, record the meeting (hosts), end for everyone. |
 | Leave | Leave the meeting (it keeps running for the others). |

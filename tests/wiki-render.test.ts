@@ -419,3 +419,16 @@ describe('PDF export', () => {
     expect(et).not.toContain('/Launch');
   });
 });
+
+describe('chat links', () => {
+  it('turns web addresses with or without https:// into links, and leaves e-mail addresses and file names alone', () => {
+    const html = renderChat('Pricing at www.neatoventures.com/pricing. Demo: neatoventures.com, docs https://x.io/a?b=1 – mail a@b.com, see file.txt and Node.js');
+    expect(html).toContain('<a href="https://www.neatoventures.com/pricing"');
+    expect(html).toContain('<a href="https://neatoventures.com"');
+    expect(html).toContain('<a href="https://x.io/a?b=1"');
+    expect(html).toContain('mail a@b.com');
+    expect(html).not.toContain('href="https://b.com"');
+    expect(html).not.toContain('file.txt</a>');
+    expect(html).not.toContain('Node.js</a>');
+  });
+});

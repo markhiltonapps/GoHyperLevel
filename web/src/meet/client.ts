@@ -6,6 +6,8 @@
  * screen only swap or pause tracks – nothing has to be renegotiated. Whoever joins makes the offers to the people already there.
  */
 
+import { ScreenCam } from './screen-cam';
+
 export type PeerState = { id: string; name: string; guest: boolean; host?: boolean; mic: boolean; cam: boolean; screen: boolean; hand?: number; /** profile picture (team members who set one), through the meeting */ avatar?: string | null; /** company name and logo on the name bar */ company?: string | null; logo?: string | null };
 export type PeerView = PeerState & { stream: MediaStream; status: RTCPeerConnectionState | 'new' };
 export type ChatFile = { name: string; mime: string; size: number; image: boolean; url: string };
@@ -145,6 +147,8 @@ export class MeetClient {
   private ws: WebSocket | null = null;
   private ice: RTCIceServer[] = [];
   private screenTrack: MediaStreamTrack | null = null;
+  /** while sharing with the camera on: the screen with your camera in a bubble (screen-cam.ts) */
+  private screenCam: ScreenCam | null = null;
   private done = false;
   /**
    * A fresh way in after the line to the server broke (phone asleep, Wi-Fi switch, a server restart): the room screen
@@ -445,7 +449,15 @@ export class MeetClient {
       if (!track) return false;
       this.screenTrack = track;
       track.onended = () => void this.stopScreen();
-      await this.setVideo(track);
+      // your camera stays visible: a bubble in the corner of the shared picture (only drawn while the camera is on)
+      if (this.hasCam) {
+        try {
+          this.screenCam = new ScreenCam(track, () => (this.cam ? this.camTrack() : null));
+        } catch {
+          this.screenCam = null;
+        }
+      }
+      await this.setVideo(this.screenOut());
       this.sendState();
       this.on.change();
       return true;
@@ -458,13 +470,23 @@ export class MeetClient {
     this.screenTrack.onended = null;
     this.screenTrack.stop();
     this.screenTrack = null;
+    this.screenCam?.stop();
+    this.screenCam = null;
     await this.setVideo(this.camTrack());
     this.sendState();
     this.on.change();
   }
-  /** What the own tile shows: the screen while sharing, else the camera. */
+  /** What goes out while sharing: the screen with the camera bubble, or the bare screen. */
+  private screenOut(): MediaStreamTrack | null {
+    return this.screenCam?.track ?? this.screenTrack;
+  }
+  private previewOf: { track: MediaStreamTrack; stream: MediaStream } | null = null;
+  /** What the own tile shows: what the others see while sharing (one stream object while it lasts), else the camera. */
   get preview(): MediaStream {
-    return this.screenTrack ? new MediaStream([this.screenTrack]) : this.local;
+    const out = this.screenOut();
+    if (!out) return this.local;
+    if (this.previewOf?.track !== out) this.previewOf = { track: out, stream: new MediaStream([out]) };
+    return this.previewOf.stream;
   }
 
   say(text: string) {
@@ -486,7 +508,16 @@ export class MeetClient {
     return this.local.getAudioTracks()[0] ?? null;
   }
   private async setVideo(track: MediaStreamTrack | null) {
-    await Promise.all([...this.conns.values()].map((c) => c.video?.replaceTrack(track).catch(() => undefined)));
+    // a connection that just closed throws right away rather than rejecting – that must not stop the others
+    await Promise.all(
+      [...this.conns.values()].map(async (c) => {
+        try {
+          await c.video?.replaceTrack(track);
+        } catch {
+          /* gone */
+        }
+      }),
+    );
   }
   private blank(state: PeerState): Conn {
     return { state, pc: null, stream: new MediaStream(), video: null, audio: null, queued: [], status: 'new' };
@@ -519,7 +550,7 @@ export class MeetClient {
     c.audio = a.sender;
     c.video = v.sender;
     await a.sender.replaceTrack(this.micTrack());
-    await v.sender.replaceTrack(this.screenTrack ?? this.camTrack());
+    await v.sender.replaceTrack(this.screenOut() ?? this.camTrack());
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     this.send({ type: 'signal', to: state.id, data: { kind: 'offer', sdp: pc.localDescription } });
@@ -535,7 +566,7 @@ export class MeetClient {
           const kind = t.receiver.track?.kind;
           t.direction = 'sendrecv';
           if (kind === 'audio') (c.audio = t.sender), await t.sender.replaceTrack(this.micTrack());
-          if (kind === 'video') (c.video = t.sender), await t.sender.replaceTrack(this.screenTrack ?? this.camTrack());
+          if (kind === 'video') (c.video = t.sender), await t.sender.replaceTrack(this.screenOut() ?? this.camTrack());
         }
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
@@ -570,5 +601,7 @@ export class MeetClient {
     this.rawCam = null;
     this.screenTrack?.stop();
     this.screenTrack = null;
+    this.screenCam?.stop();
+    this.screenCam = null;
   }
 }
