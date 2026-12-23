@@ -109,7 +109,7 @@ Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, in
 
 Inicia una videollamada desde cualquier canal o mensaje directo con el botón **Reunión** en la parte superior de la conversación. La reunión aparece en la conversación como una tarjeta con un botón **Unirse**, y los miembros reciben la notificación habitual. Puede unirse cualquiera que pueda leer la conversación; la tarjeta muestra cuántas personas hay dentro y, al terminar, cuánto duró.
 
-- **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), levantar la mano, reacciones, un chat lateral donde también puedes compartir archivos, la lista de participantes y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente. Ver [En la reunión](#in-the-meeting) y [Dirigir la reunión como anfitrión](#host-controls).
+- **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), un fondo desenfocado o con imagen, levantar la mano, reacciones, un chat lateral donde también puedes compartir archivos, la lista de participantes y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente. Ver [En la reunión](#in-the-meeting) y [Dirigir la reunión como anfitrión](#host-controls).
 - **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** en **⋯ (Más) → Invitar a invitados …**. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta. Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
 - **Terminar:** *Terminar para todos* cierra la sala para todos. Una sala vacía termina sola a los 10 minutos, y cualquier sala a las 8 horas.
 - **Tamaño y red:** hasta 8 personas. El vídeo va directamente entre los navegadores (WebRTC) y nunca se graba ni se guarda; el servidor solo presenta los navegadores entre sí. Funciona en la mayoría de redes; algunas redes de empresa estrictas necesitan un servidor TURN (ver abajo).
@@ -128,7 +128,7 @@ Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
 | Carita | **Reacciones**: 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 suben sobre tu imagen unos segundos, para todos. |
 | Bocadillo | **Chat**: mensajes para todos en la reunión. Un número rojo indica los no leídos. |
 | Personas | **Participantes**: todos en la sala, quién está silenciado, quién tiene la cámara apagada, manos levantadas, anfitrión e invitados. |
-| ⋯ (Más) | Elegir cámara, micrófono y altavoz, pantalla completa, compartir un archivo, invitar a invitados, terminar para todos. |
+| ⋯ (Más) | Fondo (desenfocar o poner una imagen detrás de ti), elegir cámara, micrófono y altavoz, pantalla completa, compartir un archivo, invitar a invitados, terminar para todos. |
 | Salir | Salir de la reunión (sigue para los demás). |
 
 **Compartir un archivo o documento en la reunión, paso a paso:**
@@ -146,6 +146,44 @@ Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden
 **Elegir cámara, micrófono o altavoz (auriculares, webcam externa):** **⋯ (Más) → Cámara, micrófono, altavoz …** y elige el dispositivo. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
 
 **Pantalla completa:** **⋯ (Más) → Pantalla completa**; pulsa Esc o **⋯ → Salir de pantalla completa** para volver.
+
+<a id="backgrounds"></a>
+## Fondo: desenfocar o cambiar el fondo (fondo virtual) en una videollamada
+
+Oculta una habitación desordenada o muestra la imagen de tu empresa detrás de ti. La app te encuentra en la imagen de la
+cámara y desenfoca o cambia todo lo que hay detrás. Eso ocurre **en tu propio dispositivo**: los demás solo reciben la
+imagen terminada, nunca tu habitación real, y no se sube nada más.
+
+**Desenfocar el fondo o elegir una imagen de fondo, paso a paso:**
+
+1. Antes de unirte: en la pantalla para unirse, toca **Fondo: Ninguno** (debajo de *Con cámara*). En una reunión en curso:
+   **⋯ (Más)** en la barra inferior → **Fondo …**. En el teléfono el ⋯ también está en la barra inferior.
+2. Ves tu propia cámara con el fondo aplicado. Elige:
+   - **Sin fondo**: la imagen normal de tu cámara.
+   - **Desenfoque suave** o **Desenfoque fuerte**: tu habitación queda borrosa y tú nítido.
+   - Una **imagen**: las incluidas (*Luz suave*, *Océano*, *Luces de noche*, *Estantería*, *Pizarra*), las tuyas o las
+     **Imágenes del equipo**.
+3. Cierra la ventana. La elección se recuerda en este dispositivo y se usa de nuevo en tu próxima reunión: se activa
+   *antes* de que alguien te vea. Si no se puede activar, tu cámara empieza apagada y un aviso lo indica.
+
+**Subir tu propia imagen de fondo (una pared con el logo, tu oficina), paso a paso:**
+
+1. Abre **Fondo …** como arriba y toca **Subir tu propia imagen**. Elige una foto o imagen (JPG, PNG o WebP; las fotos
+   grandes se reducen solas).
+2. Miembros del equipo: con **Guardar para todo el equipo** marcado (por defecto), la imagen va a **Imágenes del equipo** y
+   todos en tu subcuenta pueden usarla en sus reuniones; ideal para un fondo con tu marca. Desmárcalo para guardar la
+   imagen solo en este dispositivo. Las imágenes de los invitados siempre se quedan en su dispositivo.
+3. Para quitar una imagen, pasa el ratón por encima (en el teléfono siempre se ve) y toca la papelera. Una imagen del equipo
+   la puede eliminar quien la subió o un administrador. Hasta 60 imágenes del equipo y 6 propias por dispositivo.
+
+**Bueno saber**
+
+- Funciona mejor con luz de frente y un fondo tranquilo; el pelo y los movimientos rápidos pueden verse un poco suaves en
+  los bordes.
+- Necesita un Chrome, Edge, Firefox o Safari actual, también en el teléfono. La primera vez carga un pequeño ayudante
+  (unos MB), lo que tarda un momento con una conexión lenta. En un ordenador antiguo el vídeo puede ir algo menos fluido
+  con un fondo; entonces elige *Sin fondo*.
+- Cambiar a otra cámara en **⋯ → Cámara, micrófono, altavoz** mantiene tu fondo.
 
 <a id="host-controls"></a>
 ## Dirigir la reunión como anfitrión: silenciar, sala de espera, bloquear, sacar

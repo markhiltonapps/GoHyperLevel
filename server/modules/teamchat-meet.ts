@@ -1,8 +1,10 @@
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { Module } from '../core/app.js';
+import { contentMatches } from '../core/files.js';
 import { HttpError, bad, notFound, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
@@ -33,6 +35,10 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  *   POST /api/public/meet/files                 public – {key, name, data} a file shared in the room (key: the person's room key
  *                                               from "welcome"); also saved in the conversation, so it stays in its Files
  *   GET  /api/public/meet/f/:key                public – that file, while the meeting runs
+ *   GET  /api/team-chat/backgrounds             location – the team's own meeting backgrounds (pictures for behind you)
+ *   POST /api/team-chat/backgrounds             location – {name, data} upload one (JPEG, PNG or WebP, ≤ 3 MB, ≤ 60 per team)
+ *   DELETE /api/team-chat/backgrounds/:id       location – whoever uploaded it, or an admin
+ *   GET  /api/team-chat/backgrounds/:id/file    location – the picture
  *   WS   /ws/meet?t=<ticket>
  *        server → client  {type:"welcome", you, key, peers, ice, chat, room, waiting} · {type:"join", peer} · {type:"leave", id}
  *                         {type:"signal", from, data} · {type:"chat", from, name, text, at, file?} · {type:"state", …card}
@@ -50,6 +56,9 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  */
 
 export const MAX_PEERS = 8;
+/** The team's own meeting backgrounds: how many, and how large each. */
+export const BG_MAX = 60;
+const BG_BYTES = 3 * 1024 * 1024;
 const TICKET_MS = 60_000;
 /** An empty room ends by itself after this long. */
 const EMPTY_MS = 10 * 60_000;
@@ -162,6 +171,16 @@ export const teamchatMeetModule: Module = {
       ALTER TABLE teamchat_meetings ADD COLUMN reminded_at TEXT;
       ALTER TABLE teamchat_meetings ADD COLUMN opened_at TEXT;
       UPDATE teamchat_meetings SET opened_at = started_at WHERE opened_at IS NULL;
+      `,
+    ],
+    [
+      '003-backgrounds',
+      `
+      CREATE TABLE teamchat_meet_backgrounds (
+        id TEXT PRIMARY KEY, location_id TEXT, name TEXT NOT NULL, file TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+        uploaded_by TEXT NOT NULL, uploaded_by_name TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+      );
+      CREATE INDEX teamchat_meet_backgrounds_location ON teamchat_meet_backgrounds(location_id, created_at);
       `,
     ],
   ],
@@ -622,6 +641,59 @@ export const teamchatMeetModule: Module = {
           'x-content-type-options': 'nosniff',
           'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
         },
+        body: readFileSync(p),
+      };
+    });
+
+    // --- the team's meeting backgrounds ----------------------------------------------------------------------------------
+    // Pictures to put behind you in a video call, shared by everyone in the sub-account. The blur and the cut-out happen in
+    // the browser (web/src/meet/background.ts); the server only keeps the pictures.
+    type Bg = { id: string; location_id: string | null; name: string; file: string; mime: string; size: number; uploaded_by: string; uploaded_by_name: string; created_at: string };
+    const bgDir = join(app.config.dataDir, 'meet-backgrounds');
+    const bgOut = (ctx: Ctx, b: Bg) => ({ id: b.id, name: b.name, url: `/api/team-chat/backgrounds/${b.id}/file?locationId=${encodeURIComponent(ctx.locationId ?? '')}`, by: b.uploaded_by_name, mine: b.uploaded_by === ctx.user?.id, can_delete: b.uploaded_by === ctx.user?.id || ctx.user?.role === 'admin', created_at: b.created_at });
+    const bgOf = (ctx: Ctx, id: string) => {
+      const b = db.get<Bg>('SELECT * FROM teamchat_meet_backgrounds WHERE id = ? AND location_id IS ?', String(id), ctx.locationId ?? null);
+      if (!b) throw notFound('Hintergrund nicht gefunden');
+      return b;
+    };
+    app.services.bodyLimits = [...(app.services.bodyLimits ?? []), { match: (method: string, path: string) => method === 'POST' && path === '/api/team-chat/backgrounds', bytes: 5 * 1024 * 1024 }];
+    router.get('/api/team-chat/backgrounds', 'location', (ctx) => ({
+      items: db.all<Bg>('SELECT * FROM teamchat_meet_backgrounds WHERE location_id IS ? ORDER BY created_at DESC', ctx.locationId ?? null).map((b) => bgOut(ctx, b)),
+    }));
+    router.post('/api/team-chat/backgrounds', 'location', (ctx) => {
+      if (!ctx.user) throw bad('Nur mit Login.');
+      const loc = ctx.locationId ?? null;
+      if ((db.get<{ n: number }>('SELECT COUNT(*) AS n FROM teamchat_meet_backgrounds WHERE location_id IS ?', loc)?.n ?? 0) >= BG_MAX) throw bad('Höchstens 60 Hintergründe – lösche zuerst einen.');
+      const name = String(ctx.body?.name ?? '').replace(/[\\/\u0000-\u001f]+/g, '_').replace(/\.(jpe?g|png|webp)$/i, '').trim().slice(0, 80) || 'Hintergrund';
+      const mm = String(ctx.body?.data ?? '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+      if (!mm) throw bad('Erlaubt sind Bilder als JPG, PNG oder WebP.');
+      const buf = Buffer.from(mm[2], 'base64');
+      if (!buf.length || !contentMatches(mm[1], buf)) throw bad('Dateiinhalt passt nicht zum Dateityp');
+      if (buf.length > BG_BYTES) throw bad('Bild größer als 3 MB');
+      mkdirSync(bgDir, { recursive: true });
+      const id = newId();
+      const file = `${id}.${mm[1] === 'image/jpeg' ? 'jpg' : mm[1].slice(6)}`;
+      writeFileSync(join(bgDir, file), buf);
+      const b: Bg = { id, location_id: loc, name, file, mime: mm[1], size: buf.length, uploaded_by: ctx.user.id, uploaded_by_name: ctx.user.name ?? '', created_at: now() };
+      db.insert('teamchat_meet_backgrounds', b);
+      return bgOut(ctx, b);
+    });
+    router.delete('/api/team-chat/backgrounds/:id', 'location', (ctx) => {
+      const b = bgOf(ctx, ctx.params.id);
+      if (b.uploaded_by !== ctx.user?.id && ctx.user?.role !== 'admin') throw new HttpError(403, 'Nur wer das Bild hochgeladen hat (oder ein Admin) kann es löschen.');
+      db.run('DELETE FROM teamchat_meet_backgrounds WHERE id = ?', b.id);
+      const p = join(bgDir, b.file);
+      if (existsSync(p)) unlinkSync(p);
+      return { ok: true };
+    });
+    router.get('/api/team-chat/backgrounds/:id/file', 'location', (ctx): RawResult => {
+      const b = bgOf(ctx, ctx.params.id);
+      const p = join(bgDir, b.file);
+      if (!existsSync(p)) throw notFound('Hintergrund nicht gefunden');
+      return {
+        __raw: true,
+        status: 200,
+        headers: { 'content-type': b.mime, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" },
         body: readFileSync(p),
       };
     });

@@ -681,9 +681,13 @@ const CSP_SOURCE = /^(https|wss):\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?
 const cspList = (v: unknown) =>
   Array.isArray(v) ? [...new Set(v.filter((s): s is string => typeof s === 'string' && CSP_SOURCE.test(s)))].map((s) => ` ${s}`).join('') : '';
 
-/** Content-Security-Policy of the admin app; only plain https/wss origins from modules are added. */
+/**
+ * Content-Security-Policy of the admin app; only plain https/wss origins from modules are added.
+ * 'wasm-unsafe-eval' lets the page compile WebAssembly (the meeting backgrounds' person segmentation, served from
+ * our own origin); it does not allow eval() or inline script.
+ */
 export function contentSecurityPolicy(app: App): string {
   const extra = app.services.cspExtra ?? {};
-  return `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob:; connect-src 'self'${cspList(extra.connect)}; frame-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
+  return `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob:; connect-src 'self'${cspList(extra.connect)}; frame-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
 }
 

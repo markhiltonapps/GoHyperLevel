@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Users, Video, VideoOff, X } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
 import { Copy, Modal, Spinner, act, confirmAsk, navigate, toast } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
 import { Menu } from '../pages/CollabKit';
-import { MAX_FILE_BYTES, MeetClient, REACTIONS, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, type ChatLine, type ControlAction } from './client';
+import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, type Background, type ChatLine, type ControlAction } from './client';
+import { BackgroundPicker } from './BackgroundPicker';
 import './meet.css';
 
 /**
@@ -113,7 +114,7 @@ const sizeText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n /
 
 type Float = { key: number; from: string; emoji: string };
 
-function Tile({ stream, name, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small }: { stream: MediaStream; name: string; me?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
+function Tile({ stream, name, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored }: { stream: MediaStream; name: string; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
   const t = useT('meet');
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -128,7 +129,7 @@ function Tile({ stream, name, me, mic, cam, screen, status, hand, host, guest, s
   const showVideo = (cam || screen) && stream.getVideoTracks().length > 0;
   return (
     <div className={`meet-tile${screen ? ' screen' : ''}${speaking ? ' speaking' : ''}${small ? ' small' : ''}`} onDoubleClick={onPin}>
-      <video ref={ref} autoPlay playsInline muted={me} className={me && !screen ? 'mirror' : undefined} style={{ visibility: showVideo ? 'visible' : 'hidden' }} />
+      <video ref={ref} autoPlay playsInline muted={me} className={me && !screen && !unmirrored ? 'mirror' : undefined} style={{ visibility: showVideo ? 'visible' : 'hidden' }} />
       {!showVideo && <div className="meet-avatar">{(name || '?').trim().slice(0, 1).toUpperCase()}</div>}
       {!!hand && (
         <div className="meet-hand" title={t('Hand gehoben')}>
@@ -333,6 +334,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const [text, setText] = useState('');
   const [invite, setInvite] = useState(false);
   const [devices, setDevices] = useState(false);
+  const [bgOpen, setBgOpen] = useState(false);
   const [pin, setPin] = useState<string>('auto');
   const [floats, setFloats] = useState<Float[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
@@ -346,6 +348,13 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
     if (chatOpen) setUnread(0);
     feed.current?.scrollTo({ top: feed.current.scrollHeight });
   }, [chatOpen, client.chat.length]);
+  useEffect(() => {
+    // the chosen background could not be switched on while joining: the camera stayed off so the room is not seen by surprise
+    if (client.bgFailed) {
+      client.bgFailed = false;
+      notice({ text: t('Der Hintergrund ließ sich nicht einschalten – deine Kamera bleibt deshalb erst einmal aus.'), actions: [{ label: t('Hintergrund …'), primary: true, onClick: () => setBgOpen(true) }] }, 12000);
+    }
+  }, []);
   useEffect(() => {
     const on = () => setFull(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', on);
@@ -400,7 +409,8 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const big = focusValid ? 1 : count;
   const bigRatio = focusValid ? (focusValid === sharer ? 16 / 9 : 4 / 3) : sharing ? 16 / 9 : 4 / 3;
   const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio) : 0;
-  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} me mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
+  // your own picture is mirrored like a mirror – but not over a background picture: a logo on it would read backwards
+  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
   const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
   const share = async (files: FileList | File[] | null) => {
     for (const f of [...(files ?? [])].slice(0, 5)) {
@@ -607,6 +617,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
           trigger={<MoreHorizontal size={18} />}
           up
           items={[
+            { label: t('Hintergrund …'), icon: <Sparkles size={15} />, onClick: () => setBgOpen(true), hidden: !client.hasCam },
             { label: t('Kamera, Mikrofon, Lautsprecher …'), icon: <Settings2 size={15} />, onClick: () => setDevices(true) },
             { label: full ? t('Vollbild beenden') : t('Vollbild'), icon: full ? <Minimize2 size={15} /> : <Maximize2 size={15} />, onClick: toggleFull, hidden: !document.fullscreenEnabled },
             { label: client.sharing ? t('Teilen beenden') : t('Bildschirm teilen'), icon: <MonitorUp size={15} />, onClick: () => void (client.sharing ? client.stopScreen() : client.shareScreen()), hidden: !canShareScreen() },
@@ -627,6 +638,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
         )}
       </div>
       {devices && <DevicesDialog client={client} onClose={() => setDevices(false)} />}
+      {bgOpen && <BackgroundPicker current={client.bg} preview={client.local} busy={client.bgBusy} team={!me?.guest} onPick={(bg) => client.setBackground(bg)} onClose={() => setBgOpen(false)} />}
     </div>
   );
 }
@@ -665,6 +677,15 @@ function useJoin() {
       },
       start,
     );
+    // the background picked last time goes on before anyone sees the picture; if it cannot, the camera starts off
+    const bg = savedBackground();
+    if (bg.kind !== 'none' && c.hasCam) {
+      const ok = await Promise.race([c.setBackground(bg), new Promise<boolean>((r) => setTimeout(() => r(false), 15_000))]);
+      if (!ok) {
+        c.setCam(false, true);
+        c.bgFailed = true;
+      }
+    }
     c.connect(path);
     setClient(c);
     setState('in');
@@ -673,8 +694,11 @@ function useJoin() {
   return { client, state, setState, join };
 }
 
-function Lobby({ title, sub, people, children, onJoin, busy, start, setStart }: { title: string; sub?: string; people?: string; children?: React.ReactNode; onJoin: () => void; busy: boolean; start: { mic: boolean; cam: boolean }; setStart: (s: { mic: boolean; cam: boolean }) => void }) {
+function Lobby({ title, sub, people, children, onJoin, busy, start, setStart, team }: { title: string; sub?: string; people?: string; children?: React.ReactNode; onJoin: () => void; busy: boolean; start: { mic: boolean; cam: boolean }; setStart: (s: { mic: boolean; cam: boolean }) => void; team: boolean }) {
   const t = useT('meet');
+  const [bg, setBg] = useState<Background>(savedBackground);
+  const [bgOpen, setBgOpen] = useState(false);
+  const bgName = bg.kind === 'blur' ? (bg.strength === 'strong' ? t('Stark unscharf') : t('Leicht unscharf')) : bg.kind === 'image' ? t('Bild') : t('Keiner');
   return (
     <div className="meet-lobby card">
       <Video size={28} className="meet-lobby-icon" />
@@ -690,6 +714,12 @@ function Lobby({ title, sub, people, children, onJoin, busy, start, setStart }: 
           <input type="checkbox" checked={start.cam} onChange={(e) => setStart({ ...start, cam: e.target.checked })} /> {t('Mit Kamera')}
         </label>
       </div>
+      {backgroundsSupported() && (
+        <button type="button" className="btn ghost small meet-lobby-bg" onClick={() => setBgOpen(true)}>
+          <Sparkles size={14} /> {t('Hintergrund: {name}', { name: bgName })}
+        </button>
+      )}
+      {bgOpen && <BackgroundPicker current={bg} team={team} onPick={async (b) => (setBg(b), true)} onClose={() => setBgOpen(false)} />}
       <button className="btn" onClick={onJoin} disabled={busy}>
         {busy ? <Spinner /> : <Video size={16} />} {t('Beitreten')}
       </button>
@@ -784,6 +814,7 @@ export function MeetingRoom({ id }: { id: string }) {
         busy={state === 'joining'}
         start={start}
         setStart={setStart}
+        team
         onJoin={() => void join(() => api.post(`/api/team-chat/meetings/${id}/ticket`, {}), start).catch((e) => toast((e as Error).message))}
       />
     </>
@@ -841,6 +872,7 @@ export function GuestMeeting({ token }: { token: string }) {
         busy={state === 'joining'}
         start={start}
         setStart={setStart}
+        team={false}
         onJoin={() => {
           if (!name.trim()) return toast(t('Bitte gib deinen Namen ein.'));
           localStorage.setItem('pghl.meet.name', name.trim());

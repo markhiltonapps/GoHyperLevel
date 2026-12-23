@@ -99,7 +99,7 @@ describe('browser phone building blocks', () => {
     const csp = contentSecurityPolicy(fake);
     expect(csp).toContain("connect-src 'self' wss://voice-js.roaming.twilio.com https://sdk.twilio.com;");
     expect(csp).not.toContain('evil');
-    expect(csp).toContain("script-src 'self';");
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
     expect(requiredPermission('PUT', '/api/phone/settings')).toBe('settings');
     expect(requiredPermission('GET', '/api/phone/token')).toBe('conversations');
   });
@@ -153,7 +153,7 @@ describe('Browser-Telefon', () => {
     const csp = r.headers.get('content-security-policy')!;
     expect(csp).toContain("connect-src 'self' wss://voice-js.roaming.twilio.com wss://voice-js.frankfurt.twilio.com");
     expect(csp).toContain('https://sdk.twilio.com');
-    expect(csp).toContain("default-src 'self'; script-src 'self';");
+    expect(csp).toContain("default-src 'self'; script-src 'self' 'wasm-unsafe-eval';");
   });
 
   it('places outgoing browser calls with the Twilio number as caller ID', async () => {

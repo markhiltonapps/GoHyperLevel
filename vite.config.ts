@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { copyFileSync, createReadStream, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { iosHeadPlugin } from './scripts/vite-ios-head';
 
 type ModuleInfo = { importedIds: readonly string[] } | null;
@@ -58,9 +60,39 @@ const viewportZoom = {
   },
 };
 
+/**
+ * Meeting backgrounds (web/src/meet/background.ts) run Google's MediaPipe person segmentation in the browser. Its
+ * WebAssembly runtime comes from the npm package and is served by the app itself at /mediapipe/wasm/ (copied into the
+ * build, served from node_modules while developing); the model is web/public/mediapipe/selfie_segmenter.tflite.
+ * Loaded only when someone picks a background.
+ */
+const MEDIAPIPE_FILES = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm'];
+const MEDIAPIPE_SRC = fileURLToPath(new URL('./node_modules/@mediapipe/tasks-vision/wasm/', import.meta.url));
+function mediapipeWasm() {
+  let out = '';
+  return {
+    name: 'pghl-mediapipe-wasm',
+    configResolved(c: { root: string; build: { outDir: string } }) {
+      out = resolve(c.root, c.build.outDir, 'mediapipe/wasm');
+    },
+    configureServer(server: { middlewares: { use: (path: string, fn: (req: { url?: string }, res: any, next: () => void) => void) => void } }) {
+      server.middlewares.use('/mediapipe/wasm', (req, res, next) => {
+        const name = MEDIAPIPE_FILES.find((f) => (req.url ?? '').split('?')[0] === `/${f}`);
+        if (!name) return next();
+        res.setHeader('content-type', name.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
+        createReadStream(MEDIAPIPE_SRC + name).pipe(res);
+      });
+    },
+    closeBundle() {
+      mkdirSync(out, { recursive: true });
+      for (const f of MEDIAPIPE_FILES) copyFileSync(MEDIAPIPE_SRC + f, resolve(out, f));
+    },
+  };
+}
+
 export default defineConfig({
   root: 'web',
-  plugins: [react(), iosHeadPlugin()],
+  plugins: [react(), iosHeadPlugin(), mediapipeWasm()],
   css: { postcss: { plugins: [viewportZoom] } },
   build: {
     outDir: '../dist-web',

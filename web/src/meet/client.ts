@@ -48,6 +48,64 @@ export async function listDevices(): Promise<{ cams: MediaDeviceInfo[]; mics: Me
 /** Whether the browser can send sound to a chosen speaker (Chrome, Edge; not Safari/Firefox on every system). */
 export const canPickSpeaker = () => typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
 
+// --- backgrounds (web/src/meet/background.ts, loaded only when one is chosen) -----------------------------------------
+export type Background = { kind: 'none' } | { kind: 'blur'; strength: 'light' | 'strong' } | { kind: 'image'; id: string; url: string };
+type Processor = import('./background').BackgroundProcessor;
+const BG_KEY = 'pghl.meet.bg';
+const BGS_KEY = 'pghl.meet.bgs';
+/** Can this browser put a background behind you? (Canvas video and WebAssembly – every current browser.) */
+export const backgroundsSupported = () =>
+  typeof HTMLCanvasElement !== 'undefined' && 'captureStream' in HTMLCanvasElement.prototype && typeof WebAssembly === 'object';
+/** The background picked last time on this device (it is used again in the next meeting). */
+export function savedBackground(): Background {
+  try {
+    const b = JSON.parse(localStorage.getItem(BG_KEY) || 'null');
+    if (b?.kind === 'blur' && (b.strength === 'light' || b.strength === 'strong')) return b;
+    if (b?.kind === 'image' && typeof b.id === 'string' && typeof b.url === 'string') return b;
+  } catch {
+    /* none */
+  }
+  return { kind: 'none' };
+}
+export function saveBackground(b: Background) {
+  try {
+    localStorage.setItem(BG_KEY, JSON.stringify(b));
+  } catch {
+    /* storage full: it just is not remembered */
+  }
+}
+/** Pictures uploaded on this device only (guests; team members can also keep one private). At most 6. */
+export type OwnBackground = { id: string; name: string; url: string };
+export const OWN_MAX = 6;
+export function ownBackgrounds(): OwnBackground[] {
+  try {
+    const l = JSON.parse(localStorage.getItem(BGS_KEY) || '[]');
+    return Array.isArray(l) ? l.filter((x) => typeof x?.id === 'string' && typeof x?.url === 'string').slice(0, OWN_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+export function saveOwnBackgrounds(l: OwnBackground[]): boolean {
+  try {
+    localStorage.setItem(BGS_KEY, JSON.stringify(l.slice(0, OWN_MAX)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+/** A built-in background is stored by name ("preset:ocean") and drawn when used. */
+async function resolveBackground(bg: Background): Promise<Background> {
+  if (bg.kind !== 'image' || !bg.id.startsWith('preset:')) return bg;
+  const { PRESETS, presetUrl } = await import('./presets');
+  const p = PRESETS.find((x) => `preset:${x.id}` === bg.id) ?? PRESETS[0];
+  return { ...bg, url: presetUrl(p) };
+}
+/** A camera picture with the background already replaced (the preview before joining). */
+export async function processedTrack(raw: MediaStreamTrack, bg: Background): Promise<Processor> {
+  const { BackgroundProcessor } = await import('./background');
+  return BackgroundProcessor.create(raw, await resolveBackground(bg));
+}
+
 /** Camera and microphone; falls back to the microphone alone, then to nothing (watch and chat only). */
 export async function getLocalMedia(): Promise<{ stream: MediaStream; mic: boolean; cam: boolean }> {
   const md = navigator.mediaDevices;
@@ -83,6 +141,14 @@ export class MeetClient {
   private ice: RTCIceServer[] = [];
   private screenTrack: MediaStreamTrack | null = null;
   private done = false;
+  /** the background behind you; while one is on, `local` carries the processed picture and rawCam the camera */
+  bg: Background = { kind: 'none' };
+  bgBusy = false;
+  /** set when the saved background could not be switched on while joining (the room tells the person) */
+  bgFailed = false;
+  private proc: Processor | null = null;
+  private rawCam: MediaStreamTrack | null = null;
+  private bgChain: Promise<boolean> = Promise.resolve(true);
   mic: boolean;
   cam: boolean;
   readonly hasMic: boolean;
@@ -199,6 +265,7 @@ export class MeetClient {
     if (!this.hasCam) return;
     this.cam = on;
     for (const t of this.local.getVideoTracks()) t.enabled = on;
+    if (this.rawCam) this.rawCam.enabled = on;
     if (!quiet) this.sendState();
     this.on.change();
   }
@@ -209,8 +276,17 @@ export class MeetClient {
     const s = await navigator.mediaDevices.getUserMedia(audio ? { audio: { ...AUDIO, deviceId: { exact: deviceId } } } : { video: { ...VIDEO, facingMode: undefined, deviceId: { exact: deviceId } } });
     const track = s.getTracks()[0];
     if (!track) return;
-    const old = audio ? this.micTrack() : this.camTrack();
     track.enabled = audio ? this.mic : this.cam;
+    if (!audio && this.proc && this.rawCam) {
+      // a background is on: the new camera feeds it, the picture the others get stays the same track
+      const before = this.rawCam;
+      this.rawCam = track;
+      await this.proc.setSource(track);
+      before.stop();
+      this.on.change();
+      return;
+    }
+    const old = audio ? this.micTrack() : this.camTrack();
     const tracks = this.local.getTracks().filter((t) => t !== old);
     old?.stop();
     // a new stream object, so every <video> showing it picks the new track up
@@ -222,7 +298,62 @@ export class MeetClient {
   }
   /** The id of the camera or microphone in use. */
   deviceOf(kind: 'audioinput' | 'videoinput') {
-    return (kind === 'audioinput' ? this.micTrack() : this.camTrack())?.getSettings().deviceId ?? '';
+    return (kind === 'audioinput' ? this.micTrack() : (this.rawCam ?? this.camTrack()))?.getSettings().deviceId ?? '';
+  }
+
+  /**
+   * Blur or replace the background (or { kind: 'none' }). False when it could not be switched on – the caller then tells
+   * the person (and, before joining, keeps the camera off: their room should not be seen by surprise). One change at a time.
+   */
+  setBackground(bg: Background): Promise<boolean> {
+    this.bgChain = this.bgChain.then(() => this.applyBackground(bg));
+    return this.bgChain;
+  }
+  private async applyBackground(bg: Background): Promise<boolean> {
+    if (this.done) return false;
+    if (bg.kind === 'none') {
+      this.bg = bg;
+      if (this.proc && this.rawCam) {
+        const raw = this.rawCam;
+        this.proc.stop();
+        this.proc = null;
+        this.rawCam = null;
+        this.swapVideo(raw);
+      }
+      this.on.change();
+      return true;
+    }
+    const raw = this.rawCam ?? this.camTrack();
+    if (!raw || !backgroundsSupported()) return false;
+    this.bgBusy = true;
+    this.on.change();
+    try {
+      const resolved = await resolveBackground(bg);
+      if (this.proc) await this.proc.setBackground(resolved);
+      else {
+        const proc = await processedTrack(raw, bg);
+        if (this.done) {
+          proc.stop();
+          return false;
+        }
+        proc.enabled = this.cam;
+        this.proc = proc;
+        this.rawCam = raw;
+        this.swapVideo(proc.track);
+      }
+      this.bg = bg;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      this.bgBusy = false;
+      this.on.change();
+    }
+  }
+  /** The camera picture in `local` and at everyone's end (not while the screen is shared – that comes back after). */
+  private swapVideo(track: MediaStreamTrack) {
+    this.local = new MediaStream([...this.local.getTracks().filter((t) => t.kind !== 'video'), track]);
+    if (!this.screenTrack) void this.setVideo(track);
   }
 
   raiseHand(up: boolean) {
@@ -384,6 +515,10 @@ export class MeetClient {
   private cleanup() {
     for (const id of [...this.conns.keys()]) this.drop(id);
     for (const t of this.local.getTracks()) t.stop();
+    this.proc?.stop();
+    this.proc = null;
+    this.rawCam?.stop();
+    this.rawCam = null;
     this.screenTrack?.stop();
     this.screenTrack = null;
   }

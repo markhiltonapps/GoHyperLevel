@@ -31,6 +31,8 @@ describe('app help ranking', () => {
     ['waiting room for guests', 'team-chat', 'Run the meeting as host: mute people, waiting room, lock, remove'],
     ['how to raise my hand in a video call', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['send a file during the video call', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
+    ['how do I blur my background in a video call', 'team-chat', 'Background: blur or replace your background (virtual background) in a video call'],
+    ['upload a background picture for meetings', 'team-chat', 'Background: blur or replace your background (virtual background) in a video call'],
     ['plan a video call with a customer next week', 'team-chat', 'Schedule a meeting'],
     ['log calls on the contact', 'telephony', 'Call log on the contact'],
     ['call a customer from the contact', 'telephony', 'Call log on the contact'],

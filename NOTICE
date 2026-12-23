@@ -42,6 +42,15 @@ repository or in the HyperLevel Docker image; each runs as its own service under
   builds and pushes the Zapier app (`npm install && npx zapier push`) and is not distributed here.
 
 ====================================================================================================
+Meeting backgrounds (web/src/meet/background.ts)
+====================================================================================================
+
+- MediaPipe Tasks Vision (@mediapipe/tasks-vision, its WebAssembly runtime copied into the web build at
+  /mediapipe/wasm/) – Copyright Google LLC, Apache License 2.0 (node_modules/@mediapipe/tasks-vision/LICENSE).
+- Selfie segmentation model (web/public/mediapipe/selfie_segmenter.tflite, from
+  https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/) – Google LLC, Apache License 2.0.
+
+====================================================================================================
 Android app (android/) – third-party libraries
 ====================================================================================================
 

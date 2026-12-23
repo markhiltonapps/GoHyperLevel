@@ -374,7 +374,9 @@ describe('transport, headers and request limits', () => {
     expect(r.headers.get('permissions-policy')).toMatch(/camera=\(self\)/);
     const shell = await fetch(`${h.base}/app/contacts`);
     expect(shell.headers.get('content-security-policy')).toMatch(/frame-ancestors 'none'/);
-    expect(shell.headers.get('content-security-policy')).toMatch(/script-src 'self';/);
+    // own scripts only; WebAssembly may compile (meeting backgrounds), never eval() or inline script
+    expect(shell.headers.get('content-security-policy')).toMatch(/script-src 'self' 'wasm-unsafe-eval';/);
+    expect(shell.headers.get('content-security-policy')).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);
     expect(shell.headers.get('x-frame-options')).toBe('DENY');
     expect(shell.headers.get('cross-origin-opener-policy')).toBe('same-origin');
     // A sibling folder that only shares the web folder's name prefix is not reachable.

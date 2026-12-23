@@ -102,7 +102,7 @@ Video meetings (a video call or video conference, like Zoom or Teams, built in) 
 
 Start a video meeting from any channel or direct message with the **Meeting** button at the top of the conversation. The meeting appears in the conversation as a card with a **Join** button, and members get the usual notification. Everyone who can read the conversation can join; the card shows how many people are in, and how long the meeting lasted once it is over.
 
-- **In the room:** camera, microphone and screen sharing (on computers), raise hand, reactions, a chat on the side where you can also share files, the people list, and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type. See [In the meeting](#in-the-meeting) and [Run the meeting as host](#host-controls).
+- **In the room:** camera, microphone and screen sharing (on computers), a blurred or picture background, raise hand, reactions, a chat on the side where you can also share files, the people list, and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type. See [In the meeting](#in-the-meeting) and [Run the meeting as host](#host-controls).
 - **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** under **⋯ (More) → Invite guests …**. Customers or partners open it, type their name and join, with no login. Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
 - **Ending:** *End for everyone* closes the room for all. A room nobody is in ends by itself after 10 minutes, and any room after 8 hours.
 - **Size and network:** up to 8 people. Video goes directly between the browsers (WebRTC) and is never recorded or stored; the server only introduces the browsers to each other. That works on most networks; some strict company networks need a TURN relay server (see below).
@@ -121,7 +121,7 @@ The buttons along the bottom of the meeting (on a phone they wrap into two rows)
 | Smiley | **Reactions** – 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 float up over your picture for everyone for a few seconds. |
 | Speech bubble | **Chat** – messages to everyone in the meeting. A red number shows unread messages. |
 | People | **People** – everyone in the room, who is muted, whose camera is off, raised hands, host and guests. |
-| ⋯ (More) | Camera, microphone and speaker choice, full screen, share a file, invite guests, end for everyone. |
+| ⋯ (More) | Background (blur or a picture behind you), camera, microphone and speaker choice, full screen, share a file, invite guests, end for everyone. |
 | Leave | Leave the meeting (it keeps running for the others). |
 
 **Send or share a file or document during the meeting (video call), step by step:**
@@ -139,6 +139,44 @@ Everyone in the meeting – guests included – sees it in the chat right away a
 **Choose a camera, microphone or speaker (headset, external webcam):** **⋯ (More) → Camera, microphone, speaker …**, pick the device. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
 
 **Full screen:** **⋯ (More) → Full screen**; press Esc or **⋯ → Exit full screen** to go back.
+
+<a id="backgrounds"></a>
+## Background: blur or replace your background (virtual background) in a video call
+
+Hide a messy room or show your company's picture behind you. The app finds you in the camera picture and blurs or swaps
+everything behind you. That happens **on your own device**: the others only ever receive the finished picture, never your
+real room, and nothing extra is uploaded.
+
+**Blur your background or pick a background picture, step by step:**
+
+1. Before joining: on the join screen, tap **Background: None** (under *With camera*). In a running meeting: **⋯ (More)** in
+   the bottom bar → **Background …**. On a phone the ⋯ is in the bottom bar too.
+2. You see your own camera with the background applied. Choose:
+   - **No background** – your normal camera picture.
+   - **Light blur** or **Strong blur** – your room is blurred, you stay sharp.
+   - A **picture**: the built-in ones (*Soft light*, *Ocean*, *Evening lights*, *Bookshelf*, *Slate*), your own, or your
+     **team's pictures**.
+3. Close the window. The choice is remembered on this device and used again in your next meeting – it is switched on
+   *before* anyone sees you. If it cannot be switched on, your camera starts off and a note says so.
+
+**Upload your own background picture (a logo wall, your office), step by step:**
+
+1. Open **Background …** as above and tap **Upload your own picture**. Pick a photo or image (JPG, PNG or WebP; large
+   photos are shrunk automatically).
+2. Team members: with **Save for the whole team** ticked (the default), the picture goes into **Team pictures** and everyone
+   in your sub-account can use it in their meetings – handy for a branded background. Untick it to keep the picture only
+   on this device. Guests' pictures always stay on their device.
+3. To remove a picture, hover over it (on a phone it is always visible) and tap the bin. A team picture can be deleted by
+   whoever uploaded it, or an admin. Up to 60 team pictures, and 6 of your own per device.
+
+**Good to know**
+
+- It works best with light in front of you and a calm background; hair and fast movement can look a little soft at the
+  edges.
+- It needs a current Chrome, Edge, Firefox or Safari, also on phones. The first time it loads a small helper (a few MB),
+  which takes a moment on a slow connection. On an older computer the video may get a little choppier with a background on;
+  then choose *No background*.
+- Switching to another camera under **⋯ → Camera, microphone, speaker** keeps your background.
 
 <a id="host-controls"></a>
 ## Run the meeting as host: mute people, waiting room, lock, remove

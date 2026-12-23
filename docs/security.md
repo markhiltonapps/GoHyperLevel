@@ -101,7 +101,8 @@ network (SSRF), app origin ↔ owner code (funnels are sandboxed).
   and comment rendering; `tests/xss.test.ts` and `tests/tenant-isolation.test.ts` cover the stored pages and channels.
 - Funnel and blog pages may carry the owner's custom code, so they are served with `Content-Security-Policy:
   sandbox …` (opaque origin: no cookies, no API access as the visitor).
-- CSP: the app shell `default-src 'self'; script-src 'self'; frame-ancestors 'none'…`; portals and help center
+- CSP: the app shell `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'…` (`wasm-unsafe-eval` lets
+  the page compile WebAssembly from its own origin – the meeting backgrounds; it allows no `eval()` or inline script); portals and help center
   `default-src 'none'` with exceptions; other server pages at least `object-src 'none'; base-uri 'self'`.
   Modules can add origins to the app CSP only as plain `https://`/`wss://` hosts (`app.services.cspExtra`).
 - SQL is always parameterised; identifiers come from code or strict allow-lists (`KEY_RE`).
