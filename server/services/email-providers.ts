@@ -96,7 +96,11 @@ export interface Outgoing {
   replyTo?: string;
   /** Extra headers such as List-Unsubscribe (RFC 8058). */
   headers?: Record<string, string>;
+  /** Files such as a meeting's calendar invite (.ics) or an invoice PDF; `encoding: 'base64'` when content is already base64. */
+  attachments?: { filename: string; content: string; contentType: string; encoding?: 'base64' }[];
 }
+
+const b64 = (a: { content: string; encoding?: 'base64' }) => (a.encoding === 'base64' ? a.content : Buffer.from(a.content, 'utf8').toString('base64'));
 
 const T = () => AbortSignal.timeout(20_000);
 const fromHeader = (name: string | undefined, email: string, encode = false) => {
@@ -157,7 +161,7 @@ export async function sendMail(p: MailProvider, c: MailCreds, m: Outgoing, fetch
       const r = await fetcher('https://api.resend.com/emails', {
         method: 'POST',
         headers: { ...json, authorization: `Bearer ${c.secrets.api_key}` },
-        body: JSON.stringify({ from: fromHeader(m.fromName, m.fromEmail), to: [m.to], subject: m.subject, html: m.html, text: m.text, ...(m.replyTo ? { reply_to: m.replyTo } : {}), ...(m.headers ? { headers: m.headers } : {}) }),
+        body: JSON.stringify({ from: fromHeader(m.fromName, m.fromEmail), to: [m.to], subject: m.subject, html: m.html, text: m.text, ...(m.replyTo ? { reply_to: m.replyTo } : {}), ...(m.headers ? { headers: m.headers } : {}), ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: b64(a), content_type: a.contentType })) } : {}) }),
         signal: T(),
       });
       const j = await readJson(r, 'Resend');
@@ -167,7 +171,7 @@ export async function sendMail(p: MailProvider, c: MailCreds, m: Outgoing, fetch
       const r = await fetcher('https://api.postmarkapp.com/email', {
         method: 'POST',
         headers: { ...json, 'x-postmark-server-token': c.secrets.server_token },
-        body: JSON.stringify({ From: fromHeader(m.fromName, m.fromEmail), To: m.to, Subject: m.subject, HtmlBody: m.html, TextBody: m.text, ReplyTo: m.replyTo || undefined, MessageStream: c.config.message_stream || 'outbound', ...(m.headers ? { Headers: Object.entries(m.headers).map(([Name, Value]) => ({ Name, Value })) } : {}) }),
+        body: JSON.stringify({ From: fromHeader(m.fromName, m.fromEmail), To: m.to, Subject: m.subject, HtmlBody: m.html, TextBody: m.text, ReplyTo: m.replyTo || undefined, MessageStream: c.config.message_stream || 'outbound', ...(m.headers ? { Headers: Object.entries(m.headers).map(([Name, Value]) => ({ Name, Value })) } : {}), ...(m.attachments?.length ? { Attachments: m.attachments.map((a) => ({ Name: a.filename, Content: b64(a), ContentType: a.contentType })) } : {}) }),
         signal: T(),
       });
       const j = await readJson(r, 'Postmark', (x) => x?.Message);
@@ -189,7 +193,7 @@ export async function sendMail(p: MailProvider, c: MailCreds, m: Outgoing, fetch
       const r = await fetcher('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: { ...json, 'api-key': c.secrets.api_key },
-        body: JSON.stringify({ sender: { email: m.fromEmail, ...(m.fromName ? { name: m.fromName } : {}) }, to: [{ email: m.to }], subject: m.subject, htmlContent: m.html, textContent: m.text, ...(m.replyTo ? { replyTo: { email: m.replyTo } } : {}), ...(m.headers ? { headers: m.headers } : {}) }),
+        body: JSON.stringify({ sender: { email: m.fromEmail, ...(m.fromName ? { name: m.fromName } : {}) }, to: [{ email: m.to }], subject: m.subject, htmlContent: m.html, textContent: m.text, ...(m.replyTo ? { replyTo: { email: m.replyTo } } : {}), ...(m.headers ? { headers: m.headers } : {}), ...(m.attachments?.length ? { attachment: m.attachments.map((a) => ({ name: a.filename, content: b64(a) })) } : {}) }),
         signal: T(),
       });
       const j = await readJson(r, 'Brevo');

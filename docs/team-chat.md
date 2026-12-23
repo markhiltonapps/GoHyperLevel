@@ -260,8 +260,8 @@ real room, and nothing extra is uploaded.
 
 **Upload your own background picture (a logo wall, your office), step by step:**
 
-1. Open **Background …** as above and tap **Upload your own picture**. Pick a photo or image (JPG, PNG or WebP; large
-   photos are shrunk automatically).
+1. Open **Background …** as above and tap **Upload your own picture or video**. Pick a photo or image (JPG, PNG or WebP;
+   large photos are shrunk automatically) – or a [moving background](#moving-backgrounds) (a short MP4 video or an animated GIF).
 2. Team members: with **Save for the whole team** ticked (the default), the picture goes into **Team pictures** and everyone
    in your sub-account can use it in their meetings – handy for a branded background. Untick it to keep the picture only
    on this device. Guests' pictures always stay on their device.
@@ -276,6 +276,25 @@ real room, and nothing extra is uploaded.
   which takes a moment on a slow connection. On an older computer the video may get a little choppier with a background on;
   then choose *No background*.
 - Switching to another camera under **⋯ → Camera, microphone, video quality** keeps your background.
+
+<a id="moving-backgrounds"></a>
+### Moving background: a video (MP4) or animated GIF behind you
+
+A background can move: a short video loop – an office with trees swaying outside the window, a city view, a slow brand
+animation – or an animated GIF plays on a repeat behind you, just like a still picture.
+
+**Add a moving background (video background), step by step:**
+
+1. In a meeting: **⋯ (More)** → **Background …** (or **Background: None** on the join screen).
+2. Tap **Upload your own picture or video** and pick a short video (**MP4**, also WebM or MOV) or an **animated GIF**, up to
+   **15 MB**. 5–10 seconds that loop smoothly work best; it plays without sound.
+3. Team members: leave **Save for the whole team** ticked – the video goes into **Team pictures** (marked with a small film
+   icon) and everyone in your sub-account can pick it, also in later meetings. Without the tick (and for guests) it is
+   used **for this meeting only**, because a video is too big to keep on the device.
+4. It is switched on right away; pick it again any time from **Team pictures**. Delete it with the bin like a picture.
+
+Good to know: a video background needs a little more computer power than a still picture – if your video gets choppy, pick
+a still picture. Animated GIFs move in Chrome, Edge and Firefox; Safari shows their first frame.
 
 <a id="host-controls"></a>
 ## Run the meeting as host: mute people, waiting room, lock, remove
@@ -342,6 +361,8 @@ Plan a video meeting or video call for later – tomorrow, next week, any day an
 - **Cancel meeting** on the card calls it off; invited guests get a cancellation email. A planned meeting nobody joins ends by itself half an hour after its planned end and shows *Did not take place*.
 
 Times are entered in your device's time zone; the emails show them in the sub-account's time zone. Up to 20 guests by email, up to one year ahead.
+
+The invitation emails only go out once **email sending is set up** for the sub-account ([set up email sending, step by step](channels.md#email-setup)). If it is not, scheduling still works, but the app says *the invitations were not sent* – then send the guest link yourself (**⋯ → Invite guests …** in the meeting).
 
 ## Notifications
 

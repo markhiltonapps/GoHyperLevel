@@ -34,7 +34,10 @@ export function ScheduleMeeting({ channelId, onClose, onDone }: { channelId: str
     const r = await act(() => api.post(`/api/team-chat/channels/${channelId}/meetings/schedule`, { title: title.trim(), at: at.toISOString(), duration_min: Number(length), invite }));
     setBusy(false);
     if (!r) return;
-    toast(invite.trim() ? t('Geplant – die Gäste haben eine Einladung per E-Mail.') : t('Geplant – die Besprechung steht im Chat.'));
+    const mail = (r as { mail?: { sent: number; logged: number; failed: number } }).mail;
+    if (mail?.logged) toast(t('Geplant – aber die Einladungen gingen nicht raus: Für dieses Unterkonto ist noch kein E-Mail-Versand eingerichtet (Einstellungen → E-Mail & SMS). Schick den Gäste-Link so lange selbst.'));
+    else if (mail?.failed) toast(t('Geplant – aber {n} Einladung(en) konnte der E-Mail-Anbieter nicht senden. Prüfe Einstellungen → E-Mail & SMS → Verbindung testen.', { n: mail.failed }));
+    else toast(invite.trim() ? t('Geplant – die Gäste haben eine Einladung per E-Mail.') : t('Geplant – die Besprechung steht im Chat.'));
     onDone?.();
     onClose();
   };

@@ -78,7 +78,8 @@ export async function listDevices(): Promise<{ cams: MediaDeviceInfo[]; mics: Me
 export const canPickSpeaker = () => typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
 
 // --- backgrounds (web/src/meet/background.ts, loaded only when one is chosen) -----------------------------------------
-export type Background = { kind: 'none' } | { kind: 'blur'; strength: 'light' | 'strong' } | { kind: 'image'; id: string; url: string };
+/** `motion`: a moving background – a short video loop or an animated GIF (background.ts plays it behind you). */
+export type Background = { kind: 'none' } | { kind: 'blur'; strength: 'light' | 'strong' } | { kind: 'image'; id: string; url: string; motion?: 'video' | 'gif' | null };
 type Processor = import('./background').BackgroundProcessor;
 const BG_KEY = 'pghl.meet.bg';
 const BGS_KEY = 'pghl.meet.bgs';
@@ -90,7 +91,8 @@ export function savedBackground(): Background {
   try {
     const b = JSON.parse(localStorage.getItem(BG_KEY) || 'null');
     if (b?.kind === 'blur' && (b.strength === 'light' || b.strength === 'strong')) return b;
-    if (b?.kind === 'image' && typeof b.id === 'string' && typeof b.url === 'string') return b;
+    // a video kept only for one meeting (blob:) is gone after a reload
+    if (b?.kind === 'image' && typeof b.id === 'string' && typeof b.url === 'string' && !b.url.startsWith('blob:')) return b;
   } catch {
     /* none */
   }
@@ -104,7 +106,7 @@ export function saveBackground(b: Background) {
   }
 }
 /** Pictures uploaded on this device only (guests; team members can also keep one private). At most 6. */
-export type OwnBackground = { id: string; name: string; url: string };
+export type OwnBackground = { id: string; name: string; url: string; motion?: 'video' | 'gif' | null };
 export const OWN_MAX = 6;
 export function ownBackgrounds(): OwnBackground[] {
   try {

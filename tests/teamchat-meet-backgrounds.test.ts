@@ -65,5 +65,28 @@ describe('meeting backgrounds', () => {
     expect((await maria('POST', '/api/team-chat/backgrounds', { name: 'x', data: 'data:image/svg+xml;base64,PHN2Zy8+' })).status).toBe(400);
     expect((await maria('POST', '/api/team-chat/backgrounds', { name: 'x', data: 'data:image/png;base64,' + Buffer.from('<html>').toString('base64') })).status).toBe(400);
     expect((await maria('POST', '/api/team-chat/backgrounds', { name: 'x', data: 'not a picture' })).status).toBe(400);
+    // a "video" that is really a web page
+    expect((await maria('POST', '/api/team-chat/backgrounds', { name: 'x', data: 'data:video/mp4;base64,' + Buffer.from('<html><script>').toString('base64') })).status).toBe(400);
+  });
+
+  it('takes moving backgrounds: a short MP4 loop (streamed in parts) or an animated GIF', async () => {
+    // the start of an MP4 file: a box called ftyp
+    const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypisom'), Buffer.alloc(4000, 1)]);
+    const up = await maria('POST', '/api/team-chat/backgrounds', { name: 'office loop.mp4', data: 'data:video/mp4;base64,' + mp4.toString('base64') });
+    expect(up.status).toBe(200);
+    expect(up.data).toMatchObject({ name: 'office loop', motion: 'video' });
+    const whole = await fetch(t.base + up.data.url, { headers: { cookie: maria.cookie() } });
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get('content-type')).toBe('video/mp4');
+    expect(whole.headers.get('accept-ranges')).toBe('bytes');
+    expect(Buffer.from(await whole.arrayBuffer()).equals(mp4)).toBe(true);
+    const part = await fetch(t.base + up.data.url, { headers: { cookie: maria.cookie(), range: 'bytes=0-99' } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get('content-range')).toBe(`bytes 0-99/${mp4.length}`);
+    expect((await part.arrayBuffer()).byteLength).toBe(100);
+
+    const gif = await maria('POST', '/api/team-chat/backgrounds', { name: 'waves.gif', data: 'data:image/gif;base64,' + Buffer.from('GIF89a' + 'x'.repeat(40)).toString('base64') });
+    expect(gif.data).toMatchObject({ name: 'waves', motion: 'gif' });
+    expect((await maria('GET', '/api/team-chat/backgrounds')).data.items.find((b: any) => b.name === 'waves').motion).toBe('gif');
   });
 });

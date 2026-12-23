@@ -8,6 +8,9 @@ import { openSecret, sealSecret } from '../modules/mail-sync.js';
 import { getContact, logActivity, upsertContact, type Contact } from './contacts.js';
 import { getOrCreateConversation } from './messaging.js';
 import { inboundGate } from './inbound-gate.js';
+import { installContentLang } from '../i18n/content-lang.js';
+import { errorText } from '../i18n/errors-en.js';
+import { errorTextEs } from '../i18n/errors-es.js';
 
 /**
  * Shared plumbing for the extra channels (Telegram, Discord, Slack, email/SMS providers, push to
@@ -459,4 +462,17 @@ export async function serveMedia(fetcher: FetchLike, url: string, opts: { allowH
     headers: { 'content-type': inline ? type : 'application/octet-stream', 'content-disposition': `${inline ? 'inline' : 'attachment'}; filename="${filename}"`, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' },
     body: buf,
   };
+}
+
+type ProviderField = { key: string; label: string; hint?: string; optional?: boolean; options?: [string, string][]; pattern?: RegExp };
+
+/**
+ * A provider's form fields and webhook check text for the settings card, in the web app's language (header x-pghl-lang,
+ * same dictionaries as the error texts: server/i18n/errors-en.ts, errors-es.ts). The patterns stay on the server.
+ */
+export function providerForm(ctx: { req: { headers: Record<string, unknown> } }, spec: { secrets: ProviderField[]; config: ProviderField[]; signed: string }) {
+  const lang = String(ctx.req.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
+  const tr = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : (s: string) => s;
+  const field = ({ pattern: _p, ...f }: ProviderField) => ({ ...f, label: tr(f.label), ...(f.hint ? { hint: tr(f.hint) } : {}), ...(f.options ? { options: f.options.map(([v, l]) => [v, tr(l)] as [string, string]) } : {}) });
+  return { fields: { secrets: spec.secrets.map(field), config: spec.config.map(field) }, signed: tr(spec.signed) };
 }

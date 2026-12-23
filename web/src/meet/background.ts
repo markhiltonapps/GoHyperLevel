@@ -55,6 +55,51 @@ function cover(ctx: CanvasRenderingContext2D, src: CanvasImageSource & { width?:
   ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }
 
+/** A short video that loops silently behind you (same origin; the team's background files). */
+async function loadLoop(url: string): Promise<HTMLVideoElement> {
+  const v = document.createElement('video');
+  v.muted = true;
+  v.loop = true;
+  v.playsInline = true;
+  v.preload = 'auto';
+  v.src = url;
+  await new Promise<void>((ok, fail) => {
+    v.oncanplay = () => ok();
+    v.onerror = () => fail(new Error('video'));
+  });
+  await v.play().catch(() => undefined);
+  return v;
+}
+
+/**
+ * The frames of an animated GIF, each with the time it ends (ImageDecoder: Chrome, Edge, Firefox). Without it – or for a GIF
+ * that does not move – the caller falls back to the still picture.
+ */
+async function loadGif(url: string): Promise<{ frames: { bitmap: ImageBitmap; until: number }[]; total: number } | null> {
+  const Dec = (globalThis as unknown as { ImageDecoder?: new (o: { data: ReadableStream<Uint8Array> | ArrayBuffer; type: string }) => { tracks: { ready: Promise<void>; selectedTrack: { frameCount: number } | null }; decode: (o: { frameIndex: number }) => Promise<{ image: VideoFrame }>; close: () => void } }).ImageDecoder;
+  if (!Dec) return null;
+  const data = await (await fetch(url)).arrayBuffer();
+  const dec = new Dec({ data, type: 'image/gif' });
+  try {
+    await dec.tracks.ready;
+    const count = Math.min(dec.tracks.selectedTrack?.frameCount ?? 0, 600);
+    if (count < 2) return null;
+    const frames: { bitmap: ImageBitmap; until: number }[] = [];
+    let at = 0;
+    for (let i = 0; i < count; i++) {
+      const { image } = await dec.decode({ frameIndex: i });
+      // browsers treat very short GIF delays as 100 ms
+      const ms = image.duration && image.duration >= 20_000 ? image.duration / 1000 : 100;
+      at += ms;
+      frames.push({ bitmap: await createImageBitmap(image), until: at });
+      image.close();
+    }
+    return { frames, total: at };
+  } finally {
+    dec.close();
+  }
+}
+
 /** The work size of the segmentation: small is fast, the mask is stretched (smoothly) to the full picture. */
 const SEG_W = 320;
 
@@ -71,6 +116,9 @@ export class BackgroundProcessor {
   private bctx: CanvasRenderingContext2D;
   private maskData: ImageData | null = null;
   private image: HTMLImageElement | null = null;
+  /** a moving background: a looping video, or the frames of an animated GIF */
+  private motionVideo: HTMLVideoElement | null = null;
+  private gif: { frames: { bitmap: ImageBitmap; until: number }[]; total: number } | null = null;
   private ticker: Worker | null = null;
   private busy = false;
   private stopped = false;
@@ -130,8 +178,36 @@ export class BackgroundProcessor {
   }
 
   async setBackground(bg: Background) {
-    this.image = bg.kind === 'image' ? await loadImage(bg.url) : null;
+    const motion = bg.kind === 'image' ? bg.motion : null;
+    const video = motion === 'video' && bg.kind === 'image' ? await loadLoop(bg.url) : null;
+    const gif = motion === 'gif' && bg.kind === 'image' ? await loadGif(bg.url).catch(() => null) : null;
+    const image = bg.kind === 'image' && !video && !gif ? await loadImage(bg.url) : null;
+    this.dropMotion();
+    this.motionVideo = video;
+    this.gif = gif;
+    this.image = image;
     this.bg = bg;
+  }
+
+  private dropMotion() {
+    if (this.motionVideo) {
+      this.motionVideo.pause();
+      this.motionVideo.removeAttribute('src');
+      this.motionVideo.load();
+    }
+    this.gif?.frames.forEach((f) => f.bitmap.close());
+    this.motionVideo = null;
+    this.gif = null;
+  }
+
+  /** The picture behind you right now: the current frame of a moving background, or the still picture. */
+  private backdrop(): CanvasImageSource | null {
+    if (this.motionVideo && this.motionVideo.readyState >= 2) return this.motionVideo;
+    if (this.gif) {
+      const t = performance.now() % this.gif.total;
+      return (this.gif.frames.find((f) => t < f.until) ?? this.gif.frames[this.gif.frames.length - 1]).bitmap;
+    }
+    return this.image;
   }
 
   set enabled(on: boolean) {
@@ -207,7 +283,8 @@ export class BackgroundProcessor {
     ctx.drawImage(this.mask, 0, 0, W, H);
     // and paint the background behind
     ctx.globalCompositeOperation = 'destination-over';
-    if (this.bg.kind === 'image' && this.image) cover(ctx, this.image, W, H);
+    const back = this.bg.kind === 'image' ? this.backdrop() : null;
+    if (back) cover(ctx, back as HTMLImageElement, W, H);
     else if (this.bg.kind === 'blur') this.blurred(this.bg.strength === 'strong' ? 18 : 8);
     else ctx.drawImage(this.video, 0, 0, W, H);
     ctx.restore();
@@ -244,5 +321,6 @@ export class BackgroundProcessor {
     this.ticker?.terminate();
     this.track.stop();
     this.video.srcObject = null;
+    this.dropMotion();
   }
 }

@@ -63,6 +63,49 @@ NeatoOS checks `X-Slack-Signature` (HMAC-SHA256 with the signing secret, max. 5 
 
 ## Email providers
 
+<a id="email-setup"></a>
+### Set up email sending (Resend), step by step – so invitations, reminders and messages really go out
+
+Until email sending is set up, NeatoOS only **saves** emails (provider *Only save (test, nothing is sent)*): meeting invitations,
+appointment reminders, campaigns and replies to customers do not arrive. When you schedule a meeting with guests, the app
+then says *the invitations were not sent*. Setting up a sender takes about 10 minutes and is done **once per sub-account**.
+
+**What you need:** an account at **Resend** (resend.com, free for 3,000 emails a month) and a domain you own whose DNS you
+can change (for example `mail.yourcompany.com` – a subdomain keeps your normal mailbox untouched).
+
+**Step 1 – verify your domain at Resend** (skip if it already shows *Verified*):
+
+1. Sign in at resend.com → **Domains** → **Add Domain**. Type a subdomain such as `mail.yourcompany.com`, region *us-east-1*.
+2. Resend shows 3–4 DNS records (MX, TXT for SPF, TXT for DKIM). Add each one at your domain host (GoDaddy, Cloudflare,
+   Namecheap …) exactly as shown.
+3. Back at Resend, click **Verify DNS Records**. After a few minutes (sometimes up to an hour) the domain shows **Verified**.
+
+**Step 2 – create an API key:**
+
+1. At Resend → **API Keys** → **Create API Key**. Name it `NeatoOS`, permission **Sending access**, domain: your verified domain.
+2. Click **Add** and **copy the key** (it starts with `re_`). It is shown only once.
+
+**Step 3 – enter it in NeatoOS:**
+
+1. In NeatoOS pick the **sub-account** at the top left (each sub-account has its own sender).
+2. Open **Settings** (gear) → **Email & SMS** (on a phone: bottom bar → **More** → **Settings** → **Email & SMS**).
+3. In the **Sending email** card set **Provider** to **Resend (API)**.
+4. Paste the key into **API key**. **Sender name**: your company name. **Sender e-mail (verified with the provider)**: an address
+   on the verified domain, e.g. `meetings@mail.yourcompany.com`. **Reply to (optional)**: the mailbox where answers should land,
+   e.g. your normal `you@yourcompany.com`.
+5. Click **Save & activate**, then **Test connection** – it must say the connection works.
+6. Further down, under **Send test**, type your own email address and click **Send test**. The test mail arrives within a
+   minute (check spam the first time).
+
+**Step 4 (optional, recommended) – delivery reports:** after saving, the card shows a **webhook address**. At Resend →
+**Webhooks** → **Add Endpoint**: paste that address, tick `email.sent`, `email.delivered`, `email.bounced`,
+`email.complained`, `email.delivery_delayed`, `email.failed`, save, then copy the **Signing Secret** (`whsec_…`) into
+**Webhook signing secret (optional)** in NeatoOS and click **Save & activate** again. Now messages show *delivered* or *bounced*.
+
+Then every email from that sub-account goes out through Resend: meeting invitations (with the calendar file), reminders,
+campaigns, workflows and inbox replies. Prefer your own mailbox? Choose **SMTP (your own mailbox)** or **Connected mailbox
+(Gmail / Outlook)** as the provider instead.
+
 Choose the provider under **Settings → E-Mail & SMS → E-Mail-Versand → Anbieter**. The panel asks for the credentials, the sender (must be verified at the provider) and shows the **webhook address** of this sub-account (`https://<domain>/hooks/mail/<provider>/<locationId>/<key>`). *Speichern & aktivieren* makes it the sender for everything (inbox, campaigns, workflows, notifications); *Verbindung testen* makes a harmless read call.
 
 Delivery reports update the message status: *zugestellt*, *unzustellbar* (hard bounce), *als Spam gemeldet*; soft bounces only add a note. A **hard bounce or a complaint switches the contact to „Nicht stören“** and fires the workflow triggers **„E-Mail unzustellbar (Bounce)“** / **„E-Mail als Spam gemeldet“**. Unsubscribes recorded by the provider also set „Nicht stören“.

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -11,6 +11,7 @@ import { id as newId, now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { icsFeed } from '../services/ical.js';
 import { findSiteLogo, siteUrl } from '../services/site-logo.js';
+import { parseRange } from '../services/webinar-video.js';
 import { deliverEmail } from '../services/messaging.js';
 import { filePath, loadChannel, messageOut, postMessage, publish, saveFile, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
 import { notifyMessage } from '../services/teamchat-notify.js';
@@ -77,6 +78,17 @@ export interface MeetApi {
 /** The team's own meeting backgrounds: how many, and how large each. */
 export const BG_MAX = 60;
 const BG_BYTES = 3 * 1024 * 1024;
+/** A moving background: a short MP4/WebM loop or an animated GIF. */
+const BG_MOTION_BYTES = 15 * 1024 * 1024;
+const BG_TYPES: Record<string, { ext: string; motion?: 'video' | 'gif'; ok: (b: Buffer) => boolean }> = {
+  'image/jpeg': { ext: 'jpg', ok: (b) => contentMatches('image/jpeg', b) },
+  'image/png': { ext: 'png', ok: (b) => contentMatches('image/png', b) },
+  'image/webp': { ext: 'webp', ok: (b) => contentMatches('image/webp', b) },
+  'image/gif': { ext: 'gif', motion: 'gif', ok: (b) => contentMatches('image/gif', b) },
+  // an MP4/MOV container starts with a box called ftyp; WebM with the EBML magic number
+  'video/mp4': { ext: 'mp4', motion: 'video', ok: (b) => b.subarray(4, 8).toString('latin1') === 'ftyp' },
+  'video/webm': { ext: 'webm', motion: 'video', ok: (b) => b.length > 4 && b.readUInt32BE(0) === 0x1a45dfa3 },
+};
 const TICKET_MS = 60_000;
 /** An empty room ends by itself after this long. */
 const EMPTY_MS = 10 * 60_000;
@@ -296,11 +308,15 @@ export const teamchatMeetModule: Module = {
       icsFeed(m.title, [{ id: `meet-${m.id}`, start_at: new Date(m.scheduled_at ?? m.started_at).toISOString(), end_at: new Date(Date.parse(m.scheduled_at ?? m.started_at) + (m.duration_min ?? 30) * 60_000).toISOString(), title: m.title, description: joinUrl, status: m.ended_at && !m.opened_at ? 'cancelled' : 'confirmed' }]);
     const guestUrl = (m: Meeting) => `${app.baseUrl()}/app/join/${m.guest_token}`;
 
-    /** Invitation (or cancellation) for the guests invited by e-mail, with the calendar file. */
+    /**
+     * Invitation (or cancellation) for the guests invited by e-mail, with the calendar file. Says how many really went out:
+     * `logged` = no e-mail sending is set up for the sub-account (Settings → Email & SMS), `failed` = the provider refused.
+     */
     const mailInvitees = async (m: Meeting, cancelled = false) => {
+      const res = { sent: 0, logged: 0, failed: 0 };
       const to = JSON.parse(m.invitees || '[]') as string[];
       const loc = m.location_id ? app.location(m.location_id) : null;
-      if (!to.length || !loc) return;
+      if (!to.length || !loc) return res;
       const lang = contentLang(app, m.location_id);
       const when = whenText(m, lang);
       const L = MAIL[lang] ?? MAIL.en;
@@ -308,8 +324,15 @@ export const teamchatMeetModule: Module = {
       const body = cancelled ? L.cancelBody(m.started_by_name, loc.name, m.title, when) : L.body(m.started_by_name, loc.name, m.title, when, guestUrl(m));
       const ics = icsOf(m, guestUrl(m)).replace('METHOD:PUBLISH', cancelled ? 'METHOD:CANCEL' : 'METHOD:REQUEST');
       for (const email of to) {
-        await deliverEmail(loc as any, { to: email, subject: subject.slice(0, 200), text: body, html: body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>'), attachments: [{ filename: 'meeting.ics', content: ics, contentType: 'text/calendar; charset=utf-8' }] }).catch(() => undefined);
+        await deliverEmail(loc as any, { to: email, subject: subject.slice(0, 200), text: body, html: body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>'), attachments: [{ filename: 'meeting.ics', content: ics, contentType: 'text/calendar; charset=utf-8' }] }).then(
+          (r) => (r.status === 'logged' ? res.logged++ : res.sent++),
+          (e) => {
+            res.failed++;
+            console.warn(`meeting invitation to a guest failed: ${(e as Error).message}`);
+          },
+        );
       }
+      return res;
     };
 
     // --- team members --------------------------------------------------------------------------------------------
@@ -384,8 +407,8 @@ export const teamchatMeetModule: Module = {
       const posted = postMessage(app, ctx, ch, { body: `📅 ${m.title} – ${whenText(m, lang)}`, meta: { meeting: { id: m.id, title: m.title, ended_at: null, scheduled_at: start, duration_min: duration, started_by: m.started_by } }, raw: true });
       db.run('UPDATE teamchat_meetings SET message_id = ? WHERE id = ?', posted.row.id, m.id);
       notifyMessage(app, ctx, ch, posted.row, posted.mentioned);
-      await mailInvitees(m);
-      return out(ctx, { ...m, message_id: posted.row.id }, role);
+      const mail = await mailInvitees(m);
+      return { ...out(ctx, { ...m, message_id: posted.row.id }, role), mail };
     });
 
     /** Call off a planned meeting nobody has joined yet (the guests get a cancellation). */
@@ -737,17 +760,18 @@ export const teamchatMeetModule: Module = {
     });
 
     // --- the team's meeting backgrounds ----------------------------------------------------------------------------------
-    // Pictures to put behind you in a video call, shared by everyone in the sub-account. The blur and the cut-out happen in
-    // the browser (web/src/meet/background.ts); the server only keeps the pictures.
+    // Pictures to put behind you in a video call, shared by everyone in the sub-account – still pictures, or moving ones (a short
+    // MP4/WebM loop or an animated GIF). The blur and the cut-out happen in the browser (web/src/meet/background.ts); the server
+    // only keeps the files.
     type Bg = { id: string; location_id: string | null; name: string; file: string; mime: string; size: number; uploaded_by: string; uploaded_by_name: string; created_at: string };
     const bgDir = join(app.config.dataDir, 'meet-backgrounds');
-    const bgOut = (ctx: Ctx, b: Bg) => ({ id: b.id, name: b.name, url: `/api/team-chat/backgrounds/${b.id}/file?locationId=${encodeURIComponent(ctx.locationId ?? '')}`, by: b.uploaded_by_name, mine: b.uploaded_by === ctx.user?.id, can_delete: b.uploaded_by === ctx.user?.id || ctx.user?.role === 'admin', created_at: b.created_at });
+    const bgOut = (ctx: Ctx, b: Bg) => ({ id: b.id, name: b.name, url: `/api/team-chat/backgrounds/${b.id}/file?locationId=${encodeURIComponent(ctx.locationId ?? '')}`, by: b.uploaded_by_name, mine: b.uploaded_by === ctx.user?.id, can_delete: b.uploaded_by === ctx.user?.id || ctx.user?.role === 'admin', created_at: b.created_at, motion: BG_TYPES[b.mime]?.motion ?? null });
     const bgOf = (ctx: Ctx, id: string) => {
       const b = db.get<Bg>('SELECT * FROM teamchat_meet_backgrounds WHERE id = ? AND location_id IS ?', String(id), ctx.locationId ?? null);
       if (!b) throw notFound('Hintergrund nicht gefunden');
       return b;
     };
-    app.services.bodyLimits = [...(app.services.bodyLimits ?? []), { match: (method: string, path: string) => method === 'POST' && path === '/api/team-chat/backgrounds', bytes: 5 * 1024 * 1024 }];
+    app.services.bodyLimits = [...(app.services.bodyLimits ?? []), { match: (method: string, path: string) => method === 'POST' && path === '/api/team-chat/backgrounds', bytes: 21 * 1024 * 1024 }];
     router.get('/api/team-chat/backgrounds', 'location', (ctx) => ({
       items: db.all<Bg>('SELECT * FROM teamchat_meet_backgrounds WHERE location_id IS ? ORDER BY created_at DESC', ctx.locationId ?? null).map((b) => bgOut(ctx, b)),
     }));
@@ -755,15 +779,17 @@ export const teamchatMeetModule: Module = {
       if (!ctx.user) throw bad('Nur mit Login.');
       const loc = ctx.locationId ?? null;
       if ((db.get<{ n: number }>('SELECT COUNT(*) AS n FROM teamchat_meet_backgrounds WHERE location_id IS ?', loc)?.n ?? 0) >= BG_MAX) throw bad('Höchstens 60 Hintergründe – lösche zuerst einen.');
-      const name = String(ctx.body?.name ?? '').replace(/[\\/\u0000-\u001f]+/g, '_').replace(/\.(jpe?g|png|webp)$/i, '').trim().slice(0, 80) || 'Hintergrund';
-      const mm = String(ctx.body?.data ?? '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
-      if (!mm) throw bad('Erlaubt sind Bilder als JPG, PNG oder WebP.');
+      const name = String(ctx.body?.name ?? '').replace(/[\\/\u0000-\u001f]+/g, '_').replace(/\.(jpe?g|png|webp|gif|mp4|m4v|mov|webm)$/i, '').trim().slice(0, 80) || 'Hintergrund';
+      const mm = String(ctx.body?.data ?? '').match(/^data:((?:image|video)\/[\w.+-]+);base64,(.+)$/);
+      const type = mm ? BG_TYPES[mm[1]] : undefined;
+      if (!mm || !type) throw bad('Erlaubt sind Bilder (JPG, PNG, WebP), animierte GIFs und kurze Videos (MP4, WebM).');
       const buf = Buffer.from(mm[2], 'base64');
-      if (!buf.length || !contentMatches(mm[1], buf)) throw bad('Dateiinhalt passt nicht zum Dateityp');
-      if (buf.length > BG_BYTES) throw bad('Bild größer als 3 MB');
+      if (!buf.length || !type.ok(buf)) throw bad('Dateiinhalt passt nicht zum Dateityp');
+      if (!type.motion && buf.length > BG_BYTES) throw bad('Bild größer als 3 MB');
+      if (type.motion && buf.length > BG_MOTION_BYTES) throw bad('Video oder GIF größer als 15 MB – bitte kürzer oder kleiner speichern.');
       mkdirSync(bgDir, { recursive: true });
       const id = newId();
-      const file = `${id}.${mm[1] === 'image/jpeg' ? 'jpg' : mm[1].slice(6)}`;
+      const file = `${id}.${type.ext}`;
       writeFileSync(join(bgDir, file), buf);
       const b: Bg = { id, location_id: loc, name, file, mime: mm[1], size: buf.length, uploaded_by: ctx.user.id, uploaded_by_name: ctx.user.name ?? '', created_at: now() };
       db.insert('teamchat_meet_backgrounds', b);
@@ -781,12 +807,16 @@ export const teamchatMeetModule: Module = {
       const b = bgOf(ctx, ctx.params.id);
       const p = join(bgDir, b.file);
       if (!existsSync(p)) throw notFound('Hintergrund nicht gefunden');
-      return {
-        __raw: true,
-        status: 200,
-        headers: { 'content-type': b.mime, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" },
-        body: readFileSync(p),
-      };
+      const headers: Record<string, string> = { 'content-type': b.mime, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" };
+      if (BG_TYPES[b.mime]?.motion !== 'video') return { __raw: true, status: 200, headers, body: readFileSync(p) };
+      // videos in parts (Range), as Safari asks for them
+      const size = statSync(p).size;
+      headers['accept-ranges'] = 'bytes';
+      const wanted = ctx.req.headers.range;
+      const range = parseRange(wanted, size);
+      if (wanted && !range) return { __raw: true, status: 416, headers: { ...headers, 'content-range': `bytes */${size}` }, body: '' };
+      if (range) return { __raw: true, status: 206, headers: { ...headers, 'content-range': `bytes ${range.start}-${range.end}/${size}`, 'content-length': String(range.end - range.start + 1) }, body: createReadStream(p, range) };
+      return { __raw: true, status: 200, headers: { ...headers, 'content-length': String(size) }, body: createReadStream(p) };
     });
 
     const api: MeetApi = {

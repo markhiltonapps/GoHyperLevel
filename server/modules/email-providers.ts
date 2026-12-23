@@ -1,6 +1,6 @@
 import type { App, LocationRow, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
-import { applyDelivery, channelFetch, deleteAccount, firstSeen, forgetSeen, getAccount, header, noteError, noteWebhook, safeEqual, saveAccount, secretsSet, type ChannelAccount } from '../services/channel-kit.js';
+import { applyDelivery, channelFetch, deleteAccount, firstSeen, forgetSeen, getAccount, header, noteError, noteWebhook, safeEqual, saveAccount, secretsSet, providerForm, type ChannelAccount } from '../services/channel-kit.js';
 import { MAIL_PROVIDERS, isMailProvider, parseBrevo, parseMailgun, parseMultipart, parsePostmark, parseResend, parseSesMessage, sendMail, testMail, verifyMailgun, verifySns, verifySvix, isSnsHost, type MailProvider, type MailWebhook } from '../services/email-providers.js';
 import { receiveMessage, type OutMail } from '../services/messaging.js';
 
@@ -39,7 +39,7 @@ export const emailProvidersModule: Module = {
     };
     const hookUrl = (p: MailProvider, a: ChannelAccount | undefined, loc: string) => (a ? `${app.baseUrl()}/hooks/mail/${p}/${loc}/${a.hook_key}` : '');
 
-    const out = (p: MailProvider, loc: string, a: ChannelAccount | undefined) => {
+    const out = (p: MailProvider, loc: string, a: ChannelAccount | undefined, ctx: Ctx) => {
       const spec = MAIL_PROVIDERS[p];
       return {
         provider: p,
@@ -47,9 +47,8 @@ export const emailProvidersModule: Module = {
         configured: mailConfigured(p, a),
         config: Object.fromEntries(spec.config.map((f) => [f.key, a?.config[f.key] ?? (f.options ? f.options[0][0] : '')])),
         secrets_set: secretsSet(a, spec.secrets.map((f) => f.key)),
-        fields: { secrets: spec.secrets.map(({ pattern: _p, ...f }) => f), config: spec.config.map(({ pattern: _p, ...f }) => f) },
+        ...providerForm(ctx, spec),
         webhook_url: hookUrl(p, a, loc),
-        signed: spec.signed,
         inbound: spec.inbound,
         last_webhook_at: a?.last_webhook_at ?? null,
         last_error: a?.last_error ?? null,
@@ -67,7 +66,7 @@ export const emailProvidersModule: Module = {
       return {
         active: String(e.provider ?? 'log'),
         from: { fromName: e.fromName ?? '', fromEmail: e.fromEmail ?? '', replyTo: e.replyTo ?? '' },
-        providers: Object.fromEntries((Object.keys(MAIL_PROVIDERS) as MailProvider[]).map((p) => [p, out(p, ctx.locationId, getAccount(app, ctx.locationId, chan(p)))])),
+        providers: Object.fromEntries((Object.keys(MAIL_PROVIDERS) as MailProvider[]).map((p) => [p, out(p, ctx.locationId, getAccount(app, ctx.locationId, chan(p)), ctx)])),
       };
     });
 
@@ -106,7 +105,7 @@ export const emailProvidersModule: Module = {
         if (!fromEmail) throw bad('Absender-E-Mail fehlt – sie muss beim Anbieter bestätigt sein');
         writeEmailSettings(ctx.locationId, { ...from, provider: p });
       } else if (Object.keys(from).length) writeEmailSettings(ctx.locationId, from);
-      return out(p, ctx.locationId, a);
+      return out(p, ctx.locationId, a, ctx);
     });
 
     router.delete('/api/settings/channels/mail/:provider', 'location', (ctx) => {
@@ -136,7 +135,7 @@ export const emailProvidersModule: Module = {
       const cfg = loc.settings.email ?? {};
       const fromEmail = String(cfg.fromEmail ?? '').trim();
       if (!fromEmail) throw new Error(`Absender-E-Mail fehlt (${SETTINGS})`);
-      const r = await sendMail(p, mailCreds(a), { fromEmail, fromName: mail.fromName || cfg.fromName, to: mail.to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: mail.replyTo || cfg.replyTo || undefined, ...(mail.headers ? { headers: mail.headers } : {}) }, fetcher());
+      const r = await sendMail(p, mailCreds(a), { fromEmail, fromName: mail.fromName || cfg.fromName, to: mail.to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: mail.replyTo || cfg.replyTo || undefined, ...(mail.headers ? { headers: mail.headers } : {}), ...(mail.attachments?.length ? { attachments: mail.attachments } : {}) }, fetcher());
       return { status: 'sent' as const, providerId: r.providerId || undefined };
     };
     app.services.emailTransports = { ...(app.services.emailTransports ?? {}), ...Object.fromEntries((Object.keys(MAIL_PROVIDERS) as MailProvider[]).map((p) => [p, transport(p)])) };

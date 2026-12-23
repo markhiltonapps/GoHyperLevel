@@ -269,8 +269,8 @@ imagen terminada, nunca tu habitación real, y no se sube nada más.
 
 **Subir tu propia imagen de fondo (una pared con el logo, tu oficina), paso a paso:**
 
-1. Abre **Fondo …** como arriba y toca **Subir tu propia imagen**. Elige una foto o imagen (JPG, PNG o WebP; las fotos
-   grandes se reducen solas).
+1. Abre **Fondo …** como arriba y toca **Subir tu propia imagen o vídeo**. Elige una foto o imagen (JPG, PNG o WebP; las
+   fotos grandes se reducen solas) o un [fondo en movimiento](#moving-backgrounds) (un vídeo MP4 corto o un GIF animado).
 2. Miembros del equipo: con **Guardar para todo el equipo** marcado (por defecto), la imagen va a **Imágenes del equipo** y
    todos en tu subcuenta pueden usarla en sus reuniones; ideal para un fondo con tu marca. Desmárcalo para guardar la
    imagen solo en este dispositivo. Las imágenes de los invitados siempre se quedan en su dispositivo.
@@ -285,6 +285,25 @@ imagen terminada, nunca tu habitación real, y no se sube nada más.
   (unos MB), lo que tarda un momento con una conexión lenta. En un ordenador antiguo el vídeo puede ir algo menos fluido
   con un fondo; entonces elige *Sin fondo*.
 - Cambiar a otra cámara en **⋯ → Cámara, micrófono, calidad de vídeo** mantiene tu fondo.
+
+<a id="moving-backgrounds"></a>
+### Fondo en movimiento: un vídeo (MP4) o un GIF animado detrás de ti
+
+Un fondo puede moverse: un vídeo corto en bucle (una oficina con árboles que se mueven tras la ventana, una vista de la
+ciudad, una animación lenta de tu marca) o un GIF animado se repite detrás de ti, igual que una imagen fija.
+
+**Añadir un fondo en movimiento (fondo de vídeo), paso a paso:**
+
+1. En una reunión: **⋯ (Más)** → **Fondo …** (o **Fondo: Ninguno** en la pantalla para unirse).
+2. Toca **Subir tu propia imagen o vídeo** y elige un vídeo corto (**MP4**, también WebM o MOV) o un **GIF animado**, de
+   hasta **15 MB**. Lo mejor son 5–10 segundos que se repitan sin cortes; se reproduce sin sonido.
+3. Miembros del equipo: deja marcado **Guardar para todo el equipo**: el vídeo va a **Imágenes del equipo** (con un pequeño
+   icono de película) y todos en tu subcuenta pueden elegirlo, también en reuniones posteriores. Sin la marca (y para los
+   invitados) se usa **solo en esta reunión**, porque un vídeo es demasiado grande para guardarlo en el dispositivo.
+4. Se activa enseguida; vuelve a elegirlo cuando quieras en **Imágenes del equipo**. Bórralo con la papelera como una imagen.
+
+Bueno saber: un fondo de vídeo necesita algo más de potencia que una imagen fija; si tu vídeo va a saltos, elige una imagen
+fija. Los GIF animados se mueven en Chrome, Edge y Firefox; Safari muestra su primer fotograma.
 
 <a id="host-controls"></a>
 ## Dirigir la reunión como anfitrión: silenciar, sala de espera, bloquear, sacar
@@ -351,6 +370,8 @@ Programa una videollamada para más tarde – con tu equipo o con clientes sin c
 - **Cancelar reunión** en la tarjeta la anula; los invitados reciben un correo de cancelación. Una reunión programada a la que nadie entra termina sola media hora después de su fin previsto y muestra *No se celebró*.
 
 Las horas se introducen en la zona horaria de tu dispositivo; los correos las muestran en la zona horaria de la subcuenta. Hasta 20 invitados por correo y hasta un año de antelación.
+
+Los correos de invitación solo salen cuando el **envío de correo está configurado** para la subcuenta ([configurar el envío de correo, paso a paso](channels.md#email-setup)). Si no lo está, la reunión se programa igual, pero la app avisa de que *las invitaciones no se enviaron*: envía tú el enlace para invitados (**⋯ → Invitar a invitados …** en la reunión).
 
 ## Notificaciones
 

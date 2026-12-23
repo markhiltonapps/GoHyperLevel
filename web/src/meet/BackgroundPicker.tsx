@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ban, Check, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Ban, Check, Film, Sparkles, Trash2, Upload } from 'lucide-react';
 import { api } from '../api';
 import { Modal, Spinner, confirmDialog, toast } from '../ui';
 import { useT } from '../i18n';
 import { OWN_MAX, backgroundsSupported, ownBackgrounds, processedTrack, saveBackground, saveOwnBackgrounds, type Background, type OwnBackground } from './client';
 import { PRESETS, presetUrl, shrinkImage } from './presets';
 
-type TeamBg = { id: string; name: string; url: string; by: string; mine: boolean; can_delete: boolean };
+type TeamBg = { id: string; name: string; url: string; by: string; mine: boolean; can_delete: boolean; motion?: 'video' | 'gif' | null };
+
+/** Moving backgrounds: a short video loop (MP4, WebM, MOV) or an animated GIF – kept as they are, up to 15 MB. */
+const MOTION_BYTES = 15 * 1024 * 1024;
+const motionOf = (f: File): 'video' | 'gif' | null => (/^video\/(mp4|webm|quicktime)$/.test(f.type) || /\.(mp4|m4v|mov|webm)$/i.test(f.name) ? 'video' : f.type === 'image/gif' || /\.gif$/i.test(f.name) ? 'gif' : null);
+const dataUrl = (f: File, type: string) =>
+  new Promise<string>((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).replace(/^data:[^;]*;/, `data:${type};`));
+    r.onerror = () => fail(new Error('read'));
+    r.readAsDataURL(f);
+  });
 
 const same = (a: Background, b: Background) =>
   a.kind === b.kind && (a.kind !== 'blur' || a.strength === (b as typeof a).strength) && (a.kind !== 'image' || a.id === (b as typeof a).id);
@@ -119,11 +130,28 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
   const upload = async (files: FileList | null) => {
     const f = files?.[0];
     if (!f) return;
-    if (!/^image\//.test(f.type)) return toast(t('Bitte ein Bild wählen (JPG, PNG oder WebP).'));
+    const motion = motionOf(f);
+    if (!motion && !/^image\//.test(f.type)) return toast(t('Bitte ein Bild, ein animiertes GIF oder ein kurzes Video (MP4) wählen.'));
+    if (motion && f.size > MOTION_BYTES) return toast(t('Video oder GIF größer als 15 MB – bitte kürzer oder kleiner speichern.'));
     setUploading(true);
     try {
-      const data = await shrinkImage(f);
       const name = f.name.replace(/\.[^.]+$/, '').slice(0, 80) || t('Hintergrund');
+      if (motion) {
+        // moving backgrounds stay as they are: saved for the team, or kept for this meeting only (too big for this device's storage)
+        if (team && share) {
+          const type = motion === 'gif' ? 'image/gif' : /webm$/i.test(f.type) || /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4';
+          const b = await api.post<TeamBg>('/api/team-chat/backgrounds', { name, data: await dataUrl(f, type) });
+          setTeamBgs((l) => [b, ...(l ?? [])]);
+          await pick({ kind: 'image', id: `team:${b.id}`, url: b.url, motion: b.motion ?? motion });
+        } else {
+          const o = { id: `own:${Date.now().toString(36)}`, name, url: URL.createObjectURL(f), motion };
+          setOwn([o, ...own]);
+          toast(team ? t('Gilt nur für diese Besprechung. Zum Behalten „Für das ganze Team speichern“ ankreuzen.') : t('Gilt nur für diese Besprechung.'));
+          await pick({ kind: 'image', id: o.id, url: o.url, motion });
+        }
+        return;
+      }
+      const data = await shrinkImage(f);
       if (team && share) {
         const b = await api.post<TeamBg>('/api/team-chat/backgrounds', { name, data });
         setTeamBgs((l) => [b, ...(l ?? [])]);
@@ -132,7 +160,7 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
         if (own.length >= OWN_MAX) return toast(t('Höchstens {n} eigene Bilder auf diesem Gerät – lösche zuerst eins.', { n: OWN_MAX }));
         const o = { id: `own:${Date.now().toString(36)}`, name, url: data };
         const next = [o, ...own];
-        if (!saveOwnBackgrounds(next)) return toast(t('Auf diesem Gerät ist kein Platz mehr für das Bild.'));
+        if (!saveOwnBackgrounds(next.filter((x) => !x.url.startsWith('blob:')))) return toast(t('Auf diesem Gerät ist kein Platz mehr für das Bild.'));
         setOwn(next);
         await pick({ kind: 'image', id: o.id, url: o.url });
       }
@@ -146,7 +174,8 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
 
   const removeOwn = (o: OwnBackground) => {
     const next = own.filter((x) => x.id !== o.id);
-    saveOwnBackgrounds(next);
+    saveOwnBackgrounds(next.filter((x) => !x.url.startsWith('blob:')));
+    if (o.url.startsWith('blob:')) URL.revokeObjectURL(o.url);
     setOwn(next);
     if (chosen.kind === 'image' && chosen.id === o.id) void pick({ kind: 'none' });
   };
@@ -182,7 +211,24 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
       </div>
     );
   };
-  const pic = (src: string) => <img src={src} alt="" loading="lazy" />;
+  const pic = (src: string, motion?: 'video' | 'gif' | null) =>
+    motion === 'video' ? (
+      <>
+        <video src={src} muted loop autoPlay playsInline preload="metadata" />
+        <i className="meet-bg-motion" aria-hidden="true">
+          <Film size={11} />
+        </i>
+      </>
+    ) : (
+      <>
+        <img src={src} alt="" loading="lazy" />
+        {motion === 'gif' && (
+          <i className="meet-bg-motion" aria-hidden="true">
+            <Film size={11} />
+          </i>
+        )}
+      </>
+    );
   const icon = (i: React.ReactNode) => <span className="meet-bg-icon">{i}</span>;
 
   if (!backgroundsSupported())
@@ -214,7 +260,7 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
           <h4>{t('Bilder')}</h4>
           <div className="meet-bg-grid">
             {PRESETS.map((p) => choice(p.id, { kind: 'image', id: `preset:${p.id}`, url: '' }, names[p.id] ?? p.id, pic(thumbs[p.id])))}
-            {own.map((o) => choice(o.id, { kind: 'image', id: o.id, url: o.url }, o.name, pic(o.url), () => removeOwn(o)))}
+            {own.map((o) => choice(o.id, { kind: 'image', id: o.id, url: o.url, motion: o.motion }, o.name, pic(o.url, o.motion), () => removeOwn(o)))}
           </div>
           {team && (
             <>
@@ -223,7 +269,7 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
                 <Spinner />
               ) : teamBgs.length ? (
                 <div className="meet-bg-grid">
-                  {teamBgs.map((b) => choice(b.id, { kind: 'image', id: `team:${b.id}`, url: b.url }, b.name, pic(b.url), b.can_delete ? () => void removeTeam(b) : undefined))}
+                  {teamBgs.map((b) => choice(b.id, { kind: 'image', id: `team:${b.id}`, url: b.url, motion: b.motion }, b.name, pic(b.url, b.motion), b.can_delete ? () => void removeTeam(b) : undefined))}
                 </div>
               ) : (
                 <p className="muted small">{t('Noch keine – lade ein Bild hoch (z. B. mit eurem Logo), dann kann es das ganze Team nehmen.')}</p>
@@ -231,9 +277,9 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
             </>
           )}
           <div className="meet-bg-upload">
-            <input ref={input} type="file" accept="image/*" hidden onChange={(e) => void upload(e.target.files)} />
+            <input ref={input} type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.m4v,.mov,.webm" hidden onChange={(e) => void upload(e.target.files)} />
             <button type="button" className="btn secondary small" onClick={() => input.current?.click()} disabled={uploading}>
-              {uploading ? <Spinner /> : <Upload size={14} />} {t('Eigenes Bild hochladen')}
+              {uploading ? <Spinner /> : <Upload size={14} />} {t('Eigenes Bild oder Video hochladen')}
             </button>
             {team && (
               <label className="small">
@@ -241,6 +287,7 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
               </label>
             )}
           </div>
+          <p className="muted small">{t('Auch mit Bewegung: ein animiertes GIF oder ein kurzes Video (MP4, bis 15 MB) läuft in Schleife hinter dir.')}</p>
           <p className="muted small">{t('Alles passiert auf deinem Gerät: Die anderen sehen nur das fertige Bild, nie deinen echten Raum. Am besten mit Licht von vorn.')}</p>
         </div>
       </div>

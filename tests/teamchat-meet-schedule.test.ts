@@ -40,6 +40,9 @@ describe('scheduled meetings', () => {
     const card = (await t.api.get(`/api/team-chat/channels/${ch.id}/messages`)).data.messages.at(-1);
     expect(card.meta.meeting).toMatchObject({ id: r.data.id, scheduled_at: at, duration_min: 45, ended_at: null });
     expect(mails.map((m) => m.to).sort()).toEqual(['dana@example.com', 'sam@example.com']);
+    // the answer says whether the invitations really went out (the scheduling dialog warns when e-mail is not set up)
+    expect(r.data.mail.sent + r.data.mail.logged).toBe(2);
+    expect(r.data.mail.failed).toBe(0);
     const mail = mails[0];
     expect(mail.subject).toMatch(/^Invitation: Kickoff with Dana – /);
     expect(mail.text).toContain('/app/join/');
