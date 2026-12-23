@@ -346,7 +346,7 @@ export function Contacts() {
                     </td>
                   )}
                   {col('score') && <td>{leadScores.map[c.id] ? <ScoreBadge score={leadScores.map[c.id].score} label={leadScores.map[c.id].label} /> : <span className="muted">–</span>}</td>}
-                  {col('source') && <td className="muted">{c.source}</td>}
+                  {col('source') && <td className="muted cell-clip" title={c.source || undefined}>{c.source}</td>}
                   {col('health') && <td>{scores[c.id] ? <HealthBadge {...scores[c.id]} compact /> : <span className="muted">–</span>}</td>}
                   {col('created') && <td className="muted">{d(c.created_at)}</td>}
                   <ExtraCells keys={visible} contact={c} fields={fields} />

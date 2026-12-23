@@ -169,6 +169,24 @@ textarea { min-height: 90px; resize: vertical; }
 .row > .card, .stats > .card, .grid2 > .card, .grid3 > .card { margin-top: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .page-head p { margin: 4px 0 0; }
+.ph-tabs:empty { display: none; }
+/* long secondary text (a lead source) stays on one line instead of doubling every row's height */
+table.t td.cell-clip { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* title · tabs · actions in one row (Tabs moves a short tab row in here on wide screens) */
+.page-head:has(> .ph-tabs:not(:empty)) { align-items: center; }
+.ph-tabs { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; }
+.tabs.in-head { border: 0; margin: 0; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--line) 55%, transparent); max-width: 100%; }
+.tabs.in-head button { border: 0; border-radius: 8px; padding: 6px 13px; }
+.tabs.in-head button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+/* tighter page frame on wide screens: less air around heads and rows, so 100% looks calm instead of oversized */
+@media (min-width: 1100px) {
+  .content { padding: 18px 24px 56px; }
+  .page-head { margin-bottom: 14px; }
+  h1 { font-size: 20px; }
+  table.t td { padding: 7px 12px; }
+  table.t th { padding: 8px 12px; }
+  .side nav a { padding: 6px 10px; }
+}
 /* a select among the head's buttons (the dashboard's period) sizes to its text – the global width: 100% pushed it and the
    buttons after it out of the page */
 .page-head select { width: auto; max-width: 100%; }

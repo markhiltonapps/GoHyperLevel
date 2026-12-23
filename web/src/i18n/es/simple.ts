@@ -163,4 +163,6 @@ export default {
   "Einstellungen": "Ajustes",
   "Ganzes Menü": "Menú completo",
   "Filter": "Filtros",
+  "Einstellungen verlassen": "Salir de ajustes",
+  "Einstellung suchen …": "Buscar ajuste …",
 } satisfies Catalog;

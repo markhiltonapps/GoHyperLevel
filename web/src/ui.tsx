@@ -1,4 +1,5 @@
 import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { serverText, useT } from './i18n';
 import { LearnLink } from './tour/learn';
 
@@ -311,6 +312,41 @@ export function Check({ checked, onChange, label, tour, aria }: { checked: boole
 /** `wrap`: long tab rows (Settings, Agency) break onto more lines instead of scrolling sideways, so every tab – and the open one – stays visible. */
 export function Tabs({ tabs, value, onChange, wrap }: { tabs: [string, string][]; value: string; onChange: (v: string) => void; wrap?: boolean }) {
   const t = useT('core');
+  // A short tab row right below a page head moves up into the head's middle slot on wide screens (title · tabs · actions),
+  // the way modern apps save a whole row; long or wrapping rows and phones keep the row of their own.
+  const marker = useRef<HTMLSpanElement>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const short = !wrap && tabs.length <= 6;
+  useLayoutEffect(() => {
+    if (!short) return setSlot(null);
+    const find = () => {
+      const head = marker.current?.previousElementSibling;
+      const wide = typeof matchMedia === 'function' && matchMedia('(min-width: 900px)').matches;
+      setSlot(wide && head?.classList.contains('page-head') ? head.querySelector<HTMLElement>(':scope > .ph-tabs') : null);
+    };
+    find();
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(min-width: 900px)');
+    mq.addEventListener('change', find);
+    return () => mq.removeEventListener('change', find);
+  }, [short]);
+  if (short) {
+    const row = (
+      <div className={`tabs${slot ? ' in-head' : ''}`}>
+        {tabs.map(([k, l]) => (
+          <button key={k} className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)} data-tour={`tab-${k}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+    );
+    return (
+      <>
+        <span ref={marker} className="tabs-marker" hidden />
+        {slot ? createPortal(row, slot) : row}
+      </>
+    );
+  }
   // Many tabs that would wrap onto several rows: on a phone they become one "Bereich" dropdown (CSS shows one or the other).
   const many = !!wrap && tabs.length > 6;
   const known = tabs.some(([k]) => k === value);
@@ -467,6 +503,8 @@ export function PageHead({ title, children, sub }: { title: string; children?: R
         <h1>{title}</h1>
         {sub && <p className="muted">{sub}</p>}
       </div>
+      {/* a short tab row below the head moves in here on wide screens (Tabs) */}
+      <div className="ph-tabs" />
       <div className="actions" data-tour="page-actions">
         {shown}
         {more.length > 0 && <ActionMenu>{more}</ActionMenu>}

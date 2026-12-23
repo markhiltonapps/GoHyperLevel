@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useT } from '../i18n';
-import { Tabs, useFocusLayer } from '../ui';
+import { BASE, navigate, Tabs, useFocusLayer } from '../ui';
 import { useLook } from '../theme/store';
 import { AGENCY_GROUPS, AGENCY_KEYWORDS, groupTabs, searchTabs, SETTINGS_GROUPS, SETTINGS_KEYWORDS, splitAgencyTabs, splitSettingsTabs, type TabGroup } from './settings-nav';
 import './settings-easy.css';
@@ -17,6 +19,10 @@ type TabsProps = { tabs: [string, string][]; value: string; onChange: (v: string
 export function SettingsTabs(props: TabsProps) {
   const t = useT('simple');
   const goals = useLook().prefs.goals;
+  const slot = useSideTakeover();
+  // wide screens with the full sidebar: Einstellungen swaps the app menu for its own grouped menu (all sections, a search,
+  // "Einstellungen verlassen" back to the page before) – phones and the narrow rail keep the tabs
+  if (slot) return createPortal(<SettingsMenu {...props} />, slot);
   const split = splitSettingsTabs(
     props.tabs.map(([k]) => k),
     { goals, current: props.value },
@@ -63,13 +69,32 @@ function FoldedTabs({ tabs, value, onChange, split, groups, keywords, title, tou
   );
 }
 
-function MoreTabs({ tabs, more, groups, keywords, title, onPick, onClose }: { tabs: [string, string][]; more: string[]; groups: readonly TabGroup[]; keywords: Readonly<Record<string, string>>; title: string; onPick: (k: string) => void; onClose: () => void }) {
+/** The sidebar slot a page may fill (theme/Sidebar.tsx renders it on wide screens with the full menu), else null. */
+export function useSideTakeover(): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const find = () => setSlot(document.getElementById('side-takeover'));
+    find();
+    window.addEventListener('pghl:side-takeover', find);
+    return () => window.removeEventListener('pghl:side-takeover', find);
+  }, []);
+  return slot && slot.isConnected ? slot : null;
+}
+
+/** Remembers the last page outside Einstellungen, so "Einstellungen verlassen" goes back there (main.tsx calls it). */
+export function rememberOutsideSettings(path: string) {
+  if (!path.startsWith(`${BASE}/settings`)) {
+    try {
+      sessionStorage.setItem('pghl.beforeSettings', path);
+    } catch {
+      /* private mode */
+    }
+  }
+}
+
+function useGroupLabels(): Record<string, string> {
   const t = useT('simple');
-  const [q, setQ] = useState('');
-  const box = useRef<HTMLDivElement>(null);
-  useFocusLayer(box, onClose, { first: 'input' });
-  const label = Object.fromEntries(tabs) as Record<string, string>;
-  const GROUP: Record<string, string> = {
+  return {
     messages: t('Nachrichten & Kanäle'),
     money: t('Rechnungen & Zahlungen'),
     ai: t('KI'),
@@ -83,6 +108,63 @@ function MoreTabs({ tabs, more, groups, keywords, title, onPick, onClose }: { ta
     system: t('Protokoll & System'),
     other: t('Sonstiges'),
   };
+}
+
+function SettingsMenu({ tabs, value, onChange }: TabsProps) {
+  const t = useT('simple');
+  const GROUP = useGroupLabels();
+  const [q, setQ] = useState('');
+  const label = Object.fromEntries(tabs) as Record<string, string>;
+  const keys = tabs.map(([k]) => k);
+  const groups = groupTabs(keys, SETTINGS_GROUPS);
+  // "Konto & Team" (company, my account, appearance) first, like a profile at the top
+  groups.sort((a, b) => (a.id === 'account' ? -1 : b.id === 'account' ? 1 : 0));
+  const hits = q.trim() ? searchTabs(q, tabs, SETTINGS_KEYWORDS) : null;
+  const on = useRef<HTMLButtonElement>(null);
+  useEffect(() => on.current?.scrollIntoView({ block: 'nearest' }), []);
+  const exit = () => {
+    let back = '';
+    try {
+      back = sessionStorage.getItem('pghl.beforeSettings') ?? '';
+    } catch {
+      /* private mode */
+    }
+    navigate(back || 'dashboard');
+  };
+  const item = (k: string) => (
+    <button key={k} type="button" ref={k === value ? on : undefined} className={`set-side-item${k === value ? ' on' : ''}`} aria-current={k === value ? 'page' : undefined} onClick={() => onChange(k)} data-tour={`tab-${k}`}>
+      {label[k]}
+    </button>
+  );
+  return (
+    <div className="set-side" data-tour="settings-menu">
+      <button type="button" className="set-side-exit" onClick={exit} data-tour="settings-exit">
+        <ArrowLeft size={16} /> {t('Einstellungen verlassen')}
+      </button>
+      <input className="set-side-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Einstellung suchen …')} aria-label={t('Einstellung suchen …')} />
+      <nav aria-label={t('Einstellungen')}>
+        {hits ? (
+          hits.length ? hits.map(item) : <p className="set-side-none">{t('Nichts gefunden.')}</p>
+        ) : (
+          groups.map((g) => (
+            <section key={g.id}>
+              <h3>{GROUP[g.id] ?? g.id}</h3>
+              {g.tabs.map(item)}
+            </section>
+          ))
+        )}
+      </nav>
+    </div>
+  );
+}
+
+function MoreTabs({ tabs, more, groups, keywords, title, onPick, onClose }: { tabs: [string, string][]; more: string[]; groups: readonly TabGroup[]; keywords: Readonly<Record<string, string>>; title: string; onPick: (k: string) => void; onClose: () => void }) {
+  const t = useT('simple');
+  const [q, setQ] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  useFocusLayer(box, onClose, { first: 'input' });
+  const label = Object.fromEntries(tabs) as Record<string, string>;
+  const GROUP = useGroupLabels();
   const hits = q.trim() ? searchTabs(q, tabs, keywords) : null;
   const item = (k: string) => (
     <li key={k}>

@@ -77,6 +77,15 @@ and the web app; the web side lives in `web/src/areas/`.
   together (`DEFAULT_MENU_GOALS` in `server/services/areas-model.ts`); only *Alles* brings back the full menu. The expert
   fields (*Profi-Funktionen*) stay visible until goals are chosen. On phones, **Mehr** in the bottom bar opens this searchable
   panel straight away, with a link to the full menu. Hidden areas and permissions still apply on top.
+- **Page frame** – on wide screens a short tab row (up to six tabs) right below a page head moves into the
+  head, between the title and the actions, as a segmented control (`Tabs` and `PageHead` in `web/src/ui.tsx`); long or
+  wrapping tab rows and phones keep their own row. **Einstellungen** takes the sidebar over while it is open: its sections,
+  grouped and searchable, replace the app menu, and *Einstellungen verlassen* goes back to the last page outside the settings
+  (`SettingsMenu` in `web/src/areas/SettingsTabs.tsx`; the sidebar offers the `#side-takeover` slot). In the narrow rail and
+  on phones the settings keep their tab row. From 1100 px the page frame is a little tighter (headings, table rows, menu).
+- **Phones** – the top bar is one row (menu, search, notifications, a running timer, "⋯"; the other tools open behind "⋯").
+  Lists can fold their filters behind one *Filter (n)* button (`FilterFold`) and show rows as cards: a table with the class
+  `cards` and `useCardLabels` (`web/src/areas/fields.tsx`) – Kontakte and Rechnungen do.
 - **Predictable menu (since 1.0.73)** – the menu only changes when the person pins or unpins an area. Each visit of an area is
   counted per person (not per sub-account); an area under "Mehr" opened at least three times in 14 days is only **suggested**
   at the top of the "Mehr" panel (*Oft genutzt – anheften?*), it never moves into the menu by itself (until 1.0.72 it did, at the

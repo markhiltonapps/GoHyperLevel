@@ -184,6 +184,12 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   const split = useNavSplit(entries.filter((n) => n[0] !== 'group' && isShown(n[0])).map((n) => n[0]), cur);
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [cur]);
+  // tell a page that wants to take the menu over that the slot appeared or went away (rail toggled, window narrowed)
+  const takeoverRef = useRef<HTMLDivElement>(null);
+  const hasTakeover = !rail && wide;
+  useEffect(() => {
+    window.dispatchEvent(new Event('pghl:side-takeover'));
+  }, [hasTakeover]);
   // "Mehr" in the phone tab bar: the searchable list straight away (short menu), the full menu otherwise
   useEffect(() => {
     if (!moreSignal) return;
@@ -297,6 +303,8 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
         <FocusEnter />
       </Later>
       <ProjectSwitcher />
+      {/* a page can take the menu over (Einstellungen: its own grouped menu, areas/SettingsTabs.tsx); empty = the normal menu */}
+      {!rail && wide && <div className="side-takeover" id="side-takeover" ref={takeoverRef} />}
       <nav>
         {favs.length > 0 && (
           <div className="nav-favs" data-tour="nav-favs">

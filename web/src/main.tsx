@@ -77,6 +77,7 @@ const { Trash } = lazyPages(() => import('./pages/Trash'), 'Trash');
 const { UmzugAssistent } = lazyPages(() => import('./pages/UmzugAssistent'), 'UmzugAssistent');
 import { DEFAULT_BRANDING, SessionCtx, applyBranding, can, takeLocParam, type Branding, type Session } from './session';
 import { Menu, MoreHorizontal, Search as SearchIcon } from 'lucide-react';
+import { rememberOutsideSettings } from './areas/SettingsTabs';
 import { Icon, type IconName } from './icons';
 import { CommandPalette } from './nav';
 import { InstallHint, registerPwa } from './pwa';
@@ -445,6 +446,8 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const [moreSignal, setMoreSignal] = useState(0);
   // phones: the rarely used top-bar tools fold behind "⋯" (web/src/ios/ios.css), so the page starts right below one row
   const [topMore, setTopMore] = useState(false);
+  // "Einstellungen verlassen" in the settings menu goes back to the last page outside Einstellungen
+  useEffect(() => rememberOutsideSettings(location.pathname + location.search), [route.join('/')]);
   const look = useLook();
   const modules = useModules();
   // After an undo the page loads what it shows again (everything it held may be out of date).
