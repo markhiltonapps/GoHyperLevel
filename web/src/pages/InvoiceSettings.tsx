@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { Check, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Check, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { MoreFields, SimpleOnly } from '../areas/fields';
 import { useT } from '../i18n';
 
@@ -196,9 +196,9 @@ export function InvoiceSettings() {
       <div className="actions" style={{ marginTop: 12 }}>
         <button
           className="btn"
-          onClick={() => {
+          onClick={async () => {
             const moved = RANGE_ORDER.some((k) => String(ranges[k]?.next) !== String(cfg.data.ranges[k].next));
-            if (moved && !confirmAsk(t('Du hast eine „nächste Nummer“ geändert. Übersprungene Nummern bleiben unbenutzt – das lässt sich nicht zurückdrehen. Speichern?'))) return;
+            if (moved && !(await confirmDialog(t('Du hast eine „nächste Nummer“ geändert. Übersprungene Nummern bleiben unbenutzt – das lässt sich nicht zurückdrehen. Speichern?')))) return;
             void save();
           }}
         >

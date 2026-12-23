@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, currentLocation, dt, money } from '../api';
 import { useT, type TFn } from '../i18n';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, navigate, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { lazyPages } from '../lazy';
 import './shop.css';
@@ -52,7 +52,7 @@ function OrderModal({ id, onClose, onChanged }: { id: string; onClose: () => voi
     }
   };
   const refund = async () => {
-    if (!confirmAsk(t('Die ganze Bestellung erstatten? Das Geld geht über den Zahlungsanbieter zurück, ein Gutschein-Anteil wieder auf den Gutschein.'))) return;
+    if (!(await confirmDialog(t('Die ganze Bestellung erstatten? Das Geld geht über den Zahlungsanbieter zurück, ein Gutschein-Anteil wieder auf den Gutschein.')))) return;
     if (await act(() => api.post(`/api/store/orders/${id}/refund`, {}), t('Erstattet'))) {
       o.reload();
       onChanged();
@@ -429,7 +429,7 @@ function CollectionsTab() {
                     <button className="btn small secondary" onClick={() => setEdit(c)}>
                       {t('Bearbeiten')}
                     </button>{' '}
-                    <button className="btn small ghost" onClick={async () => confirmAsk(t('Kollektion „{name}“ löschen? Die Produkte bleiben.', { name: c.name })) && (await act(() => api.del(`/api/store/collections/${c.id}`), t('Gelöscht'))) && list.reload()}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Kollektion „{name}“ löschen? Die Produkte bleiben.', { name: c.name }))) && (await act(() => api.del(`/api/store/collections/${c.id}`), t('Gelöscht'))) && list.reload()}>
                       {t('Löschen')}
                     </button>
                   </td>

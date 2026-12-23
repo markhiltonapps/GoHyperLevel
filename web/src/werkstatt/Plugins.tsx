@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ago, dt } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Empty, Field, Link, Modal, PageHead, Spinner, Stat, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Link, Modal, PageHead, Spinner, Stat, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import type { WerkstattMe } from './Build';
 import { PluginFrame } from './PluginFrame';
 import { PublishModal, RatingCard } from './Marktplatz';
@@ -432,12 +432,12 @@ export function PluginDetail({ id }: { id: string }) {
           <p className="muted small">{t('Privat → Sub-Account → Agentur-weit → {marktplatz}. Jede Stufe macht das Plugin für mehr Menschen verfügbar; es läuft immer mit den Rechten der jeweiligen Person.', { marktplatz: t(NAMES.marktplatz) })}</p>
           <div className="actions">
             {manage && p.scope === 'private' && p.status === 'active' && (
-              <button className="btn secondary small" onClick={() => confirmAsk(t('„{name}“ für alle Personen dieses Sub-Accounts freigeben?', { name: p.name })) && done(() => api.post(`/api/plugins/${p.id}/scope`, { scope: 'location' }), t('Für den Sub-Account freigegeben'))}>
+              <button className="btn secondary small" onClick={async () => (await confirmDialog(t('„{name}“ für alle Personen dieses Sub-Accounts freigeben?', { name: p.name }))) && done(() => api.post(`/api/plugins/${p.id}/scope`, { scope: 'location' }), t('Für den Sub-Account freigegeben'))}>
                 {t('Für den Sub-Account freigeben')}
               </button>
             )}
             {admin && p.scope === 'location' && p.status === 'active' && (
-              <button className="btn secondary small" onClick={() => confirmAsk(t('„{name}“ in allen Sub-Accounts der Agentur verfügbar machen?', { name: p.name })) && done(() => api.post(`/api/plugins/${p.id}/scope`, { scope: 'agency' }), 'Agentur-weit freigegeben')}>
+              <button className="btn secondary small" onClick={async () => (await confirmDialog(t('„{name}“ in allen Sub-Accounts der Agentur verfügbar machen?', { name: p.name }))) && done(() => api.post(`/api/plugins/${p.id}/scope`, { scope: 'agency' }), 'Agentur-weit freigegeben')}>
                 {t('Agentur-weit freigeben')}
               </button>
             )}
@@ -594,7 +594,7 @@ export function PluginDetail({ id }: { id: string }) {
           </button>
         )}
         {manage && (
-          <button className="btn danger small" onClick={() => confirmAsk(t('„{name}“ mit allen Versionen endgültig löschen?', { name: p.name })) && act(() => api.del(`/api/plugins/${p.id}`), t('Gelöscht')).then((x) => x && (void refreshPlugins(), navigate('werkstatt/plugins')))}>
+          <button className="btn danger small" onClick={async () => (await confirmDialog(t('„{name}“ mit allen Versionen endgültig löschen?', { name: p.name }))) && act(() => api.del(`/api/plugins/${p.id}`), t('Gelöscht')).then((x) => x && (void refreshPlugins(), navigate('werkstatt/plugins')))}>
             {t('Löschen')}
           </button>
         )}

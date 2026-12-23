@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type
 import { BookText, ChevronDown, ChevronRight, Copy as CopyIcon, FilePlus2, FileText, FileUp, FolderInput, Globe, History, Lock, MessageSquare, MoreHorizontal, PanelLeft, Pencil, Plus, Search, Settings2, Share2, Sparkles, Star, Trash2, Upload } from 'lucide-react';
 import './collab.css';
 import { ApiError, ago, api, dt } from '../api';
-import { Empty, Link, Spinner, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Empty, Link, Spinner, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { useSession } from '../session';
 import { Avatar, Menu, Prose, Snippet, useCardStore, useDebounced, withLocation, type CardStore, type Person } from './CollabKit';
 import { WikiEditor } from './WikiEditor';
@@ -711,7 +711,7 @@ function PageView({ id, spaces, pages, people, store, refresh, newChild, openDra
   const statusText: Record<SaveState, string> = { saved: t('Gespeichert'), dirty: t('Ungespeichert …'), saving: t('Speichert …'), err: t('Speichern fehlgeschlagen'), conflict: t('Konflikt') };
 
   const remove = async () => {
-    if (!confirmAsk(t('„{title}“ in den Papierkorb legen?{children} Du kannst sie 30 Tage lang wiederherstellen.', { title: page.title, children: page.children?.length ? t.plural(page.children.length, { other: ' Die {n} Unterseiten kommen mit.' }) : '' }))) return;
+    if (!(await confirmDialog(t('„{title}“ in den Papierkorb legen?{children} Du kannst sie 30 Tage lang wiederherstellen.', { title: page.title, children: page.children?.length ? t.plural(page.children.length, { other: ' Die {n} Unterseiten kommen mit.' }) : '' })))) return;
     if (edit && changed()) setSave('saved');
     saved.current = draftRef.current;
     const r = await act(() => api.del(`/api/wiki/pages/${page.id}`), t('In den Papierkorb gelegt'));

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { ago, api, currentLocation, d, dt, name } from '../api';
-import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, useLoad } from '../ui';
 import { ImagePicker, MarkdownEditor } from './ContentKit';
 import { useCourses } from './Courses';
 import { lazyPages } from '../lazy';
@@ -160,7 +160,7 @@ function Reports({ groupId, onChange }: { groupId?: string; onChange?: () => voi
   const list = useLoad(() => api.get<any[]>(`/api/community/reports?status=${status}${groupId ? `&group_id=${groupId}` : ''}`), [status, groupId]);
   const [view, setView] = useState('');
   const decide = async (r: any, action: string) => {
-    if (action === 'delete' && !confirmAsk(tx('Endgültig löschen?'))) return;
+    if (action === 'delete' && !(await confirmDialog(tx('Endgültig löschen?')))) return;
     if (await act(() => api.patch(`/api/community/reports/${r.id}`, { action }), action === 'dismiss' ? tx('Meldung verworfen') : action === 'hide' ? tx('Ausgeblendet') : tx('Gelöscht'))) {
       void list.reload();
       onChange?.();
@@ -266,7 +266,7 @@ function PostModal({ postId, onClose, onChanged }: { postId: string; onClose: ()
   const [parent, setParent] = useState('');
   const changed = () => (void p.reload(), onChanged());
   const setComment = async (c: any, status: string) => (await act(() => api.patch(`/api/community/comments/${c.id}`, { status }))) && changed();
-  const delComment = async (c: any) => confirmAsk(tx('Kommentar (mit Antworten) löschen?')) && (await act(() => api.del(`/api/community/comments/${c.id}`), tx('Gelöscht'))) && changed();
+  const delComment = async (c: any) => (await confirmDialog(tx('Kommentar (mit Antworten) löschen?'))) && (await act(() => api.del(`/api/community/comments/${c.id}`), tx('Gelöscht'))) && changed();
   const send = async () => {
     if (await act(() => api.post(`/api/community/posts/${postId}/comments`, { body: reply, parent_id: parent || undefined }), tx('Antwort veröffentlicht'))) {
       setReply('');
@@ -350,7 +350,7 @@ function Posts({ group, onChange }: { group: any; onChange: () => void }) {
   const [view, setView] = useState('');
   const refresh = () => (void list.reload(), onChange());
   const patch = async (p: any, body: any, ok: string) => (await act(() => api.patch(`/api/community/posts/${p.id}`, body), ok)) && refresh();
-  const del = async (p: any) => confirmAsk(tx('Beitrag „{title}“ mit allen Kommentaren löschen? Die Punkte dafür verfallen.', { title: String(p.title) })) && (await act(() => api.del(`/api/community/posts/${p.id}`), tx('Gelöscht'))) && refresh();
+  const del = async (p: any) => (await confirmDialog(tx('Beitrag „{title}“ mit allen Kommentaren löschen? Die Punkte dafür verfallen.', { title: String(p.title) }))) && (await act(() => api.del(`/api/community/posts/${p.id}`), tx('Gelöscht'))) && refresh();
   return (
     <>
       <div className="row" style={{ marginBottom: 12, alignItems: 'center' }}>
@@ -430,7 +430,7 @@ function Channels({ group, reload }: { group: any; reload: () => void }) {
   };
   const remove = async (c: any) => {
     const others = rows.filter((x) => x.id !== c.id);
-    const to = confirmAsk(tx('Kanal „{name}“ löschen? Seine Beiträge werden nach „{name2}“ verschoben.', { name: String(c.name), name2: String(others[0]?.name) }));
+    const to = (await confirmDialog(tx('Kanal „{name}“ löschen? Seine Beiträge werden nach „{name2}“ verschoben.', { name: String(c.name), name2: String(others[0]?.name) })));
     if (to && (await act(() => api.del(`/api/community/groups/${group.id}/channels/${c.id}?move_to=${others[0].id}`), tx('Kanal gelöscht')))) reload();
   };
   const create = async () => {
@@ -758,7 +758,7 @@ function Events({ group, onChange }: { group: any; onChange: () => void }) {
             <button className="btn small secondary" onClick={() => setEdit(e)}>
               {tx('Bearbeiten')}
             </button>
-            <button className="btn small ghost" onClick={async () => confirmAsk(tx('Termin „{title}“ löschen?', { title: String(e.title) })) && (await act(() => api.del(`/api/community/events/${e.id}`), tx('Gelöscht'))) && refresh()}>
+            <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Termin „{title}“ löschen?', { title: String(e.title) }))) && (await act(() => api.del(`/api/community/events/${e.id}`), tx('Gelöscht'))) && refresh()}>
               {tx('Löschen')}
             </button>
           </div>
@@ -902,7 +902,7 @@ function GroupSettings({ group, onSaved }: { group: any; onSaved: () => void }) 
         <button className="btn" onClick={save}>
           {tx('Speichern')}
         </button>
-        <button className="btn danger" onClick={async () => confirmAsk(tx('Gruppe „{name}“ mit allen Beiträgen, Punkten und Terminen löschen?', { name: String(group.name) })) && (await act(() => api.del(`/api/community/groups/${group.id}`), tx('Gruppe gelöscht'))) && navigate('community')}>
+        <button className="btn danger" onClick={async () => (await confirmDialog(tx('Gruppe „{name}“ mit allen Beiträgen, Punkten und Terminen löschen?', { name: String(group.name) }))) && (await act(() => api.del(`/api/community/groups/${group.id}`), tx('Gruppe gelöscht'))) && navigate('community')}>
           {tx('Gruppe löschen')}
         </button>
       </div>

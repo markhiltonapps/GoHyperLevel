@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Stat, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Stat, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { Callout, Item, Panel } from './CreatorKit';
 import { Tl, dur, useCanSettings } from './CallsKit';
 import { phoneDial, usePhone } from './Phone';
@@ -230,7 +230,7 @@ function Session({ list, onBack }: { list: any; onBack: () => void }) {
 
   const dispose = async (d: any) => {
     if (d.kind === 'callback' && !cb.at) return toast(t('Bitte Datum und Uhrzeit des Rückrufs wählen.'));
-    if (d.dnd && !confirmAsk(t('{name} wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?', { name: String(item.contact.name) }))) return;
+    if (d.dnd && !(await confirmDialog(t('{name} wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?', { name: String(item.contact.name) })))) return;
     setBusy(true);
     const r = await act(() => api.post(`/api/dialer/items/${item.id}/disposition`, { code: d.key, note, call_id: callId || undefined, ...(d.kind === 'callback' ? { callback_at: new Date(cb.at).toISOString(), callback_user: cb.user || undefined } : {}) }), t('Gespeichert: {label}', { label: String(d.label) }));
     setBusy(false);
@@ -486,7 +486,7 @@ export function CallsDialer() {
                         aria-label={t('{name} löschen', { name: String(l.name) })}
                         onClick={async (e) => {
                           e.stopPropagation();
-                          if (confirmAsk(t('Liste „{name}“ löschen? Offene Rückruf-Aufgaben gehen mit.', { name: String(l.name) })) && (await act(() => api.del(`/api/dialer/lists/${l.id}`), t('Gelöscht')))) void lists.reload();
+                          if ((await confirmDialog(t('Liste „{name}“ löschen? Offene Rückruf-Aufgaben gehen mit.', { name: String(l.name) }))) && (await act(() => api.del(`/api/dialer/lists/${l.id}`), t('Gelöscht')))) void lists.reload();
                         }}
                       >
                         <Icon name="trash" size={16} />

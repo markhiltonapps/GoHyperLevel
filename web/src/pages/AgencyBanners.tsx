@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { MoreFields } from '../areas/fields';
-import { Badge, Check, Field, Input, Modal, Select, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Modal, Select, Textarea, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Agentur-Ankündigungen (modules/agency-banners.ts, docs/saas.md#announcements): the agency's card under Agentur → Kunden
@@ -94,7 +94,7 @@ export function AgencyBannersCard() {
                     <button className="btn small secondary" onClick={() => setEdit({ ...empty, ...b, location_ids: b.location_ids ?? [], starts_at: toLocal(b.starts_at), ends_at: toLocal(b.ends_at), message: b.message ?? '', link_url: b.link_url ?? '', link_label: b.link_label ?? '' })}>
                       {t('Bearbeiten')}
                     </button>
-                    <button className="btn small secondary" onClick={async () => confirmAsk(t('Ankündigung „{n}“ löschen?', { n: b.title })) && (await act(() => api.del(`/api/agency/banners/${b.id}`))) && list.reload()}>
+                    <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Ankündigung „{n}“ löschen?', { n: b.title }))) && (await act(() => api.del(`/api/agency/banners/${b.id}`))) && list.reload()}>
                       {t('Löschen')}
                     </button>
                   </div>

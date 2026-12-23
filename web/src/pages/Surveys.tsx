@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, d, dt, name } from '../api';
-import { act, Badge, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, TagInput, Textarea, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, TagInput, Textarea, useLoad } from '../ui';
 import { useTags } from '../tags';
 import { MoreFields } from '../areas/fields';
 import { SortableGrid } from '../sortable/Sortable';
@@ -177,7 +177,7 @@ function Nps() {
   const list = useLoad(() => api.get<any[]>('/api/surveys/nps'), []);
   const [modal, setModal] = useState<{ kind: 'edit'; c?: any } | { kind: 'resp'; c: any } | null>(null);
   const send = async (c: any) => {
-    if (!confirmAsk(t('Umfrage „{name}“ jetzt an alle passenden Kontakte senden? Wer sie schon bekommen hat, bekommt sie nicht noch einmal.', { name: String(c.name) }))) return;
+    if (!(await confirmDialog(t('Umfrage „{name}“ jetzt an alle passenden Kontakte senden? Wer sie schon bekommen hat, bekommt sie nicht noch einmal.', { name: String(c.name) })))) return;
     const r = await act(() => api.post(`/api/surveys/nps/${c.id}/send`));
     if (r) {
       alert(t('{queued} Kontakte werden angeschrieben ({audience} in der Zielgruppe).', { queued: String(r.queued), audience: String(r.audience) }));
@@ -232,7 +232,7 @@ function Nps() {
                 <button className="btn small secondary" onClick={() => setModal({ kind: 'edit', c })}>
                   {t('Bearbeiten')}
                 </button>
-                <button className="btn small ghost" onClick={async () => confirmAsk(t('„{name}“ samt Antworten löschen?', { name: String(c.name) })) && (await act(() => api.del(`/api/surveys/nps/${c.id}`))) && list.reload()}>
+                <button className="btn small ghost" onClick={async () => (await confirmDialog(t('„{name}“ samt Antworten löschen?', { name: String(c.name) }))) && (await act(() => api.del(`/api/surveys/nps/${c.id}`))) && list.reload()}>
                   {t('Löschen')}
                 </button>
               </div>

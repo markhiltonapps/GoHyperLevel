@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, currentLocation, d, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, CodeBox, Copy, Field, Input, Link, Modal, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Copy, Field, Input, Link, Modal, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { useBuyOffers } from './BuyOffers';
 import { SignupLink } from '../referrals';
@@ -117,7 +117,7 @@ export function StripeSettings() {
           {tx('Verbindung testen')}
         </button>
         {s.connected && (
-          <button className="btn ghost" onClick={() => confirmAsk(tx('Stripe trennen? „Jetzt bezahlen“ und Kauf-Links sind dann aus.')) && act(() => api.del('/api/stripe'), tx('Getrennt')).then(done)}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(tx('Stripe trennen? „Jetzt bezahlen“ und Kauf-Links sind dann aus.'))) && act(() => api.del('/api/stripe'), tx('Getrennt')).then(done)}>
             {tx('Trennen')}
           </button>
         )}

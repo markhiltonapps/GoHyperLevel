@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, CodeBox, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { useT, tr } from '../i18n';
 
@@ -106,7 +106,7 @@ export function MailboxSettings() {
     void s.reload();
   };
   const disconnect = async (m: any) => {
-    if (!confirmAsk(tx('„{name}“ trennen? Der Zugriff wird entzogen. Bereits abgeglichene E-Mails bleiben in den Konversationen.', { name: String(m.name) }))) return;
+    if (!(await confirmDialog(tx('„{name}“ trennen? Der Zugriff wird entzogen. Bereits abgeglichene E-Mails bleiben in den Konversationen.', { name: String(m.name) })))) return;
     if (await act(() => api.del(`/api/mailboxes/${m.id}`), tx('Getrennt'))) void s.reload();
   };
   return (
@@ -245,7 +245,7 @@ function MailboxEditor({ mb, locations, push, onClose, onChanged }: { mb: any; l
     if (await act(() => api.post(`/api/mailboxes/${mb.id}/push`, { enable }), enable ? tx('Push eingerichtet') : tx('Push ausgeschaltet'))) onChanged();
   };
   const resync = async () => {
-    if (!confirmAsk(tx('Alle E-Mails im eingestellten Zeitraum noch einmal einlesen? Bereits bekannte Mails werden erkannt, nichts doppelt angelegt.'))) return;
+    if (!(await confirmDialog(tx('Alle E-Mails im eingestellten Zeitraum noch einmal einlesen? Bereits bekannte Mails werden erkannt, nichts doppelt angelegt.')))) return;
     const r = await act(() => api.post(`/api/mailboxes/${mb.id}/sync`, { full: true }));
     if (r) toast(tx('Neu eingelesen'));
     onChanged();
@@ -446,7 +446,7 @@ export function MailboxAgencyCard() {
         <button className="btn" onClick={() => save()}>
           {tx('Speichern')}
         </button>
-        <button className="btn secondary" onClick={() => confirmAsk(tx('Neuen geheimen Schlüssel erzeugen? Die Push-Adresse der Subscription muss dann neu eingetragen werden.')) && save({ rotate_secret: true })}>
+        <button className="btn secondary" onClick={async () => (await confirmDialog(tx('Neuen geheimen Schlüssel erzeugen? Die Push-Adresse der Subscription muss dann neu eingetragen werden.'))) && save({ rotate_secret: true })}>
           {tx('Schlüssel erneuern')}
         </button>
       </div>
@@ -530,7 +530,7 @@ export function MailMessageExtras({ m, contact, onChanged }: { m: any; contact: 
           <button
             className="btn small"
             onClick={async () => {
-              if (!confirmAsk(tx('Entwurf jetzt über das Postfach an {v0} senden?', { v0: String(contact?.email || tx('den Kontakt')) }))) return;
+              if (!(await confirmDialog(tx('Entwurf jetzt über das Postfach an {v0} senden?', { v0: String(contact?.email || tx('den Kontakt')) })))) return;
               if (await act(() => api.post(`/api/mail/drafts/${m.id}/send`, {}), tx('Gesendet'))) onChanged();
             }}
           >
@@ -542,7 +542,7 @@ export function MailMessageExtras({ m, contact, onChanged }: { m: any; contact: 
           <button
             className="btn small secondary"
             onClick={async () => {
-              if (confirmAsk(tx('Entwurf verwerfen? Er wird auch im Postfach gelöscht.')) && (await act(() => api.del(`/api/mail/drafts/${m.id}`), tx('Verworfen')))) onChanged();
+              if ((await confirmDialog(tx('Entwurf verwerfen? Er wird auch im Postfach gelöscht.'))) && (await act(() => api.del(`/api/mail/drafts/${m.id}`), tx('Verworfen')))) onChanged();
             }}
           >
             {tx('Verwerfen')}

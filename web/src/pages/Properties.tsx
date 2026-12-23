@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
 import { TYPE_LABELS, objIcon, refreshAssocTypes, useAssocTypes } from './ObjectKit';
 import { useT } from '../i18n';
 
@@ -106,7 +106,7 @@ function AssocLabels({ object, objects }: { object: string; objects: any[] }) {
             <div className="grow">
               <Badge tone="purple">{l.name}</Badge> <span className="muted small">{tx('mit {type}', { type: label(o) })}</span>
             </div>
-            <button className="icon-btn" aria-label={tx('Label {name} löschen', { name: String(l.name) })} onClick={() => confirmAsk(tx('Label „{name}“ löschen? Es verschwindet von allen Verknüpfungen.', { name: String(l.name) })) && act(() => api.del(`/api/association-labels/${l.id}`)).then(all.reload)}>
+            <button className="icon-btn" aria-label={tx('Label {name} löschen', { name: String(l.name) })} onClick={async () => (await confirmDialog(tx('Label „{name}“ löschen? Es verschwindet von allen Verknüpfungen.', { name: String(l.name) }))) && act(() => api.del(`/api/association-labels/${l.id}`)).then(all.reload)}>
               ✕
             </button>
           </div>
@@ -249,7 +249,7 @@ function PropSection({ group, list, contact, onEdit, onEditGroup, reload }: { gr
             <button className="icon-btn" aria-label={tx('Gruppe {label} umbenennen', { label: String(group.label) })} onClick={() => onEditGroup(group)}>
               <Icon name="edit" size={14} />
             </button>
-            <button className="icon-btn" aria-label={tx('Gruppe {label} löschen', { label: String(group.label) })} onClick={() => confirmAsk(tx('Gruppe „{label}“ löschen? Die Eigenschaften bleiben (ohne Gruppe).', { label: String(group.label) })) && act(() => api.del(`/api/property-groups/${group.id}`)).then(reload)}>
+            <button className="icon-btn" aria-label={tx('Gruppe {label} löschen', { label: String(group.label) })} onClick={async () => (await confirmDialog(tx('Gruppe „{label}“ löschen? Die Eigenschaften bleiben (ohne Gruppe).', { label: String(group.label) }))) && act(() => api.del(`/api/property-groups/${group.id}`)).then(reload)}>
               ✕
             </button>
           </td>
@@ -276,7 +276,7 @@ function PropSection({ group, list, contact, onEdit, onEditGroup, reload }: { gr
             <button
               className="icon-btn"
               aria-label={tx('{label} löschen', { label: String(p.label) })}
-              onClick={() => confirmAsk(contact ? tx('„{label}“ löschen? Die Werte bleiben am Kontakt gespeichert.', { label: String(p.label) }) : tx('„{label}“ löschen? Die gespeicherten Werte werden entfernt.', { label: String(p.label) })) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
+              onClick={async () => (await confirmDialog(contact ? tx('„{label}“ löschen? Die Werte bleiben am Kontakt gespeichert.', { label: String(p.label) }) : tx('„{label}“ löschen? Die gespeicherten Werte werden entfernt.', { label: String(p.label) }))) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
             >
               ✕
             </button>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useSession } from '../session';
-import { Badge, Check, Modal, Spinner, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Modal, Spinner, act, confirmDialog, toast, useLoad } from '../ui';
 import './AiGallery.css';
 import { SortableGrid } from '../sortable/Sortable';
 import { intlLocale, tr, useT } from '../i18n';
@@ -302,7 +302,7 @@ function ChatGptCard({ data, reload, onBridge, open, setOpen }: { data: any; rel
             <button
               className="btn ghost aisub-btn"
               onClick={async () => {
-                if (!confirmAsk(tx('ChatGPT-Abo trennen? NeatoOS widerruft die Freigabe bei OpenAI und löscht die Zugangsdaten.'))) return;
+                if (!(await confirmDialog(tx('ChatGPT-Abo trennen? NeatoOS widerruft die Freigabe bei OpenAI und löscht die Zugangsdaten.')))) return;
                 const r = await act(() => api.del('/api/ai-subscriptions/chatgpt'));
                 if (r) toast(r.revoked ? tx('Getrennt – Freigabe bei OpenAI widerrufen') : r.note);
                 reload();
@@ -498,7 +498,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
                   </div>
                   <div className="aisub-row">
                     <span className="aisub-note grow">{tx('Im KI-Agent-Chat oben das Modell „Mein Abo über die Bridge“ wählen.')}</span>
-                    <button className="btn ghost aisub-btn" onClick={async () => confirmAsk(tx('„{name}“ entfernen?', { name: String(d.name) })) && (await act(() => api.del(`/api/agent/bridge/devices/${d.id}`))) && reload()}>
+                    <button className="btn ghost aisub-btn" onClick={async () => (await confirmDialog(tx('„{name}“ entfernen?', { name: String(d.name) }))) && (await act(() => api.del(`/api/agent/bridge/devices/${d.id}`))) && reload()}>
                       {tx('Entfernen')}
                     </button>
                   </div>

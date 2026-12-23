@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { MoreFields } from '../areas/fields';
 import { useT } from '../i18n';
-import { Badge, Check, Empty, Field, Input, Modal, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Kalender → Leistungsmenüs (modules/service-menu.ts, docs/booking.md#service-menu): a public page that lists booking calendars as
@@ -45,7 +45,7 @@ export function ServiceMenus({ calendars }: { calendars: any[] }) {
                 <button className="tx-btn" onClick={() => setEdit(m)}>
                   {t('Bearbeiten')}
                 </button>
-                <button className="tx-btn danger" onClick={async () => (await confirmAsk(t('„{name}“ löschen?', { name: m.name }))) && act(() => api.del(`/api/service-menus/${m.id}`)).then(list.reload)}>
+                <button className="tx-btn danger" onClick={async () => ((await confirmDialog(t('„{name}“ löschen?', { name: m.name })))) && act(() => api.del(`/api/service-menus/${m.id}`)).then(list.reload)}>
                   {t('Löschen')}
                 </button>
               </div>

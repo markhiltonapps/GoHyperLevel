@@ -4,7 +4,7 @@ import { MoreFields } from '../areas/fields';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
 import { Slot } from '../slots';
-import { act, Check, confirmAsk, Select, toast } from '../ui';
+import { act, Check, confirmDialog, Select, toast } from '../ui';
 import './crm-gaps.css';
 
 /**
@@ -64,7 +64,7 @@ function DocChip({ d, onRemove }: { d: ContactDoc; onRemove: () => void }) {
       </a>
       <span className="muted small">{size(d.size)}</span>
       <Slot name="contact.document" doc={d} />
-      <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: d.name })} onClick={() => confirmAsk(t('Datei „{name}“ löschen?', { name: d.name })) && onRemove()}>
+      <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: d.name })} onClick={async () => (await confirmDialog(t('Datei „{name}“ löschen?', { name: d.name }))) && onRemove()}>
         ✕
       </button>
     </span>

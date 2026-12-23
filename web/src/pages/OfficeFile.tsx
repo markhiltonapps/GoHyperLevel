@@ -4,7 +4,7 @@ import './office.css';
 import { ApiError, ago, api, currentLocation, dt } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { Badge, Field, Input, Link, Modal, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Badge, Field, Input, Link, Modal, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { ACCEPT, MIME, postBytes, sizeLabel, type OfficeComment, type OfficeDetail, type OfficeStatus, type OfficeVersion } from './office-kit';
 import { OfficeEditor, type EditorHandle } from './OfficeEditor';
 import { Faces, KindIcon, SetupNote, kindOne, useOpenBy } from './OfficeParts';
@@ -61,7 +61,7 @@ function RenameDialog({ file, onClose, onDone }: { file: OfficeDetail; onClose: 
 function Versions({ file, onChange }: { file: OfficeDetail; onChange: () => void }) {
   const t = useT('office');
   const restore = async (v: OfficeVersion) => {
-    if (!confirmAsk(t('Version {n} wiederherstellen? Sie wird als neue Version {next} gespeichert – nichts geht verloren.', { n: v.version, next: file.version + 1 }))) return;
+    if (!(await confirmDialog(t('Version {n} wiederherstellen? Sie wird als neue Version {next} gespeichert – nichts geht verloren.', { n: v.version, next: file.version + 1 })))) return;
     if (await act(() => api.post(`/api/office/files/${file.id}/versions/${v.version}/restore`), t('Wiederhergestellt'))) onChange();
   };
   return (
@@ -122,7 +122,7 @@ function Comments({ file }: { file: OfficeDetail }) {
               {c.resolved_at ? t('Wieder öffnen') : t('Erledigt')}
             </button>
             {(c.author_id === session.user.id || session.user.role === 'admin') && (
-              <button className="btn small secondary" aria-label={t('Kommentar löschen')} onClick={async () => confirmAsk(t('Kommentar löschen?')) && (await act(() => api.del(`/api/office/files/${file.id}/comments/${c.id}`))) && list.reload()}>
+              <button className="btn small secondary" aria-label={t('Kommentar löschen')} onClick={async () => (await confirmDialog(t('Kommentar löschen?'))) && (await act(() => api.del(`/api/office/files/${file.id}/comments/${c.id}`))) && list.reload()}>
                 <Trash2 size={14} aria-hidden="true" />
               </button>
             )}
@@ -293,7 +293,7 @@ export function OfficeFile({ id }: { id: string }) {
       setMode('edit');
       reload();
     } catch (e) {
-      if (e instanceof ApiError && e.status === 423 && confirmAsk(`${e.message}\n\n${t('Jetzt schreibgeschützt öffnen?')}`)) setMode('read');
+      if (e instanceof ApiError && e.status === 423 && (await confirmDialog(`${e.message}\n\n${t('Jetzt schreibgeschützt öffnen?')}`))) setMode('read');
       else if (!(e instanceof ApiError && e.status === 423)) toastError(e);
     }
   };
@@ -318,7 +318,7 @@ export function OfficeFile({ id }: { id: string }) {
     if (r) navigate(`office/${r.id}`);
   };
   const remove = async () => {
-    if (!confirmAsk(t('„{name}“ mit allen {n} Versionen löschen?', { name: f.name, n: f.versions.length }))) return;
+    if (!(await confirmDialog(t('„{name}“ mit allen {n} Versionen löschen?', { name: f.name, n: f.versions.length })))) return;
     if (await act(() => api.del(`/api/office/files/${id}`), t('Gelöscht'))) navigate('office');
   };
   const editorReady = s.editors[f.kind];

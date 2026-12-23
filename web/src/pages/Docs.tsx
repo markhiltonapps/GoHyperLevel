@@ -3,7 +3,7 @@ import { ago, api } from '../api';
 import { Icon, type IconName } from '../icons';
 import { StatusDot, useOpenProject, useProjects } from '../nav';
 import { can, useSession } from '../session';
-import { Empty, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Empty, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /** Reports, Claude artifacts and documents: per project and agency-wide with an inbox. */
@@ -79,7 +79,7 @@ export function ProjectDocs() {
                     <button className="icon-btn" title={d.pinned ? t('Nicht mehr anheften') : t('Anheften')} onClick={async () => (await act(() => api.patch(`/api/docs/${d.id}`, { pinned: !d.pinned }))) && docs.reload()}>
                       <Icon name="pin" size={14} />
                     </button>
-                    <button className="icon-btn" title={t('Entfernen')} onClick={async () => confirmAsk(t('„{title}“ aus dem Projekt entfernen?', { title: String(d.title) })) && (await act(() => api.del(`/api/docs/${d.id}`))) && docs.reload()}>
+                    <button className="icon-btn" title={t('Entfernen')} onClick={async () => (await confirmDialog(t('„{title}“ aus dem Projekt entfernen?', { title: String(d.title) }))) && (await act(() => api.del(`/api/docs/${d.id}`))) && docs.reload()}>
                       <Icon name="trash" size={14} />
                     </button>
                   </span>

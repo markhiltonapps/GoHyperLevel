@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, CodeBox, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, CodeBox, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { useT } from '../i18n';
 
@@ -117,7 +117,7 @@ export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms
           {t('Verbindung testen')}
         </button>
         {d.configured && (
-          <button className="btn ghost danger-text" onClick={async () => confirmAsk(t('{label}-Zugang löschen?', { label: String(d.label) })) && (await act(() => api.del(`/api/settings/channels/${kind}/${provider}`), t('Gelöscht'))) && (s.reload(), s.data.active === provider && onSaved({ provider: 'log' }))}>
+          <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(t('{label}-Zugang löschen?', { label: String(d.label) }))) && (await act(() => api.del(`/api/settings/channels/${kind}/${provider}`), t('Gelöscht'))) && (s.reload(), s.data.active === provider && onSaved({ provider: 'log' }))}>
             {t('Zugang löschen')}
           </button>
         )}

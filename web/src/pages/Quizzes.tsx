@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Item, Panel, StatusBadge, lessonOptions } from './CreatorKit';
 import { AssignmentsTab, ReviewsTab } from './QuizReviews';
 import { CertificatesTab } from './Certificates';
@@ -215,7 +215,7 @@ function AttemptsDialog({ quiz, onClose }: { quiz: any; onClose: () => void }) {
   const t = useT('quizzes');
   const { data, reload } = useLoad(() => api.get<any[]>(`/api/quizzes/${quiz.id}/attempts`), [quiz.id]);
   const reset = async (a: any) => {
-    if (!confirmAsk(t('Alle Versuche von {name} zurücksetzen? Die Person kann das Quiz dann neu beginnen.', { name: String(a.contact.name) }))) return;
+    if (!(await confirmDialog(t('Alle Versuche von {name} zurücksetzen? Die Person kann das Quiz dann neu beginnen.', { name: String(a.contact.name) })))) return;
     if (await act(() => api.post(`/api/quizzes/${quiz.id}/reset`, { contact_id: a.contact.id }), t('Versuche zurückgesetzt'))) reload();
   };
   return (
@@ -261,7 +261,7 @@ function QuizzesTab() {
     if (full) setEditing(full);
   };
   const remove = async (q: any) => {
-    if (!confirmAsk(t('Das Quiz „{title}“ mit allen Versuchen löschen? Die Lektion bleibt leer zurück.', { title: String(q.title) }))) return;
+    if (!(await confirmDialog(t('Das Quiz „{title}“ mit allen Versuchen löschen? Die Lektion bleibt leer zurück.', { title: String(q.title) })))) return;
     if (await act(() => api.del(`/api/quizzes/${q.id}`), t('Quiz gelöscht'))) list.reload();
   };
   return (

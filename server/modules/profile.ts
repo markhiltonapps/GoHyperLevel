@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import type { Module } from '../core/app.js';
 import type { Db } from '../core/db.js';
 import { contentMatches } from '../core/files.js';
-import { bad, notFound, str, type RawResult } from '../core/http.js';
+import { bad, HttpError, notFound, str, type RawResult } from '../core/http.js';
+import { findSiteLogo, siteUrl } from '../services/site-logo.js';
 
 /**
  * Your own profile (docs/settings.md#profile): the name everyone sees and a profile picture. The picture shows instead of the
@@ -116,6 +117,19 @@ export const profileModule: Module = {
       if (old && existsSync(join(logoDir, old))) unlinkSync(join(logoDir, old));
       app.services.audit?.({ ctx, action: 'me.profile.logo', summary: u.email });
       return { company_logo_url: logoUrlOf(u.id) };
+    });
+    // "Fill in from website": the logo found on the company's site, for the browser to fit and upload above (nothing stored here)
+    const looked = new Map<string, number[]>();
+    router.post('/api/me/company-logo/from-site', 'user', async (ctx) => {
+      const u = ctx.user!;
+      const now = Date.now();
+      const recent = (looked.get(u.id) ?? []).filter((t) => now - t < 60_000);
+      if (recent.length >= 10) throw new HttpError(429, 'Zu viele Versuche – bitte in einer Minute noch einmal.');
+      looked.set(u.id, [...recent, now]);
+      if (!siteUrl(ctx.body?.url)) throw bad('Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de');
+      const logo = await findSiteLogo(ctx.body?.url);
+      if (!logo) throw notFound('Auf dieser Website wurde kein Logo gefunden – lade es bitte selbst hoch.');
+      return logo;
     });
     router.delete('/api/me/company-logo', 'user', (ctx) => {
       const u = ctx.user!;

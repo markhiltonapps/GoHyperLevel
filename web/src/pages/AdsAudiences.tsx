@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Empty, Field, Input, Link, Select, Spinner, TagInput, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Select, Spinner, TagInput, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { AdsModal, PlatformBadge, type Platform } from './AdsKit';
 import { MoreFields } from '../areas/fields';
 import { GoogleLeadsCard } from './GoogleLeads';
@@ -72,7 +72,7 @@ export function AdsAudiences() {
                         {t('Lookalike')}
                       </button>
                     )}
-                    <button className="btn small ghost" onClick={async () => confirmAsk(t('Zielgruppe „{name}“ löschen{v0}?', { name: String(a.name), v0: a.platform_id ? (' ' + t('(auch bei der Plattform)')) : '' })) && (await act(() => api.del(`/api/ads/audiences/${a.id}`), t('Gelöscht')), reload())}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Zielgruppe „{name}“ löschen{v0}?', { name: String(a.name), v0: a.platform_id ? (' ' + t('(auch bei der Plattform)')) : '' }))) && (await act(() => api.del(`/api/ads/audiences/${a.id}`), t('Gelöscht')), reload())}>
                       {t('Löschen')}
                     </button>
                   </td>
@@ -341,7 +341,7 @@ export function AdsLeads() {
                   <button className="btn secondary" disabled={busy} onClick={() => run(() => api.post('/api/ads/leads/poll', {}), 'Abgeholt')}>
                     <Icon name="refresh" /> {t('Jetzt abholen')}
                   </button>
-                  <button className="btn ghost" disabled={busy} onClick={() => confirmAsk(t('Lead-Import ausschalten?')) && run(() => api.post('/api/ads/leads/disable', {}), 'Ausgeschaltet')}>
+                  <button className="btn ghost" disabled={busy} onClick={async () => (await confirmDialog(t('Lead-Import ausschalten?'))) && run(() => api.post('/api/ads/leads/disable', {}), 'Ausgeschaltet')}>
                     {t('Ausschalten')}
                   </button>
                 </>
@@ -386,7 +386,7 @@ export function AdsLeads() {
                     <td className="muted">{(f.spec?.questions ?? []).map((q: any) => (typeof q === 'string' ? (QUESTION_LABEL[q] ? t(QUESTION_LABEL[q]) : q) : q.label)).join(', ')}</td>
                     <td className="muted">{dt(f.created_at)}</td>
                     <td className="ads-actions">
-                      <button className="btn small ghost" onClick={async () => confirmAsk(t('Formular „{name}“ archivieren?', { name: String(f.name) })) && (await act(() => api.del(`/api/ads/leadforms/${f.id}`), t('Archiviert')), forms.reload())}>
+                      <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Formular „{name}“ archivieren?', { name: String(f.name) }))) && (await act(() => api.del(`/api/ads/leadforms/${f.id}`), t('Archiviert')), forms.reload())}>
                         {t('Archivieren')}
                       </button>
                     </td>

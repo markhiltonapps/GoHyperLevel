@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon, channelIcon } from '../icons';
 import { api, currentLocation } from '../api';
-import { Input, Textarea, act, confirmAsk, toast } from '../ui';
+import { Input, Textarea, act, confirmDialog, toast } from '../ui';
 import type { ExtraChannel } from './MetaInbox';
 import { useT } from '../i18n';
 
@@ -46,7 +46,7 @@ function ChatPanel({ channel, contact, st, onSent }: { channel: string; contact:
   const send = async () => {
     let ignoreDnd = false;
     if (contact.dnd) {
-      if (!confirmAsk(t('Kontakt hat „Nicht stören“. Trotzdem senden?'))) return;
+      if (!(await confirmDialog(t('Kontakt hat „Nicht stören“. Trotzdem senden?')))) return;
       ignoreDnd = true;
     }
     setBusy(true);

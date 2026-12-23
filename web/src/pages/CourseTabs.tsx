@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, currentLocation, d, dt, name } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toastError, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toastError, useLoad } from '../ui';
 import './CourseDepth.css';
 import { getLocale, tr, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
@@ -78,7 +78,7 @@ function CommentCard({ course, c, replies, reload }: { course: any; c: Comment; 
             </button>
             <button
               className="btn small ghost danger-text"
-              onClick={async () => confirmAsk(replies.length ? t.plural(replies.length, { other: 'Kommentar mit {n} Antwort(en) löschen?' }) : t('Kommentar löschen?')) && (await act(() => api.del(`/api/courses/${course.id}/comments/${c.id}`), t('Gelöscht'))) && reload()}
+              onClick={async () => (await confirmDialog(replies.length ? t.plural(replies.length, { other: 'Kommentar mit {n} Antwort(en) löschen?' }) : t('Kommentar löschen?'))) && (await act(() => api.del(`/api/courses/${course.id}/comments/${c.id}`), t('Gelöscht'))) && reload()}
             >
               {t('Löschen')}
             </button>
@@ -203,7 +203,7 @@ function ReviewCard({ course, r, reload }: { course: any; r: Review; reload: () 
             {r.reply ? t('Antwort ändern') : t('Antworten')}
           </button>
         )}
-        <button className="btn small ghost danger-text" onClick={async () => confirmAsk(t('Bewertung endgültig löschen?')) && (await act(() => api.del(`/api/courses/${course.id}/reviews/${r.id}`), t('Gelöscht'))) && reload()}>
+        <button className="btn small ghost danger-text" onClick={async () => (await confirmDialog(t('Bewertung endgültig löschen?'))) && (await act(() => api.del(`/api/courses/${course.id}/reviews/${r.id}`), t('Gelöscht'))) && reload()}>
           {t('Löschen')}
         </button>
       </div>
@@ -388,7 +388,7 @@ export function CourseCohorts({ course }: { course: any }) {
                 <button className="btn small ghost" onClick={() => setEdit(c)}>
                   {t('Bearbeiten')}
                 </button>
-                <button className="btn small ghost danger-text" onClick={async () => confirmAsk(t('Cohort „{name}“ löschen? Die Teilnehmer behalten den Kurszugang, zählen aber ab ihrer Anmeldung.', { name: c.name })) && (await act(() => api.del(`/api/courses/${course.id}/cohorts/${c.id}`), t('Cohort gelöscht'))) && void list.reload()}>
+                <button className="btn small ghost danger-text" onClick={async () => (await confirmDialog(t('Cohort „{name}“ löschen? Die Teilnehmer behalten den Kurszugang, zählen aber ab ihrer Anmeldung.', { name: c.name }))) && (await act(() => api.del(`/api/courses/${course.id}/cohorts/${c.id}`), t('Cohort gelöscht'))) && void list.reload()}>
                   {t('Löschen')}
                 </button>
               </div>

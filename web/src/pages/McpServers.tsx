@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { SignupLink } from '../referrals';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { SchemaForm } from './Composio';
 import { useT } from '../i18n';
 
@@ -351,7 +351,7 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
               <button className="btn small ghost" onClick={() => onEdit(v)}>
                 {tx('Bearbeiten')}
               </button>
-              <button className="btn small ghost" onClick={async () => confirmAsk(tx('{name} löschen? Workflows mit seinen Werkzeugen schlagen dann fehl.', { name: String(v.name) })) && (await act(() => api.del(`${base}/${id}`), tx('Gelöscht'))) && onClose()}>
+              <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('{name} löschen? Workflows mit seinen Werkzeugen schlagen dann fehl.', { name: String(v.name) }))) && (await act(() => api.del(`${base}/${id}`), tx('Gelöscht'))) && onClose()}>
                 {tx('Löschen')}
               </button>
             </>

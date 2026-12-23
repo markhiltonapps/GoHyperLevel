@@ -43,8 +43,15 @@ la línea pequeña bajo tu nombre, p. ej. **ACME S.L. · ANFITRIÓN**. Las graba
 4. **Otro logo …** lo cambia; **Quitar logo** lo elimina. Para quitar el nombre, vacía el campo Empresa y haz clic en
    **Guardar**.
 
+**Obtener el logo de tu sitio web (logo automático):** en vez de subir un archivo, escribe el sitio web de tu empresa en
+**Obtener el logo de tu sitio web** (p. ej. `acme.com`) y haz clic en **Obtener logo**. NeatoOS mira el sitio web, encuentra su
+logo (el de la cabecera de la página o el icono del sitio) y lo pone como logo de tu empresa. Si eligió la imagen equivocada,
+sube la correcta. Algunos sitios lo bloquean o no tienen un logo que encontrar: entonces verás un aviso y podrás subir el
+archivo tú mismo.
+
 Los **invitados** (quienes entran con el enlace de invitado) pueden escribir su empresa en la pantalla de entrada, en
-**Empresa (opcional)**; aparece bajo su nombre. Los invitados no pueden añadir un logo.
+**Empresa (opcional)**, añadir su propia foto y el logo de su empresa, subido o encontrado en su sitio web con **Obtener logo**.
+Consulta [Invitados que se unen a una reunión](team-chat.es.md#guest-join).
 
 ## Conviene saber
 
@@ -55,8 +62,8 @@ Los **invitados** (quienes entran con el enlace de invitado) pueden escribir su 
   los invitados de esa reunión, pero solo mientras estás en ella; la foto no está en internet de forma pública.
 - La foto se reduce (320 × 320 píxeles) en tu navegador antes de subirla, así que incluso las fotos grandes del móvil van
   rápido. Las que aun así pasan de 1 MB se rechazan.
-- Los invitados a una reunión que no son del equipo no tienen perfil: escriben su nombre (y, si quieren, su empresa) en la
-  pantalla de entrada.
+- Los invitados a una reunión que no son del equipo no tienen perfil: escriben su nombre (y, si quieren, su empresa, foto y
+  logo) en la pantalla de entrada. Su foto y su logo solo se guardan mientras dura la reunión.
 - **Quién ve tu logo:** igual que tu foto, tu equipo y los invitados de una reunión mientras estás en ella.
 - Una foto nueva puede tardar un momento en sustituir a la antigua en una página ya abierta; recarga la página si no cambia.
 

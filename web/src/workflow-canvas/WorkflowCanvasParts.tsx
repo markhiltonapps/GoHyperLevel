@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../icons';
-import { Modal, useFocusLayer } from '../ui';
+import { Modal, useFocusLayer, confirmDialog } from '../ui';
 import { useT } from '../i18n';
 import type { Catalog } from '../pages/WorkflowTools';
 import { validateSteps } from '../../../server/services/workflow-validate';
@@ -23,7 +23,7 @@ type RenderTrigger = (trigger: any, set: (trigger: any) => void) => ReactNode;
 function Drawer({ title, icon, onCancel, onSave, dirty, children, extra }: { title: string; icon: IconName; onCancel: () => void; onSave: () => void; dirty: boolean; children: ReactNode; extra?: ReactNode }) {
   const t = useT('wfcanvas');
   const box = useRef<HTMLElement>(null);
-  const close = () => (!dirty || window.confirm(t('Änderungen an diesem Schritt verwerfen?'))) && onCancel();
+  const close = async () => (!dirty || (await confirmDialog(t('Änderungen an diesem Schritt verwerfen?')))) && onCancel();
   useFocusLayer(box, close);
   return (
     <aside ref={box} className="wfc-drawer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>

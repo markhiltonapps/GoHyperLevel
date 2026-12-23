@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d, dt, name } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, PageHead, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, PageHead, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /** Lead-Scoring: rule editor, score card on the contact page, list column/filter and workflow filter. */
@@ -150,7 +150,7 @@ function ModelEditor({ model, meta, onSaved, onDeleted }: { model: any; meta: an
           </button>
           <p className="muted small">{tx('Negative Punkte ziehen ab (z. B. Freemail-Adresse, Wettbewerber-Domain). Der Score fällt nie unter 0.')}</p>
           <div className="actions" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn danger" onClick={async () => confirmAsk(tx('Modell „{name}“ löschen? Alle Scores und der Verlauf gehen verloren.', { name: String(model.name) })) && (await act(() => api.del(`/api/lead-scoring/models/${model.id}`), tx('Gelöscht'))) && onDeleted()}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(tx('Modell „{name}“ löschen? Alle Scores und der Verlauf gehen verloren.', { name: String(model.name) }))) && (await act(() => api.del(`/api/lead-scoring/models/${model.id}`), tx('Gelöscht'))) && onDeleted()}>
               {tx('Löschen')}
             </button>
             <button className="btn secondary" onClick={() => act(() => api.post(`/api/lead-scoring/models/${model.id}/recalculate`), tx('Neu berechnet')).then((r) => r && onSaved({ ...model, stats: r }))}>

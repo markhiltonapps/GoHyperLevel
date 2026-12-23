@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Tabs, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Tabs, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { useTicketMeta } from './Tickets';
 import { getLocale, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
@@ -76,7 +76,7 @@ function Pipelines() {
           footer={
             <>
               {edit.id && (
-                <button className="btn danger" onClick={async () => confirmAsk(t('Pipeline löschen? (nur ohne Tickets möglich)')) && (await act(() => api.del(`/api/helpdesk/pipelines/${edit.id}`))) && (setEdit(null), pipes.reload())}>
+                <button className="btn danger" onClick={async () => (await confirmDialog(t('Pipeline löschen? (nur ohne Tickets möglich)'))) && (await act(() => api.del(`/api/helpdesk/pipelines/${edit.id}`))) && (setEdit(null), pipes.reload())}>
                   {t('Löschen')}
                 </button>
               )}
@@ -159,7 +159,7 @@ function Teams() {
           footer={
             <>
               {edit.id && (
-                <button className="btn danger" onClick={async () => confirmAsk(t('Team „{name}“ löschen?', { name: edit.name })) && (await act(() => api.del(`/api/helpdesk/teams/${edit.id}`))) && (setEdit(null), teams.reload())}>
+                <button className="btn danger" onClick={async () => (await confirmDialog(t('Team „{name}“ löschen?', { name: edit.name }))) && (await act(() => api.del(`/api/helpdesk/teams/${edit.id}`))) && (setEdit(null), teams.reload())}>
                   {t('Löschen')}
                 </button>
               )}
@@ -222,7 +222,7 @@ function Canned() {
           footer={
             <>
               {edit.id && (
-                <button className="btn danger" onClick={async () => confirmAsk(t('Textbaustein löschen?')) && (await act(() => api.del(`/api/helpdesk/canned/${edit.id}`))) && (setEdit(null), list.reload())}>
+                <button className="btn danger" onClick={async () => (await confirmDialog(t('Textbaustein löschen?'))) && (await act(() => api.del(`/api/helpdesk/canned/${edit.id}`))) && (setEdit(null), list.reload())}>
                   {t('Löschen')}
                 </button>
               )}
@@ -433,7 +433,7 @@ export function HelpdeskSettings() {
             <Field label={t('Support-Postfach')} hint={t('Leite deine Support-Adresse (z. B. support@firma.de) per Weiterleitung (Cloudflare Email Workers, ImprovMX, Mailgun …) an diese URL – jede Mail wird zum Ticket bzw. landet im offenen Ticket.')}>
               <CodeBox text={loaded.data.support_hook} />
             </Field>
-            <button className="btn small ghost" onClick={async () => confirmAsk(t('Neue URL erzeugen? Die alte funktioniert dann nicht mehr.')) && (await act(() => api.post('/api/helpdesk/settings/rotate-key').then((r) => loaded.setData(r)), t('Neue URL erzeugt')))}>
+            <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Neue URL erzeugen? Die alte funktioniert dann nicht mehr.'))) && (await act(() => api.post('/api/helpdesk/settings/rotate-key').then((r) => loaded.setData(r)), t('Neue URL erzeugt')))}>
               {t('Neue URL erzeugen')}
             </button>
             <hr />

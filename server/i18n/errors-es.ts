@@ -4948,6 +4948,11 @@ export const ERRORS_ES: Record<string, string> = {
   "Die Dauer muss zwischen 5 und 480 Minuten liegen.": "La duración debe estar entre 5 y 480 minutos.",
   "Höchstens 20 Gäste per E-Mail.": "Como máximo 20 invitados por correo.",
   "Die Besprechung läuft schon – beende sie im Raum.": "La reunión ya está en curso: termínala en la sala.",
+  "Zu viele Versuche – bitte in einer Minute noch einmal.": "Demasiados intentos; vuelve a intentarlo en un minuto.",
+  "Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de": "Escribe una dirección web, p. ej. empresa.com",
+  "Auf dieser Website wurde kein Logo gefunden – lade es bitte selbst hoch.": "No se encontró ningún logo en este sitio web; súbelo tú mismo.",
+  "Das Bild ist zu groß oder beschädigt.": "La imagen es demasiado grande o está dañada.",
+  "Kein Bild": "No hay imagen",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

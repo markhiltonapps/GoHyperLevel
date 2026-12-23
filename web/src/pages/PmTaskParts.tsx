@@ -3,7 +3,7 @@ import { api, ago, currentLocation, dt } from '../api';
 import type { Recurrence } from '../../../server/services/pm-recur';
 import { Icon } from '../icons';
 import { Avatar, DueChip, Pop, dayOf, fmtFull, fmtHM, fmtShort, parseDuration, todayIn, useDebounced, type Checklist, type Meta, type Person, type Task } from './PmKit';
-import { act, confirmAsk, toast, useLoad } from '../ui';
+import { act, confirmDialog, toast, useLoad } from '../ui';
 import { getLocale, tr, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
 
@@ -42,7 +42,7 @@ export function ChecklistsPanel({ value, onSave }: { value: Checklist[]; onSave:
               <span className="muted small">
                 {done}/{l.items.length}
               </span>
-              <button type="button" className="icon-btn" aria-label={t('Checkliste löschen')} onClick={() => confirmAsk(t('Checkliste löschen?')) && commit(lists.filter((_, k) => k !== i))}>
+              <button type="button" className="icon-btn" aria-label={t('Checkliste löschen')} onClick={async () => (await confirmDialog(t('Checkliste löschen?'))) && commit(lists.filter((_, k) => k !== i))}>
                 ✕
               </button>
             </div>
@@ -431,7 +431,7 @@ export function CommentsPanel({ task, comments, team, me, manager, onChange }: {
                     type="button"
                     className="btn small ghost"
                     onClick={async () => {
-                      if (!confirmAsk(t('Kommentar löschen?'))) return;
+                      if (!(await confirmDialog(t('Kommentar löschen?')))) return;
                       await act(() => api.del(`/api/pm/comments/${c.id}`));
                       onChange();
                     }}
@@ -648,7 +648,7 @@ export function TimePanel({ task, billable, tz, onChange }: { task: Task; billab
               className="icon-btn"
               aria-label={t('Eintrag löschen')}
               onClick={async () => {
-                if (!confirmAsk(t('Zeiteintrag löschen?'))) return;
+                if (!(await confirmDialog(t('Zeiteintrag löschen?')))) return;
                 await act(() => api.del(`/api/pm/time/${e.id}`));
                 refresh();
               }}

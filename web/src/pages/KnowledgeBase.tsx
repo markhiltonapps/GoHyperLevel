@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Link, Modal, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /** Wissensdatenbank: categories and Markdown articles for the public help center. */
@@ -17,7 +17,7 @@ function CategoryModal({ cat, onClose, onSaved }: { cat?: any; onClose: () => vo
       footer={
         <>
           {cat && (
-            <button className="btn danger" onClick={async () => confirmAsk(t('Kategorie „{name}“ löschen? Die Artikel bleiben (ohne Kategorie).', { name: String(cat.name) })) && (await act(() => api.del(`/api/kb/categories/${cat.id}`))) && onSaved()}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(t('Kategorie „{name}“ löschen? Die Artikel bleiben (ohne Kategorie).', { name: String(cat.name) }))) && (await act(() => api.del(`/api/kb/categories/${cat.id}`))) && onSaved()}>
               {t('Löschen')}
             </button>
           )}
@@ -67,7 +67,7 @@ function ArticleEditor({ id, cats, onClose, onSaved }: { id?: string; cats: any[
       footer={
         <>
           {id && (
-            <button className="btn danger" onClick={async () => confirmAsk(t('Artikel löschen?')) && (await act(() => api.del(`/api/kb/articles/${id}`))) && onSaved()}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(t('Artikel löschen?'))) && (await act(() => api.del(`/api/kb/articles/${id}`))) && onSaved()}>
               {t('Löschen')}
             </button>
           )}

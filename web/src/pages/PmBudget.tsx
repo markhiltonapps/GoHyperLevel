@@ -4,7 +4,7 @@ import { LineChart } from '../charts/LineChart';
 import { color, type Shaped } from '../charts/core';
 import { Icon } from '../icons';
 import { can, useSession } from '../session';
-import { Check, Field, Input, Link, Modal, Spinner, Tabs, act, confirmAsk, useLoad } from '../ui';
+import { Check, Field, Input, Link, Modal, Spinner, Tabs, act, confirmDialog, useLoad } from '../ui';
 import { centsToEuros, eurosToCents } from './pm-format';
 import './costing.css';
 import { getLocale, intlLocale, tr, useT } from '../i18n';
@@ -253,7 +253,7 @@ function BudgetForm({ s, projectId, team, onSaved }: { s: BudgetStatus; projectI
           <button
             type="button"
             className="btn secondary"
-            onClick={async () => confirmAsk(t('Budget entfernen?')) && (await act(() => api.del(`/api/pm/billing/budgets/${projectId}`), t('Budget entfernt'))) && onSaved()}
+            onClick={async () => (await confirmDialog(t('Budget entfernen?'))) && (await act(() => api.del(`/api/pm/billing/budgets/${projectId}`), t('Budget entfernt'))) && onSaved()}
           >
             {t('Budget entfernen')}
           </button>
@@ -389,7 +389,7 @@ export function CostsPanel({ projectId, projects, onChanged }: { projectId?: str
                       type="button"
                       className="icon-btn"
                       aria-label={t('Kosten „{name}“ löschen', { name: c.description })}
-                      onClick={async () => confirmAsk(t('Kosten löschen?')) && (await act(() => api.del(`/api/pm/billing/costs/${c.id}`), t('Gelöscht'))) && (void list.reload(), onChanged?.())}
+                      onClick={async () => (await confirmDialog(t('Kosten löschen?'))) && (await act(() => api.del(`/api/pm/billing/costs/${c.id}`), t('Gelöscht'))) && (void list.reload(), onChanged?.())}
                     >
                       <Icon name="trash" size={15} />
                     </button>

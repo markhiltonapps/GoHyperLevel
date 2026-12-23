@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FlaskConical, Mail, MessageCircle, Plus, Send } from 'lucide-react';
 import { ago, api, dt } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /**
@@ -435,7 +435,7 @@ export function BotsTab() {
                     {tx('Bearbeiten')}
                   </button>
                   <Check checked={b.enabled} onChange={async (v) => (await act(() => api.patch(`/api/assistant-bots/${b.id}`, { enabled: v }))) && st.reload()} label={tx('Eingeschaltet')} />
-                  <button className="btn ghost" onClick={async () => (await confirmAsk(tx('Bot „{v0}“ löschen? Alle Verbindungen werden getrennt.', { v0: b.name }))) && (await act(() => api.del(`/api/assistant-bots/${b.id}`))) && st.reload()}>
+                  <button className="btn ghost" onClick={async () => ((await confirmDialog(tx('Bot „{v0}“ löschen? Alle Verbindungen werden getrennt.', { v0: b.name })))) && (await act(() => api.del(`/api/assistant-bots/${b.id}`))) && st.reload()}>
                     {tx('Löschen')}
                   </button>
                 </>
@@ -449,7 +449,7 @@ export function BotsTab() {
                     <strong>{p.user_name}</strong>
                     <span className="muted small">{p.label}</span>
                     <span className="muted small">{p.last_seen_at ? tx('zuletzt {v0}', { v0: ago(p.last_seen_at) }) : ''}</span>
-                    <button className="btn small ghost" onClick={async () => (await confirmAsk(tx('Verbindung trennen?'))) && (await act(() => api.del(`/api/assistant-bots/${b.id}/peers/${p.id}`))) && st.reload()}>
+                    <button className="btn small ghost" onClick={async () => ((await confirmDialog(tx('Verbindung trennen?')))) && (await act(() => api.del(`/api/assistant-bots/${b.id}/peers/${p.id}`))) && st.reload()}>
                       {tx('Trennen')}
                     </button>
                   </div>

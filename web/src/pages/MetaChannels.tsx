@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, CodeBox, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, CodeBox, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { MoreFields, ProOnly } from '../areas/fields';
 import { ChannelIcon, TemplatePreview, TemplateSlots } from './MetaInbox';
 import { SignupLink } from '../referrals';
@@ -55,7 +55,7 @@ export function MetaSettings() {
     setBusy('');
   };
   const disconnect = async (which: 'whatsapp' | 'page') => {
-    if (!confirmAsk(which === 'whatsapp' ? tx('WhatsApp trennen? Bisherige Nachrichten bleiben erhalten.') : tx('Messenger und Instagram trennen? Bisherige Nachrichten bleiben erhalten.'))) return;
+    if (!(await confirmDialog(which === 'whatsapp' ? tx('WhatsApp trennen? Bisherige Nachrichten bleiben erhalten.') : tx('Messenger und Instagram trennen? Bisherige Nachrichten bleiben erhalten.')))) return;
     const patch = which === 'whatsapp' ? { wa_phone_number_id: '', wa_business_account_id: '', wa_token: null } : { page_id: '', ig_account_id: '', page_token: null };
     const r = await act(() => api.put('/api/settings/meta', patch), tx('Getrennt'));
     if (r) (s.setData(r), setResults({}));
@@ -87,7 +87,7 @@ export function MetaSettings() {
           <div className="meta-hook-state">
             {d.last_webhook_at ? <Badge tone="green">{tx('Letzter Eingang {v0}', { v0: dt(d.last_webhook_at) })}</Badge> : <Badge>{tx('Noch nichts empfangen')}</Badge>}
             {d.last_error && <div className="meta-result err">{d.last_error}</div>}
-            <button className="btn small secondary" onClick={() => confirmAsk(tx('Neuen Verify-Token erzeugen? Danach muss er in der Meta-App neu eingetragen werden.')) && save({ regenerate_verify_token: true }, tx('Neuer Verify-Token'))}>
+            <button className="btn small secondary" onClick={async () => (await confirmDialog(tx('Neuen Verify-Token erzeugen? Danach muss er in der Meta-App neu eingetragen werden.'))) && save({ regenerate_verify_token: true }, tx('Neuer Verify-Token'))}>
               {tx('Neuen Verify-Token erzeugen')}
             </button>
           </div>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api, currentLocation, dt, name } from '../api';
 import { useSession } from '../session';
-import { Badge, Check, CodeBox, Empty, Field, Input, Link, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Link, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { lazyPages } from '../lazy';
 import { CallActions, CallMeta } from './CallsNotes';
 import { PhoneDialButton, phoneDial, usePhone } from './Phone';
@@ -260,7 +260,7 @@ function CallLog() {
                             className="icon-btn"
                             title={tx('Aufnahme löschen (auch bei Twilio)')}
                             aria-label={tx('Aufnahme löschen')}
-                            onClick={async () => confirmAsk(tx('Aufnahme endgültig löschen – auch bei Twilio?')) && (await act(() => api.del(`/api/calls/${c.id}/recording`), tx('Aufnahme gelöscht'))) && list.reload()}
+                            onClick={async () => (await confirmDialog(tx('Aufnahme endgültig löschen – auch bei Twilio?'))) && (await act(() => api.del(`/api/calls/${c.id}/recording`), tx('Aufnahme gelöscht'))) && list.reload()}
                           >
                             <Icon name="trash" size={14} />
                           </button>
@@ -375,7 +375,7 @@ export function TelephonySettings() {
                       <button
                         className="btn small"
                         onClick={async () => {
-                          if (n.voice_url && !confirmAsk(tx('Diese Nummer zeigt bisher auf {voice_url}. Auf NeatoOS umstellen?', { voice_url: String(n.voice_url) }))) return;
+                          if (n.voice_url && !(await confirmDialog(tx('Diese Nummer zeigt bisher auf {voice_url}. Auf NeatoOS umstellen?', { voice_url: String(n.voice_url) })))) return;
                           const r = await act(() => api.post(`/api/telephony/numbers/${n.sid}/connect`), tx('Webhooks eingetragen'));
                           if (r) {
                             data.setData(r.settings);

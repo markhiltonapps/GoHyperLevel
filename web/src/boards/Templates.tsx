@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { Icon, type IconName } from '../icons';
-import { Check, Empty, Field, Input, Modal, Spinner, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Check, Empty, Field, Input, Modal, Spinner, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { Mini } from './Mini';
 import { ReviewList } from './TemplateSave';
 import type { BoardFull, Catalogue, Starter, TemplateItem } from './types';
@@ -164,7 +164,7 @@ function Detail({ p, catalogue, onClose, onChanged }: { p: Pick; catalogue: Cata
               <button
                 className="btn ghost danger-text"
                 onClick={async () => {
-                  if (!confirmAsk(tx('Vorlage „{name}“ löschen?', { name: p.name }))) return;
+                  if (!(await confirmDialog(tx('Vorlage „{name}“ löschen?', { name: p.name })))) return;
                   if (await act(() => api.del(`/api/board-templates/${p.key}`), tx('Vorlage gelöscht'))) {
                     onChanged();
                     onClose();

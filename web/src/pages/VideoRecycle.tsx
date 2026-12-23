@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ago, api } from '../api';
 import { Icon, type IconName } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, Copy, Empty, Field, Input, Link, MergeHint, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Link, MergeHint, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { ChannelAvatar } from './Social';
 import { useT } from '../i18n';
 
@@ -175,12 +175,12 @@ function RecycleItem({ item, data, focus, onEdit, onChange, onRegenerate }: { it
   const busy = item.status === 'generating';
   const [statusText, tone] = STATUS[item.status] ?? [item.status, 'gray'];
   const label = tx(statusText);
-  const regen = () => {
-    if ((item.edited || item.status === 'applied') && !confirmAsk(item.status === 'applied' ? tx('Neu erzeugen? Das Übernommene bleibt, wo es ist; hier steht danach der neue Text.') : tx('Neu erzeugen? Deine Änderungen werden ersetzt.'))) return;
+  const regen = async () => {
+    if ((item.edited || item.status === 'applied') && !(await confirmDialog(item.status === 'applied' ? tx('Neu erzeugen? Das Übernommene bleibt, wo es ist; hier steht danach der neue Text.') : tx('Neu erzeugen? Deine Änderungen werden ersetzt.')))) return;
     onRegenerate();
   };
   const del = async () => {
-    if (confirmAsk(tx('„{label}“ aus dem Recycling entfernen? Bereits Übernommenes bleibt bestehen.', { label: item.label })) && (await act(() => api.del(`/api/video-studio/recycle/${item.id}`), tx('Entfernt')))) onChange();
+    if ((await confirmDialog(tx('„{label}“ aus dem Recycling entfernen? Bereits Übernommenes bleibt bestehen.', { label: item.label }))) && (await act(() => api.del(`/api/video-studio/recycle/${item.id}`), tx('Entfernt')))) onChange();
   };
   return (
     <div className={`card vr-item${focus ? ' focus' : ''}`} id={`item-${item.id}`}>
@@ -265,7 +265,7 @@ function Apply({ item, data, onDone }: { item: Item; data: RecycleData; onDone: 
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
   const go = async (body: Record<string, unknown>, ask?: string) => {
-    if (ask && !confirmAsk(tx(ask))) return;
+    if (ask && !(await confirmDialog(tx(ask)))) return;
     setBusy(true);
     const r = await act(() => api.post<Item>(`/api/video-studio/recycle/${item.id}/apply`, body));
     setBusy(false);
@@ -619,8 +619,8 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
     setBusy(false);
     if (r) ap.reload();
   };
-  const setMode = (mode: string) => {
-    if (mode === 'auto' && !confirmAsk(tx('Automatisch einplanen: Clips und Social-Texte gehen ohne Freigabe zu den Zeiten raus. Blog und Newsletter bleiben Entwürfe. Einschalten?'))) return;
+  const setMode = async (mode: string) => {
+    if (mode === 'auto' && !(await confirmDialog(tx('Automatisch einplanen: Clips und Social-Texte gehen ohne Freigabe zu den Zeiten raus. Blog und Newsletter bleiben Entwürfe. Einschalten?')))) return;
     set({ mode });
   };
   const feeds: any[] = s.feeds ?? [];

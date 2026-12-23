@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api, dt, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, MergeHint, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Link, MergeHint, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
 import { useTags } from '../tags';
 import { EmailDesignField, designPlainText } from './EmailBuilder';
 import { AiTextStep } from './AiAssistant';
@@ -334,7 +334,7 @@ function StepList({ steps, onChange, sel, onSel, counts, cat, ops, issues, paren
                   <button className="icon-btn" disabled={!i} onClick={(e) => (e.stopPropagation(), onChange(steps.map((x, j) => (j === i - 1 ? steps[i] : j === i ? steps[i - 1] : x))))} aria-label={t('Hoch')}>
                     ↑
                   </button>
-                  <button className="icon-btn" onClick={(e) => (e.stopPropagation(), confirmAsk(t('Schritt entfernen?')) && onChange(steps.filter((_, j) => j !== i)))} aria-label={t('Entfernen')}>
+                  <button className="icon-btn" onClick={async (e) => (e.stopPropagation(), (await confirmDialog(t('Schritt entfernen?'))) && onChange(steps.filter((_, j) => j !== i)))} aria-label={t('Entfernen')}>
                     ✕
                   </button>
                 </span>
@@ -929,7 +929,7 @@ export function WorkflowEditor({ id }: { id: string }) {
             {t('Pausieren')}
           </button>
         ) : (
-          <button className="btn secondary" data-tour="wf-activate" onClick={() => confirmActivate(Object.keys(allIssues).length) && save({ status: 'active' })}>
+          <button className="btn secondary" data-tour="wf-activate" onClick={async () => (await confirmActivate(Object.keys(allIssues).length)) && save({ status: 'active' })}>
             {t('▶ Aktivieren')}
           </button>
         )}
@@ -1071,7 +1071,7 @@ export function WorkflowEditor({ id }: { id: string }) {
           <button className="btn secondary" data-tour="wf-export" onClick={() => exportWorkflow(id, w.name)} style={{ marginRight: 8 }}>
             {t('Als JSON exportieren')}
           </button>
-          <button className="btn danger" onClick={async () => confirmAsk(t('Workflow löschen?')) && (await act(() => api.del(`/api/workflows/${id}`))) && navigate('workflows')}>
+          <button className="btn danger" onClick={async () => (await confirmDialog(t('Workflow löschen?'))) && (await act(() => api.del(`/api/workflows/${id}`))) && navigate('workflows')}>
             {t('Workflow löschen')}
           </button>
         </div>

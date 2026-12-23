@@ -673,4 +673,11 @@ export default {
   "Firmenlogo hochladen …": "Upload company logo …",
   "Logo entfernen": "Remove logo",
   "Erscheint in Besprechungen auf einem hellen Feld vorn in deiner Namensleiste. Am besten ein PNG mit durchsichtigem Hintergrund, eher breit als hoch.": "Shows in meetings on a light panel at the front of your name bar. Best: a PNG with a transparent background, wider than it is tall.",
+  "Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de": "Please enter a web address, e.g. acme.com",
+  "Das Logo dieser Website kann der Browser nicht öffnen – lade es bitte selbst hoch.": "Your browser can't open this website's logo – please upload it yourself.",
+  "Logo von der Website übernommen": "Logo taken from the website",
+  "Logo von deiner Website holen": "Get the logo from your website",
+  "Gib die Adresse eurer Website ein – das Logo wird gesucht und hier eingesetzt. Passt es nicht, lade einfach ein anderes hoch.": "Enter your company's website – its logo is found and put in here. If it isn't right, just upload another one.",
+  "z. B. muster-gmbh.de": "e.g. acme.com",
+  "Logo holen": "Get logo",
 } satisfies Catalog;

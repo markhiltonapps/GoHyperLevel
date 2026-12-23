@@ -1,5 +1,5 @@
 import { api, dt } from '../api';
-import { Badge, Check, Field, Input, Link, Select, act, confirmAsk } from '../ui';
+import { Badge, Check, Field, Input, Link, Select, act, confirmDialog } from '../ui';
 import { EmailDesignField } from './EmailBuilder';
 import { Sel, de, euro, pctPlain } from './MarketingKit';
 import { useT, type TFn } from '../i18n';
@@ -142,7 +142,7 @@ export function AbResults({ data, reload }: { data: any; reload: () => void }) {
   const waiting = data.status === 'testing' && r.phase === 'waiting';
   const choose = async (key?: string) => {
     const ask = key ? t('Variante {key} jetzt an alle übrigen {n} Empfänger senden?', { key, n: de(r.held) }) : t('Den Gewinner jetzt automatisch bestimmen und an alle übrigen senden?');
-    if (!confirmAsk(ask)) return;
+    if (!(await confirmDialog(ask))) return;
     if (await act(() => api.post(`/api/campaigns/${data.id}/ab/winner`, key ? { key } : {}), t('Gewinner steht fest – der Rest wird gesendet'))) reload();
   };
   const measure = (v: any) => (r.metric === 'opens' ? v.opened : r.metric === 'clicks' ? v.clicked : v.buyers);
@@ -263,7 +263,7 @@ export function ResendCard({ data, set, locked, reload }: { data: any; set: (pat
   }
 
   const setup = async (now: boolean) => {
-    if (now && !confirmAsk(t('Die Mail jetzt mit neuem Betreff an alle schicken, die sie noch nicht geöffnet haben?'))) return;
+    if (now && !(await confirmDialog(t('Die Mail jetzt mit neuem Betreff an alle schicken, die sie noch nicht geöffnet haben?')))) return;
     if (await act(() => api.post(`/api/campaigns/${data.id}/resend`, { ...(cfg ?? { subject: '', after_hours: 72 }), now }), now ? t('Erinnerung wird gesendet') : t('Erinnerung geplant'))) reload();
   };
   return (

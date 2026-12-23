@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import './collab.css';
 import { ago, api } from '../api';
-import { Check as CheckBox, Empty, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Check as CheckBox, Empty, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { Avatar, Dialog, Snippet, sizeLabel, useDebounced, withLocation, useEscape, useFocusReturn, type CardStore, type Person } from './CollabKit';
 import { MessageView, Composer, upsertMsg, type Chan, type Me, type Msg } from './ChatParts';
 import { useT } from '../i18n';
@@ -180,7 +180,7 @@ export function ChannelSettingsDialog({ ch, me, people, slack, onChanged, onLeft
               className="btn secondary small"
               style={{ marginRight: 'auto' }}
               onClick={async () => {
-                if (!confirmAsk(direct ? t('Diese Unterhaltung verlassen? Sie verschwindet aus deiner Liste.') : t('„{name}“ verlassen?', { name: ch.label }))) return;
+                if (!(await confirmDialog(direct ? t('Diese Unterhaltung verlassen? Sie verschwindet aus deiner Liste.') : t('„{name}“ verlassen?', { name: ch.label })))) return;
                 if (await act(() => api.post(`/api/team-chat/channels/${ch.id}/leave`, {}), t('Verlassen'))) onLeft();
               }}
             >
@@ -245,7 +245,7 @@ export function ChannelSettingsDialog({ ch, me, people, slack, onChanged, onLeft
                   className="icon-btn"
                   aria-label={t('{name} entfernen', { name: m.name })}
                   onClick={async () => {
-                    if (!confirmAsk(t('{name} aus dem Kanal entfernen?', { name: m.name }))) return;
+                    if (!(await confirmDialog(t('{name} aus dem Kanal entfernen?', { name: m.name })))) return;
                     if (await act(() => api.del(`/api/team-chat/channels/${ch.id}/members/${m.id}`), t('Entfernt'))) {
                       void info.reload();
                       onChanged();
@@ -286,7 +286,7 @@ export function ChannelSettingsDialog({ ch, me, people, slack, onChanged, onLeft
           <button
             className="btn danger small"
             onClick={async () => {
-              if (!confirmAsk(t('Kanal „{name}“ mit allen Nachrichten und Dateien endgültig löschen?', { name: ch.label }))) return;
+              if (!(await confirmDialog(t('Kanal „{name}“ mit allen Nachrichten und Dateien endgültig löschen?', { name: ch.label })))) return;
               if (await act(() => api.del(`/api/team-chat/channels/${ch.id}`), t('Kanal gelöscht'))) onLeft();
             }}
           >
@@ -322,7 +322,7 @@ export function ChatSettingsDialog({ me, onClose }: { me: Me; onClose: () => voi
               className="btn"
               disabled={days === null}
               onClick={async () => {
-                if (value > 0 && !confirmAsk(t('Nachrichten, die älter als {age} sind, werden regelmäßig endgültig gelöscht (angepinnte bleiben). Fortfahren?', { age: label(value) }))) return;
+                if (value > 0 && !(await confirmDialog(t('Nachrichten, die älter als {age} sind, werden regelmäßig endgültig gelöscht (angepinnte bleiben). Fortfahren?', { age: label(value) })))) return;
                 if (await act(() => api.put(`/api/team-chat/settings${scope === 'agency' ? '?scope=agency' : ''}`, { retention_days: value }), t('Gespeichert'))) onClose();
               }}
             >

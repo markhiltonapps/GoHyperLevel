@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
-import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Modal, Select, Spinner, Textarea, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Modal, Select, Spinner, Textarea, useLoad } from '../ui';
 
 /**
  * Agentur → System, below the server metrics: operations – the health checks behind /healthz, the off-site backup with its
@@ -301,7 +301,7 @@ function StatusPage() {
                 </button>
                 <button
                   className="btn small secondary"
-                  onClick={() => confirmAsk(t('Vorfall „{title}“ löschen? Er verschwindet von der Statusseite.', { title: i.title })) && act(() => api.del(`/api/admin/status-page/incidents/${i.id}`), t('Gelöscht')).then(() => o.reload())}
+                  onClick={async () => (await confirmDialog(t('Vorfall „{title}“ löschen? Er verschwindet von der Statusseite.', { title: i.title }))) && act(() => api.del(`/api/admin/status-page/incidents/${i.id}`), t('Gelöscht')).then(() => o.reload())}
                 >
                   {t('Löschen')}
                 </button>

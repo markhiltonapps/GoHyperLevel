@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './canvas.css';
 import { api, ago } from '../api';
-import { Badge, Empty, Field, Input, Modal, PageHead, Select, Spinner, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Modal, PageHead, Select, Spinner, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { Icon } from '../icons';
 import { TEMPLATES } from '../../../server/services/canvas-templates';
 import { BoardStore } from './store';
@@ -199,7 +199,7 @@ function BoardList() {
                     title={tx('Löschen')}
                     aria-label={tx('{name} löschen', { name: b.name })}
                     onClick={async () => {
-                      if (!confirmAsk(tx('Board „{name}“ endgültig löschen? Alle Elemente, Kommentare und Versionen gehen verloren.', { name: b.name }))) return;
+                      if (!(await confirmDialog(tx('Board „{name}“ endgültig löschen? Alle Elemente, Kommentare und Versionen gehen verloren.', { name: b.name })))) return;
                       const r = await act(() => api.del(`/api/canvas/${b.id}`), tx('Board gelöscht'));
                       if (r) await list.reload();
                     }}

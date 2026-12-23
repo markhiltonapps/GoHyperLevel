@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../api';
 import { useT } from '../i18n';
-import { confirmAsk, toast, toastError } from '../ui';
+import { confirmDialog, toast, toastError } from '../ui';
 import { MIME, fetchBytes, postBytes, randomChannel, type OfficeDetail, type OfficeStatus } from './office-kit';
 
 /**
@@ -53,7 +53,7 @@ export const OfficeEditor = forwardRef<EditorHandle, { file: OfficeDetail; statu
         toast(t('Als neue Version gespeichert'));
         onSaved();
       } catch (e) {
-        if (e instanceof ApiError && e.status === 409 && !force && confirmAsk(e.message)) return store(bytes, ext, true);
+        if (e instanceof ApiError && e.status === 409 && !force && (await confirmDialog(e.message))) return store(bytes, ext, true);
         toastError(e);
       }
     },

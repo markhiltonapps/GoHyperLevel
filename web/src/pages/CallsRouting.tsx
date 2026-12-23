@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Stat, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Stat, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { Callout, Item, Panel } from './CreatorKit';
 import { dur, pct, splitList, uploadRaw } from './CallsKit';
 import { SortableGrid } from '../sortable/Sortable';
@@ -181,7 +181,7 @@ function Schedules({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => void })
                       aria-label={t('{name} löschen', { name: String(s.name) })}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirmAsk(t('Zeitplan „{name}“ löschen?', { name: String(s.name) })) && (await act(() => api.del(`/api/telephony/schedules/${s.id}`), t('Gelöscht')))) reload();
+                        if ((await confirmDialog(t('Zeitplan „{name}“ löschen?', { name: String(s.name) }))) && (await act(() => api.del(`/api/telephony/schedules/${s.id}`), t('Gelöscht')))) reload();
                       }}
                     >
                       <Icon name="trash" size={16} />
@@ -419,7 +419,7 @@ function Groups({ reloadMeta }: { reloadMeta: () => void }) {
                         aria-label={t('{name} löschen', { name: String(g.name) })}
                         onClick={async (e) => {
                           e.stopPropagation();
-                          if (confirmAsk(t('„{name}“ löschen?', { name: String(g.name) })) && (await act(() => api.del(`/api/telephony/groups/${g.id}`), t('Gelöscht')))) reload();
+                          if ((await confirmDialog(t('„{name}“ löschen?', { name: String(g.name) }))) && (await act(() => api.del(`/api/telephony/groups/${g.id}`), t('Gelöscht')))) reload();
                         }}
                       >
                         <Icon name="trash" size={16} />
@@ -515,7 +515,7 @@ function Audio({ reloadMeta }: { reloadMeta: () => void }) {
                   <button
                     className="icon-btn"
                     aria-label={t('{name} löschen', { name: String(a.name) })}
-                    onClick={async () => confirmAsk(t('„{name}“ löschen?', { name: String(a.name) })) && (await act(() => api.del(`/api/telephony/audio/${a.id}`), t('Gelöscht'))) && reload()}
+                    onClick={async () => (await confirmDialog(t('„{name}“ löschen?', { name: String(a.name) }))) && (await act(() => api.del(`/api/telephony/audio/${a.id}`), t('Gelöscht'))) && reload()}
                   >
                     <Icon name="trash" size={16} />
                   </button>

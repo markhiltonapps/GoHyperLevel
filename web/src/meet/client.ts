@@ -42,7 +42,32 @@ export type MeetEvents = {
 export const canShareScreen = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function';
 
 const AUDIO: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true };
-const VIDEO: MediaTrackConstraints = { width: { ideal: 960 }, height: { ideal: 720 }, aspectRatio: { ideal: 4 / 3 }, facingMode: 'user' };
+/**
+ * Video quality (⋯ → Camera, microphone and speaker): the camera's size and the most a picture may use on the line.
+ * "auto" is what meetings always did – 960×720, and the browser adapts to the connection by itself.
+ */
+export type VideoQuality = 'saver' | 'standard' | 'auto' | 'hd' | 'fullhd';
+export const VIDEO_QUALITIES: VideoQuality[] = ['saver', 'standard', 'auto', 'hd', 'fullhd'];
+const QUALITY: Record<VideoQuality, { w: number; h: number; fps: number; bitrate?: number }> = {
+  saver: { w: 480, h: 360, fps: 15, bitrate: 300_000 },
+  standard: { w: 640, h: 480, fps: 24, bitrate: 800_000 },
+  auto: { w: 960, h: 720, fps: 30 },
+  hd: { w: 1280, h: 960, fps: 30, bitrate: 2_500_000 },
+  fullhd: { w: 1440, h: 1080, fps: 30, bitrate: 4_500_000 },
+};
+const QUALITY_KEY = 'pghl.meet.quality';
+export function savedQuality(): VideoQuality {
+  try {
+    const q = localStorage.getItem(QUALITY_KEY) as VideoQuality | null;
+    return q && q in QUALITY ? q : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+const videoFor = (q: VideoQuality): MediaTrackConstraints => {
+  const v = QUALITY[q];
+  return { width: { ideal: v.w }, height: { ideal: v.h }, aspectRatio: { ideal: 4 / 3 }, frameRate: { ideal: v.fps }, facingMode: 'user' };
+};
 
 /** The cameras, microphones and speakers the browser lets us choose from (names only after camera/mic were allowed). */
 export async function listDevices(): Promise<{ cams: MediaDeviceInfo[]; mics: MediaDeviceInfo[]; speakers: MediaDeviceInfo[] }> {
@@ -115,7 +140,7 @@ export async function getLocalMedia(): Promise<{ stream: MediaStream; mic: boole
   const md = navigator.mediaDevices;
   if (!md?.getUserMedia) return { stream: new MediaStream(), mic: false, cam: false };
   try {
-    const s = await md.getUserMedia({ audio: AUDIO, video: VIDEO });
+    const s = await md.getUserMedia({ audio: AUDIO, video: videoFor(savedQuality()) });
     return { stream: s, mic: s.getAudioTracks().length > 0, cam: s.getVideoTracks().length > 0 };
   } catch {
     try {
@@ -147,6 +172,8 @@ export class MeetClient {
   private ws: WebSocket | null = null;
   private ice: RTCIceServer[] = [];
   private screenTrack: MediaStreamTrack | null = null;
+  /** the chosen video quality (kept on this device) */
+  quality: VideoQuality = savedQuality();
   /** while sharing with the camera on: the screen with your camera in a bubble (screen-cam.ts) */
   private screenCam: ScreenCam | null = null;
   private done = false;
@@ -326,7 +353,7 @@ export class MeetClient {
   /** Another camera or microphone: a fresh track goes to everyone, nothing is renegotiated. */
   async useDevice(kind: 'audioinput' | 'videoinput', deviceId: string) {
     const audio = kind === 'audioinput';
-    const s = await navigator.mediaDevices.getUserMedia(audio ? { audio: { ...AUDIO, deviceId: { exact: deviceId } } } : { video: { ...VIDEO, facingMode: undefined, deviceId: { exact: deviceId } } });
+    const s = await navigator.mediaDevices.getUserMedia(audio ? { audio: { ...AUDIO, deviceId: { exact: deviceId } } } : { video: { ...videoFor(this.quality), facingMode: undefined, deviceId: { exact: deviceId } } });
     const track = s.getTracks()[0];
     if (!track) return;
     track.enabled = audio ? this.mic : this.cam;
@@ -348,6 +375,46 @@ export class MeetClient {
       [...this.conns.values()].map((c) => (audio ? c.audio?.replaceTrack(track) : this.screenTrack ? undefined : c.video?.replaceTrack(track))?.catch(() => undefined)),
     );
     this.on.change();
+  }
+  /** Another video quality: the camera changes its size and every connection its limit, nothing is renegotiated. */
+  async setQuality(q: VideoQuality) {
+    if (!(q in QUALITY)) return;
+    this.quality = q;
+    try {
+      localStorage.setItem(QUALITY_KEY, q);
+    } catch {
+      /* private mode */
+    }
+    const cam = this.rawCam ?? this.camTrack();
+    const { facingMode: _f, ...size } = videoFor(q);
+    await cam?.applyConstraints(size).catch(() => undefined);
+    await this.applyBitrates();
+    this.on.change();
+  }
+  /** The most a picture may use: the quality's limit for the camera; a shared screen gets more (text must stay sharp). */
+  private bitrate(): number | undefined {
+    const b = QUALITY[this.quality].bitrate;
+    if (!this.screenTrack) return b;
+    if (this.quality === 'saver') return 1_000_000;
+    return b === undefined ? undefined : Math.max(b, 3_000_000);
+  }
+  private async applyBitrate(sender: RTCRtpSender | null | undefined) {
+    if (!sender) return;
+    try {
+      const p = sender.getParameters();
+      if (!p.encodings?.length) return; // not connected yet – done again once it is
+      const max = this.bitrate();
+      for (const e of p.encodings) {
+        if (max) e.maxBitrate = max;
+        else delete e.maxBitrate;
+      }
+      await sender.setParameters(p);
+    } catch {
+      /* closed, or the browser does not allow it */
+    }
+  }
+  private async applyBitrates() {
+    await Promise.all([...this.conns.values()].map((c) => this.applyBitrate(c.video)));
   }
   /** The id of the camera or microphone in use. */
   deviceOf(kind: 'audioinput' | 'videoinput') {
@@ -458,6 +525,7 @@ export class MeetClient {
         }
       }
       await this.setVideo(this.screenOut());
+      await this.applyBitrates();
       this.sendState();
       this.on.change();
       return true;
@@ -473,8 +541,13 @@ export class MeetClient {
     this.screenCam?.stop();
     this.screenCam = null;
     await this.setVideo(this.camTrack());
+    await this.applyBitrates();
     this.sendState();
     this.on.change();
+  }
+  /** The camera bubble on the shared screen while sharing with the camera on (for moving and resizing it), else null. */
+  get bubble(): ScreenCam | null {
+    return this.cam ? this.screenCam : null;
   }
   /** What goes out while sharing: the screen with the camera bubble, or the bare screen. */
   private screenOut(): MediaStreamTrack | null {
@@ -537,6 +610,8 @@ export class MeetClient {
     };
     pc.onconnectionstatechange = () => {
       c.status = pc.connectionState;
+      // the quality's limit, once the line is up (before that the sender has no encodings to limit)
+      if (pc.connectionState === 'connected') void this.applyBitrate(c.video);
       this.on.change();
     };
     return pc;

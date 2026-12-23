@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
-import { act, Check, confirmAsk, Empty, Field, Input, Modal, Select, Spinner, Textarea, useLoad } from '../ui';
+import { act, Check, confirmDialog, Empty, Field, Input, Modal, Select, Spinner, Textarea, useLoad } from '../ui';
 import './call-scripts.css';
 
 /**
@@ -205,7 +205,7 @@ export function CallScripts() {
                   <button className="btn small secondary" onClick={() => setEdit(s)}>
                     {t('Bearbeiten')}
                   </button>{' '}
-                  <button className="icon-btn" onClick={() => confirmAsk(t('Leitfaden „{name}“ löschen?', { name: s.name })) && act(() => api.del(`/api/call-scripts/${s.id}`)).then(list.reload)} aria-label={t('Leitfaden {name} löschen', { name: s.name })}>
+                  <button className="icon-btn" onClick={async () => (await confirmDialog(t('Leitfaden „{name}“ löschen?', { name: s.name }))) && act(() => api.del(`/api/call-scripts/${s.id}`)).then(list.reload)} aria-label={t('Leitfaden {name} löschen', { name: s.name })}>
                     ✕
                   </button>
                 </td>

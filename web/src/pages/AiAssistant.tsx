@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../icons';
 import { api, currentLocation, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, MergeHint, Select, Spinner, Stat, TagInput, Tabs, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, MergeHint, Select, Spinner, Stat, TagInput, Tabs, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { AiProviderCard } from './AiProvider';
 import { SignupLink } from '../referrals';
 import { MoreFields } from '../areas/fields';
@@ -137,7 +137,7 @@ export function AiSettings() {
                 <button className="btn small secondary" onClick={() => setEditKey(true)}>
                   {t('Ersetzen')}
                 </button>
-                <button className="btn small secondary" onClick={() => confirmAsk(t('Schlüssel entfernen? Der Assistent wird dann ausgeschaltet.')) && save({ api_key: null, enabled: false })}>
+                <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Schlüssel entfernen? Der Assistent wird dann ausgeschaltet.'))) && save({ api_key: null, enabled: false })}>
                   {t('Entfernen')}
                 </button>
               </div>

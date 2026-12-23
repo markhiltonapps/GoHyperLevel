@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Item, Panel, StatusBadge, openAuthed, openPdfBase64 } from './CreatorKit';
 import { tr, useT } from '../i18n';
 
@@ -234,7 +234,7 @@ export function CertificatesTab() {
   const [editing, setEditing] = useState<any>(null);
   const [issuing, setIssuing] = useState(false);
   const removeTemplate = async (t: any) => {
-    if (!confirmAsk(tx('Die Vorlage „{name}“ löschen? Bereits ausgestellte Zertifikate bleiben gültig.', { name: String(t.name) }))) return;
+    if (!(await confirmDialog(tx('Die Vorlage „{name}“ löschen? Bereits ausgestellte Zertifikate bleiben gültig.', { name: String(t.name) })))) return;
     if (await act(() => api.del(`/api/certificates/templates/${t.id}`), tx('Vorlage gelöscht'))) templates.reload();
   };
   const revoke = async (c: any) => {

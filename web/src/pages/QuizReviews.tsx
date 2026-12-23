@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Item, Panel, StatusBadge, lessonOptions, openAuthed } from './CreatorKit';
 import { useT } from '../i18n';
 
@@ -148,7 +148,7 @@ export function AssignmentsTab() {
   const [editing, setEditing] = useState<any>(null);
   const [subs, setSubs] = useState<any>(null);
   const remove = async (a: any) => {
-    if (!confirmAsk(t('Die Aufgabe „{title}“ mit allen Abgaben löschen?', { title: String(a.title) }))) return;
+    if (!(await confirmDialog(t('Die Aufgabe „{title}“ mit allen Abgaben löschen?', { title: String(a.title) })))) return;
     if (await act(() => api.del(`/api/assignments/${a.id}`), t('Aufgabe gelöscht'))) list.reload();
   };
   return (

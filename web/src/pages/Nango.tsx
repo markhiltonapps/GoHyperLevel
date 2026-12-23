@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { SignupLink } from '../referrals';
-import { Badge, Check, Empty, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /**
@@ -115,7 +115,7 @@ export function NangoAgencySetup() {
           </button>
         )}
         {v.configured && v.source !== 'env' && (
-          <button className="btn ghost" onClick={async () => confirmAsk(tx('Nango-Zugang der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.')) && (await act(() => api.del('/api/agency/nango'), tx('Entfernt'))) && (setF(null), s.reload())}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(tx('Nango-Zugang der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.'))) && (await act(() => api.del('/api/agency/nango'), tx('Entfernt'))) && (setF(null), s.reload())}>
             {tx('Entfernen')}
           </button>
         )}
@@ -303,7 +303,7 @@ function NangoConnections({ conns, onChange }: { conns: Json[]; onChange: () => 
                     {tx('Neu verbinden')}
                   </button>
                 )}
-                <button className="btn small ghost" onClick={async () => confirmAsk(tx('{integration} trennen? Die Verbindung wird auch in Nango gelöscht; Workflows damit schlagen dann fehl.', { integration: String(c.integration) })) && (await act(() => api.del(`/api/nango/connections/${c.id}`), tx('Getrennt'))) && onChange()}>
+                <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('{integration} trennen? Die Verbindung wird auch in Nango gelöscht; Workflows damit schlagen dann fehl.', { integration: String(c.integration) }))) && (await act(() => api.del(`/api/nango/connections/${c.id}`), tx('Getrennt'))) && onChange()}>
                   {tx('Trennen')}
                 </button>
               </div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
-import { act, confirmAsk, Input, Modal, Select, toast, useLoad } from '../ui';
+import { act, confirmDialog, Input, Modal, Select, toast, useLoad } from '../ui';
 import './crm-gaps.css';
 
 /**
@@ -127,7 +127,7 @@ export function WorkflowFolderBar({ rows, value, onChange, onChanged }: { rows: 
           <button type="button" className="icon-btn" aria-label={t('Ordner {name} umbenennen', { name: current.name })} onClick={() => setRenaming(current.name)}>
             <Icon name="edit" size={14} />
           </button>
-          <button type="button" className="icon-btn" aria-label={t('Ordner {name} löschen', { name: current.name })} onClick={() => confirmAsk(t('Ordner „{name}“ löschen? Die Workflows bleiben erhalten.', { name: current.name })) && act(() => api.del(`/api/workflow-folders/${current.id}`)).then(() => (pick(''), refresh()))}>
+          <button type="button" className="icon-btn" aria-label={t('Ordner {name} löschen', { name: current.name })} onClick={async () => (await confirmDialog(t('Ordner „{name}“ löschen? Die Workflows bleiben erhalten.', { name: current.name }))) && act(() => api.del(`/api/workflow-folders/${current.id}`)).then(() => (pick(''), refresh()))}>
             ✕
           </button>
         </>
@@ -184,7 +184,7 @@ function BulkModal({ rows, folders, onClose, onDone }: { rows: Row[]; folders: F
         <button type="button" className="btn small secondary" disabled={!sel.length} onClick={() => run('pause')}>
           {t('Pausieren')}
         </button>
-        <button type="button" className="btn small danger" disabled={!sel.length} onClick={() => confirmAsk(t('{n} Workflows löschen? Im Verlauf rückgängig machbar.', { n: sel.length })) && run('delete')}>
+        <button type="button" className="btn small danger" disabled={!sel.length} onClick={async () => (await confirmDialog(t('{n} Workflows löschen? Im Verlauf rückgängig machbar.', { n: sel.length }))) && run('delete')}>
           {t('Löschen')}
         </button>
       </div>

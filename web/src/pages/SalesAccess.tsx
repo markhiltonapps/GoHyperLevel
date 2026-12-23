@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { Section } from './SalesKit';
 import { useT } from '../i18n';
 
@@ -97,7 +97,7 @@ function TeamEditor({ team, people, onClose, onSaved }: { team?: any; people: an
       footer={
         <>
           {team && (
-            <button className="btn danger" onClick={async () => confirmAsk(tx('Team „{name}“ löschen? Die Personen bleiben, nur die Zuordnung entfällt.', { name: String(team.name) })) && (await act(() => api.del(`/api/sales/teams/${team.id}`), tx('Team gelöscht'))) && onSaved()}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(tx('Team „{name}“ löschen? Die Personen bleiben, nur die Zuordnung entfällt.', { name: String(team.name) }))) && (await act(() => api.del(`/api/sales/teams/${team.id}`), tx('Team gelöscht'))) && onSaved()}>
               {tx('Löschen')}
             </button>
           )}

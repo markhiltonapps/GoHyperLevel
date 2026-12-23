@@ -2,7 +2,7 @@ import { useEffect, useState, type MutableRefObject } from 'react';
 import './teamtools.css';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { ShareLink } from '../QrCode';
 import { MoreFields } from '../areas/fields';
 import { useT } from '../i18n';
@@ -519,7 +519,7 @@ export function RoutingForms({ calendars }: { calendars: any[] }) {
                 <button className="tx-btn" onClick={() => act(() => api.patch(`/api/team-routing/${r.id}`, { active: !r.active })).then(list.reload)}>
                   {r.active ? tx('Deaktivieren') : tx('Aktivieren')}
                 </button>
-                <button className="tx-btn danger" onClick={() => confirmAsk(tx('„{name}“ löschen?', { name: String(r.name) })) && act(() => api.del(`/api/team-routing/${r.id}`)).then(list.reload)}>
+                <button className="tx-btn danger" onClick={async () => (await confirmDialog(tx('„{name}“ löschen?', { name: String(r.name) }))) && act(() => api.del(`/api/team-routing/${r.id}`)).then(list.reload)}>
                   {tx('Löschen')}
                 </button>
               </div>

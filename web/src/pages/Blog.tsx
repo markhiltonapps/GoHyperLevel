@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d, dt } from '../api';
-import { act, Badge, Check, confirmAsk, Copy, Empty, Field, Input, Modal, pressable, Select, Spinner, TagInput, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Copy, Empty, Field, Input, Modal, pressable, Select, Spinner, TagInput, Textarea, toast, useLoad } from '../ui';
 import { ImagePicker, MarkdownEditor, fromLocalInput, toLocalInput } from './ContentKit';
 import { lazyPages } from '../lazy';
 
@@ -92,7 +92,7 @@ function PostEditor({ funnel, postId, tags, onBack }: { funnel: any; postId: str
   return (
     <>
       <div className="row" style={{ marginBottom: 12, alignItems: 'center' }}>
-        <button className="btn secondary" onClick={() => (!dirty || confirmAsk(t('Ungespeicherte Änderungen verwerfen?'))) && onBack()}>
+        <button className="btn secondary" onClick={async () => (!dirty || (await confirmDialog(t('Ungespeicherte Änderungen verwerfen?')))) && onBack()}>
           {t('← Alle Beiträge')}
         </button>
         <StatusBadge p={p} />
@@ -179,7 +179,7 @@ function PostEditor({ funnel, postId, tags, onBack }: { funnel: any; postId: str
             <button
               className="btn danger"
               onClick={async () => {
-                if (confirmAsk(t('Beitrag „{name}“ löschen?', { name: p.title })) && (await act(() => api.del(`/api/funnels/${funnel.id}/posts/${p.id}`), t('Gelöscht')))) onBack();
+                if ((await confirmDialog(t('Beitrag „{name}“ löschen?', { name: p.title }))) && (await act(() => api.del(`/api/funnels/${funnel.id}/posts/${p.id}`), t('Gelöscht')))) onBack();
               }}
             >
               {t('Löschen')}

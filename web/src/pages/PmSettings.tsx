@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
-import { Field, Modal, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Field, Modal, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { useSession, can } from '../session';
 import { LinkPicker, prioLabel, centsToEuros, dayOf, eurosToCents, usePmMeta, type FieldDef, type Meta, type Person, type ProjectDetail, type Section, type Status } from './PmKit';
 import { useT } from '../i18n';
@@ -302,7 +302,7 @@ function Sections({ project, reload }: { project: ProjectDetail; reload: () => P
           <button type="button" className="icon-btn" disabled={i === list.length - 1} aria-label={t('Nach unten')} onClick={() => swap(i, 1)}>
             ↓
           </button>
-          <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: s.name })} onClick={async () => confirmAsk(t('Abschnitt „{name}“ löschen? Die Aufgaben bleiben erhalten.', { name: s.name })) && done(await act(() => api.del(`/api/pm/sections/${s.id}`), t('Abschnitt gelöscht')))}>
+          <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: s.name })} onClick={async () => (await confirmDialog(t('Abschnitt „{name}“ löschen? Die Aufgaben bleiben erhalten.', { name: s.name }))) && done(await act(() => api.del(`/api/pm/sections/${s.id}`), t('Abschnitt gelöscht')))}>
             ✕
           </button>
         </div>
@@ -343,7 +343,7 @@ function Fields({ project, reload }: { project: ProjectDetail; reload: () => Pro
           <span className="muted small">
             {{ text: t('Text'), number: t('Zahl'), date: t('Datum'), select: t('Auswahl: {options}', { options: f.options.join(', ') }), checkbox: t('Häkchen'), url: t('Link') }[f.type]} · {f.project_id ? t('nur dieses Projekt') : t('alle Projekte')}
           </span>
-          <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: f.label })} onClick={async () => confirmAsk(t('Feld „{name}“ samt Werten löschen?', { name: f.label })) && done(await act(() => api.del(`/api/pm/custom-fields/${f.id}`), t('Feld gelöscht')))}>
+          <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: f.label })} onClick={async () => (await confirmDialog(t('Feld „{name}“ samt Werten löschen?', { name: f.label }))) && done(await act(() => api.del(`/api/pm/custom-fields/${f.id}`), t('Feld gelöscht')))}>
             ✕
           </button>
         </div>
@@ -465,7 +465,7 @@ function Automations({ project, meta }: { project: ProjectDetail; meta: Meta }) 
             className="icon-btn"
             aria-label={t('{name} löschen', { name: r.name })}
             onClick={async () => {
-              if (confirmAsk(t('Automation „{name}“ löschen?', { name: r.name })) && (await act(() => api.del(`/api/pm/automations/${r.id}`), t('Gelöscht')))) await rules.reload();
+              if ((await confirmDialog(t('Automation „{name}“ löschen?', { name: r.name }))) && (await act(() => api.del(`/api/pm/automations/${r.id}`), t('Gelöscht')))) await rules.reload();
             }}
           >
             ✕
@@ -757,7 +757,7 @@ function Templates({ project }: { project: ProjectDetail }) {
           </div>
           <span className="muted small">{p.tasks} {t('Aufgaben')}</span>
           {!p.builtin && (
-            <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: p.name })} onClick={async () => confirmAsk(t('Vorlage „{name}“ löschen?', { name: p.name })) && (await act(() => api.del(`/api/pm/templates/${p.id}`), t('Gelöscht'))) && (await tpls.reload())}>
+            <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: p.name })} onClick={async () => (await confirmDialog(t('Vorlage „{name}“ löschen?', { name: p.name }))) && (await act(() => api.del(`/api/pm/templates/${p.id}`), t('Gelöscht'))) && (await tpls.reload())}>
               ✕
             </button>
           )}
@@ -774,7 +774,7 @@ function Templates({ project }: { project: ProjectDetail }) {
               {x.data.subtasks?.length ? t.plural(x.data.subtasks.length, { other: ' · {n} Unteraufgaben' }) : ''}
             </div>
           </div>
-          <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: x.name })} onClick={async () => confirmAsk(t('Vorlage „{name}“ löschen?', { name: x.name })) && (await act(() => api.del(`/api/pm/templates/${x.id}`), t('Gelöscht'))) && (await tpls.reload())}>
+          <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: x.name })} onClick={async () => (await confirmDialog(t('Vorlage „{name}“ löschen?', { name: x.name }))) && (await act(() => api.del(`/api/pm/templates/${x.id}`), t('Gelöscht'))) && (await tpls.reload())}>
             ✕
           </button>
         </div>
@@ -918,8 +918,8 @@ function Danger({ project }: { project: ProjectDetail }) {
             type="button"
             className="btn danger"
             onClick={async () => {
-              if (!confirmAsk(t('Projekt „{name}“ löschen?\n\nOK = Aufgaben nach „Allgemein“ verschieben.\nAbbrechen = nichts tun.', { name: project.name }))) return;
-              const withTasks = confirmAsk(t('Aufgaben ebenfalls löschen?\n\nOK = Projekt UND alle Aufgaben löschen.\nAbbrechen = Aufgaben nach „Allgemein“ verschieben.'));
+              if (!(await confirmDialog(t('Projekt „{name}“ löschen?\n\nOK = Aufgaben nach „Allgemein“ verschieben.\nAbbrechen = nichts tun.', { name: project.name })))) return;
+              const withTasks = (await confirmDialog(t('Aufgaben ebenfalls löschen?\n\nOK = Projekt UND alle Aufgaben löschen.\nAbbrechen = Aufgaben nach „Allgemein“ verschieben.')));
               if (await act(() => api.del(`/api/pm/projects/${project.id}${withTasks ? '?tasks=delete' : ''}`), t('Projekt gelöscht'))) navigate('pm');
             }}
           >

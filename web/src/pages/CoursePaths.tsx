@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, d, name } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, TagInput, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, TagInput, Textarea, act, confirmDialog, useLoad } from '../ui';
 import './CourseDepth.css';
 import { getLocale, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
@@ -71,7 +71,7 @@ function PathMembers({ path, onClose, onChanged }: { path: Path; onClose: () => 
                       <span className="muted small">{m.percent} %{m.completed_at ? t(' · abgeschlossen') : ''}</span>
                     </td>
                     <td>
-                      <button className="btn small ghost" onClick={async () => confirmAsk(t('{name} den Lernpfad entziehen?', { name: name(m) })) && (await act(() => api.del(`/api/courses/paths/${path.id}/members/${m.contact_id}`), t('Entzogen'))) && (void list.reload(), onChanged())}>
+                      <button className="btn small ghost" onClick={async () => (await confirmDialog(t('{name} den Lernpfad entziehen?', { name: name(m) }))) && (await act(() => api.del(`/api/courses/paths/${path.id}/members/${m.contact_id}`), t('Entzogen'))) && (void list.reload(), onChanged())}>
                         {t('Entziehen')}
                       </button>
                     </td>
@@ -232,7 +232,7 @@ export function LearningPaths() {
                 <button className="btn small ghost" onClick={() => setEdit(p)}>
                   {t('Bearbeiten')}
                 </button>
-                <button className="btn small ghost danger-text" onClick={async () => confirmAsk(t('Lernpfad „{title}“ löschen? Die Kurse und die Zugänge bleiben bestehen.', { title: p.title })) && (await act(() => api.del(`/api/courses/paths/${p.id}`), t('Lernpfad gelöscht'))) && void list.reload()}>
+                <button className="btn small ghost danger-text" onClick={async () => (await confirmDialog(t('Lernpfad „{title}“ löschen? Die Kurse und die Zugänge bleiben bestehen.', { title: p.title }))) && (await act(() => api.del(`/api/courses/paths/${p.id}`), t('Lernpfad gelöscht'))) && void list.reload()}>
                   {t('Löschen')}
                 </button>
               </div>

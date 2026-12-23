@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { MoreFields } from '../areas/fields';
-import { Badge, Check, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Website → "SEO & Zugang" (docs/sites.md#seo-check): the SEO check of every page, structured data (schema.org) per page, password
@@ -252,7 +252,7 @@ function LocksCard({ funnel }: { funnel: any }) {
                 </td>
                 <td className="muted small">{dt(l.updated_at)}</td>
                 <td style={{ textAlign: 'right' }}>
-                  <button className="btn small secondary" onClick={async () => confirmAsk(t('Passwortschutz für „{n}“ entfernen?', { n: nameOf(l.page_id) })) && (await act(() => api.del(`/api/funnels/${funnel.id}/locks/${l.id}`))) && locks.reload()}>
+                  <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Passwortschutz für „{n}“ entfernen?', { n: nameOf(l.page_id) }))) && (await act(() => api.del(`/api/funnels/${funnel.id}/locks/${l.id}`))) && locks.reload()}>
                     {t('Entfernen')}
                   </button>
                 </td>
@@ -408,7 +408,7 @@ export function SiteFonts({ funnelId }: { funnelId: string }) {
                   {f.family} <span className="muted small">{f.weight}{f.style === 'italic' ? ` ${t('kursiv')}` : ''} · {f.format.toUpperCase()}</span>
                 </td>
                 <td style={{ textAlign: 'right' }}>
-                  <button className="btn small secondary" onClick={async () => confirmAsk(t('Schrift „{n}“ löschen?', { n: f.family })) && (await act(() => api.del(`/api/site-fonts/${f.id}`))) && (fonts.reload(), use.reload())}>
+                  <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Schrift „{n}“ löschen?', { n: f.family }))) && (await act(() => api.del(`/api/site-fonts/${f.id}`))) && (fonts.reload(), use.reload())}>
                     {t('Löschen')}
                   </button>
                 </td>

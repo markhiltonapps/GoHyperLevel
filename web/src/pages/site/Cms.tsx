@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { api, dt } from '../../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, TagInput, Tabs, Textarea, act, confirmAsk, useLoad } from '../../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, TagInput, Tabs, Textarea, act, confirmDialog, useLoad } from '../../ui';
 import { ImageField } from './Fields';
 import { SiteEditor } from './Editor';
 import './site.css';
@@ -166,7 +166,7 @@ function CollectionView({ c, funnel, back, reload }: { c: any; funnel: any; back
         <button
           className="btn small danger"
           onClick={async () => {
-            if (!confirmAsk(t('Sammlung „{name}“ mit allen {n} Einträgen löschen? Blöcke, die sie zeigen, bleiben leer.', { name: c.name, n: c.items }))) return;
+            if (!(await confirmDialog(t('Sammlung „{name}“ mit allen {n} Einträgen löschen? Blöcke, die sie zeigen, bleiben leer.', { name: c.name, n: c.items })))) return;
             if (await act(() => api.del(`/api/site-collections/${c.id}`), t('Sammlung gelöscht'))) {
               await reload();
               back();
@@ -265,7 +265,7 @@ function ItemsPane({ c, reload }: { c: any; reload: () => Promise<void> }) {
                     <button className="btn small ghost" onClick={async () => (await act(() => api.post(`/api/site-items/${it.id}/duplicate`), t('Als Entwurf dupliziert'))) && refresh()}>
                       {t('Duplizieren')}
                     </button>
-                    <button className="icon-btn" aria-label={t('{item} löschen', { item: it.title })} onClick={async () => confirmAsk(t('„{name}“ löschen?', { name: it.title })) && (await act(() => api.del(`/api/site-items/${it.id}`))) && refresh()}>
+                    <button className="icon-btn" aria-label={t('{item} löschen', { item: it.title })} onClick={async () => (await confirmDialog(t('„{name}“ löschen?', { name: it.title }))) && (await act(() => api.del(`/api/site-items/${it.id}`))) && refresh()}>
                       ✕
                     </button>
                   </td>
@@ -561,7 +561,7 @@ function TemplatePane({ c, funnel, reload }: { c: any; funnel: any; reload: () =
               <button
                 className="btn secondary"
                 onClick={async () => {
-                  if (!confirmAsk(t('Die Detailseite auf die Standard-Vorlage zurücksetzen?'))) return;
+                  if (!(await confirmDialog(t('Die Detailseite auf die Standard-Vorlage zurücksetzen?')))) return;
                   if (await act(() => api.patch(`/api/site-collections/${c.id}`, { detail_blocks: std.data?.blocks ?? [] }), t('Zurückgesetzt'))) {
                     await reload();
                     setVer((n) => n + 1);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { MarkdownEditor } from './ContentKit';
 import { CopyField, NumberField, Sec, Sub, fromLocalInput, run } from './CommunityParts';
 import { useT } from '../i18n';
@@ -151,7 +151,7 @@ function Broadcast({ group }: { group: any }) {
   const preview = async () => setCount(await act(() => api.post(`/api/community/groups/${group.id}/broadcasts/preview`, { segment: segment() })));
   const send = async () => {
     const n = (await api.post<any>(`/api/community/groups/${group.id}/broadcasts/preview`, { segment: segment() }).catch(() => null)) ?? null;
-    if (!(await confirmAsk(`${f.scheduled_at ? tx('Rundschreiben einplanen?') : tx('Rundschreiben jetzt senden?')}${n ? (' ' + tx('Es erreicht {members} Mitglieder{v0}.', { members: String(n.members), v0: has('email') ? (' ' + tx('({email} per E-Mail)', { email: String(n.email) })) : '' })) : ''}`))) return;
+    if (!((await confirmDialog(`${f.scheduled_at ? tx('Rundschreiben einplanen?') : tx('Rundschreiben jetzt senden?')}${n ? (' ' + tx('Es erreicht {members} Mitglieder{v0}.', { members: String(n.members), v0: has('email') ? (' ' + tx('({email} per E-Mail)', { email: String(n.email) })) : '' })) : ''}`)))) return;
     await run(() => api.post(`/api/community/groups/${group.id}/broadcasts`, { subject: f.subject, body: f.body, channels: f.channels, segment: segment(), scheduled_at: f.scheduled_at ? fromLocalInput(f.scheduled_at) : undefined }), f.scheduled_at ? tx('Eingeplant') : tx('Gesendet'), () => (setF(blank), setCount(null), void hist.reload()));
   };
   return (

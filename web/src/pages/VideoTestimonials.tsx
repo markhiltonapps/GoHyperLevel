@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { MoreFields } from '../areas/fields';
-import { Badge, Check, Field, Input, Modal, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Modal, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 
 /**
  * Bewertungen → Video-Testimonials (modules/video-testimonials.ts, docs/reputation.md#video-testimonials; slot "reviews.panel"):
@@ -66,7 +66,7 @@ export function VideoTestimonialsPanel() {
                         {t('Ablehnen')}
                       </button>
                     )}
-                    <button className="btn small secondary" aria-label={t('Video löschen')} onClick={async () => confirmAsk(t('Video von {n} endgültig löschen?', { n: v.name })) && (await act(() => api.del(`/api/video-testimonials/${v.id}`))) && data.reload()}>
+                    <button className="btn small secondary" aria-label={t('Video löschen')} onClick={async () => (await confirmDialog(t('Video von {n} endgültig löschen?', { n: v.name }))) && (await act(() => api.del(`/api/video-testimonials/${v.id}`))) && data.reload()}>
                       ✕
                     </button>
                   </div>

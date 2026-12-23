@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ago } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, TagInput, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, TagInput, act, confirmDialog, toast, useLoad } from '../ui';
 import { ScopeBadge, NAMES, usd } from './shared';
 import { ProMark } from './badges';
 import { STATUS_LABEL, type Health, type PluginBrief } from './Plugins';
@@ -470,7 +470,7 @@ function FlagModal({ flag, data, onClose, onDone }: { flag?: Flag; data: FlagDat
       footer={
         <>
           {flag && (
-            <button className="btn danger" style={{ marginRight: 'auto' }} onClick={() => confirmAsk(t('Flag löschen? Die Funktion gilt danach als ausgeschaltet.')) && act(() => api.del(`/api/flags/${flag.name}`), t('Gelöscht')).then((x) => x && onDone())}>
+            <button className="btn danger" style={{ marginRight: 'auto' }} onClick={async () => (await confirmDialog(t('Flag löschen? Die Funktion gilt danach als ausgeschaltet.'))) && act(() => api.del(`/api/flags/${flag.name}`), t('Gelöscht')).then((x) => x && onDone())}>
               {t('Löschen')}
             </button>
           )}
@@ -642,7 +642,7 @@ function CoreCard({ r, onChange }: { r: CoreRow; onChange: () => void }) {
             {t('Als ausgeliefert markieren')}
           </button>
         )}
-        <button className="btn ghost small" onClick={() => confirmAsk(t('Vorschlag entfernen?')) && run(() => api.del(`/api/werkstatt/core/${r.id}`), 'Entfernt')}>
+        <button className="btn ghost small" onClick={async () => (await confirmDialog(t('Vorschlag entfernen?'))) && run(() => api.del(`/api/werkstatt/core/${r.id}`), 'Entfernt')}>
           {t('Entfernen')}
         </button>
       </div>

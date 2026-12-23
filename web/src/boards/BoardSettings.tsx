@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { ACCENTS, BOARD_ICONS } from '../../../server/services/boards-consts';
 import { Icon, type IconName } from '../icons';
-import { Check, Field, Input, Modal, Select, act, confirmAsk, navigate, toast } from '../ui';
+import { Check, Field, Input, Modal, Select, act, confirmDialog, navigate, toast } from '../ui';
 import { TemplateSave } from './TemplateSave';
 import type { BoardFull } from './types';
 import { useT } from '../i18n';
@@ -79,7 +79,7 @@ export function BoardSettings({ board, admin, home, autoApply, onPatch, onReload
                 disabled={!owner}
                 onClick={async () => {
                   if (board.scope === v) return;
-                  if (v === 'personal' && !confirmAsk(tx('Das Board wird für alle anderen unsichtbar. Fortfahren?'))) return;
+                  if (v === 'personal' && !(await confirmDialog(tx('Das Board wird für alle anderen unsichtbar. Fortfahren?')))) return;
                   if (await act(() => api.patch(`/api/boards/${board.id}`, { scope: v }))) await onReload();
                 }}
               >
@@ -129,7 +129,7 @@ export function BoardSettings({ board, admin, home, autoApply, onPatch, onReload
             className="btn ghost danger-text"
             disabled={!owner}
             onClick={async () => {
-              if (!confirmAsk(tx('„{name}“ endgültig löschen? Der Verlauf geht mit verloren.', { name: board.name }))) return;
+              if (!(await confirmDialog(tx('„{name}“ endgültig löschen? Der Verlauf geht mit verloren.', { name: board.name })))) return;
               if (await act(() => api.del(`/api/boards/${board.id}`), tx('Board gelöscht'))) {
                 onClose();
                 navigate('boards');

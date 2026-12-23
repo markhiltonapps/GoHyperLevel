@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, CodeBox, Field, Input, MergeHint, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Field, Input, MergeHint, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { MoreFields } from '../areas/fields';
 import { useT } from '../i18n';
@@ -131,7 +131,7 @@ function TelegramCard() {
           {t('Verbindung testen')}
         </button>
         {d.token_set && (
-          <button className="btn ghost danger-text" onClick={async () => confirmAsk(t('Telegram trennen? Bisherige Nachrichten bleiben erhalten.')) && (await act(() => api.del('/api/settings/channels/telegram'), t('Getrennt'))) && s.reload()}>
+          <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(t('Telegram trennen? Bisherige Nachrichten bleiben erhalten.'))) && (await act(() => api.del('/api/settings/channels/telegram'), t('Getrennt'))) && s.reload()}>
             {t('Trennen')}
           </button>
         )}
@@ -201,7 +201,7 @@ function DiscordCard() {
           {t('/support registrieren')}
         </button>
         {d.token_set && (
-          <button className="btn ghost danger-text" onClick={async () => confirmAsk(t('Discord trennen? Bisherige Nachrichten bleiben erhalten.')) && (await act(() => api.del('/api/settings/channels/discord'), t('Getrennt'))) && s.reload()}>
+          <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(t('Discord trennen? Bisherige Nachrichten bleiben erhalten.'))) && (await act(() => api.del('/api/settings/channels/discord'), t('Getrennt'))) && s.reload()}>
             {t('Trennen')}
           </button>
         )}
@@ -286,7 +286,7 @@ function SlackCard() {
           {t('Testnachricht')}
         </button>
         {d.configured && (
-          <button className="btn ghost danger-text" onClick={async () => confirmAsk(t('Slack trennen?')) && (await act(() => api.del('/api/settings/channels/slack'), t('Getrennt'))) && s.reload()}>
+          <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(t('Slack trennen?'))) && (await act(() => api.del('/api/settings/channels/slack'), t('Getrennt'))) && s.reload()}>
             {t('Trennen')}
           </button>
         )}

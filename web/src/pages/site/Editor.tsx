@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type React
 import { Icon } from '../../icons';
 import { api } from '../../api';
 import { QrButton } from '../../QrCode';
-import { Check, Field, Input, Modal, Select, Tabs, Textarea, act, confirmAsk, toast, useLoad } from '../../ui';
+import { Check, Field, Input, Modal, Select, Tabs, Textarea, act, confirmDialog, toast, useLoad } from '../../ui';
 import { DraftCheck } from './A11y';
 import { BLOCKS, BLOCK_TYPES, GROUPS } from './blocks';
 import { SiteCtx, type SiteData } from './Fields';
@@ -235,12 +235,12 @@ export function SiteEditor({ page, funnel, onSaved, endpoints, extra, component,
     }
   };
 
-  const del = (id: string) => {
+  const del = async (id: string) => {
     const hit = find(blocks, id);
     if (!hit) return;
     const k = kindOf(hit.node);
     const filled = JSON.stringify(hit.node).includes('"type"');
-    if (k !== 'block' && filled && !confirmAsk(k === 'section' ? t('Abschnitt mit allem darin entfernen?') : k === 'row' ? t('Zeile mit allem darin entfernen?') : t('Spalte mit allem darin entfernen?'))) return;
+    if (k !== 'block' && filled && !(await confirmDialog(k === 'section' ? t('Abschnitt mit allem darin entfernen?') : k === 'row' ? t('Zeile mit allem darin entfernen?') : t('Spalte mit allem darin entfernen?')))) return;
     let { tree } = remove(blocks, id);
     if (k === 'col' && hit.parent.kind === 'row') tree = fixSpans(tree, hit.parent);
     commit(tree, { sel: hit.parent.kind === 'root' ? null : (hit.parent as any).id });
@@ -555,7 +555,7 @@ function ComponentEditor({ comp, funnel, onSaved, onDeleted }: { comp: any; funn
         <button
           className="btn small danger"
           onClick={async () => {
-            if (!confirmAsk(t('Komponente „{name}“ löschen? Auf den Seiten bleibt sie als normale Blöcke bestehen.', { name: comp.name }))) return;
+            if (!(await confirmDialog(t('Komponente „{name}“ löschen? Auf den Seiten bleibt sie als normale Blöcke bestehen.', { name: comp.name })))) return;
             if (await act(() => api.del(`/api/site-components/${comp.id}`), t('Komponente gelöscht'))) onDeleted();
           }}
         >

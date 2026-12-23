@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Empty, Field, Link, Modal, PageHead, Spinner, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Empty, Field, Link, Modal, PageHead, Spinner, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { can, useSession } from '../session';
 import {
   Avatar,
@@ -309,7 +309,7 @@ function EntryRow({ e, tz, showUser, onChange }: { e: Entry; tz: string; showUse
           type="button"
           className="icon-btn"
           aria-label={t('Eintrag löschen')}
-          onClick={async () => confirmAsk(t('Zeiteintrag löschen?')) && (await act(() => api.del(`/api/pm/time/${e.id}`))) && onChange()}
+          onClick={async () => (await confirmDialog(t('Zeiteintrag löschen?'))) && (await act(() => api.del(`/api/pm/time/${e.id}`))) && onChange()}
         >
           ✕
         </button>

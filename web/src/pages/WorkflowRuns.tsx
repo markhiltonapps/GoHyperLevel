@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api, dt, name } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { branchKeysOf, type ToolStep } from './WorkflowTools';
 import './workflow-tools.css';
 import { tr, useT } from '../i18n';
@@ -368,7 +368,7 @@ export function VersionsTab({
     }
   };
   const publish = async () => {
-    if (!confirmAsk(t('Entwurf veröffentlichen? Er ersetzt den aktuellen Workflow sofort.'))) return;
+    if (!(await confirmDialog(t('Entwurf veröffentlichen? Er ersetzt den aktuellen Workflow sofort.')))) return;
     const r = await act(() => api.post(`/api/workflows/${id}/publish`, { note }), t('Veröffentlicht'));
     if (r) {
       setNote('');
@@ -411,7 +411,7 @@ export function VersionsTab({
               <button className="btn secondary" onClick={loadDraft}>
                 {t('Entwurf im Editor laden')}
               </button>
-              <button className="btn ghost" onClick={async () => confirmAsk(t('Entwurf verwerfen?')) && (await act(() => api.del(`/api/workflows/${id}/draft`))) && v.reload()}>
+              <button className="btn ghost" onClick={async () => (await confirmDialog(t('Entwurf verwerfen?'))) && (await act(() => api.del(`/api/workflows/${id}/draft`))) && v.reload()}>
                 {t('Verwerfen')}
               </button>
             </>

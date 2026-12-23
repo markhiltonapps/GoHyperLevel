@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, CodeBox, Field, Input, Link, Select, Spinner, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Field, Input, Link, Select, Spinner, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { useT } from '../i18n';
 
@@ -159,7 +159,7 @@ function ConnectionCard({ c, bookingCals, onChange }: { c: any; bookingCals: any
     onChange(r.connection);
   };
   const disconnect = async () => {
-    if (!confirmAsk(t('{calendar} trennen? Bereits eingetragene Termine bleiben dort stehen, werden aber nicht mehr abgeglichen.', { calendar: t(CAL_LABEL[c.provider]) }))) return;
+    if (!(await confirmDialog(t('{calendar} trennen? Bereits eingetragene Termine bleiben dort stehen, werden aber nicht mehr abgeglichen.', { calendar: t(CAL_LABEL[c.provider]) })))) return;
     if (await act(() => api.del(`/api/oauth/connections/${c.id}`), t('Getrennt'))) onChange();
   };
   const groups = new Map<string, any[]>();

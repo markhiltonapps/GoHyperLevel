@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { MoreFields } from '../areas/fields';
 import { intlLocale, useT } from '../i18n';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Kalender → Vermietung (modules/rentals.ts, docs/booking.md#rentals): items with a quantity (3 e-bikes, a holiday flat) that customers
@@ -43,7 +43,7 @@ export function Rentals() {
   const [open, setOpen] = useState<Rental | null>(null);
   const per = (r: Rental) => (r.unit === 'night' ? t('pro Nacht') : t('pro Tag'));
   const remove = async (r: Rental) => {
-    if (!(await confirmAsk(t('„{name}“ samt Kalender und Buchungen löschen?', { name: r.name })))) return;
+    if (!((await confirmDialog(t('„{name}“ samt Kalender und Buchungen löschen?', { name: r.name }))))) return;
     const ok = await act(() => api.del(`/api/rentals/${r.id}${r.upcoming ? '?force=1' : ''}`), t('Gelöscht'));
     if (ok) list.reload();
   };

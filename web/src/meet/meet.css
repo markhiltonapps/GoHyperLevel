@@ -13,6 +13,13 @@
 .meet-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .meet-tile.screen video { object-fit: contain; background: #000; }
 .meet-tile video.mirror { transform: scaleX(-1); }
+/* your camera bubble while you share: a handle over it on your own tile – drag to move, the dot to resize */
+.meet-bubble-edit { position: absolute; z-index: 2; border-radius: 50%; cursor: grab; touch-action: none; outline: 2px dashed transparent; outline-offset: 3px; transition: outline-color 0.15s; }
+.meet-bubble-edit:hover, .meet-bubble-edit:focus-visible, html.dragging .meet-bubble-edit { outline-color: rgba(255, 255, 255, 0.85); }
+html.dragging .meet-bubble-edit { cursor: grabbing; }
+.meet-bubble-size { position: absolute; right: 7%; bottom: 7%; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #3b82f6; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); cursor: nwse-resize; opacity: 0; transition: opacity 0.15s; }
+.meet-bubble-edit:hover .meet-bubble-size, .meet-bubble-edit:focus-visible .meet-bubble-size, html.dragging .meet-bubble-size { opacity: 1; }
+@media (pointer: coarse) { .meet-bubble-size { opacity: 1; width: 24px; height: 24px; } }
 .meet-avatar { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 600; background: #374151; color: #fff; }
 .meet-name { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px; background: rgba(0, 0, 0, 0.55); font-size: 13px; }
 .meet-name .muted { color: #cbd5e1; }
@@ -23,7 +30,9 @@
 .meet-logo img { display: block; height: 100%; width: auto; max-width: 100%; min-width: 0; object-fit: contain; }
 .meet-bad { color: #fca5a5; }
 .meet-alone { text-align: center; padding: 4px 12px 2px; color: #9ca3af; font-size: 14px; }
-.meet-chat { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; background: #1a1f29; border-radius: 12px; overflow: hidden; }
+.meet-chat { position: relative; width: var(--meet-side, 320px); flex-shrink: 0; display: flex; flex-direction: column; background: #1a1f29; border-radius: 12px; overflow: hidden; }
+.meet-side-resize { position: absolute; top: 0; bottom: 0; left: 0; width: 8px; cursor: col-resize; z-index: 2; touch-action: none; }
+.meet-side-resize:hover, .meet-side-resize:focus-visible, html.dragging .meet-side-resize { background: rgba(59, 130, 246, 0.45); outline: none; }
 .meet-chat-head { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid #2b3240; }
 .meet-chat-head .icon-btn { color: inherit; }
 .meet-chat-feed { flex: 1; overflow: auto; padding: 10px 12px; display: grid; gap: 10px; align-content: start; }
@@ -51,10 +60,23 @@
 .meet-lobby-toggles { display: flex; gap: 18px; }
 .meet-lobby-toggles label { display: inline-flex; gap: 6px; align-items: center; }
 .meet-guest-name { width: 100%; text-align: left; }
+/* the guest's own picture and logo on the join screen */
+.meet-guest-pics { width: 100%; display: grid; gap: 10px; text-align: left; }
+.meet-guest-pic-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border: 1px solid var(--border, #e5e7eb); border-radius: 12px; }
+.meet-guest-photo { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 0; padding: 0; cursor: pointer; background: #3b82f6; color: #fff; font-weight: 700; font-size: 18px; display: grid; place-items: center; }
+.meet-guest-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.meet-guest-logo { flex: none; width: 96px; height: 40px; border-radius: 8px; overflow: hidden; border: 1px dashed var(--border, #cbd5e1); padding: 4px; cursor: pointer; background: #fff; color: #64748b; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+.meet-guest-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+.meet-guest-pic-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.meet-guest-pic-text small { line-height: 1.3; }
+.meet-guest-pic-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.meet-guest-site { display: flex; gap: 6px; }
+.meet-guest-site input { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--border, #cbd5e1); border-radius: 8px; font: inherit; background: var(--surface, #fff); color: inherit; }
 .meet-guest { min-height: 100dvh; padding: 16px; background: var(--bg, #f5f6f8); }
 @media (max-width: 760px) {
   .meet { height: calc(100dvh - 120px); padding: 8px; }
   .meet-chat { position: absolute; inset: 60px 8px 70px 8px; width: auto; z-index: 3; }
+  .meet-side-resize { display: none; }
   .meet-body { position: relative; }
   .meet-btn.leave span { display: none; }
 }
@@ -103,7 +125,9 @@
 .meet-switch small { font-size: 12px; }
 .meet-waiting { display: grid; gap: 6px; padding: 8px; border-radius: 8px; background: #0f172a; }
 .meet-waiting .btn.ghost { color: #e5e7eb; }
-.meet .ck-menu { color: var(--text, #111827); }
+.meet .ck-menu { color: var(--text, #111827); width: max-content; min-width: 240px; max-width: min(360px, 92vw); text-align: left; }
+/* menu rows: icon and words on one line, from the left (the bar centres its buttons; Room mode makes rows taller) */
+html .meet .ck-menu :is(button, a) { justify-content: flex-start; text-align: left; white-space: nowrap; }
 
 /* --- files in the meeting chat ----------------------------------------------------------------------------------------------- */
 .meet-file { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #0f131a; border: 1px solid #2b3240; color: inherit; text-decoration: none; }
@@ -199,8 +223,10 @@
   position: relative; isolation: isolate; background: var(--meet-ink);
 }
 .meet[data-look='broadcast'] .meet-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.meet[data-look='broadcast'] .meet-backdrop::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px); }
-.meet[data-look='broadcast'] .meet-backdrop::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(2, 6, 23, 0.7)); }
+/* a fine film grain instead of TV lines: lines every few pixels turned into coloured rows on scaled screens (125 %, 150 %),
+   and the grain also hides the steps a dark blue gradient shows on many displays (banding) */
+.meet[data-look='broadcast'] .meet-backdrop::before { content: ''; position: absolute; inset: 0; z-index: 1; opacity: 0.07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 220px 220px; mix-blend-mode: overlay; }
+.meet[data-look='broadcast'] .meet-backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 120% 90% at 50% 38%, transparent 45%, rgba(2, 6, 23, 0.55) 100%), linear-gradient(180deg, transparent 55%, rgba(2, 6, 23, 0.6)); }
 .meet[data-look='broadcast'] .meet-backdrop i:first-child {
   position: absolute; inset: -12%; will-change: transform, opacity;
   background: radial-gradient(ellipse 45% 40% at 18% 28%, rgba(37, 99, 235, 0.42), transparent 70%), radial-gradient(ellipse 40% 45% at 84% 74%, rgba(14, 165, 233, 0.3), transparent 70%);

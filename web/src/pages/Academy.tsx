@@ -3,7 +3,7 @@ import { useLocale, useT } from '../i18n';
 import { Icon } from '../icons';
 import { useSession } from '../session';
 import { ProfilesCard } from '../theme/Profiles';
-import { Badge, Empty, PageHead, Spinner, act, confirmAsk, navigate } from '../ui';
+import { Badge, Empty, PageHead, Spinner, act, confirmDialog, navigate } from '../ui';
 import { GROUPS, JOURNEY, MODULE_TOURS, badges, journeyStatus, searchTours, visibleTours } from '../tour/catalog';
 import { DocViewer, Handbook } from '../tour/docs';
 import { tourText } from '../tour/handbook';
@@ -98,7 +98,7 @@ function SandboxCard() {
             className="btn small ghost"
             disabled={busy}
             onClick={async () => {
-              if (!confirmAsk(t('„{name}“ mit allen Übungsdaten löschen?', { name: sb.name }))) return;
+              if (!(await confirmDialog(t('„{name}“ mit allen Übungsdaten löschen?', { name: sb.name })))) return;
               setBusy(true);
               const back = session.locations.find((l) => l.id !== sb.id);
               if ((await act(() => deleteSandbox(), t('Übungs-Firma gelöscht'))) !== undefined) {

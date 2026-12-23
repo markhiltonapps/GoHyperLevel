@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, currentLocation, dt } from '../api';
-import { Badge, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import './CourseDepth.css';
 import { getLocale, tr, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
@@ -201,7 +201,7 @@ function VideoDetail({ id, info, onClose, onChanged }: { id: string; info: Media
                 {v.captions.map((c) => (
                   <span key={c.id} className="cd-chip">
                     {c.label} <span className="muted small">({c.lang}{c.source === 'ai' ? t(', KI') : ''})</span>
-                    <button aria-label={t('Untertitel {label} löschen', { label: c.label })} title={t('Löschen')} onClick={() => confirmAsk(t('Untertitel „{label}“ löschen?', { label: c.label })) && run(() => api.del(`/api/courses/videos/${v.id}/captions/${c.id}`), t('Untertitel gelöscht'))}>
+                    <button aria-label={t('Untertitel {label} löschen', { label: c.label })} title={t('Löschen')} onClick={async () => (await confirmDialog(t('Untertitel „{label}“ löschen?', { label: c.label }))) && run(() => api.del(`/api/courses/videos/${v.id}/captions/${c.id}`), t('Untertitel gelöscht'))}>
                       ✕
                     </button>
                   </span>
@@ -262,7 +262,7 @@ function VideoDetail({ id, info, onClose, onChanged }: { id: string; info: Media
           <button
             className="btn ghost danger-text"
             onClick={async () => {
-              if (!confirmAsk(v.lessons?.length ? t.plural(v.lessons.length, { other: 'Video „{name}“ löschen? Es wird aus {n} Lektion(en) entfernt.' }, { name: v.name }) : t('Video „{name}“ löschen?', { name: v.name }))) return;
+              if (!(await confirmDialog(v.lessons?.length ? t.plural(v.lessons.length, { other: 'Video „{name}“ löschen? Es wird aus {n} Lektion(en) entfernt.' }, { name: v.name }) : t('Video „{name}“ löschen?', { name: v.name })))) return;
               if (await act(() => api.del(`/api/courses/videos/${v.id}`), t('Video gelöscht'))) (onChanged(), onClose());
             }}
           >

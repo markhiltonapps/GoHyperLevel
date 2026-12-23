@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CalendarClock, Play, Plus } from 'lucide-react';
 import { ago, api } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad, useSearch } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad, useSearch } from '../ui';
 import { useT } from '../i18n';
 import { AgentPick, WEEKDAYS, WORKDAYS } from './BotsTab';
 
@@ -125,7 +125,7 @@ export function JobsTab() {
     if (r?.run.status === 'ok') toast(tx('Fertig – das Ergebnis steht in der Glocke und im Assistenten.'));
   };
   const remove = async (j: Job) => {
-    if (confirmAsk(tx('„{name}“ löschen?', { name: j.name })) && (await act(() => api.del(`/api/assistant-jobs/${j.id}`), tx('Gelöscht')))) list.reload();
+    if ((await confirmDialog(tx('„{name}“ löschen?', { name: j.name }))) && (await act(() => api.del(`/api/assistant-jobs/${j.id}`), tx('Gelöscht')))) list.reload();
   };
   const toggle = async (j: Job) => {
     if (await act(() => api.patch(`/api/assistant-jobs/${j.id}`, { enabled: !j.enabled }))) list.reload();

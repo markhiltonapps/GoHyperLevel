@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, Empty, Field, Link, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Link, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Note, PostureBadge, PurgeDialog, type Json } from './CogneeKit';
 import './cognee.css';
 import { useT, tr } from '../i18n';
@@ -271,7 +271,7 @@ function Status({ status, labels, onChange, onPurge }: { status: Json; labels: R
           disabled={!status.enabled}
           title={tx('Schaut jeden Datensatz noch einmal an – Unverändertes kostet nichts')}
           onClick={async () => {
-            if (confirmAsk(tx('Alles neu abgleichen? Jeder freigegebene Datensatz wird noch einmal geprüft; nur Geändertes wird gesendet.')) && (await act(() => api.post('/api/cognee/admin/sync', { full: true }), tx('Voller Abgleich gestartet')))) window.setTimeout(onChange, 1500);
+            if ((await confirmDialog(tx('Alles neu abgleichen? Jeder freigegebene Datensatz wird noch einmal geprüft; nur Geändertes wird gesendet.'))) && (await act(() => api.post('/api/cognee/admin/sync', { full: true }), tx('Voller Abgleich gestartet')))) window.setTimeout(onChange, 1500);
           }}
         >
           {tx('Alles neu abgleichen')}
@@ -344,7 +344,7 @@ function Memories({ onChange }: { onChange: () => void }) {
             <button
               className="btn small ghost danger-text"
               onClick={async () => {
-                if (!confirmAsk(tx('Diesen Hinweis löschen? Er wird auch in Cognee entfernt.'))) return;
+                if (!(await confirmDialog(tx('Diesen Hinweis löschen? Er wird auch in Cognee entfernt.')))) return;
                 if (await act(() => api.del(`/api/cognee/memories/${m.id}`), tx('Gelöscht'))) {
                   void list.reload();
                   onChange();

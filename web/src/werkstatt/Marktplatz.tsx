@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, ago, d as dateOnly } from '../api';
 import { Icon } from '../icons';
 import { ScreenshotPicker } from '../pages/Feedback';
-import { Badge, Check, Empty, Field, Link, Modal, PageHead, Select, Spinner, Textarea, act, confirmAsk, navigate, useLoad, useRoute } from '../ui';
+import { Badge, Check, Empty, Field, Link, Modal, PageHead, Select, Spinner, Textarea, act, confirmDialog, navigate, useLoad, useRoute } from '../ui';
 import { PluginFrame } from './PluginFrame';
 import { NAMES, PluginIcon, refreshPlugins } from './shared';
 import { ConsentModal, RISK, ScopeList, type ScopeInfo } from './scopes';
@@ -251,7 +251,7 @@ function MarktDetail({ id }: { id: string }) {
             <figure key={s}>
               <img src={s} alt={tx('Bildschirmfoto von {name}', { name: p.name })} loading="lazy" />
               {manage && (
-                <button className="icon-btn" aria-label={tx('Bild entfernen')} onClick={() => confirmAsk(tx('Bild entfernen?')) && act(() => api.del(s)).then((x) => x && reload())}>
+                <button className="icon-btn" aria-label={tx('Bild entfernen')} onClick={async () => (await confirmDialog(tx('Bild entfernen?'))) && act(() => api.del(s)).then((x) => x && reload())}>
                   ✕
                 </button>
               )}
@@ -516,7 +516,7 @@ function ReviewsCard({ p, reviews, admin, onChange }: { p: Detail; reviews: Revi
             <li key={x.id}>
               <Stars value={x.rating} /> <span className="muted small">{x.author || tx('Jemand')} · {ago(x.updated_at)}</span>
               {admin && !x.mine && (
-                <button className="btn ghost small" onClick={() => confirmAsk(tx('Bewertung löschen?')) && act(() => api.del(`/api/marktplatz/${p.id}/reviews?review=${x.id}`)).then((r) => r && onChange())}>
+                <button className="btn ghost small" onClick={async () => (await confirmDialog(tx('Bewertung löschen?'))) && act(() => api.del(`/api/marktplatz/${p.id}/reviews?review=${x.id}`)).then((r) => r && onChange())}>
                   {tx('Löschen')}
                 </button>
               )}
@@ -611,7 +611,7 @@ function AdminCard({ p, onChange }: { p: Detail; onChange: () => void }) {
       )}
       {l.data?.[0] ? <ReviewView r={l.data[0]} /> : <p className="muted">{tx('Keine Sicherheitsprüfung gespeichert.')}</p>}
       <div className="actions">
-        <button className="btn danger small" onClick={() => confirmAsk(tx('„{name}“ aus dem {marktplatz} nehmen? Bestehende Installationen laufen weiter.', { name: p.name, marktplatz: tx(NAMES.marktplatz) })) && act(() => api.post(`/api/marktplatz/${p.id}/unpublish`), tx('Aus dem Marktplatz genommen')).then((x) => x && (onChange(), navigate('marktplatz')))}>
+        <button className="btn danger small" onClick={async () => (await confirmDialog(tx('„{name}“ aus dem {marktplatz} nehmen? Bestehende Installationen laufen weiter.', { name: p.name, marktplatz: tx(NAMES.marktplatz) }))) && act(() => api.post(`/api/marktplatz/${p.id}/unpublish`), tx('Aus dem Marktplatz genommen')).then((x) => x && (onChange(), navigate('marktplatz')))}>
           {tx('Aus dem {marktplatz} nehmen', { marktplatz: tx(NAMES.marktplatz) })}
         </button>
       </div>

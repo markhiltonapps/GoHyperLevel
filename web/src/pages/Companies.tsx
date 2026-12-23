@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d, dt, euro, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import {
   AssociationsPanel,
   ColumnsModal,
@@ -297,7 +297,7 @@ function MergeModal({ company, onClose, onDone }: { company: any; onClose: () =>
             type="button"
             key={c.id}
             onClick={async () => {
-              if (!confirmAsk(tx('„{name}“ in „{name2}“ zusammenführen?', { name: String(c.name), name2: String(company.name) }))) return;
+              if (!(await confirmDialog(tx('„{name}“ in „{name2}“ zusammenführen?', { name: String(c.name), name2: String(company.name) })))) return;
               if (await act(() => api.post(`/api/companies/${company.id}/merge`, { from_id: c.id }), tx('Zusammengeführt'))) onDone();
             }}
           >
@@ -358,7 +358,7 @@ export function CompanyDetail({ id }: { id: string }) {
         <button className="btn secondary" data-tour="company-merge" onClick={() => setMerge(true)}>
           {tx('Zusammenführen')}
         </button>
-        <button className="btn danger" onClick={async () => confirmAsk(tx('Firma löschen? Kontakte und Deals bleiben erhalten.')) && (await act(() => api.del(`/api/companies/${id}`), tx('Gelöscht'))) && navigate('companies')}>
+        <button className="btn danger" onClick={async () => (await confirmDialog(tx('Firma löschen? Kontakte und Deals bleiben erhalten.'))) && (await act(() => api.del(`/api/companies/${id}`), tx('Gelöscht'))) && navigate('companies')}>
           {tx('Löschen')}
         </button>
       </PageHead>

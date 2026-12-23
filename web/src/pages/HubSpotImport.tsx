@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, Field, Input, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /** Einstellungen → Import → HubSpot: token, dry run with counts, resumable import with progress. */
@@ -90,7 +90,7 @@ export function HubSpotImport() {
             {t('HubSpot-Portal')} <strong>{s.connection.portal_id}</strong> {t('· Token')} {s.connection.token_hint}
             {s.connection.time_zone ? ` · ${s.connection.time_zone}` : ''}
           </span>
-          <button className="btn small ghost" disabled={job?.status === 'running'} onClick={() => confirmAsk(t('HubSpot-Token entfernen? Importierte Daten bleiben.')) && run('disconnect', () => api.del('/api/import/hubspot/connection'), t('Getrennt')).then(st.reload)}>
+          <button className="btn small ghost" disabled={job?.status === 'running'} onClick={async () => (await confirmDialog(t('HubSpot-Token entfernen? Importierte Daten bleiben.'))) && run('disconnect', () => api.del('/api/import/hubspot/connection'), t('Getrennt')).then(st.reload)}>
             {t('Trennen')}
           </button>
         </div>

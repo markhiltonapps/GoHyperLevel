@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { MoreFields } from '../areas/fields';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 
 /**
  * Social Planner → Freigaben (client approval by magic link, modules/social-approval.ts) and → Evergreen (categories of reusable
@@ -87,7 +87,7 @@ function SocialApprovals({ channels }: { channels: any[] }) {
                         {t('Einplanen')}
                       </button>
                     )}
-                    <button className="btn small secondary" onClick={async () => confirmAsk(t('Freigabe löschen?')) && (await act(() => api.del(`/api/social-approvals/${a.id}`))) && list.reload()}>
+                    <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Freigabe löschen?'))) && (await act(() => api.del(`/api/social-approvals/${a.id}`))) && list.reload()}>
                       {t('Löschen')}
                     </button>
                   </div>
@@ -235,7 +235,7 @@ function QueueModal({ q, channels, onClose, onChanged }: { q: any; channels: any
           <div style={{ whiteSpace: 'pre-wrap', flex: 1 }}>
             {it.content} <span className="muted small">· {t.plural(it.used_count, { zero: 'noch nie gepostet', one: '{n}× gepostet', other: '{n}× gepostet' })}</span>
           </div>
-          <button className="btn small secondary" aria-label={t('Post entfernen')} onClick={async () => confirmAsk(t('Post aus der Kategorie entfernen?')) && (await act(() => api.del(`/api/social-queues/${q.id}/items/${it.id}`))) && onChanged()}>
+          <button className="btn small secondary" aria-label={t('Post entfernen')} onClick={async () => (await confirmDialog(t('Post aus der Kategorie entfernen?'))) && (await act(() => api.del(`/api/social-queues/${q.id}/items/${it.id}`))) && onChanged()}>
             ✕
           </button>
         </div>
@@ -260,7 +260,7 @@ function QueueModal({ q, channels, onClose, onChanged }: { q: any; channels: any
             </ul>
           </>
         )}
-        <button className="btn small secondary" onClick={async () => confirmAsk(t('Kategorie „{n}“ löschen?', { n: q.name })) && (await act(() => api.del(`/api/social-queues/${q.id}`))) && (onClose(), onChanged())}>
+        <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Kategorie „{n}“ löschen?', { n: q.name }))) && (await act(() => api.del(`/api/social-queues/${q.id}`))) && (onClose(), onChanged())}>
           {t('Kategorie löschen')}
         </button>
       </MoreFields>

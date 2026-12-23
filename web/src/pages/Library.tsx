@@ -3,7 +3,7 @@ import { Download, ExternalLink, File as FileIcon, FileArchive, Folder as Folder
 import { ago, api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, toastError, useFileDrop, useLoad } from '../ui';
+import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useFileDrop, useLoad } from '../ui';
 import { Later, lazyPages } from '../lazy';
 import { postBytes, sizeLabel, type OfficeFileRow } from './office-kit';
 import { EmailGallery } from './EmailGallery';
@@ -134,7 +134,7 @@ function FilesTab() {
     if (name && name !== f.name && (await act(() => api.patch(`/api/library-folders/${f.id}`, { name })))) folders.reload();
   };
   const deleteFolder = async (f: Folder) => {
-    if (!confirmAsk(t('Ordner „{name}“ löschen? Die Dateien darin bleiben erhalten und stehen dann unter „Alle Dateien“.', { name: f.name }))) return;
+    if (!(await confirmDialog(t('Ordner „{name}“ löschen? Die Dateien darin bleiben erhalten und stehen dann unter „Alle Dateien“.', { name: f.name })))) return;
     if (await act(() => api.del(`/api/library-folders/${f.id}`))) (setFolder(''), folders.reload());
   };
   const pick = async (files: FileList | null) => {
@@ -173,7 +173,7 @@ function FilesTab() {
     if (name && name !== f.name && (await act(() => api.patch(`/api/library-files/${f.id}`, { name })))) lib.reload();
   };
   const remove = async (r: Row) => {
-    if (!confirmAsk(t('„{name}“ löschen?', { name: r.name }))) return;
+    if (!(await confirmDialog(t('„{name}“ löschen?', { name: r.name })))) return;
     const ok = r.lib ? await act(() => api.del(`/api/library-files/${r.lib!.id}`)) : await act(() => api.del(`/api/office/files/${r.office!.id}`));
     if (ok) reload();
   };

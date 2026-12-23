@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api';
-import { Check, Field, Input, Modal, Select, Spinner, act, confirmAsk, navigate, tileLink, toast, useLoad } from '../ui';
+import { Check, Field, Input, Modal, Select, Spinner, act, confirmDialog, navigate, tileLink, toast, useLoad } from '../ui';
 import { Icon } from '../icons';
 import { ReportView } from '../charts/ReportView';
 import { useHeight, useWidth, type ReportResult, type Viz } from '../charts/core';
@@ -435,7 +435,7 @@ export function DashboardView({ id, meta, defaultId, onListChange, switcher }: {
             <button
               className="btn small danger"
               onClick={async () => {
-                if (!confirmAsk(t('Dashboard „{name}“ löschen?', { name: dash.name }))) return;
+                if (!(await confirmDialog(t('Dashboard „{name}“ löschen?', { name: dash.name })))) return;
                 if (await act(() => api.del(`/api/reports/dashboards/${dash.id}`), t('Dashboard gelöscht'))) {
                   onListChange();
                   navigate('reports');

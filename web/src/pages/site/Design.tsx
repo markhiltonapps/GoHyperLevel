@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../../api';
-import { Check, Empty, Field, Input, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../../ui';
+import { Check, Empty, Field, Input, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../../ui';
 import { COLOR_LABELS, COLOR_NAMES, ImageField, LinkField, SiteCtx, type SiteData } from './Fields';
 import { contrast } from './contrast';
 import './site.css';
@@ -152,7 +152,7 @@ export function DesignTab({ funnel, onSaved }: { funnel: any; onSaved: () => voi
             </button>
             <button
               className="btn secondary"
-              onClick={() => confirmAsk(t('Farben, Schriften und Formen auf die Standardwerte zurücksetzen?')) && set({ tokens: d.data.defaults })}
+              onClick={async () => (await confirmDialog(t('Farben, Schriften und Formen auf die Standardwerte zurücksetzen?'))) && set({ tokens: d.data.defaults })}
             >
               {t('Standard-Design')}
             </button>
@@ -258,7 +258,7 @@ export function DesignTab({ funnel, onSaved }: { funnel: any; onSaved: () => voi
                 <div className="row" style={{ alignItems: 'center' }}>
                   <b>{t('Menü „{name}“', { name })}</b>
                   <span className="grow" />
-                  <button className="btn small ghost" onClick={() => confirmAsk(t('Menü „{name}“ löschen?', { name })) && set({ menus: Object.fromEntries(Object.entries(draft.menus).filter(([k]) => k !== name)) })}>
+                  <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Menü „{name}“ löschen?', { name }))) && set({ menus: Object.fromEntries(Object.entries(draft.menus).filter(([k]) => k !== name)) })}>
                     {t('Menü löschen')}
                   </button>
                 </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { act, Badge, Check, confirmAsk, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, toast, useLoad } from '../ui';
 import './crm-gaps.css';
 
 /**
@@ -30,7 +30,7 @@ export function FieldCleanup({ onDone }: { onDone: () => void }) {
   const usedPicked = fields.filter((f) => sel.includes(f.id) && !f.unused).length;
 
   const remove = async () => {
-    if (!confirmAsk(t('{n} Felder löschen? Werte bleiben an den Kontakten gespeichert.', { n: sel.length }))) return;
+    if (!(await confirmDialog(t('{n} Felder löschen? Werte bleiben an den Kontakten gespeichert.', { n: sel.length })))) return;
     const r = await act(() => api.post<{ count: number; skipped: unknown[] }>('/api/custom-fields/bulk-delete', { ids: sel, force }));
     if (!r) return;
     toast(r.skipped.length ? t('{n} gelöscht, {m} noch in Gebrauch und behalten', { n: r.count, m: r.skipped.length }) : t('{n} gelöscht', { n: r.count }));

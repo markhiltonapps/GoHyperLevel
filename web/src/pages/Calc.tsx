@@ -4,7 +4,7 @@ import { DISCLAIMER, csvDe, defaultInput, exportRows, normalizeInput, run, type 
 import { PRESETS, presetInput } from '../../../server/services/calc-presets';
 import { KPI_ROWS, formatKpi, type Comparison, type Kpis } from '../../../server/services/calc-summary';
 import { api, currentLocation, dt } from '../api';
-import { Empty, Field, Input, PageHead, Spinner, Textarea, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Empty, Field, Input, PageHead, Spinner, Textarea, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { CalcContext, CalcModal, useCalcText, type CalcCtx } from './CalcKit';
 import { CalcInputs } from './CalcInputs';
 import { Detail, Headline, Matrix, type Focus, type Period } from './CalcResults';
@@ -170,8 +170,8 @@ export function Calc({ id }: { id?: string }) {
     toast(tx('Vorlage „{v0}“ geladen', { v0: cx.t(PRESETS.find((x) => x.key === key)?.name ?? key) }));
   }, [tx, cx]);
 
-  const reset = () => {
-    if (!confirmAsk(tx('Alle Eingaben auf die Standardwerte zurücksetzen?'))) return;
+  const reset = async () => {
+    if (!(await confirmDialog(tx('Alle Eingaben auf die Standardwerte zurücksetzen?')))) return;
     setInput(cx.input(defaultInput()));
     setPresetKey(null);
     setScenario(null);
@@ -400,7 +400,7 @@ function ScenariosModal({ items, loading, currentId, onClose, onChanged, onOpen,
     if (r) setCmp(r);
   };
   const remove = async (s: ScenarioItem) => {
-    if (!confirmAsk(tx('Szenario „{name}“ löschen?', { name: s.name }))) return;
+    if (!(await confirmDialog(tx('Szenario „{name}“ löschen?', { name: s.name })))) return;
     if (await act(() => api.del(`/api/calc/scenarios/${s.id}`), tx('Szenario gelöscht'))) {
       setPicked((p) => p.filter((x) => x !== s.id));
       onDeleted(s.id);

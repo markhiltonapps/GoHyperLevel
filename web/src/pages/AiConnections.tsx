@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useSession } from '../session';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { AiEffort } from './AiEffort';
 import { MoreFields } from '../areas/fields';
@@ -410,7 +410,7 @@ export function AiConnections({ agency = false }: { agency?: boolean }) {
                     <button className="btn small secondary" onClick={() => setForm({ preset: presetOf(c.provider), conn: c })}>
                       {t('Bearbeiten')}
                     </button>
-                    <button className="btn small ghost" onClick={async () => confirmAsk(t('„{label}“ entfernen?', { label: String(c.label) })) && (await act(() => api.del(`/api/ai-connections/${c.id}`), t('Entfernt'))) && data.reload()}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(t('„{label}“ entfernen?', { label: String(c.label) }))) && (await act(() => api.del(`/api/ai-connections/${c.id}`), t('Entfernt'))) && data.reload()}>
                       {t('Entfernen')}
                     </button>
                   </>

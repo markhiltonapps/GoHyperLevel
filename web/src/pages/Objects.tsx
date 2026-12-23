@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, OBJECT_ICONS } from '../icons';
 import { api, d, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmAsk, navigate, pressable, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmDialog, navigate, pressable, toast, useLoad } from '../ui';
 import {
   AssociationsPanel,
   ColumnsModal,
@@ -145,7 +145,7 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
             <button
               className="btn danger"
               onClick={async () => {
-                if (!confirmAsk(tx('Objekt „{plural}“ mit allen {records} Datensätzen löschen?', { plural: String(type.plural), records: String(type.records) }))) return;
+                if (!(await confirmDialog(tx('Objekt „{plural}“ mit allen {records} Datensätzen löschen?', { plural: String(type.plural), records: String(type.records) })))) return;
                 if (await act(() => api.del(`/api/object-types/${type.id}?force=1`), tx('Gelöscht'))) (refreshAssocTypes(), onSaved(null));
               }}
             >
@@ -510,7 +510,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
         <Link to={`objects/${objectKey}`} className="btn secondary">
           ← {type.plural}
         </Link>
-        <button className="btn danger" onClick={async () => confirmAsk(tx('{singular} löschen? Verknüpfungen und Notizen werden mit gelöscht.', { singular: String(type.singular) })) && (await act(() => api.del(`/api/objects/${objectKey}/records/${id}`), tx('Gelöscht'))) && navigate(`objects/${objectKey}`)}>
+        <button className="btn danger" onClick={async () => (await confirmDialog(tx('{singular} löschen? Verknüpfungen und Notizen werden mit gelöscht.', { singular: String(type.singular) }))) && (await act(() => api.del(`/api/objects/${objectKey}/records/${id}`), tx('Gelöscht'))) && navigate(`objects/${objectKey}`)}>
           {tx('Löschen')}
         </button>
       </PageHead>

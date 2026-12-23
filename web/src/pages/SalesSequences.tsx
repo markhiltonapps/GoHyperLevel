@@ -1,6 +1,6 @@
 import { Fragment, useRef, useState } from 'react';
 import { api, d, dt, name } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { Choice, Section } from './SalesKit';
 import { MoreFields } from '../areas/fields';
 import { sequenceMoreValues } from '../areas/marketing-fields';
@@ -386,7 +386,7 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
       onClose={onClose}
       footer={
         <>
-          <button className="btn danger" onClick={async () => confirmAsk(tx('Sequenz mit allen Aufnahmen und Zahlen löschen?')) && (await act(() => api.del(`/api/sequences/${id}`), tx('Gelöscht'))) && (onChanged(), onClose())}>
+          <button className="btn danger" onClick={async () => (await confirmDialog(tx('Sequenz mit allen Aufnahmen und Zahlen löschen?'))) && (await act(() => api.del(`/api/sequences/${id}`), tx('Gelöscht'))) && (onChanged(), onClose())}>
             {tx('Löschen')}
           </button>
           <button className="btn secondary" onClick={() => setEdit(true)}>

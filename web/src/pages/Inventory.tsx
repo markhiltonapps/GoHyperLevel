@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d, dt, money } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, toast, useLoad } from '../ui';
 import { ContactPick, EuroInput, dlHref, euroText, germanDate, parseEuro, qty, ymdLocal } from './boCommon';
 import { SortableGrid } from '../sortable/Sortable';
 import { useT } from '../i18n';
@@ -195,7 +195,7 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
       footer={
         <>
           {article && !x?.movements?.length && (
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk(tx('Artikel löschen?')) && (await act(() => api.del(`/api/inventory/articles/${article.id}`), tx('Gelöscht'))) && onDone()}>
+            <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(tx('Artikel löschen?'))) && (await act(() => api.del(`/api/inventory/articles/${article.id}`), tx('Gelöscht'))) && onDone()}>
               {tx('Löschen')}
             </button>
           )}
@@ -634,7 +634,7 @@ function OrderView({ id, places, onClose, onEdit, onDone }: { id: string; places
         <>
           {o.status === 'draft' && <button className="btn secondary" onClick={() => onEdit(o)}>{tx('Bearbeiten')}</button>}
           {['draft', 'ordered'].includes(o.status) && !o.lines.some((l: any) => l.received > 0) && (
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk(tx('Bestellung stornieren?')) && (await act2(() => api.post(`/api/inventory/orders/${id}/cancel`, {}), tx('Storniert')))}>
+            <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(tx('Bestellung stornieren?'))) && (await act2(() => api.post(`/api/inventory/orders/${id}/cancel`, {}), tx('Storniert')))}>
               {tx('Stornieren')}
             </button>
           )}
@@ -829,7 +829,7 @@ function CountView({ id, onClose }: { id: string; onClose: () => void }) {
       footer={
         isOpen ? (
           <>
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk(tx('Inventur verwerfen?')) && (await act(() => api.post(`/api/inventory/counts/${id}/cancel`, {}), tx('Verworfen'))) && onClose()}>
+            <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(tx('Inventur verwerfen?'))) && (await act(() => api.post(`/api/inventory/counts/${id}/cancel`, {}), tx('Verworfen'))) && onClose()}>
               {tx('Verwerfen')}
             </button>
             <span style={{ flex: 1 }} />
@@ -838,7 +838,7 @@ function CountView({ id, onClose }: { id: string; onClose: () => void }) {
               className="btn"
               onClick={async () => {
                 if (!(await save())) return;
-                if (!confirmAsk(tx('Inventur abschließen? Die Differenzen werden als Korrekturbuchungen verbucht.'))) return;
+                if (!(await confirmDialog(tx('Inventur abschließen? Die Differenzen werden als Korrekturbuchungen verbucht.')))) return;
                 const res = await act(() => api.post(`/api/inventory/counts/${id}/close`, {}));
                 if (res) (toast(tx('{booked} Differenzen gebucht', { booked: String(res.booked) })), onClose());
               }}

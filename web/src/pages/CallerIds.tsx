@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
-import { Badge, Field, Input, Modal, Select, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Field, Input, Modal, Select, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Einstellungen → Telefonie: your own existing number as caller ID (modules/caller-ids.ts – Twilio Verified Caller IDs). Adding a
@@ -74,7 +74,7 @@ export function CallerIdsCard() {
                         {t('Prüfen')}
                       </button>
                     )}
-                    <button className="btn small secondary" aria-label={t('{n} entfernen', { n: c.number })} onClick={async () => confirmAsk(t('{n} als Absender entfernen?', { n: c.number })) && (await act(() => api.del(`/api/caller-ids/${c.id}`))) && data.reload()}>
+                    <button className="btn small secondary" aria-label={t('{n} entfernen', { n: c.number })} onClick={async () => (await confirmDialog(t('{n} als Absender entfernen?', { n: c.number }))) && (await act(() => api.del(`/api/caller-ids/${c.id}`))) && data.reload()}>
                       <Icon name="trash" size={14} />
                     </button>
                   </div>

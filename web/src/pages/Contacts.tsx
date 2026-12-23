@@ -8,7 +8,7 @@ import { CallButton, CallInfo } from './Calls';
 import { ContactCourses } from './Courses';
 import { AttributionFilter, ContactAttribution, attrQs, pickAttr, type AttrFilter } from './Attribution';
 import { CanvasPin } from '../canvas/pin';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad, useRoute } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad, useRoute } from '../ui';
 import { messageText } from './EmailBuilder';
 import { useIntent } from '../onboarding/plan';
 import { MailEngagement } from './MailEngagement';
@@ -187,7 +187,7 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
           </button>
         </MoreFields>
       </span>
-      <button className="btn small danger" onClick={() => confirmAsk(t.plural(ids.length, { one: '{n} Kontakt löschen?', other: '{n} Kontakte löschen?' })) && bulk('delete')}>
+      <button className="btn small danger" onClick={async () => (await confirmDialog(t.plural(ids.length, { one: '{n} Kontakt löschen?', other: '{n} Kontakte löschen?' }))) && bulk('delete')}>
         {t('Löschen')}
       </button>
     </div>
@@ -397,7 +397,7 @@ export function Composer({ contact, onSent, templates, chat, addon, extra, initi
   const tpl = (templates ?? []).filter((x) => x.channel === channel);
   const send = async () => {
     setBusy(true);
-    const r = await act(() => api.post('/api/messages', { contact_id: contact.id, channel, subject, body, ignoreDnd: contact.dnd && channel !== 'chat' ? confirmAsk(t('Kontakt hat „Nicht stören“. Trotzdem senden?')) : false }));
+    const r = await act(async () => api.post('/api/messages', { contact_id: contact.id, channel, subject, body, ignoreDnd: contact.dnd && channel !== 'chat' ? (await confirmDialog(t('Kontakt hat „Nicht stören“. Trotzdem senden?'))) : false }));
     setBusy(false);
     if (r) {
       if (r.status === 'failed') toast(t('Nicht gesendet: {error}', { error: r.error }));
@@ -534,7 +534,7 @@ export function ContactDetail({ id }: { id: string }) {
         <button
           className="btn danger"
           onClick={async () => {
-            if (confirmAsk(t('Kontakt endgültig löschen?')) && (await act(() => api.del(`/api/contacts/${id}`), t('Gelöscht')))) navigate('contacts');
+            if ((await confirmDialog(t('Kontakt endgültig löschen?'))) && (await act(() => api.del(`/api/contacts/${id}`), t('Gelöscht')))) navigate('contacts');
           }}
         >
           {t('Löschen')}

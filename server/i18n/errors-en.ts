@@ -4988,6 +4988,11 @@ export const ERRORS_EN: Record<string, string> = {
   "Die Dauer muss zwischen 5 und 480 Minuten liegen.": "The length must be between 5 and 480 minutes.",
   "Höchstens 20 Gäste per E-Mail.": "At most 20 guests by email.",
   "Die Besprechung läuft schon – beende sie im Raum.": "The meeting is already running – end it in the room.",
+  "Zu viele Versuche – bitte in einer Minute noch einmal.": "Too many tries – please try again in a minute.",
+  "Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de": "Please enter a web address, e.g. acme.com",
+  "Auf dieser Website wurde kein Logo gefunden – lade es bitte selbst hoch.": "No logo was found on this website – please upload it yourself.",
+  "Das Bild ist zu groß oder beschädigt.": "The picture is too large or damaged.",
+  "Kein Bild": "No picture",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

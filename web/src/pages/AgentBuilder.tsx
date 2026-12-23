@@ -3,7 +3,7 @@ import { ArrowLeft, LoaderCircle, MessageSquare, Trash2, X } from 'lucide-react'
 import { Icon } from '../icons';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { Badge, Check, CodeBox, Empty, Field, Input, Select, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Select, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { TestPane } from './AgentTest';
 import { uploadDoc } from './agentLive';
 import './agents.css';
@@ -100,7 +100,7 @@ export function AgentBuilder({ id }: { id: string }) {
   return (
     <div className={`ab-editor${testOpen ? ' with-test' : ''}`}>
       <header className="ab-top">
-        <button className="btn secondary small" onClick={() => (!dirty || confirmAsk(t('Ungespeicherte Änderungen verwerfen?'))) && navigate('ai-agents')}>
+        <button className="btn secondary small" onClick={async () => (!dirty || (await confirmDialog(t('Ungespeicherte Änderungen verwerfen?')))) && navigate('ai-agents')}>
           <ArrowLeft size={15} /> {t('Zurück')}
         </button>
         <span className="ab-avatar" style={{ background: a.color || undefined }} aria-hidden="true">
@@ -238,7 +238,7 @@ function KnowledgePane({ a, set }: PaneProps) {
       void onFiles(e.dataTransfer.files);
     },
   };
-  const remove = (k: Item) => confirmAsk(t('„{title}“ aus dem Wissen löschen?', { title: k.title })) && act(() => api.del(`/api/chat-agent-knowledge/${k.id}`)).then(list.reload);
+  const remove = async (k: Item) => (await confirmDialog(t('„{title}“ aus dem Wissen löschen?', { title: k.title }))) && act(() => api.del(`/api/chat-agent-knowledge/${k.id}`)).then(list.reload);
   if (!list.data) return <Spinner />;
   const used = list.data.items.reduce((n, k) => n + k.chars, 0) + (a.use_shared_knowledge ? list.data.shared.reduce((n, k) => n + k.chars, 0) : 0);
   const pct = Math.min(100, Math.round((used / list.data.limit_chars) * 100));

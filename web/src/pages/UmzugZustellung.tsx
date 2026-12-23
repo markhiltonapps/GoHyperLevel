@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { DOMAIN_STATUS } from './umzug-format';
 import './umzug.css';
 import { useT } from '../i18n';
@@ -192,7 +192,7 @@ function DomainCard({ d, providers, onChanged }: { d: DomainBrief; providers: Ov
     }
   };
   const remove = async () => {
-    if (!confirmAsk(t('{domain} aus der Liste entfernen? Am DNS ändert sich nichts.', { domain: d.domain }))) return;
+    if (!(await confirmDialog(t('{domain} aus der Liste entfernen? Am DNS ändert sich nichts.', { domain: d.domain })))) return;
     if (await act(() => api.del(`/api/mail-domains/${d.id}`))) onChanged();
   };
   const result = shown?.result;

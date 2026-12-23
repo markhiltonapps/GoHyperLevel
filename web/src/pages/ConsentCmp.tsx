@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { LegalNotice } from './ConsentKit';
 import { useT } from '../i18n';
 
@@ -68,7 +68,7 @@ export function CmpEditor() {
     }
   };
   const reask = async () => {
-    if (!confirmAsk(tx('Alle Besucher beim nächsten Besuch erneut nach ihrer Auswahl fragen?'))) return;
+    if (!(await confirmDialog(tx('Alle Besucher beim nächsten Besuch erneut nach ihrer Auswahl fragen?')))) return;
     const r = await act(() => api.post('/api/cmp/reask'), tx('Alle werden neu gefragt'));
     if (r) (setS(r.settings), void reload());
   };

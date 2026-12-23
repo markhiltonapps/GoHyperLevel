@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ago, api, d } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, TagInput, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, TagInput, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { ImagePicker, MarkdownEditor } from './ContentKit';
 import { useCourses } from './Courses';
 import { CopyField, NumberField, Sec, StatusBadge, Sub, euro, fromLocalInput, run, statusText } from './CommunityParts';
@@ -35,7 +35,7 @@ export function JoinTab({ group, onChange }: { group: any; onChange: () => void 
             <button
               className="btn"
               onClick={async () => {
-                if (!(await confirmAsk(tx('Zugang auf „Beitritt über die Community-Seite“ umstellen? Wer schon in der Gruppe ist, bleibt als kostenloses Mitglied drin.')))) return;
+                if (!((await confirmDialog(tx('Zugang auf „Beitritt über die Community-Seite“ umstellen? Wer schon in der Gruppe ist, bleibt als kostenloses Mitglied drin.'))))) return;
                 await run(() => api.put(`/api/community/groups/${group.id}/join/page`, { enabled: data.page?.enabled ?? false, set_access_join: true }), tx('Zugang umgestellt'), reload);
               }}
             >
@@ -260,7 +260,7 @@ function TierEditor({ group, data, tier, onClose, onDone }: { group: any; data: 
     if (await act(() => (tier.id ? api.patch(`/api/community/tiers/${tier.id}`, body) : api.post(`/api/community/groups/${group.id}/tiers`, body)), tx('Gespeichert'))) onDone();
   };
   const del = async () => {
-    if (await confirmAsk(tx('Stufe „{name}“ löschen?', { name: String(tier.name) }))) if (await act(() => api.del(`/api/community/tiers/${tier.id}`), tx('Gelöscht'))) onDone();
+    if ((await confirmDialog(tx('Stufe „{name}“ löschen?', { name: String(tier.name) })))) if (await act(() => api.del(`/api/community/tiers/${tier.id}`), tx('Gelöscht'))) onDone();
   };
   const productLine = (p: any) => `${p.name} – ${euro(p.price_cents, p.currency)}${p.recurring === 'month' ? ` ${tx('/ Monat')}` : p.recurring === 'year' ? ` ${tx('/ Jahr')}` : ''}`;
   return (
@@ -453,7 +453,7 @@ function Memberships({ group, data, onDone }: { group: any; data: any; onDone: (
                   <td className="muted">{d(m.joined_at ?? m.requested_at)}</td>
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                     {['active', 'trialing', 'past_due'].includes(m.status) ? (
-                      <button className="btn small ghost" onClick={async () => (await confirmAsk(tx('{v0} aus der Community nehmen?', { v0: String(m.name || m.email) }))) && patch(m, { action: 'end' }, tx('Zugang beendet'))}>
+                      <button className="btn small ghost" onClick={async () => ((await confirmDialog(tx('{v0} aus der Community nehmen?', { v0: String(m.name || m.email) })))) && patch(m, { action: 'end' }, tx('Zugang beendet'))}>
                         {tx('Beenden')}
                       </button>
                     ) : m.status === 'canceled' ? (
@@ -561,7 +561,7 @@ function Invites({ group, data }: { group: any; data: any }) {
                   <button className="btn small secondary" onClick={() => run(() => api.patch(`/api/community/invites/${i.id}`, { active: !i.active }), i.active ? tx('Ausgeschaltet') : tx('Eingeschaltet'), () => void list.reload())}>
                     {i.active ? tx('Ausschalten') : tx('Einschalten')}
                   </button>
-                  <button className="btn small ghost" aria-label={tx('Link löschen')} onClick={async () => (await confirmAsk(tx('Link löschen?'))) && run(() => api.del(`/api/community/invites/${i.id}`), tx('Gelöscht'), () => void list.reload())}>
+                  <button className="btn small ghost" aria-label={tx('Link löschen')} onClick={async () => ((await confirmDialog(tx('Link löschen?')))) && run(() => api.del(`/api/community/invites/${i.id}`), tx('Gelöscht'), () => void list.reload())}>
                     ✕
                   </button>
                 </div>
@@ -659,7 +659,7 @@ function Coupons({ group, data }: { group: any; data: any }) {
                 <button className="btn small secondary" onClick={() => run(() => api.patch(`/api/community/coupons/${c.id}`, { active: !c.active }), c.active ? tx('Ausgeschaltet') : tx('Eingeschaltet'), () => void list.reload())}>
                   {c.active ? tx('Ausschalten') : tx('Einschalten')}
                 </button>
-                <button className="btn small ghost" aria-label={tx('Code löschen')} onClick={async () => (await confirmAsk(tx('Code {code} löschen?', { code: String(c.code) }))) && run(() => api.del(`/api/community/coupons/${c.id}`), tx('Gelöscht'), () => void list.reload())}>
+                <button className="btn small ghost" aria-label={tx('Code löschen')} onClick={async () => ((await confirmDialog(tx('Code {code} löschen?', { code: String(c.code) })))) && run(() => api.del(`/api/community/coupons/${c.id}`), tx('Gelöscht'), () => void list.reload())}>
                   ✕
                 </button>
               </li>

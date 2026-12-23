@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { Badge, Field, Input, Modal, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Field, Input, Modal, act, confirmDialog, useLoad } from '../ui';
 import { ChannelIcon } from './MetaInbox';
 
 /**
@@ -62,7 +62,7 @@ export function MetaPagesCard() {
                     <button
                       className="btn small secondary"
                       aria-label={t('Seite {name} entfernen', { name: p.page_name || p.page_id })}
-                      onClick={async () => confirmAsk(t('Seite entfernen? Bisherige Nachrichten bleiben, Antworten an ihre Kontakte gehen nicht mehr.')) && (await act(() => api.del(`/api/settings/meta/pages/${p.id}`))) && list.reload()}
+                      onClick={async () => (await confirmDialog(t('Seite entfernen? Bisherige Nachrichten bleiben, Antworten an ihre Kontakte gehen nicht mehr.'))) && (await act(() => api.del(`/api/settings/meta/pages/${p.id}`))) && list.reload()}
                     >
                       <Icon name="trash" size={14} />
                     </button>

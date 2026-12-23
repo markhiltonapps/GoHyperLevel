@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { Badge, Check, Copy, Field, Input, Select, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Copy, Field, Input, Select, act, confirmDialog, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import './shop.css';
 
@@ -51,7 +51,7 @@ function PayPalCard({ p, onSaved }: { p: any; onSaved: () => void }) {
           {t('Speichern und prüfen')}
         </button>
         {p.ready && (
-          <button className="btn ghost" onClick={async () => confirmAsk(t('PayPal trennen? Die Zugangsdaten werden gelöscht.')) && (await act(() => api.del('/api/pay/providers/paypal'), t('Getrennt'))) && onSaved()}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(t('PayPal trennen? Die Zugangsdaten werden gelöscht.'))) && (await act(() => api.del('/api/pay/providers/paypal'), t('Getrennt'))) && onSaved()}>
             {t('Trennen')}
           </button>
         )}
@@ -92,7 +92,7 @@ function MollieCard({ p, methods, onSaved }: { p: any; methods: { id: string; la
           {t('Speichern und prüfen')}
         </button>
         {p.ready && (
-          <button className="btn ghost" onClick={async () => confirmAsk(t('Mollie trennen? Der API-Schlüssel wird gelöscht.')) && (await act(() => api.del('/api/pay/providers/mollie'), t('Getrennt'))) && onSaved()}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(t('Mollie trennen? Der API-Schlüssel wird gelöscht.'))) && (await act(() => api.del('/api/pay/providers/mollie'), t('Getrennt'))) && onSaved()}>
             {t('Trennen')}
           </button>
         )}

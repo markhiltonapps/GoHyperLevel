@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d } from '../api';
 import { ProviderIcon } from '../provider-icon';
-import { Badge, Check, Copy, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Copy, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { PermissionPicker } from './PermissionPicker';
 import { SignupLink } from '../referrals';
 import { MoreFields, ProOnly } from '../areas/fields';
@@ -359,7 +359,7 @@ export function LoginSettings() {
                       <button className="btn small secondary" onClick={() => setEdit(JSON.parse(JSON.stringify(x)))}>
                         {t('Bearbeiten')}
                       </button>
-                      <button className="btn small ghost" onClick={async () => confirmAsk(t('„{name}“ löschen? Verknüpfte Logins melden sich danach anders an.', { name: String(x.name) })) && (await act(() => api.del(`/api/agency/sso/${x.id}`), t('Gelöscht'))) && sso.reload()}>
+                      <button className="btn small ghost" onClick={async () => (await confirmDialog(t('„{name}“ löschen? Verknüpfte Logins melden sich danach anders an.', { name: String(x.name) }))) && (await act(() => api.del(`/api/agency/sso/${x.id}`), t('Gelöscht'))) && sso.reload()}>
                         {t('Löschen')}
                       </button>
                     </td>

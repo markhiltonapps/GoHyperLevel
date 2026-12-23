@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { act, Badge, Check, confirmAsk, Input, Select, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Input, Select, toast, useLoad } from '../ui';
 import { chipStyle } from '../tag-chip';
 import { ColorPick } from '../color-pick';
 import './crm-gaps.css';
@@ -90,14 +90,14 @@ export function TagBulkTools({ categories, onDone }: { categories: { id: string;
               {sel.length > 1 && (
                 <span className="row" style={{ flexWrap: 'nowrap' }}>
                   <Select value={into} onChange={setInto} placeholder={t('Zusammenführen in…')} aria={t('Ziel-Tag')} options={chosen.map((x) => [x.id, x.name] as [string, string])} />
-                  <button className="btn small secondary" disabled={!into} onClick={() => confirmAsk(t('{n} Tags in „{name}“ zusammenführen?', { n: sel.length - 1, name: chosen.find((x) => x.id === into)?.name ?? '' })) && run({ action: 'merge', into })}>
+                  <button className="btn small secondary" disabled={!into} onClick={async () => (await confirmDialog(t('{n} Tags in „{name}“ zusammenführen?', { n: sel.length - 1, name: chosen.find((x) => x.id === into)?.name ?? '' }))) && run({ action: 'merge', into })}>
                     {t('Zusammenführen')}
                   </button>
                 </span>
               )}
               <ColorPick value="" label={t('gewählte Tags')} onChange={(color) => run({ action: 'color', color })} />
               {categories.length > 0 && <Select value="" onChange={(v) => run({ action: 'category', category_id: v === '-' ? null : v })} placeholder={t('Kategorie setzen…')} aria={t('Kategorie der gewählten Tags')} options={[['-', t('Ohne Kategorie')], ...categories.map((c) => [c.id, c.name] as [string, string])]} />}
-              <button className="btn small danger" onClick={() => confirmAsk(t('{n} Tags überall entfernen?', { n: sel.length })) && run({ action: 'delete' })}>
+              <button className="btn small danger" onClick={async () => (await confirmDialog(t('{n} Tags überall entfernen?', { n: sel.length }))) && run({ action: 'delete' })}>
                 {t('Löschen')}
               </button>
             </div>

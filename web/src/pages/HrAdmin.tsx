@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Modal, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Modal, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
 import { ContactPick, EuroInput, dlHref, euroText, germanDate, parseEuro, qty, ymdLocal } from './boCommon';
 import { ABS_STATUS, ABS_TYPES, AbsenceModal, BalanceBlock, DecideModal, absLabel, days, period } from './Hr';
 import { useT } from '../i18n';
@@ -318,7 +318,7 @@ function EmployeeDocs({ employee, canSensitive }: { employee: any; canSensitive:
                 </td>
                 <td className="muted small">{d(x.created_at)}</td>
                 <td style={{ textAlign: 'right' }}>
-                  <button className="btn small ghost danger-text" onClick={async () => confirmAsk(tx('{name} löschen?', { name: String(x.name) })) && (await act(() => api.del(`/api/hr/documents/${x.id}`), tx('Gelöscht'))) && void list.reload()}>
+                  <button className="btn small ghost danger-text" onClick={async () => (await confirmDialog(tx('{name} löschen?', { name: String(x.name) }))) && (await act(() => api.del(`/api/hr/documents/${x.id}`), tx('Gelöscht'))) && void list.reload()}>
                     {tx('Löschen')}
                   </button>
                 </td>
@@ -386,7 +386,7 @@ function EmployeeSensitive({ employee, canSensitive, onDeleted }: { employee: an
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         {employee.status === 'inactive' ? (
-          <button className="btn ghost danger-text" onClick={async () => confirmAsk(tx('{name} mit allen Unterlagen endgültig löschen? Aufbewahrungsfristen beachten.', { name: String(employee.name) })) && (await act(() => api.del(`/api/hr/employees/${employee.id}`), tx('Gelöscht'))) && onDeleted()}>
+          <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(tx('{name} mit allen Unterlagen endgültig löschen? Aufbewahrungsfristen beachten.', { name: String(employee.name) }))) && (await act(() => api.del(`/api/hr/employees/${employee.id}`), tx('Gelöscht'))) && onDeleted()}>
             {tx('Mitarbeiter löschen')}
           </button>
         ) : (
@@ -512,7 +512,7 @@ export function HrAbsences() {
                     {['requested', 'approved'].includes(a.status) && (
                       <>
                         <button className="btn small ghost" onClick={() => setEdit(a)}>{tx('Ändern')}</button>{' '}
-                        <button className="btn small ghost danger-text" onClick={async () => confirmAsk(tx('Abwesenheit zurückziehen?')) && (await act(() => api.post(`/api/hr/absences/${a.id}/cancel`, {}), tx('Zurückgezogen'))) && refresh()}>
+                        <button className="btn small ghost danger-text" onClick={async () => (await confirmDialog(tx('Abwesenheit zurückziehen?'))) && (await act(() => api.post(`/api/hr/absences/${a.id}/cancel`, {}), tx('Zurückgezogen'))) && refresh()}>
                           {tx('Zurückziehen')}
                         </button>
                       </>
@@ -648,7 +648,7 @@ function ChecklistCard({ c, onChange }: { c: any; onChange: () => void }) {
         <h3>
           {c.name} <Badge tone={c.status === 'done' ? 'green' : 'blue'}>{done} / {c.items.length}</Badge>
         </h3>
-        <button className="btn small ghost danger-text" onClick={async () => confirmAsk(tx('Checkliste löschen?')) && (await act(() => api.del(`/api/hr/checklists/${c.id}`))) && onChange()}>
+        <button className="btn small ghost danger-text" onClick={async () => (await confirmDialog(tx('Checkliste löschen?'))) && (await act(() => api.del(`/api/hr/checklists/${c.id}`))) && onChange()}>
           {tx('Löschen')}
         </button>
       </div>
@@ -716,7 +716,7 @@ function TemplateModal({ t, onClose, onDone }: { t: any; onClose: () => void; on
       footer={
         <>
           {t.id && (
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk(tx('Vorlage löschen? Laufende Checklisten bleiben.')) && (await act(() => api.del(`/api/hr/checklist-templates/${t.id}`), tx('Gelöscht'))) && onDone()}>
+            <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(tx('Vorlage löschen? Laufende Checklisten bleiben.'))) && (await act(() => api.del(`/api/hr/checklist-templates/${t.id}`), tx('Gelöscht'))) && onDone()}>
               {tx('Löschen')}
             </button>
           )}

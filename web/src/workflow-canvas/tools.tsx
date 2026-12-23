@@ -2,7 +2,7 @@ import './tools.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../icons';
-import { Modal, act, confirmAsk, toast } from '../ui';
+import { Modal, act, confirmDialog, toast } from '../ui';
 import { tr, useT } from '../i18n';
 import { issuesByStep, validateSteps, type Issue, type RuleMeta } from '../../../server/services/workflow-validate';
 import { ISSUE_TEXT } from './issues';
@@ -93,10 +93,10 @@ export function announceIssues(n: number) {
 }
 
 /** Activating with incomplete steps asks first (saving a draft never does). */
-export function confirmActivate(stepsWithIssues: number): boolean {
+export async function confirmActivate(stepsWithIssues: number): Promise<boolean> {
   if (!stepsWithIssues) return true;
   const t = tr('wfcanvas');
-  return confirmAsk(t.plural(stepsWithIssues, { one: 'Ein Schritt ist unvollständig und würde beim Ausführen fehlschlagen. Trotzdem aktivieren?', other: '{n} Schritte sind unvollständig und würden beim Ausführen fehlschlagen. Trotzdem aktivieren?' }));
+  return (await confirmDialog(t.plural(stepsWithIssues, { one: 'Ein Schritt ist unvollständig und würde beim Ausführen fehlschlagen. Trotzdem aktivieren?', other: '{n} Schritte sind unvollständig und würden beim Ausführen fehlschlagen. Trotzdem aktivieren?' })));
 }
 
 // --- operations ----------------------------------------------------------------------------------------
@@ -162,8 +162,8 @@ export function useStepOps({ workflowId, steps, onSteps, onSelect }: { workflowI
       onSteps(next);
       onSelect?.(moving);
     },
-    remove: (id, ask = true) => {
-      if (ask && !confirmAsk(t('Schritt entfernen?'))) return;
+    remove: async (id, ask = true) => {
+      if (ask && !(await confirmDialog(t('Schritt entfernen?')))) return;
       onSteps(removeStep(steps, id));
     },
     toggle: (id) => onSteps(togglePaused(steps, id)),

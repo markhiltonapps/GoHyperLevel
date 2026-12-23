@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { dragFrom, saveNumber, savedNumber } from '../drag';
+import { ArrowLeft, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, SlidersHorizontal, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
-import { Copy, Modal, Spinner, act, confirmAsk, confirmDialog, navigate, toast, toastError } from '../ui';
+import { Copy, Modal, Spinner, act, confirmDialog, navigate, toast, toastError } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
 import { Menu } from '../pages/CollabKit';
-import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, type Background, type ChatLine, type ControlAction } from './client';
+import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, VIDEO_QUALITIES, type Background, type ChatLine, type ControlAction, type VideoQuality } from './client';
 import { BackgroundPicker } from './BackgroundPicker';
+import { BUBBLE_MAX, BUBBLE_MIN, type ScreenCam } from './screen-cam';
 import { MeetingRecorder, canRecord, stopOnServer, type RecSource } from './recorder';
 import { ProfileCard } from '../pages/ProfileCard';
+import { looksLikeSite, logoPng, squareJpeg } from '../pictures';
 import { useSession } from '../session';
 import './meet.css';
 
@@ -156,7 +159,7 @@ const sizeText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n /
 
 type Float = { key: number; from: string; emoji: string };
 
-function Tile({ stream, name, avatar, company, logo, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored }: { stream: MediaStream; name: string; avatar?: string | null; company?: string | null; logo?: string | null; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
+function Tile({ stream, name, avatar, company, logo, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored, bubble }: { bubble?: ScreenCam | null; stream: MediaStream; name: string; avatar?: string | null; company?: string | null; logo?: string | null; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
   const t = useT('meet');
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -172,6 +175,7 @@ function Tile({ stream, name, avatar, company, logo, me, mic, cam, screen, statu
   return (
     <div className={`meet-tile${screen ? ' screen' : ''}${speaking ? ' speaking' : ''}${small ? ' small' : ''}${showVideo ? '' : ' cam-off'}`} onDoubleClick={onPin}>
       <video ref={ref} autoPlay playsInline muted={me} className={me && !screen && !unmirrored ? 'mirror' : undefined} style={{ visibility: showVideo ? 'visible' : 'hidden' }} />
+      {bubble && showVideo && !small && <BubbleEditor cam={bubble} video={ref} />}
       {!showVideo && <div className="meet-avatar">{avatar ? <img src={avatar} alt="" /> : (name || '?').trim().slice(0, 1).toUpperCase()}</div>}
       {!!hand && (
         <div className="meet-hand" title={t('Hand gehoben')}>
@@ -211,7 +215,106 @@ function Tile({ stream, name, avatar, company, logo, me, mic, cam, screen, statu
   );
 }
 
-/** Camera, microphone and speaker to use. */
+/**
+ * Move and resize your camera bubble while you share your screen – on your own tile, over the bubble in the picture. Drag the
+ * bubble to move it, drag the dot on its edge (or scroll) to make it bigger or smaller, double-click to put it back. Keys: arrows
+ * move it, + and − change its size. What you see here is exactly what the others see.
+ */
+function BubbleEditor({ cam, video }: { cam: ScreenCam; video: React.RefObject<HTMLVideoElement | null> }) {
+  const t = useT('meet');
+  const [, redraw] = useState(0);
+  const bump = () => redraw((n) => n + 1);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const ro = new ResizeObserver(bump);
+    ro.observe(v);
+    v.addEventListener('resize', bump);
+    v.addEventListener('loadedmetadata', bump);
+    return () => {
+      ro.disconnect();
+      v.removeEventListener('resize', bump);
+      v.removeEventListener('loadedmetadata', bump);
+    };
+  }, [video]);
+  const v = video.current;
+  const { w: W, h: H } = cam.size;
+  if (!v || !v.clientWidth || !W) return null;
+  // the picture inside the tile (object-fit: contain): its scale and offset
+  const s = Math.min(v.clientWidth / W, v.clientHeight / H);
+  const ox = (v.clientWidth - W * s) / 2;
+  const oy = (v.clientHeight - H * s) / 2;
+  const unit = Math.min(W, H) * s; // pixels on screen for size 1
+  const d = cam.place.size * unit;
+  const left = ox + cam.place.x * W * s - d / 2;
+  const top = oy + cam.place.y * H * s - d / 2;
+  const moveFrom = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('.meet-bubble-size')) return;
+    e.stopPropagation();
+    const p0 = { ...cam.place };
+    dragFrom(
+      e,
+      (dx, dy) => (cam.move({ x: p0.x + dx / (W * s), y: p0.y + dy / (H * s) }), bump()),
+      () => cam.move({}, true),
+    );
+  };
+  const sizeFrom = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    const p0 = cam.place.size;
+    dragFrom(
+      e,
+      (dx, dy) => (cam.move({ size: p0 + (dx + dy) / unit }), bump()),
+      () => cam.move({}, true),
+    );
+  };
+  const key = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 0.1 : 0.02;
+    const p = cam.place;
+    const next =
+      e.key === 'ArrowLeft' ? { x: p.x - step } : e.key === 'ArrowRight' ? { x: p.x + step } : e.key === 'ArrowUp' ? { y: p.y - step } : e.key === 'ArrowDown' ? { y: p.y + step } : e.key === '+' || e.key === '=' ? { size: p.size + 0.02 } : e.key === '-' || e.key === '_' ? { size: p.size - 0.02 } : null;
+    if (!next) return;
+    e.preventDefault();
+    cam.move(next, true);
+    bump();
+  };
+  return (
+    <div
+      className="meet-bubble-edit"
+      style={{ left, top, width: d, height: d }}
+      role="slider"
+      tabIndex={0}
+      aria-label={t('Kamerablase: ziehen zum Verschieben, Rand ziehen für die Größe')}
+      aria-valuemin={Math.round(BUBBLE_MIN * 100)}
+      aria-valuemax={Math.round(BUBBLE_MAX * 100)}
+      aria-valuenow={Math.round(cam.place.size * 100)}
+      title={t('Ziehen zum Verschieben · Punkt am Rand ziehen oder scrollen für die Größe · Doppelklick: zurück in die Ecke')}
+      onPointerDown={moveFrom}
+      onKeyDown={key}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        cam.reset();
+        bump();
+      }}
+      onWheel={(e) => {
+        cam.move({ size: cam.place.size + (e.deltaY < 0 ? 0.02 : -0.02) }, true);
+        bump();
+      }}
+    >
+      <span className="meet-bubble-size" onPointerDown={sizeFrom} aria-hidden="true" />
+    </div>
+  );
+}
+
+const qualityLabel = (t: ReturnType<typeof useT>, q: VideoQuality) =>
+  ({
+    saver: t('Datensparend (360p)'),
+    standard: t('Standard (480p)'),
+    auto: t('Automatisch (empfohlen)'),
+    hd: t('HD (720p)'),
+    fullhd: t('Full HD (1080p)'),
+  })[q];
+
+/** Camera, microphone and speaker to use, and the video quality. */
 function DevicesDialog({ client, onClose }: { client: MeetClient; onClose: () => void }) {
   const t = useT('meet');
   const [d, setD] = useState<Awaited<ReturnType<typeof listDevices>> | null>(null);
@@ -229,7 +332,7 @@ function DevicesDialog({ client, onClose }: { client: MeetClient; onClose: () =>
   };
   const label = (x: MediaDeviceInfo, i: number, what: string) => x.label || `${what} ${i + 1}`;
   return (
-    <Modal title={t('Kamera, Mikrofon und Lautsprecher')} onClose={onClose}>
+    <Modal title={t('Kamera, Mikrofon und Videoqualität')} onClose={onClose}>
       {!d ? (
         <Spinner />
       ) : (
@@ -244,6 +347,23 @@ function DevicesDialog({ client, onClose }: { client: MeetClient; onClose: () =>
                 </option>
               ))}
             </select>
+          </label>
+          <label className="field">
+            <span>{t('Videoqualität')}</span>
+            <select
+              value={client.quality}
+              disabled={!client.hasCam}
+              onChange={(e) => {
+                void client.setQuality(e.target.value as VideoQuality).then(() => bump((n) => n + 1));
+              }}
+            >
+              {VIDEO_QUALITIES.map((q) => (
+                <option key={q} value={q}>
+                  {qualityLabel(t, q)}
+                </option>
+              ))}
+            </select>
+            <span className="muted small">{t('Höher ist schärfer, braucht aber schnelleres Internet und mehr Akku. Ruckelt das Bild, eine Stufe niedriger wählen. Gilt auf diesem Gerät für alle Besprechungen.')}</span>
           </label>
           <label className="field">
             <span>{t('Mikrofon')}</span>
@@ -286,7 +406,7 @@ function DevicesDialog({ client, onClose }: { client: MeetClient; onClose: () =>
 }
 
 /** Everyone in the room; hosts can mute, ask to unmute, switch cameras off, lower hands, remove, let guests in. */
-function PeoplePanel({ client, onClose }: { client: MeetClient; onClose: () => void }) {
+function PeoplePanel({ client, onClose, style, handle }: { client: MeetClient; onClose: () => void; style?: CSSProperties; handle?: ReactNode }) {
   const t = useT('meet');
   const me = client.me;
   const host = !!me?.host;
@@ -314,14 +434,15 @@ function PeoplePanel({ client, onClose }: { client: MeetClient; onClose: () => v
             { label: t('Kamera ausschalten'), icon: <VideoOff size={15} />, onClick: () => client.control(p.id, 'cam-off'), hidden: !p.cam },
             { label: t('Hand senken'), icon: <Hand size={15} />, onClick: () => client.control(p.id, 'lower-hand'), hidden: !p.hand },
             { sep: true, label: '' },
-            { label: t('Aus der Besprechung entfernen'), icon: <X size={15} />, danger: true, onClick: () => confirmAsk(t('{name} aus der Besprechung entfernen? Diese Person kann dann nicht wieder beitreten.', { name: p.name })) && client.control(p.id, 'remove') },
+            { label: t('Aus der Besprechung entfernen'), icon: <X size={15} />, danger: true, onClick: async () => (await confirmDialog(t('{name} aus der Besprechung entfernen? Diese Person kann dann nicht wieder beitreten.', { name: p.name }))) && client.control(p.id, 'remove') },
           ]}
         />
       )}
     </div>
   );
   return (
-    <aside className="meet-chat meet-people" aria-label={t('Teilnehmende')}>
+    <aside className="meet-chat meet-people" aria-label={t('Teilnehmende')} style={style}>
+      {handle}
       <div className="meet-chat-head">
         <strong className="grow">{t('Teilnehmende ({n})', { n: peers.length + 1 })}</strong>
         <button className="icon-btn" onClick={onClose} aria-label={t('Schließen')}>
@@ -403,6 +524,33 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const fileInput = useRef<HTMLInputElement>(null);
   const feed = useRef<HTMLDivElement>(null);
   const chatOpen = panel === 'chat';
+  // the side panel (chat, people) is as wide as you dragged it last time; double-click the edge for the normal width
+  const [sideW, setSideW] = useState(() => savedNumber('pghl.meet.side') || 320);
+  const clampSide = (w: number) => Math.round(Math.min(Math.max(260, w), Math.max(260, Math.min(760, window.innerWidth * 0.6))));
+  const sideStyle = { '--meet-side': `${sideW}px` } as CSSProperties;
+  const sideHandle = (
+    <div
+      className="meet-side-resize"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={t('Breite ändern')}
+      title={t('Ziehen ändert die Breite, Doppelklick setzt sie zurück')}
+      tabIndex={0}
+      onPointerDown={(e) => {
+        const start = (e.currentTarget.parentElement?.getBoundingClientRect().width ?? sideW) | 0;
+        let w = start;
+        dragFrom(e, (dx) => setSideW((w = clampSide(start - dx))), () => saveNumber('pghl.meet.side', w));
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const w = clampSide(sideW + (e.key === 'ArrowLeft' ? 24 : -24));
+        setSideW(w);
+        saveNumber('pghl.meet.side', w);
+      }}
+      onDoubleClick={() => (setSideW(320), saveNumber('pghl.meet.side', 0))}
+    />
+  );
   useEffect(() => {
     if (chatOpen) setUnread(0);
     feed.current?.scrollTo({ top: feed.current.scrollHeight });
@@ -553,7 +701,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const bigRatio = focusValid ? (focusValid === sharer ? 16 / 9 : 4 / 3) : sharing ? 16 / 9 : 4 / 3;
   const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio, GRID_GAP) : 0;
   // your own picture is mirrored like a mirror – but not over a background picture: a logo on it would read backwards
-  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} avatar={me.avatar} company={me.company} logo={me.logo} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
+  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} avatar={me.avatar} company={me.company} logo={me.logo} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} bubble={client.sharing ? client.bubble : null} />;
   const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} avatar={p.avatar} company={p.company} logo={p.logo} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
   const share = async (files: FileList | File[] | null) => {
     for (const f of [...(files ?? [])].slice(0, 5)) {
@@ -655,16 +803,18 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
           )}
           {!peers.length && <div className="meet-alone muted">{t('Noch niemand da. Die anderen sehen die Besprechung im Chat und können beitreten.')}</div>}
         </div>
-        {panel === 'people' && <PeoplePanel client={client} onClose={() => setPanel(null)} />}
+        {panel === 'people' && <PeoplePanel client={client} onClose={() => setPanel(null)} style={sideStyle} handle={sideHandle} />}
         {chatOpen && (
           <aside
             className="meet-chat"
+            style={sideStyle}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               void share(e.dataTransfer.files);
             }}
           >
+            {sideHandle}
             <div className="meet-chat-head">
               <strong className="grow">{t('Chat')}</strong>
               <button className="icon-btn" onClick={() => setPanel(null)} aria-label={t('Schließen')}>
@@ -776,7 +926,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
           up
           items={[
             { label: t('Hintergrund …'), icon: <Sparkles size={15} />, onClick: () => setBgOpen(true), hidden: !client.hasCam },
-            { label: t('Kamera, Mikrofon, Lautsprecher …'), icon: <Settings2 size={15} />, onClick: () => setDevices(true) },
+            { label: t('Kamera, Mikrofon, Videoqualität …'), icon: <SlidersHorizontal size={15} />, onClick: () => setDevices(true) },
             { label: full ? t('Vollbild beenden') : t('Vollbild'), icon: full ? <Minimize2 size={15} /> : <Maximize2 size={15} />, onClick: toggleFull, hidden: !document.fullscreenEnabled },
             { label: client.sharing ? t('Teilen beenden') : t('Bildschirm teilen'), icon: <MonitorUp size={15} />, onClick: () => void (client.sharing ? client.stopScreen() : client.shareScreen()), hidden: !canShareScreen() },
             { label: t('Datei teilen …'), icon: <Paperclip size={15} />, onClick: () => (setPanel('chat'), setTimeout(() => fileInput.current?.click(), 50)) },
@@ -961,7 +1111,7 @@ export function MeetingRoom({ id }: { id: string }) {
                   if (r) setInfo(r);
                 },
                 onEnd: async () => {
-                  if (confirmAsk(t('Die Besprechung für alle beenden?'))) await act(() => api.post(`/api/team-chat/meetings/${id}/end`, {}));
+                  if ((await confirmDialog(t('Die Besprechung für alle beenden?')))) await act(() => api.post(`/api/team-chat/meetings/${id}/end`, {}));
                 },
               }
             : undefined
@@ -1022,6 +1172,9 @@ export function GuestMeeting({ token }: { token: string }) {
   const [err, setErr] = useState('');
   const [name, setName] = useState(() => localStorage.getItem('pghl.meet.name') ?? '');
   const [company, setCompany] = useState(() => localStorage.getItem('pghl.meet.company') ?? '');
+  // their own picture and company logo (optional) – kept on this device for the next meeting
+  const [photo, setPhoto] = useState(() => localStorage.getItem('pghl.meet.avatar') ?? '');
+  const [logo, setLogo] = useState(() => localStorage.getItem('pghl.meet.logo') ?? '');
   const [start, setStart] = useState({ mic: true, cam: true });
   const { client, state, setState, join } = useJoin();
   useEffect(() => {
@@ -1073,7 +1226,17 @@ export function GuestMeeting({ token }: { token: string }) {
           if (!name.trim()) return toast(t('Bitte gib deinen Namen ein.'));
           localStorage.setItem('pghl.meet.name', name.trim());
           localStorage.setItem('pghl.meet.company', company.trim());
-          void join(() => api.post(`/api/public/meet/${encodeURIComponent(token)}/ticket`, { name: name.trim(), company: company.trim() }), start).catch((e) => toast((e as Error).message));
+          const keep = (k: string, v: string) => {
+            try {
+              if (v) localStorage.setItem(k, v);
+              else localStorage.removeItem(k);
+            } catch {
+              /* storage full – it only means asking again next time */
+            }
+          };
+          keep('pghl.meet.avatar', photo);
+          keep('pghl.meet.logo', logo);
+          void join(() => api.post(`/api/public/meet/${encodeURIComponent(token)}/ticket`, { name: name.trim(), company: company.trim(), avatar: photo || undefined, logo: logo || undefined }), start).catch((e) => toast((e as Error).message));
         }}
       >
         <label className="field meet-guest-name">
@@ -1084,7 +1247,106 @@ export function GuestMeeting({ token }: { token: string }) {
           <span>{t('Firma (freiwillig)')}</span>
           <input value={company} onChange={(e) => setCompany(e.target.value)} maxLength={60} autoComplete="organization" />
         </label>
+        <GuestPictures token={token} name={name} photo={photo} setPhoto={setPhoto} logo={logo} setLogo={setLogo} />
       </Lobby>
     );
   return <div className="meet-guest">{body}</div>;
+}
+
+/**
+ * The guest's own picture and company logo on the join screen (both optional): a photo shows on their tile while their camera
+ * is off, the logo on their name bar. The logo can come from their company's website. Made small here, kept only while they
+ * are in the meeting (server: /api/public/meet/:token/ticket).
+ */
+function GuestPictures({ token, name, photo, setPhoto, logo, setLogo }: { token: string; name: string; photo: string; setPhoto: (v: string) => void; logo: string; setLogo: (v: string) => void }) {
+  const t = useT('meet');
+  const [site, setSite] = useState('');
+  const [busy, setBusy] = useState(false);
+  const photoFile = useRef<HTMLInputElement>(null);
+  const logoFile = useRef<HTMLInputElement>(null);
+  const initials = (name.trim() || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  const pickPhoto = async (f: File | undefined) => {
+    if (photoFile.current) photoFile.current.value = '';
+    if (!f) return;
+    const data = await squareJpeg(f, 256, 0.85).catch(() => null);
+    if (!data) return toastError(t('Dieses Bild kann der Browser nicht öffnen – bitte als JPG oder PNG speichern.'));
+    setPhoto(data);
+  };
+  const pickLogo = async (src: Blob | string | undefined) => {
+    if (logoFile.current) logoFile.current.value = '';
+    if (!src) return false;
+    const data = await logoPng(src, 480, 160, 380_000).catch(() => null);
+    if (!data) {
+      toastError(t('Dieses Bild kann der Browser nicht öffnen – bitte als JPG oder PNG speichern.'));
+      return false;
+    }
+    setLogo(data);
+    return true;
+  };
+  const fromSite = async () => {
+    if (!looksLikeSite(site)) return toastError(t('Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de'));
+    setBusy(true);
+    try {
+      const found = await api.post<{ data: string }>(`/api/public/meet/${encodeURIComponent(token)}/logo-from-site`, { url: site.trim() }).catch((e) => (toastError((e as Error).message), null));
+      if (found && (await pickLogo(found.data))) toast(t('Logo gefunden – so steht es in deiner Namensleiste.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="meet-guest-pics">
+      <div className="meet-guest-pic-row">
+        <button type="button" className="meet-guest-photo" onClick={() => photoFile.current?.click()} aria-label={t('Dein Bild wählen')}>
+          {photo ? <img src={photo} alt="" /> : <span>{initials}</span>}
+        </button>
+        <div className="meet-guest-pic-text">
+          <b>{t('Dein Bild (freiwillig)')}</b>
+          <small className="muted">{t('Zu sehen, solange deine Kamera aus ist.')}</small>
+          <span className="meet-guest-pic-btns">
+            <button type="button" className="btn small secondary" onClick={() => photoFile.current?.click()}>
+              {photo ? t('Anderes Bild …') : t('Bild hochladen …')}
+            </button>
+            {photo && (
+              <button type="button" className="btn small ghost" onClick={() => setPhoto('')}>
+                {t('Entfernen')}
+              </button>
+            )}
+          </span>
+        </div>
+        <input ref={photoFile} type="file" accept="image/*" hidden onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+      </div>
+      <div className="meet-guest-pic-row">
+        <button type="button" className="meet-guest-logo" onClick={() => logoFile.current?.click()} aria-label={t('Firmenlogo wählen')}>
+          {logo ? <img src={logo} alt="" /> : <span>{t('Logo')}</span>}
+        </button>
+        <div className="meet-guest-pic-text">
+          <b>{t('Firmenlogo (freiwillig)')}</b>
+          <small className="muted">{t('Steht vorn in deiner Namensleiste.')}</small>
+          <form
+            className="meet-guest-site"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void fromSite();
+            }}
+          >
+            <input value={site} onChange={(e) => setSite(e.target.value)} placeholder={t('Website, z. B. muster-gmbh.de')} inputMode="url" autoComplete="url" maxLength={300} aria-label={t('Website deiner Firma')} />
+            <button type="submit" className="btn small" disabled={busy || !site.trim()}>
+              {busy ? t('Sucht …') : t('Logo holen')}
+            </button>
+          </form>
+          <span className="meet-guest-pic-btns">
+            <button type="button" className="btn small secondary" onClick={() => logoFile.current?.click()}>
+              {t('Logo hochladen …')}
+            </button>
+            {logo && (
+              <button type="button" className="btn small ghost" onClick={() => setLogo('')}>
+                {t('Entfernen')}
+              </button>
+            )}
+          </span>
+        </div>
+        <input ref={logoFile} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden onChange={(e) => void pickLogo(e.target.files?.[0])} />
+      </div>
+    </div>
+  );
 }

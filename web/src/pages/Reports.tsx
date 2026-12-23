@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, d as day, dt } from '../api';
-import { Badge, Empty, Field, Input, Modal, PageHead, Select, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Modal, PageHead, Select, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { Icon } from '../icons';
 import { DashboardView, ScheduleForm } from './ReportDashboard';
 import { ReportBuilder } from './ReportBuilder';
@@ -158,7 +158,7 @@ function Library({ meta }: { meta: Meta }) {
               <td className="muted">{day(r.updated_at)}</td>
               <td style={{ textAlign: 'right' }}>
                 {r.can_edit && (
-                  <button className="icon-btn" aria-label={t('Löschen')} onClick={async () => confirmAsk(t('„{name}“ löschen?', { name: r.name })) && (await act(() => api.del(`/api/reports/library/${r.id}`), t('Gelöscht'))) && reload()}>
+                  <button className="icon-btn" aria-label={t('Löschen')} onClick={async () => (await confirmDialog(t('„{name}“ löschen?', { name: r.name }))) && (await act(() => api.del(`/api/reports/library/${r.id}`), t('Gelöscht'))) && reload()}>
                     <Icon name="trash" />
                   </button>
                 )}
@@ -226,7 +226,7 @@ function Schedules() {
                     <button className="icon-btn" aria-label={s.active ? t('Pausieren') : t('Fortsetzen')} onClick={async () => (await act(() => api.patch(`/api/reports/schedules/${s.id}`, { active: !s.active }))) && reload()}>
                       <Icon name={s.active ? 'pause' : 'send'} />
                     </button>
-                    <button className="icon-btn" aria-label={t('Löschen')} onClick={async () => confirmAsk(t('Zeitplan löschen?')) && (await act(() => api.del(`/api/reports/schedules/${s.id}`))) && reload()}>
+                    <button className="icon-btn" aria-label={t('Löschen')} onClick={async () => (await confirmDialog(t('Zeitplan löschen?'))) && (await act(() => api.del(`/api/reports/schedules/${s.id}`))) && reload()}>
                       <Icon name="trash" />
                     </button>
                   </td>

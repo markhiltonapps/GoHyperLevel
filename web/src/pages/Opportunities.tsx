@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ElsewhereHint } from './AgencyLists';
 import { api, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { act, confirmAsk, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad } from '../ui';
+import { act, confirmDialog, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad } from '../ui';
 import { lazyPages } from '../lazy';
 import { AssociationsPanel, DealProperties } from './ObjectKit';
 import { PluginPanels } from '../werkstatt/PluginFrame';
@@ -47,7 +47,7 @@ function PipelineEditor({ pipeline, onClose, onSaved }: { pipeline?: any; onClos
       footer={
         <>
           {pipeline && (
-            <button className="btn danger" onClick={async () => confirmAsk(t('Pipeline samt Opportunities löschen?')) && (await act(() => api.del(`/api/pipelines/${pipeline.id}`))) && onSaved()}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(t('Pipeline samt Opportunities löschen?'))) && (await act(() => api.del(`/api/pipelines/${pipeline.id}`))) && onSaved()}>
               {t('Löschen')}
             </button>
           )}
@@ -134,7 +134,7 @@ function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: an
       footer={
         <>
           {opp && (
-            <button className="btn danger" onClick={async () => confirmAsk(t('Löschen?')) && (await act(() => api.del(`/api/opportunities/${opp.id}`))) && onSaved()}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(t('Löschen?'))) && (await act(() => api.del(`/api/opportunities/${opp.id}`))) && onSaved()}>
               {t('Löschen')}
             </button>
           )}

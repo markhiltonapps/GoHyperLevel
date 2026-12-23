@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
 import { intlLocale, useT } from '../i18n';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 
 /**
  * Bewertungen → "Weitere Plattformen" (modules/review-sources.ts): connect Facebook, Trustpilot, ProvenExpert, Yelp, Tripadvisor or an
@@ -251,7 +251,7 @@ export function ReviewSourcesPanel() {
                       <button className="btn small secondary" aria-label={c.enabled ? t('{platform} pausieren', { platform: c.label }) : t('{platform} einschalten', { platform: c.label })} onClick={async () => (await act(() => api.patch(`/api/review-sources/${c.id}`, { enabled: !c.enabled }))) && reload()}>
                         <Icon name={c.enabled ? 'pause' : 'play'} size={14} />
                       </button>
-                      <button className="btn small secondary" aria-label={t('{platform} trennen', { platform: c.label })} onClick={async () => confirmAsk(t('{platform} trennen? Die gespeicherten Bewertungen werden gelöscht.', { platform: c.label })) && (await act(() => api.del(`/api/review-sources/${c.id}`))) && reload()}>
+                      <button className="btn small secondary" aria-label={t('{platform} trennen', { platform: c.label })} onClick={async () => (await confirmDialog(t('{platform} trennen? Die gespeicherten Bewertungen werden gelöscht.', { platform: c.label }))) && (await act(() => api.del(`/api/review-sources/${c.id}`))) && reload()}>
                         <Icon name="trash" size={14} />
                       </button>
                     </div>

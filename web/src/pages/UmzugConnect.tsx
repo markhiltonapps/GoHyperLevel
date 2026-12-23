@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Field, Input, Tabs, act, confirmAsk, toastError } from '../ui';
+import { Badge, Field, Input, Tabs, act, confirmDialog, toastError } from '../ui';
 import { sizeLabel, type Conn, type SourceInfo, type UFile, type UmzugApi } from './umzug-format';
 import { useT } from '../i18n';
 
@@ -50,7 +50,7 @@ export function UmzugConnect({
     }
   };
   const disconnect = async () => {
-    if (!confirmAsk(t('Verbindung zu {label} trennen? Der gespeicherte Schlüssel wird gelöscht – schon übernommene Daten bleiben.', { label: src.label }))) return;
+    if (!(await confirmDialog(t('Verbindung zu {label} trennen? Der gespeicherte Schlüssel wird gelöscht – schon übernommene Daten bleiben.', { label: src.label })))) return;
     await act(() => api.del(`/api/umzug/connections/${src.key}`), t('Verbindung getrennt'));
     onChanged();
   };

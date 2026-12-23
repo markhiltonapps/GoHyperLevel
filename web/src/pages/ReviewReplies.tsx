@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
-import { Badge, Check, Copy, Field, Input, Link, Select, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Copy, Field, Input, Link, Select, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import './quickwins.css';
 import { useT } from '../i18n';
 
@@ -32,7 +32,7 @@ export function SuggestBar({ review, cfg, hasText, onText, label }: { review: an
   if (!cfg) return null;
   const off = cfg.ai_problem;
   const run = async () => {
-    if (hasText && !confirmAsk(tx('Den Text im Feld durch einen neuen KI-Vorschlag ersetzen?'))) return;
+    if (hasText && !(await confirmDialog(tx('Den Text im Feld durch einen neuen KI-Vorschlag ersetzen?')))) return;
     setBusy(true);
     const r = await act(() => api.post(`/api/google-reviews/${review.id}/suggest-reply`, { tone: tone || cfg.tone }));
     setBusy(false);

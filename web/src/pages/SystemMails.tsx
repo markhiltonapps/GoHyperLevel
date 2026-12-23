@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
-import { Badge, Field, Input, Modal, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Field, Input, Modal, Textarea, act, confirmDialog, useLoad } from '../ui';
 
 /** Agentur → Branding: own wording for the system mails (modules/system-mails.ts, docs/saas.md#system-mails; slot "agency.branding"). */
 export function SystemMailsCard() {
@@ -34,7 +34,7 @@ export function SystemMailsCard() {
                     {t('Anpassen')}
                   </button>
                   {m.custom && (
-                    <button className="btn small secondary" onClick={async () => confirmAsk(t('Wieder den Standardtext verwenden?')) && (await act(() => api.del(`/api/agency/system-mails/${m.key}`))) && list.reload()}>
+                    <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Wieder den Standardtext verwenden?'))) && (await act(() => api.del(`/api/agency/system-mails/${m.key}`))) && list.reload()}>
                       {t('Standard')}
                     </button>
                   )}

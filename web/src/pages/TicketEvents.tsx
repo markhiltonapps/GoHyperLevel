@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api, money } from '../api';
 import { MoreFields } from '../areas/fields';
 import { fmtDateTime, useT } from '../i18n';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Kalender → Events & Tickets (modules/ticket-events.ts, docs/booking.md#ticket-types): events with ticket types – name, price,
@@ -87,7 +87,7 @@ export function TicketEvents() {
                 <button className="tx-btn" onClick={() => startEdit(e)}>
                   {t('Bearbeiten')}
                 </button>
-                <button className="tx-btn danger" onClick={async () => (await confirmAsk(t('„{name}“ löschen?', { name: e.name }))) && act(() => api.del(`/api/ticket-events/${e.id}`)).then(list.reload)}>
+                <button className="tx-btn danger" onClick={async () => ((await confirmDialog(t('„{name}“ löschen?', { name: e.name })))) && act(() => api.del(`/api/ticket-events/${e.id}`)).then(list.reload)}>
                   {t('Löschen')}
                 </button>
               </div>

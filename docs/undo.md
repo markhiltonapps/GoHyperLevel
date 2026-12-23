@@ -16,6 +16,8 @@ Ticking off the wrong to-do, deleting a contact with its notes, dragging a deal 
 | Conflicts | If the record was changed again after the entry, nothing happens at first: a dialog shows **what changed since** (after the change / now / after restoring). „Trotzdem wiederherstellen“ overwrites, „Abbrechen“ keeps things as they are. |
 | Bulk actions | One request is one group: tagging 40 contacts is one entry and one click takes all 40 back. |
 
+**"Are you sure?" before deleting (delete confirmation pop-up):** before anything is deleted, removed, disconnected or thrown away, a dialog in the app's own look asks first – a short title ("Are you sure?"), what is about to happen, **Cancel** and a red **Yes, continue** button. Enter or the red button confirms; **Cancel**, ✕ or Esc keeps everything as it is. It appears inside the app (also in full-screen meetings), in your language, on computers and phones alike – never the browser's grey "… says" box.
+
 All dialogs have a ✕ at the top right and close with Esc; buttons and tick boxes are at least 48 px (56 px on touch) so they work with eye tracking and pinch.
 
 ## What is covered

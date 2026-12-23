@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ago, api } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { CopyField, MemberPick, NumberField, Sec, Sub, run } from './CommunityParts';
 import { useT } from '../i18n';
 
@@ -160,7 +160,7 @@ function Reports({ list }: { list: ReturnType<typeof useLoad<any[]>> }) {
             <button className="btn secondary" onClick={() => settle(r, 'remove', tx('Nachricht entfernt'))}>
               {tx('Nachricht entfernen')}
             </button>
-            <button className="btn danger" onClick={async () => (await confirmAsk(tx('{name} sperren und die Nachricht entfernen?', { name: String(r.sender.name) }))) && settle(r, 'ban', tx('Gesperrt'))}>
+            <button className="btn danger" onClick={async () => ((await confirmDialog(tx('{name} sperren und die Nachricht entfernen?', { name: String(r.sender.name) })))) && settle(r, 'ban', tx('Gesperrt'))}>
               {tx('Absender sperren')}
             </button>
           </div>
@@ -192,7 +192,7 @@ function Staff({ group, onChange }: { group: any; onChange: () => void }) {
                     <strong>{s.name}</strong> <Badge tone={s.role === 'admin' ? 'purple' : 'blue'}>{s.role === 'admin' ? 'Admin' : tx('Moderator')}</Badge>
                     <div className="muted small">{s.email}</div>
                   </div>
-                  <button className="btn small ghost" onClick={async () => (await confirmAsk(tx('{name} die Rolle nehmen?', { name: String(s.name) }))) && run(() => api.del(`/api/community/groups/${group.id}/staff/${s.contact_id}`), tx('Rolle entfernt'), () => (void list.reload(), onChange()))}>
+                  <button className="btn small ghost" onClick={async () => ((await confirmDialog(tx('{name} die Rolle nehmen?', { name: String(s.name) })))) && run(() => api.del(`/api/community/groups/${group.id}/staff/${s.contact_id}`), tx('Rolle entfernt'), () => (void list.reload(), onChange()))}>
                     {tx('Rolle entfernen')}
                   </button>
                 </li>

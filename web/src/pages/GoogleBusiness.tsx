@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, d as day, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Empty, Field, Input, Link, MergeHint, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Link, MergeHint, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { startOAuth, useOAuthReturn } from './OAuthConnect';
 import { SuggestBar, isAiDraft, type ReplyCfg } from './ReviewReplies';
 import { useT } from '../i18n';
@@ -113,7 +113,7 @@ export function GoogleBusinessSettings() {
             )}
             <button
               className="btn danger"
-              onClick={async () => confirmAsk(tx('Unternehmensprofil trennen? Gespeicherte Bewertungen bleiben, Antworten und Beiträge gehen dann nur noch bei Google.')) && (await act(() => api.del(`/api/oauth/connections/${v.connection.id}`), tx('Getrennt'))) && s.reload()}
+              onClick={async () => (await confirmDialog(tx('Unternehmensprofil trennen? Gespeicherte Bewertungen bleiben, Antworten und Beiträge gehen dann nur noch bei Google.'))) && (await act(() => api.del(`/api/oauth/connections/${v.connection.id}`), tx('Getrennt'))) && s.reload()}
             >
               {tx('Trennen')}
             </button>
@@ -162,7 +162,7 @@ export function GoogleReply({ review, onSaved, cfg }: { review: any; onSaved: (r
     }
   };
   const remove = async () => {
-    if (!confirmAsk(tx('Antwort bei Google löschen?'))) return;
+    if (!(await confirmDialog(tx('Antwort bei Google löschen?')))) return;
     const r = await act(() => api.del(`/api/google-reviews/${review.id}/reply`), tx('Antwort gelöscht'));
     if (r) {
       setText('');
@@ -288,7 +288,7 @@ export function GooglePostsPanel() {
                       <Icon name="external" size={14} />
                     </a>
                   )}
-                  <button className="btn small ghost" onClick={async () => confirmAsk(tx('Beitrag bei Google löschen?')) && (await act(() => api.del(`/api/google-reviews/posts/${p.id}`), tx('Gelöscht'))) && posts.reload()}>
+                  <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Beitrag bei Google löschen?'))) && (await act(() => api.del(`/api/google-reviews/posts/${p.id}`), tx('Gelöscht'))) && posts.reload()}>
                     {tx('Löschen')}
                   </button>
                 </td>

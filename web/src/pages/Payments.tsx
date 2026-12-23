@@ -3,7 +3,7 @@ import { Icon } from '../icons';
 import { ShareButton } from '../ios/ShareButton';
 import { api, d, money, moneyList, name } from '../api';
 import { sumByCurrency } from '../format';
-import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
 import { MoreFields, useCardLabels } from '../areas/fields';
 import '../areas/easy-core.css';
 import { ProductBuyLink, StripeInvoiceBox, StripePaidBadge, StripeStatusBadge, useProductLinks, useStripePayments } from './Stripe';
@@ -265,12 +265,12 @@ function InvoiceEditorFor({ id }: { id: string }) {
           </>
         )}
         {draft && (
-          <button className="btn danger" onClick={async () => confirmAsk(isQuote ? t('Angebot löschen?') : t('Entwurf löschen?')) && (await act(() => api.del(`/api/invoices/${id}`))) && navigate('invoices')}>
+          <button className="btn danger" onClick={async () => (await confirmDialog(isQuote ? t('Angebot löschen?') : t('Entwurf löschen?'))) && (await act(() => api.del(`/api/invoices/${id}`))) && navigate('invoices')}>
             {t('Löschen')}
           </button>
         )}
         {isQuote && i.status === 'sent' && (
-          <button className="btn ghost" onClick={() => confirmAsk(t('Angebot verwerfen?')) && setStatus('void', t('Angebot verworfen'))}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(t('Angebot verwerfen?'))) && setStatus('void', t('Angebot verworfen'))}>
             {t('Verwerfen')}
           </button>
         )}
@@ -584,7 +584,7 @@ function RecurringBox({ inv, onSaved }: { inv: any; onSaved: (r: any) => void })
           {r ? t('Abo speichern') : t('Abo starten')}
         </button>
         {r && (
-          <button className="btn small ghost" onClick={() => confirmAsk(t('Abo beenden? Bisherige Rechnungen bleiben.')) && save(null)}>
+          <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Abo beenden? Bisherige Rechnungen bleiben.'))) && save(null)}>
             {t('Beenden')}
           </button>
         )}
@@ -711,7 +711,7 @@ export function Products() {
                     <button className="btn small secondary" onClick={() => setEdit({ ...p, price: fromCents(p.price_cents), tax_rate: p.tax_rate ?? '' })}>
                       {t('Bearbeiten')}
                     </button>
-                    <button className="btn small ghost" onClick={() => confirmAsk(t('Löschen?')) && act(() => api.del(`/api/products/${p.id}`)).then(list.reload)}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Löschen?'))) && act(() => api.del(`/api/products/${p.id}`)).then(list.reload)}>
                       {t('Löschen')}
                     </button>
                   </td>

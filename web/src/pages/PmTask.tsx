@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
-import { Modal, TagInput, act, confirmAsk, toast, useLoad } from '../ui';
+import { Modal, TagInput, act, confirmDialog, toast, useLoad } from '../ui';
 import { AssociationsPanel } from './ObjectKit';
 import {
   ActivityList,
@@ -322,7 +322,7 @@ export function TaskModal({ id, onClose, onChanged, openTask }: { id: string; on
               type="button"
               className="btn small danger"
               onClick={async () => {
-                if (!confirmAsk(tk.subtasks.total ? t('Aufgabe mit allen Unteraufgaben löschen?') : t('Aufgabe löschen?'))) return;
+                if (!(await confirmDialog(tk.subtasks.total ? t('Aufgabe mit allen Unteraufgaben löschen?') : t('Aufgabe löschen?')))) return;
                 if (await taskApi.remove(tk.id)) (onChanged(), onClose());
               }}
             >

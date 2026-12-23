@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
-import { act, confirmAsk } from '../ui';
+import { act, confirmDialog } from '../ui';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
 import { draftAction } from './msg-drafts-model';
@@ -73,7 +73,7 @@ export function DraftNote({ draft, available, onDiscarded }: { draft: ComposerDr
   const t = useT('inbox');
   const label = draft.channel === 'whatsapp' ? 'WhatsApp' : 'SMS';
   const discard = async () => {
-    if (!confirmAsk(t('Entwurf verwerfen?'))) return;
+    if (!(await confirmDialog(t('Entwurf verwerfen?')))) return;
     if (await act(() => api.del(`/api/messages/${draft.id}`), t('Entwurf verworfen'))) onDiscarded();
   };
   return (
@@ -97,7 +97,7 @@ export function DraftBubbleActions({ m, onChanged }: { m: any; onChanged: () => 
   return (
     <div className="actions" style={{ marginTop: 6, alignItems: 'center' }}>
       <span className="muted small">{t('Steht unten im Eingabefeld zum Senden.')}</span>{' '}
-      <button className="btn small secondary" onClick={async () => confirmAsk(t('Entwurf verwerfen?')) && (await act(() => api.del(`/api/messages/${m.id}`))) && onChanged()}>
+      <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Entwurf verwerfen?'))) && (await act(() => api.del(`/api/messages/${m.id}`))) && onChanged()}>
         {t('Verwerfen')}
       </button>
     </div>

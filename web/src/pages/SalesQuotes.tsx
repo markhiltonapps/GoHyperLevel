@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, d, name } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Choice, LinesEditor, Section, StatusBadge, eur, fromCents, fromDraft, sumNet, toCents, toDraft, type LineDraft } from './SalesKit';
 import { Later, lazyPages } from '../lazy';
 import { SortableGrid } from '../sortable/Sortable';
@@ -139,7 +139,7 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
       footer={
         draft ? (
           <>
-            <button className="btn danger" onClick={async () => confirmAsk(tx('Entwurf löschen?')) && (await act(() => api.del(`/api/quotes/${id}`), tx('Gelöscht'))) && (onChanged(), onClose())}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(tx('Entwurf löschen?'))) && (await act(() => api.del(`/api/quotes/${id}`), tx('Gelöscht'))) && (onChanged(), onClose())}>
               {tx('Löschen')}
             </button>
             <button className="btn secondary" onClick={() => save()} data-tour="quote-save">
@@ -159,7 +159,7 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
                 <button className="btn secondary" onClick={() => setSend(true)}>
                   {tx('Erneut senden')}
                 </button>
-                <button className="btn danger" onClick={async () => confirmAsk(tx('Angebot zurückziehen? Der Link zeigt dann „zurückgezogen“.')) && (await act(() => api.post(`/api/quotes/${id}/void`, {}), tx('Zurückgezogen'))) && refresh()}>
+                <button className="btn danger" onClick={async () => (await confirmDialog(tx('Angebot zurückziehen? Der Link zeigt dann „zurückgezogen“.'))) && (await act(() => api.post(`/api/quotes/${id}/void`, {}), tx('Zurückgezogen'))) && refresh()}>
                   {tx('Zurückziehen')}
                 </button>
               </>

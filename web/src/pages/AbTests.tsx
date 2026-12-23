@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, d, dt } from '../api';
 import { Icon } from '../icons';
-import { Badge, Field, Input, Select, Spinner, Stat, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Field, Input, Select, Spinner, Stat, act, confirmDialog, useLoad } from '../ui';
 import { getLocale, tr, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
 import { SortableGrid } from '../sortable/Sortable';
@@ -186,7 +186,7 @@ function TestPanel({ test, funnel, reload, setTest, onEdit }: { test: any; funne
   const [status, tone] = STATUS[test.status] ?? ['', 'gray'];
   const st = status && t(status);
   const run = async (path: string, body?: any, confirm?: string) => {
-    if (confirm && !confirmAsk(confirm)) return;
+    if (confirm && !(await confirmDialog(confirm))) return;
     const r = path.startsWith('variant-delete:')
       ? await act(() => api.del(`/api/ab-variants/${path.split(':')[1]}`), t('Variante gelöscht'))
       : await act(() => api.post(`/api/ab-tests/${test.id}/${path}`, body ?? {}), path === 'winner' ? t('Gewinner übernommen – die Seite ist aktualisiert') : t('Gespeichert'));
@@ -226,7 +226,7 @@ function TestPanel({ test, funnel, reload, setTest, onEdit }: { test: any; funne
             </button>
           )}
           {test.status !== 'running' && (
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk(t('Test mit allen Zahlen löschen?')) && (await act(() => api.del(`/api/ab-tests/${test.id}`), t('Gelöscht'))) && reload()}>
+            <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(t('Test mit allen Zahlen löschen?'))) && (await act(() => api.del(`/api/ab-tests/${test.id}`), t('Gelöscht'))) && reload()}>
               {t('Löschen')}
             </button>
           )}

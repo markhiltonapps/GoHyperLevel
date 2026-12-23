@@ -1,7 +1,7 @@
 import { currentCurrency } from '../currency';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { api, dt } from '../api';
-import { Check, Field, Input, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Check, Field, Input, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { LinesEditor, StatusBadge, eur, fromDraft, sumNet, toDraft, type LineDraft } from './SalesKit';
 import { intlLocale, useT } from '../i18n';
 
@@ -113,7 +113,7 @@ function Notes({ deal }: { deal: any }) {
             <div style={{ whiteSpace: 'pre-wrap' }}>{n.summary}</div>
             {n.action_items.length > 0 && <ul className="small">{n.action_items.map((x: string) => <li key={x}>{x}</li>)}</ul>}
           </div>
-          <button className="icon-btn" aria-label={tx('Notiz löschen')} onClick={async () => confirmAsk(tx('Gesprächsnotiz löschen?')) && (await act(() => api.del(`/api/meeting-notes/${n.id}`))) && list.reload()}>
+          <button className="icon-btn" aria-label={tx('Notiz löschen')} onClick={async () => (await confirmDialog(tx('Gesprächsnotiz löschen?'))) && (await act(() => api.del(`/api/meeting-notes/${n.id}`))) && list.reload()}>
             ✕
           </button>
         </div>

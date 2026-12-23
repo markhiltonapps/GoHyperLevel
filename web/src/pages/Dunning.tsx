@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d, dt, money } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Facts, Fold, Item, Panel, StatusBadge, euroText, parseEuro } from './CreatorKit';
 import { SortableGrid } from '../sortable/Sortable';
 import { useT } from '../i18n';
@@ -270,7 +270,7 @@ function NoticeDialog({ notice, onClose, onChanged }: { notice: any; onClose: ()
             </>
           )}
           {notice.status === 'sent' && (
-            <button className="btn secondary" onClick={async () => confirmAsk(tx('Dieselbe Mahnung noch einmal senden?')) && (await act(() => api.post(`/api/dunning/notices/${notice.id}/resend`), tx('Erneut gesendet'))) && done('')()}>
+            <button className="btn secondary" onClick={async () => (await confirmDialog(tx('Dieselbe Mahnung noch einmal senden?'))) && (await act(() => api.post(`/api/dunning/notices/${notice.id}/resend`), tx('Erneut gesendet'))) && done('')()}>
               {tx('Erneut senden')}
             </button>
           )}
@@ -322,7 +322,7 @@ function InvoicesTab({ overview, reloadOverview, goSettings }: { overview: any; 
     if (r) setPreview(r);
   };
   const prepare = async (inv: any, now: boolean) => {
-    if (now && !confirmAsk(tx('Die nächste Mahnung zu Rechnung {number} jetzt an {name} senden?', { number: String(inv.number), name: String(inv.contact.name) }))) return;
+    if (now && !(await confirmDialog(tx('Die nächste Mahnung zu Rechnung {number} jetzt an {name} senden?', { number: String(inv.number), name: String(inv.contact.name) })))) return;
     if (await act(() => api.post(`/api/dunning/invoices/${inv.id}/notice`, { send: now }), now ? tx('Mahnung gesendet') : tx('Entwurf liegt zur Freigabe bereit'))) refresh();
   };
   const hold = async (inv: any, on: boolean) => {
@@ -545,7 +545,7 @@ function SettingsTab() {
       reload();
     }
   };
-  const reset = (part: 'sub' | 'inv') => confirmAsk(tx('Auf die Standardwerte zurücksetzen?')) && setS({ ...s, [part]: JSON.parse(JSON.stringify(data.defaults[part])) });
+  const reset = async (part: 'sub' | 'inv') => (await confirmDialog(tx('Auf die Standardwerte zurücksetzen?'))) && setS({ ...s, [part]: JSON.parse(JSON.stringify(data.defaults[part])) });
   return (
     <>
       <div className="cr-panels two">

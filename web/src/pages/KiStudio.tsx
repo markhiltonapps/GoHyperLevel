@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ago, api } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { ACTIVE, ByokNotice, ResultPreview, STATUS_LABEL, STATUS_TONE, connsFor, costText, modelsFor, uploadInput, type Capability, type GenJob, type GenMeta } from './GenMediaKit';
 import { useT } from '../i18n';
 
@@ -422,7 +422,7 @@ function JobCard({ job: initial, onChange, onPrefill, onAdd }: { job: GenJob; on
               {tx('Abbrechen')}
             </button>
           ) : (
-            <button type="button" className="btn small ghost" aria-label={tx('Löschen')} onClick={async () => confirmAsk(tx('Ergebnis löschen? Kopien in der Mediathek bleiben erhalten.')) && (await act(() => api.del(`/api/genmedia/jobs/${job.id}`))) && onChange()}>
+            <button type="button" className="btn small ghost" aria-label={tx('Löschen')} onClick={async () => (await confirmDialog(tx('Ergebnis löschen? Kopien in der Mediathek bleiben erhalten.'))) && (await act(() => api.del(`/api/genmedia/jobs/${job.id}`))) && onChange()}>
               <Icon name="trash" size={13} />
             </button>
           )}
@@ -549,7 +549,7 @@ function Templates({ meta, onChange }: { meta: GenMeta | undefined; onChange: ()
                     <button className="btn small secondary" onClick={() => setEdit(x)}>
                       {tx('Bearbeiten')}
                     </button>{' '}
-                    <button className="btn small ghost" aria-label={tx('Löschen')} onClick={async () => confirmAsk(tx('Vorlage „{name}“ löschen?', { name: String(x.name) })) && (await act(() => api.del(`/api/genmedia/templates/${x.id}`))) && (list.reload(), onChange())}>
+                    <button className="btn small ghost" aria-label={tx('Löschen')} onClick={async () => (await confirmDialog(tx('Vorlage „{name}“ löschen?', { name: String(x.name) }))) && (await act(() => api.del(`/api/genmedia/templates/${x.id}`))) && (list.reload(), onChange())}>
                       <Icon name="trash" size={13} />
                     </button>
                   </td>

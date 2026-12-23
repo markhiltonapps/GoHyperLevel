@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, CodeBox, confirmAsk, Empty, Field, Input, Modal, pressable, Select, Spinner, useLoad } from '../ui';
+import { act, Badge, CodeBox, confirmDialog, Empty, Field, Input, Modal, pressable, Select, Spinner, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { useT } from '../i18n';
 
@@ -211,7 +211,7 @@ export function RestHooksPanel() {
                           {tx('Aktivieren')}
                         </button>
                       )}
-                      <button className="btn small ghost" aria-label={tx('Abo löschen')} onClick={() => confirmAsk(tx('Abo löschen? Das Tool bekommt dann keine Ereignisse mehr.')) && act(() => api.del(`/api/hooks/${h.id}`)).then(reloadAll)}>
+                      <button className="btn small ghost" aria-label={tx('Abo löschen')} onClick={async () => (await confirmDialog(tx('Abo löschen? Das Tool bekommt dann keine Ereignisse mehr.'))) && act(() => api.del(`/api/hooks/${h.id}`)).then(reloadAll)}>
                         <Icon name="trash" />
                       </button>
                     </td>

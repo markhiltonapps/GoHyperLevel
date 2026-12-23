@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { act, confirmAsk, Input, Modal, Select, useLoad } from '../ui';
+import { act, confirmDialog, Input, Modal, Select, useLoad } from '../ui';
 import { chipStyle } from '../tag-chip';
 import { ColorPick, PALETTE } from '../color-pick';
 import './crm-gaps.css';
@@ -97,7 +97,7 @@ function SmartTagsModal({ onClose }: { onClose: () => void }) {
             {label(r.rule.kind)}
             {r.rule.value !== undefined ? ` ${r.rule.value}` : ''}
             <ColorPick value={r.color} label={r.name} onChange={(color) => act(() => api.patch(`/api/deal-smart-tags/${r.id}`, { color })).then(rules.reload)} />
-            <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: r.name })} onClick={() => confirmAsk(t('Smart Tag „{name}“ löschen?', { name: r.name })) && act(() => api.del(`/api/deal-smart-tags/${r.id}`)).then(rules.reload)}>
+            <button type="button" className="icon-btn" aria-label={t('{name} löschen', { name: r.name })} onClick={async () => (await confirmDialog(t('Smart Tag „{name}“ löschen?', { name: r.name }))) && act(() => api.del(`/api/deal-smart-tags/${r.id}`)).then(rules.reload)}>
               ✕
             </button>
           </span>

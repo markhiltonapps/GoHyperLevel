@@ -2,7 +2,7 @@ import { ago, api, currentLocation } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
 import { can, useSession } from '../session';
-import { Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Spinner, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Projekt → Dateien: the project's stored files (modules/project-files.ts) – instructions and knowledge files of a claude.ai project,
@@ -42,7 +42,7 @@ export function ProjectFilesCard() {
                 <a className="icon-btn" title={t('Herunterladen')} aria-label={t('Herunterladen')} href={`/api/project-files/${encodeURIComponent(f.id)}/raw?locationId=${encodeURIComponent(currentLocation())}`}>
                   <Icon name="download" size={14} />
                 </a>
-                <button className="icon-btn" title={t('Löschen')} aria-label={t('Löschen')} onClick={async () => (await confirmAsk(t('„{path}“ endgültig löschen?', { path: f.path }))) && (await act(() => api.del(`/api/project-files/${f.id}`), t('Gelöscht'))) && files.reload()}>
+                <button className="icon-btn" title={t('Löschen')} aria-label={t('Löschen')} onClick={async () => ((await confirmDialog(t('„{path}“ endgültig löschen?', { path: f.path })))) && (await act(() => api.del(`/api/project-files/${f.id}`), t('Gelöscht'))) && files.reload()}>
                   <Icon name="trash" size={14} />
                 </button>
               </span>

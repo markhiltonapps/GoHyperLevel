@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { api, ApiError, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Field, Input, Spinner, Textarea, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Field, Input, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { getLocale, useT } from '../i18n';
 
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
@@ -16,7 +16,7 @@ export function AppDevices() {
   const devices = useLoad(() => api.get<any[]>('/api/mobile/devices'), []);
   const release = useLoad(() => api.get<any>('/api/mobile/app').catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))), []);
   const revoke = async (d: any) => {
-    if (!confirmAsk(t('„{name}“ abmelden? Die App auf diesem Gerät muss sich danach neu anmelden.', { name: d.name }))) return;
+    if (!(await confirmDialog(t('„{name}“ abmelden? Die App auf diesem Gerät muss sich danach neu anmelden.', { name: d.name })))) return;
     if (await act(() => api.del(`/api/mobile/devices/${d.id}`), t('Gerät abgemeldet'))) devices.reload();
   };
   return (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, dt, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Empty, Field, Input, Link, PageHead, Spinner, Stat, Tabs, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Link, PageHead, Spinner, Stat, Tabs, act, confirmDialog, navigate, useLoad } from '../ui';
 import { RangePicker, ymd } from './Ads';
 import { AdsAudiences, AdsLeads } from './AdsAudiences';
 import { AdsConnections } from './AdsConnect';
@@ -114,7 +114,7 @@ function Campaigns() {
                 <button className="btn small" onClick={() => setDialog({ kind: 'approve', approval: a })}>
                   {t('Prüfen & freigeben')}
                 </button>
-                <button className="btn small secondary" onClick={() => confirmAsk(t('Anfrage ablehnen? Es wird nichts geändert.')) && run(() => api.post(`/api/ads/approvals/${a.id}/reject`, {}), 'Abgelehnt')}>
+                <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Anfrage ablehnen? Es wird nichts geändert.'))) && run(() => api.post(`/api/ads/approvals/${a.id}/reject`, {}), 'Abgelehnt')}>
                   {t('Ablehnen')}
                 </button>
               </div>
@@ -196,7 +196,7 @@ function Campaigns() {
                               <button className="btn small secondary" onClick={() => navigate(`ads/edit/${r.id}`)}>
                                 {r.status === 'error' ? t('Korrigieren') : t('Weiter')}
                               </button>
-                              <button className="btn small ghost" onClick={() => confirmAsk(t('Entwurf „{name}“ löschen?', { name: r.name })) && run(() => api.del(`/api/ads/campaigns/${r.id}`), 'Gelöscht')}>
+                              <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Entwurf „{name}“ löschen?', { name: r.name }))) && run(() => api.del(`/api/ads/campaigns/${r.id}`), 'Gelöscht')}>
                                 {t('Löschen')}
                               </button>
                             </>

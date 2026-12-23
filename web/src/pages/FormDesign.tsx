@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, amount, d } from '../api';
-import { Badge, Check, Empty, Field, Input, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { ImagePicker } from './ContentKit';
 import './FormsDepth.css';
 import { getLocale, tr, useT } from '../i18n';
@@ -317,7 +317,7 @@ export function SecurityPanel({ s, setS, onKeys }: { s: any; setS: SetS; onKeys:
             {c.configured && (
               <button
                 className="btn ghost danger-text"
-                onClick={async () => confirmAsk(t('Schlüssel entfernen? Turnstile wird dann in allen Formularen ausgeschaltet.')) && (await act(() => api.del('/api/forms/captcha'), t('Schlüssel entfernt'))) && (setSecret(''), await st.reload(), setS({ captcha: { enabled: false } }), onKeys())}
+                onClick={async () => (await confirmDialog(t('Schlüssel entfernen? Turnstile wird dann in allen Formularen ausgeschaltet.'))) && (await act(() => api.del('/api/forms/captcha'), t('Schlüssel entfernt'))) && (setSecret(''), await st.reload(), setS({ captcha: { enabled: false } }), onKeys())}
               >
                 {t('Schlüssel entfernen')}
               </button>
@@ -365,7 +365,7 @@ export function FormAnalytics({ id }: { id: string }) {
           <Select value={days} onChange={setDays} options={[['7', t('Letzte 7 Tage')], ['30', t('Letzte 30 Tage')], ['90', t('Letzte 90 Tage')], ['180', t('Letzte 180 Tage')]]} />
         </div>
         <span className="grow" />
-        <button className="btn ghost danger-text" onClick={async () => confirmAsk(t('Alle Aufrufdaten dieses Formulars löschen? Die Einsendungen bleiben.')) && (await act(() => api.del(`/api/forms/${id}/analytics`), t('Auswertung zurückgesetzt'))) && void r.reload()}>
+        <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(t('Alle Aufrufdaten dieses Formulars löschen? Die Einsendungen bleiben.'))) && (await act(() => api.del(`/api/forms/${id}/analytics`), t('Auswertung zurückgesetzt'))) && void r.reload()}>
           {t('Auswertung zurücksetzen')}
         </button>
       </div>

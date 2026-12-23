@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, currentLocation, d, money } from '../api';
-import { Badge, Check, Field, Input, Link, Modal, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Link, Modal, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { tr, useT } from '../i18n';
 
 /**
@@ -370,7 +370,7 @@ export function PaymentsBox({ inv, onChanged }: { inv: any; onChanged: (r: any) 
                     className="icon-btn"
                     title={tx('Zahlung zurücknehmen')}
                     aria-label={tx('Zahlung zurücknehmen')}
-                    onClick={async () => confirmAsk(tx('Zahlung zurücknehmen? Die Rechnung ist danach wieder offen (die Zahlung bleibt als Zeile im Protokoll).')) && onChanged(await act(() => api.post<any>(`/api/invoices/${inv.id}/payments/${r.id}/revert`, {}), tx('Zahlung zurückgenommen')))}
+                    onClick={async () => (await confirmDialog(tx('Zahlung zurücknehmen? Die Rechnung ist danach wieder offen (die Zahlung bleibt als Zeile im Protokoll).'))) && onChanged(await act(() => api.post<any>(`/api/invoices/${inv.id}/payments/${r.id}/revert`, {}), tx('Zahlung zurückgenommen')))}
                   >
                     ↺
                   </button>

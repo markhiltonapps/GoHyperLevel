@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../../icons';
 import { api, dt } from '../../api';
 import { useT } from '../../i18n';
-import { act, Check, confirmAsk, Empty, Field, Input, Link, navigate, PageHead, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../../ui';
+import { act, Check, confirmDialog, Empty, Field, Input, Link, navigate, PageHead, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../../ui';
 import { DomainBadge } from '../Agency';
 import './sites-list.css';
 import './static-editor.css';
@@ -214,7 +214,7 @@ function CodeEdit({ funnel, files, onChanged }: { funnel: any; files: FileInfo[]
       <div className="card">
         <div className="row" style={{ alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <div style={{ minWidth: 260 }}>
-            <Select value={path} onChange={(v) => (draft === null || confirm(t('Ungespeicherte Änderungen verwerfen?'))) && setPath(v)} aria={t('Datei')} options={textFiles.map((x) => [x.path, x.path] as [string, string])} />
+            <Select value={path} onChange={async (v) => (draft === null || (await confirmDialog(t('Ungespeicherte Änderungen verwerfen?')))) && setPath(v)} aria={t('Datei')} options={textFiles.map((x) => [x.path, x.path] as [string, string])} />
           </div>
           <span className="ab-top-gap" />
           <button className="btn" onClick={save} disabled={draft === null}>
@@ -263,7 +263,7 @@ function Versions({ funnel, files, onChanged }: { funnel: any; files: FileInfo[]
   const notes: Record<string, string> = { Bearbeitet: t('Bearbeitet'), 'Code bearbeitet': t('Code bearbeitet'), 'Bild hochgeladen': t('Bild hochgeladen'), Gelöscht: t('Gelöscht'), 'Vor dem Zurücksetzen': t('Vor dem Zurücksetzen') };
   const noteText = (n: string) => (n.startsWith('KI: ') ? t('KI: {text}', { text: n.slice(4) }) : (notes[n] ?? n));
   const restore = async (v: Version) => {
-    if (!(await confirmAsk(t('{path} auf den Stand vom {date} zurücksetzen?', { path: v.path, date: dt(v.created_at) })))) return;
+    if (!((await confirmDialog(t('{path} auf den Stand vom {date} zurücksetzen?', { path: v.path, date: dt(v.created_at) }))))) return;
     if (await act(() => api.post(`/api/static-sites/${funnel.id}/versions/${v.id}/restore`), t('Wiederhergestellt'))) (list.reload(), onChanged());
   };
   return (
@@ -312,7 +312,7 @@ function StaticSettings({ funnel, reload, agents, serverIp, autoHttps }: { funne
   const s = f.settings ?? {};
   const save = (patch: any) => act(() => api.patch(`/api/funnels/${f.id}`, patch), t('Gespeichert')).then(() => reload());
   const recopy = async () => {
-    if (!(await confirmAsk(t('Die Website noch einmal von {url} kopieren? Änderungen, die hier gemacht wurden, werden dabei überschrieben.', { url: s.copied_from })))) return;
+    if (!((await confirmDialog(t('Die Website noch einmal von {url} kopieren? Änderungen, die hier gemacht wurden, werden dabei überschrieben.', { url: s.copied_from }))))) return;
     if (await act(() => api.post('/api/site-copy', { urls: [s.copied_from], replace_chat: true }), t('Wird neu kopiert – in einer Minute fertig'))) setTimeout(reload, 8000);
   };
   return (
@@ -359,7 +359,7 @@ function StaticSettings({ funnel, reload, agents, serverIp, autoHttps }: { funne
             <Icon name="refresh" size={15} /> {t('Neu vom Original kopieren')}
           </button>
         )}
-        <button className="btn danger" onClick={async () => (await confirmAsk(t('„{name}“ mit allen Seiten löschen?', { name: f.name }))) && (await act(() => api.del(`/api/funnels/${f.id}`))) && navigate('funnels')}>
+        <button className="btn danger" onClick={async () => ((await confirmDialog(t('„{name}“ mit allen Seiten löschen?', { name: f.name })))) && (await act(() => api.del(`/api/funnels/${f.id}`))) && navigate('funnels')}>
           {t('Löschen')}
         </button>
       </div>

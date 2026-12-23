@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { api } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { useT } from '../i18n';
 import './CustomValues.css';
 
@@ -109,7 +109,7 @@ export function CustomValuesSettings() {
                         <button className="btn small secondary" onClick={() => setEdit(v)}>
                           {t('Bearbeiten')}
                         </button>{' '}
-                        <button className="icon-btn" aria-label={t('Löschen')} onClick={() => confirmAsk(t('„{name}“ löschen? Texte mit dem Platzhalter zeigen danach nichts mehr an dieser Stelle.', { name: v.name })) && act(() => api.del(`/api/custom-values/${v.id}`)).then(data.reload)}>
+                        <button className="icon-btn" aria-label={t('Löschen')} onClick={async () => (await confirmDialog(t('„{name}“ löschen? Texte mit dem Platzhalter zeigen danach nichts mehr an dieser Stelle.', { name: v.name }))) && act(() => api.del(`/api/custom-values/${v.id}`)).then(data.reload)}>
                           ✕
                         </button>
                       </td>

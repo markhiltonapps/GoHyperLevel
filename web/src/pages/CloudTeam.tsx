@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, Empty, Field, Input, Modal, Spinner, act, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Spinner, act, toast, useLoad, confirmDialog } from '../ui';
 import { MeterBar, type CloudMe } from './CloudKit';
 import { intlLocale, useT } from '../i18n';
 
@@ -127,7 +127,7 @@ export function CloudTeam({ me, owner, reload }: { me: CloudMe; owner: boolean; 
                   <button
                     className="btn small ghost"
                     onClick={async () => {
-                      if (!window.confirm(t('{v0} entfernen? Der Login wird gelöscht.', { v0: m.name || m.email }))) return;
+                      if (!(await confirmDialog(t('{v0} entfernen? Der Login wird gelöscht.', { v0: m.name || m.email })))) return;
                       if (await act(() => api.del(`/api/cloud/team/${m.id}`), t('Entfernt'))) {
                         void team.reload();
                         reload();

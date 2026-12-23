@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, dt, money } from '../api';
 import { useT, type TFn } from '../i18n';
-import { Badge, Check, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Slot } from '../slots';
 import { parseCents } from './Shop';
 import './shop.css';
@@ -132,7 +132,7 @@ function CardModal({ id, onClose, onChanged }: { id: string; onClose: () => void
               {t('Code erneut schicken')}
             </button>
             {d.status === 'active' ? (
-              <button className="btn danger" onClick={async () => confirmAsk(t('Gutschein sperren? Er lässt sich dann nicht mehr einlösen.')) && (await act(() => api.patch(`/api/gift-cards/${id}`, { status: 'disabled' }), t('Gesperrt'))) && done()}>
+              <button className="btn danger" onClick={async () => (await confirmDialog(t('Gutschein sperren? Er lässt sich dann nicht mehr einlösen.'))) && (await act(() => api.patch(`/api/gift-cards/${id}`, { status: 'disabled' }), t('Gesperrt'))) && done()}>
                 {t('Sperren')}
               </button>
             ) : (

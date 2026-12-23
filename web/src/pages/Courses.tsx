@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, ago, d, name } from '../api';
-import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
 import { DownloadsField, ImagePicker, MarkdownEditor } from './ContentKit';
 import { useSession } from '../session';
 import { PageSuspense, lazyPages } from '../lazy';
@@ -150,7 +150,7 @@ function LessonEditor({ course, lesson, modules, onSaved, onDeleted, onDirty }: 
         </div>
       </MoreFields>
       <div className="actions">
-        <button className="btn ghost small" onClick={async () => confirmAsk(t('Lektion „{title}“ löschen? Der Fortschritt dazu geht verloren.', { title: l.title })) && (await act(() => api.del(`/api/courses/${course.id}/lessons/${l.id}`), t('Gelöscht'))) && onDeleted()}>
+        <button className="btn ghost small" onClick={async () => (await confirmDialog(t('Lektion „{title}“ löschen? Der Fortschritt dazu geht verloren.', { title: l.title }))) && (await act(() => api.del(`/api/courses/${course.id}/lessons/${l.id}`), t('Gelöscht'))) && onDeleted()}>
           {t('Lektion löschen')}
         </button>
       </div>
@@ -184,7 +184,7 @@ function ModuleEditor({ course, mod, onSaved, onDeleted }: { course: any; mod: M
         <button className="btn" onClick={save}>
           {t('Speichern')}
         </button>
-        <button className="btn ghost" onClick={async () => confirmAsk(t.plural(mod.lessons.length, { other: 'Modul „{title}“ mit {n} Lektionen löschen?' }, { title: m.title })) && (await act(() => api.del(`/api/courses/${course.id}/modules/${m.id}`), t('Gelöscht'))) && onDeleted()}>
+        <button className="btn ghost" onClick={async () => (await confirmDialog(t.plural(mod.lessons.length, { other: 'Modul „{title}“ mit {n} Lektionen löschen?' }, { title: m.title }))) && (await act(() => api.del(`/api/courses/${course.id}/modules/${m.id}`), t('Gelöscht'))) && onDeleted()}>
           {t('Modul löschen')}
         </button>
       </div>
@@ -198,9 +198,9 @@ function Content({ course, reload }: { course: any; reload: () => Promise<void> 
   const [mods, setMods] = useState<Mod[]>(course.modules);
   const [sel, setSelState] = useState<{ kind: 'lesson' | 'module'; id: string } | null>(() => (course.modules[0]?.lessons[0] ? { kind: 'lesson', id: course.modules[0].lessons[0].id } : null));
   const [dirty, setDirty] = useState(false);
-  const setSel = (next: { kind: 'lesson' | 'module'; id: string } | null) => {
+  const setSel = async (next: { kind: 'lesson' | 'module'; id: string } | null) => {
     if (next?.id === sel?.id) return;
-    if (dirty && next && !confirmAsk(t('Die Lektion hat ungespeicherte Änderungen. Verwerfen?'))) return;
+    if (dirty && next && !(await confirmDialog(t('Die Lektion hat ungespeicherte Änderungen. Verwerfen?')))) return;
     setDirty(false);
     setSelState(next);
   };
@@ -408,7 +408,7 @@ function Members({ course, onChange }: { course: any; onChange: () => void }) {
                         <button className="btn small secondary" onClick={() => login.send(course.id, e.contact_id)} disabled={!e.email} title={t('Login-Link per E-Mail senden')}>
                           {t('Login-Link')}
                         </button>{' '}
-                        <button className="btn small ghost" onClick={async () => confirmAsk(t('Zugang für {name} entziehen?', { name: name(e) })) && (await act(() => api.del(`/api/courses/${course.id}/enrollments/${e.contact_id}`), t('Zugang entzogen'))) && refresh()}>
+                        <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Zugang für {name} entziehen?', { name: name(e) }))) && (await act(() => api.del(`/api/courses/${course.id}/enrollments/${e.contact_id}`), t('Zugang entzogen'))) && refresh()}>
                           {t('Entziehen')}
                         </button>
                       </>
@@ -528,7 +528,7 @@ function CourseSettings({ course, onSaved }: { course: any; onSaved: () => void 
             />
           </div>
         )}
-        <button className="btn danger" onClick={async () => confirmAsk(t('Kurs „{title}“ mit allen Lektionen, Teilnehmern und Fortschritten löschen?', { title: course.title })) && (await act(() => api.del(`/api/courses/${course.id}`), t('Kurs gelöscht'))) && navigate('courses')}>
+        <button className="btn danger" onClick={async () => (await confirmDialog(t('Kurs „{title}“ mit allen Lektionen, Teilnehmern und Fortschritten löschen?', { title: course.title }))) && (await act(() => api.del(`/api/courses/${course.id}`), t('Kurs gelöscht'))) && navigate('courses')}>
           {t('Kurs löschen')}
         </button>
       </div>
@@ -793,7 +793,7 @@ export function ContactCourses({ contactId }: { contactId: string }) {
                 <a href="#" className="small" onClick={(ev) => (ev.preventDefault(), void login.send(e.course_id, contactId))}>
                   {t('Login-Link senden')}
                 </a>
-                <a href="#" className="small" onClick={async (ev) => (ev.preventDefault(), confirmAsk(t('Zugang zu „{title}“ entziehen?', { title: e.course_title })) && (await act(() => api.del(`/api/courses/${e.course_id}/enrollments/${contactId}`), t('Zugang entzogen'))) && mine.reload())}>
+                <a href="#" className="small" onClick={async (ev) => (ev.preventDefault(), (await confirmDialog(t('Zugang zu „{title}“ entziehen?', { title: e.course_title }))) && (await act(() => api.del(`/api/courses/${e.course_id}/enrollments/${contactId}`), t('Zugang entzogen'))) && mine.reload())}>
                   {t('entziehen')}
                 </a>
               </>

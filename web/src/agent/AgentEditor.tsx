@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useSession } from '../session';
-import { Check, Field, Input, Modal, Select, Tabs, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Check, Field, Input, Modal, Select, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { MODE_LABEL } from './Panel';
 import { useT } from '../i18n';
 
@@ -228,7 +228,7 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
             ))}
           </div>
           {admin ? (
-            <Check checked={!!a.confirm_sensitive} onChange={(v) => (v || confirmAsk(tx('Wirklich ohne Rückfrage versenden, löschen und bezahlen lassen? Nach dem Lesen von E-Mails oder Webseiten fragt der Agent trotzdem.'))) && set({ confirm_sensitive: v })} label={tx('Versenden, Löschen, Zahlungen und Social-Posts immer bestätigen (empfohlen)')} />
+            <Check checked={!!a.confirm_sensitive} onChange={async (v) => (v || (await confirmDialog(tx('Wirklich ohne Rückfrage versenden, löschen und bezahlen lassen? Nach dem Lesen von E-Mails oder Webseiten fragt der Agent trotzdem.')))) && set({ confirm_sensitive: v })} label={tx('Versenden, Löschen, Zahlungen und Social-Posts immer bestätigen (empfohlen)')} />
           ) : (
             <p className="muted small">{tx('Versenden, Löschen, Zahlungen und Social-Posts werden immer bestätigt (abschalten kann das nur ein Agentur-Admin).')}</p>
           )}

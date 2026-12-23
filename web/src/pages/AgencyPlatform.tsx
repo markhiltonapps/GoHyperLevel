@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
 import { useSession } from '../session';
-import { Badge, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { SignupLink } from '../referrals';
 import { getLocale, useT } from '../i18n';
@@ -53,7 +53,7 @@ export function ApiAndMcp() {
                     </div>
                   </td>
                   <td className="actions">
-                    <button className="btn small ghost" onClick={async () => confirmAsk(tx('Schlüssel „{name}“ widerrufen?', { name: String(k.name) })) && (await act(() => api.del(`/api/agency/api-keys/${k.id}`))) && keys.reload()}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Schlüssel „{name}“ widerrufen?', { name: String(k.name) }))) && (await act(() => api.del(`/api/agency/api-keys/${k.id}`))) && keys.reload()}>
                       {tx('Widerrufen')}
                     </button>
                   </td>
@@ -263,7 +263,7 @@ export function MailAccounts() {
                   <button className="btn small secondary" onClick={() => setEdit({ ...a, password: '' })}>
                     {tx('Bearbeiten')}
                   </button>
-                  <button className="btn small ghost" onClick={async () => confirmAsk(tx('Postfach „{name}“ entfernen? Importierte Mails bleiben.', { name: String(a.name) })) && (await act(() => api.del(`/api/agency/mail-accounts/${a.id}`))) && list.reload()}>
+                  <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Postfach „{name}“ entfernen? Importierte Mails bleiben.', { name: String(a.name) }))) && (await act(() => api.del(`/api/agency/mail-accounts/${a.id}`))) && list.reload()}>
                     {tx('Entfernen')}
                   </button>
                 </td>

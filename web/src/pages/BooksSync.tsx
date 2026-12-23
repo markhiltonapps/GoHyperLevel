@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /**
@@ -87,7 +87,7 @@ export function BooksSync() {
                     <button className="btn secondary" disabled={!!busy} onClick={() => setBackfill(true)}>
                       {t('Ältere Rechnungen übertragen')}
                     </button>
-                    <button className="btn ghost" disabled={!!busy} onClick={() => confirmAsk(t('{name} trennen? Bereits übertragene Belege bleiben dort, neue gehen nicht mehr rüber.', { name: String(p.name) })) && run('del', () => api.del('/api/books-sync'), t('Getrennt'))}>
+                    <button className="btn ghost" disabled={!!busy} onClick={async () => (await confirmDialog(t('{name} trennen? Bereits übertragene Belege bleiben dort, neue gehen nicht mehr rüber.', { name: String(p.name) }))) && run('del', () => api.del('/api/books-sync'), t('Getrennt'))}>
                       {t('Trennen')}
                     </button>
                   </>

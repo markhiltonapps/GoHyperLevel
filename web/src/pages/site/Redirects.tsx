@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, dt } from '../../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../../ui';
 import './site.css';
 import { useT } from '../../i18n';
 
@@ -101,7 +101,7 @@ export function RedirectsTab({ funnel }: { funnel: any }) {
                       <button className="btn small secondary" onClick={() => setEdit(x)}>
                         {t('Bearbeiten')}
                       </button>{' '}
-                      <button className="icon-btn" aria-label={t('Weiterleitung {path} löschen', { path: x.source })} onClick={async () => confirmAsk(t('Weiterleitung von {path} löschen?', { path: x.source })) && (await act(() => api.del(`/api/site-redirects/${x.id}`))) && r.reload()}>
+                      <button className="icon-btn" aria-label={t('Weiterleitung {path} löschen', { path: x.source })} onClick={async () => (await confirmDialog(t('Weiterleitung von {path} löschen?', { path: x.source }))) && (await act(() => api.del(`/api/site-redirects/${x.id}`))) && r.reload()}>
                         ✕
                       </button>
                     </td>

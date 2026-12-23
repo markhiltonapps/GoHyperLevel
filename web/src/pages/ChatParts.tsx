@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AtSign, Blocks, CalendarClock, Check, CornerDownRight, FileText, Link2, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Send, Smile, SmilePlus, StickyNote, Trash2, Video, X } from 'lucide-react';
 import './collab.css';
 import { ApiError, api, dt } from '../api';
-import { confirmAsk, navigate, toast, toastError } from '../ui';
+import { confirmDialog, navigate, toast, toastError } from '../ui';
 import { can, useSession } from '../session';
 import { AutoTextarea, Avatar, EmbedCardView, EmojiMenu, Menu, Prose, RecordPicker, readAsDataUrl, refMarkdown, sizeLabel, timeOf, withLocation, type CardStore, type Person, type SlashItem } from './CollabKit';
 import { fmtDateTime, getLocale, useT } from '../i18n';
@@ -118,7 +118,7 @@ function MeetingCard({ meeting, meId }: { meeting: MeetingMeta; meId?: string })
             <button
               className="btn secondary small"
               onClick={async () => {
-                if (!(await confirmAsk(t('Die Besprechung absagen? Eingeladene Gäste bekommen eine Absage per E-Mail.')))) return;
+                if (!((await confirmDialog(t('Die Besprechung absagen? Eingeladene Gäste bekommen eine Absage per E-Mail.'))))) return;
                 await api.post(`/api/team-chat/meetings/${meeting.id}/cancel`, {}).catch(toastError);
               }}
             >
@@ -159,7 +159,7 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
     }
   };
   const remove = async () => {
-    if (!confirmAsk(t('Diese Nachricht löschen? Das lässt sich nicht rückgängig machen.'))) return;
+    if (!(await confirmDialog(t('Diese Nachricht löschen? Das lässt sich nicht rückgängig machen.')))) return;
     try {
       await api.del(`/api/team-chat/messages/${m.id}`);
       onChange(tombstone(m));

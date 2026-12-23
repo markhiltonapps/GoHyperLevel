@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, Field, Input, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { Kpi, de, hourLabel } from './MarketingKit';
 import './marketing.css';
 import { useT } from '../i18n';
@@ -62,7 +62,7 @@ export function HygieneBox() {
               </tbody>
             </table>
           </div>
-          <button className="btn" style={{ marginTop: 8 }} onClick={() => confirmAsk(t.plural(d.suspect_count, { other: '{n} Adressen auf „Nicht stören“ setzen?' })) && suppress()}>
+          <button className="btn" style={{ marginTop: 8 }} onClick={async () => (await confirmDialog(t.plural(d.suspect_count, { other: '{n} Adressen auf „Nicht stören“ setzen?' }))) && suppress()}>
             {t('Alle {n} ausschließen', { n: d.suspect_count })}
           </button>
         </>

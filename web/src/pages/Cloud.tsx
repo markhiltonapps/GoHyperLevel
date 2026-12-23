@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { api, d, money } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Empty, Field, Modal, Select, Spinner, Tabs, Textarea, act, navigate, toast, useLoad } from '../ui';
+import { Badge, Empty, Field, Modal, Select, Spinner, Tabs, Textarea, act, navigate, toast, useLoad, confirmDialog } from '../ui';
 import { CloudClients, CloudTeam } from './CloudTeam';
 import { MeterBar, PHASE_TONE, REASONS, type CloudMe, type Tenant } from './CloudKit';
 import { CloudData } from './CloudData';
@@ -171,7 +171,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
   const choose = async (c: Card) => {
     if (t.billing === 'stripe' && !t.read_only) {
       if (c.key === t.plan.key && interval === t.plan.interval) return;
-      if (!window.confirm(tx('Auf „{name}“ ({v0}) wechseln? Der Preis wird anteilig verrechnet.', { name: c.name, v0: interval === 'year' ? tx('jährlich') : tx('monatlich') }))) return;
+      if (!(await confirmDialog(tx('Auf „{name}“ ({v0}) wechseln? Der Preis wird anteilig verrechnet.', { name: c.name, v0: interval === 'year' ? tx('jährlich') : tx('monatlich') })))) return;
       if (await act(() => api.post('/api/cloud/plan', { plan: c.key, interval }), tx('Tarif geändert'))) reload();
     } else if (t.billing === 'manual' && !t.read_only && t.status !== 'canceled' && t.stripe === false && t.phase !== 'comped') {
       // Trial without payment data: switch the plan first, paying is the next step.

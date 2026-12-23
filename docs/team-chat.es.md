@@ -138,9 +138,24 @@ Inicia una videollamada desde cualquier canal o mensaje directo con el botón **
 
 - **Tu foto y tu nombre:** con la cámara apagada, los demás ven tu [foto de perfil](profile.es.md) (o tus iniciales). La pantalla de entrada muestra *Entras como …*: **Cambiar nombre e imagen** corrige cualquiera de los dos antes de entrar.
 - **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), un fondo desenfocado o con imagen, levantar la mano, reacciones, un chat lateral donde también puedes compartir archivos, la lista de participantes y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente. Ver [En la reunión](#in-the-meeting) y [Dirigir la reunión como anfitrión](#host-controls).
-- **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** en **⋯ (Más) → Invitar a invitados …**. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta. Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
+- **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** en **⋯ (Más) → Invitar a invitados …**. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta; también pueden añadir su empresa, su propia foto y el logotipo de su empresa (consulta [Invitados que se unen a una reunión](#guest-join)). Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
 - **Terminar:** *Terminar para todos* cierra la sala para todos. Una sala vacía termina sola a los 10 minutos, y cualquier sala a las 8 horas.
 - **Tamaño y red:** hasta 8 personas. El vídeo va directamente entre los navegadores (WebRTC) y nunca se graba ni se guarda; el servidor solo presenta los navegadores entre sí. Funciona en la mayoría de redes; algunas redes de empresa estrictas necesitan un servidor TURN (ver abajo).
+
+<a id="guest-join"></a>
+### Invitados que se unen a una reunión: añadir nombre, empresa, foto y logo de la empresa
+
+Cuando un invitado abre el enlace de tu reunión, la pantalla para unirse le pide:
+
+1. **Tu nombre** (obligatorio): aparece en su barra de nombre.
+2. **Empresa (opcional)**: aparece debajo de su nombre, p. ej. **ACME INC · INVITADO**.
+3. **Tu foto (opcional)**: toca **Subir foto …**; se ve en su imagen mientras su cámara está apagada.
+4. **Logotipo de la empresa (opcional)**: escribe el sitio web de la empresa (p. ej. `acme.com`) y toca **Obtener logo**: se
+   busca el logo en el sitio web y se muestra una vista previa. Si no es el correcto, toca **Subir logo …** y elige el archivo.
+   El logo aparece al principio de su barra de nombre.
+
+La foto y el logo se reducen en el dispositivo del invitado, solo se guardan mientras dura la reunión y se recuerdan en ese
+dispositivo para su próxima reunión. **Quitar** elimina cualquiera de los dos.
 
 <a id="look"></a>
 ## Cómo se ve la sala de reuniones: barras de nombre, marcos y fondo de estudio
@@ -166,7 +181,7 @@ Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
 | --- | --- |
 | Micrófono | Silenciarte o activar tu micrófono. |
 | Cámara | Apagar o encender tu cámara. |
-| Pantalla (solo ordenadores) | Compartir tu pantalla, una ventana o una pestaña. **Tu cámara sigue encendida mientras compartes:** tu vídeo aparece en una burbuja redonda en la esquina inferior derecha de lo que compartes, así todos ven tu cara y tu pantalla a la vez (vídeo y pantalla compartida juntos, imagen en imagen). Si apagas la cámara, solo se ve la pantalla. |
+| Pantalla (solo ordenadores) | Compartir tu pantalla, una ventana o una pestaña. **Tu cámara sigue encendida mientras compartes:** tu vídeo aparece en una burbuja redonda en la esquina inferior derecha de lo que compartes, así todos ven tu cara y tu pantalla a la vez (vídeo y pantalla compartida juntos, imagen en imagen). Si apagas la cámara, solo se ve la pantalla. Puedes **mover la burbuja y cambiar su tamaño**: consulta [Tu burbuja de cámara](#camera-bubble). |
 | Mano | **Levantar la mano**: aparece una mano amarilla en tu imagen y pasas arriba en la lista de participantes, para que el anfitrión vea que quieres hablar. Tócalo otra vez para bajarla. |
 | Carita | **Reacciones**: 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 suben sobre tu imagen unos segundos, para todos. |
 | Bocadillo | **Chat**: mensajes para todos en la reunión. Un número rojo indica los no leídos. Una dirección web que escribas (`https://…`, `www.ejemplo.com` o solo `ejemplo.com`) se convierte en un enlace en el que se puede hacer clic. |
@@ -186,7 +201,7 @@ Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden
 
 **Quién habla:** un suave brillo azul se ilumina alrededor de quien está hablando.
 
-**Elegir cámara, micrófono o altavoz (auriculares, webcam externa):** **⋯ (Más) → Cámara, micrófono, altavoz …** y elige el dispositivo. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
+**Elegir cámara, micrófono o altavoz (auriculares, webcam externa):** **⋯ (Más) → Cámara, micrófono, calidad de vídeo …** y elige el dispositivo. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
 
 **Pantalla completa:** **⋯ (Más) → Pantalla completa**; pulsa Esc o **⋯ → Salir de pantalla completa** para volver.
 
@@ -197,6 +212,41 @@ la cámara, el micrófono y el fondo siguen como estaban y a los pocos segundos 
 conectada aunque nadie diga ni haga nada durante mucho tiempo. Solo si no consigue volver a entrar en un minuto
 aproximadamente muestra **Se perdió la conexión** con **Volver a unirse**. Puedes estar en la misma reunión con dos
 dispositivos a la vez (por ejemplo, ordenador y móvil): cada uno aparece con su propia imagen; silencia uno para evitar eco.
+
+<a id="camera-bubble"></a>
+### Tu burbuja de cámara al compartir pantalla: moverla, hacerla más grande o más pequeña
+
+Mientras compartes tu pantalla con la cámara encendida, tu vídeo aparece en una burbuja redonda sobre lo que compartes (imagen
+en imagen). Si tapa algo, muévela:
+
+1. Mira **tu propia imagen** en la reunión (la grande que muestra tu pantalla compartida).
+2. **Mover:** señala la burbuja y arrástrala a cualquier sitio; mientras la sujetas se ve un contorno discontinuo.
+3. **Más grande o más pequeña:** arrastra el punto blanco del borde de la burbuja, o gira la rueda del ratón sobre ella.
+4. **Volver a la esquina:** doble clic en la burbuja.
+
+Con el teclado: haz clic en la burbuja (o llega con Tab); las flechas la mueven y **+** / **−** cambian su tamaño. Lo que ves en
+tu imagen es exactamente lo que ven los demás (y una grabación). La posición y el tamaño se guardan en este dispositivo para la
+próxima vez que compartas.
+
+**¿Dónde se ven las cámaras de los demás mientras alguien comparte?** La pantalla compartida se muestra en grande y las cámaras
+de los demás aparecen en una fila de imágenes pequeñas debajo. Haz doble clic en una (o toca el alfiler de su esquina) para
+mostrar a esa persona en grande; vuelve a tocar el alfiler para regresar a la pantalla.
+
+<a id="video-quality"></a>
+### Cambiar la calidad de vídeo en una reunión: más nítido (HD, Full HD) o más fluido
+
+**⋯ (Más) → Cámara, micrófono, calidad de vídeo …** → **Calidad de vídeo**. Elige *Ahorro de datos (360p)*, *Estándar (480p)*,
+*Automática* (recomendada: el navegador se adapta a tu conexión), *HD (720p)* o *Full HD (1080p)*. Más alta se ve más nítida,
+pero necesita una conexión más rápida y más batería; si tu imagen se entrecorta o se congela, elige un nivel más bajo. La
+elección se guarda en este dispositivo para todas las reuniones. Una pantalla compartida siempre tiene margen suficiente para
+que el texto se lea bien.
+
+<a id="chat-width"></a>
+### Hacer el chat de la reunión más ancho o más estrecho
+
+Arrastra el borde izquierdo del panel del chat (o de Participantes) a la izquierda o a la derecha; doble clic en el borde para
+volver al ancho normal. Con el teclado: llega al borde con Tab y usa las flechas izquierda y derecha. El ancho se guarda en este
+dispositivo.
 
 <a id="backgrounds"></a>
 ## Fondo: desenfocar o cambiar el fondo (fondo virtual) en una videollamada
@@ -234,7 +284,7 @@ imagen terminada, nunca tu habitación real, y no se sube nada más.
 - Necesita un Chrome, Edge, Firefox o Safari actual, también en el teléfono. La primera vez carga un pequeño ayudante
   (unos MB), lo que tarda un momento con una conexión lenta. En un ordenador antiguo el vídeo puede ir algo menos fluido
   con un fondo; entonces elige *Sin fondo*.
-- Cambiar a otra cámara en **⋯ → Cámara, micrófono, altavoz** mantiene tu fondo.
+- Cambiar a otra cámara en **⋯ → Cámara, micrófono, calidad de vídeo** mantiene tu fondo.
 
 <a id="host-controls"></a>
 ## Dirigir la reunión como anfitrión: silenciar, sala de espera, bloquear, sacar

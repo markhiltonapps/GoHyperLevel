@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, ago, dt } from '../api';
-import { Badge, Check, Copy, Field, Input, Modal, Select, Tabs, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Copy, Field, Input, Modal, Select, Tabs, act, confirmDialog, navigate, useLoad } from '../ui';
 import { Icon } from '../icons';
 import { renderSvg, sceneDisplayList } from '../../../server/services/canvas-render';
 import { withLocation } from './media';
@@ -416,7 +416,7 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
                   <button
                     className="btn small danger"
                     onClick={async () => {
-                      if (!confirmAsk(t('Diesen Link widerrufen? Er funktioniert dann nicht mehr.'))) return;
+                      if (!(await confirmDialog(t('Diesen Link widerrufen? Er funktioniert dann nicht mehr.')))) return;
                       const r = await act(() => api.del(`/api/canvas/${ed.board.id}/shares/${s.id}`), t('Link widerrufen'));
                       if (r) await shares.reload();
                     }}
@@ -476,7 +476,7 @@ export function HistoryDialog({ api: ed, onClose }: DialogProps) {
                 <button
                   className="btn small secondary"
                   onClick={async () => {
-                    if (!confirmAsk(t('Diese Version wiederherstellen? Der aktuelle Stand wird vorher als Version gesichert.'))) return;
+                    if (!(await confirmDialog(t('Diese Version wiederherstellen? Der aktuelle Stand wird vorher als Version gesichert.')))) return;
                     await ed.store.flush();
                     const r = await act(() => api.post(`/api/canvas/${ed.board.id}/snapshots/${s.id}/restore`, { clientId: ed.store.clientId }), t('Version wiederhergestellt'));
                     if (r) {
@@ -493,7 +493,7 @@ export function HistoryDialog({ api: ed, onClose }: DialogProps) {
                     className="icon-btn"
                     title={t('Version löschen')}
                     onClick={async () => {
-                      if (!confirmAsk(t('Diese Version löschen?'))) return;
+                      if (!(await confirmDialog(t('Diese Version löschen?')))) return;
                       const r = await act(() => api.del(`/api/canvas/${ed.board.id}/snapshots/${s.id}`));
                       if (r) await snaps.reload();
                     }}
@@ -542,7 +542,7 @@ export function SettingsDialog({ api: ed, onClose }: DialogProps) {
               className="btn danger"
               style={{ marginRight: 'auto' }}
               onClick={async () => {
-                if (!confirmAsk(t('Board „{name}“ endgültig löschen? Alle Elemente, Kommentare und Versionen gehen verloren.', { name: b.name }))) return;
+                if (!(await confirmDialog(t('Board „{name}“ endgültig löschen? Alle Elemente, Kommentare und Versionen gehen verloren.', { name: b.name })))) return;
                 const r = await act(() => api.del(`/api/canvas/${b.id}`), t('Board gelöscht'));
                 if (r) navigate('canvas');
               }}

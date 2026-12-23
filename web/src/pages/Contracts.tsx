@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d, name } from '../api';
 import { Slot } from '../slots';
-import { act, Badge, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, CodeBox, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 const STATUS: Record<string, [string, any]> = {
@@ -185,12 +185,12 @@ export function ContractEditor({ id }: { id: string }) {
           </a>
         )}
         {!template && ['sent', 'viewed'].includes(v.status) && (
-          <button className="btn ghost" onClick={async () => confirmAsk(tx('Vertrag stornieren? Der Link funktioniert dann nicht mehr.')) && (await act(() => api.patch(`/api/contracts/${v.id}`, { status: 'void' }))) && c.reload()}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(tx('Vertrag stornieren? Der Link funktioniert dann nicht mehr.'))) && (await act(() => api.patch(`/api/contracts/${v.id}`, { status: 'void' }))) && c.reload()}>
             {tx('Stornieren')}
           </button>
         )}
         {(template || ['draft', 'void'].includes(v.status)) && (
-          <button className="btn ghost" onClick={async () => confirmAsk(tx('Löschen?')) && (await act(() => api.del(`/api/contracts/${v.id}`))) && navigate('contracts')}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(tx('Löschen?'))) && (await act(() => api.del(`/api/contracts/${v.id}`))) && navigate('contracts')}>
             {tx('Löschen')}
           </button>
         )}

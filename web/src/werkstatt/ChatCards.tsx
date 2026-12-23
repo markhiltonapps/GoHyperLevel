@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
-import { Badge, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { AiLine, DiffList, VersionBadges, type DiffData, type VersionBadgesData } from './badges';
 import { PlanView, Progress, StatusBadge, useBuild, useWerkstattMe, type Build, type WerkstattMe } from './Build';
 import { PluginFrame } from './PluginFrame';
@@ -278,7 +278,7 @@ function PluginPreview({ pluginId, onNavigate, onNested, onChanged, showBadges }
     }
   };
   const discard = async () => {
-    if (!confirmAsk(tx('„{name}“ mit allen Versionen endgültig löschen?', { name: p.name }))) return;
+    if (!(await confirmDialog(tx('„{name}“ mit allen Versionen endgültig löschen?', { name: p.name })))) return;
     if (await act(() => api.del(`/api/plugins/${p.id}`), tx('Verworfen'))) {
       void refreshPlugins();
       setGone(true);

@@ -715,11 +715,6 @@ type Ask = { text: string; opts: ConfirmOptions; done: (ok: boolean) => void };
 let pushAsk: ((a: Ask) => void) | null = null;
 const DANGER_WORDS = /(lösch|entfern|verwerf|widerruf|trenn|storn|beend|sperr|leeren|endgültig|zurücksetz|überschreib|ersetz|delete|remove)/i;
 
-/** The native question (synchronous) – the call sites move to confirmDialog() step by step. */
-export function confirmAsk(text: string) {
-  return window.confirm(text);
-}
-
 /**
  * Asks a yes/no question in an in-app dialog (✕ and Esc = no). Resolves to true on yes. Styled, in the UI language, and
  * destructive questions get a red button. Without the dialog host mounted (tests) it falls back to window.confirm.

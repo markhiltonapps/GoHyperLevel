@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Icon } from '../icons';
 import { ago, api } from '../api';
 import { useT } from '../i18n';
-import { ActionMenu, Badge, Empty, Modal, PageHead, Select, Spinner, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { ActionMenu, Badge, Empty, Modal, PageHead, Select, Spinner, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { CreateAgentModal } from './AgentCreate';
 export { AgentBuilder } from './AgentBuilder';
 import './agents.css';
@@ -69,7 +69,7 @@ export function AiAgentsPage() {
     }
   };
   const toggle = (a: Agent) => (a.main ? navigate('settings/ai') : act(() => api.patch(`/api/chat-agents/${a.id}`, { enabled: !a.enabled })).then(list.reload));
-  const remove = (a: Agent) => confirmAsk(t('KI-Agent „{name}“ löschen? Seine Websites bekommen wieder den Haupt-Agenten.', { name: a.name })) && act(() => api.del(`/api/chat-agents/${a.id}`)).then(list.reload);
+  const remove = async (a: Agent) => (await confirmDialog(t('KI-Agent „{name}“ löschen? Seine Websites bekommen wieder den Haupt-Agenten.', { name: a.name }))) && act(() => api.del(`/api/chat-agents/${a.id}`)).then(list.reload);
   const duplicate = async (a: Agent) => {
     const full = await act(() => api.get<Record<string, unknown>>(`/api/chat-agents/${a.id}`));
     if (!full) return;

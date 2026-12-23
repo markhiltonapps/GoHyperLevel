@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, currentLocation } from '../api';
-import { Badge, Check, Empty, Modal, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Empty, Modal, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { de, useDebounced } from './MarketingKit';
 import { useT } from '../i18n';
 import './email-builder.css';
@@ -90,7 +90,7 @@ function DetailBody({ tkey, campaignId, onUsed, onDone }: { tkey: string; campai
   };
   const intoCampaign = async () => {
     if (!tpl) return;
-    if (!confirmAsk(t('Der bisherige Inhalt der Kampagne wird durch diese Vorlage ersetzt. Fortfahren?'))) return;
+    if (!(await confirmDialog(t('Der bisherige Inhalt der Kampagne wird durch diese Vorlage ersetzt. Fortfahren?')))) return;
     if (await run(() => api.post(`/api/email-gallery/${encodeURIComponent(tkey)}/use`, { campaign_id: campaignId, replace_subject: subject }), t('In die Kampagne übernommen'))) {
       onUsed();
       onDone();

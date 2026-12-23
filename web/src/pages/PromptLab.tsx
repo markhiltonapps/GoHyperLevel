@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { MoreFields } from '../areas/fields';
-import { Badge, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * KI-Agenten → Prompt-Tests (modules/prompt-lab.ts, docs/ai-assistant.md#prompt-optimizer; slot "agents.tests"): test cases for
@@ -192,7 +192,7 @@ function SuiteModal({ suite, onClose, onChanged }: { suite: any; onClose: () => 
           <button className="btn small" onClick={async () => (await act(() => api.patch(`/api/prompt-lab/${suite.id}`, { cases }), t('Gespeichert'))) && onChanged()}>
             {t('Testfälle speichern')}
           </button>
-          <button className="btn small secondary" onClick={async () => confirmAsk(t('Test „{n}“ löschen?', { n: suite.name })) && (await act(() => api.del(`/api/prompt-lab/${suite.id}`))) && (onClose(), onChanged())}>
+          <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Test „{n}“ löschen?', { n: suite.name }))) && (await act(() => api.del(`/api/prompt-lab/${suite.id}`))) && (onClose(), onChanged())}>
             {t('Test löschen')}
           </button>
         </div>

@@ -21,7 +21,7 @@ import { GoogleBusinessSettings } from './GoogleBusiness';
 import { CalendarConnections } from './OAuthConnect';
 import { SignInMethods } from './SignInMethods';
 import { ProfileCard } from './ProfileCard';
-import { Badge, Check, CodeBox, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { LearnLink } from '../tour/learn';
 import { SubscriptionSettings } from './SaasBilling';
 import { InvoiceSettings } from './InvoiceSettings';
@@ -400,7 +400,7 @@ function CustomFields() {
                 <td className="mono">{`{{contact.custom.${x.key}}}`}</td>
                 <td>{x.type}</td>
                 <td>
-                  <button className="icon-btn" onClick={() => confirmAsk(t('Feld löschen? Werte bleiben am Kontakt gespeichert.')) && act(() => api.del(`/api/custom-fields/${x.id}`)).then(list.reload)} aria-label={t('Löschen')}>
+                  <button className="icon-btn" onClick={async () => (await confirmDialog(t('Feld löschen? Werte bleiben am Kontakt gespeichert.'))) && act(() => api.del(`/api/custom-fields/${x.id}`)).then(list.reload)} aria-label={t('Löschen')}>
                     ✕
                   </button>
                 </td>
@@ -452,12 +452,12 @@ function Team() {
                     {t('Bearbeiten')}
                   </button>
                   {u.totp_enabled && u.id !== session.user.id && (
-                    <button className="btn small ghost" title={t('Falls das Handy weg ist')} onClick={() => confirmAsk(t('2FA für {name} zurücksetzen?', { name: u.name })) && act(() => api.post(`/api/users/${u.id}/2fa/reset`), t('2FA zurückgesetzt')).then(users.reload)}>
+                    <button className="btn small ghost" title={t('Falls das Handy weg ist')} onClick={async () => (await confirmDialog(t('2FA für {name} zurücksetzen?', { name: u.name }))) && act(() => api.post(`/api/users/${u.id}/2fa/reset`), t('2FA zurückgesetzt')).then(users.reload)}>
                       {t('2FA zurücksetzen')}
                     </button>
                   )}
                   {u.id !== session.user.id && (
-                    <button className="btn small ghost" onClick={() => confirmAsk(t('Benutzer löschen?')) && act(() => api.del(`/api/users/${u.id}`)).then(users.reload)}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Benutzer löschen?'))) && act(() => api.del(`/api/users/${u.id}`)).then(users.reload)}>
                       {t('Löschen')}
                     </button>
                   )}
@@ -523,7 +523,7 @@ function Locations() {
               {t('Exportieren')}
             </a>
             {session.locations.length > 1 && (
-              <button className="btn small ghost" onClick={async () => confirmAsk(t('„{name}“ mit ALLEN Daten löschen?', { name: l.name })) && (await act(() => api.del(`/api/locations/${l.id}`))) && session.reload()}>
+              <button className="btn small ghost" onClick={async () => (await confirmDialog(t('„{name}“ mit ALLEN Daten löschen?', { name: l.name }))) && (await act(() => api.del(`/api/locations/${l.id}`))) && session.reload()}>
                 {t('Löschen')}
               </button>
             )}
@@ -616,7 +616,7 @@ function ApiAndHooks() {
                 {k.user_name ? t('Rechte wie {name}', { name: k.user_name }) : t('ganzer Sub-Account')}{k.scope === 'read' ? ` · ${t('nur lesen')}` : ''} · {t('zuletzt: {date}', { date: dt(k.last_used_at) })}
               </div>
             </span>
-            <button className="btn small ghost" onClick={() => confirmAsk(t('Schlüssel widerrufen?')) && act(() => api.del(`/api/api-keys/${k.id}`)).then(keys.reload)}>
+            <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Schlüssel widerrufen?'))) && act(() => api.del(`/api/api-keys/${k.id}`)).then(keys.reload)}>
               {t('Widerrufen')}
             </button>
           </div>
@@ -847,7 +847,7 @@ export function TwoFactor({ onChange }: { onChange?: () => void } = {}) {
             <button
               className="btn danger"
               onClick={async () => {
-                if (!confirmAsk(t('Zwei-Faktor-Login wirklich ausschalten?'))) return;
+                if (!(await confirmDialog(t('Zwei-Faktor-Login wirklich ausschalten?')))) return;
                 const r = await act(() => api.post('/api/me/2fa/disable', { code, password: pw }), t('2FA ausgeschaltet'));
                 if (r) (setCode(''), setPw(''), setCodes(null), st.reload());
               }}

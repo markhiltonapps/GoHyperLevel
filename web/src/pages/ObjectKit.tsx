@@ -2,7 +2,7 @@ import { currentCurrency } from '../currency';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ICONS, Icon, type IconName } from '../icons';
 import { api, d, dt } from '../api';
-import { act, Badge, Check, confirmAsk, Field, Input, Link, Modal, pressable, Select, Spinner, Textarea, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Field, Input, Link, Modal, pressable, Select, Spinner, Textarea, useLoad } from '../ui';
 import { intlLocale, useT } from '../i18n';
 import { readCsvFile } from '../csv-file';
 import { MoreFields, useSimple } from '../areas/fields';
@@ -262,7 +262,7 @@ export function ViewsBar({ object, current, active, onApply }: { object: string;
               aria-label={tx('Ansicht {name} löschen', { name: String(v.name) })}
               onClick={async (e) => {
                 e.stopPropagation();
-                if (confirmAsk(tx('Ansicht „{name}“ löschen?', { name: String(v.name) })) && (await act(() => api.del(`/api/object-views/${v.id}`)))) {
+                if ((await confirmDialog(tx('Ansicht „{name}“ löschen?', { name: String(v.name) }))) && (await act(() => api.del(`/api/object-views/${v.id}`)))) {
                   if (active === v.id) onApply('');
                   views.reload();
                 }
@@ -511,7 +511,7 @@ export function AssociationsPanel({ type, id, exclude = [], title = 'Verknüpfun
                     <button className="icon-btn" data-tour="assoc-edit" title={tx('Labels / primär')} aria-label={tx('Verknüpfung bearbeiten')} onClick={() => setEditing(editing === l.association_id ? '' : l.association_id)}>
                       <Icon name="edit" size={14} />
                     </button>
-                    <button className="icon-btn" title={tx('Verknüpfung lösen')} aria-label={tx('Verknüpfung lösen')} onClick={() => confirmAsk(tx('Verknüpfung mit „{name}“ lösen?', { name: l.name })) && act(() => api.del(`/api/associations/${l.association_id}`)).then(reload)}>
+                    <button className="icon-btn" title={tx('Verknüpfung lösen')} aria-label={tx('Verknüpfung lösen')} onClick={async () => (await confirmDialog(tx('Verknüpfung mit „{name}“ lösen?', { name: l.name }))) && act(() => api.del(`/api/associations/${l.association_id}`)).then(reload)}>
                       <Icon name="unlink" size={14} />
                     </button>
                   </span>
@@ -684,7 +684,7 @@ export function Notes({ notes, onAdd, onDelete }: { notes: any[]; onAdd: (body: 
             <span>
               {n.user_name ?? tx('Automation')} · {dt(n.created_at)}
             </span>
-            <a href="#" onClick={(e) => (e.preventDefault(), confirmAsk(tx('Notiz löschen?')) && onDelete(n.id))}>
+            <a href="#" onClick={async (e) => (e.preventDefault(), (await confirmDialog(tx('Notiz löschen?'))) && onDelete(n.id))}>
               {tx('löschen')}
             </a>
           </div>

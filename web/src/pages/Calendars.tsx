@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { api, money, name } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Link, MergeHint, Modal, PageHead, Select, Spinner, TagInput, Tabs, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Link, MergeHint, Modal, PageHead, Select, Spinner, TagInput, Tabs, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { useTags } from '../tags';
 import { CalendarConnectionInfo } from './OAuthConnect';
 import { lazyPages } from '../lazy';
@@ -349,7 +349,7 @@ function SyncTab({ cal }: { cal: any }) {
       <p className="muted small">{t('Diese private Adresse in Google Kalender unter „Weitere Kalender → Per URL“ (Outlook: „Kalender hinzufügen → Aus dem Internet“) einfügen. Wer sie kennt, sieht die Termine – nicht weitergeben.')}</p>
       {feed.data && <CodeBox text={feed.data.url} />}
       <p>
-        <button className="btn small ghost" onClick={async () => confirmAsk(t('Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr.')) && feed.setData(await api.get(`/api/calendars/${cal.id}/feed?renew=1`))}>
+        <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr.'))) && feed.setData(await api.get(`/api/calendars/${cal.id}/feed?renew=1`))}>
           {t('Neue Adresse erzeugen')}
         </button>
       </p>
@@ -547,7 +547,7 @@ export function Calendars() {
                   <button className="btn small secondary" onClick={() => act(() => api.patch(`/api/calendars/${c.id}`, { active: !c.active })).then(cals.reload)}>
                     {c.active ? t('Deaktivieren') : t('Aktivieren')}
                   </button>
-                  <button className="btn small danger" onClick={() => confirmAsk(t('Kalender und alle Termine löschen?')) && act(() => api.del(`/api/calendars/${c.id}`)).then(cals.reload)}>
+                  <button className="btn small danger" onClick={async () => (await confirmDialog(t('Kalender und alle Termine löschen?'))) && act(() => api.del(`/api/calendars/${c.id}`)).then(cals.reload)}>
                     {t('Löschen')}
                   </button>
                 </div>

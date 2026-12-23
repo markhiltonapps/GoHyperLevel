@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, TagInput, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, TagInput, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Fold, Item, Panel, StatusBadge } from './CreatorKit';
 import { SortableGrid } from '../sortable/Sortable';
 import { useT } from '../i18n';
@@ -288,7 +288,7 @@ export function CommentDm() {
     if (await act(() => api.patch(`/api/ig-comments/rules/${r.id}`, { enabled: !r.enabled }))) rules.reload();
   };
   const remove = async (r: any) => {
-    if (!confirmAsk(tx('Die Regel „{name}“ löschen?', { name: String(r.name) }))) return;
+    if (!(await confirmDialog(tx('Die Regel „{name}“ löschen?', { name: String(r.name) })))) return;
     if (await act(() => api.del(`/api/ig-comments/rules/${r.id}`), tx('Regel gelöscht'))) refresh();
   };
   const subscribe = async () => {

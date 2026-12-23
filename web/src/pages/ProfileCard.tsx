@@ -3,56 +3,8 @@ import { api } from '../api';
 import { refreshAvatars } from '../avatars';
 import { useT } from '../i18n';
 import { useSession } from '../session';
+import { looksLikeSite, logoPng, squareJpeg } from '../pictures';
 import { Field, Input, act, toastError } from '../ui';
-
-/** A square, centred crop of the chosen picture as a JPEG data URL (size × size) – small enough for the 1 MB limit. */
-async function squareJpeg(file: File, size = 320): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, fail) => {
-      const i = new Image();
-      i.onload = () => ok(i);
-      i.onerror = () => fail(new Error('image'));
-      i.src = url;
-    });
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d')!;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-    return c.toDataURL('image/jpeg', 0.88);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-/**
- * A logo, scaled to fit 600 × 200 with its proportions kept, as PNG (a transparent background stays transparent);
- * a large photo-like logo falls back to WebP so it stays under the 1 MB limit.
- */
-async function logoPng(file: File): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, fail) => {
-      const i = new Image();
-      i.onload = () => ok(i);
-      i.onerror = () => fail(new Error('image'));
-      i.src = url;
-    });
-    const k = Math.min(1, 600 / img.naturalWidth, 200 / img.naturalHeight);
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(img.naturalWidth * k));
-    c.height = Math.max(1, Math.round(img.naturalHeight * k));
-    const g = c.getContext('2d')!;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(img, 0, 0, c.width, c.height);
-    const png = c.toDataURL('image/png');
-    return png.length < 1.3e6 ? png : c.toDataURL('image/webp', 0.9);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 /**
  * Settings → My account: your name and profile picture (server/modules/profile.ts). Both show to the team – Team chat,
@@ -65,6 +17,7 @@ export function ProfileCard() {
   const [name, setName] = useState(s.user.name);
   const [company, setCompany] = useState(s.user.company ?? '');
   const [busy, setBusy] = useState(false);
+  const [site, setSite] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const logoFile = useRef<HTMLInputElement>(null);
   const logo = s.user.company_logo_url;
@@ -103,6 +56,21 @@ export function ProfileCard() {
     } finally {
       setBusy(false);
       if (logoFile.current) logoFile.current.value = '';
+    }
+  };
+  // "Fill in from website": the server finds the logo on that site, the browser fits it like an uploaded one
+  const logoFromSite = async () => {
+    if (!looksLikeSite(site)) return toastError(t('Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de'));
+    setBusy(true);
+    try {
+      const found = await api.post<{ data: string }>('/api/me/company-logo/from-site', { url: site.trim() }).catch((e) => (toastError((e as Error).message), null));
+      if (!found) return;
+      const data = await logoPng(found.data).catch(() => null);
+      if (!data) return toastError(t('Das Logo dieser Website kann der Browser nicht öffnen – lade es bitte selbst hoch.'));
+      const ok = await act(() => api.post('/api/me/company-logo', { data }), t('Logo von der Website übernommen'));
+      if (ok) await s.reload();
+    } finally {
+      setBusy(false);
     }
   };
   const removeLogo = async () => {
@@ -173,6 +141,20 @@ export function ProfileCard() {
         </div>
         <input ref={logoFile} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden onChange={(e) => void uploadLogo(e.target.files?.[0])} />
       </div>
+      <Field label={t('Logo von deiner Website holen')} hint={t('Gib die Adresse eurer Website ein – das Logo wird gesucht und hier eingesetzt. Passt es nicht, lade einfach ein anderes hoch.')}>
+        <form
+          style={{ display: 'flex', gap: 8 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void logoFromSite();
+          }}
+        >
+          <Input value={site} onChange={setSite} maxLength={300} inputMode="url" autoComplete="url" placeholder={t('z. B. muster-gmbh.de')} />
+          <button type="submit" className="btn" disabled={busy || !site.trim()}>
+            {t('Logo holen')}
+          </button>
+        </form>
+      </Field>
       <p className="muted small">
         {t('Anmelde-E-Mail')}: {s.user.email}
       </p>

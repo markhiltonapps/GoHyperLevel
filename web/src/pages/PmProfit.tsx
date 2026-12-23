@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, currentLocation, money } from '../api';
 import { Icon } from '../icons';
 import { can, useSession } from '../session';
-import { Check, Empty, Field, Input, Link, Modal, PageHead, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Check, Empty, Field, Input, Link, Modal, PageHead, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { BudgetMeters, CostsPanel, STATE_TEXT, hoursText, type BudgetStatus } from './PmBudget';
 import { centsToEuros, eurosToCents, fmtMonth } from './pm-format';
 import './costing.css';
@@ -494,7 +494,7 @@ function RetainerModal({ id, manager, onClose, onEdit, onChanged }: { id: string
                   type="button"
                   className="btn secondary"
                   onClick={async () =>
-                    confirmAsk(t('Retainer beenden? Offene Monate bleiben abschließbar bis zum letzten Monat.')) &&
+                    (await confirmDialog(t('Retainer beenden? Offene Monate bleiben abschließbar bis zum letzten Monat.'))) &&
                     (await act(
                       () =>
                         api.patch(`/api/pm/billing/retainers/${id}`, {
@@ -512,7 +512,7 @@ function RetainerModal({ id, manager, onClose, onEdit, onChanged }: { id: string
                 <button
                   type="button"
                   className="btn danger"
-                  onClick={async () => confirmAsk(t('Retainer löschen?')) && (await act(() => api.del(`/api/pm/billing/retainers/${id}`), t('Gelöscht'))) && (onChanged(), onClose())}
+                  onClick={async () => (await confirmDialog(t('Retainer löschen?'))) && (await act(() => api.del(`/api/pm/billing/retainers/${id}`), t('Gelöscht'))) && (onChanged(), onClose())}
                 >
                   {t('Löschen')}
                 </button>

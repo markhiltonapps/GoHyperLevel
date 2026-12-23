@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, ago, dt } from '../api';
 import { Icon } from '../icons';
-import { Empty, Modal, Spinner, confirmAsk, toastError, useLoad } from '../ui';
+import { Empty, Modal, Spinner, confirmDialog, toastError, useLoad } from '../ui';
 import { Mini, cellsOfSpec } from './Mini';
 import type { BoardFull, BoardState, Catalogue, VersionItem } from './types';
 import { useT } from '../i18n';
@@ -64,7 +64,7 @@ export function History({ board, catalogue, canEdit, onRestore, onClose }: { boa
                           className="btn secondary small"
                           disabled={busy}
                           onClick={async () => {
-                            if (!confirmAsk(t('Das Board auf Version {n} zurücksetzen? Der jetzige Stand bleibt im Verlauf erhalten.', { n: v.n }))) return;
+                            if (!(await confirmDialog(t('Das Board auf Version {n} zurücksetzen? Der jetzige Stand bleibt im Verlauf erhalten.', { n: v.n })))) return;
                             setBusy(true);
                             try {
                               await onRestore(v.n);

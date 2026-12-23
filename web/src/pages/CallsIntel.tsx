@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Stat, TagInput, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Stat, TagInput, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { Callout, Item, Panel } from './CreatorKit';
 import { Tl, dur, pct, uploadRaw, useCanSettings } from './CallsKit';
 import { Scores, ScorecardsDialog } from './CallsScorecards';
@@ -350,7 +350,7 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
         <button
           className="btn danger"
           onClick={async () => {
-            if (confirmAsk(tx('Auswertung mit Transkript löschen?')) && (await act(() => api.del(`/api/call-intel/${id}`), tx('Gelöscht')))) onClose();
+            if ((await confirmDialog(tx('Auswertung mit Transkript löschen?'))) && (await act(() => api.del(`/api/call-intel/${id}`), tx('Gelöscht')))) onClose();
           }}
         >
           <Icon name="trash" size={14} /> {tx('Löschen')}

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api } from '../api';
 import { lazyPages } from '../lazy';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Tabs, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Item, Panel } from './CreatorKit';
 import { Tl, splitList, useCanSettings } from './CallsKit';
 import { tr, useT } from '../i18n';
@@ -234,8 +234,8 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
       nodes[nodeId] = sub === undefined ? { ...cur, [field]: to } : { ...cur, [field]: { ...cur[field], [sub]: to } };
       return { ...f, nodes };
     });
-  const remove = () => {
-    if (!confirmAsk(tx('„{label}“ löschen? Verweise darauf werden entfernt.', { label: n.label }))) return;
+  const remove = async () => {
+    if (!(await confirmDialog(tx('„{label}“ löschen? Verweise darauf werden entfernt.', { label: n.label })))) return;
     const nodes: Record<string, Node> = {};
     for (const [id, x] of Object.entries(flow.nodes)) {
       if (id === nodeId) continue;
@@ -508,7 +508,7 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
   return (
     <>
       <div className="tl-bar">
-        <button className="btn secondary" onClick={() => (!dirty || confirmAsk(tx('Ungespeicherte Änderungen verwerfen?'))) && onBack()}>
+        <button className="btn secondary" onClick={async () => (!dirty || (await confirmDialog(tx('Ungespeicherte Änderungen verwerfen?')))) && onBack()}>
           {tx('← Alle Menüs')}
         </button>
         <div className="grow">
@@ -606,7 +606,7 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
                       aria-label={tx('{name} löschen', { name: String(f.name) })}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirmAsk(tx('Telefonmenü „{name}“ löschen?', { name: String(f.name) })) && (await act(() => api.del(`/api/telephony/ivr/${f.id}`), tx('Gelöscht')))) void list.reload();
+                        if ((await confirmDialog(tx('Telefonmenü „{name}“ löschen?', { name: String(f.name) }))) && (await act(() => api.del(`/api/telephony/ivr/${f.id}`), tx('Gelöscht')))) void list.reload();
                       }}
                     >
                       <Icon name="trash" size={16} />

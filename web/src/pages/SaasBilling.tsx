@@ -1,7 +1,7 @@
 import { api, d, money } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Link, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Link, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { intlLocale, useT } from '../i18n';
 
 /**
@@ -139,7 +139,7 @@ export function SubscriptionSettings() {
   const [label, tone] = SAAS_STATUS[a.status ?? 'active'];
   const every = a.plan.interval === 'year' ? t('Jahr') : t('Monat');
   const cancel = async () => {
-    if (!confirmAsk(t('Abo „{name}“ zum Ende des Zeitraums{v0} kündigen? Bis dahin läuft alles weiter.', { name: a.plan!.name, v0: a.current_period_end ? ` (${d(a.current_period_end)})` : '' }))) return;
+    if (!(await confirmDialog(t('Abo „{name}“ zum Ende des Zeitraums{v0} kündigen? Bis dahin läuft alles weiter.', { name: a.plan!.name, v0: a.current_period_end ? ` (${d(a.current_period_end)})` : '' })))) return;
     if (await act(() => api.post('/api/saas/account/cancel'), t('Gekündigt'))) await refresh();
   };
   return (

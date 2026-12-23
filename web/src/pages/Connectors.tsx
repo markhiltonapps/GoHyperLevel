@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { ICONS, Icon, type IconName } from '../icons';
-import { Badge, Check, CodeBox, Empty, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { useT } from '../i18n';
 
@@ -88,7 +88,7 @@ function ConnectorCard({ def, onChange }: { def: Json; onChange: () => void }) {
           </button>
         )}
         {def.configured && (
-          <button className="btn small ghost" onClick={async () => confirmAsk(t('{name} entfernen? Workflow-Schritte damit schlagen dann fehl.', { name: String(def.name) })) && (await act(() => api.del(`/api/connectors/${def.key}`), t('Entfernt'))) && onChange()}>
+          <button className="btn small ghost" onClick={async () => (await confirmDialog(t('{name} entfernen? Workflow-Schritte damit schlagen dann fehl.', { name: String(def.name) }))) && (await act(() => api.del(`/api/connectors/${def.key}`), t('Entfernt'))) && onChange()}>
             {t('Entfernen')}
           </button>
         )}
@@ -159,7 +159,7 @@ function SheetsPanel({ def }: { def: Json }) {
         <>
           <p className="small">
             {t('Konto:')} <strong>{v.account_email || 'Google'}</strong>{' '}
-            <button className="btn small ghost" onClick={async () => confirmAsk(t('Google Sheets trennen?')) && (await act(() => api.del('/api/sheets'), t('Getrennt'))) && s.reload()}>
+            <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Google Sheets trennen?'))) && (await act(() => api.del('/api/sheets'), t('Getrennt'))) && s.reload()}>
               {t('Trennen')}
             </button>
           </p>

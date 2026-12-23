@@ -4,7 +4,7 @@ import { Icon } from '../icons';
 import { api, dt } from '../api';
 import { can, useSession } from '../session';
 import { useTags } from '../tags';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, TagInput, Tabs, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, TagInput, Tabs, act, confirmDialog, useLoad } from '../ui';
 import { when } from './TeamInboxKit';
 import { MoreFields } from '../areas/fields';
 import { SortableGrid } from '../sortable/Sortable';
@@ -143,7 +143,7 @@ function Rules({ tab }: { tab: string }) {
                 <button type="button" className="tx-btn" aria-label={tx('Regel nach unten')} disabled={i === a.rules.length - 1} onClick={() => edit((d) => d.assignment.rules.splice(i + 1, 0, ...d.assignment.rules.splice(i, 1)))}>
                   <Icon name="down" size={16} />
                 </button>
-                <button type="button" className="tx-btn danger" aria-label={tx('Regel löschen')} onClick={() => confirmAsk(tx('Regel „{name}“ löschen?', { name: String(r.name) })) && edit((d) => d.assignment.rules.splice(i, 1))}>
+                <button type="button" className="tx-btn danger" aria-label={tx('Regel löschen')} onClick={async () => (await confirmDialog(tx('Regel „{name}“ löschen?', { name: String(r.name) }))) && edit((d) => d.assignment.rules.splice(i, 1))}>
                   <Icon name="trash" size={16} />
                 </button>
               </div>

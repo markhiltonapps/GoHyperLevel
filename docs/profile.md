@@ -42,8 +42,14 @@ name, e.g. **ACME INC · HOST**. Recordings show the same.
 4. **Different logo …** replaces it; **Remove logo** takes it off. Empty the Company field and click **Save** to remove the
    name.
 
-**Guests** (people who join with the guest link) can type their company on the join screen in **Company (optional)**; it
-shows under their name. Guests cannot add a logo.
+**Get the logo from your website (automatic logo):** instead of uploading a file, type your company's website in **Get the
+logo from your website** (e.g. `acme.com`) and click **Get logo**. NeatoOS looks at the website, finds its logo (the one in the
+page header, or the site's icon) and puts it in as your company logo. If it picked the wrong picture, just upload the right
+one. Some websites block this or have no logo to find – then you see a note and can upload the file yourself.
+
+**Guests** (people who join with the guest link) can type their company on the join screen in **Company (optional)**, add their
+own picture, and add their company logo – uploaded, or found from their website with **Get logo**. See
+[Guests joining a meeting](team-chat.md#guest-join).
 
 ## Good to know
 
@@ -53,8 +59,8 @@ shows under their name. Guests cannot add a logo.
   meeting see it too, but only while you are in the meeting – the picture is not on the public internet.
 - The picture is made small (320 × 320 pixels) in your browser before it is uploaded, so even large phone photos are quick.
   Pictures over 1 MB after that are refused.
-- Meeting guests who are not on your team have no profile – they type their name (and, if they like, their company) on the
-  join screen.
+- Meeting guests who are not on your team have no profile – they type their name (and, if they like, their company, picture
+  and logo) on the join screen. Their picture and logo are only kept while the meeting runs.
 - **Who sees your logo:** like your picture, your team, and the guests of a meeting while you are in it.
 - A new picture can take a moment to replace the old one in a page that is already open; reload the page if it does not.
 

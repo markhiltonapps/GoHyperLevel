@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink, Globe, Link2, Trash2 } from 'lucide-react';
 import { ago, api, d, dt } from '../api';
-import { Check as CheckBox, Copy, Empty, Field, Input, Select, Spinner, Textarea, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Check as CheckBox, Copy, Empty, Field, Input, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { Avatar, AutoTextarea, Dialog, Prose, readAsText, sizeLabel, useEscape, useFocusReturn, type CardStore, type Person } from './CollabKit';
 import { useT } from '../i18n';
 
@@ -60,7 +60,7 @@ export function SpaceDialog({ space, onSaved, onDeleted, onClose }: { space?: Sp
               className="btn danger small"
               style={{ marginRight: 'auto' }}
               onClick={async () => {
-                if (!confirmAsk(t.plural(space.page_count, { other: 'Bereich „{name}“ mit allen {n} Seiten endgültig löschen? Das lässt sich nicht rückgängig machen.' }, { name: space.name }))) return;
+                if (!(await confirmDialog(t.plural(space.page_count, { other: 'Bereich „{name}“ mit allen {n} Seiten endgültig löschen? Das lässt sich nicht rückgängig machen.' }, { name: space.name })))) return;
                 if (await act(() => api.del(`/api/wiki/spaces/${space.id}`), t('Bereich gelöscht'))) onDeleted();
               }}
             >
@@ -320,7 +320,7 @@ export function ShareDialog({ page, onChanged, onClose }: { page: { id: string; 
                   <button
                     className="btn small secondary"
                     onClick={async () => {
-                      if (!confirmAsk(t('Diesen Link widerrufen? Er funktioniert danach nicht mehr.'))) return;
+                      if (!(await confirmDialog(t('Diesen Link widerrufen? Er funktioniert danach nicht mehr.')))) return;
                       if (await act(() => api.del(`/api/wiki/pages/${page.id}/shares/${s.id}`), t('Link widerrufen'))) {
                         void shares.reload();
                         onChanged();
@@ -431,7 +431,7 @@ export function VersionsDialog({ page, store, canEdit, onRestored, onClose }: { 
               className="btn"
               disabled={!sel || !!current || ver.loading}
               onClick={async () => {
-                if (!confirmAsk(t('Diese Fassung ({date}) wiederherstellen? Der heutige Stand bleibt im Verlauf erhalten.', { date: dt(ver.data?.created_at) }))) return;
+                if (!(await confirmDialog(t('Diese Fassung ({date}) wiederherstellen? Der heutige Stand bleibt im Verlauf erhalten.', { date: dt(ver.data?.created_at) })))) return;
                 const r = await act(() => api.post(`/api/wiki/pages/${page.id}/versions/${sel}/restore`, {}), t('Fassung wiederhergestellt'));
                 if (r) onRestored(r);
               }}
@@ -616,7 +616,7 @@ export function TrashDialog({ onChanged, onClose }: { onChanged: () => void; onC
                 title={t('Endgültig löschen')}
                 aria-label={t('{title} endgültig löschen', { title: p.title })}
                 onClick={async () => {
-                  if (!confirmAsk(t('„{title}“ endgültig löschen?', { title: p.title }))) return;
+                  if (!(await confirmDialog(t('„{title}“ endgültig löschen?', { title: p.title })))) return;
                   if (await act(() => api.del(`/api/wiki/pages/${p.id}?purge=1`), t('Endgültig gelöscht'))) void list.reload();
                 }}
               >
@@ -835,7 +835,7 @@ export function CommentsPanel({ pageId, me, owner, canResolve, people, store, fo
             {(c.author_id === me || owner) && (
               <button
                 onClick={async () => {
-                  if (!confirmAsk(t('Kommentar löschen?'))) return;
+                  if (!(await confirmDialog(t('Kommentar löschen?')))) return;
                   if (await act(() => api.del(`/api/wiki/pages/${pageId}/comments/${c.id}`))) void list.reload();
                 }}
               >

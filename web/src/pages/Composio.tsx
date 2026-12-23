@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, CodeBox, Empty, Field, Input, MergeHint, Modal, PageHead, Select, Spinner, Tabs, TagInput, Textarea, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, MergeHint, Modal, PageHead, Select, Spinner, Tabs, TagInput, Textarea, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { IntegrationsCatalog } from './Integrations';
 import { DirectConnectors } from './Connectors';
 import { SignupLink } from '../referrals';
@@ -337,7 +337,7 @@ function ComposioKeyCard({ v, onChange }: { v: Json; onChange: () => void }) {
           {v.override ? tx('Eigenen Schlüssel ändern') : tx('Eigenen Schlüssel für diesen Sub-Account')}
         </button>
         {v.override && (
-          <button className="btn small ghost" onClick={async () => confirmAsk(tx('Eigenen Composio-Schlüssel entfernen? Apps, die damit verbunden wurden, funktionieren dann nicht mehr.')) && (await act(() => api.put('/api/composio/settings', { api_key: null }), tx('Entfernt'))) && onChange()}>
+          <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Eigenen Composio-Schlüssel entfernen? Apps, die damit verbunden wurden, funktionieren dann nicht mehr.'))) && (await act(() => api.put('/api/composio/settings', { api_key: null }), tx('Entfernt'))) && onChange()}>
             {tx('Eigenen Schlüssel entfernen')}
           </button>
         )}
@@ -410,7 +410,7 @@ function Connections({ conns, onChange }: { conns: Conn[]; onChange: () => void 
                     {tx('Neu verbinden')}
                   </button>
                 )}
-                <button className="btn small ghost" onClick={async () => confirmAsk(tx('{toolkit_name} trennen? Auch bei Composio wird die Verbindung gelöscht; Workflows mit dieser App schlagen dann fehl.', { toolkit_name: c.toolkit_name })) && (await act(() => api.del(`/api/composio/connections/${c.id}`), tx('Getrennt'))) && onChange()}>
+                <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('{toolkit_name} trennen? Auch bei Composio wird die Verbindung gelöscht; Workflows mit dieser App schlagen dann fehl.', { toolkit_name: c.toolkit_name }))) && (await act(() => api.del(`/api/composio/connections/${c.id}`), tx('Getrennt'))) && onChange()}>
                   {tx('Trennen')}
                 </button>
               </div>
@@ -557,7 +557,7 @@ function ComposioEvents() {
                       <button className="btn small ghost" onClick={async () => (await act(() => api.patch(`/api/composio/triggers/${r.id}`, { status: r.status === 'active' ? 'paused' : 'active' }), r.status === 'active' ? tx('Pausiert') : tx('Aktiv'))) && list.reload()}>
                         {r.status === 'active' ? tx('Pausieren') : tx('Aktivieren')}
                       </button>
-                      <button className="btn small ghost" onClick={async () => confirmAsk(tx('„{name}“ löschen? Auch bei Composio wird der Auslöser entfernt.', { name: String(r.name) })) && (await act(() => api.del(`/api/composio/triggers/${r.id}`), tx('Gelöscht'))) && list.reload()}>
+                      <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('„{name}“ löschen? Auch bei Composio wird der Auslöser entfernt.', { name: String(r.name) }))) && (await act(() => api.del(`/api/composio/triggers/${r.id}`), tx('Gelöscht'))) && list.reload()}>
                         {tx('Löschen')}
                       </button>
                     </td>
@@ -969,7 +969,7 @@ export function ComposioAgencySetup() {
           </button>
         )}
         {v.key_set && v.source !== 'env' && (
-          <button className="btn ghost" onClick={async () => confirmAsk(tx('Composio-Schlüssel der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.')) && (await act(() => api.del('/api/agency/composio'), tx('Entfernt'))) && s.reload()}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(tx('Composio-Schlüssel der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.'))) && (await act(() => api.del('/api/agency/composio'), tx('Entfernt'))) && s.reload()}>
             {tx('Entfernen')}
           </button>
         )}

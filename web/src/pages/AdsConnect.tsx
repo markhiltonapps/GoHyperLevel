@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, money } from '../api';
-import { Badge, Check, CodeBox, Field, Input, Link, Select, Spinner, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Field, Input, Link, Select, Spinner, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { useSession } from '../session';
 import { fromCents, toCents } from './AdsKit';
 import { intlLocale, useT } from '../i18n';
@@ -105,7 +105,7 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
           </button>
         )}
         {c.has_token && (
-          <button className="btn ghost" onClick={async () => confirmAsk(t('Meta trennen? Gespeicherte Werbezahlen von Meta werden gelöscht.')) && (await act(() => api.del('/api/ads/connections/meta'), t('Getrennt')), reload())}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(t('Meta trennen? Gespeicherte Werbezahlen von Meta werden gelöscht.'))) && (await act(() => api.del('/api/ads/connections/meta'), t('Getrennt')), reload())}>
             {t('Trennen')}
           </button>
         )}
@@ -209,7 +209,7 @@ function GoogleCard({ c, reload }: { c: any; reload: () => void }) {
           </button>
         )}
         {c.has_token && (
-          <button className="btn ghost" onClick={async () => confirmAsk(t('Google Ads trennen? Der Zugriff wird entzogen, gespeicherte Werbezahlen von Google werden gelöscht.')) && (await act(() => api.del('/api/ads/connections/google'), t('Getrennt')), reload())}>
+          <button className="btn ghost" onClick={async () => (await confirmDialog(t('Google Ads trennen? Der Zugriff wird entzogen, gespeicherte Werbezahlen von Google werden gelöscht.'))) && (await act(() => api.del('/api/ads/connections/google'), t('Getrennt')), reload())}>
             {t('Trennen')}
           </button>
         )}
@@ -320,7 +320,7 @@ function AgencyCard() {
         <button className="btn" onClick={save} disabled={!Object.keys(f).length}>
           {t('Speichern')}
         </button>
-        <button className="btn ghost" onClick={async () => confirmAsk(t('Neues Verifizierungs-Token erzeugen? Es muss dann auch bei Meta eingetragen werden.')) && (await act(() => api.put('/api/ads/agency', { meta: { regenerate_verify_token: true } }), t('Neues Token')), reload())}>
+        <button className="btn ghost" onClick={async () => (await confirmDialog(t('Neues Verifizierungs-Token erzeugen? Es muss dann auch bei Meta eingetragen werden.'))) && (await act(() => api.put('/api/ads/agency', { meta: { regenerate_verify_token: true } }), t('Neues Token')), reload())}>
           {t('Verifizierungs-Token erneuern')}
         </button>
       </div>

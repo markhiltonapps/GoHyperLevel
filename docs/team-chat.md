@@ -131,9 +131,24 @@ Start a video meeting from any channel or direct message with the **Meeting** bu
 
 - **In the room:** camera, microphone and screen sharing (on computers), a blurred or picture background, raise hand, reactions, a chat on the side where you can also share files, the people list, and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type. See [In the meeting](#in-the-meeting) and [Run the meeting as host](#host-controls).
 - **Your picture and name:** with your camera off, the others see your [profile picture](profile.md) (or your initials). The join screen shows *You join as …* – **Change name and picture** fixes either one before you join.
-- **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** under **⋯ (More) → Invite guests …**. Customers or partners open it, type their name and join, with no login. Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
+- **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** under **⋯ (More) → Invite guests …**. Customers or partners open it, type their name and join, with no login – they can also add their company, their own picture and their company logo (see [Guests joining a meeting](#guest-join)). Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
 - **Ending:** *End for everyone* closes the room for all. A room nobody is in ends by itself after 10 minutes, and any room after 8 hours.
 - **Size and network:** up to 8 people. Video goes directly between the browsers (WebRTC) and is never recorded or stored; the server only introduces the browsers to each other. That works on most networks; some strict company networks need a TURN relay server (see below).
+
+<a id="guest-join"></a>
+### Guests joining a meeting: a guest's own picture, company and logo
+
+When a guest opens your meeting link, the join screen asks for:
+
+1. **Your name** (required) – shown on their name bar.
+2. **Company (optional)** – shown under their name, e.g. **ACME INC · GUEST**.
+3. **Your picture (optional)** – tap **Upload picture …**; it shows on their tile while their camera is off.
+4. **Company logo (optional)** – type the company's website (e.g. `acme.com`) and tap **Get logo**: the logo is found on the
+   website and shown in a preview. If it isn't right, tap **Upload logo …** and pick the file instead. The logo shows at the
+   front of their name bar.
+
+Picture and logo are made small on the guest's device, kept only while the meeting runs, and remembered on that device for
+their next meeting. **Remove** takes either one away again.
 
 <a id="look"></a>
 ## How the meeting room looks: name bars, frames and studio background
@@ -159,7 +174,7 @@ The buttons along the bottom of the meeting (on a phone they wrap into two rows)
 | --- | --- |
 | Microphone | Mute or unmute yourself. |
 | Camera | Turn your camera off or on. |
-| Screen (computers only) | Share your screen, a window or a browser tab. **Your camera stays on while you share:** your video sits in a round bubble in the bottom-right corner of what you share, so everyone sees your face and your screen at the same time (video and screen share together, picture-in-picture). Turn your camera off and only the screen shows. |
+| Screen (computers only) | Share your screen, a window or a browser tab. **Your camera stays on while you share:** your video sits in a round bubble in the bottom-right corner of what you share, so everyone sees your face and your screen at the same time (video and screen share together, picture-in-picture). Turn your camera off and only the screen shows. You can **move the bubble and change its size** – see [Your camera bubble](#camera-bubble). |
 | Hand | **Raise hand** – a yellow hand shows on your picture and you move to the top of the people list, so the host sees you want to speak. Tap it again to lower it. |
 | Smiley | **Reactions** – 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 float up over your picture for everyone for a few seconds. |
 | Speech bubble | **Chat** – messages to everyone in the meeting. A red number shows unread messages. A web address you type (`https://…`, `www.example.com` or just `example.com`) becomes a clickable link. |
@@ -179,7 +194,7 @@ Everyone in the meeting – guests included – sees it in the chat right away a
 
 **Speaking:** a soft blue glow lights up around whoever is talking.
 
-**Choose a camera, microphone or speaker (headset, external webcam):** **⋯ (More) → Camera, microphone, speaker …**, pick the device. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
+**Choose a camera, microphone or speaker (headset, external webcam):** **⋯ (More) → Camera, microphone, video quality …**, pick the device. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
 
 **Full screen:** **⋯ (More) → Full screen**; press Esc or **⋯ → Exit full screen** to go back.
 
@@ -190,6 +205,39 @@ top, camera, microphone and background stay as they were, and after a few second
 connected even when nobody says or does anything for a long time. Only if it cannot get back in for about a minute does it
 show **The connection was lost** with **Join again**. You can be in the same meeting on two devices at once (say a computer
 and a phone) – each shows up as its own picture; mute one of them to avoid echo.
+
+<a id="camera-bubble"></a>
+### Your camera bubble while sharing your screen: move it, make it bigger or smaller
+
+While you share your screen with your camera on, your video sits in a round bubble on what you share (picture-in-picture). If
+it covers something, move it:
+
+1. Look at **your own picture** in the meeting (the big one showing your shared screen).
+2. **Move:** point at the bubble and drag it anywhere – a dashed outline shows while you hold it.
+3. **Bigger or smaller:** drag the white dot on the bubble's edge, or scroll the mouse wheel over the bubble.
+4. **Back to the corner:** double-click the bubble.
+
+With the keyboard: click the bubble (or Tab to it), then the arrow keys move it and **+** / **−** change its size. What you see
+on your picture is exactly what the others (and a recording) see. The place and size are remembered on this device for the
+next time you share.
+
+**Where are the others' cameras while someone shares?** The shared screen is shown large, and everyone else's camera picture
+sits in a row of small pictures underneath it. Double-click one of them (or tap the pin in its corner) to show that person
+large instead; tap the pin again to go back to the screen.
+
+<a id="video-quality"></a>
+### Change the video quality in a meeting: sharper (HD, Full HD) or smoother video
+
+**⋯ (More) → Camera, microphone, video quality …** → **Video quality**. Choose *Data saver (360p)*, *Standard (480p)*,
+*Automatic* (recommended – the browser adapts to your internet), *HD (720p)* or *Full HD (1080p)*. Higher looks sharper but
+needs faster internet and more battery; if your picture stutters or freezes, pick one step lower. The choice is remembered on
+this device for all meetings. A shared screen always gets enough room to keep text readable.
+
+<a id="chat-width"></a>
+### Make the meeting chat wider or narrower
+
+Drag the left edge of the chat (or People) panel to the left or right; double-click the edge to go back to the normal width.
+With the keyboard: Tab to the edge and use the left and right arrow keys. The width is remembered on this device.
 
 <a id="backgrounds"></a>
 ## Background: blur or replace your background (virtual background) in a video call
@@ -227,7 +275,7 @@ real room, and nothing extra is uploaded.
 - It needs a current Chrome, Edge, Firefox or Safari, also on phones. The first time it loads a small helper (a few MB),
   which takes a moment on a slow connection. On an older computer the video may get a little choppier with a background on;
   then choose *No background*.
-- Switching to another camera under **⋯ → Camera, microphone, speaker** keeps your background.
+- Switching to another camera under **⋯ → Camera, microphone, video quality** keeps your background.
 
 <a id="host-controls"></a>
 ## Run the meeting as host: mute people, waiting room, lock, remove

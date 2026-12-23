@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { AdsModal, PlatformBadge, fromCents, toCents } from './AdsKit';
 import { MoreFields } from '../areas/fields';
 import { intlLocale, useT } from '../i18n';
@@ -89,7 +89,7 @@ export function AdsRules() {
                     <button className="btn small secondary" onClick={() => setEdit(r)}>
                       {t('Ändern')}
                     </button>
-                    <button className="btn small ghost" onClick={async () => confirmAsk(t('Regel „{name}“ löschen?', { name: String(r.name) })) && (await act(() => api.del(`/api/ads/rules/${r.id}`), t('Gelöscht')), reload())}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Regel „{name}“ löschen?', { name: String(r.name) }))) && (await act(() => api.del(`/api/ads/rules/${r.id}`), t('Gelöscht')), reload())}>
                       {t('Löschen')}
                     </button>
                   </td>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import './teamtools.css';
 import { Icon, type IconName } from '../icons';
 import { api, currentLocation, dt } from '../api';
-import { Modal, act, confirmAsk, toast, useLoad } from '../ui';
+import { Modal, act, confirmDialog, toast, useLoad } from '../ui';
 import { fmtDateTime, tr, useT } from '../i18n';
 
 const tx = tr('inbox');
@@ -580,7 +580,7 @@ export function TimelineEntry({ t: item, me, admin, convId, onChanged }: { t: Ti
             type="button"
             className="tx-link"
             onClick={async () => {
-              if (!confirmAsk(t('Notiz löschen?'))) return;
+              if (!(await confirmDialog(t('Notiz löschen?')))) return;
               if (await act(() => api.del(`/api/inbox/conversations/${convId}/notes/${item.id}`))) onChanged();
             }}
           >

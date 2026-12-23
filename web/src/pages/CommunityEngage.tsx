@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, d, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { MarkdownEditor } from './ContentKit';
 import { MemberPick, NumberField, Sec, Sub, run } from './CommunityParts';
 import { useT } from '../i18n';
@@ -99,7 +99,7 @@ function BadgeEditor({ group, badge, rules, onClose, onDone }: { group: any; bad
       footer={
         <>
           {badge.id && (
-            <button className="btn danger" onClick={async () => (await confirmAsk(tx('Abzeichen „{name}“ löschen? Es verschwindet bei allen Mitgliedern.', { name: String(badge.name) }))) && (await act(() => api.del(`/api/community/badges/${badge.id}`), tx('Gelöscht'))) && onDone()}>
+            <button className="btn danger" onClick={async () => ((await confirmDialog(tx('Abzeichen „{name}“ löschen? Es verschwindet bei allen Mitgliedern.', { name: String(badge.name) })))) && (await act(() => api.del(`/api/community/badges/${badge.id}`), tx('Gelöscht'))) && onDone()}>
               {tx('Löschen')}
             </button>
           )}
@@ -303,7 +303,7 @@ function PerkEditor({ group, perk, levels, onClose, onDone }: { group: any; perk
       footer={
         <>
           {perk.id && (
-            <button className="btn danger" onClick={async () => (await confirmAsk(tx('Vorteil löschen?'))) && (await act(() => api.del(`/api/community/perks/${perk.id}`), tx('Gelöscht'))) && onDone()}>
+            <button className="btn danger" onClick={async () => ((await confirmDialog(tx('Vorteil löschen?')))) && (await act(() => api.del(`/api/community/perks/${perk.id}`), tx('Gelöscht'))) && onDone()}>
               {tx('Löschen')}
             </button>
           )}
@@ -433,7 +433,7 @@ function ChallengeEditor({ group, challenge, badges, onClose, onDone }: { group:
       footer={
         <>
           {challenge.id && (
-            <button className="btn danger" onClick={async () => (await confirmAsk(tx('Challenge „{title}“ mit allen Check-ins löschen?', { title: String(challenge.title) }))) && (await act(() => api.del(`/api/community/challenges/${challenge.id}`), tx('Gelöscht'))) && onDone()}>
+            <button className="btn danger" onClick={async () => ((await confirmDialog(tx('Challenge „{title}“ mit allen Check-ins löschen?', { title: String(challenge.title) })))) && (await act(() => api.del(`/api/community/challenges/${challenge.id}`), tx('Gelöscht'))) && onDone()}>
               {tx('Löschen')}
             </button>
           )}

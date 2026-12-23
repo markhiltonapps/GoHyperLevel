@@ -3,7 +3,7 @@ import { api } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { act, Check, confirmAsk, Field, Input, Modal, pressable, Select, useLoad } from '../ui';
+import { act, Check, confirmDialog, Field, Input, Modal, pressable, Select, useLoad } from '../ui';
 import './lists.css';
 
 /**
@@ -238,7 +238,7 @@ export function SmartListTabs({ object, allLabel, base, current, active, onApply
           className="chip-x"
           aria-label={t('Smart List {name} löschen', { name: label })}
           onClick={async () => {
-            if (!confirmAsk(t('Smart List „{name}“ löschen?', { name: label }))) return;
+            if (!(await confirmDialog(t('Smart List „{name}“ löschen?', { name: label })))) return;
             if (await act(() => api.del(`/api/object-views/${id}`))) {
               if (pin === id) togglePin(id);
               if (active === id) onApply('', base);

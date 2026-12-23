@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
 import { MoreFields } from '../areas/fields';
-import { Badge, Check, Field, Input, Modal, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Modal, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 
 /**
  * Eigene Rollen (modules/role-templates.ts, docs/security.md#roles) under Einstellungen → Team (slot "settings.team"): roles with
@@ -85,7 +85,7 @@ export function RoleTemplatesCard() {
                     <button className="btn small secondary" onClick={() => setEdit({ id: r.id, name: r.name, description: r.description, permissions: r.permissions, readonly: r.readonly })}>
                       {t('Bearbeiten')}
                     </button>
-                    <button className="btn small secondary" onClick={async () => confirmAsk(t('Rolle „{n}“ löschen? Die Personen behalten ihre jetzigen Bereiche.', { n: r.name })) && (await act(() => api.del(`/api/role-templates/${r.id}`))) && data.reload()}>
+                    <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Rolle „{n}“ löschen? Die Personen behalten ihre jetzigen Bereiche.', { n: r.name }))) && (await act(() => api.del(`/api/role-templates/${r.id}`))) && data.reload()}>
                       {t('Löschen')}
                     </button>
                   </div>

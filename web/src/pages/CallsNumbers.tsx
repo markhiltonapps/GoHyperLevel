@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, TagInput, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, TagInput, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Item, Panel, openAuthed } from './CreatorKit';
 import { Tl, dur, phoneText, useCanSettings } from './CallsKit';
 import { SortableGrid } from '../sortable/Sortable';
@@ -365,7 +365,7 @@ function Pools({ reg, reload }: { reg: any; reload: () => void }) {
                       aria-label={t('{name} löschen', { name: String(p.name) })}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirmAsk(t('Pool „{name}“ löschen? Die Nummern bleiben als Tracking-Nummern erhalten.', { name: String(p.name) })) && (await act(() => api.del(`/api/telephony/dni/pools/${p.id}`), t('Gelöscht')))) done();
+                        if ((await confirmDialog(t('Pool „{name}“ löschen? Die Nummern bleiben als Tracking-Nummern erhalten.', { name: String(p.name) }))) && (await act(() => api.del(`/api/telephony/dni/pools/${p.id}`), t('Gelöscht')))) done();
                       }}
                     >
                       <Icon name="trash" size={16} />
@@ -477,7 +477,7 @@ export function CallsNumbers() {
   if (!reg.data) return reg.error ? <Empty>{reg.error}</Empty> : <Spinner />;
   const r = reg.data;
   const release = async (n: any) => {
-    if (!confirmAsk(t('{v0} an Twilio zurückgeben? Die Nummer lässt sich danach nicht zurückholen.', { v0: phoneText(n.number) }))) return;
+    if (!(await confirmDialog(t('{v0} an Twilio zurückgeben? Die Nummer lässt sich danach nicht zurückholen.', { v0: phoneText(n.number) })))) return;
     if (await act(() => api.post(`/api/telephony/numbers/${n.id}/release`, { confirm: true }), t('Nummer freigegeben'))) void reg.reload();
   };
   return (

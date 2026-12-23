@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, act, confirmDialog, navigate, useLoad } from '../ui';
 import { de, useDebounced } from './MarketingKit';
 import { useT } from '../i18n';
 
@@ -431,7 +431,7 @@ export function Segments() {
     meta.reload();
   };
   const remove = async (s: any) => {
-    if (!confirmAsk(t('Segment „{name}“ löschen?', { name: s.name }))) return;
+    if (!(await confirmDialog(t('Segment „{name}“ löschen?', { name: s.name })))) return;
     if (await act(() => api.del(`/api/segments/${s.id}`), t('Segment gelöscht'))) reload();
   };
   const campaign = async (s: any) => {

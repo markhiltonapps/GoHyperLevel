@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { act, Badge, confirmAsk, Copy, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Spinner, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Copy, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Spinner, useLoad } from '../ui';
 import { WebinarEditor } from './WebinarEditor';
 import { fmtSession } from './WebinarKit';
 import './webinar.css';
@@ -72,7 +72,7 @@ function WebinarList() {
     if (r) navigate(`webinars/${r.id}`);
   };
   const remove = async (w: any) => {
-    if (!confirmAsk(t('„{title}“ mit allen Anmeldungen und Auswertungen löschen?', { title: String(w.title) }))) return;
+    if (!(await confirmDialog(t('„{title}“ mit allen Anmeldungen und Auswertungen löschen?', { title: String(w.title) })))) return;
     if (await act(() => api.del(`/api/webinars/${w.id}`), t('Gelöscht'))) reload();
   };
   return (

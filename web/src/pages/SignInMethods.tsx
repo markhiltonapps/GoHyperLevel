@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Field, Input, Spinner, act, confirmAsk, toast, toastError, useLoad } from '../ui';
+import { Badge, Field, Input, Spinner, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { createPasskey, passkeyError, passkeysSupported } from '../webauthn';
 import { ProviderIcon } from '../provider-icon';
 import { tr, useT } from '../i18n';
@@ -69,7 +69,7 @@ export function PasskeyList({ onChange, compact }: { onChange?: () => void; comp
                 <button className="btn small ghost" onClick={() => setEdit({ id: k.id, name: k.name })}>
                   {t('Umbenennen')}
                 </button>
-                <button className="btn small ghost" onClick={async () => confirmAsk(t('Passkey „{name}“ entfernen?', { name: k.name })) && (await act(() => api.del(`/api/me/passkeys/${k.id}`), t('Entfernt'))) && list.reload()}>
+                <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Passkey „{name}“ entfernen?', { name: k.name }))) && (await act(() => api.del(`/api/me/passkeys/${k.id}`), t('Entfernt'))) && list.reload()}>
                   {t('Entfernen')}
                 </button>
               </span>
@@ -142,7 +142,7 @@ export function SignInMethods() {
               {i.last_login_at ? ` · ${t('zuletzt {date}', { date: dt(i.last_login_at) })}` : ''}
             </div>
           </div>
-          <button className="btn small ghost" onClick={async () => confirmAsk(t('{provider} ({email}) trennen?', { provider: i.label, email: i.email })) && (await act(() => api.del(`/api/me/identities/${i.id}`), t('Getrennt'))) && data.reload()}>
+          <button className="btn small ghost" onClick={async () => (await confirmDialog(t('{provider} ({email}) trennen?', { provider: i.label, email: i.email }))) && (await act(() => api.del(`/api/me/identities/${i.id}`), t('Getrennt'))) && data.reload()}>
             {t('Trennen')}
           </button>
         </div>

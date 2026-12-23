@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { dlHref, germanDate, qty, ymdLocal } from './boCommon';
 import { HrAbsences, HrChecklists, HrEmployees, HrWorkingTime } from './HrAdmin';
 import { SortableGrid } from '../sortable/Sortable';
@@ -221,7 +221,7 @@ function MyArea({ me, onChange }: { me: any; onChange: () => void }) {
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       {(a.status === 'requested' || (a.status === 'approved' && a.start_date > ymdLocal())) && (
-                        <button className="btn small ghost" onClick={async () => confirmAsk(tx('Antrag zurückziehen?')) && (await act(() => api.post(`/api/me/hr/absences/${a.id}/cancel`, {}), tx('Zurückgezogen'))) && refresh()}>
+                        <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Antrag zurückziehen?'))) && (await act(() => api.post(`/api/me/hr/absences/${a.id}/cancel`, {}), tx('Zurückgezogen'))) && refresh()}>
                           {tx('Zurückziehen')}
                         </button>
                       )}

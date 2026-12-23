@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d, money } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Modal, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Modal, pressable, Select, Spinner, Tabs, Textarea, toast, useLoad } from '../ui';
 import { FileButton, dlHref, germanDate, signedMoney, ymdLocal } from './boCommon';
 import { SortableGrid } from '../sortable/Sortable';
 import { BankSyncPanel } from './AccountingBankSync';
@@ -646,7 +646,7 @@ export function ExportTab({ st, onChange }: { st: any; onChange: () => void }) {
             className="btn danger"
             disabled={!through}
             onClick={async () => {
-              if (!confirmAsk(tx('Alle Monate bis einschließlich {v0}/{v1} festschreiben? Das lässt sich nicht rückgängig machen.', { v0: through.slice(5), v1: through.slice(0, 4) }))) return;
+              if (!(await confirmDialog(tx('Alle Monate bis einschließlich {v0}/{v1} festschreiben? Das lässt sich nicht rückgängig machen.', { v0: through.slice(5), v1: through.slice(0, 4) })))) return;
               if (await act(() => api.post('/api/accounting/periods/lock', { through }), tx('Festgeschrieben'))) (setThrough(''), void periods.reload(), onChange());
             }}
           >
@@ -846,7 +846,7 @@ export function SettingsTab({ onChange }: { onChange: () => void }) {
             <div className="grow">
               <CodeBox text={inbound.data.url} />
             </div>
-            <button className="btn secondary" onClick={async () => confirmAsk(tx('Neuen Schlüssel erzeugen? Die alte Adresse funktioniert dann nicht mehr.')) && (await act(() => api.post('/api/accounting/inbound/rotate'), tx('Erneuert'))) && void inbound.reload()}>
+            <button className="btn secondary" onClick={async () => (await confirmDialog(tx('Neuen Schlüssel erzeugen? Die alte Adresse funktioniert dann nicht mehr.'))) && (await act(() => api.post('/api/accounting/inbound/rotate'), tx('Erneuert'))) && void inbound.reload()}>
               {tx('Schlüssel erneuern')}
             </button>
           </div>

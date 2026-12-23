@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { CALENDAR_DAYS, CALENDAR_WORKDAYS, durationOf, endFromDuration, snapDay, type Calendar } from '../../../server/services/pm-schedule';
 import { Icon } from '../icons';
-import { act, confirmAsk, toast, useLoad } from '../ui';
+import { act, confirmDialog, toast, useLoad } from '../ui';
 import { Avatar, Pop, QuickAdd, addDay, diffDay, fmtMon, fmtShort, fmtWeekday, isWeekend, isoWeek, mondayOf, taskApi, useStored, type Meta, type ProjectDetail, type Section, type Status } from './PmKit';
 import { useT } from '../i18n';
 
@@ -319,7 +319,7 @@ export function PmGantt({ project, meta, version, reload, openTask }: { project:
     if (!dry) return;
     if (!dry.changed) return toast(t('Alle Aufgaben sind bereits so früh wie möglich terminiert'));
     const list = dry.tasks.slice(0, 8).map((x) => `• ${x.title}: ${fmtShort(x.start)} – ${fmtShort(x.end)}`).join('\n');
-    if (!confirmAsk(t.plural(dry.changed, { other: '{n} Aufgaben rücken nach vorn, so früh es die Abhängigkeiten erlauben:\n\n{list}\n\nJetzt anwenden?' }, { list: `${list}${dry.changed > 8 ? '\n…' : ''}` }))) return;
+    if (!(await confirmDialog(t.plural(dry.changed, { other: '{n} Aufgaben rücken nach vorn, so früh es die Abhängigkeiten erlauben:\n\n{list}\n\nJetzt anwenden?' }, { list: `${list}${dry.changed > 8 ? '\n…' : ''}` })))) return;
     if (await act(() => api.post(`/api/pm/projects/${project.id}/auto-schedule`, {}), t('Automatisch terminiert'))) await reload();
   };
   const days = (n: number) => t.plural(n, { one: '{n} Tag', other: '{n} Tage' });
@@ -381,7 +381,7 @@ export function PmGantt({ project, meta, version, reload, openTask }: { project:
                   type="button"
                   onClick={async () => {
                     close();
-                    if (confirmAsk(t('Basisplan löschen?')) && (await act(() => api.del(`/api/pm/projects/${project.id}/baseline`), t('Basisplan gelöscht')))) await reload();
+                    if ((await confirmDialog(t('Basisplan löschen?'))) && (await act(() => api.del(`/api/pm/projects/${project.id}/baseline`), t('Basisplan gelöscht')))) await reload();
                   }}
                 >
                   {t('Basisplan löschen')}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
-import { Badge, Field, Input, Select, Spinner, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Field, Input, Select, Spinner, act, confirmDialog, toast, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { useT } from '../i18n';
 
@@ -52,7 +52,7 @@ function OpenAiKeyField({ info, keyValue, setKey, onClear }: { info: any; keyVal
           <button className="btn small secondary" onClick={() => setEdit(true)}>
             {t('Ersetzen')}
           </button>
-          <button className="btn small secondary" onClick={() => confirmAsk(t('OpenAI-Schlüssel entfernen?')) && onClear()}>
+          <button className="btn small secondary" onClick={async () => (await confirmDialog(t('OpenAI-Schlüssel entfernen?'))) && onClear()}>
             {t('Entfernen')}
           </button>
         </div>

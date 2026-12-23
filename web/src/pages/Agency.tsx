@@ -29,7 +29,7 @@ const { McpServers } = lazyPages(() => import('./McpServers'), 'McpServers');
 const { PartnerLinks } = lazyPages(() => import('./PartnerLinks'), 'PartnerLinks');
 const { BrandingLook, LogoPreview, LogoSet } = lazyPages(() => import('../theme/BrandingLook'), 'BrandingLook', 'LogoPreview', 'LogoSet');
 import { SignupLink } from '../referrals';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, PageHead, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, PageHead, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { SnapshotTemplates } from './SnapshotTemplates';
 import { Slot } from '../slots';
 import { AgencyTabs } from '../areas/SettingsTabs';
@@ -353,7 +353,7 @@ function Snapshots() {
                     <a className="btn small secondary" href={`/api/snapshots/${s.id}/download`}>
                       {tx('Download')}
                     </a>
-                    <button className="btn small ghost" onClick={() => confirmAsk(tx('Snapshot löschen?')) && act(() => api.del(`/api/snapshots/${s.id}`)).then(list.reload)}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Snapshot löschen?'))) && act(() => api.del(`/api/snapshots/${s.id}`)).then(list.reload)}>
                       {tx('Löschen')}
                     </button>
                   </td>

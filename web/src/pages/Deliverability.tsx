@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
-import { Empty, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Empty, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { HygieneBox, AddressCheck, SettingsBox } from './DeliverabilityTools';
 import { Kpi, LevelBadge, RateBar, de, pct } from './MarketingKit';
 import { useT } from '../i18n';
@@ -215,10 +215,10 @@ function Warmup({ rep }: { rep: any }) {
               </button>
             )}
             <Select value={d.plan} onChange={(p) => put({ plan: p }, t('Plan gewechselt'))} options={plans.map((p) => [p.key, p.label] as [string, string])} />
-            <button className="btn secondary" onClick={() => confirmAsk(t('Den Plan mit Tag 1 neu beginnen?')) && start(d.plan)}>
+            <button className="btn secondary" onClick={async () => (await confirmDialog(t('Den Plan mit Tag 1 neu beginnen?'))) && start(d.plan)}>
               {t('Neu beginnen')}
             </button>
-            <button className="btn ghost" onClick={async () => confirmAsk(t('Aufwärmplan beenden? Danach gilt kein Tageslimit mehr.')) && (await act(() => api.del('/api/deliverability/warmup'), t('Plan beendet'))) && w.reload()}>
+            <button className="btn ghost" onClick={async () => (await confirmDialog(t('Aufwärmplan beenden? Danach gilt kein Tageslimit mehr.'))) && (await act(() => api.del('/api/deliverability/warmup'), t('Plan beendet'))) && w.reload()}>
               {t('Plan beenden')}
             </button>
           </div>

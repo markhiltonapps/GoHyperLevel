@@ -6,7 +6,7 @@ import { useSession } from '../session';
 import { DomainBadge } from './Agency';
 import { BlogTab } from './Blog';
 import { AbTestTab, useRunningTests } from './AbTests';
-import { act, ActionMenu, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, Select, Spinner, Stat, Tabs, Textarea, tileLink, toast, useLoad } from '../ui';
+import { act, ActionMenu, Badge, Check, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, Select, Spinner, Stat, Tabs, Textarea, tileLink, toast, useLoad } from '../ui';
 import { QrButton } from '../QrCode';
 import { useT } from '../i18n';
 import { MoreFields, useSimple } from '../areas/fields';
@@ -164,7 +164,7 @@ export function FunnelEditor({ id }: { id: string }) {
               {t('+ Seite')}
             </button>
             {page && f.pages.length > 1 && (
-              <button className="btn small ghost" onClick={async () => confirmAsk(t('Seite „{name}“ löschen?', { name: page.name })) && (await act(() => api.del(`/api/funnel-pages/${page.id}`))) && (setPageId(''), funnel.reload())}>
+              <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Seite „{name}“ löschen?', { name: page.name }))) && (await act(() => api.del(`/api/funnel-pages/${page.id}`))) && (setPageId(''), funnel.reload())}>
                 {t('Seite löschen')}
               </button>
             )}
@@ -304,7 +304,7 @@ export function FunnelEditor({ id }: { id: string }) {
                 />
               </div>
             )}
-            <button className="btn danger" onClick={async () => confirmAsk(t('Funnel mit allen Seiten löschen?')) && (await act(() => api.del(`/api/funnels/${id}`))) && navigate('funnels')}>
+            <button className="btn danger" onClick={async () => (await confirmDialog(t('Funnel mit allen Seiten löschen?'))) && (await act(() => api.del(`/api/funnels/${id}`))) && navigate('funnels')}>
               {t('Löschen')}
             </button>
           </div>
@@ -357,7 +357,7 @@ export function Funnels() {
   const copiedFrom = (xs: any[]) => [...new Set(xs.filter((x) => x.kind === 'static' && x.settings?.copied_from).map((x) => String(x.settings.copied_from)))];
   const refreshAll = async (urls: string[]) => {
     if (!urls.length) return;
-    if (!(await confirmAsk(t.plural(urls.length, { one: 'Die kopierte Website neu vom Original holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.', other: 'Alle {n} kopierten Websites neu von ihren Originalen holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.' })))) return;
+    if (!((await confirmDialog(t.plural(urls.length, { one: 'Die kopierte Website neu vom Original holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.', other: 'Alle {n} kopierten Websites neu von ihren Originalen holen? Änderungen, die du hier daran gemacht hast, werden dabei ersetzt.' }))))) return;
     setRefreshUrls(urls);
     setCreate('refresh');
   };
@@ -375,11 +375,11 @@ export function Funnels() {
   const reloadAll = () => (list.reload(), folderList.reload());
 
   const removeFolder = async (fo: SiteFolder) => {
-    if (!(await confirmAsk(t('Ordner „{name}“ löschen? Die Websites darin bleiben erhalten.', { name: fo.name })))) return;
+    if (!((await confirmDialog(t('Ordner „{name}“ löschen? Die Websites darin bleiben erhalten.', { name: fo.name }))))) return;
     if (await act(() => api.del(`/api/site-folders/${fo.id}`))) (setFolder(null), reloadAll());
   };
   const removeSite = async (x: any) => {
-    if (!(await confirmAsk(t('„{name}“ mit allen Seiten löschen?', { name: x.name })))) return;
+    if (!((await confirmDialog(t('„{name}“ mit allen Seiten löschen?', { name: x.name }))))) return;
     if (await act(() => api.del(`/api/funnels/${x.id}`), t('Gelöscht'))) list.reload();
   };
   const duplicate = async (x: any) => {

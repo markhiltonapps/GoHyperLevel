@@ -10,6 +10,7 @@ import { HttpError, bad, notFound, str, text, type Ctx, type RawResult } from '.
 import { id as newId, now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { icsFeed } from '../services/ical.js';
+import { findSiteLogo, siteUrl } from '../services/site-logo.js';
 import { deliverEmail } from '../services/messaging.js';
 import { filePath, loadChannel, messageOut, postMessage, publish, saveFile, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
 import { notifyMessage } from '../services/teamchat-notify.js';
@@ -33,7 +34,9 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  *   POST /api/team-chat/meetings/:id/guests     location – {on} guest link on/off (whoever started it, or the channel's owner)
  *   POST /api/team-chat/meetings/:id/end        location – end for everyone (the same people)
  *   GET  /api/public/meet/:token                public – title and state for the guest page (/app/join/:token)
- *   POST /api/public/meet/:token/ticket         public – {name, company?} → ticket
+ *   POST /api/public/meet/:token/ticket         public – {name, company?, avatar?, logo?} → ticket (pictures as data URLs, ≤ 300 KB)
+ *   POST /api/public/meet/:token/logo-from-site public – {url} → the logo found on that website (data URL)
+ *   GET  /api/public/meet/guest-pic/:meeting/:peer/:kind  public – a guest's picture or logo while they are in the room
  *   POST /api/public/meet/files                 public – {key, name, data} a file shared in the room (key: the person's room key
  *                                               from "welcome"); also saved in the conversation, so it stays in its Files
  *   GET  /api/public/meet/f/:key                public – that file, while the meeting runs
@@ -107,9 +110,11 @@ type Meeting = {
   /** When the first person joined; until then a planned meeting waits. Meetings started right away have it at once. */
   opened_at?: string | null;
 };
-type Peer = { id: string; name: string; userId: string | null; guest: boolean; host: boolean; ws: ServerWs; mic: boolean; cam: boolean; screen: boolean; hand: number; key: string; files: number; reactedAt: number; avatar: string | null; company: string; logo: string | null };
+/** A guest's own picture or company logo: kept in memory while they are in the meeting, never saved. */
+type GuestPic = { buf: Buffer; mime: string; v: string };
+type Peer = { id: string; name: string; userId: string | null; guest: boolean; host: boolean; ws: ServerWs; mic: boolean; cam: boolean; screen: boolean; hand: number; key: string; files: number; reactedAt: number; avatar: string | null; company: string; logo: string | null; pics?: { avatar?: GuestPic; logo?: GuestPic } };
 type ChatLine = { from: string; name: string; text: string; at: string; file?: { name: string; mime: string; size: number; image: boolean; url: string } };
-type Ticket = { meeting: string; name: string; userId: string | null; guest: boolean; host: boolean; exp: number; company?: string };
+type Ticket = { meeting: string; name: string; userId: string | null; guest: boolean; host: boolean; exp: number; company?: string; pics?: { avatar?: GuestPic; logo?: GuestPic } };
 type Waiting = { id: string; name: string; guest: boolean; ws: ServerWs; t: Ticket; since: string };
 type Room = {
   peers: Map<string, Peer>;
@@ -449,7 +454,24 @@ export const teamchatMeetModule: Module = {
       const name = str(ctx.body?.name, 'Name', { max: 60 }).trim();
       if (!name) throw bad('Bitte gib deinen Namen ein.');
       const company = str(ctx.body?.company, 'Firma', { max: 60 }).replace(/\s+/g, ' ').trim();
-      return issue(m, name, null, true, false, company);
+      // their own picture and company logo, if they added them (made small in the browser first)
+      const pics = { avatar: guestPic(ctx.body?.avatar), logo: guestPic(ctx.body?.logo) };
+      return issue(m, name, null, true, false, company, pics);
+    });
+    // "Fill in from website" for guests: the logo found on their company's site (a few tries per meeting and minute)
+    const logoLooks = new Map<string, number[]>();
+    router.post('/api/public/meet/:token/logo-from-site', 'public', async (ctx) => {
+      const m = byToken(ctx.params.token);
+      if (m.ended_at) throw new HttpError(409, 'Diese Besprechung ist schon beendet.');
+      const now = Date.now();
+      const recent = (logoLooks.get(m.id) ?? []).filter((t) => now - t < 60_000);
+      if (recent.length >= 20) throw new HttpError(429, 'Zu viele Versuche – bitte in einer Minute noch einmal.');
+      logoLooks.set(m.id, [...recent, now]);
+      if (logoLooks.size > 2000) logoLooks.clear();
+      if (!siteUrl(ctx.body?.url)) throw bad('Bitte gib eine Web-Adresse ein, z. B. muster-gmbh.de');
+      const logo = await findSiteLogo(ctx.body?.url);
+      if (!logo) throw notFound('Auf dieser Website wurde kein Logo gefunden – lade es bitte selbst hoch.');
+      return logo;
     });
 
     /** May this person come in now? (full, locked, removed) – checked for the ticket and again at the socket. */
@@ -460,13 +482,22 @@ export const teamchatMeetModule: Module = {
       if ((room?.peers.size ?? 0) >= MAX_PEERS) return 'Die Besprechung ist voll.';
       return '';
     };
-    const issue = (m: Meeting, name: string, userId: string | null, guest: boolean, host: boolean, company?: string) => {
+    const GUEST_PIC_BYTES = 300 * 1024;
+    const guestPic = (data: unknown): GuestPic | undefined => {
+      if (data == null || data === '') return undefined;
+      const mm = String(data).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!mm) throw bad('Erlaubt sind Bilder als JPG, PNG oder WebP.');
+      const buf = Buffer.from(mm[2], 'base64');
+      if (!buf.length || buf.length > GUEST_PIC_BYTES || !contentMatches(mm[1], buf)) throw bad('Das Bild ist zu groß oder beschädigt.');
+      return { buf, mime: mm[1], v: randomBytes(6).toString('base64url') };
+    };
+    const issue = (m: Meeting, name: string, userId: string | null, guest: boolean, host: boolean, company?: string, pics?: Ticket['pics']) => {
       const no = admission(m, { name, userId, host });
       if (no) throw new HttpError(409, no);
       for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k);
       if (tickets.size > 5000) throw new HttpError(503, 'Gerade zu viele Anfragen – bitte gleich noch einmal.');
       const t = randomBytes(24).toString('base64url');
-      tickets.set(t, { meeting: m.id, name, userId, guest, host, exp: Date.now() + TICKET_MS, company });
+      tickets.set(t, { meeting: m.id, name, userId, guest, host, exp: Date.now() + TICKET_MS, company, pics });
       return { ticket: t, path: `/ws/meet?t=${t}` };
     };
 
@@ -536,6 +567,11 @@ export const teamchatMeetModule: Module = {
       if (pic) me.avatar = `/api/public/meet/avatar/${m.id}/${me.userId}?v=${pic.v}`;
       const logo = me.userId ? companyLogoOf(db, app.config.dataDir, me.userId) : null;
       if (logo) me.logo = `/api/public/meet/logo/${m.id}/${me.userId}?v=${logo.v}`;
+      if (!me.userId && t.pics) {
+        me.pics = t.pics;
+        if (t.pics.avatar) me.avatar = `/api/public/meet/guest-pic/${m.id}/${me.id}/avatar?v=${t.pics.avatar.v}`;
+        if (t.pics.logo) me.logo = `/api/public/meet/guest-pic/${m.id}/${me.id}/logo?v=${t.pics.logo.v}`;
+      }
       const others = () => [...room.peers.values()].filter((p) => p.id !== me.id);
       const everyone = (o: unknown) => {
         for (const p of room.peers.values()) send(p, o);
@@ -684,6 +720,13 @@ export const teamchatMeetModule: Module = {
       const pic = inRoom ? avatarOf(db, app.config.dataDir, ctx.params.user) : null;
       if (!pic) throw notFound('Kein Profilbild');
       return avatarResponse(pic, 'private, max-age=3600');
+    });
+    // a guest's picture or logo – only while they are in the room
+    router.get('/api/public/meet/guest-pic/:meeting/:peer/:kind', 'public', (ctx): RawResult => {
+      const peer = rooms.get(ctx.params.meeting)?.peers.get(ctx.params.peer);
+      const pic = ctx.params.kind === 'avatar' ? peer?.pics?.avatar : ctx.params.kind === 'logo' ? peer?.pics?.logo : undefined;
+      if (!pic) throw notFound('Kein Bild');
+      return { __raw: true, status: 200, headers: { 'content-type': pic.mime, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" }, body: pic.buf };
     });
     router.get('/api/public/meet/logo/:meeting/:user', 'public', (ctx): RawResult => {
       const room = rooms.get(ctx.params.meeting);

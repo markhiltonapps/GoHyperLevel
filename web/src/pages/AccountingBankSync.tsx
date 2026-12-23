@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, money } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, CodeBox, confirmAsk, Field, Input, Modal, Select, Spinner, Textarea, toast, toastError, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Field, Input, Modal, Select, Spinner, Textarea, toast, toastError, useLoad } from '../ui';
 import { germanDate } from './boCommon';
 import { intlLocale, useT } from '../i18n';
 
@@ -72,7 +72,7 @@ export function BankSyncPanel({ onSynced }: { onSynced: () => void }) {
     reload();
   };
   const disconnect = async (c: any) => {
-    if (!confirmAsk(t('{bank} trennen? Die Freigabe bei der Bank wird beendet. Schon abgerufene Umsätze bleiben in der Liste.', { bank: String(c.bank) }))) return;
+    if (!(await confirmDialog(t('{bank} trennen? Die Freigabe bei der Bank wird beendet. Schon abgerufene Umsätze bleiben in der Liste.', { bank: String(c.bank) })))) return;
     if ((await act(() => api.del(`/api/accounting/bank/sync/${c.id}`), t('Bank getrennt'))) !== undefined) reload();
   };
   const toggle = async (c: any, a: any, enabled: boolean) => {
@@ -306,7 +306,7 @@ function AgencyDialog({ onClose }: { onClose: () => void }) {
           <div className="row" style={{ alignItems: 'center' }}>
             {c.ready ? <Badge tone="green">{t('Eingerichtet')}</Badge> : <Badge tone="yellow">{t('Noch nicht eingerichtet')}</Badge>}
             {c.key_set && (
-              <button className="btn ghost small" onClick={() => confirmAsk(t('Den privaten Schlüssel entfernen? Danach ruft keine Bankverbindung mehr ab.')) && save(true)}>
+              <button className="btn ghost small" onClick={async () => (await confirmDialog(t('Den privaten Schlüssel entfernen? Danach ruft keine Bankverbindung mehr ab.'))) && save(true)}>
                 {t('Schlüssel entfernen')}
               </button>
             )}

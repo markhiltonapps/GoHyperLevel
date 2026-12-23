@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
-import { Badge, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, act, confirmDialog, toast, useLoad } from '../ui';
 
 /** Ads → Leads: Google Ads lead forms as a lead source (modules/ads-google-leads.ts, docs/ads-manager.md#google-lead-forms). */
 export function GoogleLeadsCard() {
@@ -25,7 +25,7 @@ export function GoogleLeadsCard() {
           {t('Leads aus Google-Lead-Formularen')} {d.enabled && <Badge tone="green">{t('verbunden')}</Badge>}
         </h2>
         <div className="row" style={{ gap: 6 }}>
-          <button className="btn small" onClick={async () => (!d.enabled || confirmAsk(t('Neuen Schlüssel erzeugen? Der alte gilt dann nicht mehr.'))) && enable()}>
+          <button className="btn small" onClick={async () => (!d.enabled || (await confirmDialog(t('Neuen Schlüssel erzeugen? Der alte gilt dann nicht mehr.')))) && enable()}>
             {d.enabled ? t('Neuer Schlüssel') : t('Verbinden')}
           </button>
           {d.enabled && (

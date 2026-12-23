@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ago, api, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Copy, Empty, Field, Input, MergeHint, Modal, Select, Spinner, Tabs, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Copy, Empty, Field, Input, MergeHint, Modal, Select, Spinner, Tabs, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { AgencyAiProvider } from './AiProvider';
 import { SignupLink } from '../referrals';
 import { tr, useT } from '../i18n';
@@ -301,7 +301,7 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                         </div>
                       </td>
                       <td className="actions">
-                        <button className="btn small ghost" onClick={async () => confirmAsk(t('Schlüssel „{name}“ widerrufen? Werkzeuge mit diesem Schlüssel verlieren sofort den Zugang.', { name: String(k.name) })) && (await act(() => api.del(`${base}/keys/${k.id}`), t('Widerrufen'))) && data.reload()}>
+                        <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Schlüssel „{name}“ widerrufen? Werkzeuge mit diesem Schlüssel verlieren sofort den Zugang.', { name: String(k.name) }))) && (await act(() => api.del(`${base}/keys/${k.id}`), t('Widerrufen'))) && data.reload()}>
                           {t('Widerrufen')}
                         </button>
                       </td>
@@ -329,7 +329,7 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                         </div>
                       </td>
                       <td className="actions">
-                        <button className="btn small ghost" onClick={async () => confirmAsk(t('„{client_name}“ trennen? Die App verliert sofort den Zugang.', { client_name: String(a.client_name) })) && (await act(() => api.del(`${base}/apps/${a.id}`), t('Getrennt'))) && data.reload()}>
+                        <button className="btn small ghost" onClick={async () => (await confirmDialog(t('„{client_name}“ trennen? Die App verliert sofort den Zugang.', { client_name: String(a.client_name) }))) && (await act(() => api.del(`${base}/apps/${a.id}`), t('Getrennt'))) && data.reload()}>
                           {t('Trennen')}
                         </button>
                       </td>
@@ -383,7 +383,7 @@ export function GithubCodex() {
             <button className="btn small secondary" onClick={() => setToken(' ')}>
               {t('Ersetzen')}
             </button>
-            <button className="btn small secondary" onClick={() => confirmAsk(t('Token entfernen?')) && save({ token: null })}>
+            <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Token entfernen?'))) && save({ token: null })}>
               {t('Entfernen')}
             </button>
           </div>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
-import { TagInput, act, confirmAsk, toast } from '../ui';
+import { TagInput, act, confirmDialog, toast } from '../ui';
 import {
   AvatarStack,
   DueChip,
@@ -417,7 +417,7 @@ export function PmList({ project, tasks, filters, meta, opts, onOpts, reload, op
           <button
             type="button"
             className="btn small danger"
-            onClick={() => confirmAsk(t.plural(selected.size, { other: '{n} Aufgaben löschen?' })) && bulk({ action: 'delete' }, t('Gelöscht'))}
+            onClick={async () => (await confirmDialog(t.plural(selected.size, { other: '{n} Aufgaben löschen?' }))) && bulk({ action: 'delete' }, t('Gelöscht'))}
           >
             <Icon name="trash" size={13} /> {t('Löschen')}
           </button>

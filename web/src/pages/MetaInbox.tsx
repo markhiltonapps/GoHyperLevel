@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Icon, channelIcon } from '../icons';
 import { api, currentLocation } from '../api';
-import { Input, Link, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Input, Link, Select, Spinner, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { ChannelMedia, useMoreChannels } from './ChannelInbox';
 import { useT, tr } from '../i18n';
 import { DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './MsgDrafts';
@@ -203,7 +203,7 @@ function MetaComposerPanel({ channel, contact, st, onSent, draft }: { channel: s
   const send = async () => {
     let ignoreDnd = false;
     if (contact.dnd) {
-      if (!confirmAsk(tx('Kontakt hat „Nicht stören“. Trotzdem senden?'))) return;
+      if (!(await confirmDialog(tx('Kontakt hat „Nicht stören“. Trotzdem senden?')))) return;
       ignoreDnd = true;
     }
     setBusy(true);

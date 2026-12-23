@@ -185,6 +185,7 @@ html[data-spatial='1'] .bd-card-tools, html[data-spatial='1'] .bd-resize, html[d
 /* always there in Room mode, but beside the message (a column at its edge), never over the name or the card below */
 html[data-spatial='1'] .tc-tools { display: flex; position: static; flex: none; align-self: flex-start; margin-top: 2px; box-shadow: none; background: transparent; border-color: transparent; opacity: 0.55; }
 html[data-spatial='1'] .tc-msg:hover .tc-tools, html[data-spatial='1'] .tc-msg:focus-within .tc-tools, html[data-spatial='1'] .tc-msg.sel .tc-tools { opacity: 1; background: var(--panel); border-color: var(--line); }
+html[data-spatial='1'] .meet-bubble-size { opacity: 1; width: 24px; height: 24px; } /* the camera bubble's resize dot (meet.css) */
 html[data-spatial='1'] .meet-pin, html[data-spatial='1'] .meet-bg-del { opacity: 1; }
 html[data-spatial='1'] .nav-fav-x, html[data-spatial='1'] .palette-fav, html[data-spatial='1'] .side nav .nav-star, html[data-spatial='1'] .side nav .group-chev { opacity: 1; }
 

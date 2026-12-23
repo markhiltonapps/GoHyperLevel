@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d as day, dt } from '../api';
-import { Badge, Field, Input, Link, Spinner, Stat, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Field, Input, Link, Spinner, Stat, act, confirmDialog, toast, useLoad } from '../ui';
 import { GooglePostsPanel, GoogleReply } from './GoogleBusiness';
 import { SignupLink } from '../referrals';
 import { ShareLink } from '../QrCode';
@@ -283,7 +283,7 @@ export function GoogleReviewSettings() {
         {s.api_key_set && s.place_id && (
           <button
             className="btn danger"
-            onClick={async () => confirmAsk(tx('Google-Bewertungen trennen? Gespeicherte Google-Rezensionen und der Verlauf werden gelöscht.')) && (await act(() => api.del('/api/google-reviews/settings'), tx('Getrennt'))) && data.reload()}
+            onClick={async () => (await confirmDialog(tx('Google-Bewertungen trennen? Gespeicherte Google-Rezensionen und der Verlauf werden gelöscht.'))) && (await act(() => api.del('/api/google-reviews/settings'), tx('Getrennt'))) && data.reload()}
           >
             {tx('Trennen')}
           </button>

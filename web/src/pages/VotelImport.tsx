@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { Badge, Check, Field, Input, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Field, Input, act, confirmDialog, navigate, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /** Einstellungen → Import → Votel.ai: address + secret key, a check that lists what is there, then a background import with progress. */
@@ -77,7 +77,7 @@ export function VotelImport() {
     setProbe(await act(() => api.post('/api/import/votel/probe', key ? { host, api_key: key } : {})));
   };
   const disconnect = async () => {
-    if (!confirmAsk(t('Gespeicherte Votel-Verbindung löschen? Bereits übernommene Daten bleiben.'))) return;
+    if (!(await confirmDialog(t('Gespeicherte Votel-Verbindung löschen? Bereits übernommene Daten bleiben.')))) return;
     await act(() => api.del('/api/import/votel/connection'));
     setProbe(undefined);
     conn.reload();

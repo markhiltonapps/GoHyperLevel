@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, currentLocation, dt, name } from '../api';
-import { act, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, useLoad } from '../ui';
+import { act, Check, CodeBox, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, useLoad } from '../ui';
 import { useTags } from '../tags';
 import { FormConsentSetting } from './FormConsent';
 import { FormTicketSetting } from './HelpdeskSettings';
@@ -246,7 +246,7 @@ export function FormEditor({ id }: { id: string }) {
         <Link to="forms" className="btn secondary">
           {t('← Formulare')}
         </Link>
-        <button className="btn danger" onClick={async () => confirmAsk(t('Formular löschen?')) && (await act(() => api.del(`/api/forms/${id}`))) && navigate('forms')}>
+        <button className="btn danger" onClick={async () => (await confirmDialog(t('Formular löschen?'))) && (await act(() => api.del(`/api/forms/${id}`))) && navigate('forms')}>
           {t('Löschen')}
         </button>
         <button className="btn" data-tour="form-save" onClick={save}>

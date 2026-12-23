@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, Field, Input, Modal, Select, Spinner, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, Field, Input, Modal, Select, Spinner, act, confirmDialog, toast, useLoad } from '../ui';
 import { Note, PostureBadge, PurgeDialog, type Json } from './CogneeKit';
 import './cognee.css';
 import { useT } from '../i18n';
@@ -86,7 +86,7 @@ export function CogneeAgencySetup() {
           <button
             className="btn ghost"
             onClick={async () => {
-              if (!confirmAsk(tx('Verbindung zu Cognee entfernen? Das geht nur, wenn kein Sub-Account mehr Daten teilt oder in Cognee liegen hat.'))) return;
+              if (!(await confirmDialog(tx('Verbindung zu Cognee entfernen? Das geht nur, wenn kein Sub-Account mehr Daten teilt oder in Cognee liegen hat.')))) return;
               try {
                 await api.del('/api/agency/cognee');
                 toast(tx('Entfernt'));
@@ -94,7 +94,7 @@ export function CogneeAgencySetup() {
                 setTest(null);
                 void s.reload();
               } catch (e) {
-                if (confirmAsk(tx('{message}\n\nTrotzdem entfernen? Die Daten bleiben dann auf dem Server und lassen sich über NeatoOS nicht mehr löschen.', { message: (e as Error).message }))) {
+                if ((await confirmDialog(tx('{message}\n\nTrotzdem entfernen? Die Daten bleiben dann auf dem Server und lassen sich über NeatoOS nicht mehr löschen.', { message: (e as Error).message })))) {
                   await act(() => api.del('/api/agency/cognee?force=1'), tx('Entfernt'));
                   setF(null);
                   setTest(null);
@@ -192,7 +192,7 @@ function CogneeOverview() {
                     <button
                       className="btn small secondary"
                       onClick={async () => {
-                        if (!confirmAsk(tx('Teilen für „{name}“ ausschalten? Es wird nichts mehr übertragen; die vorhandenen Daten in Cognee kannst du danach löschen.', { name: String(r.name) }))) return;
+                        if (!(await confirmDialog(tx('Teilen für „{name}“ ausschalten? Es wird nichts mehr übertragen; die vorhandenen Daten in Cognee kannst du danach löschen.', { name: String(r.name) })))) return;
                         const res = await act(() => api.put<Json>(`/api/agency/cognee/locations/${r.id}/settings`, { enabled: false }), tx('Ausgeschaltet'));
                         if (res) {
                           const labels = Object.fromEntries((res.settings.catalog as Json[]).map((c) => [c.key, c.label]));

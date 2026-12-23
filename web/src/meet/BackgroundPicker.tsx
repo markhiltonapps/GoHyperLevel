@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ban, Check, Sparkles, Trash2, Upload } from 'lucide-react';
 import { api } from '../api';
-import { Modal, Spinner, confirmAsk, toast } from '../ui';
+import { Modal, Spinner, confirmDialog, toast } from '../ui';
 import { useT } from '../i18n';
 import { OWN_MAX, backgroundsSupported, ownBackgrounds, processedTrack, saveBackground, saveOwnBackgrounds, type Background, type OwnBackground } from './client';
 import { PRESETS, presetUrl, shrinkImage } from './presets';
@@ -151,7 +151,7 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
     if (chosen.kind === 'image' && chosen.id === o.id) void pick({ kind: 'none' });
   };
   const removeTeam = async (b: TeamBg) => {
-    if (!confirmAsk(t('„{name}“ für das ganze Team löschen?', { name: b.name }))) return;
+    if (!(await confirmDialog(t('„{name}“ für das ganze Team löschen?', { name: b.name })))) return;
     try {
       await api.del(`/api/team-chat/backgrounds/${b.id}`);
       setTeamBgs((l) => (l ?? []).filter((x) => x.id !== b.id));

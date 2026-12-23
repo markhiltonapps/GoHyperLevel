@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, d } from '../api';
-import { Badge, act, confirmAsk, useLoad } from '../ui';
+import { Badge, act, confirmDialog, useLoad } from '../ui';
 import { ContactDupes } from './SalesDupes';
 import { EnrollContact } from './SalesSequences';
 import './sales.css';
@@ -39,7 +39,7 @@ export function ContactSequences({ contactId }: { contactId: string }) {
           </div>
           <Badge tone={TONE[e.status] ?? 'gray'}>{LABEL[e.status] ?? e.status}</Badge>
           {(e.status === 'active' || e.status === 'paused') && (
-            <button className="icon-btn" aria-label={t('Sequenz für diese Person beenden')} title={t('Beenden')} onClick={async () => confirmAsk(t('Sequenz für diese Person beenden?')) && (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), t('Beendet'))) && list.reload()}>
+            <button className="icon-btn" aria-label={t('Sequenz für diese Person beenden')} title={t('Beenden')} onClick={async () => (await confirmDialog(t('Sequenz für diese Person beenden?'))) && (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), t('Beendet'))) && list.reload()}>
               ✕
             </button>
           )}

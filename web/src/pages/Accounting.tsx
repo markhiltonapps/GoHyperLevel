@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, d, dt, money } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
 import { Disclaimer, EuroInput, FileButton, dlHref, euroText, germanDate, parseEuro, signedMoney, ymdLocal } from './boCommon';
 import { AccountsTab, BankTab, ExportTab, ReportsTab, SettingsTab } from './AccountingMore';
 import { SortableGrid } from '../sortable/Sortable';
@@ -314,7 +314,7 @@ function ReceiptEditor({ id, accounts, onClose }: { id: string; accounts: any[];
       footer={
         <>
           {!locked && (
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk(tx('Beleg verwerfen? Die Datei bleibt archiviert.')) && (await act(() => api.post(`/api/accounting/receipts/${id}/discard`, {}), tx('Verworfen'))) && onClose()}>
+            <button className="btn ghost danger-text" onClick={async () => (await confirmDialog(tx('Beleg verwerfen? Die Datei bleibt archiviert.'))) && (await act(() => api.post(`/api/accounting/receipts/${id}/discard`, {}), tx('Verworfen'))) && onClose()}>
               {tx('Verwerfen')}
             </button>
           )}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Empty, Field, Input, Modal, Select, Spinner, Stat, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Empty, Field, Input, Modal, Select, Spinner, Stat, Textarea, act, confirmDialog, toast, useLoad } from '../ui';
 import { Callout, Item } from './CreatorKit';
 import { pct, useCanSettings } from './CallsKit';
 import { SortableGrid } from '../sortable/Sortable';
@@ -351,7 +351,7 @@ export function ScorecardsDialog({ onClose }: { onClose: () => void }) {
                       aria-label={tx('{name} löschen', { name: String(c.name) })}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirmAsk(tx('Scorecard „{name}“ mit allen Bewertungen löschen?', { name: String(c.name) })) && (await act(() => api.del(`/api/call-scorecards/${c.id}`), tx('Gelöscht')))) void list.reload();
+                        if ((await confirmDialog(tx('Scorecard „{name}“ mit allen Bewertungen löschen?', { name: String(c.name) }))) && (await act(() => api.del(`/api/call-scorecards/${c.id}`), tx('Gelöscht')))) void list.reload();
                       }}
                     >
                       <Icon name="trash" size={16} />

@@ -3,7 +3,7 @@ import { api, d } from '../api';
 import { Icon } from '../icons';
 import { PARTNER_HINT, refreshReferrals } from '../referrals';
 import { useSession } from '../session';
-import { Badge, Check, Empty, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /**
@@ -230,7 +230,7 @@ export function PartnerLinks() {
           </button>
         )}
         <span className="grow" />
-        <button className="btn ghost" disabled={!v.total_clicks || busy} onClick={async () => confirmAsk(t('Alle Klick-Zähler auf 0 setzen?')) && (await act(() => api.del<Overview>('/api/agency/referrals/clicks'), t('Zähler zurückgesetzt')).then((r) => r && s.setData(r)))}>
+        <button className="btn ghost" disabled={!v.total_clicks || busy} onClick={async () => (await confirmDialog(t('Alle Klick-Zähler auf 0 setzen?'))) && (await act(() => api.del<Overview>('/api/agency/referrals/clicks'), t('Zähler zurückgesetzt')).then((r) => r && s.setData(r)))}>
           {t('Zähler zurücksetzen')}
         </button>
       </div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, dt, name } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
-import { act, Check, confirmAsk, Field, Input, Link, Select, Textarea, useLoad } from '../ui';
+import { act, Check, confirmDialog, Field, Input, Link, Select, Textarea, useLoad } from '../ui';
 import { MarkdownEditor } from './ContentKit';
 import './notes-plus.css';
 import { ContactDocuments, NoteFiles } from './ContactDocuments';
@@ -112,7 +112,7 @@ export function NotesPanel({ contactId, onChanged }: { contactId: string; onChan
                 <button type="button" className="icon-btn" aria-label={t('Bearbeiten')} title={t('Bearbeiten')} onClick={() => setEdit(n.id)}>
                   <Icon name="edit" size={14} />
                 </button>
-                <button type="button" className="icon-btn" aria-label={t('Löschen')} title={t('Löschen')} onClick={() => confirmAsk(t('Notiz löschen?')) && act(() => api.del(`/api/notes/${n.id}`)).then(done)}>
+                <button type="button" className="icon-btn" aria-label={t('Löschen')} title={t('Löschen')} onClick={async () => (await confirmDialog(t('Notiz löschen?'))) && act(() => api.del(`/api/notes/${n.id}`)).then(done)}>
                   ✕
                 </button>
               </span>

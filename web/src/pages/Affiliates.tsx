@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, currentLocation, d as day, money } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, CodeBox, confirmAsk, Copy, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Copy, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
 import { SortableGrid } from '../sortable/Sortable';
 import { intlLocale, tr, useT } from '../i18n';
 
@@ -158,7 +158,7 @@ function AffiliateModal({ programs, affiliate, onClose, onSaved }: { programs: a
             <button
               className="btn ghost"
               onClick={async () => {
-                if (confirmAsk(tx('Affiliate löschen? Klicks und Provisionen werden mit gelöscht.')) && (await act(() => api.del(`/api/affiliates/${affiliate.id}`), tx('Gelöscht')))) onSaved();
+                if ((await confirmDialog(tx('Affiliate löschen? Klicks und Provisionen werden mit gelöscht.'))) && (await act(() => api.del(`/api/affiliates/${affiliate.id}`), tx('Gelöscht')))) onSaved();
               }}
             >
               {tx('Löschen')}
@@ -344,7 +344,7 @@ function ProgramModal({ p, onClose, onSaved }: { p: any; onClose: () => void; on
       footer={
         <>
           {p.id && (
-            <button className="btn ghost" onClick={async () => confirmAsk(tx('Programm mit allen Affiliates und Provisionen löschen?')) && (await act(() => api.del(`/api/affiliates/programs/${p.id}`), tx('Gelöscht'))) && onSaved()}>
+            <button className="btn ghost" onClick={async () => (await confirmDialog(tx('Programm mit allen Affiliates und Provisionen löschen?'))) && (await act(() => api.del(`/api/affiliates/programs/${p.id}`), tx('Gelöscht'))) && onSaved()}>
               {tx('Löschen')}
             </button>
           )}
@@ -485,7 +485,7 @@ function Commissions() {
                   </td>
                   <td>
                     {['pending', 'approved'].includes(c.status) && !c.payout_id && (
-                      <button className="btn small ghost" onClick={async () => confirmAsk(tx('Provision stornieren?')) && (await act(() => api.post(`/api/affiliates/commissions/${c.id}/reverse`, {}), tx('Storniert'))) && reload()}>
+                      <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Provision stornieren?'))) && (await act(() => api.post(`/api/affiliates/commissions/${c.id}/reverse`, {}), tx('Storniert'))) && reload()}>
                         {tx('Stornieren')}
                       </button>
                     )}
@@ -612,7 +612,7 @@ function Payouts() {
                         <button className="btn small" onClick={async () => (await act(() => api.post(`/api/affiliates/payouts/${o.id}/paid`, {}), tx('Als ausgezahlt markiert'))) && list.reload()}>
                           {tx('Ausgezahlt')}
                         </button>
-                        <button className="btn small ghost" onClick={async () => confirmAsk(tx('Auszahlung löschen? Die Provisionen bleiben freigegeben.')) && (await act(() => api.del(`/api/affiliates/payouts/${o.id}`), tx('Gelöscht'))) && list.reload()}>
+                        <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Auszahlung löschen? Die Provisionen bleiben freigegeben.'))) && (await act(() => api.del(`/api/affiliates/payouts/${o.id}`), tx('Gelöscht'))) && list.reload()}>
                           {tx('Löschen')}
                         </button>
                       </div>

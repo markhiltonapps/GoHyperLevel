@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { api } from '../api';
 import { Icon, type IconName } from '../icons';
 import { useSession } from '../session';
-import { act, confirmAsk, Modal, pressable, toast, useLoad } from '../ui';
+import { act, confirmDialog, Modal, pressable, toast, useLoad } from '../ui';
 import {
   DEFAULT_SETTINGS,
   FONTS,
@@ -586,8 +586,8 @@ export function EmailBuilder({ initial, subject: initialSubject, mode, onSave, o
     };
   }, []);
 
-  const requestClose = useCallback(() => {
-    if (dirty && !confirmAsk(t('Ungespeicherte Änderungen verwerfen?'))) return;
+  const requestClose = useCallback(async () => {
+    if (dirty && !(await confirmDialog(t('Ungespeicherte Änderungen verwerfen?')))) return;
     onClose();
   }, [dirty, onClose]);
 
@@ -897,9 +897,9 @@ export function EmailBuilder({ initial, subject: initialSubject, mode, onSave, o
             type="button"
             className="icon-btn"
             aria-label={t('{name} löschen', { name: r.name })}
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              if (confirmAsk(t('Abschnitt „{name}“ löschen?', { name: r.name }))) void act(() => api.del(`/api/email-builder/sections/${r.id}`)).then(sections.reload);
+              if ((await confirmDialog(t('Abschnitt „{name}“ löschen?', { name: r.name })))) void act(() => api.del(`/api/email-builder/sections/${r.id}`)).then(sections.reload);
             }}
           >
             ✕
@@ -1382,8 +1382,8 @@ export function EmailBuilder({ initial, subject: initialSubject, mode, onSave, o
           <StarterPicker
             location={location}
             onClose={() => setModal(null)}
-            onPick={(d, subj) => {
-              if (design.sections.length && !confirmAsk(t('Aktuelles Design durch die Vorlage ersetzen?'))) return;
+            onPick={async (d, subj) => {
+              if (design.sections.length && !(await confirmDialog(t('Aktuelles Design durch die Vorlage ersetzen?')))) return;
               edit((cur) => {
                 cur.settings = d.settings;
                 cur.sections = d.sections;
@@ -1439,7 +1439,7 @@ export function EmailDesignField({ design, subject, mode, disabled, onChange, on
               <Icon name="edit" size={14} /> {t('Design bearbeiten')}
             </button>
             {onRemove && (
-              <button type="button" className="btn ghost small" disabled={disabled} onClick={() => confirmAsk(t('Design entfernen und wieder als Text schreiben?')) && onRemove()}>
+              <button type="button" className="btn ghost small" disabled={disabled} onClick={async () => (await confirmDialog(t('Design entfernen und wieder als Text schreiben?'))) && onRemove()}>
                 {t('Als Text schreiben')}
               </button>
             )}

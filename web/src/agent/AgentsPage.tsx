@@ -4,7 +4,7 @@ import { ago, api, dt } from '../api';
 import { Icon } from '../icons';
 import { useSession, can } from '../session';
 import { Slot } from '../slots';
-import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { AgentEditor } from './AgentEditor';
 import { BotsTab } from './BotsTab';
 import { JobsTab } from './JobsTab';
@@ -139,7 +139,7 @@ function AgentList() {
                 <button
                   className="btn small ghost"
                   onClick={async () => {
-                    if (confirmAsk(tx('„{name}“ löschen?', { name: String(a.name) })) && (await act(() => api.del(`/api/agents/${a.id}`), tx('Gelöscht')))) void list.reload();
+                    if ((await confirmDialog(tx('„{name}“ löschen?', { name: String(a.name) }))) && (await act(() => api.del(`/api/agents/${a.id}`), tx('Gelöscht')))) void list.reload();
                   }}
                 >
                   {tx('Löschen')}
@@ -361,7 +361,7 @@ function ConnectInfo() {
                   <td>{k.last_used_at ? ago(k.last_used_at) : '–'}</td>
                   <td>
                     <Copy text={k.openapi_url} label={tx('Schema-URL')} />{' '}
-                    <button className="btn small ghost" onClick={async () => confirmAsk(tx('Schlüssel löschen? Der GPT verliert den Zugriff.')) && (await act(() => api.del(`/api/agent/gpt-actions/keys/${k.id}`))) && keys.reload()}>
+                    <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Schlüssel löschen? Der GPT verliert den Zugriff.'))) && (await act(() => api.del(`/api/agent/gpt-actions/keys/${k.id}`))) && keys.reload()}>
                       {tx('Löschen')}
                     </button>
                   </td>
@@ -501,7 +501,7 @@ function Bridge() {
                 <strong>{d.name}</strong>
                 <span className="muted small">zuletzt {d.last_seen_at ? ago(d.last_seen_at) : '–'}</span>
                 <Select value={d.cli} onChange={async (v) => (await act(() => api.patch(`/api/agent/bridge/devices/${d.id}`, { cli: v }))) && st.reload()} options={[['claude', 'Claude Code'], ['codex', 'Codex CLI']]} /* i18n-ignore (product names) */ />
-                <button className="btn small ghost" onClick={async () => confirmAsk(tx('Gerät entfernen?')) && (await act(() => api.del(`/api/agent/bridge/devices/${d.id}`))) && st.reload()}>
+                <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Gerät entfernen?'))) && (await act(() => api.del(`/api/agent/bridge/devices/${d.id}`))) && st.reload()}>
                   {tx('Entfernen')}
                 </button>
               </div>

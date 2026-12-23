@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ago, api, d, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { SAAS_STATUS } from './SaasBilling';
 import { SortableGrid } from '../sortable/Sortable';
@@ -343,7 +343,7 @@ function Plans({ settings }: { settings: any }) {
                     {t('Bearbeiten')}
                   </button>
                   {!p.subscribers && (
-                    <button className="btn small ghost" title={t('Löschen')} onClick={() => confirmAsk(t('Tarif „{name}“ löschen?', { name: String(p.name) })) && act(() => api.del(`/api/saas/plans/${p.id}`), t('Gelöscht')).then(() => plans.reload())}>
+                    <button className="btn small ghost" title={t('Löschen')} onClick={async () => (await confirmDialog(t('Tarif „{name}“ löschen?', { name: String(p.name) }))) && act(() => api.del(`/api/saas/plans/${p.id}`), t('Gelöscht')).then(() => plans.reload())}>
                       <Icon name="trash" size={14} />
                     </button>
                   )}
@@ -417,11 +417,11 @@ function AccountEditor({ row, plans, onClose, onSaved }: { row: any; plans: any[
                 {t('Kündigung zurücknehmen')}
               </button>
             ) : (
-              <button className="btn secondary" disabled={busy} onClick={() => confirmAsk(t('Zum Ende des Zeitraums kündigen?')) && run(() => api.post(`/api/saas/locations/${row.location_id}/cancel`, {}), t('Gekündigt'))}>
+              <button className="btn secondary" disabled={busy} onClick={async () => (await confirmDialog(t('Zum Ende des Zeitraums kündigen?'))) && run(() => api.post(`/api/saas/locations/${row.location_id}/cancel`, {}), t('Gekündigt'))}>
                 {t('Zum Laufzeitende kündigen')}
               </button>
             )}
-            <button className="btn ghost" disabled={busy} onClick={() => confirmAsk(t('Abo sofort beenden? Das Konto wird nur noch lesbar.')) && run(() => api.post(`/api/saas/locations/${row.location_id}/cancel`, { now: true }), t('Beendet'))}>
+            <button className="btn ghost" disabled={busy} onClick={async () => (await confirmDialog(t('Abo sofort beenden? Das Konto wird nur noch lesbar.'))) && run(() => api.post(`/api/saas/locations/${row.location_id}/cancel`, { now: true }), t('Beendet'))}>
               {t('Sofort beenden')}
             </button>
           </div>
@@ -446,7 +446,7 @@ function AccountEditor({ row, plans, onClose, onSaved }: { row: any; plans: any[
                   {t('Speichern')}
                 </button>
                 {sub && (
-                  <button className="btn ghost" disabled={busy} onClick={() => confirmAsk(t('Tarif entfernen? Dann gelten keine Limits mehr.')) && run(() => api.del(`/api/saas/locations/${row.location_id}`), 'Tarif entfernt')}>
+                  <button className="btn ghost" disabled={busy} onClick={async () => (await confirmDialog(t('Tarif entfernen? Dann gelten keine Limits mehr.'))) && run(() => api.del(`/api/saas/locations/${row.location_id}`), 'Tarif entfernt')}>
                     {t('Tarif entfernen')}
                   </button>
                 )}
@@ -663,7 +663,7 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
             {t('Verbindung testen')}
           </button>
           {data.connected && (
-            <button className="btn ghost" onClick={() => confirmAsk(t('Agentur-Stripe trennen? Neue Abos und Bezahllinks gehen dann nicht mehr.')) && act(() => api.del('/api/saas/settings/stripe'), t('Getrennt')).then((r) => r && onChange(r))}>
+            <button className="btn ghost" onClick={async () => (await confirmDialog(t('Agentur-Stripe trennen? Neue Abos und Bezahllinks gehen dann nicht mehr.'))) && act(() => api.del('/api/saas/settings/stripe'), t('Getrennt')).then((r) => r && onChange(r))}>
               {t('Trennen')}
             </button>
           )}

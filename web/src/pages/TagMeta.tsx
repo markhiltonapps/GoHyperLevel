@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { act, confirmAsk, Input, Select, useLoad } from '../ui';
+import { act, confirmDialog, Input, Select, useLoad } from '../ui';
 import { chipStyle, refreshTagMeta, tagColor, type TagCategory, type TagMeta } from '../tag-chip';
 import { ColorPick, PALETTE as TAG_COLORS } from '../color-pick';
 import { TagBulkTools } from './TagBulk';
@@ -71,7 +71,7 @@ export function TagSettings() {
               <button className="icon-btn" disabled={i === cats.length - 1} onClick={() => move(c, 1)} aria-label={t('Nach unten')}>
                 ↓
               </button>
-              <button className="icon-btn" onClick={() => confirmAsk(t('Kategorie „{name}“ löschen? Die Tags bleiben erhalten.', { name: c.name })) && act(() => api.del(`/api/tag-categories/${c.id}`)).then(reload)} aria-label={t('Kategorie {name} löschen', { name: c.name })}>
+              <button className="icon-btn" onClick={async () => (await confirmDialog(t('Kategorie „{name}“ löschen? Die Tags bleiben erhalten.', { name: c.name }))) && act(() => api.del(`/api/tag-categories/${c.id}`)).then(reload)} aria-label={t('Kategorie {name} löschen', { name: c.name })}>
                 ✕
               </button>
             </span>
@@ -106,7 +106,7 @@ export function TagSettings() {
                     <span title={t('Kontakte mit diesem Tag')}>{x.count}</span>
                     <ColorPick value={own?.color ?? ''} label={x.name} onChange={(c) => patchTag(x.id, { color: c })} />
                     {cats.length > 0 && <Select value={own?.category_id ?? ''} onChange={(v) => patchTag(x.id, { category_id: v || null })} placeholder={t('Ohne Kategorie')} aria={t('Kategorie von {name}', { name: x.name })} options={cats.map((c) => [c.id, c.name] as [string, string])} />}
-                    <button className="icon-btn" onClick={() => confirmAsk(t('Tag „{name}“ überall entfernen?', { name: x.name })) && act(() => api.del(`/api/tags/${x.id}`)).then(reload)} aria-label={t('Tag {name} löschen', { name: x.name })}>
+                    <button className="icon-btn" onClick={async () => (await confirmDialog(t('Tag „{name}“ überall entfernen?', { name: x.name }))) && act(() => api.del(`/api/tags/${x.id}`)).then(reload)} aria-label={t('Tag {name} löschen', { name: x.name })}>
                       ✕
                     </button>
                   </span>

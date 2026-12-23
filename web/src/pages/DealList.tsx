@@ -3,7 +3,7 @@ import { amount, api, dt, name } from '../api';
 import { useT } from '../i18n';
 import { TagChips } from '../tag-chip';
 import { useTags } from '../tags';
-import { act, Badge, confirmAsk, Input, Select, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Input, Select, useLoad } from '../ui';
 import { closeInfo, LOST_TEXT, sums } from './deal-kit';
 import { BulkBar, cleanFilters, ColumnsModal, DataTable, FilterRows, ListPager, SmartListTabs, type ListField, type ListViewConfig } from './ListKit';
 import './deals.css';
@@ -154,7 +154,7 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
     if (await act(() => api.post('/api/contacts/bulk', { action, tag, ids }), action === 'add_tag' ? t('Tag hinzugefügt') : t('Tag entfernt'))) (setBulkTag(''), done());
   };
   const remove = async () => {
-    if (!confirmAsk(t.plural(sel.length, { one: '{n} Deal löschen?', other: '{n} Deals löschen?' }))) return;
+    if (!(await confirmDialog(t.plural(sel.length, { one: '{n} Deal löschen?', other: '{n} Deals löschen?' })))) return;
     await bulk({ action: 'delete' }, t('Gelöscht – im Verlauf rückgängig zu machen'));
   };
   const loc = encodeURIComponent(localStorage.getItem('pghl.location') ?? '');

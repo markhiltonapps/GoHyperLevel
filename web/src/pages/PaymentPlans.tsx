@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, d, dt, money } from '../api';
-import { Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, act, confirmAsk, useLoad } from '../ui';
+import { Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Facts, Item, Panel, Progress, StatusBadge, euroText, parseEuro } from './CreatorKit';
 import { SortableGrid } from '../sortable/Sortable';
 import { useT, type TFn } from '../i18n';
@@ -146,7 +146,7 @@ function PurchaseDialog({ id, onClose, onChanged }: { id: string; onClose: () =>
     }
   };
   const cancel = async () => {
-    if (!confirmAsk(t('Den Ratenplan beenden? Stripe bucht dann keine weiteren Raten ab (bisher bezahlt: {paid_count} von {installments}).', { paid_count: String(s.paid_count), installments: String(s.installments) }))) return;
+    if (!(await confirmDialog(t('Den Ratenplan beenden? Stripe bucht dann keine weiteren Raten ab (bisher bezahlt: {paid_count} von {installments}).', { paid_count: String(s.paid_count), installments: String(s.installments) })))) return;
     if (await act(() => api.post(`/api/payment-plans/subscriptions/${id}/cancel`), t('Ratenplan beendet'))) {
       reload();
       onChanged();
@@ -260,7 +260,7 @@ export function PaymentPlans({ tab: tabParam }: { tab?: string }) {
     all.reload();
   };
   const remove = async (p: any) => {
-    if (!confirmAsk(t('Den Plan „{v0}“ löschen? Bestehende Käufe laufen mit ihren Bedingungen weiter.', { v0: String(p.name || p.label) }))) return;
+    if (!(await confirmDialog(t('Den Plan „{v0}“ löschen? Bestehende Käufe laufen mit ihren Bedingungen weiter.', { v0: String(p.name || p.label) })))) return;
     if (await act(() => api.del(`/api/payment-plans/${p.id}`), t('Plan gelöscht'))) refresh();
   };
   const byProduct = oneTime.map((p) => ({ product: p, plans: (plans.data ?? []).filter((x) => x.product_id === p.id) }));

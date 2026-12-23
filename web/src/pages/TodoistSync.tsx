@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ago, api, dt } from '../api';
-import { Badge, Check, Copy, Field, Input, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Copy, Field, Input, Select, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { useT } from '../i18n';
 
@@ -84,7 +84,7 @@ export function TodoistSync() {
   };
   const setEnabled = async (enabled: boolean) => {
     const toCreate = v.locations.filter((l: any) => l.mode === 'auto' && !l.project_id).length;
-    if (enabled && !bySections && toCreate > 1 && !confirmAsk(t('Das legt bis zu {toCreate} neue Projekte in Todoist an{v0}. Trotzdem einschalten?', { toCreate: String(toCreate), v0: v.account?.premium === false ? (' ' + t('– im kostenlosen Plan sind nur 5 Projekte erlaubt')) : '' }))) return;
+    if (enabled && !bySections && toCreate > 1 && !(await confirmDialog(t('Das legt bis zu {toCreate} neue Projekte in Todoist an{v0}. Trotzdem einschalten?', { toCreate: String(toCreate), v0: v.account?.premium === false ? (' ' + t('– im kostenlosen Plan sind nur 5 Projekte erlaubt')) : '' })))) return;
     await save({ enabled });
   };
   const runNow = async (full: boolean) => {
@@ -137,7 +137,7 @@ export function TodoistSync() {
           <button
             className="btn ghost"
             onClick={async () => {
-              if (!confirmAsk(t('Todoist trennen? Die Aufgaben bleiben in beiden Systemen, der Abgleich stoppt.'))) return;
+              if (!(await confirmDialog(t('Todoist trennen? Die Aufgaben bleiben in beiden Systemen, der Abgleich stoppt.')))) return;
               const r = await act(() => api.del('/api/agency/todoist'), t('Getrennt'));
               if (r) s.setData(r);
             }}

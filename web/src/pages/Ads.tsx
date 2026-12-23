@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, dt, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, Empty, Field, Input, Link, Select, Spinner, Stat, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Link, Select, Spinner, Stat, act, confirmDialog, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { SortableGrid } from '../sortable/Sortable';
 import { intlLocale, useT } from '../i18n';
@@ -281,7 +281,7 @@ function AccountCard({ a, onChange }: { a: any; onChange: () => void }) {
             <button className="btn secondary" disabled={busy} onClick={() => run(() => api.post('/api/ads/sync', { platform: a.platform, days: 30 }), 'Letzte 30 Tage abgerufen')}>
               <Icon name="refresh" /> {t('30 Tage abrufen')}
             </button>
-            <button className="btn ghost" disabled={busy} onClick={() => confirmAsk(t('Verbindung trennen und gespeicherte Werbezahlen löschen?')) && run(() => api.del(`/api/ads/accounts/${a.platform}`), 'Getrennt')}>
+            <button className="btn ghost" disabled={busy} onClick={async () => (await confirmDialog(t('Verbindung trennen und gespeicherte Werbezahlen löschen?'))) && run(() => api.del(`/api/ads/accounts/${a.platform}`), 'Getrennt')}>
               {t('Trennen')}
             </button>
           </>

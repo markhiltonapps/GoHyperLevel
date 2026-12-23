@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, dt } from '../api';
-import { act, Badge, Empty, Input, Spinner, Stat, useLoad } from '../ui';
+import { act, Badge, Empty, Input, Spinner, Stat, useLoad, confirmDialog } from '../ui';
 import { SortableGrid } from '../sortable/Sortable';
 import { useT } from '../i18n';
 
@@ -47,7 +47,7 @@ export function CloudWaitlist() {
   const x = d.data;
   if (!x) return <Spinner />;
   const remove = async (it: Item) => {
-    if (!window.confirm(t('{email} von der Warteliste löschen? Das lässt sich nicht rückgängig machen.', { email: it.email }))) return;
+    if (!(await confirmDialog(t('{email} von der Warteliste löschen? Das lässt sich nicht rückgängig machen.', { email: it.email })))) return;
     if (await act(() => api.del(`/api/cloud/waitlist/${it.id}`), t('Gelöscht'))) d.reload();
   };
   return (

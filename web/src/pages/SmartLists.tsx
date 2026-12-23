@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, d, dt } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
-import { act, confirmAsk, Field, Input, Modal, Select, useLoad, useSearch } from '../ui';
+import { act, confirmDialog, Field, Input, Modal, Select, useLoad, useSearch } from '../ui';
 import { isFav, toggleFav, useFavs } from '../nav';
 import { useSession } from '../session';
 import { ColumnsModal, type ListField } from './ListKit';
@@ -293,7 +293,7 @@ function ManageModal({ lists, onClose, onChanged }: { lists: SmartList[]; onClos
                       className="btn small danger"
                       aria-label={t('Smart List „{name}“ löschen', { name: l.name })}
                       onClick={async () => {
-                        if (confirmAsk(t('Smart List „{name}“ löschen?', { name: l.name })) && (await act(() => api.del(`/api/smart-lists/${l.id}`), t('Gelöscht')))) onChanged(l.id);
+                        if ((await confirmDialog(t('Smart List „{name}“ löschen?', { name: l.name }))) && (await act(() => api.del(`/api/smart-lists/${l.id}`), t('Gelöscht')))) onChanged(l.id);
                       }}
                     >
                       {t('Löschen')}

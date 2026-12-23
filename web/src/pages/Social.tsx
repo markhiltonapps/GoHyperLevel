@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useSession } from '../session';
-import { act, Badge, confirmAsk, Empty, Field, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Empty, Field, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { GenImageButton } from './GenMediaKit';
 import { getLocale, intlLocale, useT } from '../i18n';
@@ -258,7 +258,7 @@ function PostModal({ post, onClose, onDeleted }: { post: any; onClose: () => voi
             <button
               className="btn danger"
               onClick={async () => {
-                if (!confirmAsk(t('Post löschen?'))) return;
+                if (!(await confirmDialog(t('Post löschen?')))) return;
                 const r = await act(() => api.del(`/api/social/posts/${post.id}?date=${encodeURIComponent(post.publishDate)}`), t('Gelöscht'));
                 if (r) onDeleted();
               }}
@@ -306,7 +306,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
     }
   };
   const submit = async () => {
-    if (mode === 'now' && !confirmAsk(t('Jetzt auf {channels} veröffentlichen?', { channels: chosen.map((c) => c.name).join(', ') }))) return;
+    if (mode === 'now' && !(await confirmDialog(t('Jetzt auf {channels} veröffentlichen?', { channels: chosen.map((c) => c.name).join(', ') })))) return;
     setBusy(true);
     const r = await act(() => api.post('/api/social/posts', { integration_ids: sel, content: text, type: mode, date: new Date(when).toISOString(), upload_ids: images.map((i) => i.id) }));
     setBusy(false);

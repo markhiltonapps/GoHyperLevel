@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon, channelIcon, type IconName } from '../icons';
 import { api, dt, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
 import { HealthBadge } from './HealthScore';
 import { BugTriagePanel } from './FeedbackAdmin';
 import { MoveMenu } from '../xr/MoveMenu';
@@ -191,8 +191,8 @@ function BulkBar({ ids, meta, onDone }: { ids: string[]; meta: any; onDone: () =
   const t = useT('helpdesk');
   const [tag, setTag] = useState('');
   const run = async (action: string, value?: string) => {
-    if (action === 'delete' && !confirmAsk(t.plural(ids.length, { other: '{n} Tickets löschen?' }))) return;
-    if (action === 'merge' && !confirmAsk(t.plural(ids.length, { other: '{n} Tickets zu einem zusammenführen? Das erste gewählte bleibt.' }))) return;
+    if (action === 'delete' && !(await confirmDialog(t.plural(ids.length, { other: '{n} Tickets löschen?' })))) return;
+    if (action === 'merge' && !(await confirmDialog(t.plural(ids.length, { other: '{n} Tickets zu einem zusammenführen? Das erste gewählte bleibt.' })))) return;
     const r = await act(() => api.post('/api/tickets/bulk', { ids, action, value }));
     if (r) {
       toast(action === 'merge' ? t('Zusammengeführt') : t.plural(r.count, { other: '{n} Tickets geändert' }));
@@ -374,7 +374,7 @@ function TicketList() {
               <Icon name="bookmark" size={13} /> {v.name}
               {!v.user_id && <span className="muted small"> {t('· geteilt')}</span>}
             </button>
-            <button className="icon-btn" aria-label={t('Ansicht {name} löschen', { name: v.name })} onClick={async () => confirmAsk(t('Ansicht „{name}“ löschen?', { name: v.name })) && (await act(() => api.del(`/api/helpdesk/views/${v.id}`))) && views.reload()}>
+            <button className="icon-btn" aria-label={t('Ansicht {name} löschen', { name: v.name })} onClick={async () => (await confirmDialog(t('Ansicht „{name}“ löschen?', { name: v.name }))) && (await act(() => api.del(`/api/helpdesk/views/${v.id}`))) && views.reload()}>
               ×
             </button>
           </span>
@@ -386,7 +386,7 @@ function TicketList() {
               onClick={async () => {
                 const n = prompt(t('Name der Ansicht'));
                 if (!n) return;
-                const shared = confirmAsk(t('Für das ganze Team sichtbar machen? (Abbrechen = nur für mich)'));
+                const shared = (await confirmDialog(t('Für das ganze Team sichtbar machen? (Abbrechen = nur für mich)')));
                 if (await act(() => api.post('/api/helpdesk/views', { name: n, shared, filters: { ...f, q } }), t('Ansicht gespeichert'))) views.reload();
               }}
             >
@@ -1063,7 +1063,7 @@ export function TicketDetail({ id }: { id: string }) {
               ))}
             </div>
           )}
-          <button className="btn small danger" onClick={async () => confirmAsk(t('Ticket #{number} endgültig löschen?', { number: tk.number })) && (await act(() => api.del(`/api/tickets/${tk.id}`))) && navigate('tickets')}>
+          <button className="btn small danger" onClick={async () => (await confirmDialog(t('Ticket #{number} endgültig löschen?', { number: tk.number }))) && (await act(() => api.del(`/api/tickets/${tk.id}`))) && navigate('tickets')}>
             {t('Ticket löschen')}
           </button>
         </aside>

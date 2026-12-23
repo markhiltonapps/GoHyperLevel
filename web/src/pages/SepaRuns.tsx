@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, dt, money } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Facts, Item, Panel, euroText, openAuthed, parseEuro } from './CreatorKit';
 import { useT } from '../i18n';
 
@@ -231,7 +231,7 @@ function RunDialog({ id, onClose, onChanged }: { id: string; onClose: () => void
             </button>
           )}
           {r.status === 'submitted' && open > 0 && (
-            <button className="btn secondary" onClick={() => confirmAsk(tx('Alle {open} eingereichten Posten als bezahlt markieren?', { open: String(open) })) && run(() => api.post(`/api/sepa/runs/${id}/paid`), tx('Als bezahlt markiert'))}>
+            <button className="btn secondary" onClick={async () => (await confirmDialog(tx('Alle {open} eingereichten Posten als bezahlt markieren?', { open: String(open) }))) && run(() => api.post(`/api/sepa/runs/${id}/paid`), tx('Als bezahlt markiert'))}>
               {tx('Alle als bezahlt')}
             </button>
           )}

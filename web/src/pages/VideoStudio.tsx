@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, ago, api, currentLocation } from '../api';
 import { Icon, type IconName } from '../icons';
 import { useSession } from '../session';
-import { Badge, Check, Copy, Empty, Field, Input, Link, MergeHint, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Link, MergeHint, Modal, PageHead, Select, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useLoad } from '../ui';
 import { ChannelAvatar } from './Social';
 import { Autopilot, Recycling, captureThumb } from './VideoRecycle';
 import { SignupLink } from '../referrals';
@@ -415,7 +415,7 @@ function JobDetail({ id, studio }: { id: string; studio: Studio }) {
     if (r) job.setData(r);
   };
   const remove = async () => {
-    if (!confirmAsk(tx('Job und Clips aus dem Video-Studio entfernen? Eingeplante Posts bleiben im Social Planner.'))) return;
+    if (!(await confirmDialog(tx('Job und Clips aus dem Video-Studio entfernen? Eingeplante Posts bleiben im Social Planner.')))) return;
     if (await act(() => api.del(`/api/video-studio/jobs/${id}`), tx('Gelöscht'))) navigate('video-studio');
   };
   const confirmLow = async () => {
@@ -495,7 +495,7 @@ function ClipCard({ c, focus, studio, onEdit, onPlan, onChange }: { c: any; focu
     if (await act(() => api.post(`/api/video-studio/clips/${c.id}/doc`), tx('Im Projekt unter Dokumente gespeichert'))) onChange();
   };
   const remove = async () => {
-    if (!confirmAsk(tx('Clip „{title}“ entfernen?', { title: String(c.title) }))) return;
+    if (!(await confirmDialog(tx('Clip „{title}“ entfernen?', { title: String(c.title) })))) return;
     if (await act(() => api.del(`/api/video-studio/clips/${c.id}`), tx('Entfernt'))) onChange();
   };
   const busy = c.pending > 0;
@@ -651,7 +651,7 @@ function PlanClip({ clip, studio, onClose, onDone }: { clip: any; studio: Studio
   const tooLong = caption.length > limit.limit;
   const hasYoutube = chosen.some((c) => c.identifier === 'youtube');
   const submit = async () => {
-    if (mode === 'now' && !confirmAsk(tx('Jetzt auf {v0} veröffentlichen?', { v0: chosen.map((c) => c.name).join(', ') }))) return;
+    if (mode === 'now' && !(await confirmDialog(tx('Jetzt auf {v0} veröffentlichen?', { v0: chosen.map((c) => c.name).join(', ') })))) return;
     setBusy(true);
     const r = await act(() => api.post(`/api/video-studio/clips/${clip.id}/schedule`, { integration_ids: sel, type: mode, date: new Date(when).toISOString(), caption, title }));
     setBusy(false);
@@ -829,7 +829,7 @@ function YoutubeTask({ t, studio, reload }: { t: any; studio: Studio; reload: ()
     if (await act(() => api.post(`/api/video-studio/youtube/${t.id}/${path}`, body), ok)) reload();
   };
   const del = async () => {
-    if (confirmAsk(tx('Analyse löschen?')) && (await act(() => api.del(`/api/video-studio/tasks/${t.id}`), tx('Gelöscht')))) reload();
+    if ((await confirmDialog(tx('Analyse löschen?'))) && (await act(() => api.del(`/api/video-studio/tasks/${t.id}`), tx('Gelöscht')))) reload();
   };
   if (t.status === 'analyzing') return <Progress value={30} label={tx('OpenShorts lädt und transkribiert das Video – das dauert ein paar Minuten.')} />;
   if (t.status === 'failed')

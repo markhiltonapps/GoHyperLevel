@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt, name } from '../api';
-import { act, Badge, Check, confirmAsk, Empty, Field, Input, Link, MergeHint, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, confirmDialog, Empty, Field, Input, Link, MergeHint, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
 import { useTags } from '../tags';
 import { EmailDesignField, designPlainText } from './EmailBuilder';
 import { MailBanner, mailWarning } from './UmzugMailBanner';
@@ -57,7 +57,7 @@ function Templates() {
             <button className="btn small secondary" onClick={() => setEdit(tpl)}>
               {t('Bearbeiten')}
             </button>
-            <button className="btn small ghost" onClick={() => confirmAsk(t('Löschen?')) && act(() => api.del(`/api/templates/${tpl.id}`)).then(list.reload)}>
+            <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Löschen?'))) && act(() => api.del(`/api/templates/${tpl.id}`)).then(list.reload)}>
               {t('Löschen')}
             </button>
           </div>
@@ -207,7 +207,7 @@ function TriggerLinks() {
             </div>
             <div className="muted">
               {[t.plural(l.clicks, { other: '{n} Klicks' }), t.plural(l.unique_contacts, { other: '{n} Kontakte' })].join(' · ')}{' '}
-              <button className="btn small ghost" onClick={() => confirmAsk(t('Link löschen?')) && act(() => api.del(`/api/trigger-links/${l.id}`)).then(list.reload)}>
+              <button className="btn small ghost" onClick={async () => (await confirmDialog(t('Link löschen?'))) && act(() => api.del(`/api/trigger-links/${l.id}`)).then(list.reload)}>
                 {t('Löschen')}
               </button>
             </div>
@@ -372,7 +372,7 @@ export function CampaignEditor({ id }: { id: string }) {
           </button>
         )}
         {data.status === 'draft' && (
-          <button className="btn danger" onClick={async () => confirmAsk(t('Entwurf löschen?')) && (await act(() => api.del(`/api/campaigns/${id}`))) && navigate('campaigns')}>
+          <button className="btn danger" onClick={async () => (await confirmDialog(t('Entwurf löschen?'))) && (await act(() => api.del(`/api/campaigns/${id}`))) && navigate('campaigns')}>
             {t('Löschen')}
           </button>
         )}
@@ -532,7 +532,7 @@ export function CampaignEditor({ id }: { id: string }) {
                   const warn = email ? await mailWarning() : '';
                   const test = data.ab?.enabled ? `\n\n${t('A/B-Test: {pct} % bekommen die Varianten, der Rest die Gewinner-Variante nach {hours} Stunden.', { pct: data.ab.test_percent, hours: data.ab.wait_hours })}` : '';
                   const question = when ? t('Kampagne für {date} planen?', { date: fmtDateTime(when) }) : aud?.reachable != null ? t.plural(aud.reachable, { other: 'Jetzt an {n} Kontakte senden?' }) : t('Jetzt an {n} Kontakte senden?', { n: '?' });
-                  if (!confirmAsk(`${warn ? `${warn}\n\n` : ''}${question}${test}`)) return;
+                  if (!(await confirmDialog(`${warn ? `${warn}\n\n` : ''}${question}${test}`))) return;
                   if (!(await save())) return;
                   const r = await act(() => api.post(`/api/campaigns/${id}/send`, when ? { scheduled_at: new Date(when).toISOString() } : {}), when ? t('Geplant') : t('Versand gestartet'));
                   if (r) {

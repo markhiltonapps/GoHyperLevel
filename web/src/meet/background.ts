@@ -165,8 +165,8 @@ export class BackgroundProcessor {
     try {
       const { width: W, height: H } = this.out;
       const { width: sw, height: sh } = this.small;
-      if (this.video.videoWidth && this.video.videoWidth / this.video.videoHeight !== W / H) {
-        // the camera changed its size (another device, rotated phone)
+      if (this.video.videoWidth && (this.video.videoWidth !== W || this.video.videoHeight !== H)) {
+        // the camera changed its size (another device, rotated phone, another video quality)
         this.out.width = this.video.videoWidth;
         this.out.height = this.video.videoHeight;
         this.size();

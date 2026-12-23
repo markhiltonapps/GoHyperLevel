@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, CodeBox, Field, Input, Select, Spinner, TagInput, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Field, Input, Select, Spinner, TagInput, act, confirmDialog, useLoad } from '../ui';
 import { useT } from '../i18n';
 
 /** Workflow trigger "Webhook empfangen": secret URL, test data, field mapping, signature, rate limit. */
@@ -93,7 +93,7 @@ export function InboundWebhookTrigger({ workflowId }: { workflowId: string }) {
         <span className="muted small">
           {c.hits ? tx('{hits} {v0} · zuletzt {v1}: {last_status}', { hits: String(c.hits), v0: c.hits === 1 ? tx('Aufruf') : tx('Aufrufe'), v1: dt(c.last_at), last_status: String(c.last_status) }) : tx('Noch nicht aufgerufen')}
         </span>
-        <button className="btn small ghost" onClick={() => confirmAsk(tx('Neue URL erzeugen? Die alte funktioniert dann nicht mehr.')) && act(() => api.post(`/api/inbound-webhooks/${workflowId}/rotate`, {}), tx('Neue URL')).then((r) => r && cfg.setData(r))}>
+        <button className="btn small ghost" onClick={async () => (await confirmDialog(tx('Neue URL erzeugen? Die alte funktioniert dann nicht mehr.'))) && act(() => api.post(`/api/inbound-webhooks/${workflowId}/rotate`, {}), tx('Neue URL')).then((r) => r && cfg.setData(r))}>
           {tx('Neue URL')}
         </button>
       </div>

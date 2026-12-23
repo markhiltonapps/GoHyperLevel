@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, channelIcon } from '../icons';
 import { api, ago, dt, msgStatus, name } from '../api';
-import { act, Badge, confirmAsk, Empty, Input, Link, PageHead, pressable, Spinner, Tabs, toast, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Empty, Input, Link, PageHead, pressable, Spinner, Tabs, toast, useLoad } from '../ui';
 import { useSession, can } from '../session';
 import { useT } from '../i18n';
 import { lazyPages } from '../lazy';
@@ -116,7 +116,7 @@ export function Conversations({ initial }: { initial?: string }) {
           <button
             className="btn small"
             onClick={async () => {
-              if (!confirmAsk(t('Entwurf jetzt an {to} senden?', { to: thread.data.contact.email || name(thread.data.contact) }))) return;
+              if (!(await confirmDialog(t('Entwurf jetzt an {to} senden?', { to: thread.data.contact.email || name(thread.data.contact) })))) return;
               const r = await act(() => api.post('/api/messages', { contact_id: thread.data.contact.id, channel: 'email', subject: m.subject, body: m.body }));
               if (r && r.status !== 'failed') {
                 await api.del(`/api/messages/${m.id}`);
@@ -128,7 +128,7 @@ export function Conversations({ initial }: { initial?: string }) {
           >
             {t('Senden')}
           </button>
-          <button className="btn small secondary" onClick={async () => confirmAsk(t('Entwurf verwerfen?')) && (await act(() => api.del(`/api/messages/${m.id}`))) && (thread.reload(), list.reload())}>
+          <button className="btn small secondary" onClick={async () => (await confirmDialog(t('Entwurf verwerfen?'))) && (await act(() => api.del(`/api/messages/${m.id}`))) && (thread.reload(), list.reload())}>
             {t('Verwerfen')}
           </button>
         </div>
