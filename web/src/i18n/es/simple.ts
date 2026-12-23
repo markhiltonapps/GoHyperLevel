@@ -166,4 +166,8 @@ export default {
   "Einstellungen verlassen": "Salir de ajustes",
   "Einstellung suchen …": "Buscar ajuste …",
   "Wie leicht dich Kunden bei Google finden – mit Karten-Raster": "Lo fácil que te encuentran en Google, con cuadrícula en el mapa",
+  "Kurzes Menü: die wichtigsten Bereiche, alles andere unter „Mehr“.": "Menú corto: las áreas principales, todo lo demás en “Más”.",
+  "Volles Menü: alle Bereiche im Menü, dazu die Profi-Felder.": "Menú completo: todas las áreas en el menú y los campos avanzados.",
+  "Alle Bereiche zeigen": "Mostrar todas las áreas",
+  "{n} Bereiche sind ausgeblendet – in beiden Modi.": {"one": "{n} área está oculta – en ambos modos.", "other": "{n} áreas están ocultas – en ambos modos."},
 } satisfies Catalog;

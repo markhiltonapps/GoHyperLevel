@@ -10,3 +10,4 @@
   .md-wrap.md-full-list .md-list > .row:not(.card) { flex-wrap: wrap; overflow-x: visible; }
   .md-wrap.md-full-list .md-list > .row:not(.card) > .grow { flex: 1 1 200px; }
 }
+.sl-pin.on { color: var(--brand-text, var(--brand)); }

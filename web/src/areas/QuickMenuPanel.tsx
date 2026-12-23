@@ -61,6 +61,20 @@ export function QuickMenu({ onClose, anchor }: { onClose: () => void; anchor?: D
           {seg(t('Einfach'), simple, () => setMode(false), !!look.locks.modules)}
           {seg(t('Profi'), !simple, () => setMode(true), !!look.locks.modules)}
         </div>
+        <span className="qm-note">
+          {simple ? t('Kurzes Menü: die wichtigsten Bereiche, alles andere unter „Mehr“.') : t('Volles Menü: alle Bereiche im Menü, dazu die Profi-Felder.')}
+        </span>
+        {/* Hidden areas (Darstellung → sichtbare Bereiche, e.g. from a starter profile) stay out of the menu in both modes. */}
+        {look.prefs.hidden.length > 0 && (
+          <span className="qm-note qm-hidden">
+            {t.plural(look.prefs.hidden.length, { one: '{n} Bereich ist ausgeblendet – in beiden Modi.', other: '{n} Bereiche sind ausgeblendet – in beiden Modi.' })}{' '}
+            {!look.locks.modules && (
+              <button type="button" className="link-btn" onClick={() => void update({ hidden: [] })}>
+                {t('Alle Bereiche zeigen')}
+              </button>
+            )}
+          </span>
+        )}
       </div>
       <div className="qm-row">
         <span className="qm-label">{t('Design')}</span>

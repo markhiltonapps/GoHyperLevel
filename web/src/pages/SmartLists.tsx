@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, d, dt } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
-import { act, confirmAsk, Field, Input, Modal, Select, useLoad } from '../ui';
+import { act, confirmAsk, Field, Input, Modal, Select, useLoad, useSearch } from '../ui';
+import { isFav, toggleFav, useFavs } from '../nav';
+import { useSession } from '../session';
 import { ColumnsModal, type ListField } from './ListKit';
 import './smart-lists.css';
 
@@ -130,11 +132,33 @@ export function SmartListBar({ active, base, current, onApply }: { active: strin
   const all = lists.data ?? [];
   const cur = all.find((l) => l.id === active);
   const dirty = cur ? !same(cur, current) : !same(base, current);
+  // A list pinned to the menu opens as `contacts?list=<id>`; choosing a list here keeps the address in step.
+  const uid = useSession().user.id;
+  useFavs();
+  const want = new URLSearchParams(useSearch()).get('list') ?? '';
+  useEffect(() => {
+    if (!want || want === active || !lists.data) return;
+    const l = lists.data.find((x) => x.id === want);
+    if (l) onApply(l);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [want, lists.data]);
+  const choose = (l: SmartList | null) => {
+    const u = new URL(location.href);
+    if (l) u.searchParams.set('list', l.id);
+    else u.searchParams.delete('list');
+    if (u.href !== location.href) {
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      window.dispatchEvent(new Event('pghl:nav'));
+    }
+    onApply(l);
+  };
+  const favPath = cur ? `contacts?list=${cur.id}` : '';
+  const pinned = !!cur && isFav(uid, favPath);
   const chip = (l: SmartList | null) => {
     const on = (l?.id ?? '') === active;
     return (
       <span key={l?.id ?? 'all'} className={`chip sl-tab${on ? ' on' : ''}`} role="presentation">
-        <button type="button" role="tab" aria-selected={on} className="sl-tab-btn" onClick={() => onApply(l)} title={l ? (l.visibility === 'private' ? t('Nur für dich sichtbar') : l.owner_name ? t('Fürs Team · von {name}', { name: l.owner_name }) : t('Fürs Team')) : undefined}>
+        <button type="button" role="tab" aria-selected={on} className="sl-tab-btn" onClick={() => choose(l)} title={l ? (l.visibility === 'private' ? t('Nur für dich sichtbar') : l.owner_name ? t('Fürs Team · von {name}', { name: l.owner_name }) : t('Fürs Team')) : undefined}>
           {l?.visibility === 'private' && <Icon name="lock" size={12} />} {l ? l.name : t('Alle Kontakte')}
         </button>
       </span>
@@ -144,6 +168,16 @@ export function SmartListBar({ active, base, current, onApply }: { active: strin
     <div className="views-bar sl-tabs" role="tablist" aria-label={t('Smart Lists')} data-tour="contacts-smart-lists" style={{ marginBottom: 10 }}>
       {chip(null)}
       {all.map((l) => chip(l))}
+      {cur && (
+        <button
+          className={`btn small ghost sl-pin${pinned ? ' on' : ''}`}
+          aria-pressed={pinned}
+          title={pinned ? t('Aus dem Menü nehmen') : t('Diese Liste links im Menü anheften')}
+          onClick={() => toggleFav(uid, { path: favPath, label: cur.name, icon: 'contacts' })}
+        >
+          <Icon name="star" size={13} /> {pinned ? t('Im Menü') : t('Im Menü anheften')}
+        </button>
+      )}
       {dirty && cur?.can_edit && (
         <button className="btn small secondary" onClick={() => act(() => api.patch(`/api/smart-lists/${cur.id}`, current), t('Smart List gespeichert')).then(lists.reload)}>
           {t('Änderungen speichern')}

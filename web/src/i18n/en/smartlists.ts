@@ -34,4 +34,8 @@ export default {
   'Smart List „{name}“ löschen?': 'Delete smart list “{name}”?',
   Gelöscht: 'Deleted',
   Löschen: 'Delete',
+  "Aus dem Menü nehmen": "Remove from the menu",
+  "Diese Liste links im Menü anheften": "Pin this list to the left menu",
+  "Im Menü": "In the menu",
+  "Im Menü anheften": "Pin to menu",
 } satisfies Catalog;

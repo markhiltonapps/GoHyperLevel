@@ -106,6 +106,11 @@ and the web app; the web side lives in `web/src/areas/`.
   page, deep links included) pins it at the top of the sidebar, in every menu mode; × next to a favourite removes it. Saved with the
   login (`GET|PUT /api/me/nav-favs`, up to 12), so they follow the person to every computer and browser; the browser keeps a copy
   (`localStorage`), and favourites kept only there so far are saved to the login the first time the app opens.
+- **Einfach / Profi in the quick menu** (behind the logo) – one line says what the open mode does; when areas are hidden
+  (Darstellung → sichtbare Bereiche, e.g. from a starter profile) it says how many, since they stay out of the menu in
+  both modes, with *Alle Bereiche zeigen* (clears `hidden`; not offered when the agency locked the modules).
+- **Smart lists in the menu** – *Im Menü anheften* next to an open smart list on Kontakte pins it as a favourite
+  (`contacts?list=<id>`); the address follows the chosen list, and opening it from the menu opens that list.
 - **Profi-Funktionen** – `PRO_FEATURES` names expert fields (invoice details, website pro tools, team inbox views, contact
   pro tools) that are hidden in Einfach-Modus until switched on; the preference is `pro`. Outside Einfach-Modus nothing is
   hidden.

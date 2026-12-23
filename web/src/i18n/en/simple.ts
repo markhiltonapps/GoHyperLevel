@@ -166,4 +166,8 @@ export default {
   "Einstellungen verlassen": "Leave settings",
   "Einstellung suchen …": "Search settings …",
   "Wie leicht dich Kunden bei Google finden – mit Karten-Raster": "How easily customers find you on Google – with a map grid",
+  "Kurzes Menü: die wichtigsten Bereiche, alles andere unter „Mehr“.": "Short menu: the main areas, everything else under “More”.",
+  "Volles Menü: alle Bereiche im Menü, dazu die Profi-Felder.": "Full menu: every area in the menu, plus the expert fields.",
+  "Alle Bereiche zeigen": "Show all areas",
+  "{n} Bereiche sind ausgeblendet – in beiden Modi.": {"one": "{n} area is hidden – in both modes.", "other": "{n} areas are hidden – in both modes."},
 } satisfies Catalog;

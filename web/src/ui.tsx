@@ -35,6 +35,21 @@ export function useRoute(): string[] {
   return path.replace(new RegExp(`^${BASE}/?`), '').split('/').filter(Boolean);
 }
 
+/** The address's `?…` part, kept fresh when the app navigates (a favourite such as `contacts?list=…`). */
+export function useSearch(): string {
+  const [search, setSearch] = useState(typeof location !== 'undefined' ? location.search : '');
+  useEffect(() => {
+    const on = () => setSearch(location.search);
+    window.addEventListener('popstate', on);
+    window.addEventListener('pghl:nav', on);
+    return () => {
+      window.removeEventListener('popstate', on);
+      window.removeEventListener('pghl:nav', on);
+    };
+  }, []);
+  return search;
+}
+
 export function Link({ to, children, className, tour, label }: { to: string; children: ReactNode; className?: string; tour?: string; label?: string }) {
   const href = to.startsWith('/') ? to : `${BASE}/${to}`;
   return (

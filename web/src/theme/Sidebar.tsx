@@ -11,7 +11,7 @@ import { useT } from '../i18n';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { peersByRoute, usePresence } from '../presence/store';
 import type { Session } from '../session';
-import { BASE, act, navigate, usePrivacy } from '../ui';
+import { BASE, act, navigate, usePrivacy, useSearch } from '../ui';
 import { useSizeClass } from '../ios/viewport';
 import { luminance } from './color';
 import { modeTokens } from './css';
@@ -203,6 +203,9 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   // Favoriten (☆ in Ctrl+K): pages the person pinned, at the top – only those they may still open
   const rootOf = (path: string) => path.split(/[/?]/)[0];
   const here = route.join('/');
+  // a pinned smart list (`contacts?list=…`) is the open page only while that list is open
+  const hereFull = `${here}${useSearch()}`;
+  const isHere = (path: string) => (path.includes('?') ? hereFull === path : here === path);
   const favs = useFavs().filter((f) => {
     const r = rootOf(f.path);
     return r === 'agency' ? session.user.role === 'admin' : entries.some((n) => n[0] === r);
@@ -311,9 +314,9 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
         {favs.length > 0 && (
           <div className="nav-favs" data-tour="nav-favs">
             {heading(FAV_KEY, t('Favoriten'))}
-            {favs.filter((f) => !isClosed(FAV_KEY) || here === f.path).map((f) => (
+            {favs.filter((f) => !isClosed(FAV_KEY) || isHere(f.path)).map((f) => (
               <span key={`fav-${f.path}`} className="nav-item nav-fav">
-                <NavLink to={f.path} className={here === f.path ? 'on' : ''} dept={DEPT_OF_ROUTE[rootOf(f.path)]} label={rail ? f.label : undefined} {...tipFor(f.label)}>
+                <NavLink to={f.path} className={isHere(f.path) ? 'on' : ''} dept={DEPT_OF_ROUTE[rootOf(f.path)]} label={rail ? f.label : undefined} {...tipFor(f.label)}>
                   <Icon name={f.icon} size={18} />
                   <span className="nav-label">{f.label}</span>
                 </NavLink>

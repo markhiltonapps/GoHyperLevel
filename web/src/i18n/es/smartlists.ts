@@ -34,4 +34,8 @@ export default {
   'Smart List „{name}“ löschen?': '¿Eliminar la lista inteligente “{name}”?',
   Gelöscht: 'Eliminado',
   Löschen: 'Eliminar',
+  "Aus dem Menü nehmen": "Quitar del menú",
+  "Diese Liste links im Menü anheften": "Fijar esta lista en el menú izquierdo",
+  "Im Menü": "En el menú",
+  "Im Menü anheften": "Fijar en el menú",
 } satisfies Catalog;
