@@ -333,13 +333,13 @@ export function Contacts() {
                     <input type="checkbox" checked={sel.includes(c.id)} onChange={(e) => setSel(e.target.checked ? [...sel, c.id] : sel.filter((x) => x !== c.id))} aria-label={t('Wählen')} />
                   </td>
                   <td className="card-main">
-                    <strong>{name(c)}</strong> {c.dnd ? <Badge tone="red">DND</Badge> : null}
+                    <strong className="pii">{name(c)}</strong> {c.dnd ? <Badge tone="red">DND</Badge> : null}
                     {c.company && <div className="muted small">{c.company}</div>}
                     {/* only shown in the narrow list next to an open contact (web/src/ios/ios.css) */}
-                    {c.email && <div className="muted small md-sub">{c.email}</div>}
+                    {c.email && <div className="muted small md-sub pii">{c.email}</div>}
                   </td>
-                  {col('email') && <td className="card-plain">{c.email}</td>}
-                  {col('phone') && <td className="card-plain">{c.phone}</td>}
+                  {col('email') && <td className="card-plain pii">{c.email}</td>}
+                  {col('phone') && <td className="card-plain pii">{c.phone}</td>}
                   {col('tags') && (
                     <td className="card-plain">
                       <TagChips tags={c.tags} max={4} />
@@ -520,7 +520,7 @@ export function ContactDetail({ id }: { id: string }) {
 
   return (
     <>
-      <PageHead title={c.name} sub={t('Angelegt {date} · Quelle: {source}', { date: dt(c.created_at), source: c.source || '–' })}>
+      <PageHead title={c.name} titleClass="pii" sub={t('Angelegt {date} · Quelle: {source}', { date: dt(c.created_at), source: c.source || '–' })}>
         <Link to="contacts" className="btn secondary">
           ← {t('Kontakte')}
         </Link>

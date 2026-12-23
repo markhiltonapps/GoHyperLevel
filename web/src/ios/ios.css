@@ -119,7 +119,9 @@ html[data-keyboard='open'] .modal { max-height: calc(var(--vv-h, 100dvh) - 16px)
   /* one row: menu, search, notifications, a running timer and "⋯"; the other tools only after "⋯" (main.tsx → topMore) */
   :root .topbar .top-more { display: inline-flex; order: 1; }
   :root .topbar .pm-bell, :root .topbar .pm-chip { order: 1; }
-  :root .topbar:not(.top-open) > :not(.menu-btn):not(.search):not(.top-more):not(.pm-bell):not(.pm-chip) { display: none; }
+  .topbar .priv-chip { order: 1; }
+  .topbar .priv-txt { display: none; }
+  :root .topbar:not(.top-open) > :not(.menu-btn):not(.search):not(.top-more):not(.pm-bell):not(.pm-chip):not(.priv-chip) { display: none; }
   :root .topbar:not(.top-open)::after { display: none; }
   /* a conversation fills the screen like in Messages: no header above it, "‹ Liste" and the bar below get you out */
   :root .main:has(.inbox.has-sel) > .topbar, :root .page-head:has(+ .inbox.has-sel) { display: none; }

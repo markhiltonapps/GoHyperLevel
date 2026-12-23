@@ -1,5 +1,6 @@
 import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { EyeOff } from 'lucide-react';
 import { serverText, useT } from './i18n';
 import { LearnLink } from './tour/learn';
 
@@ -309,6 +310,54 @@ export function Check({ checked, onChange, label, tour, aria }: { checked: boole
   );
 }
 
+// --- privacy screen: blur customer data (names, emails, phones, amounts) for demos and screen sharing ---------------------
+// Per browser, not per login: it is about who can see this screen. CSS in styles.css ([data-privacy] … .pii).
+const PRIVACY_KEY = 'pghl.privacy';
+function readPrivacy() {
+  try {
+    return localStorage.getItem(PRIVACY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function applyPrivacy(on: boolean) {
+  if (typeof document === 'undefined') return;
+  if (on) document.documentElement.dataset.privacy = '1';
+  else delete document.documentElement.dataset.privacy;
+}
+applyPrivacy(readPrivacy());
+export function setPrivacy(on: boolean) {
+  try {
+    if (on) localStorage.setItem(PRIVACY_KEY, '1');
+    else localStorage.removeItem(PRIVACY_KEY);
+  } catch {
+    /* private mode: still applies until reload */
+  }
+  applyPrivacy(on);
+  window.dispatchEvent(new Event('pghl:privacy'));
+}
+export function usePrivacy(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(readPrivacy);
+  useEffect(() => {
+    const sync = () => setOn(document.documentElement.dataset.privacy === '1');
+    window.addEventListener('pghl:privacy', sync);
+    return () => window.removeEventListener('pghl:privacy', sync);
+  }, []);
+  return [on, setPrivacy];
+}
+
+/** Top bar badge while customer data is hidden – a click shows it again, so nobody forgets the switch is on. */
+export function PrivacyChip() {
+  const t = useT('core');
+  const [on, set] = usePrivacy();
+  if (!on) return null;
+  return (
+    <button type="button" className="priv-chip" onClick={() => set(false)} title={t('Kundendaten wieder zeigen')} data-tour="privacy-chip">
+      <EyeOff size={14} /> <span className="priv-txt">{t('Kundendaten verborgen')}</span>
+    </button>
+  );
+}
+
 /** `wrap`: long tab rows (Settings, Agency) break onto more lines instead of scrolling sideways, so every tab – and the open one – stays visible. */
 export function Tabs({ tabs, value, onChange, wrap }: { tabs: [string, string][]; value: string; onChange: (v: string) => void; wrap?: boolean }) {
   const t = useT('core');
@@ -466,7 +515,7 @@ const dropNewParam = () => {
  * else goes into "⋯", on wider screens what does not fit into three buttons – destructive actions (`.danger`) always
  * do, they never sit in a header (docs/ui-patterns.md).
  */
-export function PageHead({ title, children, sub }: { title: string; children?: ReactNode; sub?: ReactNode }) {
+export function PageHead({ title, children, sub, titleClass }: { title: string; children?: ReactNode; sub?: ReactNode; titleClass?: string }) {
   const phone = usePhone();
   const ref = useRef<HTMLDivElement>(null);
   const items = flatChildren(children);
@@ -500,7 +549,7 @@ export function PageHead({ title, children, sub }: { title: string; children?: R
   return (
     <div className="page-head" data-tour="page-head" ref={ref}>
       <div data-tour="page-title">
-        <h1>{title}</h1>
+        <h1 className={titleClass}>{title}</h1>
         {sub && <p className="muted">{sub}</p>}
       </div>
       {/* a short tab row below the head moves in here on wide screens (Tabs) */}

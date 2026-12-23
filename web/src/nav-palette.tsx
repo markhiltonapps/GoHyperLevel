@@ -4,7 +4,7 @@ import { api } from './api';
 import { Icon, type IconName } from './icons';
 import { can, useSession } from './session';
 import { useT } from './i18n';
-import { navigate, useFocusLayer, useRoute } from './ui';
+import { navigate, setPrivacy, useFocusLayer, usePrivacy, useRoute } from './ui';
 import { useCompanion } from './companion/store';
 import { AREA_KEYWORDS } from './areas/info';
 import { SETTINGS_KEYWORDS } from './areas/settings-nav';
@@ -64,6 +64,7 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
   const open = useOpenProject();
   const favs = useFavs();
   const { name: assistant } = useCompanion();
+  const [privacy] = usePrivacy();
   const [q, setQ] = useState('');
   const [docs, setDocs] = useState<any[]>([]);
   useEffect(() => {
@@ -107,6 +108,7 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
     for (const o of found?.opportunities ?? []) out.push({ key: `o${o.id}`, label: o.name, hint: t('Deal'), icon: 'deal', rank: 4, run: () => navigate(`opportunities?pipeline=${o.pipeline_id}`) });
     // Rückgängig: my history of changes and the trash (undo/Undo.tsx, pages/Trash.tsx).
     out.push({ key: 'verlauf', label: t('Verlauf – meine letzten Änderungen'), hint: t('Rückgängig machen'), icon: 'history', rank: 5, run: () => window.dispatchEvent(new Event('pghl:verlauf')) });
+    out.push({ key: 'privacy', label: privacy ? t('Kundendaten wieder zeigen') : t('Kundendaten verbergen (Bildschirm teilen)'), hint: t('Datenschutz'), icon: privacy ? 'eye' : 'eyeOff', rank: 5, run: () => setPrivacy(!privacy) });
     out.push({ key: 'papierkorb', label: t('Papierkorb'), hint: t('Gelöschtes wiederherstellen'), icon: 'trash', rank: 5, run: () => navigate('trash') });
     out.push({ key: 'focus', label: t('Fokus-Modus mit {name}', { name: assistant }), hint: 'Alt+J', icon: 'goal', rank: 5, run: () => navigate('focus') });
     if (here && hereLabel) {
@@ -130,7 +132,7 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
       ] as [string, string, IconName][])
         out.push({ key: `a${page}`, label: t(label), hint: t('Agentur'), icon, rank: 5, run: () => navigate(`agency/${page}`) });
     return out;
-  }, [projects, nav, session, docs, t, favs, found, assistant, here, hereLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [projects, nav, session, docs, t, favs, found, assistant, here, hereLabel, privacy]); // eslint-disable-line react-hooks/exhaustive-deps
   const term = q.trim();
   const list = useMemo(() => {
     if (!term) {
@@ -188,8 +190,8 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
             return (
               <div key={c.key} id={`palette-opt-${i}`} role="option" aria-selected={i === keys.sel} className={`palette-row${i === keys.sel ? ' sel' : ''}`} onMouseEnter={() => keys.setSel(i)} onClick={() => pick(i)}>
                 {c.icon === 'status' ? <StatusDot status={c.status!} /> : <Icon name={c.icon} />}
-                <span className="grow">{c.label}</span>
-                <span className="muted small">{c.hint}</span>
+                <span className={c.key.startsWith('k') ? 'grow pii' : 'grow'}>{c.label}</span>
+                <span className={c.key.startsWith('k') ? 'muted small pii' : 'muted small'}>{c.hint}</span>
                 {c.fav && (
                   <button
                     type="button"

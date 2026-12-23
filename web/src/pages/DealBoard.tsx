@@ -151,12 +151,12 @@ export function DealCard({ o, pipeline, onOpen, onMove }: { o: any; pipeline: an
   const close = closeInfo(o);
   return (
     <div className="kcard" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', o.id)} {...pressable(() => (publishSelection({ contactId: o.contact_id }), onOpen(o)))}>
-      <div>{o.name}</div>
+      <div className="pii">{o.name}</div>
       <div className="row" style={{ justifyContent: 'space-between', marginTop: 4 }}>
-        <span className="v">{amount(o.value, o.currency)}</span>
+        <span className="v pii">{amount(o.value, o.currency)}</span>
         {o.status !== 'open' && <Badge tone={o.status === 'won' ? 'green' : 'red'}>{LOST_TEXT[o.status] ? t(LOST_TEXT[o.status]) : o.status}</Badge>}
       </div>
-      <div className="muted small">{o.email || o.phone}</div>
+      <div className="muted small pii">{o.email || o.phone}</div>
       {o.status === 'open' && <DealSmartChips dealId={o.id} pipelineId={pipeline.id} />}
       {o.contact_tags?.length > 0 && (
         <div className="deal-tags">

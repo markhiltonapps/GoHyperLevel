@@ -83,6 +83,11 @@ and the web app; the web side lives in `web/src/areas/`.
   grouped and searchable, replace the app menu, and *Einstellungen verlassen* goes back to the last page outside the settings
   (`SettingsMenu` in `web/src/areas/SettingsTabs.tsx`; the sidebar offers the `#side-takeover` slot). In the narrow rail and
   on phones the settings keep their tab row. From 1100 px the page frame is a little tighter (headings, table rows, menu).
+- **Hide customer data** – the eye button next to the language switch at the bottom of the menu (also in Strg/⌘+K) blurs
+  customer names, emails, phone numbers and amounts for demos and screen sharing; the app keeps working. It is saved per
+  browser (`setPrivacy` in `web/src/ui.tsx`, `<html data-privacy="1">`), and a *Customer data hidden* badge in the top bar
+  shows it is on and turns it off with one click. Pages mark such text with the class `pii`; `mailto:`/`tel:` links, email and
+  phone fields and the inbox are covered without it.
 - **Phones** – the top bar is one row (menu, search, notifications, a running timer, "⋯"; the other tools open behind "⋯").
   Lists can fold their filters behind one *Filter (n)* button (`FilterFold`) and show rows as cards: a table with the class
   `cards` and `useCardLabels` (`web/src/areas/fields.tsx`) – Kontakte and Rechnungen do.

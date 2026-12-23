@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './theme/theme.css';
 import { api, currentLocation, name, setCurrencies, setLocation } from './api';
-import { BASE, ConfirmHost, Toasts, navigate, useFocusLayer, useRoute } from './ui';
+import { BASE, ConfirmHost, PrivacyChip, Toasts, navigate, useFocusLayer, useRoute } from './ui';
 // UI language (docs/translating.md): German texts are the message ids; the English catalogs are chunks of their own.
 import { useLocale, useT, type TFn } from './i18n';
 import { startSignedIn, startSignedOut } from './i18n/session';
@@ -506,6 +506,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
             <FeedbackButton />
             <HelpButton />
           </Deferred>
+          <PrivacyChip />
           <button type="button" className="btn secondary small top-more" onClick={() => setTopMore(!topMore)} aria-expanded={topMore} aria-label={topMore ? t('Werkzeuge ausblenden') : t('Weitere Werkzeuge')}>
             <MoreHorizontal size={18} />
           </button>

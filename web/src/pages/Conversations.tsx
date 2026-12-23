@@ -207,7 +207,7 @@ export function Conversations({ initial }: { initial?: string }) {
                 <button className="btn small secondary inbox-back" onClick={() => setSel('')} aria-label={t('Zurück zur Liste')}>
                   ‹ {t('Liste')}
                 </button>
-                <div className="grow">
+                <div className="grow pii">
                   <Link to={`contacts/${thread.data.contact.id}`}>
                     <strong>{name(thread.data.contact)}</strong>
                   </Link>

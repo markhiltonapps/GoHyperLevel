@@ -230,4 +230,7 @@ export default {
   Bibliothek: "Library",
   "Werkzeuge ausblenden": "Hide tools",
   "Weitere Werkzeuge": "More tools",
+  "Kundendaten wieder zeigen": "Show customer data again",
+  "Kundendaten verbergen (Bildschirm teilen)": "Hide customer data (screen sharing)",
+  "Datenschutz": "Privacy",
 } satisfies Catalog;

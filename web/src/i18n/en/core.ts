@@ -226,4 +226,6 @@ export default {
   "inaktiv": "Inactive",
   "Bereich": "Section",
   "Bitte wählen …": "Please choose …",
+  "Kundendaten wieder zeigen": "Show customer data again",
+  "Kundendaten verborgen": "Customer data hidden",
 } satisfies Catalog;

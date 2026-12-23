@@ -11,7 +11,7 @@ import { useT } from '../i18n';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { peersByRoute, usePresence } from '../presence/store';
 import type { Session } from '../session';
-import { BASE, act, navigate } from '../ui';
+import { BASE, act, navigate, usePrivacy } from '../ui';
 import { useSizeClass } from '../ios/viewport';
 import { luminance } from './color';
 import { modeTokens } from './css';
@@ -184,6 +184,8 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   const split = useNavSplit(entries.filter((n) => n[0] !== 'group' && isShown(n[0])).map((n) => n[0]), cur);
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [cur]);
+  const [privacy, setPrivacy] = usePrivacy();
+  const privacyLabel = privacy ? t('Kundendaten wieder zeigen') : t('Kundendaten verbergen (Bildschirm teilen)');
   // tell a page that wants to take the menu over that the slot appeared or went away (rail toggled, window narrowed)
   const takeoverRef = useRef<HTMLDivElement>(null);
   const hasTakeover = !rail && wide;
@@ -456,6 +458,9 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
               <Icon name="palette" size={17} />
             </button>
             <LanguageMenu tip={tipFor} />
+            <button className={`side-iconbtn${privacy ? ' on' : ''}`} onClick={() => setPrivacy(!privacy)} aria-pressed={privacy} aria-label={privacyLabel} {...tipFor(privacyLabel)}>
+              <Icon name={privacy ? 'eyeOff' : 'eye'} size={17} />
+            </button>
             <button className="side-iconbtn" onClick={() => void logout()} aria-label={t('Abmelden')} {...tipFor(t('Abmelden'))}>
               <Icon name="logout" size={17} />
             </button>
@@ -467,6 +472,9 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
                 {session.user.name}
               </span>
               <LanguageMenu />
+              <button className={`side-iconbtn${privacy ? ' on' : ''}`} onClick={() => setPrivacy(!privacy)} aria-pressed={privacy} aria-label={privacyLabel} title={privacyLabel} data-tour="privacy-toggle">
+                <Icon name={privacy ? 'eyeOff' : 'eye'} size={17} />
+              </button>
               <button className="side-iconbtn" onClick={() => navigate('settings/appearance')} aria-label={t('Darstellung anpassen')} title={t('Darstellung anpassen')} data-tour="nav-appearance">
                 <Icon name="palette" size={17} />
               </button>

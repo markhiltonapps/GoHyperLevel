@@ -84,8 +84,8 @@ export function Invoices() {
                       </div>
                     )}
                   </td>
-                  <td>{i.contact_id ? name(i) : '–'}</td>
-                  <td>
+                  <td className="pii">{i.contact_id ? name(i) : '–'}</td>
+                  <td className="pii">
                     {money(i.total_cents, i.currency)}
                     {i.state === 'partially_paid' && <div className="muted small">{t('offen {amount}', { amount: money(i.open_cents, i.currency) })}</div>}
                   </td>

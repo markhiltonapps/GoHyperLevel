@@ -226,4 +226,6 @@ export default {
   "inaktiv": "Inactivo",
   "Bereich": "Sección",
   "Bitte wählen …": "Elige …",
+  "Kundendaten wieder zeigen": "Volver a mostrar datos de clientes",
+  "Kundendaten verborgen": "Datos de clientes ocultos",
 } satisfies Catalog;

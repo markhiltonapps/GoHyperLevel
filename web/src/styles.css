@@ -2368,3 +2368,12 @@ html.dragging iframe { pointer-events: none; }
   border: 2px dashed var(--accent, #2563eb); border-radius: 12px; background: color-mix(in srgb, var(--accent, #2563eb) 8%, var(--bg, #f4f6fa));
   color: var(--accent, #2563eb); font-weight: 600; font-size: 16px; pointer-events: none; min-height: 160px;
 }
+
+/* Privacy screen (setPrivacy in ui.tsx): customer names, emails, phones and amounts are blurred, the app still works.
+   Pages mark such text with .pii; links and fields that always hold contact data are covered here too. */
+:root[data-privacy='1'] :is(.pii, .inbox .conv-name, .inbox .prev, .inbox .bubble, a[href^="mailto:"], a[href^="tel:"], input[type='email']:not(:focus), input[type='tel']:not(:focus)) { filter: blur(6px); user-select: none; }
+:root[data-privacy='1'] .pii:is(td, div, span, strong, h1) { transition: none; }
+:root[data-privacy='1'] textarea::placeholder { color: transparent; } /* "Message to jane@…" */
+.priv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand-text, var(--brand)); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+@media print { :root[data-privacy='1'] .pii { filter: blur(6px); } }
+.side-iconbtn.on { color: var(--brand); background: color-mix(in srgb, var(--brand) 18%, transparent); }
