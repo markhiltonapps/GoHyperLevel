@@ -1,5 +1,7 @@
+import { activityEn } from '../i18n/activity-en.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { Readable } from 'node:stream';
-import type { Module } from '../core/app.js';
+import type { App, Module } from '../core/app.js';
 import { gzipStream } from '../core/compress.js';
 import { parseCsv, guessContactField, toCsv } from '../core/csv.js';
 import { parseJson, parseRows } from '../core/db.js';
@@ -21,6 +23,12 @@ import {
 } from '../services/contacts.js';
 import { unsubscribeToken } from '../services/messaging.js';
 import { contactScopeClause, maskRow, resolve, scopeClause } from '../services/record-access.js';
+
+/** Timeline entries in the sub-account's language (call entries in English on an English sub-account). */
+export function timelineLang<T extends { summary?: string }>(app: App, locationId: string, rows: T[]): T[] {
+  if (contentLang(app, locationId) !== 'en') return rows;
+  return rows.map((r) => (typeof r.summary === 'string' ? { ...r, summary: activityEn(r.summary) } : r));
+}
 
 export const contactsModule: Module = {
   name: 'contacts',
@@ -193,7 +201,7 @@ export const contactsModule: Module = {
         name: contactName(c),
         notes: db.all('SELECT n.*, u.name AS user_name FROM notes n LEFT JOIN users u ON u.id = n.user_id WHERE n.contact_id = ? ORDER BY n.created_at DESC', c.id),
         tasks: db.all('SELECT * FROM tasks WHERE contact_id = ? ORDER BY done, due_at', c.id),
-        activities: parseRows(db.all('SELECT * FROM activities WHERE contact_id = ? ORDER BY created_at DESC LIMIT 100', c.id), ['data']),
+        activities: timelineLang(app, ctx.locationId, parseRows(db.all('SELECT * FROM activities WHERE contact_id = ? ORDER BY created_at DESC LIMIT 100', c.id), ['data'])),
       };
     });
 
@@ -365,7 +373,7 @@ export const contactsModule: Module = {
     router.get('/api/activities', 'location', (ctx) => {
       // A person with a limited view sees the activity of the contacts they may open.
       const scope = contactScopeClause(resolve(app, ctx), 'a.contact_id');
-      return parseRows(
+      return timelineLang(app, ctx.locationId, parseRows(
         db.all(
           `SELECT a.*, c.first_name, c.last_name, c.email FROM activities a LEFT JOIN contacts c ON c.id = a.contact_id
            WHERE a.location_id = ?${scope ? ` AND ${scope.sql}` : ''} ORDER BY a.created_at DESC LIMIT ?`,
@@ -374,7 +382,7 @@ export const contactsModule: Module = {
           clampLimit(ctx.query.get('limit'), 50, 200),
         ),
         ['data'],
-      );
+      ));
     });
 
     // --- one-click unsubscribe (linked from every email) --------------------

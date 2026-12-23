@@ -1014,4 +1014,7 @@ export default {
   "Stimme am Telefon": "Voice on the phone",
   "männlich": "male",
   "weiblich": "female",
+  "Jeden Anruf mit KI-Zusammenfassung beim Kontakt festhalten": "Log every call with an AI summary on the contact",
+  "Anrufe aus der App und angenommene Anrufe werden aufgezeichnet (mit Ansage), danach transkribiert und zusammengefasst; Zusammenfassung, nächster Schritt und Aufgaben landen in der Chronik des Kontakts. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat, und deine Notizen.": "Calls from the app and answered calls are recorded (with an announcement), then transcribed and summarized; the summary, next step and to-dos go on the contact’s timeline. Without recording, the timeline only shows who called, when, for how long, and your notes.",
+  'Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), Art „Sprache zu Text“ (z. B. Google Gemini).': 'This still needs speech recognition: Settings → AI providers (BYOK), type “Speech to text” (e.g. Google Gemini).',
 } satisfies Catalog;

@@ -1,3 +1,4 @@
+import { Callout } from './CreatorKit';
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api, currentLocation, dt, name } from '../api';
@@ -295,6 +296,9 @@ export function TelephonySettings() {
   const tx = useT('calls');
   const session = useSession();
   const data = useLoad(() => api.get('/api/telephony/settings'), []);
+  // "Log every call with an AI summary" in one switch: recording both ways + the automatic call analysis (CallsIntel)
+  const intel = useLoad(() => api.get<{ settings: { auto_calls: boolean; timeline: boolean }; stt_ready: boolean; ai_problem?: string | null }>('/api/call-intel/settings'), []);
+  const [summaries, setSummaries] = useState<boolean | null>(null);
   const [s, setS] = useState<any>();
   const [nums, setNums] = useState<any[] | null>(null);
   const [busy, setBusy] = useState('');
@@ -314,6 +318,10 @@ export function TelephonySettings() {
     if (r) {
       data.setData(r);
       resetCallStatus();
+      if (summaries !== null && intel.data && summaries !== (intel.data.settings.auto_calls && intel.data.settings.timeline)) {
+        const i = await act(() => api.put<{ settings: { auto_calls: boolean; timeline: boolean } }>('/api/call-intel/settings', { auto_calls: summaries, ...(summaries ? { timeline: true } : {}) }));
+        if (i) intel.setData({ ...intel.data, settings: i.settings });
+      }
     }
     return r;
   };
@@ -462,6 +470,20 @@ export function TelephonySettings() {
           <Icon name="callOut" size={18} /> {tx('Aufzeichnung')}
         </h2>
         <p className="muted small">{tx('Gespräche nur aufzeichnen, wenn alle Beteiligten zugestimmt haben (§ 201 StGB, DSGVO). Aufnahmen bleiben bei Twilio und lassen sich in der Anrufliste löschen.')}</p>
+        {intel.data && (
+          <Callout tone="info" tour="tel-summaries">
+            <Check
+              checked={summaries ?? (s.record_outbound && s.record_inbound && intel.data.settings.auto_calls && intel.data.settings.timeline)}
+              onChange={(v) => {
+                setSummaries(v);
+                set(v ? { record_outbound: true, record_inbound: true, record_announce: true } : { record_outbound: false, record_inbound: false });
+              }}
+              label={tx('Jeden Anruf mit KI-Zusammenfassung beim Kontakt festhalten')}
+            />
+            <p className="muted small">{tx('Anrufe aus der App und angenommene Anrufe werden aufgezeichnet (mit Ansage), danach transkribiert und zusammengefasst; Zusammenfassung, nächster Schritt und Aufgaben landen in der Chronik des Kontakts. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat, und deine Notizen.')}</p>
+            {!intel.data.stt_ready && <p className="small"><b>{tx('Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), Art „Sprache zu Text“ (z. B. Google Gemini).')}</b></p>}
+          </Callout>
+        )}
         <Check checked={s.record_outbound} onChange={(v) => set({ record_outbound: v })} label={tx('Klick-Anrufe aufzeichnen')} />
         <Check checked={s.record_inbound} onChange={(v) => set({ record_inbound: v })} label={tx('Angenommene eingehende Anrufe aufzeichnen')} />
         {(s.record_inbound || s.record_outbound) && (

@@ -1,3 +1,4 @@
+import { contentLang } from '../i18n/content-lang.js';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { App, Module } from '../core/app.js';
@@ -199,7 +200,8 @@ export const callIntelModule: Module = {
     app.services.workflowTriggerFilters = { ...(app.services.workflowTriggerFilters ?? {}), 'call.analyzed': (c: any, d: any) => !c.sentiment || c.sentiment === d.sentiment };
 
     // --- settings -------------------------------------------------------------------------------------------------------
-    const settingsOf = (locationId: string): IntelSettings => ({ ...DEFAULT_INTEL, ...(parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data ?? {}) });
+    // the call language follows the sub-account's content language (English install → English) until it is chosen
+    const settingsOf = (locationId: string): IntelSettings => ({ ...DEFAULT_INTEL, language: contentLang(app, locationId), ...(parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data ?? {}) });
     const cleanSettings = (b: any, cur: IntelSettings, locationId: string): IntelSettings => {
       const s: IntelSettings = { ...cur };
       for (const k of ['auto_calls', 'auto_tasks', 'ai', 'timeline', 'channel_swap'] as const) if (b[k] !== undefined) s[k] = !!b[k];
@@ -423,7 +425,7 @@ export const callIntelModule: Module = {
     function effects(r: IntelRow, s: IntelSettings) {
       const fresh = row(r.location_id, r.id)!;
       const loc = app.location(r.location_id)!;
-      if (fresh.contact_id && s.timeline && fresh.summary) logActivity(app, r.location_id, fresh.contact_id, 'call.summary', `Gesprächsauswertung: ${fresh.title || 'Gespräch'} – ${fresh.summary.slice(0, 220)}`, { intelId: fresh.id, callId: fresh.call_id, sentiment: fresh.sentiment?.overall ?? '' });
+      if (fresh.contact_id && s.timeline && fresh.summary) logActivity(app, r.location_id, fresh.contact_id, 'call.summary', `Gesprächsauswertung: ${fresh.title || 'Gespräch'} – ${fresh.summary.slice(0, 1500)}${fresh.next_step ? `\n\nNächster Schritt: ${fresh.next_step.slice(0, 300)}` : ''}`, { intelId: fresh.id, callId: fresh.call_id, sentiment: fresh.sentiment?.overall ?? '' });
       if (s.auto_tasks) fresh.action_items.forEach((a, i) => a.owner === 'agent' && makeTask(fresh, i, loc.timezone));
       // The call log and the conversation show the summary where nothing else was transcribed.
       if (fresh.call_id && fresh.summary) {

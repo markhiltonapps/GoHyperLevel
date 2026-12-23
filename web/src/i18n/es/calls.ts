@@ -1014,4 +1014,7 @@ export default {
   "Stimme am Telefon": "Voz en el teléfono",
   "männlich": "masculina",
   "weiblich": "femenina",
+  "Jeden Anruf mit KI-Zusammenfassung beim Kontakt festhalten": "Registrar cada llamada con un resumen de IA en el contacto",
+  "Anrufe aus der App und angenommene Anrufe werden aufgezeichnet (mit Ansage), danach transkribiert und zusammengefasst; Zusammenfassung, nächster Schritt und Aufgaben landen in der Chronik des Kontakts. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat, und deine Notizen.": "Las llamadas desde la app y las llamadas atendidas se graban (con aviso), luego se transcriben y resumen; el resumen, el siguiente paso y las tareas van a la cronología del contacto. Sin grabación, la cronología solo muestra quién llamó, cuándo, cuánto duró y tus notas.",
+  'Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), Art „Sprache zu Text“ (z. B. Google Gemini).': 'Aún falta el reconocimiento de voz: Ajustes → Proveedores de IA (BYOK), tipo «Voz a texto» (p. ej. Google Gemini).',
 } satisfies Catalog;

@@ -15,6 +15,7 @@ Everything works per sub-account with the sub-account's own Twilio credentials, 
 - [Telephone menu (IVR)](#telephone-menu-ivr)
 - [Schedules and holidays](#schedules-and-holidays)
 - [Ring groups and queues](#ring-groups-and-queues)
+- [Call log on the contact](#call-log-on-the-contact)
 - [During a call: notes and hand-over](#during-a-call-notes-and-hand-over)
 - [Numbers, buying and release](#numbers-buying-and-release)
 - [Tracking numbers and dynamic number insertion](#tracking-numbers-and-dynamic-number-insertion)
@@ -68,6 +69,22 @@ A number leads to a menu via *Nummern → Nummer → Wohin führt ein Anruf?*. N
 - **Zahlen** per group: calls offered, answered, abandoned while waiting, average and longest wait, share answered within 20 s, answers per member.
 
 The queue is built from plain webhooks (a `<Dial>` attempt, a hold segment, a redirect back), not from Twilio Queues, so it needs no extra Twilio resource and works the same with the browser phone and with numbers.
+
+## Call log on the contact
+
+Every call you make from inside the app is logged on the customer's record (their timeline in **Contacts**), and so is every answered or missed call from a known number. You can also have an **AI summary** of each call written there.
+
+**Call a customer from their record:**
+
+1. Open **Contacts** and tap the customer (on a phone: **Contacts** in the bottom bar).
+2. Tap **Call** next to their phone number. With the browser phone switched on, the call runs in the browser or phone app; otherwise your own phone rings first and is then connected to the customer.
+3. While you talk, type notes into the call window if you like: they are saved with the call and on the contact.
+
+**What lands on the contact's timeline:** who called, when, incoming or outgoing and how long (for example *Outgoing call (04:05)*), missed calls and voicemails, your call notes, hand-overs – and, with the switch below, the **call summary** with the next step.
+
+**Turn on AI summaries (one switch):** *Settings → Telephony → Recording* → **Log every call with an AI summary on the contact**, then *Save*. That records calls from the app and answered incoming calls (callers hear a short recording notice first), transcribes them with your speech-to-text connection and writes *Call summary: … Next step: …* on the contact. Action items can become tasks in *Calls → Conversations*. Needs once: a speech-to-text provider under *Settings → AI providers (BYOK)* (Google Gemini is the cheapest). Without recording, the timeline still shows the call itself and your notes, but no summary – the AI can only summarize what was recorded. Recording laws differ by state and country: in "all-party consent" places everyone must agree, which the notice covers for most uses – check yours.
+
+The summary is written in the sub-account's language (an English install summarizes in English). Calls of the [AI phone agent](self-hosting.md#ai-phone-agent) are logged with their own summary (*AI call: …*) without this switch.
 
 ## During a call: notes and hand-over
 
