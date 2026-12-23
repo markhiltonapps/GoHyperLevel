@@ -607,4 +607,8 @@ export default {
   'Einstellungen & Hilfe': 'Settings & help',
   "Zeichen (quadratisch)": "Mark (square)",
   "eigene Mischung": "custom mix",
+  "Größe am Computer": "Size on a computer",
+  "Kompakt (80 %)": "Compact (80%)",
+  "Normal (100 %)": "Normal (100%)",
+  "Nur in diesem Browser. Handys und Tablets bleiben bei 100 %.": "This browser only. Phones and tablets stay at 100%.",
 } satisfies Catalog;

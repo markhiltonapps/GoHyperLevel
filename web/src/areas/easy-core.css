@@ -15,7 +15,7 @@
 
 /* Phones: one "Filter" button instead of a stack of dropdowns (FilterFold in fields.tsx), table rows as cards (useCardLabels). */
 .filter-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.filter-btn.on { border-color: var(--brand); color: var(--brand); }
+.filter-btn.on { border-color: var(--brand); color: var(--brand-text, var(--brand)); }
 .filter-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .filter-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .filter-panel > * { width: 100% !important; max-width: none; }

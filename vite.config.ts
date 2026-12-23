@@ -47,9 +47,21 @@ function manualChunks(id: string, { getModuleInfo }: { getModuleInfo: (id: strin
   return undefined;
 }
 
+/** The compact display on computers zooms <html> (web/public/theme-boot.js), and a zoomed page shrinks vh/vw with it:
+ * 100vh would end above the bottom of the window. Every viewport length is divided by the zoom (--uiz, 1 without). */
+const VIEWPORT_LEN = /(-?(?:\d+\.?\d*|\.\d+))((?:d|s|l)?v(?:h|w|min|max))\b/g;
+const viewportZoom = {
+  postcssPlugin: 'pghl-viewport-zoom',
+  Declaration(decl: { prop: string; value: string }) {
+    if (decl.prop.startsWith('--') || !/\dd?s?l?v(h|w|min|max)\b/.test(decl.value) || decl.value.includes('--uiz')) return;
+    decl.value = decl.value.replace(VIEWPORT_LEN, 'calc($1$2 / var(--uiz, 1))');
+  },
+};
+
 export default defineConfig({
   root: 'web',
   plugins: [react(), iosHeadPlugin()],
+  css: { postcss: { plugins: [viewportZoom] } },
   build: {
     outDir: '../dist-web',
     emptyOutDir: true,

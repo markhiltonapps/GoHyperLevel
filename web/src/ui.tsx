@@ -43,6 +43,7 @@ export function Link({ to, children, className, tour, label }: { to: string; chi
       className={className}
       data-tour={tour}
       aria-label={label}
+      title={label}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.button !== 0) return;
         e.preventDefault();

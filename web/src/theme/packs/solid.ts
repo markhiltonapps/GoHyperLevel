@@ -59,6 +59,8 @@ export const SOLID: PackDef = {
   products: `<path d="M12 2 3 6.5v.2l9 4.8 9-4.8v-.2L12 2Z" ${SOFT}/><path d="M3 9.2v8.3l8 4.4V13.7l-8-4.5Z"/><path d="m21 9.2-8 4.5v8.2l8-4.4V9.2Z" opacity=".8"/>`,
   affiliates: `<rect x="2.5" y="8" width="10" height="8" rx="4"/><rect x="11.5" y="8" width="10" height="8" rx="4" ${SOFT}/>`,
   reviews: '<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9 2.9-6Z"/>',
+  library: `<rect x="3" y="3" width="4.5" height="18" rx="1.2"/><rect x="9" y="3" width="4.5" height="18" rx="1.2" ${SOFT}/><path d="m15.2 4.6 3.9-1.1a1 1 0 0 1 1.2.7l3.6 13.5a1 1 0 0 1-.7 1.2l-3.9 1.1a1 1 0 0 1-1.2-.7L14.5 5.8a1 1 0 0 1 .7-1.2Z"/>`,
+  radar: `<path d="M12 2a10 10 0 1 0 10 10h-2.5A7.5 7.5 0 1 1 12 4.5V2Z" ${SOFT}/><path d="M12 6.5a5.5 5.5 0 1 0 5.5 5.5H15a3 3 0 1 1-3-3V6.5Z"/><circle cx="12" cy="12" r="1.6"/><path d="m12.7 11.3 6.4-6.4 1.4 1.4-6.4 6.4Z"/>`,
   star: '<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9 2.9-6Z"/>',
   bot: `<path ${HOLE} d="M12 2a1 1 0 0 1 1 1v1.5h4a3 3 0 0 1 3 3V15a3 3 0 0 1-3 3h-2.5L12 21l-2.5-3H7a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3h4V3a1 1 0 0 1 1-1Z M9 9.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z M15 9.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/>`,
   apps: `<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" ${SOFT}/><rect x="3" y="13" width="8" height="8" rx="2" ${SOFT}/><rect x="13" y="13" width="8" height="8" rx="2"/>`,

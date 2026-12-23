@@ -18,7 +18,8 @@ import { DealSmartChips } from './DealSmartTags';
 
 const MIN_W = 220;
 const MAX_W = 560;
-const DEF_W = 270;
+/** a laptop (under 1440 px wide) shows four stages side by side; wider screens keep the roomier columns */
+const defaultWidth = () => (typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerWidth < 1440 ? 236 : 270);
 interface BoardPrefs {
   collapsed: string[];
   widths: Record<string, number>;
@@ -66,7 +67,7 @@ export function DealBoard({ pipeline, list, onOpen, onMove }: { pipeline: any; l
       {pipeline.stages.map((s: any) => {
         const items = list.filter((o) => o.stage_id === s.id);
         const folded = prefs.collapsed.includes(s.id);
-        const width = prefs.widths[s.id] ?? DEF_W;
+        const width = prefs.widths[s.id] ?? defaultWidth();
         const style = { '--stage': s.color || 'var(--line)', ...(folded ? {} : { flexBasis: width, width }) } as CSSProperties;
         return (
           <div

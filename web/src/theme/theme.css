@@ -43,6 +43,12 @@ input:focus, select:focus, textarea:focus { outline-color: var(--brand-ring); }
 :root[data-font='small'] { --fs: 13px; --fs-small: 11px; }
 :root[data-font='large'] { --fs: 16px; --fs-small: 13.5px; }
 :root[data-font='xlarge'] { --fs: 17.5px; --fs-small: 15px; }
+/* desktops and laptops: "Normal" is 13 px, the way a big screen shows pages (styles.css "Compact desktop" tightens the
+   rest); "Small" steps down with it. Phones and tablets keep 14 px. */
+@media (min-width: 900px) {
+  :root:not([data-font]), :root[data-font='normal'] { --fs: 13px; --fs-small: 11.5px; }
+  :root[data-font='small'] { --fs: 12px; --fs-small: 10.5px; }
+}
 body { font-size: var(--fs); }
 .small { font-size: var(--fs-small); }
 h1 { font-size: calc(var(--fs) * 1.57); }

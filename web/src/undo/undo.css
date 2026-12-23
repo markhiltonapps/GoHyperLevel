@@ -68,6 +68,8 @@
 
 /* the top bar button */
 .undo-top-btn { min-height: 44px; min-width: 44px; justify-content: center; }
+/* with a mouse it matches the other icon buttons of the slim top bar (ios/ios.css) */
+@media (min-width: 900px) and (pointer: fine) { .topbar .undo-top-btn { min-height: 30px; min-width: 32px; } }
 @media (max-width: 900px) { .undo-top-label { display: none; } }
 /* On a phone the top bar is full: the Verlauf opens from the Papierkorb page, the command palette and every toast. */
 @media (max-width: 640px) { .undo-top-btn { display: none; } }

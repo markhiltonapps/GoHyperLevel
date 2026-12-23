@@ -607,4 +607,8 @@ export default {
   'Einstellungen & Hilfe': 'Configuración y ayuda',
   "Zeichen (quadratisch)": "Símbolo (cuadrado)",
   "eigene Mischung": "combinación propia",
+  "Größe am Computer": "Tamaño en el ordenador",
+  "Kompakt (80 %)": "Compacto (80 %)",
+  "Normal (100 %)": "Normal (100 %)",
+  "Nur in diesem Browser. Handys und Tablets bleiben bei 100 %.": "Solo en este navegador. Móviles y tabletas siguen al 100 %.",
 } satisfies Catalog;

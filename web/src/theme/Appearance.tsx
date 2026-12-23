@@ -286,6 +286,39 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
   );
 }
 
+/** web/public/theme-boot.js: the whole app at 80 % on computers (mouse or trackpad, 900 px and wider), per browser. */
+type UiScaleApi = { zoom(): number; pref(): 'compact' | 'normal'; set(v: 'compact' | 'normal'): void };
+const uiScaleApi = () => (window as unknown as { pghlUiScale?: UiScaleApi }).pghlUiScale;
+
+function UiScale() {
+  const tx = useT('admin');
+  const api = uiScaleApi();
+  const [pref, setPref] = useState(() => api?.pref() ?? 'compact');
+  if (!api) return null;
+  return (
+    <div>
+      <div className="small muted" style={{ marginBottom: 4 }}>
+        {tx('Größe am Computer')}
+      </div>
+      <Seg
+        label={tx('Größe am Computer')}
+        value={pref}
+        options={[
+          ['compact', tx('Kompakt (80 %)')],
+          ['normal', tx('Normal (100 %)')],
+        ]}
+        onChange={(v) => {
+          api.set(v);
+          setPref(v);
+        }}
+      />
+      <div className="small muted" style={{ marginTop: 4 }}>
+        {tx('Nur in diesem Browser. Handys und Tablets bleiben bei 100 %.')}
+      </div>
+    </div>
+  );
+}
+
 export function Appearance() {
   const tx = useT('admin');
   const look = useLook();
@@ -374,6 +407,7 @@ export function Appearance() {
               disabled={L.density}
             />
           </div>
+          <UiScale />
         </div>
       </Section>
 

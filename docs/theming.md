@@ -40,6 +40,12 @@ paint fast):
 - **Stil & Fenster**: one-click presets and fine-tuning of cards and windows, corners, shadows, borders, typeface,
   sidebar and top bar style and the app background (also an own picture) – see [Stil & Fenster](#stil--fenster).
 - **Density** (kompakt / normal / komfortabel) and **font size** (klein / normal / groß / sehr groß).
+- **Size on a computer** (*Größe am Computer*: compact 80 % / normal 100 %, per browser). On a computer (mouse or
+  trackpad, a window 900 px or wider) the whole app is drawn at 80 % by default, the way a browser zoomed to 80 % looks,
+  so a laptop at 100 % shows as much as a big screen. Phones, tablets and touch screens stay at 100 %. The boot script
+  (`web/public/theme-boot.js`) sets `zoom` on `<html>` before the first paint and gives positions back in page pixels
+  (element rectangles, mouse and touch coordinates, the window size), so menus, drag & drop and drawing stay where they
+  belong; the build divides `vh`/`vw` lengths by the zoom (`vite.config.ts`). Text on a computer is 13 px at "normal".
 - **Raum-Modus** (Automatisch / An / Aus): the spatial UI for headsets and display glasses – large targets, glass surfaces, a type scale for
   eyes + pinch. Its colours are theme tokens (`--sp-*`, `web/src/xr/tokens.ts`, checked for contrast in every theme) and its stylesheet loads only
   while `data-spatial="1"` is on the root; the store then also sets `data-density="comfortable"`. Never locked by an agency. See [xr.md](xr.md).

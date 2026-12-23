@@ -186,15 +186,20 @@ html[data-keyboard='open'] .modal { max-height: calc(var(--vv-h, 100dvh) - 16px)
   :root .inbox .msgs { padding-inline: 14px; }
 }
 
-/* tablets: the top bar's tools shrink to icons so the search keeps its room (labels stay in the title / for screen readers) */
-@media (min-width: 600px) and (max-width: 1279.98px) {
+/* tablets and desktops: the top bar's tools are icons, so the bar stays slim and the search keeps its room (labels stay in
+   the title / for screen readers) */
+@media (min-width: 600px) {
   :root .topbar .btn.small { font-size: 0; gap: 0; padding-left: 4px; padding-right: 4px; min-width: 44px; justify-content: center; }
   :root .topbar .btn kbd { display: none; }
   :root .topbar .search { min-width: 150px; }
 }
+/* desktops: smaller icon buttons than for fingers */
+@media (min-width: 900px) and (pointer: fine) {
+  :root .topbar .btn.small { min-width: 32px; height: 30px; padding-left: 6px; padding-right: 6px; }
+}
 /* the inbox fills what is left of the window (not a guess of the header's height) */
 @media (min-width: 720px) {
-  :root .main > .content:has(> .inbox) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  :root .main > .content:has(> .inbox) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding-bottom: 16px; }
   :root .content > .inbox { flex: 1 1 0; height: auto; min-height: 380px; }
   :root .page-head:has(+ .inbox) p.muted { display: none; }
 }
