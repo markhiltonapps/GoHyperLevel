@@ -41,22 +41,34 @@ html:has(.agent-panel) .cmp-edge { display: none; }
 .agent-who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
 .agent-avatar { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; background: var(--brand-soft); flex: none; }
 /* the agent menu always shows the agent's name (it collapsed to an arrow next to the buttons) */
-.agent-select { border: 0; background: transparent; font-weight: 700; font-size: 15px; padding: 4px 6px; min-width: 9em; flex: 1 1 auto; max-width: 100%; cursor: pointer; text-overflow: ellipsis; }
+.agent-select { border: 0; background: transparent; font-weight: 700; font-size: 15px; padding: 4px 6px; min-width: 4.5em; flex: 1 1 0; max-width: 100%; cursor: pointer; text-overflow: ellipsis; }
 @media (pointer: fine) { .agent-head .icon-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; } .agent-head-actions { gap: 2px; } }
 .agent-select:focus { outline-offset: 0; }
-.agent-head-actions { display: flex; align-items: center; }
-.agent-subhead { display: flex; align-items: center; gap: 8px; padding: 0 14px 8px; border-bottom: 1px solid var(--line); }
-.agent-model { position: relative; flex: 1; min-width: 0; font-size: 12px; color: var(--muted); }
+.agent-head-actions { display: flex; align-items: center; flex: none; }
+/* a narrow panel (small window, large text on a phone or foldable): smaller header buttons, the name shortens with "…"
+   instead of sliding under them */
+.agent-panel { container: agentpanel / inline-size; }
+@container agentpanel (max-width: 440px) {
+  .agent-head { gap: 4px; padding-right: 6px; }
+  .agent-head .icon-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; }
+}
+/* very tight: "Sees: …" becomes just the eye (its tooltip still says what the agent sees) */
+@container agentpanel (max-width: 380px) { .agent-subhead .agent-chip { min-width: 0; padding: 4px 8px; } .agent-subhead .agent-chip span { display: none; } }
+.agent-subhead { display: flex; align-items: center; gap: 6px; padding: 0 14px 8px; border-bottom: 1px solid var(--line); }
+.agent-model { position: relative; flex: 0 1 auto; min-width: 3.5em; font-size: 12px; color: var(--muted); }
 .agent-model select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .agent-model-label { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
-.agent-mode { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 2px 8px; white-space: nowrap; background: var(--bg); color: var(--muted); }
+.agent-mode { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 2px 8px; white-space: nowrap; background: var(--bg); color: var(--muted); margin-left: auto; flex: none; }
 button.agent-mode { border: 0; cursor: pointer; font-family: inherit; }
 button.agent-mode:hover { filter: brightness(1.15); }
 .agent-mode.m-read { background: rgba(100, 116, 139, .14); }
 .agent-mode.m-ask { background: rgba(37, 99, 235, .12); color: var(--brand-text, var(--brand)); }
 .agent-mode.m-auto { background: rgba(217, 119, 6, .14); color: var(--yellow); }
 
-.agent-context { padding: 8px 14px 6px; }
+/* "Sees: …" sits in the subhead row between model and mode, shortened with "…" when the row is tight */
+.agent-subhead .agent-chip { flex: 0 1 auto; min-width: 2.6em; padding: 2px 9px; }
+.agent-chip svg { flex: none; }
+.agent-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 99px; padding: 3px 10px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-chip.on { border-style: solid; border-color: var(--brand); color: var(--brand-text, var(--brand)); background: var(--brand-soft); }
 
@@ -141,7 +153,9 @@ button.agent-mode:hover { filter: brightness(1.15); }
 .agent-attachments { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
 .agent-input-row textarea { min-height: 42px; max-height: 180px; resize: none; field-sizing: content; border-radius: 10px; }
 .agent-tools-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
-.agent-hint { flex: 1; text-align: right; margin-right: 6px; }
+.agent-hint { flex: 1; min-width: 0; text-align: right; margin-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* keyboard tips mean nothing on a touchscreen (phones, tablets, foldables) */
+@media (pointer: coarse) { .agent-hint { visibility: hidden; } }
 @media (max-width: 700px) { .agent-hint { visibility: hidden; } }
 .agent-rec { color: var(--red); }
 .agent-voice-state { flex: 1; min-width: 0; text-align: right; margin-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

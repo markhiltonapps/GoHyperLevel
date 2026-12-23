@@ -12,10 +12,16 @@ export type RecSource = {
   cam: boolean;
   screen: boolean;
   avatar?: string | null;
+  /** The small line under the name, already in the viewer's language (e.g. "Host"). */
+  role?: string;
 };
 
 const W = 960;
 const H = 540;
+// the "Broadcast studio" look of the room (meet.css), drawn into the recording
+const ACCENT = '#3b82f6';
+const INK = '#060c22';
+const COND = "'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif";
 const FPS = 15;
 const PIECE_MS = 4000;
 const PART_MS = 10 * 60_000;
@@ -101,6 +107,8 @@ export class MeetingRecorder {
       const n = this.seq++;
       this.queue(() => upload(`/api/team-chat/recordings/${this.id}/video?seq=${n}`, e.data));
     };
+    // the name bars use the room's condensed font; until it has loaded, the fallback is drawn
+    void document.fonts?.load(`700 20px ${COND}`).catch(() => undefined);
     this.video.start(PIECE_MS);
     this.startPart();
     // a steady clock (keeps drawing while the tab is in the background, e.g. while sharing another window)
@@ -194,9 +202,7 @@ export class MeetingRecorder {
     }
     const list = this.sources();
     this.syncAudio(list);
-    const g = this.g;
-    g.fillStyle = '#111317';
-    g.fillRect(0, 0, W, H);
+    this.backdrop();
     const screen = list.find((s) => s.screen && s.video);
     if (screen) {
       // a shared screen fills most of the picture, the people go in a column beside it
@@ -209,7 +215,7 @@ export class MeetingRecorder {
       const n = Math.max(1, list.length);
       const cols = Math.ceil(Math.sqrt(n));
       const rows = Math.ceil(n / cols);
-      const gap = 8;
+      const gap = 14;
       // 4:3 tiles, as large as fit
       let tw = (W - gap * (cols + 1)) / cols;
       let th = (tw * 3) / 4;
@@ -257,56 +263,141 @@ export class MeetingRecorder {
     return img.complete && img.naturalWidth ? img : null;
   }
 
+  /** Navy studio background with two soft lights (still: the moving light is only in the room). */
+  private backdrop() {
+    const g = this.g;
+    g.fillStyle = INK;
+    g.fillRect(0, 0, W, H);
+    const light = (x: number, y: number, r: number, color: string) => {
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, 'rgba(6,12,34,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, W, H);
+    };
+    light(W * 0.18, H * 0.28, W * 0.42, 'rgba(37,99,235,0.38)');
+    light(W * 0.84, H * 0.74, W * 0.4, 'rgba(14,165,233,0.26)');
+  }
+
   private tile(s: RecSource, x: number, y: number, w: number, h: number, contain: boolean) {
     const g = this.g;
+    const v = s.video && s.video.readyState === 'live' && (s.cam || s.screen) ? this.player(s.video) : null;
+    const live = !!(v && v.videoWidth);
     g.save();
     g.beginPath();
-    g.roundRect(x, y, w, h, 8);
+    g.roundRect(x, y, w, h, 9);
     g.clip();
-    g.fillStyle = '#25272d';
-    g.fillRect(x, y, w, h);
-    const v = s.video && s.video.readyState === 'live' && (s.cam || s.screen) ? this.player(s.video) : null;
-    if (v && v.videoWidth) {
-      const vr = v.videoWidth / v.videoHeight;
+    if (live) {
+      g.fillStyle = '#0d1533';
+      g.fillRect(x, y, w, h);
+      const vr = v!.videoWidth / v!.videoHeight;
       // a camera fills its tile (cut at the edges), a screen is shown whole
       const wide = vr > w / h;
       const byWidth = contain ? wide : !wide;
       const dw = byWidth ? w : h * vr;
       const dh = byWidth ? w / vr : h;
-      g.drawImage(v, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      g.drawImage(v!, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     } else {
-      const r = Math.min(w, h) * 0.22;
+      // camera off: the profile picture (or first letter) in a glowing ring on a soft spotlight
+      const spot = g.createRadialGradient(x + w / 2, y + h * 0.42, 0, x + w / 2, y + h * 0.42, Math.max(w, h) * 0.7);
+      spot.addColorStop(0, '#1e2a52');
+      spot.addColorStop(1, '#0a1030');
+      g.fillStyle = spot;
+      g.fillRect(x, y, w, h);
+      const r = Math.min(w, h) * 0.24;
       const cx = x + w / 2;
-      const cy = y + h / 2 - 8;
+      const cy = y + h * 0.42;
+      const ring = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      ring.addColorStop(0, ACCENT);
+      ring.addColorStop(1, '#67e8f9');
+      g.save();
+      g.shadowColor = 'rgba(59,130,246,0.55)';
+      g.shadowBlur = r * 0.5;
+      g.fillStyle = ring;
+      g.beginPath();
+      g.arc(cx, cy, r + Math.max(2, r * 0.07), 0, Math.PI * 2);
+      g.fill();
+      g.restore();
       const img = s.avatar ? this.image(s.avatar) : null;
       g.save();
       g.beginPath();
       g.arc(cx, cy, r, 0, Math.PI * 2);
       g.clip();
-      if (img) g.drawImage(img, cx - r, cy - r, r * 2, r * 2);
-      else {
-        g.fillStyle = '#4b5563';
+      if (img) {
+        // cover the circle, like object-fit: cover
+        const k = Math.max((r * 2) / img.naturalWidth, (r * 2) / img.naturalHeight);
+        const iw = img.naturalWidth * k;
+        const ih = img.naturalHeight * k;
+        g.drawImage(img, cx - iw / 2, cy - ih / 2, iw, ih);
+      } else {
+        g.fillStyle = '#1e293b';
         g.fillRect(cx - r, cy - r, r * 2, r * 2);
         g.fillStyle = '#fff';
-        g.font = `600 ${Math.round(r)}px system-ui, sans-serif`;
+        g.font = `700 ${Math.round(r * 0.9)}px ${COND}`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.fillText((s.name.trim()[0] || '?').toUpperCase(), cx, cy + 1);
       }
       g.restore();
     }
-    // the name in the corner
-    g.font = '600 13px system-ui, sans-serif';
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    const label = s.name.length > 32 ? `${s.name.slice(0, 31)}…` : s.name;
-    const lw = g.measureText(label).width + 14;
-    g.fillStyle = 'rgba(0,0,0,.55)';
+    this.lowerThird(s, x, y, w, h, live);
+    g.restore();
+    // the frame: thin, shining in the accent colour at two corners
+    const frame = g.createLinearGradient(x, y, x + w, y + h);
+    frame.addColorStop(0, ACCENT);
+    frame.addColorStop(0.35, 'rgba(255,255,255,0.2)');
+    frame.addColorStop(0.65, 'rgba(255,255,255,0.05)');
+    frame.addColorStop(1, ACCENT);
+    g.strokeStyle = frame;
+    g.lineWidth = 2;
     g.beginPath();
-    g.roundRect(x + 6, y + h - 28, lw, 22, 5);
-    g.fill();
+    g.roundRect(x + 1, y + 1, w - 2, h - 2, 8);
+    g.stroke();
+  }
+
+  /** The name as a TV lower third: accent bar, name in capitals, the role underneath. */
+  private lowerThird(s: RecSource, x: number, y: number, w: number, h: number, live: boolean) {
+    const g = this.g;
+    const k = Math.max(0.6, Math.min(1.1, w / 360));
+    const name = (s.name.length > 32 ? `${s.name.slice(0, 31)}…` : s.name).toUpperCase();
+    const sub = (s.role ?? '').toUpperCase();
+    const pad = 12 * k;
+    const nameSize = Math.round(19 * k);
+    const subSize = Math.round(10 * k);
+    // letter spacing where the browser can draw it (canvas letterSpacing)
+    const font = (css: string, size: number, em: number) => {
+      g.font = css;
+      if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(em * size).toFixed(1)}px`;
+    };
+    const nameFont = () => font(`700 ${nameSize}px ${COND}`, nameSize, 0.05);
+    const subFont = () => font(`600 ${subSize}px system-ui, sans-serif`, subSize, 0.1);
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    nameFont();
+    const nw = g.measureText(name).width;
+    subFont();
+    const sw = sub ? g.measureText(sub).width : 0;
+    const bw = Math.min(w - 20, Math.max(nw, sw) + pad * 2);
+    const bh = sub ? nameSize + subSize + 12 : nameSize + 10;
+    const bx = x + 2;
+    const by = y + h - (live ? 14 : 12) * k - bh;
+    g.fillStyle = 'rgba(6,12,34,0.86)';
+    g.fillRect(bx, by, bw, bh);
+    g.fillStyle = ACCENT;
+    g.fillRect(bx, by, Math.max(4, 6 * k), bh);
+    g.save();
+    g.beginPath();
+    g.rect(bx, by, bw - 4, bh);
+    g.clip();
     g.fillStyle = '#fff';
-    g.fillText(label, x + 13, y + h - 17);
+    nameFont();
+    g.fillText(name, bx + pad, by + 4 + nameSize * 0.9);
+    if (sub) {
+      g.fillStyle = '#c7d2fe';
+      subFont();
+      g.fillText(sub, bx + pad, by + bh - 6);
+    }
+    font(g.font, 0, 0);
     g.restore();
   }
 

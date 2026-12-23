@@ -25,6 +25,9 @@ const plannedLine = (t: ReturnType<typeof useT>, at?: string | null, min?: numbe
  * The tile width that fits n tiles of the given ratio (4:3 for cameras) into a w × h stage with the largest tiles:
  * try every column count, keep the one whose tiles come out biggest. Like a video-call gallery view.
  */
+/** Space between the pictures – keep in step with .meet-grid's gap in meet.css. */
+const GRID_GAP = 16;
+
 export function galleryTileWidth(n: number, w: number, h: number, ratio = 4 / 3, gap = 10): number {
   let best = 0;
   for (let cols = 1; cols <= Math.max(1, n); cols++) {
@@ -131,7 +134,7 @@ function Tile({ stream, name, avatar, me, mic, cam, screen, status, hand, host, 
   const speaking = useSpeaking(stream, mic);
   const showVideo = (cam || screen) && stream.getVideoTracks().length > 0;
   return (
-    <div className={`meet-tile${screen ? ' screen' : ''}${speaking ? ' speaking' : ''}${small ? ' small' : ''}`} onDoubleClick={onPin}>
+    <div className={`meet-tile${screen ? ' screen' : ''}${speaking ? ' speaking' : ''}${small ? ' small' : ''}${showVideo ? '' : ' cam-off'}`} onDoubleClick={onPin}>
       <video ref={ref} autoPlay playsInline muted={me} className={me && !screen && !unmirrored ? 'mirror' : undefined} style={{ visibility: showVideo ? 'visible' : 'hidden' }} />
       {!showVideo && <div className="meet-avatar">{avatar ? <img src={avatar} alt="" /> : (name || '?').trim().slice(0, 1).toUpperCase()}</div>}
       {!!hand && (
@@ -149,12 +152,17 @@ function Tile({ stream, name, avatar, me, mic, cam, screen, status, hand, host, 
           <span key={f.key}>{f.emoji}</span>
         ))}
       </div>
+      {/* the name as a TV lower third: name, then role and state */}
       <div className="meet-name">
-        {!mic && <MicOff size={13} aria-label={t('Stumm')} />}
-        <span>{me ? t('{name} (du)', { name }) : name}</span>
-        {host && !small && <span className="meet-tag">{t('Gastgeber')}</span>}
-        {guest && !small && <span className="meet-tag">{t('Gast')}</span>}
-        {status === 'connecting' || status === 'new' ? <span className="muted"> · {t('verbindet …')}</span> : status === 'failed' ? <span className="meet-bad"> · {t('keine Verbindung')}</span> : null}
+        <span className="meet-name-main">
+          {!mic && <MicOff size={small ? 12 : 14} aria-label={t('Stumm')} />}
+          <b>{name}</b>
+        </span>
+        {(() => {
+          const bad = status === 'failed';
+          const sub = [me ? t('Du') : null, host ? t('Gastgeber') : guest ? t('Gast') : null, status === 'connecting' || status === 'new' ? t('verbindet …') : bad ? t('keine Verbindung') : !showVideo ? t('Kamera ist aus') : null].filter(Boolean);
+          return !small && sub.length > 0 && <span className={`meet-name-sub${bad ? ' meet-bad' : ''}`}>{sub.join(' · ')}</span>;
+        })()}
       </div>
     </div>
   );
@@ -440,8 +448,8 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const sources = (): RecSource[] => {
     const list: RecSource[] = [];
     const self = client.me;
-    if (self) list.push({ id: self.id, name: self.name, video: client.preview.getVideoTracks()[0] ?? null, audio: client.local.getAudioTracks()[0] ?? null, cam: client.cam, screen: client.sharing, avatar: self.avatar });
-    for (const p of client.peers) list.push({ id: p.id, name: p.name, video: p.stream.getVideoTracks()[0] ?? null, audio: p.stream.getAudioTracks()[0] ?? null, cam: p.cam, screen: p.screen, avatar: p.avatar });
+    if (self) list.push({ id: self.id, name: self.name, video: client.preview.getVideoTracks()[0] ?? null, audio: client.local.getAudioTracks()[0] ?? null, cam: client.cam, screen: client.sharing, avatar: self.avatar, role: self.host ? t('Gastgeber') : undefined });
+    for (const p of client.peers) list.push({ id: p.id, name: p.name, video: p.stream.getVideoTracks()[0] ?? null, audio: p.stream.getAudioTracks()[0] ?? null, cam: p.cam, screen: p.screen, avatar: p.avatar, role: p.host ? t('Gastgeber') : p.guest ? t('Gast') : undefined });
     return list;
   };
   const startRec = async () => {
@@ -500,7 +508,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const [stage, size] = useSize<HTMLDivElement>();
   const big = focusValid ? 1 : count;
   const bigRatio = focusValid ? (focusValid === sharer ? 16 / 9 : 4 / 3) : sharing ? 16 / 9 : 4 / 3;
-  const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio) : 0;
+  const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio, GRID_GAP) : 0;
   // your own picture is mirrored like a mirror – but not over a background picture: a logo on it would read backwards
   const meTile = me && <Tile key="me" stream={client.preview} name={me.name} avatar={me.avatar} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
   const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} avatar={p.avatar} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
@@ -526,9 +534,14 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
     else void root.current?.requestFullscreen?.().catch(() => undefined);
   };
   return (
-    <div className="meet" ref={root}>
+    <div className="meet" data-look="broadcast" ref={root}>
+      {/* the slowly moving studio light behind the pictures (meet.css, "broadcast") */}
+      <div className="meet-backdrop" aria-hidden="true">
+        <i />
+        <i />
+      </div>
       <div className="meet-top">
-        <strong className="grow">{title}</strong>
+        <strong className="grow meet-title">{title}</strong>
         {client.room.rec && (
           <span className="meet-rec" title={t('Wird aufgenommen von {by}', { by: client.room.rec.by })} role="status">
             <Circle size={10} fill="currentColor" /> {t('REC')} {recClock}

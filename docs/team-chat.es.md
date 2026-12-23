@@ -115,6 +115,20 @@ Inicia una videollamada desde cualquier canal o mensaje directo con el botón **
 - **Terminar:** *Terminar para todos* cierra la sala para todos. Una sala vacía termina sola a los 10 minutos, y cualquier sala a las 8 horas.
 - **Tamaño y red:** hasta 8 personas. El vídeo va directamente entre los navegadores (WebRTC) y nunca se graba ni se guarda; el servidor solo presenta los navegadores entre sí. Funciona en la mayoría de redes; algunas redes de empresa estrictas necesitan un servidor TURN (ver abajo).
 
+<a id="look"></a>
+## Cómo se ve la sala de reuniones: barras de nombre, marcos y fondo de estudio
+
+La sala de reuniones tiene aspecto de estudio de televisión (*Estudio de noticias*), para que las reuniones con clientes se vean profesionales:
+
+- **Barra de nombre:** cada imagen muestra el nombre de la persona como un rótulo de noticiero: una barra de color, el nombre en mayúsculas y una línea pequeña debajo con **Anfitrión**, **Invitado**, **Tú**, *Cámara apagada* o *conectando …*. Un micrófono tachado delante del nombre indica que esa persona está silenciada.
+- **Marcos:** cada imagen tiene un marco fino que brilla en azul en dos esquinas. Quien habla recibe un suave brillo azul alrededor de su imagen.
+- **Cámara apagada:** la [foto de perfil](profile.es.md) de la persona (o su inicial) aparece en un anillo luminoso, con su barra de nombre debajo.
+- **Fondo:** detrás de las imágenes hay un estudio azul oscuro con una luz suave que se mueve despacio. Si tu dispositivo tiene activado *reducir movimiento* (un ajuste de accesibilidad), el fondo se queda quieto.
+- **Controles:** los botones están juntos en una barra flotante abajo.
+- **Las grabaciones** usan el mismo aspecto: marcos, barras de nombre y el fondo de estudio (quieto en el vídeo). Ver [Grabar una reunión](#recording).
+
+No hay que activar nada: todas las reuniones, en ordenador y en el móvil, y el enlace de invitado se ven así.
+
 <a id="in-the-meeting"></a>
 ## En la reunión (videollamada): levantar la mano, reacciones, chat, enviar y compartir archivos
 

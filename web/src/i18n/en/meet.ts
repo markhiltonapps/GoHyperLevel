@@ -181,4 +181,5 @@ export default {
   "Wird aufgenommen von {by}": "Being recorded by {by}",
   "Zusammenfassung": "Summary",
   "{by} nimmt die Besprechung jetzt auf. Alle hier sind in der Aufnahme.": "{by} is now recording the meeting. Everyone here is in the recording.",
+  "Kamera ist aus": "Camera off",
 } satisfies Catalog;

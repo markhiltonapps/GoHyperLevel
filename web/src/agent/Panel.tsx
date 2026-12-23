@@ -847,6 +847,13 @@ export function AgentPanel() {
           </select>
           <span className="agent-model-label">{modelLabel}</span>
         </label>
+        {/* what the agent sees, in the same row as model and mode (one row less above the chat) */}
+        {ui.route && (
+          <button data-tour="agent-context" className={`agent-chip${useCtx ? ' on' : ''}`} onClick={() => setUseCtx(!useCtx)} aria-pressed={useCtx} title={useCtx ? t('Der Agent sieht, was auf dieser Seite steht – klicken zum Abschalten') : t('Der Agent sieht die Seite nicht – klicken zum Einschalten')}>
+            {useCtx ? <Eye size={12} /> : <EyeOff size={12} />}
+            <span>{useCtx ? t('Sieht: {name}', { name: (ui.entity?.label ? ui.label : ui.label || ui.route) ?? '' }) : t('Sieht die Seite nicht')}</span>
+          </button>
+        )}
         {modelId === 'sub:chatgpt' && (
           <a className="agent-plan" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer" title={t('Diese Unterhaltung nutzt dein ChatGPT-Abo – Nutzung und Limits verwaltest du in ChatGPT')}>
             {t('Dein ChatGPT-Abo · Nutzung ↗')}
@@ -869,14 +876,6 @@ export function AgentPanel() {
           </span>
         )}
       </div>
-      {ui.route && (
-        <div className="agent-context" data-tour="agent-context">
-          <button className={`agent-chip${useCtx ? ' on' : ''}`} onClick={() => setUseCtx(!useCtx)} aria-pressed={useCtx} title={useCtx ? t('Der Agent sieht, was auf dieser Seite steht – klicken zum Abschalten') : t('Der Agent sieht die Seite nicht – klicken zum Einschalten')}>
-            {useCtx ? <Eye size={12} /> : <EyeOff size={12} />}
-            {useCtx ? t('Sieht: {name}', { name: (ui.entity?.label ? ui.label : ui.label || ui.route) ?? '' }) : t('Sieht die Seite nicht')}
-          </button>
-        </div>
-      )}
       <div className="agent-body" ref={bodyRef}>
         {view === 'history' ? (
           <div className="agent-history">

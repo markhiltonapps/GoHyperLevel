@@ -174,3 +174,102 @@
 .meet-recview-transcript p { margin: 0 0 10px; line-height: 1.55; }
 .meet-recview-mark { font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--accent, #2563eb); background: none; border: 0; padding: 0 6px 0 0; cursor: pointer; }
 .meet-recview-mark:disabled { color: var(--muted); cursor: default; }
+
+/* === "Broadcast studio" look (docs/team-chat.md#look) ======================================================================
+   Deep navy stage with slowly drifting studio light, thin glowing frames around the pictures and TV-style name bars
+   (lower thirds). Every rule is scoped to [data-look='broadcast'] so more looks can sit beside it later.
+   The recording (recorder.ts) draws the same look. Motion stops for people who ask their system for less motion. */
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/barlow-condensed-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+.meet[data-look='broadcast'] {
+  --meet-accent: #3b82f6;
+  --meet-ink: #060c22;
+  --meet-cond: 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  position: relative; isolation: isolate; background: var(--meet-ink);
+}
+.meet[data-look='broadcast'] .meet-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.meet[data-look='broadcast'] .meet-backdrop::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px); }
+.meet[data-look='broadcast'] .meet-backdrop::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(2, 6, 23, 0.7)); }
+.meet[data-look='broadcast'] .meet-backdrop i:first-child {
+  position: absolute; inset: -12%; will-change: transform, opacity;
+  background: radial-gradient(ellipse 45% 40% at 18% 28%, rgba(37, 99, 235, 0.42), transparent 70%), radial-gradient(ellipse 40% 45% at 84% 74%, rgba(14, 165, 233, 0.3), transparent 70%);
+  animation: meet-studio-glow 14s ease-in-out infinite;
+}
+.meet[data-look='broadcast'] .meet-backdrop i:last-child {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 22%; will-change: transform;
+  background: linear-gradient(90deg, transparent, rgba(147, 197, 253, 0.07), transparent);
+  animation: meet-studio-sweep 11s linear infinite;
+}
+@keyframes meet-studio-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes meet-studio-sweep { from { transform: translateX(-40%) skewX(-18deg); } to { transform: translateX(480%) skewX(-18deg); } }
+
+/* header: the meeting's name like a show title, REC like an on-air sign */
+.meet[data-look='broadcast'] .meet-title { font-family: var(--meet-cond); font-weight: 700; font-size: 22px; letter-spacing: 0.03em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.meet[data-look='broadcast'] .meet-rec { border-radius: 4px; background: #dc2626; letter-spacing: 0.08em; }
+.meet[data-look='broadcast'] .meet-top .muted, .meet[data-look='broadcast'] .meet-count { color: #cbd5e1; }
+
+/* the pictures: a little more room between them, so the speaker's glow shows */
+.meet[data-look='broadcast'] .meet-grid { gap: 16px; padding: 6px; }
+.meet[data-look='broadcast'] .meet-strip { gap: 10px; padding: 6px 6px 4px; }
+.meet[data-look='broadcast'] .meet-tile { background: #0d1533; border-radius: 9px; outline: 0; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+/* the frame: a thin border that shines in the accent colour at two corners */
+.meet[data-look='broadcast'] .meet-tile::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: linear-gradient(135deg, var(--meet-accent), rgba(255, 255, 255, 0.2) 35%, rgba(255, 255, 255, 0.05) 65%, var(--meet-accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.meet[data-look='broadcast'] .meet-tile { transition: box-shadow 0.2s; }
+/* whoever talks: a steady glow (a pulsing shadow would repaint every frame – too heavy with 8 pictures on a laptop) */
+.meet[data-look='broadcast'] .meet-tile.speaking { box-shadow: 0 0 0 1px var(--meet-accent), 0 0 26px 3px color-mix(in srgb, var(--meet-accent) 80%, transparent), 0 18px 40px rgba(0, 0, 0, 0.45); }
+.meet[data-look='broadcast'] .meet-tile.speaking::after { padding: 3px; background: var(--meet-accent); }
+/* camera off: the profile picture (or the first letter) in a glowing ring on a soft spotlight */
+.meet[data-look='broadcast'] .meet-tile.cam-off { background: radial-gradient(circle at 50% 42%, #1e2a52, #0a1030 70%); }
+.meet[data-look='broadcast'] .meet-avatar {
+  inset: auto; left: 50%; top: 42%; transform: translate(-50%, -50%); margin: 0; border: 4px solid transparent; box-sizing: border-box;
+  background: linear-gradient(160deg, #334155, #1e293b) padding-box, linear-gradient(135deg, var(--meet-accent), #67e8f9) border-box;
+  box-shadow: 0 0 34px color-mix(in srgb, var(--meet-accent) 45%, transparent);
+  width: clamp(64px, 30%, 136px); height: auto; aspect-ratio: 1; font-family: var(--meet-cond); font-size: clamp(26px, 6vw, 48px);
+}
+.meet[data-look='broadcast'] .meet-tile:not(.small) .meet-avatar:has(img) { width: clamp(72px, 34%, 148px); height: auto; }
+.meet[data-look='broadcast'] .meet-tile.small .meet-avatar { width: 46px; height: 46px; top: 44%; border-width: 2px; font-size: 20px; }
+/* the name as a TV lower third: an accent bar, the name in capitals, a small line for role and state */
+.meet[data-look='broadcast'] .meet-name {
+  left: 2px; bottom: 14px; display: grid; gap: 0; padding: 5px 14px 6px 12px; border-radius: 0; max-width: calc(100% - 28px);
+  background: rgba(6, 12, 34, 0.86); border-left: 6px solid var(--meet-accent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); z-index: 2;
+}
+.meet[data-look='broadcast'] .meet-name-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.meet[data-look='broadcast'] .meet-name-main b { font-family: var(--meet-cond); font-weight: 700; font-size: 19px; line-height: 22px; letter-spacing: 0.05em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meet[data-look='broadcast'] .meet-name-main svg { color: #fca5a5; flex: none; }
+.meet[data-look='broadcast'] .meet-name-sub { font-size: 11px; line-height: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: #c7d2fe; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meet[data-look='broadcast'] .meet-name-sub.meet-bad { color: #fca5a5; }
+.meet[data-look='broadcast'] .meet-tile.small .meet-name { left: 2px; bottom: 6px; padding: 2px 8px 3px 6px; border-left-width: 4px; }
+.meet[data-look='broadcast'] .meet-tile.small .meet-name-main b { font-size: 14px; line-height: 17px; }
+.meet[data-look='broadcast'] .meet-hand, .meet[data-look='broadcast'] .meet-pin { z-index: 4; }
+
+/* the controls: one floating dock */
+.meet[data-look='broadcast'] .meet-bar { align-self: center; max-width: 100%; padding: 8px 12px; border-radius: 999px; background: rgba(6, 12, 34, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); }
+.meet[data-look='broadcast'] .meet-btn:not(.off):not(.on):not(.leave) { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
+.meet[data-look='broadcast'] .meet-btn:not(.off):not(.on):not(.leave):hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.meet[data-look='broadcast'] .meet-bar .meet-end { border-radius: 22px; }
+.meet[data-look='broadcast'] .meet-chat, .meet[data-look='broadcast'] .meet-invite { background: rgba(13, 21, 51, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); }
+.meet[data-look='broadcast'] .meet-chat-form input, .meet[data-look='broadcast'] .meet-invite code { background: #060c22; }
+.meet[data-look='broadcast'] .meet-notice { background: rgba(30, 41, 82, 0.92); }
+@media (max-width: 760px) {
+  .meet[data-look='broadcast'] .meet-bar { padding: 6px 8px; border-radius: 22px; }
+  .meet[data-look='broadcast'] .meet-title { font-size: 18px; }
+}
+/* name bar, ring and pin scale with the picture (a phone shows small pictures): each tile is a size container */
+.meet[data-look='broadcast'] .meet-tile { container-type: inline-size; }
+.meet[data-look='broadcast'] .meet-pin { min-width: 0; min-height: 0; width: 30px; height: 30px; background: rgba(6, 12, 34, 0.55); }
+@container (max-width: 300px) {
+  .meet[data-look='broadcast'] .meet-name { bottom: 8px; padding: 3px 9px 4px 7px; border-left-width: 4px; max-width: calc(100% - 14px); }
+  .meet[data-look='broadcast'] .meet-name-main b { font-size: 14px; line-height: 17px; }
+  .meet[data-look='broadcast'] .meet-name-sub { font-size: 9px; line-height: 12px; letter-spacing: 0.08em; }
+  .meet[data-look='broadcast'] .meet-avatar, .meet[data-look='broadcast'] .meet-tile:not(.small) .meet-avatar:has(img) { width: 30%; min-width: 0; top: 38%; border-width: 3px; font-size: 22px; }
+  .meet[data-look='broadcast'] .meet-pin { width: 26px; height: 26px; top: 6px; right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meet[data-look='broadcast'] .meet-backdrop i { animation: none; }
+  .meet[data-look='broadcast'] .meet-tile { transition: none; }
+}

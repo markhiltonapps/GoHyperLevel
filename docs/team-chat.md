@@ -108,6 +108,20 @@ Start a video meeting from any channel or direct message with the **Meeting** bu
 - **Ending:** *End for everyone* closes the room for all. A room nobody is in ends by itself after 10 minutes, and any room after 8 hours.
 - **Size and network:** up to 8 people. Video goes directly between the browsers (WebRTC) and is never recorded or stored; the server only introduces the browsers to each other. That works on most networks; some strict company networks need a TURN relay server (see below).
 
+<a id="look"></a>
+## How the meeting room looks: name bars, frames and studio background
+
+The meeting room has a TV studio look (*Broadcast studio*), so meetings with customers look polished:
+
+- **Name bar:** each picture shows the person's name like a TV news caption (a *lower third*): a coloured bar, the name in capitals and a small line underneath with **Host**, **Guest**, **You**, *Camera off* or *connecting …*. A crossed-out microphone in front of the name means that person is muted.
+- **Frames:** every picture sits in a thin frame that shines blue at two corners. Whoever is talking gets a soft blue glow around their picture.
+- **Camera off:** the person's [profile picture](profile.md) (or their first letter) shows in a glowing ring, with their name bar underneath.
+- **Background:** behind the pictures is a deep blue studio with soft light that drifts slowly. If your device is set to *reduce motion* (an accessibility setting), the background stays still.
+- **Controls:** the buttons sit together in one floating bar at the bottom.
+- **Recordings** use the same look: frames, name bars and the studio background (it stays still in the video). See [Record a meeting](#recording).
+
+There is nothing to switch on: every meeting, on computers and phones, and the guest link look like this.
+
 <a id="in-the-meeting"></a>
 ## In the meeting: raise hand, reactions, chat, send and share files
 
