@@ -67,7 +67,7 @@ export type Border = (typeof BORDERS)[number];
 export const TYPEFACES = ['system', 'modern', 'humanist', 'geometric', 'rounded', 'serif', 'mono'] as const;
 export type Typeface = (typeof TYPEFACES)[number];
 /** Sidebar look (its width is `sidebar`): solid colour, floating panel with rounded corners, or blended into the page. */
-export const SIDE_STYLES = ['solid', 'floating', 'blend'] as const;
+export const SIDE_STYLES = ['solid', 'light', 'floating', 'blend'] as const;
 export type SideStyle = (typeof SIDE_STYLES)[number];
 /** Top bar: solid panel, clear (page colour, no line), frosted glass, or a floating rounded bar. */
 export const HEADER_STYLES = ['solid', 'clear', 'glass', 'floating'] as const;

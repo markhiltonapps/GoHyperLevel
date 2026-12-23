@@ -28,7 +28,10 @@ export interface LookInput {
 /** The sidebar's colours: the theme's own, or the page's for the "nahtlos" sidebar (text on bg is ≥ 4.5:1 in every theme). */
 export function sideTokens(look: Pick<LookInput, 'theme' | 'style'>, dark: boolean): { side: string; sideText: string } {
   const k = modeTokens(look.theme, dark);
-  return look.style?.side_style === 'blend' ? { side: k.bg, sideText: k.text } : { side: k.side, sideText: k.sideText };
+  if (look.style?.side_style === 'blend') return { side: k.bg, sideText: k.text };
+  // "Hell": the menu in the colour of the cards (white on light themes), the page's text colour
+  if (look.style?.side_style === 'light') return { side: k.panel, sideText: k.text };
+  return { side: k.side, sideText: k.sideText };
 }
 
 /** The accent that applies: the person's pick, else the agency's colour on the standard theme, else the theme's own. */

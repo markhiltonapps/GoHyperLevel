@@ -94,4 +94,6 @@ export default {
   Redaktion: 'Editorial',
   'Serifenschrift auf Punkteraster – ruhig wie ein Magazin.': 'A serif typeface on a dot grid – calm like a magazine.',
   'Eckige Fenster, kräftige Rahmen, harte Schatten auf Raster.': 'Square windows, strong borders, hard shadows on a grid.',
+  "Hell": "Light",
+  "Helle Leiste in der Farbe der Karten, durch eine Linie getrennt.": "A light bar in the colour of the cards, set off by a line.",
 } satisfies Catalog;

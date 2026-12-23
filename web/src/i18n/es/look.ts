@@ -94,4 +94,6 @@ export default {
   Redaktion: 'Editorial',
   'Serifenschrift auf Punkteraster – ruhig wie ein Magazin.': 'Tipografía con serifas sobre una cuadrícula de puntos – tranquila como una revista.',
   'Eckige Fenster, kräftige Rahmen, harte Schatten auf Raster.': 'Ventanas rectas, bordes marcados y sombras duras sobre una cuadrícula.',
+  "Hell": "Claro",
+  "Helle Leiste in der Farbe der Karten, durch eine Linie getrennt.": "Barra clara del color de las tarjetas, separada por una línea.",
 } satisfies Catalog;

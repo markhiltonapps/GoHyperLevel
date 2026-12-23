@@ -54,6 +54,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color
   :root[data-side-style='floating']:is([data-sidebar='rail'], [data-size='medium']) .shell { grid-template-columns: 80px 1fr; }
   :root[data-side-style='floating'] .side { margin: 10px 0 10px 10px; border-radius: calc(var(--r-card) + 4px); box-shadow: var(--sh-side); }
   :root[data-side-style='blend'] .side { background: transparent; border-right: 1px solid var(--line); }
+  :root[data-side-style='light'] .side { border-right: 1px solid var(--line); }
 }
 
 /* ---- top bar ---- */

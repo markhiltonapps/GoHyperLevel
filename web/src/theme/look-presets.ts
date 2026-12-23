@@ -22,6 +22,7 @@ export const BORDER_LABEL: Record<Border, string> = { auto: 'Wie der Stil', on: 
 export const TYPEFACE_LABEL: Record<Typeface, string> = { system: 'System', modern: 'Modern', humanist: 'Humanistisch', geometric: 'Geometrisch', rounded: 'Rund & freundlich', serif: 'Serif', mono: 'Monospace' };
 export const SIDE_STYLE_LABEL: Record<SideStyle, [string, string]> = {
   solid: ['Fest', 'Durchgehende Leiste in der Farbe des Themes.'],
+  light: ['Hell', 'Helle Leiste in der Farbe der Karten, durch eine Linie getrennt.'],
   floating: ['Schwebend', 'Abgesetzt mit Rundung und Schatten.'],
   blend: ['Nahtlos', 'In der Farbe der Seite, nur durch eine Linie getrennt.'],
 };

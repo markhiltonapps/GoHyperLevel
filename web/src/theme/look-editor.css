@@ -16,6 +16,7 @@
 .lk-side i.on { background: var(--brand); opacity: 1; }
 .lk-mini[data-side='floating'] .lk-side { margin: 5px 0 5px 5px; border-radius: calc(var(--r-card) / 2 + 2px); box-shadow: var(--sh-side); }
 .lk-mini[data-side='blend'] .lk-side { background: transparent; border-right: 1px solid var(--line); }
+.lk-mini[data-side='light'] .lk-side { border-right: 1px solid var(--line); }
 .lk-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-bottom: 7px; }
 .lk-head { height: 17px; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; background: var(--panel); border-bottom: 1px solid var(--line); color: var(--text); font-size: 10px; font-weight: 700; }
 .lk-head i { display: block; width: 40%; height: 5px; border-radius: 3px; background: var(--line); }
