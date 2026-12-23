@@ -58,6 +58,8 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* dropdown lists: their own colours, so no browser draws light text on a white list (Chrome on Windows in the dark theme) */
+select option, select optgroup { background-color: var(--panel); color: var(--text); }
 
 /* scrollbars: thin, no arrow buttons, tinted to the surface they sit on */
 @supports not selector(::-webkit-scrollbar) {
