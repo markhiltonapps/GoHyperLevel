@@ -121,7 +121,10 @@ function SettingsMenu({ tabs, value, onChange }: TabsProps) {
   groups.sort((a, b) => (a.id === 'account' ? -1 : b.id === 'account' ? 1 : 0));
   const hits = q.trim() ? searchTabs(q, tabs, SETTINGS_KEYWORDS) : null;
   const on = useRef<HTMLButtonElement>(null);
-  useEffect(() => on.current?.scrollIntoView({ block: 'nearest' }), []);
+  // braces: newer browsers return a Promise from scrollIntoView, and an effect may only return a clean-up function
+  useEffect(() => {
+    on.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
   const exit = () => {
     let back = '';
     try {

@@ -91,6 +91,22 @@ describe('boot guard – the 10 s check', () => {
     expect(t.guard.mounted()).toBe(false);
   });
 
+  it('speaks the language the user chose (English, Spanish), German when nothing says otherwise', () => {
+    for (const [lang, title, reload] of [
+      ['en', 'Something went wrong', 'Reload'],
+      ['es', 'Algo salió mal', 'Recargar'],
+      ['de', 'Die App konnte nicht starten', 'Neu laden'],
+      ['fr', 'Die App konnte nicht starten', 'Neu laden'],
+    ]) {
+      const t = boot({ storage: { 'pghl.lang': lang } });
+      t.emit('error', { message: 'TypeError: d is not a function', target: t.win });
+      expect(t.guard.check()).toBe(true);
+      const page = t.fallback()!;
+      expect(page.textContent).toContain(title);
+      expect(page.find((n) => n.tagName === 'BUTTON' && n.textContent === reload)).not.toBeNull();
+    }
+  });
+
   it('keeps the fallback page inside the safe areas of an iPhone/iPad (notch, home indicator) and above the minimum 44 px target', () => {
     const t = boot();
     t.emit('error', { message: 'x', target: t.win });

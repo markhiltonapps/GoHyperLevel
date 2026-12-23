@@ -136,7 +136,65 @@
     );
   };
 
+  /* The page's words in the user's language: the saved choice, the language the running app set, the browser's;
+   * German when nothing says otherwise (the app's source language). Plain object, no i18n bundle: that may be what failed. */
+  var WORDS = {
+    de: {
+      title: 'Die App konnte nicht starten',
+      body: 'Die Oberfläche wurde nicht geladen. Meist hilft Neu laden; wenn nicht, die gespeicherten Offline-Daten löschen.',
+      none: 'Keine Fehlermeldung – eine Datei der App kam nicht an oder wurde blockiert.',
+      reload: 'Neu laden',
+      clear: 'Offline-Daten löschen',
+      clearing: 'Wird gelöscht …',
+      cleared: 'Gelöscht – die App lädt neu.',
+    },
+    en: {
+      title: 'Something went wrong',
+      body: 'The page could not be shown. Reloading usually fixes it; if not, clear the saved offline data.',
+      none: 'No error message – a file of the app did not arrive or was blocked.',
+      reload: 'Reload',
+      clear: 'Clear offline data',
+      clearing: 'Clearing …',
+      cleared: 'Cleared – the app is reloading.',
+    },
+    es: {
+      title: 'Algo salió mal',
+      body: 'No se pudo mostrar la página. Normalmente basta con recargar; si no, borra los datos sin conexión guardados.',
+      none: 'Sin mensaje de error: un archivo de la app no llegó o se bloqueó.',
+      reload: 'Recargar',
+      clear: 'Borrar datos sin conexión',
+      clearing: 'Borrando …',
+      cleared: 'Borrado: la app se recarga.',
+    },
+  };
+
+  function lang() {
+    var l = '';
+    try {
+      l = window.localStorage.getItem('pghl.lang') || '';
+    } catch (e) {
+      l = '';
+    }
+    try {
+      var h = document.documentElement && document.documentElement.lang;
+      if (!l && h && h !== 'de') l = h; // index.html says "de"; the running app sets the real one
+    } catch (e) {
+      /* no document element */
+    }
+    if (!l && typeof navigator !== 'undefined') l = navigator.language || '';
+    l = String(l).slice(0, 2).toLowerCase();
+    return WORDS[l] ? l : 'de';
+  }
+  boot.lang = lang;
+
   function dark() {
+    try {
+      // the app's own theme first (set on <html> by web/src/theme/store.ts), then the system setting
+      var theme = document.documentElement && document.documentElement.getAttribute && document.documentElement.getAttribute('data-theme');
+      if (theme === 'dark' || theme === 'light') return theme === 'dark';
+    } catch (e) {
+      /* no document element */
+    }
     try {
       return !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
     } catch (e) {
@@ -155,6 +213,7 @@
   boot.render = function (target, reason) {
     if (!target) return;
     var night = dark();
+    var w = WORDS[lang()];
     var fg = night ? '#f1f5f9' : '#0f172a';
     var muted = night ? '#94a3b8' : '#475569';
     var card = night ? '#1e293b' : '#f1f5f9';
@@ -163,22 +222,23 @@
     var wrap = el('div', 'box-sizing:border-box;max-width:520px;margin:0 auto;padding:32px 20px;padding:max(32px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;color:' + fg);
     wrap.setAttribute('id', 'pghl-boot-fallback');
     wrap.setAttribute('role', 'alert');
-    wrap.appendChild(el('h1', 'font-size:22px;margin:0 0 8px', 'Die App konnte nicht starten'));
-    wrap.appendChild(el('p', 'margin:0 0 16px;color:' + muted, 'Die Oberfläche wurde nicht geladen. Meist hilft Neu laden; wenn nicht, die gespeicherten Offline-Daten löschen.'));
-    var detail = clip(reason, 300) || boot.text(3) || 'Keine Fehlermeldung – eine Datei der App kam nicht an oder wurde blockiert.';
+    wrap.setAttribute('lang', lang());
+    wrap.appendChild(el('h1', 'font-size:22px;margin:0 0 8px', w.title));
+    wrap.appendChild(el('p', 'margin:0 0 16px;color:' + muted, w.body));
+    var detail = clip(reason, 300) || boot.text(3) || w.none;
     wrap.appendChild(el('pre', 'white-space:pre-wrap;word-break:break-word;margin:0 0 16px;padding:12px;border-radius:10px;font:12px/1.4 ui-monospace,monospace;background:' + card + ';color:' + fg, detail));
     var status = el('p', 'margin:0 0 12px;color:' + muted + ';min-height:1.4em');
-    var reload = el('button', button + 'border:0;background:#2563eb;color:#fff', 'Neu laden');
+    var reload = el('button', button + 'border:0;background:#2563eb;color:#fff', w.reload);
     reload.setAttribute('type', 'button');
     reload.addEventListener('click', function () {
       location.reload();
     });
-    var clear = el('button', button + 'border:1px solid ' + muted + ';background:transparent;color:' + fg, 'Offline-Daten löschen');
+    var clear = el('button', button + 'border:1px solid ' + muted + ';background:transparent;color:' + fg, w.clear);
     clear.setAttribute('type', 'button');
     clear.addEventListener('click', function () {
-      status.textContent = 'Wird gelöscht …';
+      status.textContent = w.clearing;
       boot.clearOffline().then(function () {
-        status.textContent = 'Gelöscht – die App lädt neu.';
+        status.textContent = w.cleared;
         location.reload();
       });
     });
