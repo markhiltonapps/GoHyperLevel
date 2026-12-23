@@ -165,4 +165,5 @@ export default {
   "Filter": "Filtros",
   "Einstellungen verlassen": "Salir de ajustes",
   "Einstellung suchen …": "Buscar ajuste …",
+  "Wie leicht dich Kunden bei Google finden – mit Karten-Raster": "Lo fácil que te encuentran en Google, con cuadrícula en el mapa",
 } satisfies Catalog;

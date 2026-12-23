@@ -238,6 +238,8 @@ const ROUTES: [prefix: string, perm: Permission, readableByAll?: boolean][] = [
   ['/api/google-reviews/settings', 'settings'],
   ['/api/google-reviews/business', 'settings'],
   ['/api/google-reviews', 'reviews'],
+  // Sichtbarkeit (rank grid, website check): marketing work next to the reviews it builds on.
+  ['/api/visibility', 'reviews'],
   ['/api/tags', 'settings', true],
   ['/api/tag-categories', 'settings', true],
   ['/api/custom-fields', 'settings', true],

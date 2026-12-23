@@ -233,4 +233,5 @@ export default {
   "Kundendaten wieder zeigen": "Show customer data again",
   "Kundendaten verbergen (Bildschirm teilen)": "Hide customer data (screen sharing)",
   "Datenschutz": "Privacy",
+  "Sichtbarkeit": "Visibility",
 } satisfies Catalog;

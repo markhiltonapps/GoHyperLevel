@@ -119,6 +119,8 @@ const { Wiki } = lazyPages(() => import('./pages/Wiki'), 'Wiki');
 const { Office } = lazyPages(() => import('./pages/Office'), 'Office');
 // Library: files, media, templates, snapshots and the brand kit in one place – a chunk of its own (docs/library.md).
 const { Library } = lazyPages(() => import('./pages/Library'), 'Library');
+// Visibility: one score for how easily the business is found, with the Google Maps rank grid (docs/visibility.md).
+const { Visibility } = lazyPages(() => import('./pages/Visibility'), 'Visibility');
 const { TeamChat } = lazyPages(() => import('./pages/TeamChat'), 'TeamChat');
 // Live-Zusammenarbeit überall: who is on which page, "saved here", cursors – a chunk of its own (docs/collaboration.md).
 const { PresenceBar, PresenceLayer } = lazyPages(() => import('./presence/Presence'), 'PresenceBar', 'PresenceLayer');
@@ -166,6 +168,7 @@ const NAV: (['group', string] | NavItem)[] = [
   ['help-center', 'kb', 'Wissensdatenbank', 'helpdesk'],
   ['surveys', 'survey', 'Umfragen', 'helpdesk'],
   ['group', 'Marketing'],
+  ['visibility', 'radar', 'Sichtbarkeit', 'reviews'],
   ['campaigns', 'campaigns', 'Kampagnen', 'campaigns'],
   ['workflows', 'workflows', 'Automationen', 'workflows'],
   ['social', 'social', 'Social Planner', 'social'],
@@ -408,6 +411,8 @@ function Page({ route, session }: { route: string[]; session: Session }) {
       return <Office id={id} />;
     case 'library':
       return <Library tab={id} />;
+    case 'visibility':
+      return <Visibility tab={id} />;
     case 'team-chat':
       return <TeamChat id={id} />;
     case 'apps':

@@ -165,4 +165,5 @@ export default {
   "Filter": "Filter",
   "Einstellungen verlassen": "Leave settings",
   "Einstellung suchen …": "Search settings …",
+  "Wie leicht dich Kunden bei Google finden – mit Karten-Raster": "How easily customers find you on Google – with a map grid",
 } satisfies Catalog;

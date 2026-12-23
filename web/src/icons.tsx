@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   ChartGantt,
+  Radar,
   PanelLeftClose,
   PanelLeftOpen,
   Palette,
@@ -420,6 +421,7 @@ export const ICONS = {
   schedule: CalendarClock,
   grid: LayoutGrid,
   library: Library,
+  radar: Radar,
   csv: FileSpreadsheet,
   apps: LayoutGrid,
   umzug: Truck,

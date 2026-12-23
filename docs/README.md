@@ -39,7 +39,7 @@ Pages marked **(DE)** are only available in German for now – translations are 
 - [E-mail marketing](email-marketing.md) · [E-mail designer](email-builder.md) · [E-mail tracking](email-tracking.md) · [Deliverability](deliverability.md)
 - [Website builder](sites.md) · [Forms](forms.md) · [Social planner](social-planner.md) · [Ads manager](ads-manager.md)
 - [Growth: attribution, affiliates & ad reports](growth.md) · [Referrals & partner links](referrals.md) · [Webinars](webinars.md) · [Video studio](video-studio.md)
-- [Consent & legal](consent.md)
+- [Consent & legal](consent.md) · [Visibility score & map rank grid](visibility.md)
 
 ## Selling & billing
 

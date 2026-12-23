@@ -198,6 +198,7 @@ export const NAMESPACES = {
   integrations: { complete: true, files: ['pages/Composio.tsx', 'pages/Nango.tsx', 'pages/TodoistSync.tsx', 'pages/BooksSync.tsx', 'pages/Connectors.tsx', 'pages/RestHooks.tsx', 'pages/InboundWebhook.tsx', 'pages/Integrations.tsx', 'pages/SupabaseMirror.tsx'] },
   inventory: { complete: true, files: ['pages/Inventory.tsx'] },
   library: { complete: true, files: ['pages/Library.tsx'] },
+  visibility: { complete: true, files: ['pages/Visibility.tsx'] },
   media: { complete: true, files: ['pages/VideoStudio.tsx', 'pages/KiStudio.tsx', 'pages/VideoRecycle.tsx', 'pages/GenMediaKit.tsx', 'pages/AiGallery.tsx', 'pages/ai-gallery-filter.ts'] },
   misc: { complete: true, files: ['ios/shortcuts.ts', 'ios/InstallSheet.tsx', 'companion/spoken.ts', 'pages/CreatorKit.tsx', 'pwa.tsx', 'sortable/drag.ts', 'pages/Tickets.tsx#percent,dec', 'companion/store.ts', 'companion/realtime.ts', 'a2ui/A2uiView.tsx', 'ios/IosLayer.tsx', 'pages/collab-badge.tsx', 'onboarding/home.ts', 'pages/PermissionPicker.tsx', 'pages/site/image-prep.ts'] },
   objects: { complete: true, files: ['pages/Objects.tsx', 'pages/ObjectKit.tsx#TYPE_LABELS,LIFECYCLE,objIcon,usersCache,usersLoc,useUsers,eur,PropValue,toLocalInput,PropInput,ViewsBar,RecordTable,Pager,CsvImportModal,typesCache,useAssocTypes,refreshAssocTypes,AssociationsPanel,useLabels,AssocAdd,AssocEdit,Timeline,Notes,PropertyCard,COMPANY_FILTERS,companyQs,pickCompany,DealProperties', 'pages/Companies.tsx', 'pages/Properties.tsx'] },
