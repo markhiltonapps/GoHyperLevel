@@ -17,7 +17,7 @@ export interface Branding {
 }
 
 export interface Session {
-  user: { id: string; email: string; name: string; role: 'admin' | 'member'; permissions: string[] | null };
+  user: { id: string; email: string; name: string; role: 'admin' | 'member'; permissions: string[] | null; avatar_url?: string | null };
   locations: { id: string; name: string; timezone: string; currency?: string }[];
   locationId: string;
   /** The installation's currency (PGHL_CURRENCY, else USD for English installs, else EUR) – a sub-account's own wins. */

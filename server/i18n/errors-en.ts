@@ -4954,6 +4954,8 @@ export const ERRORS_EN: Record<string, string> = {
   "Erlaubt sind Bilder als JPG, PNG oder WebP.": "Allowed: pictures as JPG, PNG or WebP.",
   "Bild größer als 3 MB": "Picture larger than 3 MB",
   "Nur wer das Bild hochgeladen hat (oder ein Admin) kann es löschen.": "Only whoever uploaded the picture (or an admin) can delete it.",
+  "Bitte gib deinen Namen ein (mindestens 2 Zeichen).": "Please enter your name (at least 2 characters).",
+  "Kein Profilbild": "No profile picture",
   "Die Besprechung ist voll.": "The meeting is full.",
   "Gerade zu viele Anfragen – bitte gleich noch einmal.": "Too many requests right now – please try again in a moment.",
   "Nur mit Login.": "Only when signed in.",

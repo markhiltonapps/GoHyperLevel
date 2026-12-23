@@ -149,4 +149,7 @@ export default {
   "Stark unscharf": "Strong blur",
   "Weichzeichnen": "Blur",
   "„{name}“ für das ganze Team löschen?": "Delete “{name}” for the whole team?",
+  "Du trittst bei als {name}": "You join as {name}",
+  "Name und Bild ändern": "Change name and picture",
+  "Dein Profil": "Your profile",
 } satisfies Catalog;

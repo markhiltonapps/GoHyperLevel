@@ -20,6 +20,8 @@ describe('app help ranking', () => {
     ['meeting rooms', 'team-chat', 'Meetings: video calls and meeting rooms'],
     ['how do I start a video meeting on my phone', 'team-chat', 'Meetings: video calls and meeting rooms'],
     ['video call', 'team-chat', 'Meetings: video calls and meeting rooms'],
+    ['how do I change my profile picture', 'profile', 'Change your profile picture (avatar, photo) or your display name'],
+    ['edit my display name', 'profile', 'Change your profile picture (avatar, photo) or your display name'],
     ['invite a customer to a video call', 'team-chat', undefined],
     ['schedule the assistant every monday', 'agent', 'Scheduled jobs'],
     ['connect instagram messages', 'meta-channels', undefined],

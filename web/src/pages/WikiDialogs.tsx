@@ -788,7 +788,7 @@ export function CommentsPanel({ pageId, me, owner, canResolve, people, store, fo
   };
   const one = (c: Comment, isReply = false) => (
     <div key={c.id} id={`wkc-${c.id}`} className={`wkc${isReply ? ' reply' : ''}${c.resolved_at ? ' resolved' : ''}`}>
-      <Avatar name={c.author_name} size={isReply ? 24 : 28} agent={c.via === 'mcp' || c.via === 'agent'} />
+      <Avatar name={c.author_name} userId={c.author_id} size={isReply ? 24 : 28} agent={c.via === 'mcp' || c.via === 'agent'} />
       <div className="wkc-body">
         <div className="wkc-head">
           <b>{c.author_name || t('Unbekannt')}</b>

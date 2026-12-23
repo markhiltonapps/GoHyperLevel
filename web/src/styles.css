@@ -2403,3 +2403,15 @@ html.dragging iframe { pointer-events: none; }
 .priv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand-text, var(--brand)); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 @media print { :root[data-privacy='1'] .pii { filter: blur(6px); } }
 .side-iconbtn.on { color: var(--side-text, #fff); background: color-mix(in srgb, var(--brand) 45%, transparent); }
+
+/* profile pictures inside the round name badges (web/src/avatars.ts) */
+.av-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; }
+.pm-avatar, .side-avatar, .pz-av { position: relative; overflow: hidden; }
+
+/* Settings → My account: profile picture and name (pages/ProfileCard.tsx) */
+.profile-row { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.profile-pic { flex: none; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; padding: 0; border: 2px solid var(--line); background: var(--brand); color: #fff; font-size: 30px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+.profile-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-pic:hover { filter: brightness(.95); }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.profile-actions p { flex-basis: 100%; margin: 2px 0 0; }

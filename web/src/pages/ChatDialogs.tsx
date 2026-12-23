@@ -32,7 +32,7 @@ function PeoplePick({ people, value, onChange, max }: { people: PersonRow[]; val
             disabled={!value.includes(p.id) && max !== undefined && value.length >= max}
             onChange={(e) => onChange(e.target.checked ? [...value, p.id] : value.filter((x) => x !== p.id))}
           />
-          <Avatar name={p.name} size={20} online={p.online} /> {p.name}
+          <Avatar name={p.name} userId={p.id} size={20} online={p.online} /> {p.name}
         </label>
       ))}
       {!people.length && <span className="muted small">{t('Keine weiteren Personen in diesem Sub-Account.')}</span>}
@@ -236,7 +236,7 @@ export function ChannelSettingsDialog({ ch, me, people, slack, onChanged, onLeft
         <div className="ck-list tc-members">
           {members.map((m) => (
             <div key={m.id}>
-              <Avatar name={m.name} size={26} online={people.find((p) => p.id === m.id)?.online} />
+              <Avatar name={m.name} userId={m.id} size={26} online={people.find((p) => p.id === m.id)?.online} />
               <span className="ck-grow">
                 {m.name} {m.id === me.id && <span className="muted">{t('(du)')}</span>} {m.role === 'owner' && !direct && <span className="badge blue">{t('Besitzer:in')}</span>}
               </span>

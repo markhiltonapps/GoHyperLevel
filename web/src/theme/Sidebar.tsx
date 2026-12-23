@@ -280,6 +280,9 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   };
   const toggleLabel = rail ? t('Seitenleiste erweitern (Strg B)') : t('Seitenleiste verkleinern (Strg B)');
   const initial = (session.user.name || '?').slice(0, 1).toUpperCase();
+  // your picture (Settings → My account → Profile) over the initial; a click opens the profile
+  const face = [initial, session.user.avatar_url && <img key="i" className="av-img" src={session.user.avatar_url} alt="" />];
+  const meTip = t('Profilbild und Name ändern');
 
   return (
     // On phones the open menu is a drawer over the page: a dialog that keeps the keyboard until it closes (main.tsx).
@@ -454,9 +457,9 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
       <div className="foot" data-tour="account">
         {rail ? (
           <>
-            <span className="side-avatar" title={session.user.name} {...tipFor(session.user.name)}>
-              {initial}
-            </span>
+            <button type="button" className="side-avatar" onClick={() => navigate('settings/account')} aria-label={meTip} {...tipFor(meTip)}>
+              {face}
+            </button>
             <button className="side-iconbtn" onClick={() => navigate('settings/appearance')} aria-label={t('Darstellung')} {...tipFor(t('Darstellung'))}>
               <Icon name="palette" size={17} />
             </button>
@@ -471,9 +474,12 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span className="side-foot-name" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {session.user.name}
-              </span>
+              <button type="button" className="side-foot-me" onClick={() => navigate('settings/account')} title={meTip} data-tour="profile">
+                <span className="side-avatar small" aria-hidden="true">
+                  {face}
+                </span>
+                <span className="side-foot-name">{session.user.name}</span>
+              </button>
               <LanguageMenu />
               <button className={`side-iconbtn${privacy ? ' on' : ''}`} onClick={() => setPrivacy(!privacy)} aria-pressed={privacy} aria-label={privacyLabel} title={privacyLabel} data-tour="privacy-toggle">
                 <Icon name={privacy ? 'eyeOff' : 'eye'} size={17} />

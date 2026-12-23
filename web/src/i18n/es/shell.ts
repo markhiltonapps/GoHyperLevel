@@ -234,4 +234,5 @@ export default {
   "Kundendaten verbergen (Bildschirm teilen)": "Ocultar datos de clientes (compartir pantalla)",
   "Datenschutz": "Privacidad",
   "Sichtbarkeit": "Visibilidad",
+  "Profilbild und Name ändern": "Cambiar foto de perfil y nombre",
 } satisfies Catalog;

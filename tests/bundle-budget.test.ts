@@ -9,10 +9,11 @@ import { build } from 'vite';
  * What the browser must download before the login page or the dashboard shows up, and that every
  * lazily loaded page really exists. The app is built once into a temp folder (about 10 s).
  *
- * Budget: 250 KB gzip of JavaScript for the first download (shell + login + dashboard); we are at ~160 KB,
- * the test fails at 168 KB so a regression is caught long before the target is touched.
+ * Budget: 250 KB gzip of JavaScript for the first download (shell + login + dashboard); we are at ~168 KB
+ * (the profile picture and name at the foot of the menu took it just over 168), the test fails at 170 KB so a
+ * regression is caught long before the target is touched.
  */
-const JS_BUDGET_GZ = 168 * 1024;
+const JS_BUDGET_GZ = 170 * 1024;
 /** CSS: ~41.9 KB gzip (the shell, the compact desktop sizing and the zoom-aware viewport lengths); fails at 42 KB. */
 const CSS_BUDGET_GZ = 42 * 1024;
 const ROOT = resolve(__dirname, '..');

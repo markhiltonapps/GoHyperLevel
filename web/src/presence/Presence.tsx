@@ -9,6 +9,7 @@ import { ownPresence, routeOf, type CursorMode, type PresencePrefs } from '../..
 import { onCursors, presenceClient, startPresence, surface, touchOnly } from './client';
 import { people, setPresence, usePresence, type Peer } from './store';
 import './presence.css';
+import { useAvatar } from '../avatars';
 
 /**
  * Live-Zusammenarbeit überall – the visible parts (docs/collaboration.md), one lazy chunk a moment after the page:
@@ -62,10 +63,12 @@ function usePopover(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   }, [ref]);
 }
 
-function Avatar({ p, size = '', children }: { p: { name: string; color: string; editing?: boolean }; size?: string; children?: ReactNode }) {
+function Avatar({ p, size = '', children }: { p: { name: string; color: string; editing?: boolean; user_id?: string }; size?: string; children?: ReactNode }) {
+  const pic = useAvatar(children ? null : p.user_id);
   return (
     <span className={`pz-av${size ? ` ${size}` : ''}${p.editing ? ' editing' : ''}`} style={{ '--c': p.color } as CSSProperties} aria-hidden="true">
       {children ?? initials(p.name)}
+      {pic && <img className="av-img" src={pic} alt="" loading="lazy" />}
     </span>
   );
 }

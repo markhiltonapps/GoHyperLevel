@@ -149,4 +149,7 @@ export default {
   "Stark unscharf": "Desenfoque fuerte",
   "Weichzeichnen": "Desenfocar",
   "„{name}“ für das ganze Team löschen?": "¿Eliminar «{name}» para todo el equipo?",
+  "Du trittst bei als {name}": "Entras como {name}",
+  "Name und Bild ändern": "Cambiar nombre e imagen",
+  "Dein Profil": "Tu perfil",
 } satisfies Catalog;

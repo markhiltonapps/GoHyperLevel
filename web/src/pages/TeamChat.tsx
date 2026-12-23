@@ -258,7 +258,7 @@ export function TeamChat({ id }: { id?: string }) {
     const isOn = c.id === id;
     return (
       <a key={c.id} href={`/app/team-chat/${c.id}`} className={`tc-ch${isOn ? ' on' : ''}${c.unread || c.mentions ? ' unread' : ''}${!c.joined ? ' dim' : ''}`} onClick={(e) => (e.metaKey || e.ctrlKey ? undefined : (e.preventDefault(), navigate(`team-chat/${c.id}`)))} aria-current={isOn ? 'page' : undefined}>
-        {c.kind === 'public' ? <Hash size={16} /> : c.kind === 'private' ? <Lock size={15} /> : c.kind === 'dm' ? <Avatar name={other?.name ?? c.label} size={22} online={!!other && online.has(other.id)} /> : <Users size={16} />}
+        {c.kind === 'public' ? <Hash size={16} /> : c.kind === 'private' ? <Lock size={15} /> : c.kind === 'dm' ? <Avatar name={other?.name ?? c.label} userId={other?.id} size={22} online={!!other && online.has(other.id)} /> : <Users size={16} />}
         <span className="tc-name">{c.kind === 'public' || c.kind === 'private' ? c.name : c.label}</span>
         {c.scope === 'agency' && (c.kind === 'public' || c.kind === 'private') && <span className="muted small">{t('Agentur')}</span>}
         {c.muted && <BellOff size={13} aria-label={t('Stumm')} />}
@@ -578,7 +578,7 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
         <button className="btn secondary small tc-back" onClick={() => navigate('team-chat')} aria-label={t('Zurück zur Liste')}>
           <ArrowLeft size={16} />
         </button>
-        {ch.kind === 'public' ? <Hash size={18} /> : ch.kind === 'private' ? <Lock size={17} /> : ch.kind === 'dm' ? <Avatar name={other?.name ?? ch.label} size={28} online={!!other && online.has(other.id)} /> : <Users size={18} />}
+        {ch.kind === 'public' ? <Hash size={18} /> : ch.kind === 'private' ? <Lock size={17} /> : ch.kind === 'dm' ? <Avatar name={other?.name ?? ch.label} userId={other?.id} size={28} online={!!other && online.has(other.id)} /> : <Users size={18} />}
         <div className="ck-grow">
           <h2>
             {ch.kind === 'public' || ch.kind === 'private' ? ch.name : ch.label}

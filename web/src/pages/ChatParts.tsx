@@ -223,7 +223,7 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
         if (touchOnly() && !(e.target as HTMLElement).closest('a,button,input,textarea')) onSelect?.();
       }}
     >
-      <div className="tc-gut">{cont ? <span title={dt(m.created_at)}>{timeOf(m.created_at)}</span> : <Avatar name={m.author.name} size={34} agent={m.kind === 'agent'} />}</div>
+      <div className="tc-gut">{cont ? <span title={dt(m.created_at)}>{timeOf(m.created_at)}</span> : <Avatar name={m.author.name} userId={m.author.id} size={34} agent={m.kind === 'agent'} />}</div>
       <div className="tc-msg-main">
         {!cont && (
           <div className="tc-msg-head">

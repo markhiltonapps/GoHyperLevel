@@ -5,6 +5,7 @@ import { act, toast, useLoad } from '../ui';
 import './pm.css';
 import { addDay, dayOf, fmtFull, fmtShort, relDay, timeOf, todayIn } from './pm-format';
 import { tr, useT } from '../i18n';
+import { useAvatar } from '../avatars';
 
 export * from './pm-format';
 
@@ -226,9 +227,11 @@ export const initials = (name: string) =>
     .join('') || '?';
 
 export function Avatar({ person, size = 24 }: { person: { id: string; name: string }; size?: number }) {
+  const pic = useAvatar(person.id);
   return (
     <span className="pm-avatar" title={person.name} style={{ width: size, height: size, fontSize: Math.round(size * 0.42), background: PALETTE[hash(person.id) % PALETTE.length] }}>
       {initials(person.name)}
+      {pic && <img className="av-img" src={pic} alt="" loading="lazy" />}
     </span>
   );
 }

@@ -295,3 +295,10 @@ h3 { font-size: calc(var(--fs) * 1.07); }
 
 /* ---- first-run profile offer / pickers ---- */
 .ap-offer { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; background: var(--panel); margin-bottom: 14px; }
+
+/* your name and profile picture at the foot of the menu – opens Settings → My account */
+button.side-avatar { padding: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px; }
+.side-avatar.small { width: 24px; height: 24px; font-size: 11px; flex: none; }
+.side-foot-me { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 2px; border-radius: 8px; cursor: pointer; color: inherit; font: inherit; text-align: left; }
+.side-foot-me:hover { background: var(--side-control); }
+.side-foot-me .side-foot-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

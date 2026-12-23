@@ -83,6 +83,20 @@ describe('team chat meetings', () => {
     const g = open((await t.api.post(`/api/public/meet/${token}/ticket`, { name: 'Dana Customer' })).data.path);
     await waitFor(() => g.got.some((m) => m.type === 'welcome'));
     expect(g.got[0].you).toMatchObject({ name: 'Dana Customer', guest: true });
+    // a team member's profile picture reaches the guest through the meeting, only while the member is in it
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    expect((await t.api.post('/api/me/avatar', { data: PNG })).status).toBe(200);
+    const host = open((await t.api.post(`/api/team-chat/meetings/${meeting.id}/ticket`, {})).data.path);
+    await waitFor(() => g.got.some((m) => m.type === 'join'));
+    const pic = g.got.find((m) => m.type === 'join').peer.avatar;
+    expect(pic).toMatch(new RegExp(`^/api/public/meet/avatar/${meeting.id}/[\\w-]+\\?v=`));
+    expect(g.got[0].you.avatar).toBeNull();
+    expect((await fetch(t.base + pic)).status).toBe(200);
+    host.ws.close();
+    await host.closed;
+    await waitFor(() => g.got.some((m) => m.type === 'leave'));
+    expect((await fetch(t.base + pic)).status).toBe(404);
+    await t.api.del('/api/me/avatar');
     // switching the link off closes guests and the link stops working
     await t.api.post(`/api/team-chat/meetings/${meeting.id}/guests`, { on: false });
     await g.closed;

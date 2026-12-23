@@ -6,6 +6,8 @@ import { fmtDateTime, useT } from '../i18n';
 import { Menu } from '../pages/CollabKit';
 import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, type Background, type ChatLine, type ControlAction } from './client';
 import { BackgroundPicker } from './BackgroundPicker';
+import { ProfileCard } from '../pages/ProfileCard';
+import { useSession } from '../session';
 import './meet.css';
 
 /**
@@ -114,7 +116,7 @@ const sizeText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n /
 
 type Float = { key: number; from: string; emoji: string };
 
-function Tile({ stream, name, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored }: { stream: MediaStream; name: string; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
+function Tile({ stream, name, avatar, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small, unmirrored }: { stream: MediaStream; name: string; avatar?: string | null; me?: boolean; unmirrored?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
   const t = useT('meet');
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -130,7 +132,7 @@ function Tile({ stream, name, me, mic, cam, screen, status, hand, host, guest, s
   return (
     <div className={`meet-tile${screen ? ' screen' : ''}${speaking ? ' speaking' : ''}${small ? ' small' : ''}`} onDoubleClick={onPin}>
       <video ref={ref} autoPlay playsInline muted={me} className={me && !screen && !unmirrored ? 'mirror' : undefined} style={{ visibility: showVideo ? 'visible' : 'hidden' }} />
-      {!showVideo && <div className="meet-avatar">{(name || '?').trim().slice(0, 1).toUpperCase()}</div>}
+      {!showVideo && <div className="meet-avatar">{avatar ? <img src={avatar} alt="" /> : (name || '?').trim().slice(0, 1).toUpperCase()}</div>}
       {!!hand && (
         <div className="meet-hand" title={t('Hand gehoben')}>
           <Hand size={16} />
@@ -237,9 +239,9 @@ function PeoplePanel({ client, onClose }: { client: MeetClient; onClose: () => v
   const me = client.me;
   const host = !!me?.host;
   const peers = [...client.peers].sort((a, b) => (a.hand || Infinity) - (b.hand || Infinity) || a.name.localeCompare(b.name));
-  const row = (p: { id: string; name: string; mic: boolean; cam: boolean; hand?: number; host?: boolean; guest: boolean }, self: boolean) => (
+  const row = (p: { id: string; name: string; avatar?: string | null; mic: boolean; cam: boolean; hand?: number; host?: boolean; guest: boolean }, self: boolean) => (
     <div key={p.id} className="meet-person">
-      <span className="meet-person-av">{(p.name || '?').slice(0, 1).toUpperCase()}</span>
+      <span className="meet-person-av">{p.avatar ? <img src={p.avatar} alt="" /> : (p.name || '?').slice(0, 1).toUpperCase()}</span>
       <span className="grow meet-person-name">
         {self ? t('{name} (du)', { name: p.name }) : p.name}
         {p.host && <span className="meet-tag">{t('Gastgeber')}</span>}
@@ -410,8 +412,8 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const bigRatio = focusValid ? (focusValid === sharer ? 16 / 9 : 4 / 3) : sharing ? 16 / 9 : 4 / 3;
   const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio) : 0;
   // your own picture is mirrored like a mirror – but not over a background picture: a logo on it would read backwards
-  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
-  const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
+  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} avatar={me.avatar} me unmirrored={client.bg.kind === 'image'} mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
+  const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} avatar={p.avatar} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
   const share = async (files: FileList | File[] | null) => {
     for (const f of [...(files ?? [])].slice(0, 5)) {
       if (f.size > MAX_FILE_BYTES) {
@@ -728,6 +730,27 @@ function Lobby({ title, sub, people, children, onJoin, busy, start, setStart, te
   );
 }
 
+/** Team members on the join screen: the picture and name the others will see, with a way to change both. */
+function JoinAs() {
+  const t = useT('meet');
+  const s = useSession();
+  const [edit, setEdit] = useState(false);
+  return (
+    <div className="meet-joinas">
+      <span className="meet-person-av">{s.user.avatar_url ? <img src={s.user.avatar_url} alt="" /> : (s.user.name || '?').slice(0, 1).toUpperCase()}</span>
+      <span className="grow">{t('Du trittst bei als {name}', { name: s.user.name })}</span>
+      <button type="button" className="btn ghost small" onClick={() => setEdit(true)}>
+        {t('Name und Bild ändern')}
+      </button>
+      {edit && (
+        <Modal title={t('Dein Profil')} onClose={() => setEdit(false)}>
+          <ProfileCard />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 function Gone({ text, children }: { text: string; children?: React.ReactNode }) {
   return (
     <div className="meet-lobby card">
@@ -816,7 +839,9 @@ export function MeetingRoom({ id }: { id: string }) {
         setStart={setStart}
         team
         onJoin={() => void join(() => api.post(`/api/team-chat/meetings/${id}/ticket`, {}), start).catch((e) => toast((e as Error).message))}
-      />
+      >
+        <JoinAs />
+      </Lobby>
     </>
   );
 }

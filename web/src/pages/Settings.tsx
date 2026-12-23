@@ -20,6 +20,7 @@ import { GoogleReviewSettings } from './GoogleReviews';
 import { GoogleBusinessSettings } from './GoogleBusiness';
 import { CalendarConnections } from './OAuthConnect';
 import { SignInMethods } from './SignInMethods';
+import { ProfileCard } from './ProfileCard';
 import { Badge, Check, CodeBox, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
 import { LearnLink } from '../tour/learn';
 import { SubscriptionSettings } from './SaasBilling';
@@ -865,6 +866,9 @@ function Account() {
   const [p, setP] = useState({ current: '', next: '' });
   return (
     <>
+    <div className="card" style={{ maxWidth: 480 }}>
+      <ProfileCard />
+    </div>
     <div className="card" style={{ maxWidth: 480 }}>
       <LanguageField />
     </div>

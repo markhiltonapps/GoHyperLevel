@@ -5,6 +5,7 @@ import { api, currentLocation } from '../api';
 import { Modal, navigate, Spinner } from '../ui';
 import { useSession } from '../session';
 import { intlLocale, tr, useT } from '../i18n';
+import { useAvatar } from '../avatars';
 
 /**
  * Pieces shared by the Wiki and the Team-Chat: dialogs that give the focus back, menus, avatars, the
@@ -80,13 +81,15 @@ export function Snippet({ text }: { text: string }) {
 }
 
 const PALETTE = ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#0d9488', '#4f46e5', '#65a30d', '#0891b2', '#c026d3', '#b45309'];
-export function Avatar({ name, size = 32, online, agent }: { name: string; size?: number; online?: boolean; agent?: boolean }) {
+export function Avatar({ name, size = 32, online, agent, userId }: { name: string; size?: number; online?: boolean; agent?: boolean; userId?: string | null }) {
+  const pic = useAvatar(agent ? null : userId);
   let h = 0;
   for (const c of name || '?') h = (h * 31 + c.charCodeAt(0)) | 0;
   const initials = (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
   return (
     <span className={`ck-avatar${agent ? ' agent' : ''}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: PALETTE[Math.abs(h) % PALETTE.length] }} aria-hidden="true">
       {agent ? '✨' : initials}
+      {pic && <img className="av-img" src={pic} alt="" loading="lazy" />}
       {online && <span className="ck-dot" />}
     </span>
   );
