@@ -52,7 +52,7 @@ describe('meeting host controls', () => {
     const w = h.got.find((m) => m.type === 'welcome');
     expect(w.you).toMatchObject({ name: 'Chef', host: true, hand: 0 });
     expect(w.key).toMatch(/^[\w-]{20,}$/);
-    expect(w.room).toEqual({ type: 'room', locked: false, lobby: false });
+    expect(w.room).toEqual({ type: 'room', locked: false, lobby: false, rec: null });
     const g: any = await guest('Dana');
     await waitFor(() => g.has('welcome'));
     expect(g.got[0].you).toMatchObject({ guest: true, host: false });

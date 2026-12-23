@@ -23,7 +23,8 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  *
  * Audio and video go directly between the browsers (WebRTC, every participant to every other – fine for small meetings, at most
  * MAX_PEERS). The server only introduces them: it relays the connection offers over a WebSocket and keeps the side chat for the
- * duration of the room. Nothing is recorded. STUN/TURN servers come from PGHL_MEET_ICE_SERVERS (JSON), else a public STUN server;
+ * duration of the room. Nothing is recorded unless a host starts a recording (modules/teamchat-meet-rec.ts) – then
+ * everyone in the room sees it. STUN/TURN servers come from PGHL_MEET_ICE_SERVERS (JSON), else a public STUN server;
  * without a TURN server some company networks cannot connect.
  *
  *   POST /api/team-chat/channels/:id/meetings   location – start (or return the one running in this conversation)
@@ -58,6 +59,17 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  */
 
 export const MAX_PEERS = 8;
+
+/** What the meeting rooms offer the recordings module (modules/teamchat-meet-rec.ts) through app.services.teamchatMeet. */
+export interface MeetApi {
+  rooms: Map<string, { peers: Map<string, { userId: string | null }>; rec: { id: string; userId: string; by: string; since: string } | null }>;
+  endMeeting: (id: string) => unknown;
+  getMeeting: (id: string) => { id: string; location_id: string | null; channel_id: string; title: string; started_by: string; ended_at: string | null } | undefined;
+  access: (ctx: Ctx, meetingId: string) => { m: { id: string; location_id: string | null; channel_id: string; title: string; ended_at: string | null }; ch: ChannelRow; role: string; canRun: boolean };
+  setRec: (meetingId: string, rec: { id: string; userId: string; by: string; since: string } | null) => void;
+  onLeave: ((meetingId: string, userId: string | null) => void)[];
+  onEnd: ((meetingId: string) => void)[];
+}
 /** The team's own meeting backgrounds: how many, and how large each. */
 export const BG_MAX = 60;
 const BG_BYTES = 3 * 1024 * 1024;
@@ -110,6 +122,8 @@ type Room = {
   banned: Set<string>;
   /** file key → teamchat_files id, for the links in the room's chat */
   files: Map<string, string>;
+  /** a recording running (modules/teamchat-meet-rec.ts): everyone in the room sees it */
+  rec: { id: string; userId: string; by: string; since: string } | null;
 };
 /** The reactions everyone sees float over a tile. */
 export const REACTIONS = ['👍', '👏', '😂', '❤️', '🎉', '😮', '🙌', '🤔'];
@@ -189,12 +203,15 @@ export const teamchatMeetModule: Module = {
   register(app) {
     const { db, router } = app;
     const rooms = new Map<string, Room>();
+    /** the recordings module hears when someone leaves and when a meeting ends */
+    const onLeave: ((meetingId: string, userId: string | null) => void)[] = [];
+    const onEnd: ((meetingId: string) => void)[] = [];
     const tickets = new Map<string, Ticket>();
     /** room key of a person in a room → where they are (file uploads) */
     const keys = new Map<string, { meeting: string; peer: string }>();
     const roomOf = (id: string) => {
       let r = rooms.get(id);
-      if (!r) rooms.set(id, (r = { peers: new Map(), chat: [], emptySince: Date.now(), peak: 0, locked: false, lobby: false, waiting: new Map(), banned: new Set(), files: new Map() }));
+      if (!r) rooms.set(id, (r = { peers: new Map(), chat: [], emptySince: Date.now(), peak: 0, locked: false, lobby: false, waiting: new Map(), banned: new Set(), files: new Map(), rec: null }));
       return r;
     };
     const getMeeting = (id: string) => db.get<Meeting>('SELECT * FROM teamchat_meetings WHERE id = ?', String(id));
@@ -224,6 +241,7 @@ export const teamchatMeetModule: Module = {
         p.ws.close(1000, 'ended');
       }
       for (const [k, v] of keys) if (v.meeting === m.id) keys.delete(k);
+      for (const fn of onEnd) fn(m.id);
       rooms.delete(m.id);
       for (const [k, t] of tickets) if (t.meeting === m.id) tickets.delete(k);
       const held = !!m.opened_at;
@@ -311,6 +329,7 @@ export const teamchatMeetModule: Module = {
       people: m.ended_at ? [] : peopleIn(m.id),
       max_people: MAX_PEERS,
       can_manage: canRun(ctx, m, role),
+      recording: !!rooms.get(m.id)?.rec,
       guests: !!m.guests,
       guest_link: m.guests && canRun(ctx, m, role) ? `${app.baseUrl()}/app/join/${m.guest_token}` : null,
     });
@@ -415,7 +434,7 @@ export const teamchatMeetModule: Module = {
     router.get('/api/public/meet/:token', 'public', (ctx) => {
       const m = byToken(ctx.params.token);
       const loc = m.location_id ? app.location(m.location_id) : null;
-      return { title: m.title, host: m.started_by_name, company: loc?.name ?? '', ended: !!m.ended_at, people: m.ended_at ? 0 : (rooms.get(m.id)?.peers.size ?? 0), max_people: MAX_PEERS, scheduled_at: m.opened_at ? null : (m.scheduled_at ?? null), duration_min: m.duration_min ?? 30 };
+      return { title: m.title, host: m.started_by_name, company: loc?.name ?? '', ended: !!m.ended_at, recording: !!rooms.get(m.id)?.rec, people: m.ended_at ? 0 : (rooms.get(m.id)?.peers.size ?? 0), max_people: MAX_PEERS, scheduled_at: m.opened_at ? null : (m.scheduled_at ?? null), duration_min: m.duration_min ?? 30 };
     });
     router.get('/api/public/meet/:token/ics', 'public', (ctx) => {
       const m = byToken(ctx.params.token);
@@ -482,7 +501,7 @@ export const teamchatMeetModule: Module = {
     const send = (p: { ws: ServerWs }, o: unknown) => p.ws.send(JSON.stringify(o));
     const hosts = (room: Room) => [...room.peers.values()].filter((p) => p.host);
     const waitingList = (room: Room) => [...room.waiting.values()].map((w) => ({ id: w.id, name: w.name, since: w.since }));
-    const roomState = (room: Room) => ({ type: 'room', locked: room.locked, lobby: room.lobby });
+    const roomState = (room: Room) => ({ type: 'room', locked: room.locked, lobby: room.lobby, rec: room.rec ? { by: room.rec.by, since: room.rec.since } : null });
 
     /** A guest while the lobby is on: waits until a host lets them in (or not). */
     const wait = (m: Meeting, room: Room, ws: ServerWs, t: Ticket) => {
@@ -596,6 +615,7 @@ export const teamchatMeetModule: Module = {
         keys.delete(me.key);
         everyone({ type: 'leave', id: me.id });
         if (!room.peers.size) room.emptySince = Date.now();
+        for (const fn of onLeave) fn(m.id, me.userId);
         const now_ = getMeeting(m.id);
         if (now_ && !now_.ended_at) updateCard(now_, { people: room.peers.size });
       };
@@ -712,6 +732,23 @@ export const teamchatMeetModule: Module = {
       };
     });
 
-    app.services.teamchatMeet = { rooms, endMeeting: (id: string) => getMeeting(id) && endMeeting(getMeeting(id)!) };
+    const api: MeetApi = {
+      rooms,
+      endMeeting: (id: string) => getMeeting(id) && endMeeting(getMeeting(id)!),
+      getMeeting,
+      access: (ctx, meetingId) => {
+        const { m, ch, role } = access(ctx, meetingId);
+        return { m, ch, role, canRun: canRun(ctx, m, role) };
+      },
+      setRec: (meetingId, rec) => {
+        const room = rooms.get(meetingId);
+        if (!room) return;
+        room.rec = rec;
+        for (const p of room.peers.values()) send(p, roomState(room));
+      },
+      onLeave,
+      onEnd,
+    };
+    app.services.teamchatMeet = api;
   },
 };

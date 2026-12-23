@@ -270,6 +270,7 @@ import { officeCollabModule } from './office-collab.js';
 import { officeToolsModule } from './office-tools.js';
 import { teamchatModule } from './teamchat.js';
 import { teamchatMeetModule } from './teamchat-meet.js';
+import { teamchatMeetRecModule } from './teamchat-meet-rec.js';
 import { teamchatCommandsModule } from './teamchat-commands.js';
 import { teamchatMcpModule } from './teamchat-mcp.js';
 import { agentEventsModule } from './agent-events.js';
@@ -632,6 +633,7 @@ export const MODULES: Module[] = [
   // Team-Chat (channels, DMs, threads, realtime over SSE, notifications, /aufgabe /kontakt /agent) and the mobile API of both.
   teamchatModule,
   teamchatMeetModule,
+  teamchatMeetRecModule,
   teamchatCommandsModule,
   teamchatMcpModule,
   // Event feed for AI agents (inbound messages, tasks tagged "agent", chat mentions): after the modules that emit them.

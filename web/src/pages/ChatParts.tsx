@@ -306,7 +306,16 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
             ) : m.meta?.meeting ? (
               <MeetingCard meeting={m.meta.meeting} meId={me.id} />
             ) : (
-              m.html && <Prose html={m.html} store={store} chat />
+              <>
+                {m.html && <Prose html={m.html} store={store} chat />}
+                {m.meta?.recording?.id && (
+                  <div className="tc-rec-actions">
+                    <button className="btn secondary small" onClick={() => navigate(`team-chat/recording/${m.meta.recording.id}`)}>
+                      <Video size={14} /> {m.meta.recording.video ? t('Aufnahme und Transkript') : t('Transkript ansehen')}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
             {cont && (m.pinned || m.edited_at) && (
               <span className="tc-edited">

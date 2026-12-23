@@ -513,4 +513,6 @@ export default {
   "Öffnen": "Abrir",
   "Herunterladen": "Descargar",
   "Dateien in dieser Unterhaltung": "Archivos de esta conversación",
+  "Aufnahme und Transkript": "Grabación y transcripción",
+  "Transkript ansehen": "Ver transcripción",
 } satisfies Catalog;

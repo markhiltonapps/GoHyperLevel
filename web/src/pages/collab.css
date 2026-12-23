@@ -397,3 +397,5 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 .tc-file-main { min-width: 0; display: grid; gap: 2px; }
 .tc-file-name { font-weight: 600; overflow-wrap: anywhere; }
 .tc-file-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-left: -8px; }
+/* a meeting recording's notes in the chat (docs/team-chat.md#recording) */
+.tc-rec-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }

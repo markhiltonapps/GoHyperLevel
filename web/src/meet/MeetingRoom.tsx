@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
+import { ArrowLeft, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
-import { Copy, Modal, Spinner, act, confirmAsk, navigate, toast } from '../ui';
+import { Copy, Modal, Spinner, act, confirmAsk, confirmDialog, navigate, toast, toastError } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
 import { Menu } from '../pages/CollabKit';
 import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, type Background, type ChatLine, type ControlAction } from './client';
 import { BackgroundPicker } from './BackgroundPicker';
+import { MeetingRecorder, canRecord, stopOnServer, type RecSource } from './recorder';
 import { ProfileCard } from '../pages/ProfileCard';
 import { useSession } from '../session';
 import './meet.css';
@@ -15,8 +16,8 @@ import './meet.css';
  * conversation (/app/team-chat/meet/:id); guests from a shared link (/app/join/:token) and only type their name.
  */
 
-type Info = { id: string; title: string; channel_id: string; started_by_name: string; ended_at: string | null; people: { id: string; name: string; guest: boolean }[]; max_people: number; can_manage: boolean; guests: boolean; guest_link: string | null; scheduled_at?: string | null; duration_min?: number; opened?: boolean };
-type GuestInfo = { title: string; host: string; company: string; ended: boolean; people: number; max_people: number; scheduled_at?: string | null; duration_min?: number };
+type Info = { id: string; title: string; channel_id: string; started_by_name: string; ended_at: string | null; people: { id: string; name: string; guest: boolean }[]; max_people: number; can_manage: boolean; guests: boolean; guest_link: string | null; scheduled_at?: string | null; duration_min?: number; opened?: boolean; recording?: boolean };
+type GuestInfo = { title: string; host: string; company: string; ended: boolean; recording?: boolean; people: number; max_people: number; scheduled_at?: string | null; duration_min?: number };
 /** "Planned for Tue, Dec 29, 3:00 PM · 30 min" while a planned meeting waits for its time. */
 const plannedLine = (t: ReturnType<typeof useT>, at?: string | null, min?: number) => (at ? t('Geplant für {when} · {n} Min.', { when: fmtDateTime(at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), n: min ?? 30 }) : '');
 
@@ -342,6 +343,11 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const [notices, setNotices] = useState<Notice[]>([]);
   const [uploading, setUploading] = useState(0);
   const [full, setFull] = useState(false);
+  // the recording this browser makes (hosts only); everyone sees client.room.rec
+  const recorder = useRef<MeetingRecorder | null>(null);
+  const mounted = useRef(true);
+  const [recBusy, setRecBusy] = useState(false);
+  const [, tick] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const feed = useRef<HTMLDivElement>(null);
@@ -356,6 +362,31 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
       client.bgFailed = false;
       notice({ text: t('Der Hintergrund ließ sich nicht einschalten – deine Kamera bleibt deshalb erst einmal aus.'), actions: [{ label: t('Hintergrund …'), primary: true, onClick: () => setBgOpen(true) }] }, 12000);
     }
+  }, []);
+  useEffect(() => {
+    // joined while it records: say so right away
+    if (client.room.rec) notice({ text: t('Diese Besprechung wird aufgenommen ({by}).', { by: client.room.rec.by }) }, 8000);
+  }, []);
+  const recording = !!client.room.rec;
+  useEffect(() => {
+    if (!recording) return;
+    // the clock next to REC
+    const iv = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(iv);
+  }, [recording]);
+  useEffect(() => {
+    // leaving or the end of the meeting stops this browser's recording (what is left is still sent)
+    const warn = (e: BeforeUnloadEvent) => {
+      if (recorder.current) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.removeEventListener('beforeunload', warn);
+      void recorder.current?.stop();
+      recorder.current = null;
+    };
   }, []);
   useEffect(() => {
     const on = () => setFull(!!document.fullscreenElement);
@@ -396,7 +427,66 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
     // the bar above the videos shows who waits (with Let in / Decline); a knock only rings
     knock: () => chime(true),
     joined: () => chime(),
+    recording: (rec: { by: string } | null) => {
+      if (rec) notice({ text: t('{by} nimmt die Besprechung jetzt auf. Alle hier sind in der Aufnahme.', { by: rec.by }) }, 8000);
+      else {
+        notice({ text: t('Die Aufnahme ist beendet.') }, 5000);
+        // another host or the server stopped it: this browser stops too
+        if (recorder.current) void stopRec();
+      }
+    },
   };
+  /** Everyone's picture and sound, for the recording (read on every frame). */
+  const sources = (): RecSource[] => {
+    const list: RecSource[] = [];
+    const self = client.me;
+    if (self) list.push({ id: self.id, name: self.name, video: client.preview.getVideoTracks()[0] ?? null, audio: client.local.getAudioTracks()[0] ?? null, cam: client.cam, screen: client.sharing, avatar: self.avatar });
+    for (const p of client.peers) list.push({ id: p.id, name: p.name, video: p.stream.getVideoTracks()[0] ?? null, audio: p.stream.getAudioTracks()[0] ?? null, cam: p.cam, screen: p.screen, avatar: p.avatar });
+    return list;
+  };
+  const startRec = async () => {
+    if (!manage || recorder.current) return;
+    if (!(await confirmDialog(t('Die Besprechung aufnehmen? Alle im Raum sehen, dass aufgenommen wird. Danach kommen das Video, ein Transkript und eine KI-Zusammenfassung in den Chat.'), { confirm: t('Aufnehmen'), danger: false }))) return;
+    setRecBusy(true);
+    let id = '';
+    try {
+      const r = await api.post<{ id: string; max_sec: number }>(`/api/team-chat/meetings/${manage.info.id}/recording`, {});
+      id = r.id;
+      // left the room while asking: nothing to record
+      if (!mounted.current) return void stopOnServer(id);
+      const rec = new MeetingRecorder(
+        r.id,
+        sources,
+        (msg) => {
+          toastError(msg);
+          void stopRec();
+        },
+        r.max_sec,
+      );
+      rec.start();
+      recorder.current = rec;
+    } catch (e) {
+      toastError(e);
+      // the server records but this browser could not start: the red sign goes away again
+      if (id) void stopOnServer(id);
+    } finally {
+      if (mounted.current) setRecBusy(false);
+    }
+  };
+  async function stopRec() {
+    const rec = recorder.current;
+    if (!rec) return;
+    recorder.current = null;
+    setRecBusy(true);
+    try {
+      await rec.stop();
+      if (rec.ok) toast(t('Aufnahme gespeichert – Transkript und Zusammenfassung erscheinen gleich im Chat.'));
+    } finally {
+      if (mounted.current) setRecBusy(false);
+    }
+  }
+  const recSince = client.room.rec ? Math.max(0, Math.round((Date.now() - Date.parse(client.room.rec.since)) / 1000)) : 0;
+  const recClock = `${Math.floor(recSince / 60)}:${String(recSince % 60).padStart(2, '0')}`;
   const me = client.me;
   const peers = client.peers;
   const count = peers.length + 1;
@@ -439,6 +529,11 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
     <div className="meet" ref={root}>
       <div className="meet-top">
         <strong className="grow">{title}</strong>
+        {client.room.rec && (
+          <span className="meet-rec" title={t('Wird aufgenommen von {by}', { by: client.room.rec.by })} role="status">
+            <Circle size={10} fill="currentColor" /> {t('REC')} {recClock}
+          </span>
+        )}
         {client.room.locked && (
           <span className="muted small" title={t('Gesperrt: niemand Neues kommt hinein.')}>
             <Lock size={14} /> {t('Gesperrt')}
@@ -625,6 +720,8 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
             { label: client.sharing ? t('Teilen beenden') : t('Bildschirm teilen'), icon: <MonitorUp size={15} />, onClick: () => void (client.sharing ? client.stopScreen() : client.shareScreen()), hidden: !canShareScreen() },
             { label: t('Datei teilen …'), icon: <Paperclip size={15} />, onClick: () => (setPanel('chat'), setTimeout(() => fileInput.current?.click(), 50)) },
             { label: t('Gäste einladen …'), icon: <Link2 size={15} />, onClick: () => setInvite((o) => !o), hidden: !manage },
+            { label: t('Aufnehmen'), icon: <Circle size={15} />, onClick: () => void startRec(), hidden: !manage || recording || recBusy || !canRecord() },
+            { label: t('Aufnahme beenden'), icon: <Circle size={15} fill="currentColor" />, onClick: () => void stopRec(), hidden: !recorder.current },
             { label: t('Wieder alle gleich groß'), icon: <PinOff size={15} />, onClick: () => setPin('none'), hidden: !focusValid },
             { sep: true, label: '', hidden: !manage },
             { label: t('Für alle beenden'), icon: <PhoneOff size={15} />, danger: true, onClick: () => manage?.onEnd(), hidden: !manage },
@@ -675,6 +772,7 @@ function useJoin() {
         control: (action, by) => (c as any).ui?.control(action, by),
         knock: (name) => (c as any).ui?.knock(name),
         joined: (name) => (c as any).ui?.joined(name),
+        recording: (rec) => (c as any).ui?.recording?.(rec),
         waiting: bump,
       },
       start,
@@ -696,7 +794,7 @@ function useJoin() {
   return { client, state, setState, join };
 }
 
-function Lobby({ title, sub, people, children, onJoin, busy, start, setStart, team }: { title: string; sub?: string; people?: string; children?: React.ReactNode; onJoin: () => void; busy: boolean; start: { mic: boolean; cam: boolean }; setStart: (s: { mic: boolean; cam: boolean }) => void; team: boolean }) {
+function Lobby({ title, sub, people, children, onJoin, busy, start, setStart, team, recording }: { title: string; sub?: string; people?: string; children?: React.ReactNode; onJoin: () => void; busy: boolean; start: { mic: boolean; cam: boolean }; setStart: (s: { mic: boolean; cam: boolean }) => void; team: boolean; recording?: boolean }) {
   const t = useT('meet');
   const [bg, setBg] = useState<Background>(savedBackground);
   const [bgOpen, setBgOpen] = useState(false);
@@ -707,6 +805,11 @@ function Lobby({ title, sub, people, children, onJoin, busy, start, setStart, te
       <h2>{title}</h2>
       {sub && <p className="muted">{sub}</p>}
       {people && <p className="small">{people}</p>}
+      {recording && (
+        <p className="meet-rec-note" role="status">
+          <Circle size={10} fill="currentColor" /> {t('Diese Besprechung wird aufgenommen (Bild, Ton und Transkript). Wenn du beitrittst, bist du in der Aufnahme.')}
+        </p>
+      )}
       {children}
       <div className="meet-lobby-toggles">
         <label>
@@ -838,6 +941,7 @@ export function MeetingRoom({ id }: { id: string }) {
         start={start}
         setStart={setStart}
         team
+        recording={info.recording}
         onJoin={() => void join(() => api.post(`/api/team-chat/meetings/${id}/ticket`, {}), start).catch((e) => toast((e as Error).message))}
       >
         <JoinAs />
@@ -898,6 +1002,7 @@ export function GuestMeeting({ token }: { token: string }) {
         start={start}
         setStart={setStart}
         team={false}
+        recording={info.recording}
         onJoin={() => {
           if (!name.trim()) return toast(t('Bitte gib deinen Namen ein.'));
           localStorage.setItem('pghl.meet.name', name.trim());

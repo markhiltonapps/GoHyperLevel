@@ -33,6 +33,8 @@ export type MeetEvents = {
   waiting?: () => void;
   /** someone came in (the join sound) */
   joined?: (name: string) => void;
+  /** a recording started or stopped (everyone is told) */
+  recording?: (rec: RecState | null) => void;
 };
 
 export const canShareScreen = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function';
@@ -123,13 +125,16 @@ export async function getLocalMedia(): Promise<{ stream: MediaStream; mic: boole
   }
 }
 
+/** A recording running in the room (modules/teamchat-meet-rec.ts): everyone sees who records since when. */
+export type RecState = { by: string; since: string };
+
 export class MeetClient {
   me: PeerState | null = null;
   title = '';
   chat: ChatLine[] = [];
   /** proves "I am in this room" for file uploads */
   key = '';
-  room = { locked: false, lobby: false };
+  room: { locked: boolean; lobby: boolean; rec: RecState | null } = { locked: false, lobby: false, rec: null };
   /** guests waiting in the lobby (hosts see them) */
   waiting: Waiting[] = [];
   /** chosen speaker (setSinkId), '' = the system's */
@@ -191,7 +196,7 @@ export class MeetClient {
         this.inLobby = false;
         this.me = m.you;
         this.key = String(m.key ?? '');
-        this.room = { locked: !!m.room?.locked, lobby: !!m.room?.lobby };
+        this.room = { locked: !!m.room?.locked, lobby: !!m.room?.lobby, rec: m.room?.rec ?? null };
         this.waiting = Array.isArray(m.waiting) ? m.waiting : [];
         this.title = m.title ?? '';
         this.ice = Array.isArray(m.ice) ? m.ice : [];
@@ -217,7 +222,9 @@ export class MeetClient {
         if (m.action === 'lower-hand' && this.me) this.me = { ...this.me, hand: 0 };
         this.on.control?.(m.action, String(m.by ?? ''));
       } else if (m.type === 'room') {
-        this.room = { locked: !!m.locked, lobby: !!m.lobby };
+        const was = this.room.rec;
+        this.room = { locked: !!m.locked, lobby: !!m.lobby, rec: m.rec ?? null };
+        if (!was !== !this.room.rec) this.on.recording?.(this.room.rec);
       } else if (m.type === 'knock') {
         this.waiting = Array.isArray(m.waiting) ? m.waiting : [];
         if (m.name) this.on.knock?.(m.name);

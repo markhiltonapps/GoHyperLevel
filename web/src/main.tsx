@@ -123,6 +123,7 @@ const { Library } = lazyPages(() => import('./pages/Library'), 'Library');
 const { Visibility } = lazyPages(() => import('./pages/Visibility'), 'Visibility');
 const { TeamChat } = lazyPages(() => import('./pages/TeamChat'), 'TeamChat');
 const { MeetingRoom, GuestMeeting } = lazyPages(() => import('./meet/MeetingRoom'), 'MeetingRoom', 'GuestMeeting');
+const { MeetingRecording } = lazyPages(() => import('./meet/RecordingView'), 'MeetingRecording');
 // Live-Zusammenarbeit überall: who is on which page, "saved here", cursors – a chunk of its own (docs/collaboration.md).
 const { PresenceBar, PresenceLayer } = lazyPages(() => import('./presence/Presence'), 'PresenceBar', 'PresenceLayer');
 import { DemoBanner } from './demo';
@@ -415,7 +416,7 @@ function Page({ route, session }: { route: string[]; session: Session }) {
     case 'visibility':
       return <Visibility tab={id} />;
     case 'team-chat':
-      return id === 'meet' && route[2] ? <MeetingRoom id={route[2]} /> : <TeamChat id={id} />;
+      return id === 'meet' && route[2] ? <MeetingRoom id={route[2]} /> : id === 'recording' && route[2] ? <MeetingRecording id={route[2]} /> : <TeamChat id={id} />;
     case 'apps':
       return <AppsHub tab={id} />;
     case 'umzug':

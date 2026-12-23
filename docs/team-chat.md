@@ -122,7 +122,7 @@ The buttons along the bottom of the meeting (on a phone they wrap into two rows)
 | Smiley | **Reactions** – 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 float up over your picture for everyone for a few seconds. |
 | Speech bubble | **Chat** – messages to everyone in the meeting. A red number shows unread messages. |
 | People | **People** – everyone in the room, who is muted, whose camera is off, raised hands, host and guests. |
-| ⋯ (More) | Background (blur or a picture behind you), camera, microphone and speaker choice, full screen, share a file, invite guests, end for everyone. |
+| ⋯ (More) | Background (blur or a picture behind you), camera, microphone and speaker choice, full screen, share a file, invite guests, record the meeting (hosts), end for everyone. |
 | Leave | Leave the meeting (it keeps running for the others). |
 
 **Send or share a file or document during the meeting (video call), step by step:**
@@ -197,6 +197,34 @@ Whoever started the meeting is its **host** (marked *Host*); the channel's owner
 - **Lock meeting** (switch in the People list): nobody new can join – not even with the link – until you unlock it. Hosts can still come in.
 
 People who were muted, had their camera switched off or their hand lowered see a short note saying who did it.
+
+<a id="recording"></a>
+## Record a meeting: video recording, transcript and AI meeting notes (summary, action items)
+
+A host can **record** a video call. Afterwards the team gets the **video**, a **transcript** (what was said, with time marks) and **AI meeting notes**: a short **summary**, the **decisions** and the **action items** (who does what). They are posted in the conversation the meeting belongs to, so everyone who can read the chat finds them – also with the Team chat search.
+
+**Start recording, step by step:**
+
+1. Join the meeting (you need to be its host: whoever started it, the channel's owner or an admin).
+2. Tap **⋯ (More)** in the bottom bar → **Record**.
+3. Confirm. A red **REC** sign with the running time appears at the top for everyone, and everyone sees *"… is now recording the meeting"*.
+4. To stop: **⋯ (More)** → **Stop recording**. Leaving the meeting or **End for everyone** stops it too.
+
+**Afterwards:** a message *"Recording: …"* appears in the chat right away; after a few minutes it turns into the **meeting notes** (summary, decisions, action items). Tap **Recording & transcript** under it to open the recording page:
+
+- **Watch** the video in the browser, or **Download video**.
+- Read the **transcript**; tap a time mark (e.g. *12:30*) to jump there in the video.
+- **Download transcript** (a text file with the notes and the transcript) or **Copy notes** to paste them into an email or a task.
+- **Delete** removes the video, transcript and notes for good (whoever recorded it, the channel's owner or an admin).
+
+**Good to know:**
+
+- **Everyone is told.** Everyone in the room sees the red REC sign. People who join later see *"This meeting is being recorded"* on the join screen – guests too – before they join.
+- **What is recorded:** everyone's camera picture (or a name and profile picture when the camera is off), a shared screen large with the people beside it, and everyone's sound. The recording is made in the host's browser – keep that tab open while recording (the browser asks before you close it).
+- **Transcript and summary need AI:** the transcript uses the sub-account's speech-to-text connection (**Settings → AI connections**, type *Speech to text* – Google Gemini is a good, low-cost choice). The summary uses the AI assistant. Without a speech connection the video is still saved and the page says what is missing; after adding one, tap **Try again** on the recording page.
+- **Limits:** a recording stops by itself after 3 hours. It cannot start when the server's storage is nearly full. Videos are kept 90 days (the server owner can change that); the transcript and notes stay.
+- Recording works in Chrome, Edge, Firefox and Safari on a computer. On a phone you can join recorded meetings and read the notes; starting a recording works best from a computer.
+- Ask before you record: in many places everyone in a call has to agree to being recorded.
 
 ## Schedule a meeting
 

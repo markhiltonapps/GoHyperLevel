@@ -129,7 +129,7 @@ Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
 | Carita | **Reacciones**: 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 suben sobre tu imagen unos segundos, para todos. |
 | Bocadillo | **Chat**: mensajes para todos en la reunión. Un número rojo indica los no leídos. |
 | Personas | **Participantes**: todos en la sala, quién está silenciado, quién tiene la cámara apagada, manos levantadas, anfitrión e invitados. |
-| ⋯ (Más) | Fondo (desenfocar o poner una imagen detrás de ti), elegir cámara, micrófono y altavoz, pantalla completa, compartir un archivo, invitar a invitados, terminar para todos. |
+| ⋯ (Más) | Fondo (desenfocar o poner una imagen detrás de ti), elegir cámara, micrófono y altavoz, pantalla completa, compartir un archivo, invitar a invitados, grabar la reunión (anfitriones), terminar para todos. |
 | Salir | Salir de la reunión (sigue para los demás). |
 
 **Compartir un archivo o documento en la reunión, paso a paso:**
@@ -204,6 +204,34 @@ Quien inició la reunión es su **anfitrión** (marcado como *Anfitrión*); el p
 - **Bloquear la reunión** (interruptor en la lista de participantes): nadie nuevo puede entrar, ni siquiera con el enlace, hasta que la desbloquees. Los anfitriones sí pueden entrar.
 
 Quien fue silenciado, tuvo la cámara apagada o la mano bajada ve un aviso corto con quién lo hizo.
+
+<a id="recording"></a>
+## Grabar una reunión: grabación de vídeo, transcripción y notas de reunión con IA (resumen, tareas)
+
+Un anfitrión puede **grabar** una videollamada. Después el equipo recibe el **vídeo**, una **transcripción** (lo que se dijo, con marcas de tiempo) y **notas de reunión con IA**: un **resumen** breve, las **decisiones** y las **tareas** (quién hace qué). Se publican en la conversación de la reunión, así que todos los que leen el chat las encuentran, también con la búsqueda del chat de equipo.
+
+**Empezar a grabar, paso a paso:**
+
+1. Únete a la reunión (tienes que ser anfitrión: quien la inició, el propietario del canal o un administrador).
+2. Toca **⋯ (Más)** en la barra inferior → **Grabar**.
+3. Confirma. Arriba aparece para todos un aviso rojo **GRAB** con el tiempo, y todos ven *"… está grabando la reunión"*.
+4. Para terminar: **⋯ (Más)** → **Detener grabación**. Salir de la reunión o **Terminar para todos** también la detiene.
+
+**Después:** en el chat aparece enseguida un mensaje *"Grabación: …"*; a los pocos minutos se convierte en las **notas de la reunión** (resumen, decisiones, tareas). Toca **Grabación y transcripción** debajo para abrir la página de la grabación:
+
+- **Ver** el vídeo en el navegador o **Descargar vídeo**.
+- Leer la **transcripción**; toca una marca de tiempo (p. ej. *12:30*) para saltar a ese punto del vídeo.
+- **Descargar transcripción** (un archivo de texto con las notas y la transcripción) o **Copiar notas** para pegarlas en un correo o una tarea.
+- **Eliminar** borra para siempre el vídeo, la transcripción y las notas (quien la grabó, el propietario del canal o un administrador).
+
+**Conviene saber:**
+
+- **Todos lo saben.** Todos en la sala ven el aviso rojo. Quien entra más tarde ve *"Esta reunión se está grabando"* en la pantalla de acceso (también los invitados) antes de unirse.
+- **Qué se graba:** la cámara de cada persona (o su nombre y foto de perfil si la cámara está apagada), una pantalla compartida en grande con las personas al lado, y el sonido de todos. La grabación se hace en el navegador del anfitrión: deja esa pestaña abierta mientras grabas (el navegador avisa antes de cerrarla).
+- **La transcripción y el resumen necesitan IA:** la transcripción usa la conexión de voz a texto de la subcuenta (**Ajustes → Conexiones de IA**, tipo *Voz a texto*; Google Gemini es una buena opción económica). El resumen usa el asistente de IA. Sin conexión de voz el vídeo se guarda igualmente y la página indica qué falta; después de añadirla, toca **Reintentar** en la página de la grabación.
+- **Límites:** una grabación se detiene sola a las 3 horas. No puede empezar si el almacenamiento del servidor está casi lleno. Los vídeos se guardan 90 días (el propietario del servidor puede cambiarlo); la transcripción y las notas se quedan.
+- Grabar funciona en Chrome, Edge, Firefox y Safari en un ordenador. En el móvil puedes unirte a reuniones grabadas y leer las notas; para empezar a grabar, mejor un ordenador.
+- Pide permiso antes de grabar: en muchos lugares todos los participantes deben aceptar la grabación.
 
 ## Programar una reunión
 

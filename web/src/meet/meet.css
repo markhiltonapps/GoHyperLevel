@@ -160,3 +160,17 @@
 .meet-person-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .meet-joinas { display: flex; align-items: center; gap: 10px; text-align: left; margin: 8px auto 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; max-width: 420px; }
 .meet-joinas .meet-person-av { color: #fff; }
+/* recording (docs/team-chat.md#recording): everyone sees it */
+.meet-rec { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: #b91c1c; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+.meet-rec svg { animation: meet-rec-blink 1.6s ease-in-out infinite; }
+@keyframes meet-rec-blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .meet-rec svg { animation: none; } }
+.meet-rec-note { display: flex; align-items: flex-start; gap: 6px; justify-content: center; margin: 6px auto; max-width: 420px; color: #b91c1c; font-size: 13px; }
+.meet-rec-note svg { flex: none; margin-top: 4px; }
+.meet-recview { max-width: 900px; margin: 0 auto; display: grid; gap: 12px; }
+.meet-recview-video { width: 100%; max-height: 70vh; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
+.meet-recview-wait { display: flex; align-items: center; gap: 10px; }
+.meet-recview-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.meet-recview-transcript p { margin: 0 0 10px; line-height: 1.55; }
+.meet-recview-mark { font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--accent, #2563eb); background: none; border: 0; padding: 0 6px 0 0; cursor: pointer; }
+.meet-recview-mark:disabled { color: var(--muted); cursor: default; }
