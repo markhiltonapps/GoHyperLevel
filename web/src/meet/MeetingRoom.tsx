@@ -542,6 +542,11 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
       </div>
       <div className="meet-top">
         <strong className="grow meet-title">{title}</strong>
+        {client.reconnecting && (
+          <span className="meet-reconnecting" role="status">
+            <Spinner /> {t('Verbindung wird wiederhergestellt …')}
+          </span>
+        )}
         {client.room.rec && (
           <span className="meet-rec" title={t('Wird aufgenommen von {by}', { by: client.room.rec.by })} role="status">
             <Circle size={10} fill="currentColor" /> {t('REC')} {recClock}
@@ -799,6 +804,7 @@ function useJoin() {
         c.bgFailed = true;
       }
     }
+    c.rejoin = async () => (await ticket()).path;
     c.connect(path);
     setClient(c);
     setState('in');

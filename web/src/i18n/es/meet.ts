@@ -182,4 +182,5 @@ export default {
   "Zusammenfassung": "Resumen",
   "{by} nimmt die Besprechung jetzt auf. Alle hier sind in der Aufnahme.": "{by} está grabando la reunión. Todos los presentes aparecen en la grabación.",
   "Kamera ist aus": "Cámara apagada",
+  "Verbindung wird wiederhergestellt …": "Reconectando …",
 } satisfies Catalog;

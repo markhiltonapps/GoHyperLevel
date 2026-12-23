@@ -156,11 +156,19 @@ Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden
 
 **Ver a una persona en grande (fijar, destacar):** haz doble clic en su imagen o toca el alfiler de la esquina. Los demás pasan a una fila de imágenes pequeñas debajo. Toca el alfiler otra vez, o **⋯ → Ver a todos del mismo tamaño**, para volver. Mientras alguien comparte pantalla, la pantalla se muestra en grande automáticamente.
 
-**Quién habla:** un marco verde se ilumina alrededor de quien está hablando.
+**Quién habla:** un suave brillo azul se ilumina alrededor de quien está hablando.
 
 **Elegir cámara, micrófono o altavoz (auriculares, webcam externa):** **⋯ (Más) → Cámara, micrófono, altavoz …** y elige el dispositivo. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
 
 **Pantalla completa:** **⋯ (Más) → Pantalla completa**; pulsa Esc o **⋯ → Salir de pantalla completa** para volver.
+
+<a id="reconnect"></a>
+**Te saliste de la reunión, "se perdió la conexión", te echó:** si se corta la línea con el servidor (un móvil que se
+bloqueó, un cambio entre wifi y datos móviles, un corte breve), la reunión vuelve sola: arriba aparece **Reconectando …**,
+la cámara, el micrófono y el fondo siguen como estaban y a los pocos segundos vuelves a estar dentro. La reunión sigue
+conectada aunque nadie diga ni haga nada durante mucho tiempo. Solo si no consigue volver a entrar en un minuto
+aproximadamente muestra **Se perdió la conexión** con **Volver a unirse**. Puedes estar en la misma reunión con dos
+dispositivos a la vez (por ejemplo, ordenador y móvil): cada uno aparece con su propia imagen; silencia uno para evitar eco.
 
 <a id="backgrounds"></a>
 ## Fondo: desenfocar o cambiar el fondo (fondo virtual) en una videollamada

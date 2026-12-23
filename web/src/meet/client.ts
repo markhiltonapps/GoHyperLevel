@@ -146,6 +146,15 @@ export class MeetClient {
   private ice: RTCIceServer[] = [];
   private screenTrack: MediaStreamTrack | null = null;
   private done = false;
+  /**
+   * A fresh way in after the line to the server broke (phone asleep, Wi-Fi switch, a server restart): the room screen
+   * sets it (a new ticket each time). Camera, microphone and background stay on while it reconnects.
+   */
+  rejoin?: () => Promise<string>;
+  /** true while the line is being restored (the room shows "Reconnecting …") */
+  reconnecting = false;
+  private tries = 0;
+  private beat: ReturnType<typeof setInterval> | null = null;
   /** the background behind you; while one is on, `local` carries the processed picture and rawCam the camera */
   bg: Background = { kind: 'none' };
   bgBusy = false;
@@ -184,6 +193,10 @@ export class MeetClient {
     const ws = new WebSocket(url);
     this.ws = ws;
     let welcomed = false;
+    // a heartbeat: pictures and sound go straight between the browsers, so in a quiet meeting nothing else would cross
+    // this line, and the server (and proxies on the way) close lines that stay silent
+    if (this.beat) clearInterval(this.beat);
+    this.beat = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('{"type":"ping"}'), 25_000);
     ws.onmessage = (e) => {
       let m: any;
       try {
@@ -191,8 +204,11 @@ export class MeetClient {
       } catch {
         return;
       }
+      if (m.type === 'pong') return;
       if (m.type === 'welcome') {
         welcomed = true;
+        this.reconnecting = false;
+        this.tries = 0;
         this.inLobby = false;
         this.me = m.you;
         this.key = String(m.key ?? '');
@@ -246,14 +262,40 @@ export class MeetClient {
       this.on.change();
     };
     ws.onclose = () => {
+      if (ws !== this.ws) return;
+      if (this.beat) clearInterval(this.beat);
+      this.beat = null;
       if (this.done) return this.cleanup();
+      // the line broke while in the meeting: come back in by ourselves (a few tries, waiting a little longer each time)
+      if ((welcomed || this.reconnecting) && this.rejoin && this.tries < 8) return this.retry();
       this.done = true;
       this.cleanup();
-      this.on.closed(welcomed ? 'lost' : 'refused');
+      this.on.closed(welcomed || this.reconnecting ? 'lost' : 'refused');
     };
   }
 
+  private retry() {
+    this.reconnecting = true;
+    // the others get new connections to the new me; the old ones are of no use any more
+    for (const id of [...this.conns.keys()]) this.drop(id);
+    this.on.change();
+    const wait = Math.min(8000, 1000 * 2 ** this.tries++);
+    setTimeout(async () => {
+      if (this.done) return;
+      try {
+        this.connect(await this.rejoin!());
+      } catch {
+        // no way in right now (offline, the server restarting): try again, or give up after the last try
+        if (this.tries < 8) return this.retry();
+        this.done = true;
+        this.cleanup();
+        this.on.closed('lost');
+      }
+    }, wait);
+  }
+
   leave() {
+    if (this.beat) clearInterval(this.beat);
     this.done = true;
     this.ws?.close(1000);
     this.cleanup();

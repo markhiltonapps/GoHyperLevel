@@ -149,11 +149,19 @@ Everyone in the meeting – guests included – sees it in the chat right away a
 
 **Show one person large (pin, spotlight):** double-click their picture or tap the pin in its corner. The others move to a row of small pictures below. Tap the pin again, or **⋯ → Show everyone the same size**, to go back. While someone shares their screen, the screen is shown large automatically.
 
-**Speaking:** a green frame lights up around whoever is talking.
+**Speaking:** a soft blue glow lights up around whoever is talking.
 
 **Choose a camera, microphone or speaker (headset, external webcam):** **⋯ (More) → Camera, microphone, speaker …**, pick the device. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
 
 **Full screen:** **⋯ (More) → Full screen**; press Esc or **⋯ → Exit full screen** to go back.
+
+<a id="reconnect"></a>
+**Dropped out of the meeting, "connection lost", kicked out:** if the line to the server breaks (a phone that went to sleep,
+a switch between Wi-Fi and mobile data, a short outage), the meeting comes back by itself: **Reconnecting …** shows at the
+top, camera, microphone and background stay as they were, and after a few seconds you are back in. The meeting stays
+connected even when nobody says or does anything for a long time. Only if it cannot get back in for about a minute does it
+show **The connection was lost** with **Join again**. You can be in the same meeting on two devices at once (say a computer
+and a phone) – each shows up as its own picture; mute one of them to avoid echo.
 
 <a id="backgrounds"></a>
 ## Background: blur or replace your background (virtual background) in a video call

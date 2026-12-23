@@ -564,7 +564,10 @@ export const teamchatMeetModule: Module = {
         } catch {
           return;
         }
-        if (msg?.type === 'signal' && typeof msg.to === 'string') {
+        if (msg?.type === 'ping') {
+          // the heartbeat of a quiet meeting (keeps the line from timing out); answered so the browser side stays busy too
+          send(me, { type: 'pong' });
+        } else if (msg?.type === 'signal' && typeof msg.to === 'string') {
           const to = room.peers.get(msg.to);
           if (to && to !== me) send(to, { type: 'signal', from: me.id, data: msg.data });
         } else if (msg?.type === 'chat' && typeof msg.text === 'string') {
