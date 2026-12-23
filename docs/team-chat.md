@@ -75,7 +75,7 @@ Video meetings (a video call or video conference, like Zoom or Teams, built in) 
 
 1. Open **Team chat** (on a phone: **More** in the bottom bar → **Team chat**).
 2. Tap the channel or the person you want to meet with.
-3. Tap **Meeting** (the camera button) at the top of the conversation.
+3. Tap **Meeting** (the camera button) at the top of the conversation, then **Start now**.
 4. Tap **Join** and allow the camera and microphone when the browser asks.
 
 **Join one:** tap **Join** on the meeting card in the conversation. **Invite a customer or anyone without a login:** in the meeting, tap the link button in the bottom bar, switch on the guest link and send it to them (text, email, WhatsApp …).
@@ -86,6 +86,25 @@ Start a video meeting from any channel or direct message with the **Meeting** bu
 - **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** with the link button. Customers or partners open it, type their name and join, with no login. Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
 - **Ending:** *End for everyone* closes the room for all. A room nobody is in ends by itself after 10 minutes, and any room after 8 hours.
 - **Size and network:** up to 8 people. Video goes directly between the browsers (WebRTC) and is never recorded or stored; the server only introduces the browsers to each other. That works on most networks; some strict company networks need a TURN relay server (see below).
+
+## Schedule a meeting
+
+Plan a video meeting or video call for later – tomorrow, next week, any day and time – with your team or with a customer who has no login, and everyone gets the time, a reminder and the link (a meeting invite with a calendar file).
+
+1. Open the conversation in **Team chat** (on a phone: **More** → **Team chat** → the channel or person).
+2. Tap **Meeting** → **Schedule for later …**
+3. Fill in the title, day, time and length. To invite customers or partners, type their email addresses (separated by commas).
+4. Tap **Schedule**.
+
+**What happens then:**
+
+- A card with the date and time appears in the conversation, with **Calendar** (adds it to Google, Outlook or Apple calendar), **Join** and, for you, **Cancel meeting**.
+- Invited guests get an email with the join link (it opens in their browser, no account or app needed) and a calendar file.
+- Everyone in the conversation gets a reminder in the bell and on their phone 10 minutes before.
+- You can join early: the meeting opens when the first person comes in. Tapping **Meeting → Start now** within 10 minutes of the planned time joins the planned meeting instead of starting another one.
+- **Cancel meeting** on the card calls it off; invited guests get a cancellation email. A planned meeting nobody joins ends by itself half an hour after its planned end and shows *Did not take place*.
+
+Times are entered in your device's time zone; the emails show them in the sub-account's time zone. Up to 20 guests by email, up to one year ahead.
 
 ## Notifications
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Bell, BellOff, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users, Video } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users, Video } from 'lucide-react';
+import { ScheduleMeeting } from '../meet/ScheduleMeeting';
 import './collab.css';
 import { api, currentLocation } from '../api';
 import { Empty, Spinner, act, navigate, toast, toastError, useLoad } from '../ui';
@@ -399,6 +400,7 @@ export function TeamChat({ id }: { id?: string }) {
 // --- one conversation -----------------------------------------------------------------------------------------------------------------
 
 function Conversation({ ch, me, people, online, store, bus, typing, markRead, panel, setPanel, jump, onJumped, onSettings, onNote, onChanged, openHit, slackOn }: { ch: Chan; me: Me; people: PersonRow[]; online: Set<string>; store: CardStore; bus: Bus; typing: Typing; markRead: (id: string) => void; panel: Panel; setPanel: (p: Panel) => void; jump?: string; onJumped: () => void; onSettings: () => void; onNote: (m: Msg) => void; onChanged: () => void; openHit: (h: any) => void; slackOn: boolean }) {
+  const [planFor, setPlanFor] = useState<string | null>(null);
   const t = useT('collab');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [more, setMore] = useState(false);
@@ -590,19 +592,29 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
           )}
         </div>
         {ch.can.post && ch.joined && !ch.archived && (
-          <button
+          <Menu
             className="btn small tc-meet-btn"
-            data-tour="chat-meet"
-            title={t('Besprechung mit Video starten')}
-            aria-label={t('Besprechung mit Video starten')}
-            onClick={async () => {
-              const r = await act(() => api.post<{ id: string }>(`/api/team-chat/channels/${ch.id}/meetings`, {}));
-              if (r) navigate(`team-chat/meet/${r.id}`);
-            }}
-          >
-            <Video size={15} /> <span className="tc-meet-label">{t('Besprechung')}</span>
-          </button>
+            tour="chat-meet"
+            title={t('Besprechung mit Video')}
+            trigger={
+              <>
+                <Video size={15} /> <span className="tc-meet-label">{t('Besprechung')}</span>
+              </>
+            }
+            items={[
+              {
+                label: t('Jetzt starten'),
+                icon: <Video size={15} />,
+                onClick: async () => {
+                  const r = await act(() => api.post<{ id: string }>(`/api/team-chat/channels/${ch.id}/meetings`, {}));
+                  if (r) navigate(`team-chat/meet/${r.id}`);
+                },
+              },
+              { label: t('Für später planen …'), icon: <CalendarClock size={15} />, onClick: () => setPlanFor(ch.id) },
+            ]}
+          />
         )}
+        {planFor && <ScheduleMeeting channelId={planFor} onClose={() => setPlanFor(null)} />}
         <button className="btn secondary small" onClick={() => setPanel(panel?.kind === 'pins' ? null : { kind: 'pins' })} title={t('Angepinnte Nachrichten')} aria-label={t('Angepinnte Nachrichten')} aria-pressed={panel?.kind === 'pins'} data-tour="chat-pins">
           <Pin size={15} />
         </button>

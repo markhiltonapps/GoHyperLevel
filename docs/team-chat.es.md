@@ -83,7 +83,7 @@ Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, in
 
 1. Abre **Chat del equipo** (en el móvil: **Más** en la barra inferior → **Chat del equipo**).
 2. Toca el canal o la persona con quien quieres reunirte.
-3. Toca **Reunión** (el botón de la cámara) arriba en la conversación.
+3. Toca **Reunión** (el botón de la cámara) arriba en la conversación y luego **Empezar ahora**.
 4. Toca **Unirse** y permite la cámara y el micrófono cuando el navegador lo pida.
 
 **Unirse:** toca **Unirse** en la tarjeta de la reunión en la conversación. **Invitar a un cliente o a alguien sin cuenta:** en la reunión, toca el botón de enlace en la barra inferior, activa el enlace de invitado y envíaselo (SMS, correo, WhatsApp …).
@@ -94,6 +94,25 @@ Inicia una videollamada desde cualquier canal o mensaje directo con el botón **
 - **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** con el botón de enlace. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta. Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
 - **Terminar:** *Terminar para todos* cierra la sala para todos. Una sala vacía termina sola a los 10 minutos, y cualquier sala a las 8 horas.
 - **Tamaño y red:** hasta 8 personas. El vídeo va directamente entre los navegadores (WebRTC) y nunca se graba ni se guarda; el servidor solo presenta los navegadores entre sí. Funciona en la mayoría de redes; algunas redes de empresa estrictas necesitan un servidor TURN (ver abajo).
+
+## Programar una reunión
+
+Programa una videollamada para más tarde – con tu equipo o con clientes sin cuenta – y todos reciben la hora, un recordatorio y el enlace.
+
+1. Abre la conversación en **Chat del equipo** (en el móvil: **Más** → **Chat del equipo** → el canal o la persona).
+2. Toca **Reunión** → **Programar para más tarde …**
+3. Rellena el título, el día, la hora y la duración. Para invitar a clientes o socios, escribe sus correos (separados por comas).
+4. Toca **Programar**.
+
+**Qué pasa después:**
+
+- En la conversación aparece una tarjeta con la fecha y la hora, con **Calendario** (la añade a Google, Outlook o Apple), **Unirse** y, para ti, **Cancelar reunión**.
+- Los invitados reciben un correo con el enlace (se abre en el navegador, sin cuenta ni app) y un archivo de calendario.
+- Todos en la conversación reciben un recordatorio en la campana y en el móvil 10 minutos antes.
+- Puedes entrar antes: la reunión se abre cuando entra la primera persona. **Reunión → Empezar ahora** en los 10 minutos previos entra en la reunión programada en lugar de crear otra.
+- **Cancelar reunión** en la tarjeta la anula; los invitados reciben un correo de cancelación. Una reunión programada a la que nadie entra termina sola media hora después de su fin previsto y muestra *No se celebró*.
+
+Las horas se introducen en la zona horaria de tu dispositivo; los correos las muestran en la zona horaria de la subcuenta. Hasta 20 invitados por correo y hasta un año de antelación.
 
 ## Notificaciones
 

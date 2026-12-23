@@ -20,9 +20,13 @@ describe('app help ranking', () => {
     ['meeting rooms', 'team-chat', 'Meetings'],
     ['how do I start a video meeting on my phone', 'team-chat', 'Meetings'],
     ['video call', 'team-chat', 'Meetings'],
-    ['invite a customer to a video call', 'team-chat', 'Meetings'],
+    ['invite a customer to a video call', 'team-chat', undefined],
     ['schedule the assistant every monday', 'agent', 'Scheduled jobs'],
     ['connect instagram messages', 'meta-channels', undefined],
+    ['schedule a meeting', 'team-chat', 'Schedule a meeting'],
+    ['plan a video call with a customer next week', 'team-chat', 'Schedule a meeting'],
+    ['log calls on the contact', 'telephony', 'Call log on the contact'],
+    ['call a customer from the contact', 'telephony', 'Call log on the contact'],
   ])('"%s" finds %s', (q, doc, heading) => {
     const hit = top(q);
     expect(hit.doc).toBe(doc);

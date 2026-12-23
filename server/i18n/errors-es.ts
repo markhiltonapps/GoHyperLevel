@@ -4914,6 +4914,12 @@ export const ERRORS_ES: Record<string, string> = {
   "Ungültiger Wert für deliver": "Valor no válido para deliver",
   "Bitte wähle einen Bot.": "Elige un bot.",
   "Höchstens 25 geplante Aufgaben.": "Como máximo 25 tareas programadas.",
+  "Keine gültige E-Mail-Adresse: {v0}": "No es una dirección de correo válida: {v0}",
+  "Bitte wähle einen Zeitpunkt in der Zukunft.": "Elige una hora en el futuro.",
+  "Höchstens ein Jahr im Voraus.": "Como máximo con un año de antelación.",
+  "Die Dauer muss zwischen 5 und 480 Minuten liegen.": "La duración debe estar entre 5 y 480 minutos.",
+  "Höchstens 20 Gäste per E-Mail.": "Como máximo 20 invitados por correo.",
+  "Die Besprechung läuft schon – beende sie im Raum.": "La reunión ya está en curso: termínala en la sala.",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

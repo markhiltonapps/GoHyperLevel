@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Link2, MessageSquare, Mic, MicOff, MonitorUp, PhoneOff, Send, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
 import { Copy, Spinner, act, confirmAsk, navigate, toast } from '../ui';
-import { useT } from '../i18n';
+import { fmtDateTime, useT } from '../i18n';
 import { MeetClient, canShareScreen, getLocalMedia, type ChatLine } from './client';
 import './meet.css';
 
@@ -11,8 +11,10 @@ import './meet.css';
  * conversation (/app/team-chat/meet/:id); guests from a shared link (/app/join/:token) and only type their name.
  */
 
-type Info = { id: string; title: string; channel_id: string; started_by_name: string; ended_at: string | null; people: { id: string; name: string; guest: boolean }[]; max_people: number; can_manage: boolean; guests: boolean; guest_link: string | null };
-type GuestInfo = { title: string; host: string; company: string; ended: boolean; people: number; max_people: number };
+type Info = { id: string; title: string; channel_id: string; started_by_name: string; ended_at: string | null; people: { id: string; name: string; guest: boolean }[]; max_people: number; can_manage: boolean; guests: boolean; guest_link: string | null; scheduled_at?: string | null; duration_min?: number; opened?: boolean };
+type GuestInfo = { title: string; host: string; company: string; ended: boolean; people: number; max_people: number; scheduled_at?: string | null; duration_min?: number };
+/** "Planned for Tue, Dec 29, 3:00 PM · 30 min" while a planned meeting waits for its time. */
+const plannedLine = (t: ReturnType<typeof useT>, at?: string | null, min?: number) => (at ? t('Geplant für {when} · {n} Min.', { when: fmtDateTime(at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), n: min ?? 30 }) : '');
 
 function Tile({ stream, name, me, mic, cam, screen, status }: { stream: MediaStream; name: string; me?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string }) {
   const t = useT('meet');
@@ -288,7 +290,7 @@ export function MeetingRoom({ id }: { id: string }) {
       <div style={{ marginBottom: 12 }}>{header}</div>
       <Lobby
         title={info.title}
-        sub={t('Gestartet von {name}', { name: info.started_by_name })}
+        sub={info.scheduled_at && !info.opened ? `${plannedLine(t, info.scheduled_at, info.duration_min)} · ${t('von {name}', { name: info.started_by_name })}` : t('Gestartet von {name}', { name: info.started_by_name })}
         people={names.length ? t('Schon da: {names}', { names: names.join(', ') }) : t('Noch niemand da.')}
         busy={state === 'joining'}
         start={start}
@@ -334,7 +336,7 @@ export function GuestMeeting({ token }: { token: string }) {
     body = (
       <Lobby
         title={info.title}
-        sub={info.company ? t('{host} von {company} lädt dich ein.', { host: info.host, company: info.company }) : t('{host} lädt dich ein.', { host: info.host })}
+        sub={[info.company ? t('{host} von {company} lädt dich ein.', { host: info.host, company: info.company }) : t('{host} lädt dich ein.', { host: info.host }), plannedLine(t, info.scheduled_at, info.duration_min)].filter(Boolean).join(' ')}
         busy={state === 'joining'}
         start={start}
         setStart={setStart}

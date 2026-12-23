@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { AtSign, Blocks, Check, CornerDownRight, FileText, Link2, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Send, Smile, SmilePlus, StickyNote, Trash2, Video, X } from 'lucide-react';
+import { AtSign, Blocks, CalendarClock, Check, CornerDownRight, FileText, Link2, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Send, Smile, SmilePlus, StickyNote, Trash2, Video, X } from 'lucide-react';
 import './collab.css';
 import { ApiError, api, dt } from '../api';
 import { confirmAsk, navigate, toast, toastError } from '../ui';
 import { can, useSession } from '../session';
 import { AutoTextarea, Avatar, EmbedCardView, EmojiMenu, Menu, Prose, RecordPicker, readAsDataUrl, refMarkdown, sizeLabel, timeOf, withLocation, type CardStore, type Person, type SlashItem } from './CollabKit';
-import { getLocale, useT } from '../i18n';
+import { fmtDateTime, getLocale, useT } from '../i18n';
+import { downloadMeetingIcs } from '../meet/ScheduleMeeting';
 
 /** Team-Chat building blocks: one message, the composer and the shared types. */
 
@@ -79,25 +80,55 @@ const touchOnly = () => typeof matchMedia === 'function' && matchMedia('(hover: 
 // --- one message ------------------------------------------------------------------------------------------------------------------
 
 /** A meeting started in this conversation (meet/MeetingRoom.tsx): join while it runs, its length once it is over. */
-function MeetingCard({ meeting }: { meeting: { id: string; title: string; ended_at: string | null; duration_sec?: number; people?: number } }) {
+type MeetingMeta = { id: string; title: string; ended_at: string | null; duration_sec?: number; people?: number; scheduled_at?: string; duration_min?: number; opened?: boolean; started_by?: string; cancelled?: boolean; not_held?: boolean };
+function MeetingCard({ meeting, meId }: { meeting: MeetingMeta; meId?: string }) {
   const t = useT('collab');
-  const live = !meeting.ended_at;
+  const ended = !!meeting.ended_at;
+  // a planned meeting waits for its time until someone joins (early is fine)
+  const planned = !!meeting.scheduled_at && !meeting.opened && !ended;
+  const live = !ended && !planned;
   const mins = Math.max(1, Math.round((meeting.duration_sec ?? 0) / 60));
+  const when = meeting.scheduled_at ? fmtDateTime(meeting.scheduled_at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const status = live
+    ? meeting.people
+      ? t.plural(meeting.people, { one: 'Läuft · {n} Person drin', other: 'Läuft · {n} Personen drin' })
+      : t('Läuft gerade')
+    : planned
+      ? t('Geplant · {when} · {n} Min.', { when, n: meeting.duration_min ?? 30 })
+      : meeting.cancelled
+        ? t('Abgesagt · {when}', { when })
+        : meeting.not_held
+          ? t('Hat nicht stattgefunden · {when}', { when })
+          : t.plural(mins, { one: 'Beendet · {n} Minute', other: 'Beendet · {n} Minuten' });
   return (
-    <div className={`tc-meet${live ? ' live' : ''}`}>
-      <span className="tc-meet-icon">
-        <Video size={18} />
-      </span>
+    <div className={`tc-meet${live ? ' live' : ''}${planned ? ' planned' : ''}`}>
+      <span className="tc-meet-icon">{planned ? <CalendarClock size={18} /> : <Video size={18} />}</span>
       <span className="ck-grow">
         <b>{meeting.title}</b>
-        <span className="muted small">
-          {live ? (meeting.people ? t.plural(meeting.people, { one: 'Läuft · {n} Person drin', other: 'Läuft · {n} Personen drin' }) : t('Läuft gerade')) : t.plural(mins, { one: 'Beendet · {n} Minute', other: 'Beendet · {n} Minuten' })}
-        </span>
+        <span className="muted small">{status}</span>
       </span>
-      {live && (
-        <button className="btn small" onClick={() => navigate(`team-chat/meet/${meeting.id}`)}>
-          {t('Beitreten')}
-        </button>
+      {(live || planned) && (
+        <span className="tc-meet-actions">
+          {planned && (
+            <button className="btn secondary small" onClick={() => void downloadMeetingIcs(meeting.id)} title={t('In den Kalender (Google, Outlook, Apple)')}>
+              <CalendarClock size={14} /> {t('Kalender')}
+            </button>
+          )}
+          {planned && meeting.started_by && meeting.started_by === meId && (
+            <button
+              className="btn secondary small"
+              onClick={async () => {
+                if (!(await confirmAsk(t('Die Besprechung absagen? Eingeladene Gäste bekommen eine Absage per E-Mail.')))) return;
+                await api.post(`/api/team-chat/meetings/${meeting.id}/cancel`, {}).catch(toastError);
+              }}
+            >
+              {t('Absagen')}
+            </button>
+          )}
+          <button className="btn small" onClick={() => navigate(`team-chat/meet/${meeting.id}`)}>
+            {t('Beitreten')}
+          </button>
+        </span>
       )}
     </div>
   );
@@ -273,7 +304,7 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
                 )}
               </div>
             ) : m.meta?.meeting ? (
-              <MeetingCard meeting={m.meta.meeting} />
+              <MeetingCard meeting={m.meta.meeting} meId={me.id} />
             ) : (
               m.html && <Prose html={m.html} store={store} chat />
             )}
