@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { localeNames, useLocale, setLocale, useT } from '../i18n';
 import { navigate, useFocusLayer } from '../ui';
 import { update, useLook } from '../theme/store';
-import { DEFAULT_GOAL, isSimple } from '../../../server/services/areas-model';
+import { DEFAULT_GOAL, isSimpleMenu } from '../../../server/services/areas-model';
 import './QuickMenuPanel.css';
 
 const LAST_GOALS = 'hl.simple-goals';
@@ -37,7 +37,7 @@ export function QuickMenu({ onClose, anchor }: { onClose: () => void; anchor?: D
   }, [onClose]);
   const left = anchor ? Math.max(8, Math.min(anchor.left, window.innerWidth - 296)) : 12;
   const top = anchor ? anchor.bottom + 6 : 56;
-  const simple = isSimple(look.prefs.goals);
+  const simple = isSimpleMenu(look.prefs.goals);
   const setMode = (pro: boolean) => {
     if (pro === !simple) return;
     if (pro) {

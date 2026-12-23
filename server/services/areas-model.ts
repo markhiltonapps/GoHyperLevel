@@ -55,8 +55,14 @@ export const GOALS: Goal[] = [
 /** The goal preselected in the first step of the welcome wizard (skipping it keeps the whole menu – web/src/onboarding/first-run-model.ts). */
 export const DEFAULT_GOAL: GoalId = 'leads';
 
-/** Simple mode is on once goals are chosen and "Alles" is not one of them. No goals = the classic full menu. */
+/** Simple mode is on once goals are chosen and "Alles" is not one of them. Decides the expert fields (proOn): no goals = all shown. */
 export const isSimple = (goals: readonly string[]): boolean => goals.length > 0 && !goals.includes('all');
+
+/** The menu of someone who never chose goals: short, like the goals "Leads" and "Agentur" together. "Alles" keeps the full menu. */
+export const DEFAULT_MENU_GOALS: GoalId[] = ['leads', 'agency'];
+export const menuGoals = (goals: readonly string[]): readonly string[] => (goals.length ? goals : DEFAULT_MENU_GOALS);
+/** Is the menu short (core + "Mehr")? Yes unless "Alles" was chosen – also before any goal was chosen. */
+export const isSimpleMenu = (goals: readonly string[]): boolean => isSimple(menuGoals(goals));
 
 /** The core areas of a set of goals, in menu order, capped at CORE_MAX (BASE_CORE first, then the goals' areas). */
 export function coreForGoals(goals: readonly string[], order: readonly string[]): string[] {
@@ -92,8 +98,8 @@ export interface NavInput {
  * membership adapts, and only between sessions, so nothing jumps while someone works.
  */
 export function splitNav({ order, goals, pinned, unpinned, promoted, current }: NavInput): { core: string[]; more: string[] } {
-  if (!isSimple(goals)) return { core: [...order], more: [] };
-  const base = new Set(coreForGoals(goals, order));
+  if (!isSimpleMenu(goals)) return { core: [...order], more: [] };
+  const base = new Set(coreForGoals(menuGoals(goals), order));
   for (const r of promoted) base.add(r);
   for (const r of unpinned) base.delete(r);
   for (const r of pinned) base.add(r);
@@ -103,7 +109,7 @@ export function splitNav({ order, goals, pinned, unpinned, promoted, current }: 
 
 /** Usage counts (visits per area in the last PROMOTE_DAYS) → the areas under "Mehr" that earned a place in the menu. */
 export function promotedFrom(usage: Readonly<Record<string, number>>, input: Omit<NavInput, 'promoted' | 'current'>): string[] {
-  if (!isSimple(input.goals)) return [];
+  if (!isSimpleMenu(input.goals)) return [];
   const { more } = splitNav({ ...input, promoted: [] });
   return more.filter((r) => (usage[r] ?? 0) >= PROMOTE_VISITS && !input.unpinned.includes(r));
 }

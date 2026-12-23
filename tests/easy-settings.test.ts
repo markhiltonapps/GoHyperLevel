@@ -12,8 +12,8 @@ const TABS = [
 ];
 
 describe('Einstellungen in Einfach-Modus: which sections are in the tab bar', () => {
-  it('shows every tab in Profi and without goals', () => {
-    expect(splitSettingsTabs(TABS, { goals: [] })).toEqual({ main: TABS, more: [] });
+  it('shows every tab in Profi; without goals the short default applies', () => {
+    expect(splitSettingsTabs(TABS, { goals: [] }).more.length).toBeGreaterThan(0);
     expect(splitSettingsTabs(TABS, { goals: ['all'] })).toEqual({ main: TABS, more: [] });
     expect(splitSettingsTabs(TABS, { goals: ['leads', 'all'] }).more).toEqual([]);
     expect(essentialSettings(['all'])).toBeNull();

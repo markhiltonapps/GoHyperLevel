@@ -1,4 +1,4 @@
-import { isSimple } from '../../../server/services/areas-model';
+import { isSimpleMenu, menuGoals } from '../../../server/services/areas-model';
 
 /**
  * Einstellungen and Agentur in the Einfach-Modus (pure – shared by web/src/areas/SettingsTabs.tsx and
@@ -110,9 +110,9 @@ export const AGENCY_KEYWORDS: Readonly<Record<string, string>> = {
 
 /** The sections in the settings tab bar for these goals (essential + the goals' extras); null outside Einfach-Modus (= all). */
 export function essentialSettings(goals: readonly string[]): string[] | null {
-  if (!isSimple(goals)) return null;
+  if (!isSimpleMenu(goals)) return null;
   const out: string[] = [...SETTINGS_ESSENTIAL];
-  for (const g of goals) for (const k of SETTINGS_BY_GOAL[g] ?? []) if (!out.includes(k)) out.push(k);
+  for (const g of menuGoals(goals)) for (const k of SETTINGS_BY_GOAL[g] ?? []) if (!out.includes(k)) out.push(k);
   return out;
 }
 
@@ -132,7 +132,7 @@ export function splitTabs(keys: readonly string[], essential: readonly string[] 
 export const splitSettingsTabs = (keys: readonly string[], opts: { goals: readonly string[]; current?: string }) => splitTabs(keys, essentialSettings(opts.goals), opts.current);
 
 /** Agentur: tab bar and "Weitere Bereiche". */
-export const splitAgencyTabs = (keys: readonly string[], opts: { goals: readonly string[]; current?: string }) => splitTabs(keys, isSimple(opts.goals) ? AGENCY_ESSENTIAL : null, opts.current);
+export const splitAgencyTabs = (keys: readonly string[], opts: { goals: readonly string[]; current?: string }) => splitTabs(keys, isSimpleMenu(opts.goals) ? AGENCY_ESSENTIAL : null, opts.current);
 
 /** The given tabs in their groups (group order, then tab order); tabs in no group come last under "other". */
 export function groupTabs(keys: readonly string[], groups: readonly TabGroup[]): { id: string; tabs: string[] }[] {

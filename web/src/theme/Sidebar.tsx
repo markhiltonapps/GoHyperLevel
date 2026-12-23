@@ -92,7 +92,7 @@ const anchor = (el: Element) => {
   return { x: r.right + 10, y: r.top + r.height / 2 };
 };
 
-export function Sidebar({ session, cur, route, open, entries, childrenOf, preload }: { session: Session; cur: string; route: string[]; open: boolean; entries: NavEntry[]; childrenOf: Record<string, ComponentType<{ cur: string[] }>>; preload: (route: string) => void }) {
+export function Sidebar({ session, cur, route, open, entries, childrenOf, preload, moreSignal = 0, onFullMenu }: { session: Session; cur: string; route: string[]; open: boolean; entries: NavEntry[]; childrenOf: Record<string, ComponentType<{ cur: string[] }>>; preload: (route: string) => void; moreSignal?: number; onFullMenu?: () => void }) {
   // `entries` arrive translated (main.tsx → translateNav); the sidebar's own words come from the shell catalog too.
   const t = useT('shell');
   const look = useLook();
@@ -184,6 +184,13 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   const split = useNavSplit(entries.filter((n) => n[0] !== 'group' && isShown(n[0])).map((n) => n[0]), cur);
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [cur]);
+  // "Mehr" in the phone tab bar: the searchable list straight away (short menu), the full menu otherwise
+  useEffect(() => {
+    if (!moreSignal) return;
+    if (split.simple) setMore(true);
+    else onFullMenu?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moreSignal]);
   const hereItem = split.here ? (entries.find((n) => n[0] === split.here) as NavItem | undefined) : undefined;
   // Favoriten (☆ in Ctrl+K): pages the person pinned, at the top – only those they may still open
   const rootOf = (path: string) => path.split(/[/?]/)[0];
@@ -412,7 +419,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
           )}
           {more && (
             <Later>
-              <MorePanel entries={entries} core={split.core} more={split.more} promoted={split.promoted} hiddenCount={hiddenCount} onClose={() => setMore(false)} />
+              <MorePanel entries={entries} core={split.core} more={split.more} promoted={split.promoted} hiddenCount={hiddenCount} onClose={() => setMore(false)} onFullMenu={onFullMenu} />
             </Later>
           )}
         </div>

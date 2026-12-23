@@ -279,7 +279,7 @@ export default {
   "Hook-Text einblenden": "Mostrar texto gancho",
   "Startet einen Job im Video-Studio dieses Sub-Accounts. Ist er fertig, läuft der Auslöser „Shorts fertig“ für denselben Kontakt.": "Inicia un trabajo en el estudio de vídeo de esta subcuenta. Cuando termina, se activa el disparador «Shorts listos» para el mismo contacto.",
   //  KI-Studio
-  "KI-Studio": "Estudio de IA",
+  "KI-Studio": "Imágenes y vídeo con IA",
   "Bilder, Videos, Musik und Sprache – mit deinem eigenen KI-Anbieter und jedem Modell, das er anbietet.": "Imágenes, vídeos, música y voz, con tu propio proveedor de IA y cualquier modelo que ofrezca.",
   "Bild": "Imagen",
   "Audio": "Audio",

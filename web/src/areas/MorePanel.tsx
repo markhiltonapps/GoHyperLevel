@@ -16,7 +16,7 @@ import './simple.css';
 
 type Row = readonly [string, ...unknown[]];
 
-export function MorePanel({ entries, core, more, promoted, hiddenCount, onClose }: { entries: readonly Row[]; core: string[]; more: string[]; promoted: string[]; hiddenCount: number; onClose: () => void }) {
+export function MorePanel({ entries, core, more, promoted, hiddenCount, onClose, onFullMenu }: { entries: readonly Row[]; core: string[]; more: string[]; promoted: string[]; hiddenCount: number; onClose: () => void; onFullMenu?: () => void }) {
   const t = useT('simple');
   const look = useLook();
   const [q, setQ] = useState('');
@@ -98,6 +98,22 @@ export function MorePanel({ entries, core, more, promoted, hiddenCount, onClose 
           {!others.length && !suggested.length && !mine.length && needle && <p className="muted small">{t('Kein Bereich gefunden.')}</p>}
         </div>
         <div className="mp-foot muted small">
+          {entries.some((n) => n[0] === 'settings') && (
+            <>
+              <a href="#" onClick={(e) => (e.preventDefault(), go('settings'))}>
+                {t('Einstellungen')}
+              </a>
+              {' · '}
+            </>
+          )}
+          {onFullMenu && (
+            <>
+              <a href="#" className="mp-fullmenu" onClick={(e) => (e.preventDefault(), onClose(), onFullMenu())}>
+                {t('Ganzes Menü')}
+              </a>
+              {' · '}
+            </>
+          )}
           <a href="#" onClick={(e) => (e.preventDefault(), go('settings/appearance'))}>
             {t('Ziele und Menü anpassen')}
           </a>

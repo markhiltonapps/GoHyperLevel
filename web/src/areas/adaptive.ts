@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isSimple, promotedFrom, splitNav } from '../../../server/services/areas-model';
+import { isSimpleMenu, promotedFrom, splitNav } from '../../../server/services/areas-model';
 import { api } from '../api';
 import { update, useLook } from '../theme/store';
 
@@ -84,7 +84,7 @@ export function useNavSplit(order: string[], current: string): { simple: boolean
   const look = useLook();
   const counts = useUsage();
   const p = look.prefs;
-  const simple = isSimple(p.goals);
+  const simple = isSimpleMenu(p.goals);
   const input = { order, goals: p.goals, pinned: p.pinned, unpinned: p.unpinned };
   const promoted = simple && counts ? promotedFrom(counts, input) : [];
   const split = splitNav({ ...input, promoted: [] });

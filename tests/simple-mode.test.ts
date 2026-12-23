@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALWAYS_VISIBLE, MODULE_IDS, cleanPrefs } from '../server/services/appearance-model';
-import { BASE_CORE, CORE_MAX, GOALS, GOAL_IDS, PRO_KEYS, coreForGoals, isSimple, promotedFrom, proOn, splitNav } from '../server/services/areas-model';
+import { BASE_CORE, CORE_MAX, DEFAULT_MENU_GOALS, GOALS, GOAL_IDS, PRO_KEYS, coreForGoals, isSimple, isSimpleMenu, promotedFrom, proOn, splitNav } from '../server/services/areas-model';
 import { allAreas, areaOf, quickActions, registerArea, registerNav } from '../web/src/areas/registry';
 import { startTestApp } from './helpers';
 
@@ -42,7 +42,13 @@ describe('Einfach-Modus: adaptive menu', () => {
     expect(p.core).toContain('funnels');
     expect(p.core).toContain('webinars');
     expect(p.more).toContain('tasks');
-    expect(splitNav({ ...base, goals: [], promoted: [] }).more).toEqual([]);
+    // no goals chosen yet: the short default menu (leads + agency), not the full one; "Alles" keeps everything
+    expect(isSimpleMenu([])).toBe(true);
+    const none = splitNav({ ...base, goals: [], promoted: [] });
+    expect(none.core).toEqual(coreForGoals(DEFAULT_MENU_GOALS, ORDER));
+    expect(none.core).toEqual(expect.arrayContaining(['contacts', 'opportunities', 'ai-agents']));
+    expect(none.more.length).toBeGreaterThan(0);
+    expect(splitNav({ ...base, goals: ['all'], promoted: [] }).more).toEqual([]);
   });
 
   it('promotes areas used at least three times in the period – never unpinned ones, never in classic mode', () => {

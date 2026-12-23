@@ -279,7 +279,7 @@ export default {
   "Hook-Text einblenden": "Show hook text",
   "Startet einen Job im Video-Studio dieses Sub-Accounts. Ist er fertig, läuft der Auslöser „Shorts fertig“ für denselben Kontakt.": "Starts a job in this sub-account’s video studio. When it is done, the “Shorts ready” trigger runs for the same contact.",
   //  KI-Studio
-  "KI-Studio": "AI studio",
+  "KI-Studio": "AI images & video",
   "Bilder, Videos, Musik und Sprache – mit deinem eigenen KI-Anbieter und jedem Modell, das er anbietet.": "Images, videos, music and speech – with your own AI provider and every model it offers.",
   "Bild": "Image",
   "Audio": "Audio",

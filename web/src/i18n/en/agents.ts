@@ -58,7 +58,7 @@ export default {
   'Personal': 'HR',
   'Einstellungen': 'Settings',
   'Agentur': 'Agency',
-  'KI-Agenten': 'AI agents',
+  'KI-Agenten': "Voice & chat agents",
   'Akademie': 'Academy',
   'Apps': 'Apps',
   'Fokus-Modus': 'Focus mode',
@@ -285,7 +285,7 @@ export default {
   "Website- & Sprach-Agenten: {n}": "Website & voice agents: {n}",
   "Die Chat- und Sprach-Bots deiner Websites (auch aus Votel übernommene) stehen unter": "The chat and voice bots of your websites (including those brought over from Votel) are under",
   "KI-Agenten →": "AI agents →",
-  "KI-Assistenten": "AI assistants",
+  "KI-Assistenten": "AI co-workers",
   // Bots (agent/BotsTab.tsx)
   "Leerer Bot": "Blank bot",
   "Dein Assistent, ohne besondere Anweisungen.": "Your assistant, without special instructions.",

@@ -70,10 +70,13 @@ and the web app; the web side lives in `web/src/areas/`.
   time in the first card of Einstellungen → Darstellung. An agency that sets `goals` in its defaults
   (`PATCH /api/agency/branding/look`) decides for its clients, who then skip the setup; the lock *Sichtbare Bereiche* covers
   the goals too.
-- **Adaptive sidebar** – with goals chosen the menu shows at most eleven core entries: Dashboard, Konversationen, Kontakte,
+- **Adaptive sidebar** – the menu shows at most eleven core entries: Dashboard, Konversationen, Kontakte,
   Kalender, Aufgaben, Akademie (so new logins always find the guided tours) plus the areas of the goals. Everything else is under **Mehr**, a searchable panel with a one-line
   description per area, where areas can be pinned into the menu or moved under "Mehr". Einstellungen stays pinned at the
-  bottom. *Alles* (or no goals) keeps the classic full menu. Hidden areas and permissions still apply on top.
+  bottom. Before anyone chooses goals the menu is already short: it uses the goals *Leads & Vertrieb* and *Agentur*
+  together (`DEFAULT_MENU_GOALS` in `server/services/areas-model.ts`); only *Alles* brings back the full menu. The expert
+  fields (*Profi-Funktionen*) stay visible until goals are chosen. On phones, **Mehr** in the bottom bar opens this searchable
+  panel straight away, with a link to the full menu. Hidden areas and permissions still apply on top.
 - **Predictable menu (since 1.0.73)** – the menu only changes when the person pins or unpins an area. Each visit of an area is
   counted per person (not per sub-account); an area under "Mehr" opened at least three times in 14 days is only **suggested**
   at the top of the "Mehr" panel (*Oft genutzt – anheften?*), it never moves into the menu by itself (until 1.0.72 it did, at the

@@ -442,6 +442,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const t = useT('shell');
   const route = useRoute();
   const [open, setOpen] = useState(false);
+  const [moreSignal, setMoreSignal] = useState(0);
   const look = useLook();
   const modules = useModules();
   // After an undo the page loads what it shows again (everything it held may be out of date).
@@ -479,7 +480,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
           <FocusFab open={open} onMenu={() => setOpen(true)} />
         </Later>
       )}
-      <Sidebar session={session} cur={cur} route={route} open={open} entries={nav} childrenOf={NAV_CHILDREN} preload={preloadRoute} />
+      <Sidebar session={session} cur={cur} route={route} open={open} entries={nav} childrenOf={NAV_CHILDREN} preload={preloadRoute} moreSignal={moreSignal} onFullMenu={() => setOpen(true)} />
       <div className="main" data-dept={DEPT_OF_ROUTE[cur]}>
         <div className="topbar">
           <button className="btn secondary small menu-btn" data-tour="menu" onClick={() => setOpen(!open)} aria-label={t('Menü')} aria-expanded={open} aria-controls="side-nav">
@@ -514,7 +515,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
           </Deferred>
           <PageSuspense key={`${route[0] ?? ''}:${undone}`}>{children}</PageSuspense>
         </div>
-        <TabBar entries={nav} visible={modules.visible} cur={cur} onMore={() => setOpen(true)} />
+        <TabBar entries={nav} visible={modules.visible} cur={cur} onMore={() => setMoreSignal((n) => n + 1)} />
         <Later>
           <UndoLayer key={`undo-${session.locationId}`} />
         </Later>
