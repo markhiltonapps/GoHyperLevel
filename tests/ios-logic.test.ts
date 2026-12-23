@@ -315,6 +315,11 @@ describe('bottom bar', () => {
     expect(onlyInvoices).toEqual(['invoices']); // settings is not a tab
     expect(pickTabs([] as never, all, 'x')).toEqual([]);
   });
+  it('puts the person's own choice first, in their order, and fills up with the usual ones', () => {
+    expect(pickTabs(menu as never, all, 'dashboard', ['invoices', 'calendars']).map((t) => t.route)).toEqual(['invoices', 'calendars', 'dashboard', 'conversations']);
+    // an own choice the person may not use is skipped
+    expect(pickTabs(menu as never, (r) => r !== 'invoices', 'dashboard', ['invoices']).map((t) => t.route)).toEqual(['dashboard', 'conversations', 'contacts', 'tasks']);
+  });
   it('keeps the page you are on in the bar even if it is hidden in the menu', () => {
     expect(pickTabs(menu as never, (r) => r !== 'tasks', 'tasks').map((t) => t.route)).toContain('tasks');
   });

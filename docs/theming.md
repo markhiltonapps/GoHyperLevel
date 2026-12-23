@@ -109,6 +109,10 @@ and the web app; the web side lives in `web/src/areas/`.
 - **Einfach / Profi in the quick menu** (behind the logo) – one line says what the open mode does; when areas are hidden
   (Darstellung → sichtbare Bereiche, e.g. from a starter profile) it says how many, since they stay out of the menu in
   both modes, with *Alle Bereiche zeigen* (clears `hidden`; not offered when the agency locked the modules).
+- **Phone bottom bar** (*Leiste unten am Handy*, Darstellung) – four places, each an area of the menu (pref `tabs`, up to four,
+  in order; settings and Papierkorb are no tabs). Places left on *Standard* fill up with the usual ones (Start, Nachrichten,
+  Kontakte, Aufgaben); an area the person may not use is skipped; *Mehr* always opens the whole menu. The agency can set it
+  for its clients and lock it with the other menu settings (*Sichtbare Bereiche*).
 - **Smart lists in the menu** – *Im Menü anheften* next to an open smart list on Kontakte pins it as a favourite
   (`contacts?list=<id>`); the address follows the chosen list, and opening it from the menu opens that list.
 - **Profi-Funktionen** – `PRO_FEATURES` names expert fields (invoice details, website pro tools, team inbox views, contact

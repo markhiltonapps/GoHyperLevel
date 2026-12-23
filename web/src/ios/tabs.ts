@@ -15,10 +15,11 @@ export interface TabEntry {
 }
 
 /** Picks up to four tabs from the menu the person can see. */
-export function pickTabs(entries: (readonly unknown[])[], visible: (route: string) => boolean, cur: string): TabEntry[] {
+export function pickTabs(entries: (readonly unknown[])[], visible: (route: string) => boolean, cur: string, own: readonly string[] = []): TabEntry[] {
   const items = entries.filter((n) => n[0] !== 'group') as [string, IconName, string][];
   const usable = (r: string) => items.find((n) => n[0] === r && (visible(r) || r === cur));
-  const chosen = FAVOURITES.map(usable).filter(Boolean).slice(0, 4) as [string, IconName, string][];
+  // The person's own choice (Darstellung → "Leiste unten am Handy") first, in their order; the standard ones fill up.
+  const chosen = [...new Set([...own, ...FAVOURITES])].map(usable).filter(Boolean).slice(0, 4) as [string, IconName, string][];
   // Nobody should end up without tabs (a login with a single area): fall back to the first entries of the menu.
   for (const n of items) {
     if (chosen.length >= 4) break;

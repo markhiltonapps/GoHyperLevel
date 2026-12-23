@@ -294,6 +294,8 @@ export interface Prefs {
   /** Areas the person pinned into the menu / moved under "Mehr" themselves. */
   pinned: string[];
   unpinned: string[];
+  /** The phone's bottom bar (ios/tabs.ts): up to four areas in this order; [] = the standard choice. */
+  tabs: string[];
   /** Profi-Funktionen the person switched on (PRO_KEYS); outside simple mode all of them show. */
   pro: string[];
   /** Own order of tiles and cards per grid (tile-order.ts) – PATCH merges it grid by grid, `{grid: null}` resets one. */
@@ -328,6 +330,7 @@ export const PREF_DEFAULTS: Prefs = {
   goal_asked: false,
   pinned: [],
   unpinned: [],
+  tabs: [],
   pro: [],
   tile_order: {},
 };
@@ -376,6 +379,8 @@ export const LOCK_OF: Record<keyof Prefs, LockKey | null> = {
   goal_asked: null,
   pinned: null,
   unpinned: null,
+  // the agency can choose its clients' bar (with the other menu settings)
+  tabs: 'modules',
   pro: 'modules',
   // how a person arranges their own tiles – nothing an agency fixes
   tile_order: null,
@@ -489,6 +494,12 @@ export function cleanPrefs(input: unknown): Partial<{ [K in keyof Prefs]: Prefs[
         const known: readonly string[] = key === 'goals' ? GOAL_IDS : key === 'pro' ? PRO_KEYS : [...MODULE_IDS, ...ALWAYS_VISIBLE];
         // Unknown ids (an area or feature that no longer exists) are dropped, not an error – like `hidden`.
         out[key] = [...new Set(v.map(String).filter((id) => known.includes(id)))];
+        break;
+      }
+      case 'tabs': {
+        if (!Array.isArray(v)) throw new Error(`Ungültiger Wert für ${key}`);
+        const known = [...MODULE_IDS, ...ALWAYS_VISIBLE].filter((id) => id !== 'settings' && id !== 'trash');
+        out.tabs = [...new Set(v.map(String).filter((id) => known.includes(id)))].slice(0, 4);
         break;
       }
       case 'tile_order':

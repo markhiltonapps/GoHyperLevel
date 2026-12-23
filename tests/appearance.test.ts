@@ -12,6 +12,8 @@ describe('appearance model', () => {
     expect(cleanPrefs({ theme: 'wald', mode: 'dark', accent: '#AABBCC', dept: 'vibrant', bogus: 1 })).toEqual({ theme: 'wald', mode: 'dark', accent: '#aabbcc', dept: 'vibrant' });
     expect(cleanPrefs({ accent: '' })).toEqual({ accent: '' });
     expect(cleanPrefs({ theme: null })).toEqual({ theme: null });
+    // the phone's bottom bar: known areas, in the person's order, at most four; settings and trash are no tabs
+    expect(cleanPrefs({ tabs: ['library', 'bogus', 'settings', 'contacts', 'library', 'tasks', 'calendars', 'invoices'] })).toEqual({ tabs: ['library', 'contacts', 'tasks', 'calendars'] });
     for (const bad of [{ theme: 'nope' }, { mode: 'auto' }, { accent: 'red' }, { accent: '#fff' }, { dept_tint: 'yes' }, { hidden: 'contacts' }, { icons: 'comic' }, { density: 'huge' }])
       expect(() => cleanPrefs(bad), JSON.stringify(bad)).toThrow();
     expect(cleanPrefs({ hidden: ['tickets', 'tickets', 'does-not-exist', 'dashboard'] })).toEqual({ hidden: ['tickets'] });

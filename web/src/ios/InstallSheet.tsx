@@ -85,6 +85,8 @@ export function InstallIllustration({ ipad }: { ipad: boolean }) {
 
 export function InstallSheet({ userId }: { userId: string }) {
   const tx = useT('misc');
+  // the steps of ios/install.ts are German message ids, translated in the settings catalog (as on IosAppCard)
+  const ts = useT('settings');
   const [method, setMethod] = useState<InstallMethod | null>(null);
   // A few seconds after the app is up: not in the middle of loading.
   useEffect(() => {
@@ -125,7 +127,7 @@ export function InstallSheet({ userId }: { userId: string }) {
         <InstallIllustration ipad={ipad} />
         <ol className="ios-steps">
           {installSteps(method, ipad).map((s) => (
-            <li key={s}>{s}</li>
+            <li key={s}>{ts(s)}</li>
           ))}
         </ol>
         <p className="muted small">{tx('Du bleibst angemeldet. Mitteilungen schaltest du danach in der App unter Einstellungen → Mein Konto ein.')}</p>

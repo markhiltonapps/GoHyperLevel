@@ -611,4 +611,8 @@ export default {
   "Kompakt (80 %)": "Compact (80%)",
   "Normal (100 %)": "Normal (100%)",
   "Nur in diesem Browser. Handys und Tablets bleiben bei 100 %.": "This browser only. Phones and tablets stay at 100%.",
+  "Leiste unten am Handy": "Phone bottom bar",
+  "Die vier Bereiche in der Leiste unten auf dem Handy; „Mehr“ öffnet immer das ganze Menü. Leer lassen = die üblichen (Start, Nachrichten, Kontakte, Aufgaben).": "The four areas in the bar at the bottom of the phone; “More” always opens the whole menu. Leave a place on Standard for the usual ones (Home, Messages, Contacts, Tasks).",
+  "Platz {n}": "Place {n}",
+  "Standard": "Standard",
 } satisfies Catalog;

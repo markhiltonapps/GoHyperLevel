@@ -225,6 +225,39 @@ function PackIcons({ id }: { id: IconPackId }) {
   );
 }
 
+/** The phone's bottom bar (web/src/ios/tabs.ts): four places, each an area of the menu; "Standard" = the usual choice. */
+function PhoneTabs({ p, lock }: { p: Prefs; lock: boolean }) {
+  const tx = useT('admin');
+  const nav = useT('shell');
+  const hidden = new Set(p.hidden);
+  const areas: [string, string][] = [['dashboard', 'Dashboard'], ...MODULE_SECTIONS.flatMap((s) => s.modules)].filter(([id]) => !hidden.has(id)) as [string, string][];
+  const cur = [0, 1, 2, 3].map((i) => p.tabs[i] ?? '');
+  const set = (i: number, v: string) => {
+    const next = [...cur];
+    next[i] = v;
+    void update({ tabs: next.filter(Boolean) });
+  };
+  return (
+    <Section title={tx('Leiste unten am Handy')} tour="appearance-phone-tabs" lock={lock} hint={tx('Die vier Bereiche in der Leiste unten auf dem Handy; „Mehr“ öffnet immer das ganze Menü. Leer lassen = die üblichen (Start, Nachrichten, Kontakte, Aufgaben).')}>
+      <div className="grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+        {cur.map((v, i) => (
+          <label key={i} className="field" style={{ margin: 0 }}>
+            <span>{tx('Platz {n}', { n: i + 1 })}</span>
+            <select value={v} disabled={lock} onChange={(e) => set(i, e.target.value)} aria-label={tx('Platz {n}', { n: i + 1 })}>
+              <option value="">{tx('Standard')}</option>
+              {areas.map(([id, label]) => (
+                <option key={id} value={id} disabled={id !== v && cur.includes(id)}>
+                  {nav(label)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
   const tx = useT('admin');
   const nav = useT('shell');
@@ -414,6 +447,8 @@ export function Appearance() {
       <SpatialCard p={p} />
 
       <Modules p={p} lock={!!L.modules} />
+
+      <PhoneTabs p={p} lock={!!L.modules} />
 
       <div className="actions" data-tour="appearance-reset">
         <button

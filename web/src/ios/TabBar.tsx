@@ -4,6 +4,7 @@ import { BASE, navigate } from '../ui';
 import { useT } from '../i18n';
 import { useUnread } from './badge';
 import { pickTabs } from './tabs';
+import { useLook } from '../theme/store';
 
 /**
  * The bottom bar on phones, a foldable folded and iPad Slide Over / narrow Split View (width < 600 px, CSS decides; from 600 px
@@ -14,7 +15,7 @@ import { pickTabs } from './tabs';
 export function TabBar({ entries, visible, cur, onMore }: { entries: (readonly unknown[])[]; visible: (route: string) => boolean; cur: string; onMore: () => void }) {
   const t = useT('shell');
   const unread = useUnread();
-  const tabs = pickTabs(entries, visible, cur);
+  const tabs = pickTabs(entries, visible, cur, useLook().prefs.tabs);
   return (
     <nav className="tabbar" aria-label={t('Hauptmenü')} data-tour="tabbar">
       {tabs.map((tab) => (
