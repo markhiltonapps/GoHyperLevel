@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, Files, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users, Video } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, ChevronDown, ChevronRight, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, SquarePen, Users, Video } from 'lucide-react';
 import { ScheduleMeeting } from '../meet/ScheduleMeeting';
 import './collab.css';
 import { api, currentLocation } from '../api';
@@ -8,7 +8,7 @@ import { useSession } from '../session';
 import { Avatar, Menu, dayLabel, replaceRoute, useCardStore, type CardStore } from './CollabKit';
 import { Composer, MessageView, upsertMsg, type Chan, type Me, type Msg } from './ChatParts';
 import { ChannelSettingsDialog, ChatSettingsDialog, NewChannelDialog, NewDmDialog, NoteDialog, FilesPanel, PinsPanel, SearchPanel, ThreadPanel, type Bus, type PersonRow } from './ChatDialogs';
-import { useT } from '../i18n';
+import { getLocale, useT } from '../i18n';
 
 /**
  * Team-Chat: channels and direct messages with threads, reactions, files, mentions, pins, search, typing and
@@ -58,6 +58,11 @@ export function TeamChat({ id }: { id?: string }) {
   const [settingsFor, setSettingsFor] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [q, setQ] = useState('');
+  /** the quick filter above the list (like a mail program's): everything, only unread, only chats or only channels */
+  const [filter, setFilterState] = useState<'all' | 'unread' | 'chats' | 'channels'>(() => (localStorage.getItem('pghl.tc.filter') as any) || 'all');
+  const setFilter = (f: typeof filter) => (setFilterState(f), localStorage.setItem('pghl.tc.filter', f));
+  const [closed, setClosed] = useState<Record<string, boolean>>(() => JSON.parse(localStorage.getItem('pghl.tc.closed') || '{}'));
+  const toggle = (k: string) => setClosed((c) => { const n = { ...c, [k]: !c[k] }; localStorage.setItem('pghl.tc.closed', JSON.stringify(n)); return n; });
   const [note, setNote] = useState<Msg | null>(null);
   const [jump, setJump] = useState<string | undefined>();
   const chansRef = useRef<Chan[]>([]);
@@ -225,7 +230,8 @@ export function TeamChat({ id }: { id?: string }) {
   // --- routing: landing page picks the first channel, links may carry ?thread= and ?m= ---
   useEffect(() => {
     if (id || !chans || isPhone()) return;
-    const first = chans.find((c) => c.kind === 'public' && c.joined) ?? chans.find((c) => c.joined) ?? chans[0];
+    const recentChat = chans.filter((c) => (c.kind === 'dm' || c.kind === 'group') && c.last_message_at).sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''))[0];
+    const first = recentChat ?? chans.find((c) => c.kind === 'public' && c.joined) ?? chans.find((c) => c.joined) ?? chans[0];
     if (first) replaceRoute(`/app/team-chat/${first.id}`);
   }, [id, chans]);
   useEffect(() => {
@@ -239,8 +245,30 @@ export function TeamChat({ id }: { id?: string }) {
   }, [id]);
 
   const active = chans?.find((c) => c.id === id);
-  const channels = (chans ?? []).filter((c) => c.kind === 'public' || c.kind === 'private');
-  const dms = (chans ?? []).filter((c) => c.kind === 'dm' || c.kind === 'group').sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
+  const isUnread = (c: Chan) => c.unread > 0 || c.mentions > 0;
+  const channels = (chans ?? []).filter((c) => (c.kind === 'public' || c.kind === 'private') && (filter !== 'unread' || isUnread(c)));
+  const dms = (chans ?? []).filter((c) => (c.kind === 'dm' || c.kind === 'group') && (filter !== 'unread' || isUnread(c))).sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
+  /** teammates you have no chat with yet: one click starts one (so nobody has to write to a person inside a channel) */
+  const withChat = new Set((chans ?? []).filter((c) => c.kind === 'dm').flatMap((c) => (c.members ?? []).map((m) => m.id)));
+  const newPeople = filter === 'all' || filter === 'chats' ? (people.data ?? []).filter((p) => !p.me && p.id !== me?.id && !withChat.has(p.id)).sort((a, b) => Number(online.has(b.id)) - Number(online.has(a.id)) || a.name.localeCompare(b.name)) : [];
+  const chatWith = async (userId: string) => {
+    const r = await act(() => api.post<Chan>('/api/team-chat/dms', { user_ids: [userId] }));
+    if (r) {
+      void reload();
+      navigate(`team-chat/${r.id}`);
+    }
+  };
+  const showChats = filter !== 'channels';
+  const showChannels = filter !== 'chats';
+  /** "14:05" today, "Mon" this week, "12/18" before – like the chat list on a phone */
+  const when = (iso: string | null) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const now = new Date();
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' });
+    if (now.getTime() - d.getTime() < 6 * 864e5) return d.toLocaleDateString(getLocale(), { weekday: 'short' });
+    return d.toLocaleDateString(getLocale(), { month: 'numeric', day: 'numeric' });
+  };
 
   const openHit = (h: any) => {
     if (h.channel_id === id) {
@@ -253,6 +281,28 @@ export function TeamChat({ id }: { id?: string }) {
     if (q.trim().length >= 2) setPanel({ kind: 'search', q: q.trim() });
   };
 
+  const chatRow = (c: Chan) => {
+    const other = c.kind === 'dm' ? c.members?.find((m) => m.id !== me?.id) : undefined;
+    const isOn = c.id === id;
+    const p = c.preview;
+    const preview = p ? `${p.author === me?.name ? `${t('Du')}: ` : c.kind === 'group' ? `${p.author.split(' ')[0]}: ` : ''}${p.text}` : t('Noch keine Nachrichten');
+    return (
+      <a key={c.id} href={`/app/team-chat/${c.id}`} className={`tc-ch tc-chat${isOn ? ' on' : ''}${isUnread(c) ? ' unread' : ''}`} onClick={(e) => (e.metaKey || e.ctrlKey ? undefined : (e.preventDefault(), navigate(`team-chat/${c.id}`)))} aria-current={isOn ? 'page' : undefined}>
+        {c.kind === 'dm' ? <Avatar name={other?.name ?? c.label} userId={other?.id} size={34} online={!!other && online.has(other.id)} /> : <span className="tc-group-ic"><Users size={16} /></span>}
+        <span className="tc-chat-text">
+          <span className="tc-chat-top">
+            <span className="tc-name">{c.label}</span>
+            <span className="tc-when">{when(c.last_message_at)}</span>
+          </span>
+          <span className="tc-chat-bottom">
+            <span className="tc-prev">{preview}</span>
+            {c.muted && <BellOff size={12} aria-label={t('Stumm')} />}
+            {c.mentions > 0 ? <span className="tc-count mention">{c.mentions}</span> : c.unread > 0 ? <span className={`tc-count${c.muted ? ' muted' : ''}`} aria-label={t('{n} ungelesen', { n: c.unread })}>{c.unread > 99 ? '99+' : c.unread}</span> : null}
+          </span>
+        </span>
+      </a>
+    );
+  };
   const row = (c: Chan) => {
     const other = c.kind === 'dm' ? c.members?.find((m) => m.id !== me?.id) : undefined;
     const isOn = c.id === id;
@@ -272,17 +322,20 @@ export function TeamChat({ id }: { id?: string }) {
       <aside className="tc-side" aria-label={t('Kanäle und Direktnachrichten')}>
         <div className="tc-side-head">
           <div className="ck-row">
-            <h1>{t('Team-Chat')}</h1>
+            <h1>{t('Chat')}</h1>
             <span className={`small ${status === 'online' ? '' : 'muted'}`} title={status === 'online' ? t('Verbunden – Nachrichten kommen sofort an') : status === 'connecting' ? t('Verbindet …') : t('Keine Verbindung – wird neu aufgebaut')} role="status" style={{ color: status === 'online' ? 'var(--green)' : undefined }}>
               ●
             </span>
+            <button type="button" className="icon-btn tc-newchat" title={t('Neuer Chat')} aria-label={t('Neuer Chat')} onClick={() => setDlg('dm')} data-tour="chat-new-dm">
+              <SquarePen size={17} />
+            </button>
             <Menu
               title={t('Neu')}
               trigger={<Plus size={16} />}
               tour="chat-new"
               items={[
                 { label: t('Neuer Kanal …'), icon: <Hash size={15} />, onClick: () => setDlg('channel') },
-                { label: t('Neue Direktnachricht …'), icon: <MessageSquareText size={15} />, onClick: () => setDlg('dm') },
+                { label: t('Neuer Chat …'), icon: <MessageSquareText size={15} />, onClick: () => setDlg('dm') },
                 { sep: true, label: '' },
                 { label: t('Chat-Einstellungen …'), icon: <Settings2 size={15} />, onClick: () => setDlg('chat') },
               ]}
@@ -292,27 +345,50 @@ export function TeamChat({ id }: { id?: string }) {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Nachrichten suchen …')} aria-label={t('Nachrichten suchen')} />
           </form>
         </div>
+        <div className="tc-filters" role="group" aria-label={t('Filter')}>
+          {(['all', 'unread', 'chats', 'channels'] as const).map((f) => (
+            <button key={f} type="button" className={`tc-pill${filter === f ? ' on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(filter === f ? 'all' : f)}>
+              {f === 'all' ? t('Alle') : f === 'unread' ? t('Ungelesen') : f === 'chats' ? t('Chats') : t('Kanäle')}
+            </button>
+          ))}
+        </div>
         <div className="tc-scroll" data-tour="chat-channels">
           {err && <p className="muted" style={{ padding: 10 }}>{err}</p>}
           {!chans && !err && <Spinner />}
           {chans && (
             <>
-              <div className="tc-sec">
-                <span>{t('Kanäle')}</span>
-                <button className="icon-btn" aria-label={t('Neuer Kanal')} title={t('Neuer Kanal')} onClick={() => setDlg('channel')}>
-                  <Plus size={14} />
-                </button>
-              </div>
-              {channels.map(row)}
-              {!channels.length && <p className="muted small" style={{ padding: '2px 10px' }}>{t('Noch keine Kanäle.')}</p>}
-              <div className="tc-sec" data-tour="chat-dms">
-                <span>{t('Direktnachrichten')}</span>
-                <button className="icon-btn" aria-label={t('Neue Direktnachricht')} title={t('Neue Direktnachricht')} onClick={() => setDlg('dm')}>
-                  <Plus size={14} />
-                </button>
-              </div>
-              {dms.map(row)}
-              {!dms.length && <p className="muted small" style={{ padding: '2px 10px' }}>{t('Schreibe einer Person direkt – mit „+“.')}</p>}
+              {showChats && (
+                <>
+                  <button type="button" className="tc-sec" data-tour="chat-dms" onClick={() => toggle('chats')} aria-expanded={!closed.chats}>
+                    <span>{closed.chats ? <ChevronRight size={13} /> : <ChevronDown size={13} />} {t('Chats')}</span>
+                  </button>
+                  {!closed.chats && dms.map(chatRow)}
+                  {!closed.chats && !dms.length && filter === 'unread' && <p className="muted small" style={{ padding: '2px 10px' }}>{t('Alles gelesen.')}</p>}
+                  {!closed.chats && newPeople.length > 0 && (
+                    <>
+                      <div className="tc-sub">{dms.length ? t('Neuer Chat mit …') : t('Schreibe jemandem aus deinem Team:')}</div>
+                      {newPeople.slice(0, dms.length ? 6 : 12).map((p) => (
+                        <button key={p.id} type="button" className="tc-ch tc-chat tc-person" onClick={() => void chatWith(p.id)} title={t('Chat mit {name} beginnen', { name: p.name })}>
+                          <Avatar name={p.name} userId={p.id} size={34} online={online.has(p.id)} />
+                          <span className="tc-chat-text">
+                            <span className="tc-name">{p.name}</span>
+                            <span className="tc-prev">{online.has(p.id) ? t('online – Chat beginnen') : t('Chat beginnen')}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </>
+              )}
+              {showChannels && (
+                <>
+                  <button type="button" className="tc-sec" onClick={() => toggle('channels')} aria-expanded={!closed.channels}>
+                    <span>{closed.channels ? <ChevronRight size={13} /> : <ChevronDown size={13} />} {t('Kanäle')}</span>
+                  </button>
+                  {!closed.channels && channels.map(row)}
+                  {!closed.channels && !channels.length && <p className="muted small" style={{ padding: '2px 10px' }}>{filter === 'unread' ? t('Alles gelesen.') : t('Noch keine Kanäle.')}</p>}
+                </>
+              )}
             </>
           )}
         </div>
@@ -578,19 +654,26 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
         <button className="btn secondary small tc-back" onClick={() => navigate('team-chat')} aria-label={t('Zurück zur Liste')}>
           <ArrowLeft size={16} />
         </button>
-        {ch.kind === 'public' ? <Hash size={18} /> : ch.kind === 'private' ? <Lock size={17} /> : ch.kind === 'dm' ? <Avatar name={other?.name ?? ch.label} userId={other?.id} size={28} online={!!other && online.has(other.id)} /> : <Users size={18} />}
-        <div className="ck-grow">
+        {ch.kind === 'public' ? <Hash size={18} /> : ch.kind === 'private' ? <Lock size={17} /> : ch.kind === 'dm' ? <Avatar name={other?.name ?? ch.label} userId={other?.id} size={34} online={!!other && online.has(other.id)} /> : <span className="tc-group-ic"><Users size={16} /></span>}
+        <div className="ck-grow tc-title">
           <h2>
             {ch.kind === 'public' || ch.kind === 'private' ? ch.name : ch.label}
             {ch.scope === 'agency' && !direct && <span className="badge blue" style={{ marginLeft: 8 }}>{t('Agentur')}</span>}
             {ch.archived && <span className="badge gray" style={{ marginLeft: 8 }}>{t('archiviert')}</span>}
           </h2>
-          {(ch.topic || direct) && (
-            <span className="tc-topic">
-              {ch.topic || (ch.kind === 'dm' ? (other && online.has(other.id) ? t('online') : t('Direktnachricht')) : t.plural(ch.member_count, { other: '{n} Personen' }))}
-            </span>
+          {(ch.topic || ch.kind === 'group' || (ch.kind === 'dm' && other && online.has(other.id))) && (
+            <span className="tc-topic">{ch.topic || (ch.kind === 'dm' ? t('online') : t.plural(ch.member_count, { other: '{n} Personen' }))}</span>
           )}
         </div>
+        <nav className="tc-tabs" aria-label={t('Ansicht')}>
+          <button type="button" className={panel?.kind !== 'files' ? 'on' : ''} aria-pressed={panel?.kind !== 'files'} onClick={() => panel?.kind === 'files' && setPanel(null)}>
+            {t('Chat')}
+          </button>
+          <button type="button" className={panel?.kind === 'files' ? 'on' : ''} aria-pressed={panel?.kind === 'files'} onClick={() => setPanel(panel?.kind === 'files' ? null : { kind: 'files' })} data-tour="chat-files">
+            {t('Dateien')}
+          </button>
+        </nav>
+        <span className="ck-grow tc-head-gap" />
         {ch.can.post && ch.joined && !ch.archived && (
           <Menu
             className="btn small tc-meet-btn"
@@ -615,9 +698,6 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
           />
         )}
         {planFor && <ScheduleMeeting channelId={planFor} onClose={() => setPlanFor(null)} />}
-        <button className="btn secondary small" onClick={() => setPanel(panel?.kind === 'files' ? null : { kind: 'files' })} title={t('Dateien in dieser Unterhaltung')} aria-label={t('Dateien in dieser Unterhaltung')} aria-pressed={panel?.kind === 'files'} data-tour="chat-files">
-          <Files size={15} />
-        </button>
         <button className="btn secondary small" onClick={() => setPanel(panel?.kind === 'pins' ? null : { kind: 'pins' })} title={t('Angepinnte Nachrichten')} aria-label={t('Angepinnte Nachrichten')} aria-pressed={panel?.kind === 'pins'} data-tour="chat-pins">
           <Pin size={15} />
         </button>

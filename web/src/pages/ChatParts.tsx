@@ -218,7 +218,7 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
   return (
     <div
       id={`m-${m.id}`}
-      className={`tc-msg${cont ? ' cont' : ''}${selected ? ' sel' : ''}`}
+      className={`tc-msg${cont ? ' cont' : ''}${selected ? ' sel' : ''}${mine && m.html && !m.meta?.meeting && !m.meta?.recording ? ' mine' : ''}`}
       onClick={(e) => {
         if (touchOnly() && !(e.target as HTMLElement).closest('a,button,input,textarea')) onSelect?.();
       }}
@@ -227,7 +227,7 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
       <div className="tc-msg-main">
         {!cont && (
           <div className="tc-msg-head">
-            <b>{m.author.name}</b>
+            {!(mine && m.html && !m.meta?.meeting && !m.meta?.recording) && <b>{m.author.name}</b>}
             {m.kind === 'agent' && <span className="badge purple">{t('Agent')}</span>}
             {m.kind === 'bot' && <span className="badge gray">{m.via ? (m.via === 'mcp' ? t('KI-App') : m.via) : t('Bot')}</span>}
             <span className="tc-time" title={dt(m.created_at)}>
@@ -307,7 +307,11 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
               <MeetingCard meeting={m.meta.meeting} meId={me.id} />
             ) : (
               <>
-                {m.html && <Prose html={m.html} store={store} chat />}
+                {m.html && (
+                  <div className="tc-bubble">
+                    <Prose html={m.html} store={store} chat />
+                  </div>
+                )}
                 {m.meta?.recording?.id && (
                   <div className="tc-rec-actions">
                     <button className="btn secondary small" onClick={() => navigate(`team-chat/recording/${m.meta.recording.id}`)}>

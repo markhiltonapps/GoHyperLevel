@@ -27,6 +27,33 @@ no duplica otras piezas:
 | Agente de NeatoOS | `/agent` ejecuta el agente con *tus* derechos; todo lo que quiera cambiar espera a *tu* clic. |
 
 <a id="using-it"></a>
+<a id="layout"></a>
+## La pantalla del chat: Chats, Canales y un mensaje privado (mensaje directo) a una persona
+
+La página se parece a una aplicación de chat de trabajo conocida:
+
+- **A la izquierda, la lista.** Primero **Chats**: tus chats uno a uno y de grupo, el más reciente arriba, cada uno con
+  la foto de la persona (punto verde = en línea), el último mensaje ("Tú: …" si fue tuyo) y cuándo llegó. En negrita con
+  un número = sin leer. Debajo, **Empezar un chat con …** muestra a los compañeros a los que aún no has escrito: haz
+  clic en un nombre y se abre el chat. Después **Canales** (#general y los demás) para temas que sigue todo el equipo.
+  Haz clic en **Chats** o **Canales** para plegar un grupo.
+- **Filtros** encima de la lista: **Todos**, **No leídos** (solo lo que no has leído), **Chats** (solo personas y
+  grupos), **Canales**. Vuelve a hacer clic en el filtro para verlo todo.
+- **A la derecha, la conversación.** Arriba la foto y el nombre de la persona, las pestañas **Chat** y **Archivos** (todo
+  lo compartido en esta conversación) y el botón **Reunión** para una videollamada. Los mensajes son burbujas: los de los
+  demás a la izquierda con su foto y nombre, **los tuyos a la derecha** en tu color. Señala un mensaje (o tócalo en el
+  móvil) para 😀 reacciones, ↳ responder en un hilo y **…** (fijar, editar, copiar enlace, eliminar).
+
+**Escribir a una persona (mensaje directo, chat privado), paso a paso:**
+
+1. Abre **Chat del equipo** (móvil: barra inferior → **Más** → **Chat del equipo**).
+2. Haz clic en su nombre en **Empezar un chat con …**, o en el **lápiz (Nuevo chat)** arriba de la lista, elige una
+   persona (o varias para un chat de grupo, hasta 8) y confirma.
+3. Escribe en el cuadro de abajo y pulsa Intro.
+
+El chat se queda en **Chats** con su foto. Solo vosotros dos podéis leerlo. Escribir `@Nombre` dentro de un **canal** es
+distinto: eso publica en el canal para todos los que están en él y solo avisa a la persona.
+
 ## Uso
 
 | Acción | Cómo |
@@ -37,7 +64,7 @@ no duplica otras piezas:
 | Reaccionar | Pasa el cursor → 😀＋, o haz clic en una reacción existente. Una reacción por persona y emoji. |
 | Fijar | *… → Fijar* (hasta 100 por canal); el botón de fijados del encabezado los lista. |
 | Editar / eliminar | *…* → *Editar* (mensajes propios) / *Eliminar* (propios; los propietarios del canal y, en canales públicos, los administradores de la agencia para los de otros). Un mensaje eliminado deja una línea "eliminada"; su texto, archivos y reacciones desaparecen. |
-| Archivos | Clip, pegar o soltar (hasta 10 por mensaje, 8 MB cada uno; PNG, JPEG, GIF, WebP, PDF, texto/CSV, Office, ZIP; SVG/HTML se rechazan). Las imágenes se muestran en línea. Todos los archivos de una conversación: el botón **Archivos** de su encabezado; consulta [Archivos](#files). |
+| Archivos | Clip, pegar o soltar (hasta 10 por mensaje, 8 MB cada uno; PNG, JPEG, GIF, WebP, PDF, texto/CSV, Office, ZIP; SVG/HTML se rechazan). Las imágenes se muestran en línea. Todos los archivos de una conversación: la pestaña **Archivos** de su encabezado; consulta [Archivos](#files). |
 | Búsqueda | El campo sobre la lista de canales: encuentra mensajes en todos los canales y conversaciones que puedes leer; un resultado salta al mensaje. |
 | No leídos | Nombres en negrita y contadores (rojo = te mencionaron); una línea "Nuevo" marca dónde dejaste de leer. La entrada del menú muestra el total de los canales que no están silenciados. |
 | Silenciar / volumen | Campana en el encabezado de cada canal: *Todos los mensajes*, *Solo menciones*, *Silenciado*. |

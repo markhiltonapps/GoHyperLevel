@@ -23,6 +23,33 @@ not duplicate other pieces:
 | Web push, Android feed | Push kind `chat`, feed event type `chat` – see notifications. |
 | NeatoOS Agent | `/agent` runs the agent with *your* rights; anything it wants to change waits for *your* click. |
 
+<a id="layout"></a>
+## The chat screen: Chats, Channels and a private message (direct message) to one person
+
+The page looks like a familiar work chat app:
+
+- **Left, the list.** **Chats** first – your one-to-one chats and group chats, newest on top, each with the person's
+  picture (a green dot = online), the last message ("You: …" when it was yours) and when it came. Bold with a number =
+  unread. Below them, **Start a chat with …** lists teammates you have not written to yet – click a name and the chat
+  opens. Then **Channels** (#general and the others) for topics the whole team follows. Click **Chats** or
+  **Channels** to fold a group away.
+- **Filter pills** above the list: **All**, **Unread** (only what you have not read), **Chats** (only people and
+  groups), **Channels**. Click the pill again to show everything.
+- **Right, the conversation.** At the top the person's picture and name, the tabs **Chat** and **Files** (everything
+  shared in this conversation), and the **Meeting** button for a video call. Messages are bubbles: other people's on
+  the left with their picture and name, **yours on the right** in your accent colour. Point at a message (or tap it on
+  a phone) for 😀 reactions, ↳ reply in a thread and **…** (pin, edit, copy link, delete).
+
+**Write to one person (direct message, private chat) – step by step:**
+
+1. Open **Team chat** (phone: bottom bar → **More** → **Team chat**).
+2. Click their name under **Start a chat with …** – or the **pencil (New chat)** at the top of the list, pick one
+   person (or several for a group chat, up to 8) and confirm.
+3. Type in the box at the bottom and press Enter.
+
+The chat then stays in **Chats** with their picture. Only the two of you can read it. Writing `@Name` inside a
+**channel** is different: that posts in the channel for everybody there and only notifies the person.
+
 ## Using it
 
 | Do | How |
@@ -33,7 +60,7 @@ not duplicate other pieces:
 | React | Hover → 😀＋, or click an existing reaction. One reaction per person and emoji. |
 | Pin | *… → Pin* (up to 100 per channel); the pin button in the header lists them. |
 | Edit / delete | *…* → *Edit* (own messages) / *Delete* (own; channel owners and – in public channels – agency admins for others). A deleted message leaves a "deleted" line, its text, files and reactions are gone. |
-| Share files | Paperclip, paste or drop (up to 10 per message, 8 MB each; PNG, JPEG, GIF, WebP, PDF, text/CSV, Office, ZIP – SVG/HTML refused). Images show inline. All files of a conversation: the **Files** button in its header – see [Files](#files). |
+| Share files | Paperclip, paste or drop (up to 10 per message, 8 MB each; PNG, JPEG, GIF, WebP, PDF, text/CSV, Office, ZIP – SVG/HTML refused). Images show inline. All files of a conversation: the **Files** tab in its header – see [Files](#files). |
 | Search | The field above the channel list: finds messages in every channel and conversation you may read; a hit jumps to the message. |
 | Unread | Bold names and counters (red = you were mentioned); a "New" line marks where you stopped reading. The menu entry shows the total of channels that are not muted. |
 | Mute / loudness | Bell in the header per channel: *All messages*, *Mentions only*, *Muted*. |
