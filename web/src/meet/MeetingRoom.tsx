@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Link2, MessageSquare, Mic, MicOff, MonitorUp, PhoneOff, Send, Users, Video, VideoOff, X } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, Settings2, Smile, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
-import { Copy, Spinner, act, confirmAsk, navigate, toast } from '../ui';
+import { Copy, Modal, Spinner, act, confirmAsk, navigate, toast } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
-import { MeetClient, canShareScreen, getLocalMedia, type ChatLine } from './client';
+import { Menu } from '../pages/CollabKit';
+import { MAX_FILE_BYTES, MeetClient, REACTIONS, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, type ChatLine, type ControlAction } from './client';
 import './meet.css';
 
 /**
@@ -44,82 +45,490 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-function Tile({ stream, name, me, mic, cam, screen, status }: { stream: MediaStream; name: string; me?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string }) {
+// --- sound: who is talking, the join chime ----------------------------------------------------------------------------------
+let audioCtx: AudioContext | null = null;
+const ctxAudio = () => {
+  if (typeof AudioContext === 'undefined') return null;
+  audioCtx ??= new AudioContext();
+  if (audioCtx.state === 'suspended') void audioCtx.resume().catch(() => undefined);
+  return audioCtx;
+};
+/** True while the stream carries speech (a short level check, like the green frame in every video call). */
+function useSpeaking(stream: MediaStream, on: boolean) {
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => {
+    const track = stream.getAudioTracks()[0];
+    const ac = on && track ? ctxAudio() : null;
+    if (!ac || !track) {
+      setSpeaking(false);
+      return;
+    }
+    let src: MediaStreamAudioSourceNode;
+    try {
+      src = ac.createMediaStreamSource(new MediaStream([track]));
+    } catch {
+      return;
+    }
+    const an = ac.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    let last = 0;
+    let state = false;
+    const timer = setInterval(() => {
+      an.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (const v of buf) sum += ((v - 128) / 128) ** 2;
+      if (Math.sqrt(sum / buf.length) > 0.035) last = Date.now();
+      const now = Date.now() - last < 700;
+      if (now !== state) setSpeaking((state = now));
+    }, 150);
+    return () => {
+      clearInterval(timer);
+      src.disconnect();
+    };
+  }, [stream, on]);
+  return speaking;
+}
+function chime(high = false) {
+  const ac = ctxAudio();
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.frequency.value = high ? 880 : 660;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+    o.connect(g).connect(ac.destination);
+    o.start(t0);
+    o.stop(t0 + 0.4);
+  } catch {
+    /* no sound then */
+  }
+}
+
+const sizeText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+type Float = { key: number; from: string; emoji: string };
+
+function Tile({ stream, name, me, mic, cam, screen, status, hand, host, guest, speaker, floats, focused, onPin, small }: { stream: MediaStream; name: string; me?: boolean; mic: boolean; cam: boolean; screen: boolean; status?: string; hand?: number; host?: boolean; guest?: boolean; speaker?: string; floats?: Float[]; focused?: boolean; onPin?: () => void; small?: boolean }) {
   const t = useT('meet');
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
     if (v && v.srcObject !== stream) v.srcObject = stream;
   }, [stream]);
+  useEffect(() => {
+    const v = ref.current as (HTMLVideoElement & { setSinkId?: (id: string) => Promise<void> }) | null;
+    if (v && !me && v.setSinkId) void v.setSinkId(speaker ?? '').catch(() => undefined);
+  }, [speaker, me]);
+  const speaking = useSpeaking(stream, mic);
   const showVideo = (cam || screen) && stream.getVideoTracks().length > 0;
   return (
-    <div className={`meet-tile${screen ? ' screen' : ''}`}>
+    <div className={`meet-tile${screen ? ' screen' : ''}${speaking ? ' speaking' : ''}${small ? ' small' : ''}`} onDoubleClick={onPin}>
       <video ref={ref} autoPlay playsInline muted={me} className={me && !screen ? 'mirror' : undefined} style={{ visibility: showVideo ? 'visible' : 'hidden' }} />
       {!showVideo && <div className="meet-avatar">{(name || '?').trim().slice(0, 1).toUpperCase()}</div>}
+      {!!hand && (
+        <div className="meet-hand" title={t('Hand gehoben')}>
+          <Hand size={16} />
+        </div>
+      )}
+      {onPin && (
+        <button type="button" className="meet-pin" onClick={onPin} title={focused ? t('Nicht mehr groß zeigen') : t('Groß zeigen')} aria-label={focused ? t('Nicht mehr groß zeigen') : t('Groß zeigen')}>
+          {focused ? <PinOff size={14} /> : <Pin size={14} />}
+        </button>
+      )}
+      <div className="meet-floats" aria-hidden="true">
+        {floats?.map((f) => (
+          <span key={f.key}>{f.emoji}</span>
+        ))}
+      </div>
       <div className="meet-name">
         {!mic && <MicOff size={13} aria-label={t('Stumm')} />}
         <span>{me ? t('{name} (du)', { name }) : name}</span>
+        {host && !small && <span className="meet-tag">{t('Gastgeber')}</span>}
+        {guest && !small && <span className="meet-tag">{t('Gast')}</span>}
         {status === 'connecting' || status === 'new' ? <span className="muted"> · {t('verbindet …')}</span> : status === 'failed' ? <span className="meet-bad"> · {t('keine Verbindung')}</span> : null}
       </div>
     </div>
   );
 }
 
+/** Camera, microphone and speaker to use. */
+function DevicesDialog({ client, onClose }: { client: MeetClient; onClose: () => void }) {
+  const t = useT('meet');
+  const [d, setD] = useState<Awaited<ReturnType<typeof listDevices>> | null>(null);
+  const [, bump] = useState(0);
+  useEffect(() => {
+    void listDevices().then(setD);
+  }, []);
+  const pick = async (kind: 'audioinput' | 'videoinput', id: string) => {
+    try {
+      await client.useDevice(kind, id);
+      bump((n) => n + 1);
+    } catch {
+      toast(t('Dieses Gerät lässt sich gerade nicht verwenden – ist es in einem anderen Programm offen?'));
+    }
+  };
+  const label = (x: MediaDeviceInfo, i: number, what: string) => x.label || `${what} ${i + 1}`;
+  return (
+    <Modal title={t('Kamera, Mikrofon und Lautsprecher')} onClose={onClose}>
+      {!d ? (
+        <Spinner />
+      ) : (
+        <div className="meet-devices">
+          <label className="field">
+            <span>{t('Kamera')}</span>
+            <select value={client.deviceOf('videoinput')} disabled={!client.hasCam} onChange={(e) => void pick('videoinput', e.target.value)}>
+              {!client.hasCam && <option value="">{t('Keine Kamera')}</option>}
+              {d.cams.map((x, i) => (
+                <option key={x.deviceId} value={x.deviceId}>
+                  {label(x, i, t('Kamera'))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t('Mikrofon')}</span>
+            <select value={client.deviceOf('audioinput')} disabled={!client.hasMic} onChange={(e) => void pick('audioinput', e.target.value)}>
+              {!client.hasMic && <option value="">{t('Kein Mikrofon')}</option>}
+              {d.mics.map((x, i) => (
+                <option key={x.deviceId} value={x.deviceId}>
+                  {label(x, i, t('Mikrofon'))}
+                </option>
+              ))}
+            </select>
+          </label>
+          {canPickSpeaker() && d.speakers.length > 0 && (
+            <label className="field">
+              <span>{t('Lautsprecher')}</span>
+              <select
+                value={client.speaker}
+                onChange={(e) => {
+                  client.speaker = e.target.value;
+                  bump((n) => n + 1);
+                  chime();
+                }}
+              >
+                <option value="">{t('Wie im System eingestellt')}</option>
+                {d.speakers
+                  .filter((x) => x.deviceId !== 'default')
+                  .map((x, i) => (
+                    <option key={x.deviceId} value={x.deviceId}>
+                      {label(x, i, t('Lautsprecher'))}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
+          <p className="muted small">{t('Die Auswahl gilt für diese Besprechung. Fehlt ein Gerät, schließe es an und öffne dieses Fenster neu.')}</p>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** Everyone in the room; hosts can mute, ask to unmute, switch cameras off, lower hands, remove, let guests in. */
+function PeoplePanel({ client, onClose }: { client: MeetClient; onClose: () => void }) {
+  const t = useT('meet');
+  const me = client.me;
+  const host = !!me?.host;
+  const peers = [...client.peers].sort((a, b) => (a.hand || Infinity) - (b.hand || Infinity) || a.name.localeCompare(b.name));
+  const row = (p: { id: string; name: string; mic: boolean; cam: boolean; hand?: number; host?: boolean; guest: boolean }, self: boolean) => (
+    <div key={p.id} className="meet-person">
+      <span className="meet-person-av">{(p.name || '?').slice(0, 1).toUpperCase()}</span>
+      <span className="grow meet-person-name">
+        {self ? t('{name} (du)', { name: p.name }) : p.name}
+        {p.host && <span className="meet-tag">{t('Gastgeber')}</span>}
+        {p.guest && <span className="meet-tag">{t('Gast')}</span>}
+      </span>
+      {!!p.hand && <Hand size={15} className="meet-hand-ico" aria-label={t('Hand gehoben')} />}
+      {p.mic ? <Mic size={15} aria-label={t('Mikrofon an')} /> : <MicOff size={15} className="muted" aria-label={t('Stumm')} />}
+      {p.cam ? <Video size={15} aria-label={t('Kamera an')} /> : <VideoOff size={15} className="muted" aria-label={t('Kamera aus')} />}
+      {host && !self && (
+        <Menu
+          className="icon-btn"
+          title={t('Aktionen für {name}', { name: p.name })}
+          trigger={<MoreHorizontal size={16} />}
+          left
+          items={[
+            { label: t('Stumm schalten'), icon: <MicOff size={15} />, onClick: () => client.control(p.id, 'mute'), hidden: !p.mic },
+            { label: t('Bitten, das Mikrofon einzuschalten'), icon: <Mic size={15} />, onClick: () => (client.control(p.id, 'ask-unmute'), toast(t('Gefragt – {name} entscheidet selbst.', { name: p.name }))), hidden: p.mic },
+            { label: t('Kamera ausschalten'), icon: <VideoOff size={15} />, onClick: () => client.control(p.id, 'cam-off'), hidden: !p.cam },
+            { label: t('Hand senken'), icon: <Hand size={15} />, onClick: () => client.control(p.id, 'lower-hand'), hidden: !p.hand },
+            { sep: true, label: '' },
+            { label: t('Aus der Besprechung entfernen'), icon: <X size={15} />, danger: true, onClick: () => confirmAsk(t('{name} aus der Besprechung entfernen? Diese Person kann dann nicht wieder beitreten.', { name: p.name })) && client.control(p.id, 'remove') },
+          ]}
+        />
+      )}
+    </div>
+  );
+  return (
+    <aside className="meet-chat meet-people" aria-label={t('Teilnehmende')}>
+      <div className="meet-chat-head">
+        <strong className="grow">{t('Teilnehmende ({n})', { n: peers.length + 1 })}</strong>
+        <button className="icon-btn" onClick={onClose} aria-label={t('Schließen')}>
+          <X size={16} />
+        </button>
+      </div>
+      <div className="meet-chat-feed">
+        {host && (
+          <div className="meet-host-tools">
+            <button className="btn small secondary" onClick={() => client.control(null, 'mute-all')} disabled={!peers.some((p) => p.mic)}>
+              <MicOff size={14} /> {t('Alle stumm schalten')}
+            </button>
+            <label className="meet-switch">
+              <input type="checkbox" checked={client.room.locked} onChange={(e) => client.setRoom({ locked: e.target.checked })} />
+              <span>
+                <b>
+                  <Lock size={13} /> {t('Besprechung sperren')}
+                </b>
+                <small className="muted">{t('Niemand Neues kommt hinein.')}</small>
+              </span>
+            </label>
+            <label className="meet-switch">
+              <input type="checkbox" checked={client.room.lobby} onChange={(e) => client.setRoom({ lobby: e.target.checked })} />
+              <span>
+                <b>
+                  <Users size={13} /> {t('Warteraum für Gäste')}
+                </b>
+                <small className="muted">{t('Gäste warten, bis du sie hereinlässt.')}</small>
+              </span>
+            </label>
+          </div>
+        )}
+        {host && client.waiting.length > 0 && (
+          <div className="meet-waiting">
+            <strong className="small">{t('Im Warteraum ({n})', { n: client.waiting.length })}</strong>
+            {client.waiting.map((w) => (
+              <div key={w.id} className="meet-person">
+                <span className="meet-person-av">{w.name.slice(0, 1).toUpperCase()}</span>
+                <span className="grow">{w.name}</span>
+                <button className="btn small" onClick={() => client.admit(w.id)}>
+                  {t('Hereinlassen')}
+                </button>
+                <button className="btn small ghost" onClick={() => client.deny(w.id)}>
+                  {t('Ablehnen')}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {me && row({ ...me, mic: client.mic, cam: client.cam }, true)}
+        {peers.map((p) => row(p, false))}
+        {!host && <p className="muted small">{t('Wer die Besprechung gestartet hat, kann andere stumm schalten und Gäste hereinlassen.')}</p>}
+      </div>
+    </aside>
+  );
+}
+
+type Notice = { key: number; text: string; actions?: { label: string; onClick: () => void; primary?: boolean }[] };
+
 function Room({ client, title, onLeave, manage }: { client: MeetClient; title: string; onLeave: () => void; manage?: { info: Info; onGuests: (on: boolean) => void; onEnd: () => void } }) {
   const t = useT('meet');
-  const [chatOpen, setChatOpen] = useState(false);
+  const [panel, setPanel] = useState<'chat' | 'people' | null>(null);
   const [unread, setUnread] = useState(0);
   const [text, setText] = useState('');
   const [invite, setInvite] = useState(false);
+  const [devices, setDevices] = useState(false);
+  const [pin, setPin] = useState<string>('auto');
+  const [floats, setFloats] = useState<Float[]>([]);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [uploading, setUploading] = useState(0);
+  const [full, setFull] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const feed = useRef<HTMLDivElement>(null);
+  const chatOpen = panel === 'chat';
   useEffect(() => {
     if (chatOpen) setUnread(0);
     feed.current?.scrollTo({ top: feed.current.scrollHeight });
   }, [chatOpen, client.chat.length]);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const notice = (n: Omit<Notice, 'key'>, ms = 0) => {
+    const key = Date.now() + Math.random();
+    setNotices((l) => [...l.slice(-3), { ...n, key }]);
+    if (ms) setTimeout(() => setNotices((l) => l.filter((x) => x.key !== key)), ms);
+    return key;
+  };
+  const drop = (key: number) => setNotices((l) => l.filter((x) => x.key !== key));
+  // the engine's events (set on every render: they read the latest state)
   (client as any).onChatLine = (l: ChatLine) => {
     if (!chatOpen && l.from !== client.me?.id) setUnread((n) => n + 1);
+  };
+  (client as any).ui = {
+    react: (from: string, emoji: string) => {
+      const key = Date.now() + Math.random();
+      setFloats((l) => [...l.slice(-20), { key, from, emoji }]);
+      setTimeout(() => setFloats((l) => l.filter((f) => f.key !== key)), 3200);
+    },
+    control: (action: ControlAction, by: string) => {
+      if (action === 'mute') notice({ text: t('{by} hat dich stumm geschaltet.', { by }) }, 5000);
+      else if (action === 'cam-off') notice({ text: t('{by} hat deine Kamera ausgeschaltet.', { by }) }, 5000);
+      else if (action === 'lower-hand') notice({ text: t('{by} hat deine Hand gesenkt.', { by }) }, 5000);
+      else if (action === 'ask-unmute') {
+        const k: number = notice({
+          text: t('{by} bittet dich, dein Mikrofon einzuschalten.', { by }),
+          actions: [
+            { label: t('Mikrofon an'), primary: true, onClick: () => (client.setMic(true), drop(k)) },
+            { label: t('Lieber nicht'), onClick: () => drop(k) },
+          ],
+        });
+      }
+    },
+    // the bar above the videos shows who waits (with Let in / Decline); a knock only rings
+    knock: () => chime(true),
+    joined: () => chime(),
   };
   const me = client.me;
   const peers = client.peers;
   const count = peers.length + 1;
+  const sharer = client.sharing ? 'me' : peers.find((p) => p.screen)?.id;
+  const focus = pin === 'auto' ? (sharer ?? null) : pin === 'none' ? null : pin;
+  const focusValid = focus === 'me' || (focus && peers.some((p) => p.id === focus)) ? focus : null;
+  const togglePin = (id: string) => setPin(focusValid === id ? 'none' : id);
+  const floatsOf = (id: string) => floats.filter((f) => f.from === id);
   // camera pictures are 4:3; while someone shares a screen, the wider 16:9 keeps text readable
-  const sharing = client.sharing || peers.some((p) => p.screen);
+  const sharing = !!sharer;
   const [stage, size] = useSize<HTMLDivElement>();
-  const tileW = size.w ? galleryTileWidth(count, size.w, size.h, sharing ? 16 / 9 : 4 / 3) : 0;
+  const big = focusValid ? 1 : count;
+  const bigRatio = focusValid ? (focusValid === sharer ? 16 / 9 : 4 / 3) : sharing ? 16 / 9 : 4 / 3;
+  const tileW = size.w ? galleryTileWidth(big, size.w, size.h, bigRatio) : 0;
+  const meTile = me && <Tile key="me" stream={client.preview} name={me.name} me mic={client.mic} cam={client.cam} screen={client.sharing} hand={me.hand} host={me.host} floats={floatsOf(me.id)} focused={focusValid === 'me'} onPin={() => togglePin('me')} small={!!focusValid && focusValid !== 'me'} />;
+  const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
+  const share = async (files: FileList | File[] | null) => {
+    for (const f of [...(files ?? [])].slice(0, 5)) {
+      if (f.size > MAX_FILE_BYTES) {
+        toast(t('{name} ist größer als 8 MB.', { name: f.name }));
+        continue;
+      }
+      setUploading((n) => n + 1);
+      try {
+        await client.shareFile(f, (path, body) => api.post(path, body));
+      } catch (e) {
+        toast((e as Error).message);
+      } finally {
+        setUploading((n) => n - 1);
+      }
+    }
+  };
+  const handUp = !!me?.hand;
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void root.current?.requestFullscreen?.().catch(() => undefined);
+  };
   return (
-    <div className="meet">
+    <div className="meet" ref={root}>
       <div className="meet-top">
         <strong className="grow">{title}</strong>
-        <span className="muted small">
+        {client.room.locked && (
+          <span className="muted small" title={t('Gesperrt: niemand Neues kommt hinein.')}>
+            <Lock size={14} /> {t('Gesperrt')}
+          </span>
+        )}
+        <button type="button" className="meet-count" onClick={() => setPanel(panel === 'people' ? null : 'people')} title={t('Teilnehmende')}>
           <Users size={14} /> {count}
-        </span>
+        </button>
       </div>
       <div className="meet-body">
         <div className="meet-stage">
-        <div ref={stage} className={`meet-grid${sharing ? ' wide' : ''}`} style={tileW ? ({ '--tile-w': `${tileW}px` } as React.CSSProperties) : undefined}>
-          {me && <Tile stream={client.preview} name={me.name} me mic={client.mic} cam={client.cam} screen={client.sharing} />}
-          {peers.map((p) => (
-            <Tile key={p.id} stream={p.stream} name={p.name} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} />
-          ))}
-        </div>
+          {notices.length > 0 && (
+            <div className="meet-notices" role="status">
+              {notices.map((n) => (
+                <div key={n.key} className="meet-notice">
+                  <span className="grow">{n.text}</span>
+                  {n.actions?.map((a) => (
+                    <button key={a.label} className={`btn small${a.primary ? '' : ' ghost'}`} onClick={a.onClick}>
+                      {a.label}
+                    </button>
+                  ))}
+                  {!n.actions && (
+                    <button className="icon-btn" onClick={() => drop(n.key)} aria-label={t('Schließen')}>
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {me?.host && client.waiting.length > 0 && (
+            <div className="meet-notice">
+              <span className="grow">{client.waiting.length === 1 ? t('{name} möchte herein.', { name: client.waiting[0].name }) : t('{n} Personen warten im Warteraum.', { n: client.waiting.length })}</span>
+              {client.waiting.length === 1 ? (
+                <>
+                  <button className="btn small" onClick={() => client.admit(client.waiting[0].id)}>
+                    {t('Hereinlassen')}
+                  </button>
+                  <button className="btn small ghost" onClick={() => client.deny(client.waiting[0].id)}>
+                    {t('Ablehnen')}
+                  </button>
+                </>
+              ) : (
+                <button className="btn small" onClick={() => setPanel('people')}>
+                  {t('Anzeigen')}
+                </button>
+              )}
+            </div>
+          )}
+          <div ref={stage} className={`meet-grid${(focusValid ? focusValid === sharer : sharing) ? ' wide' : ''}`} style={tileW ? ({ '--tile-w': `${tileW}px` } as React.CSSProperties) : undefined}>
+            {focusValid ? (focusValid === 'me' ? meTile : peerTile(peers.find((p) => p.id === focusValid)!)) : [meTile, ...peers.map(peerTile)]}
+          </div>
+          {focusValid && (
+            <div className="meet-strip">
+              {focusValid !== 'me' && meTile}
+              {peers.filter((p) => p.id !== focusValid).map(peerTile)}
+            </div>
+          )}
           {!peers.length && <div className="meet-alone muted">{t('Noch niemand da. Die anderen sehen die Besprechung im Chat und können beitreten.')}</div>}
         </div>
+        {panel === 'people' && <PeoplePanel client={client} onClose={() => setPanel(null)} />}
         {chatOpen && (
-          <aside className="meet-chat">
+          <aside
+            className="meet-chat"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              void share(e.dataTransfer.files);
+            }}
+          >
             <div className="meet-chat-head">
               <strong className="grow">{t('Chat')}</strong>
-              <button className="icon-btn" onClick={() => setChatOpen(false)} aria-label={t('Schließen')}>
+              <button className="icon-btn" onClick={() => setPanel(null)} aria-label={t('Schließen')}>
                 <X size={16} />
               </button>
             </div>
             <div className="meet-chat-feed" ref={feed}>
-              {!client.chat.length && <p className="muted small">{t('Nachrichten hier sehen alle in der Besprechung. Sie werden nicht gespeichert.')}</p>}
+              {!client.chat.length && <p className="muted small">{t('Nachrichten hier sehen alle in der Besprechung. Geteilte Dateien landen außerdem im Chat der Unterhaltung unter Dateien.')}</p>}
               {client.chat.map((l, i) => (
                 <div key={i} className="meet-line">
                   <b>{l.from === me?.id ? t('Du') : l.name}</b> <span className="muted small">{new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                  <div>{l.text}</div>
+                  {l.text && <div>{l.text}</div>}
+                  {l.file &&
+                    (l.file.image ? (
+                      <a className="meet-file-img" href={l.file.url} target="_blank" rel="noopener noreferrer">
+                        <img src={l.file.url} alt={l.file.name} loading="lazy" />
+                      </a>
+                    ) : (
+                      <a className="meet-file" href={`${l.file.url}?download=1`} download={l.file.name}>
+                        <FileText size={16} />
+                        <span className="grow">{l.file.name}</span>
+                        <span className="muted small">{sizeText(l.file.size)}</span>
+                        <Download size={14} />
+                      </a>
+                    ))}
                 </div>
               ))}
+              {uploading > 0 && (
+                <p className="muted small">
+                  <Spinner /> {t('Wird hochgeladen …')}
+                </p>
+              )}
             </div>
             <form
               className="meet-chat-form"
@@ -129,6 +538,10 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
                 setText('');
               }}
             >
+              <input ref={fileInput} type="file" hidden multiple onChange={(e) => (void share(e.target.files), (e.target.value = ''))} />
+              <button type="button" className="icon-btn" onClick={() => fileInput.current?.click()} title={t('Datei teilen')} aria-label={t('Datei teilen')}>
+                <Paperclip size={16} />
+              </button>
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('Nachricht …')} maxLength={1000} aria-label={t('Nachricht')} />
               <button className="btn small" disabled={!text.trim()} aria-label={t('Senden')}>
                 <Send size={14} />
@@ -166,19 +579,44 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
           {client.cam ? <Video size={18} /> : <VideoOff size={18} />}
         </button>
         {canShareScreen() && (
-          <button className={`meet-btn${client.sharing ? ' on' : ''}`} onClick={() => void (client.sharing ? client.stopScreen() : client.shareScreen())} title={client.sharing ? t('Teilen beenden') : t('Bildschirm teilen')}>
+          <button className={`meet-btn meet-wide-only${client.sharing ? ' on' : ''}`} onClick={() => void (client.sharing ? client.stopScreen() : client.shareScreen())} title={client.sharing ? t('Teilen beenden') : t('Bildschirm teilen')}>
             <MonitorUp size={18} />
           </button>
         )}
-        <button className={`meet-btn${chatOpen ? ' on' : ''}`} onClick={() => setChatOpen((o) => !o)} title={t('Chat')}>
+        <button className={`meet-btn${handUp ? ' on' : ''}`} onClick={() => client.raiseHand(!handUp)} title={handUp ? t('Hand senken') : t('Hand heben')} aria-pressed={handUp}>
+          <Hand size={18} />
+        </button>
+        <Menu
+          className="meet-btn"
+          title={t('Reaktion')}
+          trigger={<Smile size={18} />}
+          up
+          items={REACTIONS.map((e) => ({ label: e, onClick: () => client.react(e) }))}
+        />
+        <button className={`meet-btn${chatOpen ? ' on' : ''}`} onClick={() => setPanel(chatOpen ? null : 'chat')} title={t('Chat')}>
           <MessageSquare size={18} />
           {unread > 0 && <span className="meet-dot">{unread}</span>}
         </button>
-        {manage && (
-          <button className={`meet-btn${invite ? ' on' : ''}`} onClick={() => setInvite((o) => !o)} title={t('Gäste einladen')}>
-            <Link2 size={18} />
-          </button>
-        )}
+        <button className={`meet-btn${panel === 'people' ? ' on' : ''}`} onClick={() => setPanel(panel === 'people' ? null : 'people')} title={t('Teilnehmende')}>
+          <Users size={18} />
+          {me?.host && client.waiting.length > 0 && <span className="meet-dot">{client.waiting.length}</span>}
+        </button>
+        <Menu
+          className="meet-btn"
+          title={t('Mehr')}
+          trigger={<MoreHorizontal size={18} />}
+          up
+          items={[
+            { label: t('Kamera, Mikrofon, Lautsprecher …'), icon: <Settings2 size={15} />, onClick: () => setDevices(true) },
+            { label: full ? t('Vollbild beenden') : t('Vollbild'), icon: full ? <Minimize2 size={15} /> : <Maximize2 size={15} />, onClick: toggleFull, hidden: !document.fullscreenEnabled },
+            { label: client.sharing ? t('Teilen beenden') : t('Bildschirm teilen'), icon: <MonitorUp size={15} />, onClick: () => void (client.sharing ? client.stopScreen() : client.shareScreen()), hidden: !canShareScreen() },
+            { label: t('Datei teilen …'), icon: <Paperclip size={15} />, onClick: () => (setPanel('chat'), setTimeout(() => fileInput.current?.click(), 50)) },
+            { label: t('Gäste einladen …'), icon: <Link2 size={15} />, onClick: () => setInvite((o) => !o), hidden: !manage },
+            { label: t('Wieder alle gleich groß'), icon: <PinOff size={15} />, onClick: () => setPin('none'), hidden: !focusValid },
+            { sep: true, label: '', hidden: !manage },
+            { label: t('Für alle beenden'), icon: <PhoneOff size={15} />, danger: true, onClick: () => manage?.onEnd(), hidden: !manage },
+          ]}
+        />
         <button className="meet-btn leave" onClick={onLeave} title={t('Verlassen')}>
           <PhoneOff size={18} /> <span>{t('Verlassen')}</span>
         </button>
@@ -188,6 +626,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
           </button>
         )}
       </div>
+      {devices && <DevicesDialog client={client} onClose={() => setDevices(false)} />}
     </div>
   );
 }
@@ -195,7 +634,7 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
 /** Joins: asks for camera and microphone, then connects. */
 function useJoin() {
   const [client, setClient] = useState<MeetClient | null>(null);
-  const [state, setState] = useState<'lobby' | 'joining' | 'in' | 'left' | 'ended' | 'lost'>('lobby');
+  const [state, setState] = useState<'lobby' | 'joining' | 'in' | 'left' | 'ended' | 'lost' | 'removed' | 'denied'>('lobby');
   const [, setN] = useState(0);
   const bump = () => setN((n) => n + 1);
   useEffect(() => () => client?.leave(), [client]);
@@ -216,7 +655,13 @@ function useJoin() {
         change: bump,
         chat: (l) => (c as any).onChatLine?.(l),
         ended: () => setState('ended'),
-        closed: (why) => setState((s) => (s === 'ended' ? s : why === 'left' ? 'left' : 'lost')),
+        closed: (why) => setState((s) => (s === 'ended' ? s : why === 'left' || why === 'removed' || why === 'denied' ? why : 'lost')),
+        // the room screen sets these (Room → client.ui)
+        react: (from, emoji) => (c as any).ui?.react(from, emoji),
+        control: (action, by) => (c as any).ui?.control(action, by),
+        knock: (name) => (c as any).ui?.knock(name),
+        joined: (name) => (c as any).ui?.joined(name),
+        waiting: bump,
       },
       start,
     );
@@ -249,6 +694,15 @@ function Lobby({ title, sub, people, children, onJoin, busy, start, setStart }: 
         {busy ? <Spinner /> : <Video size={16} />} {t('Beitreten')}
       </button>
       <p className="muted small">{t('Der Browser fragt nach Kamera und Mikrofon. Ohne sie kannst du trotzdem zusehen und schreiben.')}</p>
+    </div>
+  );
+}
+
+function Gone({ text, children }: { text: string; children?: React.ReactNode }) {
+  return (
+    <div className="meet-lobby card">
+      <h2>{text}</h2>
+      {children}
     </div>
   );
 }
@@ -298,6 +752,7 @@ export function MeetingRoom({ id }: { id: string }) {
       <ArrowLeft size={14} /> {t('Zurück zum Chat')}
     </button>
   );
+  if (state === 'removed') return <Gone text={t('Du wurdest aus der Besprechung entfernt.')}>{header}</Gone>;
   if (state === 'ended' || info.ended_at)
     return (
       <div className="meet-lobby card">
@@ -349,6 +804,18 @@ export function GuestMeeting({ token }: { token: string }) {
   let body: React.ReactNode;
   if (err) body = <div className="meet-lobby card">{err}</div>;
   else if (!info) body = <Spinner />;
+  else if (state === 'removed' || state === 'denied') body = <Gone text={state === 'removed' ? t('Du wurdest aus der Besprechung entfernt.') : t('Du wurdest nicht hereingelassen.')} />;
+  else if (state === 'in' && client && client.inLobby)
+    body = (
+      <div className="meet-lobby card">
+        <Spinner />
+        <h2>{info.title}</h2>
+        <p className="muted">{t('Bitte warte kurz – der Gastgeber lässt dich gleich herein.')}</p>
+        <button className="btn secondary" onClick={() => client.leave()}>
+          {t('Verlassen')}
+        </button>
+      </div>
+    );
   else if (state === 'in' && client) body = <Room client={client} title={info.title} onLeave={() => client.leave()} />;
   else if (info.ended || state === 'ended')
     body = (

@@ -86,7 +86,8 @@ Share documents, photos, PDFs and spreadsheets with your team right in the conve
 
 Only people who can read the conversation see its files. Deleting a message also deletes its files.
 
-## Meetings
+<a id="meetings"></a>
+## Meetings: video calls and meeting rooms
 
 Video meetings (a video call or video conference, like Zoom or Teams, built in) happen inside Team chat. Everyone's picture is shown in the classic 4:3 shape, side by side, sized to fill the screen; while someone shares their screen, the pictures switch to widescreen so text stays readable.
 
@@ -97,14 +98,66 @@ Video meetings (a video call or video conference, like Zoom or Teams, built in) 
 3. Tap **Meeting** (the camera button) at the top of the conversation, then **Start now**.
 4. Tap **Join** and allow the camera and microphone when the browser asks.
 
-**Join one:** tap **Join** on the meeting card in the conversation. **Invite a customer or anyone without a login:** in the meeting, tap the link button in the bottom bar, switch on the guest link and send it to them (text, email, WhatsApp …).
+**Join one:** tap **Join** on the meeting card in the conversation. **Invite a customer or anyone without a login:** in the meeting, tap **⋯ (More)** in the bottom bar → **Invite guests …**, create the guest link and send it to them (text, email, WhatsApp …).
 
 Start a video meeting from any channel or direct message with the **Meeting** button at the top of the conversation. The meeting appears in the conversation as a card with a **Join** button, and members get the usual notification. Everyone who can read the conversation can join; the card shows how many people are in, and how long the meeting lasted once it is over.
 
-- **In the room:** camera, microphone and screen sharing (on computers), a chat on the side (seen by everyone in the meeting, not saved), and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type.
-- **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** with the link button. Customers or partners open it, type their name and join, with no login. Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
+- **In the room:** camera, microphone and screen sharing (on computers), raise hand, reactions, a chat on the side where you can also share files, the people list, and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type. See [In the meeting](#in-the-meeting) and [Run the meeting as host](#host-controls).
+- **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** under **⋯ (More) → Invite guests …**. Customers or partners open it, type their name and join, with no login. Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
 - **Ending:** *End for everyone* closes the room for all. A room nobody is in ends by itself after 10 minutes, and any room after 8 hours.
 - **Size and network:** up to 8 people. Video goes directly between the browsers (WebRTC) and is never recorded or stored; the server only introduces the browsers to each other. That works on most networks; some strict company networks need a TURN relay server (see below).
+
+<a id="in-the-meeting"></a>
+## In the meeting: raise hand, reactions, chat, send and share files
+
+The buttons along the bottom of the meeting (on a phone they wrap into two rows):
+
+| Button | What it does |
+| --- | --- |
+| Microphone | Mute or unmute yourself. |
+| Camera | Turn your camera off or on. |
+| Screen (computers only) | Share your screen, a window or a browser tab. |
+| Hand | **Raise hand** – a yellow hand shows on your picture and you move to the top of the people list, so the host sees you want to speak. Tap it again to lower it. |
+| Smiley | **Reactions** – 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 float up over your picture for everyone for a few seconds. |
+| Speech bubble | **Chat** – messages to everyone in the meeting. A red number shows unread messages. |
+| People | **People** – everyone in the room, who is muted, whose camera is off, raised hands, host and guests. |
+| ⋯ (More) | Camera, microphone and speaker choice, full screen, share a file, invite guests, end for everyone. |
+| Leave | Leave the meeting (it keeps running for the others). |
+
+**Send or share a file or document during the meeting (video call), step by step:**
+
+1. Tap the speech bubble (**Chat**) in the bottom bar.
+2. Tap the paper clip next to the message box (or drag files onto the chat on a computer; or **⋯ (More) → Share a file …**).
+3. Pick the file – pictures, PDF, Word, Excel, PowerPoint, text/CSV or ZIP, up to 8 MB each.
+
+Everyone in the meeting – guests included – sees it in the chat right away and can open or download it. The file is also saved in the conversation the meeting belongs to, so after the meeting your team finds it under **Files** at the top of the chat ([Files shared in the chat](#files)). Chat messages in the meeting are not saved; shared files are.
+
+**Show one person large (pin, spotlight):** double-click their picture or tap the pin in its corner. The others move to a row of small pictures below. Tap the pin again, or **⋯ → Show everyone the same size**, to go back. While someone shares their screen, the screen is shown large automatically.
+
+**Speaking:** a green frame lights up around whoever is talking.
+
+**Choose a camera, microphone or speaker (headset, external webcam):** **⋯ (More) → Camera, microphone, speaker …**, pick the device. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
+
+**Full screen:** **⋯ (More) → Full screen**; press Esc or **⋯ → Exit full screen** to go back.
+
+<a id="host-controls"></a>
+## Run the meeting as host: mute people, waiting room, lock, remove
+
+Whoever started the meeting is its **host** (marked *Host*); the channel's owner and admins are hosts too. Hosts control the other people in the room.
+
+**Mute someone or ask them to unmute, step by step:**
+
+1. Tap **People** in the bottom bar (or the people count at the top right).
+2. Tap **⋯** next to the person.
+3. Choose **Mute**, **Ask to unmute**, **Turn camera off**, **Lower hand** or **Remove from meeting**.
+
+- **Mute everyone:** the button at the top of the People list mutes all others at once (handy for a presentation).
+- **Unmuting someone:** for privacy no app can switch another person's microphone on. **Ask to unmute** shows them a message with a **Turn microphone on** button – they decide. The same goes for cameras: the host can switch a camera off, never on.
+- **Remove from meeting:** the person leaves the room right away and cannot join this meeting again (team members by their login, guests by their name). To be sure nobody else comes in, also lock the meeting or switch the guest link off.
+- **Waiting room for guests** (switch in the People list): guests who open the link wait until a host lets them in. You hear a short sound and see *"Anna wants to join"* above the videos with **Let in** and **Decline**; the People list shows everyone waiting. Switching the waiting room off lets everyone waiting in. Team members never wait.
+- **Lock meeting** (switch in the People list): nobody new can join – not even with the link – until you unlock it. Hosts can still come in.
+
+People who were muted, had their camera switched off or their hand lowered see a short note saying who did it.
 
 ## Schedule a meeting
 

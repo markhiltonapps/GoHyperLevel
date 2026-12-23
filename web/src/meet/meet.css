@@ -55,3 +55,65 @@
 .meet .meet-bar .meet-btn.off { background: #f3f4f6; color: #111827; }
 .meet .meet-bar .meet-end { color: #e5e7eb; border: 1px solid #4b5563; background: transparent; }
 .meet .meet-bar .meet-end:hover { background: #2b3240; }
+
+/* --- speaking, hands, reactions, pinned view ------------------------------------------------------------------------------ */
+.meet-tile { outline: 3px solid transparent; outline-offset: -3px; transition: outline-color 0.15s; }
+.meet-tile.speaking { outline-color: #22c55e; }
+.meet-hand { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f59e0b; color: #111827; }
+.meet-pin { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 0; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+.meet-tile:hover .meet-pin, .meet-pin:focus-visible { opacity: 1; }
+@media (hover: none) { .meet-pin { opacity: 0.8; } }
+.meet-floats { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.meet-floats span { position: absolute; bottom: 36px; left: 50%; font-size: 40px; animation: meet-float 3s ease-out forwards; }
+.meet-floats span:nth-child(2n) { left: 35%; }
+.meet-floats span:nth-child(3n) { left: 62%; }
+@keyframes meet-float { 0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; } 12% { opacity: 1; transform: translate(-50%, -10px) scale(1); } 100% { transform: translate(-50%, -160px) scale(1.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .meet-floats span { animation-duration: 0.01s; animation-iteration-count: 1; opacity: 1; } }
+.meet-tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.16); margin-left: 4px; }
+.meet-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
+.meet-strip > .meet-tile { width: 150px; flex: 0 0 150px; aspect-ratio: 4 / 3; }
+.meet-tile.small .meet-avatar { width: 46px; height: 46px; font-size: 20px; }
+.meet-tile.small .meet-name { font-size: 12px; left: 4px; bottom: 4px; padding: 2px 6px; }
+.meet-count { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: 0; color: #9ca3af; cursor: pointer; font: inherit; font-size: 13px; }
+.meet-count:hover { color: #fff; }
+
+/* --- notices (muted by the host, asked to unmute, someone waiting) --------------------------------------------------------- */
+.meet-notices { display: grid; gap: 6px; }
+.meet-notice { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; font-size: 14px; }
+.meet-notice .btn.ghost, .meet-notice .icon-btn { color: #e5e7eb; }
+
+/* --- people panel ------------------------------------------------------------------------------------------------------------ */
+.meet-person { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.meet-person-av { width: 28px; height: 28px; border-radius: 50%; background: #374151; display: grid; place-items: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.meet-person-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meet-person .icon-btn { color: inherit; }
+.meet-person .muted { color: #6b7280; }
+.meet-hand-ico { color: #f59e0b; }
+.meet-host-tools { display: grid; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #2b3240; }
+.meet-host-tools .btn.secondary { justify-self: start; }
+.meet-switch { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; font-size: 14px; }
+.meet-switch input { margin-top: 3px; }
+.meet-switch span { display: grid; gap: 1px; }
+.meet-switch small { font-size: 12px; }
+.meet-waiting { display: grid; gap: 6px; padding: 8px; border-radius: 8px; background: #0f172a; }
+.meet-waiting .btn.ghost { color: #e5e7eb; }
+.meet .ck-menu { color: var(--text, #111827); }
+
+/* --- files in the meeting chat ----------------------------------------------------------------------------------------------- */
+.meet-file { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #0f131a; border: 1px solid #2b3240; color: inherit; text-decoration: none; }
+.meet-file:hover { border-color: #4b5563; }
+.meet-file span.grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.meet-file-img img { display: block; margin-top: 4px; max-width: 100%; max-height: 180px; border-radius: 8px; }
+.meet-chat-form .icon-btn { color: inherit; }
+.meet-devices { display: grid; gap: 12px; }
+.meet:fullscreen { height: 100dvh; border-radius: 0; }
+@media (max-width: 760px) {
+  .meet-wide-only { display: none; }
+  .meet .meet-bar .meet-end { display: none; }
+  .meet-bar { gap: 6px; }
+  .meet-btn { min-width: 40px; height: 40px; padding: 0 9px; }
+  .meet-strip > .meet-tile { width: 110px; flex-basis: 110px; }
+}
+/* dialogs opened inside the (dark) room keep the app's own colours – they live inside .meet so they also show in full screen */
+.meet .modal-bg { color: var(--text, #111827); }
+.meet-switch b { font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }

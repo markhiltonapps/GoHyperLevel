@@ -1,13 +1,14 @@
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { Module } from '../core/app.js';
-import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
+import { HttpError, bad, notFound, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { icsFeed } from '../services/ical.js';
 import { deliverEmail } from '../services/messaging.js';
-import { loadChannel, messageOut, postMessage, publish, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
+import { filePath, loadChannel, messageOut, postMessage, publish, saveFile, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
 import { notifyMessage } from '../services/teamchat-notify.js';
 import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js';
 
@@ -29,11 +30,23 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  *   POST /api/team-chat/meetings/:id/end        location – end for everyone (the same people)
  *   GET  /api/public/meet/:token                public – title and state for the guest page (/app/join/:token)
  *   POST /api/public/meet/:token/ticket         public – {name} → ticket
+ *   POST /api/public/meet/files                 public – {key, name, data} a file shared in the room (key: the person's room key
+ *                                               from "welcome"); also saved in the conversation, so it stays in its Files
+ *   GET  /api/public/meet/f/:key                public – that file, while the meeting runs
  *   WS   /ws/meet?t=<ticket>
- *        server → client  {type:"welcome", you, peers, ice, chat} · {type:"join", peer} · {type:"leave", id}
- *                         {type:"signal", from, data} · {type:"chat", from, name, text, at} · {type:"state", id, mic, cam, screen}
- *                         {type:"ended"}
- *        client → server  {type:"signal", to, data} · {type:"chat", text} · {type:"state", mic, cam, screen}
+ *        server → client  {type:"welcome", you, key, peers, ice, chat, room, waiting} · {type:"join", peer} · {type:"leave", id}
+ *                         {type:"signal", from, data} · {type:"chat", from, name, text, at, file?} · {type:"state", …card}
+ *                         {type:"react", from, emoji} · {type:"control", action, by} (the host muted you, asks you to unmute …)
+ *                         {type:"room", locked, lobby} · {type:"waiting"} (you wait to be let in) · {type:"knock", waiting}
+ *                         {type:"removed", by} · {type:"denied"} · {type:"ended"}
+ *        client → server  {type:"signal", to, data} · {type:"chat", text} · {type:"state", mic, cam, screen} · {type:"hand", up}
+ *                         {type:"react", emoji} · host only: {type:"control", to, action} (mute, cam-off, ask-unmute,
+ *                         lower-hand, remove, mute-all) · {type:"room", locked?, lobby?} · {type:"admit"|"deny", id}
+ *
+ * The host (whoever started the meeting, the conversation's owner, an admin) can mute people and switch their camera off – but
+ * never switch someone's microphone or camera on: that only asks them ("ask-unmute"), they decide. Removed people cannot come
+ * back into this meeting (team members by account, guests by name). "Locked": nobody new gets in except hosts. "Lobby": guests
+ * wait until a host lets them in.
  */
 
 export const MAX_PEERS = 8;
@@ -70,8 +83,27 @@ type Meeting = {
   /** When the first person joined; until then a planned meeting waits. Meetings started right away have it at once. */
   opened_at?: string | null;
 };
-type Peer = { id: string; name: string; userId: string | null; guest: boolean; ws: ServerWs; mic: boolean; cam: boolean; screen: boolean };
-type Room = { peers: Map<string, Peer>; chat: { from: string; name: string; text: string; at: string }[]; emptySince: number; peak: number };
+type Peer = { id: string; name: string; userId: string | null; guest: boolean; host: boolean; ws: ServerWs; mic: boolean; cam: boolean; screen: boolean; hand: number; key: string; files: number; reactedAt: number };
+type ChatLine = { from: string; name: string; text: string; at: string; file?: { name: string; mime: string; size: number; image: boolean; url: string } };
+type Ticket = { meeting: string; name: string; userId: string | null; guest: boolean; host: boolean; exp: number };
+type Waiting = { id: string; name: string; guest: boolean; ws: ServerWs; t: Ticket; since: string };
+type Room = {
+  peers: Map<string, Peer>;
+  chat: ChatLine[];
+  emptySince: number;
+  peak: number;
+  locked: boolean;
+  lobby: boolean;
+  waiting: Map<string, Waiting>;
+  /** removed people: "u:<user id>" or "g:<guest name>" */
+  banned: Set<string>;
+  /** file key → teamchat_files id, for the links in the room's chat */
+  files: Map<string, string>;
+};
+/** The reactions everyone sees float over a tile. */
+export const REACTIONS = ['👍', '👏', '😂', '❤️', '🎉', '😮', '🙌', '🤔'];
+const FILES_PER_PERSON = 20;
+const GUEST_WORD: Record<string, string> = { de: 'Gast', en: 'guest', es: 'invitado' };
 
 const TITLE: Record<string, string> = { de: 'Besprechung', en: 'Meeting', es: 'Reunión' };
 
@@ -136,14 +168,18 @@ export const teamchatMeetModule: Module = {
   register(app) {
     const { db, router } = app;
     const rooms = new Map<string, Room>();
-    const tickets = new Map<string, { meeting: string; name: string; userId: string | null; guest: boolean; exp: number }>();
+    const tickets = new Map<string, Ticket>();
+    /** room key of a person in a room → where they are (file uploads) */
+    const keys = new Map<string, { meeting: string; peer: string }>();
     const roomOf = (id: string) => {
       let r = rooms.get(id);
-      if (!r) rooms.set(id, (r = { peers: new Map(), chat: [], emptySince: Date.now(), peak: 0 }));
+      if (!r) rooms.set(id, (r = { peers: new Map(), chat: [], emptySince: Date.now(), peak: 0, locked: false, lobby: false, waiting: new Map(), banned: new Set(), files: new Map() }));
       return r;
     };
     const getMeeting = (id: string) => db.get<Meeting>('SELECT * FROM teamchat_meetings WHERE id = ?', String(id));
-    const peopleIn = (id: string) => [...(rooms.get(id)?.peers.values() ?? [])].map((p) => ({ id: p.id, name: p.name, guest: p.guest, mic: p.mic, cam: p.cam, screen: p.screen }));
+    const card = (p: Peer) => ({ id: p.id, name: p.name, guest: p.guest, host: p.host, mic: p.mic, cam: p.cam, screen: p.screen, hand: p.hand });
+    const peopleIn = (id: string) => [...(rooms.get(id)?.peers.values() ?? [])].map(card);
+    const banKey = (t: { userId: string | null; name: string }) => (t.userId ? `u:${t.userId}` : `g:${t.name.trim().toLowerCase()}`);
 
     /** The card in the conversation follows the room: live, then ended with its length. */
     const updateCard = (m: Meeting, extra: Record<string, unknown> = {}) => {
@@ -162,10 +198,11 @@ export const teamchatMeetModule: Module = {
       const at = now();
       db.run('UPDATE teamchat_meetings SET ended_at = ? WHERE id = ? AND ended_at IS NULL', at, m.id);
       const room = rooms.get(m.id);
-      for (const p of room?.peers.values() ?? []) {
+      for (const p of [...(room?.peers.values() ?? []), ...(room?.waiting.values() ?? [])]) {
         p.ws.send(JSON.stringify({ type: 'ended' }));
         p.ws.close(1000, 'ended');
       }
+      for (const [k, v] of keys) if (v.meeting === m.id) keys.delete(k);
       rooms.delete(m.id);
       for (const [k, t] of tickets) if (t.meeting === m.id) tickets.delete(k);
       const held = !!m.opened_at;
@@ -326,9 +363,9 @@ export const teamchatMeetModule: Module = {
 
     router.post('/api/team-chat/meetings/:id/ticket', 'location', (ctx) => {
       if (!ctx.user) throw bad('Nur mit Login.');
-      const { m } = access(ctx, ctx.params.id);
+      const { m, role } = access(ctx, ctx.params.id);
       if (m.ended_at) throw new HttpError(409, 'Diese Besprechung ist schon beendet.');
-      return issue(m, ctx.user.name, ctx.user.id, false);
+      return issue(m, ctx.user.name, ctx.user.id, false, canRun(ctx, m, role));
     });
 
     router.post('/api/team-chat/meetings/:id/guests', 'location', (ctx) => {
@@ -370,15 +407,24 @@ export const teamchatMeetModule: Module = {
       if (m.ended_at) throw new HttpError(409, 'Diese Besprechung ist schon beendet.');
       const name = str(ctx.body?.name, 'Name', { max: 60 }).trim();
       if (!name) throw bad('Bitte gib deinen Namen ein.');
-      return issue(m, name, null, true);
+      return issue(m, name, null, true, false);
     });
 
-    const issue = (m: Meeting, name: string, userId: string | null, guest: boolean) => {
-      if ((rooms.get(m.id)?.peers.size ?? 0) >= MAX_PEERS) throw new HttpError(409, 'Die Besprechung ist voll.');
+    /** May this person come in now? (full, locked, removed) – checked for the ticket and again at the socket. */
+    const admission = (m: Meeting, t: { name: string; userId: string | null; host: boolean }) => {
+      const room = rooms.get(m.id);
+      if (room?.banned.has(banKey(t))) return 'Du wurdest aus dieser Besprechung entfernt.';
+      if (room?.locked && !t.host) return 'Die Besprechung ist gesperrt – es kommt gerade niemand Neues hinein.';
+      if ((room?.peers.size ?? 0) >= MAX_PEERS) return 'Die Besprechung ist voll.';
+      return '';
+    };
+    const issue = (m: Meeting, name: string, userId: string | null, guest: boolean, host: boolean) => {
+      const no = admission(m, { name, userId, host });
+      if (no) throw new HttpError(409, no);
       for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k);
       if (tickets.size > 5000) throw new HttpError(503, 'Gerade zu viele Anfragen – bitte gleich noch einmal.');
       const t = randomBytes(24).toString('base64url');
-      tickets.set(t, { meeting: m.id, name, userId, guest, exp: Date.now() + TICKET_MS });
+      tickets.set(t, { meeting: m.id, name, userId, guest, host, exp: Date.now() + TICKET_MS });
       return { ticket: t, path: `/ws/meet?t=${t}` };
     };
 
@@ -397,7 +443,7 @@ export const teamchatMeetModule: Module = {
       const m = t && t.exp >= Date.now() ? getMeeting(t.meeting) : undefined;
       if (!t || !m || m.ended_at || (t.guest && !m.guests)) return refuse(socket, 403, 'Forbidden'), true;
       const room = roomOf(m.id);
-      if (room.peers.size >= MAX_PEERS) return refuse(socket, 409, 'Full'), true;
+      if (admission(m, t)) return refuse(socket, 409, 'Not admitted'), true;
       if (!m.opened_at) {
         // a planned meeting starts when the first person comes in (early is fine)
         m.opened_at = now();
@@ -406,21 +452,67 @@ export const teamchatMeetModule: Module = {
       }
       const ws = acceptWebSocket(req, socket, head, { maxPayload: 64 * 1024, idleMs: 120_000 });
       if (!ws) return true;
-      join(m, room, ws, t);
+      if (room.lobby && t.guest) wait(m, room, ws, t);
+      else enter(m, room, ws, t);
       return true;
     };
     app.services.upgradeHandlers = [...(app.services.upgradeHandlers ?? []), upgrade];
 
-    const join = (m: Meeting, room: Room, ws: ServerWs, t: { name: string; userId: string | null; guest: boolean }) => {
-      const me: Peer = { id: newId(), name: t.name, userId: t.userId, guest: t.guest, ws, mic: true, cam: true, screen: false };
-      const send = (p: Peer, o: unknown) => p.ws.send(JSON.stringify(o));
+    const send = (p: { ws: ServerWs }, o: unknown) => p.ws.send(JSON.stringify(o));
+    const hosts = (room: Room) => [...room.peers.values()].filter((p) => p.host);
+    const waitingList = (room: Room) => [...room.waiting.values()].map((w) => ({ id: w.id, name: w.name, since: w.since }));
+    const roomState = (room: Room) => ({ type: 'room', locked: room.locked, lobby: room.lobby });
+
+    /** A guest while the lobby is on: waits until a host lets them in (or not). */
+    const wait = (m: Meeting, room: Room, ws: ServerWs, t: Ticket) => {
+      const w: Waiting = { id: newId(), name: t.name, guest: t.guest, ws, t, since: now() };
+      room.waiting.set(w.id, w);
+      send(w, { type: 'waiting', title: m.title });
+      for (const h of hosts(room)) send(h, { type: 'knock', waiting: waitingList(room), name: w.name });
+      const gone = () => {
+        if (!room.waiting.delete(w.id)) return;
+        for (const h of hosts(room)) send(h, { type: 'knock', waiting: waitingList(room) });
+      };
+      ws.on('close', gone);
+      ws.on('error', gone);
+    };
+    const admit = (m: Meeting, room: Room, id: string) => {
+      const w = room.waiting.get(id);
+      if (!w) return;
+      room.waiting.delete(id);
+      if (room.peers.size >= MAX_PEERS) {
+        send(w, { type: 'denied', full: true });
+        w.ws.close(1000, 'full');
+      } else enter(m, room, w.ws, w.t);
+      for (const h of hosts(room)) send(h, { type: 'knock', waiting: waitingList(room) });
+    };
+
+    const enter = (m: Meeting, room: Room, ws: ServerWs, t: Ticket) => {
+      const me: Peer = { id: newId(), name: t.name, userId: t.userId, guest: t.guest, host: t.host, ws, mic: true, cam: true, screen: false, hand: 0, key: randomBytes(18).toString('base64url'), files: 0, reactedAt: 0 };
       const others = () => [...room.peers.values()].filter((p) => p.id !== me.id);
-      const card = (p: Peer) => ({ id: p.id, name: p.name, guest: p.guest, mic: p.mic, cam: p.cam, screen: p.screen });
-      send(me, { type: 'welcome', you: card(me), peers: [...room.peers.values()].map(card), ice: iceServers(), chat: room.chat.slice(-50), title: m.title });
-      for (const p of room.peers.values()) send(p, { type: 'join', peer: card(me) });
+      const everyone = (o: unknown) => {
+        for (const p of room.peers.values()) send(p, o);
+      };
+      send(me, { type: 'welcome', you: card(me), key: me.key, peers: [...room.peers.values()].map(card), ice: iceServers(), chat: room.chat.slice(-50), title: m.title, room: roomState(room), waiting: me.host ? waitingList(room) : [] });
+      everyone({ type: 'join', peer: card(me) });
       room.peers.set(me.id, me);
+      keys.set(me.key, { meeting: m.id, peer: me.id });
       room.peak = Math.max(room.peak, room.peers.size);
       updateCard(m, { people: room.peers.size });
+      const control = (to: Peer, action: string) => {
+        if (to.id === me.id) return;
+        if (action === 'mute') to.mic = false;
+        if (action === 'cam-off') to.cam = false;
+        if (action === 'lower-hand') to.hand = 0;
+        if (action === 'remove') {
+          room.banned.add(banKey(to));
+          send(to, { type: 'removed', by: me.name });
+          to.ws.close(1000, 'removed');
+          return;
+        }
+        send(to, { type: 'control', action, by: me.name });
+        if (action !== 'ask-unmute') everyone({ type: 'state', ...card(to) });
+      };
       ws.on('message', (raw, isBinary) => {
         if (isBinary) return;
         let msg: any;
@@ -438,17 +530,47 @@ export const teamchatMeetModule: Module = {
           const line = { from: me.id, name: me.name, text, at: now() };
           room.chat.push(line);
           if (room.chat.length > CHAT_KEPT) room.chat.splice(0, room.chat.length - CHAT_KEPT);
-          for (const p of room.peers.values()) send(p, { type: 'chat', ...line });
+          everyone({ type: 'chat', ...line });
         } else if (msg?.type === 'state') {
           me.mic = !!msg.mic;
           me.cam = !!msg.cam;
           me.screen = !!msg.screen;
           for (const p of others()) send(p, { type: 'state', ...card(me) });
+        } else if (msg?.type === 'hand') {
+          me.hand = msg.up ? Date.now() : 0;
+          everyone({ type: 'state', ...card(me) });
+        } else if (msg?.type === 'react' && REACTIONS.includes(msg.emoji)) {
+          if (Date.now() - me.reactedAt < 300) return;
+          me.reactedAt = Date.now();
+          everyone({ type: 'react', from: me.id, emoji: msg.emoji });
+        } else if (!me.host) {
+          // everything below is for hosts only
+        } else if (msg?.type === 'control' && typeof msg.action === 'string') {
+          if (msg.action === 'mute-all') for (const p of others()) control(p, 'mute');
+          else if (['mute', 'cam-off', 'ask-unmute', 'lower-hand', 'remove'].includes(msg.action)) {
+            const to = room.peers.get(String(msg.to));
+            if (to) control(to, msg.action);
+          }
+        } else if (msg?.type === 'room') {
+          if (typeof msg.locked === 'boolean') room.locked = msg.locked;
+          if (typeof msg.lobby === 'boolean') room.lobby = msg.lobby;
+          // lobby off: whoever waits comes in
+          if (!room.lobby) for (const id of [...room.waiting.keys()]) admit(m, room, id);
+          everyone(roomState(room));
+        } else if (msg?.type === 'admit' && typeof msg.id === 'string') {
+          admit(m, room, msg.id);
+        } else if (msg?.type === 'deny' && typeof msg.id === 'string') {
+          const w = room.waiting.get(msg.id);
+          if (w) {
+            send(w, { type: 'denied' });
+            w.ws.close(1000, 'denied');
+          }
         }
       });
       const leave = () => {
         if (!room.peers.delete(me.id)) return;
-        for (const p of room.peers.values()) send(p, { type: 'leave', id: me.id });
+        keys.delete(me.key);
+        everyone({ type: 'leave', id: me.id });
         if (!room.peers.size) room.emptySince = Date.now();
         const now_ = getMeeting(m.id);
         if (now_ && !now_.ended_at) updateCard(now_, { people: room.peers.size });
@@ -456,6 +578,53 @@ export const teamchatMeetModule: Module = {
       ws.on('close', leave);
       ws.on('error', leave);
     };
+
+    // --- files shared in the room -------------------------------------------------------------------------------------
+    // The person proves they are in the room with their room key; the file is saved in the conversation (it stays in its
+    // Files, team members find it later) and gets a link that works for everyone in the room while the meeting runs.
+    app.services.bodyLimits = [...(app.services.bodyLimits ?? []), { match: (method: string, path: string) => method === 'POST' && path === '/api/public/meet/files', bytes: 12 * 1024 * 1024 }];
+    router.post('/api/public/meet/files', 'public', (ctx) => {
+      const where = keys.get(String(ctx.body?.key ?? ''));
+      const room = where && rooms.get(where.meeting);
+      const me = room?.peers.get(where!.peer);
+      const m = where && getMeeting(where.meeting);
+      if (!where || !room || !me || !m || m.ended_at) throw new HttpError(403, 'Du bist nicht (mehr) in dieser Besprechung.');
+      if (me.files >= FILES_PER_PERSON) throw new HttpError(429, 'Höchstens 20 Dateien pro Person und Besprechung.');
+      const ch = db.get<ChannelRow>('SELECT * FROM teamchat_channels WHERE id = ?', m.channel_id);
+      if (!ch || ch.archived_at) throw new HttpError(409, 'Dieser Kanal ist archiviert');
+      const f = saveFile(app, ctx, ch, { name: ctx.body?.name, data: ctx.body?.data });
+      me.files++;
+      const lang = contentLang(app, m.location_id);
+      const posted = postMessage(app, ctx, ch, { body: '', fileIds: [f.id], as: { id: me.userId, name: me.guest ? `${me.name} (${GUEST_WORD[lang] ?? GUEST_WORD.en})` : me.name }, kind: 'user', quiet: true, meta: { meeting_file: m.id } });
+      void posted;
+      const fk = randomBytes(18).toString('base64url');
+      room.files.set(fk, f.id);
+      const line: ChatLine = { from: me.id, name: me.name, text: '', at: now(), file: { name: f.name, mime: f.mime, size: f.size, image: f.image, url: `/api/public/meet/f/${fk}` } };
+      room.chat.push(line);
+      if (room.chat.length > CHAT_KEPT) room.chat.splice(0, room.chat.length - CHAT_KEPT);
+      for (const p of room.peers.values()) send(p, { type: 'chat', ...line });
+      return { ok: true, file: line.file };
+    });
+    router.get('/api/public/meet/f/:key', 'public', (ctx): RawResult => {
+      let fid: string | undefined;
+      for (const r of rooms.values()) if ((fid = r.files.get(ctx.params.key))) break;
+      const f = fid ? db.get<any>('SELECT * FROM teamchat_files WHERE id = ?', fid) : undefined;
+      const p = f && filePath(app, f.file);
+      if (!f || !p) throw notFound('Datei nicht gefunden – nach der Besprechung liegt sie im Chat unter Dateien.');
+      const image = /^image\/(png|jpeg|gif|webp)$/.test(f.mime);
+      return {
+        __raw: true,
+        status: 200,
+        headers: {
+          'content-type': f.mime,
+          'content-disposition': `${image && ctx.query.get('download') !== '1' ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+          'cache-control': 'private, max-age=3600',
+          'x-content-type-options': 'nosniff',
+          'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+        },
+        body: readFileSync(p),
+      };
+    });
 
     app.services.teamchatMeet = { rooms, endMeeting: (id: string) => getMeeting(id) && endMeeting(getMeeting(id)!) };
   },

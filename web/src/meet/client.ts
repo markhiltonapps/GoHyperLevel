@@ -6,9 +6,15 @@
  * screen only swap or pause tracks – nothing has to be renegotiated. Whoever joins makes the offers to the people already there.
  */
 
-export type PeerState = { id: string; name: string; guest: boolean; mic: boolean; cam: boolean; screen: boolean };
+export type PeerState = { id: string; name: string; guest: boolean; host?: boolean; mic: boolean; cam: boolean; screen: boolean; hand?: number };
 export type PeerView = PeerState & { stream: MediaStream; status: RTCPeerConnectionState | 'new' };
-export type ChatLine = { from: string; name: string; text: string; at: string };
+export type ChatFile = { name: string; mime: string; size: number; image: boolean; url: string };
+export type ChatLine = { from: string; name: string; text: string; at: string; file?: ChatFile };
+export type Waiting = { id: string; name: string; since: string };
+/** What a host can do to someone else (mute and camera off only switch things off; "ask-unmute" only asks). */
+export type ControlAction = 'mute' | 'cam-off' | 'ask-unmute' | 'lower-hand' | 'remove' | 'mute-all';
+export const REACTIONS = ['👍', '👏', '😂', '❤️', '🎉', '😮', '🙌', '🤔'];
+export const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
 type Conn = { state: PeerState; pc: RTCPeerConnection | null; stream: MediaStream; video: RTCRtpSender | null; audio: RTCRtpSender | null; queued: RTCIceCandidateInit[]; status: PeerView['status'] };
 
@@ -16,17 +22,38 @@ export type MeetEvents = {
   change: () => void;
   chat: (l: ChatLine) => void;
   ended: () => void;
-  closed: (reason: 'left' | 'lost' | 'refused') => void;
+  closed: (reason: 'left' | 'lost' | 'refused' | 'removed' | 'denied') => void;
+  /** someone's reaction (float it over their tile) */
+  react?: (from: string, emoji: string) => void;
+  /** a host muted you, switched your camera off, asks you to unmute, lowered your hand */
+  control?: (action: ControlAction, by: string) => void;
+  /** a guest knocks (hosts only) */
+  knock?: (name: string) => void;
+  /** you wait in the lobby until a host lets you in */
+  waiting?: () => void;
+  /** someone came in (the join sound) */
+  joined?: (name: string) => void;
 };
 
 export const canShareScreen = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function';
+
+const AUDIO: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true };
+const VIDEO: MediaTrackConstraints = { width: { ideal: 960 }, height: { ideal: 720 }, aspectRatio: { ideal: 4 / 3 }, facingMode: 'user' };
+
+/** The cameras, microphones and speakers the browser lets us choose from (names only after camera/mic were allowed). */
+export async function listDevices(): Promise<{ cams: MediaDeviceInfo[]; mics: MediaDeviceInfo[]; speakers: MediaDeviceInfo[] }> {
+  const all = (await navigator.mediaDevices?.enumerateDevices?.().catch(() => [])) ?? [];
+  return { cams: all.filter((d) => d.kind === 'videoinput'), mics: all.filter((d) => d.kind === 'audioinput'), speakers: all.filter((d) => d.kind === 'audiooutput') };
+}
+/** Whether the browser can send sound to a chosen speaker (Chrome, Edge; not Safari/Firefox on every system). */
+export const canPickSpeaker = () => typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
 
 /** Camera and microphone; falls back to the microphone alone, then to nothing (watch and chat only). */
 export async function getLocalMedia(): Promise<{ stream: MediaStream; mic: boolean; cam: boolean }> {
   const md = navigator.mediaDevices;
   if (!md?.getUserMedia) return { stream: new MediaStream(), mic: false, cam: false };
   try {
-    const s = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 960 }, height: { ideal: 720 }, aspectRatio: { ideal: 4 / 3 }, facingMode: 'user' } });
+    const s = await md.getUserMedia({ audio: AUDIO, video: VIDEO });
     return { stream: s, mic: s.getAudioTracks().length > 0, cam: s.getVideoTracks().length > 0 };
   } catch {
     try {
@@ -42,6 +69,15 @@ export class MeetClient {
   me: PeerState | null = null;
   title = '';
   chat: ChatLine[] = [];
+  /** proves "I am in this room" for file uploads */
+  key = '';
+  room = { locked: false, lobby: false };
+  /** guests waiting in the lobby (hosts see them) */
+  waiting: Waiting[] = [];
+  /** chosen speaker (setSinkId), '' = the system's */
+  speaker = '';
+  /** true while a guest waits in the lobby */
+  inLobby = false;
   private conns = new Map<string, Conn>();
   private ws: WebSocket | null = null;
   private ice: RTCIceServer[] = [];
@@ -53,7 +89,7 @@ export class MeetClient {
   readonly hasCam: boolean;
 
   constructor(
-    readonly local: MediaStream,
+    public local: MediaStream,
     private readonly on: MeetEvents,
     start: { mic: boolean; cam: boolean },
   ) {
@@ -86,7 +122,11 @@ export class MeetClient {
       }
       if (m.type === 'welcome') {
         welcomed = true;
+        this.inLobby = false;
         this.me = m.you;
+        this.key = String(m.key ?? '');
+        this.room = { locked: !!m.room?.locked, lobby: !!m.room?.lobby };
+        this.waiting = Array.isArray(m.waiting) ? m.waiting : [];
         this.title = m.title ?? '';
         this.ice = Array.isArray(m.ice) ? m.ice : [];
         this.chat = Array.isArray(m.chat) ? m.chat : [];
@@ -94,13 +134,35 @@ export class MeetClient {
         for (const p of m.peers as PeerState[]) void this.offerTo(p);
       } else if (m.type === 'join') {
         this.conns.set(m.peer.id, this.blank(m.peer));
+        this.on.joined?.(m.peer.name);
       } else if (m.type === 'leave') {
         this.drop(m.id);
       } else if (m.type === 'signal') {
         void this.onSignal(m.from, m.data);
       } else if (m.type === 'state') {
         const c = this.conns.get(m.id);
-        if (c) c.state = { ...c.state, mic: !!m.mic, cam: !!m.cam, screen: !!m.screen };
+        if (c) c.state = { ...c.state, mic: !!m.mic, cam: !!m.cam, screen: !!m.screen, hand: m.hand ?? 0, host: !!m.host };
+        else if (this.me && m.id === this.me.id) this.me = { ...this.me, hand: m.hand ?? 0 };
+      } else if (m.type === 'react') {
+        this.on.react?.(m.from, m.emoji);
+      } else if (m.type === 'control') {
+        if (m.action === 'mute') this.setMic(false, true);
+        if (m.action === 'cam-off') this.setCam(false, true);
+        if (m.action === 'lower-hand' && this.me) this.me = { ...this.me, hand: 0 };
+        this.on.control?.(m.action, String(m.by ?? ''));
+      } else if (m.type === 'room') {
+        this.room = { locked: !!m.locked, lobby: !!m.lobby };
+      } else if (m.type === 'knock') {
+        this.waiting = Array.isArray(m.waiting) ? m.waiting : [];
+        if (m.name) this.on.knock?.(m.name);
+      } else if (m.type === 'waiting') {
+        this.inLobby = true;
+        welcomed = true;
+        this.on.waiting?.();
+      } else if (m.type === 'removed' || m.type === 'denied') {
+        this.done = true;
+        this.cleanup();
+        this.on.closed(m.type);
       } else if (m.type === 'chat') {
         this.chat = [...this.chat, m].slice(-200);
         this.on.chat(m);
@@ -125,19 +187,74 @@ export class MeetClient {
     this.on.closed('left');
   }
 
-  setMic(on: boolean) {
+  /** quiet: the server already knows (a host switched it off), so do not echo it back */
+  setMic(on: boolean, quiet = false) {
     if (!this.hasMic) return;
     this.mic = on;
     for (const t of this.local.getAudioTracks()) t.enabled = on;
-    this.sendState();
+    if (!quiet) this.sendState();
     this.on.change();
   }
-  setCam(on: boolean) {
+  setCam(on: boolean, quiet = false) {
     if (!this.hasCam) return;
     this.cam = on;
     for (const t of this.local.getVideoTracks()) t.enabled = on;
-    this.sendState();
+    if (!quiet) this.sendState();
     this.on.change();
+  }
+
+  /** Another camera or microphone: a fresh track goes to everyone, nothing is renegotiated. */
+  async useDevice(kind: 'audioinput' | 'videoinput', deviceId: string) {
+    const audio = kind === 'audioinput';
+    const s = await navigator.mediaDevices.getUserMedia(audio ? { audio: { ...AUDIO, deviceId: { exact: deviceId } } } : { video: { ...VIDEO, facingMode: undefined, deviceId: { exact: deviceId } } });
+    const track = s.getTracks()[0];
+    if (!track) return;
+    const old = audio ? this.micTrack() : this.camTrack();
+    track.enabled = audio ? this.mic : this.cam;
+    const tracks = this.local.getTracks().filter((t) => t !== old);
+    old?.stop();
+    // a new stream object, so every <video> showing it picks the new track up
+    this.local = new MediaStream([...tracks, track]);
+    await Promise.all(
+      [...this.conns.values()].map((c) => (audio ? c.audio?.replaceTrack(track) : this.screenTrack ? undefined : c.video?.replaceTrack(track))?.catch(() => undefined)),
+    );
+    this.on.change();
+  }
+  /** The id of the camera or microphone in use. */
+  deviceOf(kind: 'audioinput' | 'videoinput') {
+    return (kind === 'audioinput' ? this.micTrack() : this.camTrack())?.getSettings().deviceId ?? '';
+  }
+
+  raiseHand(up: boolean) {
+    if (this.me) this.me = { ...this.me, hand: up ? Date.now() : 0 };
+    this.send({ type: 'hand', up });
+    this.on.change();
+  }
+  react(emoji: string) {
+    if (REACTIONS.includes(emoji)) this.send({ type: 'react', emoji });
+  }
+  /** Hosts only (the server ignores everyone else). */
+  control(to: string | null, action: ControlAction) {
+    this.send({ type: 'control', to, action });
+  }
+  setRoom(o: { locked?: boolean; lobby?: boolean }) {
+    this.send({ type: 'room', ...o });
+  }
+  admit(id: string) {
+    this.send({ type: 'admit', id });
+  }
+  deny(id: string) {
+    this.send({ type: 'deny', id });
+  }
+  /** A file for everyone in the room; it is also saved in the conversation's Files. */
+  async shareFile(file: File, post: (path: string, body: unknown) => Promise<unknown>) {
+    const data = await new Promise<string>((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.onerror = () => rej(r.error ?? new Error('read'));
+      r.readAsDataURL(file);
+    });
+    await post('/api/public/meet/files', { key: this.key, name: file.name, data });
   }
 
   async shareScreen(): Promise<boolean> {

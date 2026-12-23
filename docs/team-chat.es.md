@@ -105,14 +105,66 @@ Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, in
 3. Toca **Reunión** (el botón de la cámara) arriba en la conversación y luego **Empezar ahora**.
 4. Toca **Unirse** y permite la cámara y el micrófono cuando el navegador lo pida.
 
-**Unirse:** toca **Unirse** en la tarjeta de la reunión en la conversación. **Invitar a un cliente o a alguien sin cuenta:** en la reunión, toca el botón de enlace en la barra inferior, activa el enlace de invitado y envíaselo (SMS, correo, WhatsApp …).
+**Unirse:** toca **Unirse** en la tarjeta de la reunión en la conversación. **Invitar a un cliente o a alguien sin cuenta:** en la reunión, toca **⋯ (Más)** en la barra inferior → **Invitar a invitados …**, crea el enlace de invitado y envíaselo (SMS, correo, WhatsApp …).
 
 Inicia una videollamada desde cualquier canal o mensaje directo con el botón **Reunión** en la parte superior de la conversación. La reunión aparece en la conversación como una tarjeta con un botón **Unirse**, y los miembros reciben la notificación habitual. Puede unirse cualquiera que pueda leer la conversación; la tarjeta muestra cuántas personas hay dentro y, al terminar, cuánto duró.
 
-- **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), un chat lateral (lo ven todos en la reunión, no se guarda) y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente.
-- **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** con el botón de enlace. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta. Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
+- **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), levantar la mano, reacciones, un chat lateral donde también puedes compartir archivos, la lista de participantes y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente. Ver [En la reunión](#in-the-meeting) y [Dirigir la reunión como anfitrión](#host-controls).
+- **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** en **⋯ (Más) → Invitar a invitados …**. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta. Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
 - **Terminar:** *Terminar para todos* cierra la sala para todos. Una sala vacía termina sola a los 10 minutos, y cualquier sala a las 8 horas.
 - **Tamaño y red:** hasta 8 personas. El vídeo va directamente entre los navegadores (WebRTC) y nunca se graba ni se guarda; el servidor solo presenta los navegadores entre sí. Funciona en la mayoría de redes; algunas redes de empresa estrictas necesitan un servidor TURN (ver abajo).
+
+<a id="in-the-meeting"></a>
+## En la reunión (videollamada): levantar la mano, reacciones, chat, enviar y compartir archivos
+
+Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
+
+| Botón | Qué hace |
+| --- | --- |
+| Micrófono | Silenciarte o activar tu micrófono. |
+| Cámara | Apagar o encender tu cámara. |
+| Pantalla (solo ordenadores) | Compartir tu pantalla, una ventana o una pestaña. |
+| Mano | **Levantar la mano**: aparece una mano amarilla en tu imagen y pasas arriba en la lista de participantes, para que el anfitrión vea que quieres hablar. Tócalo otra vez para bajarla. |
+| Carita | **Reacciones**: 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 suben sobre tu imagen unos segundos, para todos. |
+| Bocadillo | **Chat**: mensajes para todos en la reunión. Un número rojo indica los no leídos. |
+| Personas | **Participantes**: todos en la sala, quién está silenciado, quién tiene la cámara apagada, manos levantadas, anfitrión e invitados. |
+| ⋯ (Más) | Elegir cámara, micrófono y altavoz, pantalla completa, compartir un archivo, invitar a invitados, terminar para todos. |
+| Salir | Salir de la reunión (sigue para los demás). |
+
+**Compartir un archivo o documento en la reunión, paso a paso:**
+
+1. Toca el bocadillo (**Chat**) en la barra inferior.
+2. Toca el clip junto al cuadro de mensaje (o arrastra archivos al chat en un ordenador; o **⋯ (Más) → Compartir un archivo …**).
+3. Elige el archivo: imágenes, PDF, Word, Excel, PowerPoint, texto/CSV o ZIP, hasta 8 MB cada uno.
+
+Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden abrirlo o descargarlo. El archivo también se guarda en la conversación a la que pertenece la reunión, así que después tu equipo lo encuentra en **Archivos**, arriba en el chat ([Archivos compartidos en el chat](#files)). Los mensajes del chat de la reunión no se guardan; los archivos compartidos sí.
+
+**Ver a una persona en grande (fijar, destacar):** haz doble clic en su imagen o toca el alfiler de la esquina. Los demás pasan a una fila de imágenes pequeñas debajo. Toca el alfiler otra vez, o **⋯ → Ver a todos del mismo tamaño**, para volver. Mientras alguien comparte pantalla, la pantalla se muestra en grande automáticamente.
+
+**Quién habla:** un marco verde se ilumina alrededor de quien está hablando.
+
+**Elegir cámara, micrófono o altavoz (auriculares, webcam externa):** **⋯ (Más) → Cámara, micrófono, altavoz …** y elige el dispositivo. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
+
+**Pantalla completa:** **⋯ (Más) → Pantalla completa**; pulsa Esc o **⋯ → Salir de pantalla completa** para volver.
+
+<a id="host-controls"></a>
+## Dirigir la reunión como anfitrión: silenciar, sala de espera, bloquear, sacar
+
+Quien inició la reunión es su **anfitrión** (marcado como *Anfitrión*); el propietario del canal y los administradores también lo son. Los anfitriones controlan a las demás personas de la sala.
+
+**Silenciar a alguien o pedirle que active el micrófono, paso a paso:**
+
+1. Toca **Participantes** en la barra inferior (o el número de personas arriba a la derecha).
+2. Toca **⋯** junto a la persona.
+3. Elige **Silenciar**, **Pedir que active el micrófono**, **Apagar la cámara**, **Bajar la mano** o **Sacar de la reunión**.
+
+- **Silenciar a todos:** el botón arriba en la lista de participantes silencia a todos los demás a la vez (útil para una presentación).
+- **Activar el micrófono de alguien:** por privacidad ninguna app puede encender el micrófono de otra persona. **Pedir que active el micrófono** le muestra un aviso con el botón **Encender micrófono**: decide ella. Lo mismo con la cámara: el anfitrión puede apagarla, nunca encenderla.
+- **Sacar de la reunión:** la persona sale de la sala al momento y no puede volver a esta reunión (miembros del equipo por su cuenta, invitados por su nombre). Para asegurarte de que nadie más entre, bloquea también la reunión o desactiva el enlace de invitado.
+- **Sala de espera para invitados** (interruptor en la lista de participantes): los invitados que abren el enlace esperan hasta que un anfitrión los deja entrar. Oyes un sonido corto y ves *«Ana quiere entrar»* encima de los vídeos con **Dejar entrar** y **Rechazar**; la lista de participantes muestra a todos los que esperan. Al desactivar la sala de espera entran todos los que esperan. Los miembros del equipo nunca esperan.
+- **Bloquear la reunión** (interruptor en la lista de participantes): nadie nuevo puede entrar, ni siquiera con el enlace, hasta que la desbloquees. Los anfitriones sí pueden entrar.
+
+Quien fue silenciado, tuvo la cámara apagada o la mano bajada ve un aviso corto con quién lo hizo.
 
 ## Programar una reunión
 

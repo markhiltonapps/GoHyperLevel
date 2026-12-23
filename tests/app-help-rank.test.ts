@@ -17,9 +17,9 @@ describe('app help ranking', () => {
     expect(helpWords('How do I start the meeting rooms?')).toEqual(['start', 'meeting', 'room']);
   });
   it.each([
-    ['meeting rooms', 'team-chat', 'Meetings'],
-    ['how do I start a video meeting on my phone', 'team-chat', 'Meetings'],
-    ['video call', 'team-chat', 'Meetings'],
+    ['meeting rooms', 'team-chat', 'Meetings: video calls and meeting rooms'],
+    ['how do I start a video meeting on my phone', 'team-chat', 'Meetings: video calls and meeting rooms'],
+    ['video call', 'team-chat', 'Meetings: video calls and meeting rooms'],
     ['invite a customer to a video call', 'team-chat', undefined],
     ['schedule the assistant every monday', 'agent', 'Scheduled jobs'],
     ['connect instagram messages', 'meta-channels', undefined],
@@ -27,6 +27,10 @@ describe('app help ranking', () => {
     ['where are the files shared in team chat', 'team-chat', 'Files shared in the chat'],
     ['share a file with my team', 'team-chat', 'Files shared in the chat'],
     ['chat with my teammates', 'team-chat', undefined],
+    ['how do I mute someone in a meeting', 'team-chat', 'Run the meeting as host: mute people, waiting room, lock, remove'],
+    ['waiting room for guests', 'team-chat', 'Run the meeting as host: mute people, waiting room, lock, remove'],
+    ['how to raise my hand in a video call', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
+    ['send a file during the video call', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['plan a video call with a customer next week', 'team-chat', 'Schedule a meeting'],
     ['log calls on the contact', 'telephony', 'Call log on the contact'],
     ['call a customer from the contact', 'telephony', 'Call log on the contact'],
