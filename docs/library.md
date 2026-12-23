@@ -22,6 +22,13 @@ nothing is copied and nothing moves:
 - On **Media**, website images (PNG, JPG, GIF, WebP up to 8 MB) go to the image uploads the page editors use; music and
   videos go to the file store and show up on both tabs.
 
+**Folders and previews (Files tab):** *Neuer Ordner* makes a folder (one level, names unique per sub-account); the chips
+above the list switch between *Alle Dateien* and a folder. Drag a file onto a folder chip, or pick one in the row's
+*In Ordner verschieben* menu; Word, Excel, PowerPoint and PDF from Office go into folders too. Files uploaded while a folder
+is open land in it. Deleting a folder never deletes its files – they stay under *Alle Dateien*. The two buttons next to
+*Hochladen* switch between the list and **previews**: pictures and the first frame of videos as tiles, an icon for the rest
+(remembered in this browser).
+
 Safety: the link of a stored file shows images, audio, video, PDF and plain text in the browser. Web pages (HTML), SVG,
 scripts and every other type are only **downloaded**, never opened as a page inside NeatoOS – so a file cannot run code
 in your account. Renaming a file does not change how it is served. Files are renamed or deleted by the person who
@@ -50,6 +57,11 @@ Everyone in the sub-account can see the brand kit; people with access to the set
   `{name, data}` with base64 → the file
 - `PATCH /api/library-files/:id` `{name}`, `DELETE /api/library-files/:id`
 - `GET /library-files/:token/:name` – the public link (supports `Range` for audio and video)
+- `GET /api/library-folders` → `{ folders: [{id, name, created_at, count}], placement: {<key>: <folder id>} }`; a file's key is
+  `l-<id>` (file store) or `o-<id>` (Office)
+- `POST /api/library-folders` `{name}`, `PATCH /api/library-folders/:id` `{name}`, `DELETE /api/library-folders/:id` (files stay)
+- `PUT /api/library-folders/place` `{keys: [...], folder: <id> | ''}` – into a folder, or `''` out of every folder; keys
+  of other sub-accounts or unknown files are skipped
 
 - `GET /api/brand-kit` → `{ kit, can_edit }`
 - `PUT /api/brand-kit` with the fields above → `{ kit, can_edit }`; unknown fields are dropped, links must be `http(s)`,

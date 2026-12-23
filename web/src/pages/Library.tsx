@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactElement } from 'react';
-import { Download, ExternalLink, File as FileIcon, FileArchive, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Image as ImageIcon, LayoutTemplate, Package, Palette, Pencil, Plus, Presentation, Trash2, Upload } from 'lucide-react';
+import { Download, ExternalLink, File as FileIcon, FileArchive, Folder as FolderIcon, FolderPlus, LayoutGrid, List as ListIcon, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Image as ImageIcon, LayoutTemplate, Package, Palette, Pencil, Plus, Presentation, Trash2, Upload } from 'lucide-react';
 import { ago, api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
@@ -58,6 +58,10 @@ export function Library({ tab: initial }: { tab?: string }) {
 
 type LibFile = { id: string; name: string; mime: string; kind: 'image' | 'audio' | 'video' | 'pdf' | 'document' | 'other'; size: number; created_by_name: string; created_at: string; url: string };
 type Listing = { files: LibFile[]; used: number; quota: number; max_file: number };
+type Folder = { id: string; name: string; count: number };
+type FolderListing = { folders: Folder[]; placement: Record<string, string> };
+const VIEW_KEY = 'pghl.library.view';
+const DRAG_TYPE = 'application/x-pghl-library';
 type Row = { key: string; name: string; size: number; when: string; who: string; icon: ReactElement; typeLabel: string; office?: OfficeFileRow; lib?: LibFile };
 
 const OFFICE_MAX = 25 * 1024 * 1024;
@@ -93,23 +97,65 @@ function FilesTab() {
   const drop = useFileDrop((files) => void pickRef.current(files), !busy);
   const office = useLoad(() => api.get<OfficeFileRow[]>('/api/office/files').catch(() => [] as OfficeFileRow[]), []);
   const lib = useLoad(() => api.get<Listing>('/api/library-files'), []);
+  // Folders (one level): '' = all files; the grid shows pictures and videos as previews (remembered in this browser).
+  const folders = useLoad(() => api.get<FolderListing>('/api/library-folders').catch(() => ({ folders: [], placement: {} }) as FolderListing), []);
+  const [folder, setFolder] = useState('');
+  const [view, setViewState] = useState<'list' | 'grid'>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'));
+  const [dropOn, setDropOn] = useState<string | null>(null);
   if ((office.loading && !office.data) || (lib.loading && !lib.data)) return <Spinner />;
-  const reload = () => (office.reload(), lib.reload());
+  const reload = () => (office.reload(), lib.reload(), folders.reload());
+  const setView = (v: 'list' | 'grid') => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* private mode: only for this visit */
+    }
+  };
+  const fl = folders.data ?? { folders: [], placement: {} };
+  const current = fl.folders.find((f) => f.id === folder);
+  const moveTo = async (keys: string[], target: string) => {
+    if (!keys.length) return;
+    const r = await act(() => api.put<FolderListing & { moved: number }>('/api/library-folders/place', { keys, folder: target }));
+    if (r) {
+      folders.reload();
+      const name = fl.folders.find((f) => f.id === target)?.name;
+      toast(name ? t('In „{name}“ verschoben', { name }) : t('Aus dem Ordner genommen'));
+    }
+  };
+  const newFolder = async () => {
+    const name = window.prompt(t('Name des neuen Ordners'))?.trim();
+    if (!name) return;
+    const f = await act(() => api.post<Folder>('/api/library-folders', { name }));
+    if (f) (folders.reload(), setFolder(f.id));
+  };
+  const renameFolder = async (f: Folder) => {
+    const name = window.prompt(t('Neuer Name'), f.name)?.trim();
+    if (name && name !== f.name && (await act(() => api.patch(`/api/library-folders/${f.id}`, { name })))) folders.reload();
+  };
+  const deleteFolder = async (f: Folder) => {
+    if (!confirmAsk(t('Ordner „{name}“ löschen? Die Dateien darin bleiben erhalten und stehen dann unter „Alle Dateien“.', { name: f.name }))) return;
+    if (await act(() => api.del(`/api/library-folders/${f.id}`))) (setFolder(''), folders.reload());
+  };
   const pick = async (files: FileList | null) => {
     if (!files?.length) return;
     const list = Array.from(files);
     let n = 0;
     let last: OfficeFileRow | undefined;
+    const keys: string[] = [];
     for (const [i, f] of list.entries()) {
       setBusy(list.length > 1 ? t('Lädt hoch … ({i} von {n})', { i: i + 1, n: list.length }) : t('Lädt hoch …'));
       try {
         const r = await storeFile(f);
         last = r.office ?? last;
+        keys.push(r.lib ? `l-${r.lib.id}` : `o-${r.office!.id}`);
         n++;
       } catch (e) {
         toastError(e);
       }
     }
+    // uploaded while a folder is open: into that folder
+    if (folder && keys.length) await api.put('/api/library-folders/place', { keys, folder }).catch(toastError);
     setBusy('');
     if (input.current) input.current.value = '';
     if (n) toast(t('{n} Datei(en) hochgeladen', { n }));
@@ -137,7 +183,44 @@ function FilesTab() {
     ...(lib.data?.files ?? []).map((f) => ({ key: `l-${f.id}`, name: f.name, size: f.size, when: f.created_at, who: f.created_by_name, icon: iconFor(f.kind, extOf(f.name)), typeLabel: extOf(f.name).toUpperCase() || t('Datei'), lib: f })),
   ].sort((a, b) => String(b.when).localeCompare(String(a.when)));
   const needle = q.trim().toLowerCase();
-  const shown = needle ? rows.filter((r) => r.name.toLowerCase().includes(needle)) : rows;
+  const inFolder = folder ? rows.filter((r) => fl.placement[r.key] === folder) : rows;
+  const shown = needle ? inFolder.filter((r) => r.name.toLowerCase().includes(needle)) : inFolder;
+  const drag = (r: Row) => ({
+    draggable: true,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.setData(DRAG_TYPE, r.key);
+      e.dataTransfer.effectAllowed = 'move';
+    },
+  });
+  const dropTarget = (target: string) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setDropOn(target);
+    },
+    onDragLeave: () => setDropOn(null),
+    onDrop: (e: React.DragEvent) => {
+      const key = e.dataTransfer.getData(DRAG_TYPE);
+      if (!key) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setDropOn(null);
+      void moveTo([key], target);
+    },
+  });
+  const moveSelect = (r: Row) =>
+    fl.folders.length > 0 && (
+      <select className="lib-move" value={fl.placement[r.key] ?? ''} onChange={(e) => void moveTo([r.key], e.target.value)} aria-label={t('In Ordner verschieben')} title={t('In Ordner verschieben')}>
+        <option value="">{t('Kein Ordner')}</option>
+        {fl.folders.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.name}
+          </option>
+        ))}
+      </select>
+    );
+  const openRow = (r: Row) => (r.office ? () => navigate(`office/${r.office!.id}`) : undefined);
   const l = lib.data;
   return (
     <div className={`drop-area${drop.over ? ' drop-over' : ''}`} {...drop.props} data-drop-hint={t('Loslassen zum Hochladen')} data-tour="library-files-drop">
@@ -157,10 +240,84 @@ function FilesTab() {
             <Upload size={15} /> {busy || t('Hochladen')}
           </button>
           <input ref={input} type="file" hidden multiple onChange={(e) => void pick(e.target.files)} aria-label={t('Hochladen')} />
+          <div className="seg lib-view" role="group" aria-label={t('Ansicht')}>
+            <button type="button" className={`btn ghost small${view === 'list' ? ' on' : ''}`} aria-pressed={view === 'list'} onClick={() => setView('list')} title={t('Liste')} aria-label={t('Liste')}>
+              <ListIcon size={15} />
+            </button>
+            <button type="button" className={`btn ghost small${view === 'grid' ? ' on' : ''}`} aria-pressed={view === 'grid'} onClick={() => setView('grid')} title={t('Vorschaubilder')} aria-label={t('Vorschaubilder')}>
+              <LayoutGrid size={15} />
+            </button>
+          </div>
         </div>
+      </div>
+      <div className="lib-folders" role="tablist" aria-label={t('Ordner')} data-tour="library-folders">
+        <button type="button" role="tab" aria-selected={!folder} className={`chip lib-folder${!folder ? ' on' : ''}${dropOn === '' ? ' drop' : ''}`} onClick={() => setFolder('')} {...dropTarget('')}>
+          {t('Alle Dateien')} <span className="muted">{rows.length}</span>
+        </button>
+        {fl.folders.map((f) => (
+          <button key={f.id} type="button" role="tab" aria-selected={folder === f.id} className={`chip lib-folder${folder === f.id ? ' on' : ''}${dropOn === f.id ? ' drop' : ''}`} onClick={() => setFolder(f.id)} {...dropTarget(f.id)}>
+            <FolderIcon size={14} /> {f.name} <span className="muted">{rows.filter((r) => fl.placement[r.key] === f.id).length}</span>
+          </button>
+        ))}
+        <button type="button" className="btn ghost small" onClick={() => void newFolder()}>
+          <FolderPlus size={14} /> {t('Neuer Ordner')}
+        </button>
+        {current && (
+          <>
+            <button type="button" className="btn ghost small" onClick={() => void renameFolder(current)} title={t('Ordner umbenennen')}>
+              <Pencil size={13} /> {t('Umbenennen')}
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => void deleteFolder(current)} title={t('Ordner löschen')}>
+              <Trash2 size={13} /> {t('Ordner löschen')}
+            </button>
+          </>
+        )}
+        {fl.folders.length > 0 && <span className="muted small lib-folder-tip">{t('Tipp: Dateien auf einen Ordner ziehen.')}</span>}
       </div>
       {!shown.length ? (
         <Empty>{needle ? t('Keine passenden Dateien.') : t('Noch keine Dateien. Zieh beliebige Dateien hierher – Musik, Videos, Bilder, PDFs, Word, Excel, Webseiten, ZIP … – oder klick auf „Hochladen“.')}</Empty>
+      ) : view === 'grid' ? (
+        <div className="lib-grid lib-file-grid">
+          {shown.map((r) => (
+            <figure key={r.key} className="lib-card" {...drag(r)}>
+              {r.lib ? (
+                <a className="lib-thumb" href={r.lib.url} target="_blank" rel="noreferrer" aria-label={r.name}>
+                  {r.lib.kind === 'image' ? (
+                    <img src={r.lib.url} alt="" loading="lazy" draggable={false} />
+                  ) : r.lib.kind === 'video' ? (
+                    <video src={`${r.lib.url}#t=0.5`} preload="metadata" muted playsInline />
+                  ) : (
+                    <span className="lib-thumb-ic">{r.icon}</span>
+                  )}
+                </a>
+              ) : (
+                <button type="button" className="lib-thumb" onClick={openRow(r)} aria-label={r.name}>
+                  <span className="lib-thumb-ic">{r.icon}</span>
+                </button>
+              )}
+              <figcaption>
+                <span className="lib-card-name" title={r.name}>
+                  {r.name}
+                </span>
+                {r.lib?.kind === 'audio' && <audio src={r.lib.url} controls preload="none" />}
+                <span className="muted small">
+                  {r.typeLabel} · {sizeLabel(r.size)}
+                </span>
+                <span className="lib-card-actions">
+                  {r.lib ? <Copy text={r.lib.url} label={t('Link')} /> : (
+                    <button type="button" className="btn ghost small" onClick={openRow(r)}>
+                      <ExternalLink size={14} /> {t('Öffnen')}
+                    </button>
+                  )}
+                  {moveSelect(r)}
+                  <button type="button" className="btn ghost small" onClick={() => void remove(r)} title={t('Löschen')} aria-label={t('Löschen')}>
+                    <Trash2 size={14} />
+                  </button>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       ) : (
         <div className="lib-table-wrap">
           <table className="lib-table">
@@ -175,7 +332,7 @@ function FilesTab() {
             </thead>
             <tbody>
               {shown.map((r) => (
-                <tr key={r.key}>
+                <tr key={r.key} {...drag(r)}>
                   <td>
                     {r.office ? (
                       <button type="button" className="lib-file-name" onClick={() => navigate(`office/${r.office!.id}`)}>
@@ -211,6 +368,7 @@ function FilesTab() {
                         </button>
                       </>
                     )}
+                    {moveSelect(r)}
                     <button type="button" className="btn ghost small" onClick={() => void remove(r)} title={t('Löschen')} aria-label={t('Löschen')}>
                       <Trash2 size={14} />
                     </button>

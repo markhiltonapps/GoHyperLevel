@@ -77,6 +77,23 @@ export const libraryFilesModule: Module = {
       CREATE INDEX library_files_location ON library_files(location_id, created_at);
       `,
     ],
+    [
+      // Folders for the "Dateien" tab: one level, per sub-account. A file's place is kept by its key ('l-<id>' for this store,
+      // 'o-<id>' for Office files), so Word/Excel/PowerPoint can sit in folders without Office knowing about them.
+      '002-folders',
+      `
+      CREATE TABLE library_folders (
+        id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, created_at TEXT NOT NULL
+      );
+      CREATE INDEX library_folders_location ON library_folders(location_id, name);
+      CREATE TABLE library_placement (
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        item_key TEXT NOT NULL, folder_id TEXT NOT NULL REFERENCES library_folders(id) ON DELETE CASCADE,
+        PRIMARY KEY (location_id, item_key)
+      );
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -152,8 +169,83 @@ export const libraryFilesModule: Module = {
       const r = get(ctx);
       if (!mayChange(ctx, r)) throw new HttpError(403, DENIED);
       db.run('DELETE FROM library_files WHERE id = ?', r.id);
+      db.run('DELETE FROM library_placement WHERE location_id = ? AND item_key = ?', ctx.locationId, `l-${r.id}`);
       rmSync(join(dir, r.file), { force: true });
       return { ok: true };
+    });
+
+    // --- folders ---------------------------------------------------------------------------------------------------------
+    const FOLDER_MAX = 200;
+    const folderName = (raw: unknown) => {
+      const n = String(raw ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80);
+      if (!n) throw bad('Ordnername fehlt.');
+      return n;
+    };
+    const folderOf = (ctx: Ctx, id: unknown) => {
+      const f = db.get<{ id: string; name: string }>('SELECT id, name FROM library_folders WHERE id = ? AND location_id = ?', String(id ?? ''), ctx.locationId);
+      if (!f) throw notFound('Ordner nicht gefunden.');
+      return f;
+    };
+    /** Only keys of files of this sub-account: 'l-<id>' (this store) or 'o-<id>' (Office). */
+    const realKeys = (ctx: Ctx, raw: unknown): string[] => {
+      if (!Array.isArray(raw)) throw bad('keys fehlt.');
+      const keys = [...new Set(raw.map(String))].slice(0, 500);
+      return keys.filter((k) => {
+        const m = /^([lo])-([A-Za-z0-9_-]{1,64})$/.exec(k);
+        if (!m) return false;
+        const table = m[1] === 'l' ? 'library_files' : 'office_files';
+        return !!db.get(`SELECT 1 FROM ${table} WHERE id = ? AND location_id = ?`, m[2], ctx.locationId);
+      });
+    };
+    const listFolders = (locId: string) => ({
+      folders: db.all<{ id: string; name: string; created_at: string; count: number }>(
+        'SELECT f.id, f.name, f.created_at, (SELECT COUNT(*) FROM library_placement p WHERE p.folder_id = f.id) AS count FROM library_folders f WHERE f.location_id = ? ORDER BY f.name COLLATE NOCASE',
+        locId,
+      ),
+      placement: Object.fromEntries(db.all<{ item_key: string; folder_id: string }>('SELECT item_key, folder_id FROM library_placement WHERE location_id = ?', locId).map((r) => [r.item_key, r.folder_id])),
+    });
+
+    router.get('/api/library-folders', 'location', (ctx) => listFolders(ctx.locationId));
+
+    router.post('/api/library-folders', 'location', (ctx) => {
+      const name = folderName(ctx.body?.name);
+      if ((db.get<{ n: number }>('SELECT COUNT(*) AS n FROM library_folders WHERE location_id = ?', ctx.locationId)?.n ?? 0) >= FOLDER_MAX) throw bad('Zu viele Ordner.');
+      if (db.get('SELECT 1 FROM library_folders WHERE location_id = ? AND name = ? COLLATE NOCASE', ctx.locationId, name)) throw bad('Einen Ordner mit diesem Namen gibt es schon.');
+      const row = { id: newId(), location_id: ctx.locationId, name, created_at: now() };
+      db.insert('library_folders', row);
+      return { id: row.id, name, created_at: row.created_at, count: 0 };
+    });
+
+    router.patch('/api/library-folders/:id', 'location', (ctx) => {
+      const f = folderOf(ctx, ctx.params.id);
+      const name = folderName(ctx.body?.name);
+      if (db.get('SELECT 1 FROM library_folders WHERE location_id = ? AND name = ? COLLATE NOCASE AND id <> ?', ctx.locationId, name, f.id)) throw bad('Einen Ordner mit diesem Namen gibt es schon.');
+      db.run('UPDATE library_folders SET name = ? WHERE id = ?', name, f.id);
+      return { ok: true };
+    });
+
+    // Deleting a folder never deletes files: they go back to "Alle Dateien".
+    router.delete('/api/library-folders/:id', 'location', (ctx) => {
+      const f = folderOf(ctx, ctx.params.id);
+      db.tx(() => {
+        db.run('DELETE FROM library_placement WHERE folder_id = ?', f.id);
+        db.run('DELETE FROM library_folders WHERE id = ?', f.id);
+      });
+      return { ok: true };
+    });
+
+    /** Move files into a folder (`folder` = '' takes them out of every folder). */
+    router.put('/api/library-folders/place', 'location', (ctx) => {
+      const folder = String(ctx.body?.folder ?? '');
+      const target = folder ? folderOf(ctx, folder).id : '';
+      const keys = realKeys(ctx, ctx.body?.keys);
+      db.tx(() => {
+        for (const k of keys) {
+          if (target) db.run('INSERT INTO library_placement (location_id, item_key, folder_id) VALUES (?, ?, ?) ON CONFLICT(location_id, item_key) DO UPDATE SET folder_id = excluded.folder_id', ctx.locationId, k, target);
+          else db.run('DELETE FROM library_placement WHERE location_id = ? AND item_key = ?', ctx.locationId, k);
+        }
+      });
+      return { moved: keys.length, ...listFolders(ctx.locationId) };
     });
 
     router.get('/library-files/:token/:name', 'public', (ctx) => {

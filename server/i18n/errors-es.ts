@@ -4894,6 +4894,11 @@ export const ERRORS_ES: Record<string, string> = {
   "Diese Suche wird nicht verfolgt": "Esta búsqueda no se sigue",
   "Läuft schon – gleich fertig": "Ya está en marcha, casi listo",
   "Erst die Website-Adresse eintragen": "Introduce primero la dirección web",
+  "Ordnername fehlt.": "Falta el nombre de la carpeta.",
+  "Ordner nicht gefunden.": "Carpeta no encontrada.",
+  "Zu viele Ordner.": "Demasiadas carpetas.",
+  "Einen Ordner mit diesem Namen gibt es schon.": "Ya existe una carpeta con este nombre.",
+  "keys fehlt.": "Falta keys.",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

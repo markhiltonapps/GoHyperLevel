@@ -4934,6 +4934,11 @@ export const ERRORS_EN: Record<string, string> = {
   "Diese Suche wird nicht verfolgt": "This search is not tracked",
   "Läuft schon – gleich fertig": "Already running – almost done",
   "Erst die Website-Adresse eintragen": "Enter the website address first",
+  "Ordnername fehlt.": "The folder name is missing.",
+  "Ordner nicht gefunden.": "Folder not found.",
+  "Zu viele Ordner.": "Too many folders.",
+  "Einen Ordner mit diesem Namen gibt es schon.": "A folder with this name already exists.",
+  "keys fehlt.": "keys is missing.",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

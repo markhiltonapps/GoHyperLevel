@@ -58,3 +58,18 @@
   .lib-row-actions > * { margin-left: 2px; }
   .lib-search { max-width: none; flex-basis: 100%; }
 }
+
+/* Files tab: folders and the preview grid */
+.lib-folders { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; }
+.lib-folder { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.lib-folder.on { border-color: var(--brand); color: var(--brand-text, var(--brand)); font-weight: 600; }
+.lib-folder.drop { outline: 2px dashed var(--brand); outline-offset: 2px; }
+.lib-folder-tip { margin-left: 4px; }
+.lib-view { display: inline-flex; gap: 2px; }
+.lib-view .btn.on { background: var(--soft, #f3f4f6); color: var(--text); }
+.lib-move { width: auto; max-width: 140px; padding: 3px 6px; font-size: 12px; }
+.lib-file-grid .lib-thumb { border: 0; width: 100%; cursor: pointer; font: inherit; }
+.lib-thumb-ic svg { width: 40px; height: 40px; }
+.lib-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-card-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.lib-card[draggable='true'], .lib-table tr[draggable='true'] { cursor: grab; }

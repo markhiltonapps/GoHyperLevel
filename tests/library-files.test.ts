@@ -79,3 +79,31 @@ describe('library files', () => {
     expect((await fetch(t.base + pathOf(mine.url))).status).toBe(404);
   });
 });
+
+describe('library folders', () => {
+  it('puts library and Office files into folders, and deleting a folder keeps the files', async () => {
+    const f = await (await upload('flyer.png', Buffer.alloc(40, 1))).json();
+    // an Office file of this sub-account (written directly: the Office area is not needed to file it)
+    const doc = { id: 'offdoc1' };
+    t.app.db.run("INSERT INTO office_files (id, location_id, kind, name, size, version, created_at, updated_at) VALUES (?, ?, 'docx', 'Offer', 0, 0, ?, ?)", doc.id, loc, new Date().toISOString(), new Date().toISOString());
+    const folder = (await t.api.post('/api/library-folders', { name: 'Marketing' })).data;
+    expect(folder).toMatchObject({ name: 'Marketing', count: 0 });
+    // the same name twice (any case) is refused
+    expect((await t.api.post('/api/library-folders', { name: 'marketing' })).status).toBe(400);
+    // unknown keys and files of other sub-accounts are skipped
+    const placed = (await t.api.put('/api/library-folders/place', { keys: [`l-${f.id}`, `o-${doc.id}`, 'l-nope', 'x-bad', '../etc'], folder: folder.id })).data;
+    expect(placed.moved).toBe(2);
+    expect(placed.placement).toEqual({ [`l-${f.id}`]: folder.id, [`o-${doc.id}`]: folder.id });
+    expect(placed.folders.find((x: any) => x.id === folder.id).count).toBe(2);
+    // out of the folder again
+    await t.api.put('/api/library-folders/place', { keys: [`o-${doc.id}`], folder: '' });
+    expect((await t.api.get('/api/library-folders')).data.placement).toEqual({ [`l-${f.id}`]: folder.id });
+    expect((await t.api.patch(`/api/library-folders/${folder.id}`, { name: 'Ads' })).status).toBe(200);
+    expect((await t.api.del(`/api/library-folders/${folder.id}`)).status).toBe(200);
+    const after = (await t.api.get('/api/library-folders')).data;
+    expect(after).toEqual({ folders: [], placement: {} });
+    expect((await t.api.get('/api/library-files')).data.files.map((x: any) => x.id)).toContain(f.id);
+    // a folder of another id is not found
+    expect((await t.api.put('/api/library-folders/place', { keys: [`l-${f.id}`], folder: 'nope' })).status).toBe(404);
+  });
+});
