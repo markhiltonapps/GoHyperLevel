@@ -219,4 +219,8 @@ export default {
   "Auch mit Bewegung: ein animiertes GIF oder ein kurzes Video (MP4, bis 15 MB) läuft in Schleife hinter dir.": "Moving backgrounds work too: an animated GIF or a short video (MP4, up to 15 MB) plays on a loop behind you.",
   "Geplant – aber die Einladungen gingen nicht raus: Für dieses Unterkonto ist noch kein E-Mail-Versand eingerichtet (Einstellungen → E-Mail & SMS). Schick den Gäste-Link so lange selbst.": "Scheduled – but the invitations were not sent: email sending is not set up for this sub-account yet (Settings → Email & SMS). Until then, send the guest link yourself.",
   "Geplant – aber {n} Einladung(en) konnte der E-Mail-Anbieter nicht senden. Prüfe Einstellungen → E-Mail & SMS → Verbindung testen.": "Scheduled – but the email provider could not send {n} invitation(s). Check Settings → Email & SMS → Test connection.",
+  "Kamera und Hintergrund wählen": "Choose camera and background",
+  "Mikrofon und Lautsprecher wählen": "Choose microphone and speaker",
+  "Kamera-Einstellungen …": "Camera settings …",
+  "Audio-Einstellungen …": "Audio settings …",
 } satisfies Catalog;

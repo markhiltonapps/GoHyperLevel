@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { dragFrom, saveNumber, savedNumber } from '../drag';
-import { ArrowLeft, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, SlidersHorizontal, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronUp, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, SlidersHorizontal, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
 import { Copy, Modal, Spinner, act, confirmDialog, navigate, toast, toastError } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
@@ -402,6 +402,98 @@ function DevicesDialog({ client, onClose }: { client: MeetClient; onClose: () =>
         </div>
       )}
     </Modal>
+  );
+}
+
+/**
+ * The small ^ next to the microphone and camera buttons (as in other meeting apps): pick the microphone and speaker, or the
+ * camera, background and video quality, without going through ⋯. The full settings window stays in ⋯ and at the end of the list.
+ */
+function DeviceMenu({ client, kind, onBackground, onSettings }: { client: MeetClient; kind: 'audio' | 'video'; onBackground: () => void; onSettings: () => void }) {
+  const t = useT('meet');
+  const [open, setOpen] = useState(false);
+  const [d, setD] = useState<Awaited<ReturnType<typeof listDevices>> | null>(null);
+  const [, bump] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    void listDevices().then(setD);
+    const down = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpen(false);
+    };
+    document.addEventListener('mousedown', down);
+    window.addEventListener('keydown', key, true);
+    return () => {
+      document.removeEventListener('mousedown', down);
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [open]);
+  const use = async (k: 'audioinput' | 'videoinput', id: string) => {
+    setOpen(false);
+    try {
+      await client.useDevice(k, id);
+      bump((n) => n + 1);
+    } catch {
+      toast(t('Dieses Gerät lässt sich gerade nicht verwenden – ist es in einem anderen Programm offen?'));
+    }
+  };
+  const row = (key: string, label: string, on: boolean, act: () => void, disabled = false) => (
+    <button key={key} type="button" role="menuitemradio" aria-checked={on} className="meet-dev-row" disabled={disabled} onClick={act}>
+      <span className="meet-dev-check">{on && <Check size={14} />}</span> <span className="meet-dev-name">{label}</span>
+    </button>
+  );
+  const name = (x: MediaDeviceInfo, i: number, what: string) => x.label || `${what} ${i + 1}`;
+  const title = kind === 'video' ? t('Kamera und Hintergrund wählen') : t('Mikrofon und Lautsprecher wählen');
+  const cur = client.deviceOf(kind === 'video' ? 'videoinput' : 'audioinput');
+  return (
+    <div className="ck-menu-wrap meet-caret-wrap" ref={ref}>
+      <button type="button" className={`meet-caret${open ? ' on' : ''}`} title={title} aria-label={title} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ChevronUp size={14} />
+      </button>
+      {open && (
+        <div className="ck-menu up meet-dev-menu" role="menu">
+          {!d ? (
+            <Spinner />
+          ) : kind === 'video' ? (
+            <>
+              <h5>{t('Kamera')}</h5>
+              {d.cams.length ? d.cams.map((x, i) => row(x.deviceId, name(x, i, t('Kamera')), x.deviceId === cur, () => void use('videoinput', x.deviceId), !client.hasCam)) : <p className="muted small">{t('Keine Kamera')}</p>}
+              <hr />
+              <button type="button" role="menuitem" disabled={!client.hasCam} onClick={() => (setOpen(false), onBackground())}>
+                <Sparkles size={15} /> {t('Hintergrund …')}
+              </button>
+              <h5>{t('Videoqualität')}</h5>
+              {VIDEO_QUALITIES.map((q) => row(q, qualityLabel(t, q), client.quality === q, () => (setOpen(false), void client.setQuality(q).then(() => bump((n) => n + 1))), !client.hasCam))}
+              <hr />
+              <button type="button" role="menuitem" onClick={() => (setOpen(false), onSettings())}>
+                <SlidersHorizontal size={15} /> {t('Kamera-Einstellungen …')}
+              </button>
+            </>
+          ) : (
+            <>
+              <h5>{t('Mikrofon')}</h5>
+              {d.mics.length ? d.mics.filter((x) => x.deviceId !== 'communications').map((x, i) => row(x.deviceId, name(x, i, t('Mikrofon')), x.deviceId === cur, () => void use('audioinput', x.deviceId), !client.hasMic)) : <p className="muted small">{t('Kein Mikrofon')}</p>}
+              {canPickSpeaker() && d.speakers.length > 0 && (
+                <>
+                  <h5>{t('Lautsprecher')}</h5>
+                  {row('', t('Wie im System eingestellt'), !client.speaker, () => ((client.speaker = ''), setOpen(false), chime()))}
+                  {d.speakers
+                    .filter((x) => x.deviceId !== 'default' && x.deviceId !== 'communications')
+                    .map((x, i) => row(x.deviceId, name(x, i, t('Lautsprecher')), client.speaker === x.deviceId, () => ((client.speaker = x.deviceId), setOpen(false), chime())))}
+                </>
+              )}
+              <hr />
+              <button type="button" role="menuitem" onClick={() => (setOpen(false), onSettings())}>
+                <SlidersHorizontal size={15} /> {t('Audio-Einstellungen …')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -890,12 +982,18 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
         </div>
       )}
       <div className="meet-bar">
-        <button className={`meet-btn${client.mic ? '' : ' off'}`} disabled={!client.hasMic} onClick={() => client.setMic(!client.mic)} title={!client.hasMic ? t('Kein Mikrofon') : client.mic ? t('Stumm schalten') : t('Mikrofon an')}>
-          {client.mic ? <Mic size={18} /> : <MicOff size={18} />}
-        </button>
-        <button className={`meet-btn${client.cam ? '' : ' off'}`} disabled={!client.hasCam} onClick={() => client.setCam(!client.cam)} title={!client.hasCam ? t('Keine Kamera') : client.cam ? t('Kamera aus') : t('Kamera an')}>
-          {client.cam ? <Video size={18} /> : <VideoOff size={18} />}
-        </button>
+        <div className={`meet-split${client.mic ? '' : ' off'}`}>
+          <button className={`meet-btn${client.mic ? '' : ' off'}`} disabled={!client.hasMic} onClick={() => client.setMic(!client.mic)} title={!client.hasMic ? t('Kein Mikrofon') : client.mic ? t('Stumm schalten') : t('Mikrofon an')}>
+            {client.mic ? <Mic size={18} /> : <MicOff size={18} />}
+          </button>
+          <DeviceMenu client={client} kind="audio" onBackground={() => setBgOpen(true)} onSettings={() => setDevices(true)} />
+        </div>
+        <div className={`meet-split${client.cam ? '' : ' off'}`}>
+          <button className={`meet-btn${client.cam ? '' : ' off'}`} disabled={!client.hasCam} onClick={() => client.setCam(!client.cam)} title={!client.hasCam ? t('Keine Kamera') : client.cam ? t('Kamera aus') : t('Kamera an')}>
+            {client.cam ? <Video size={18} /> : <VideoOff size={18} />}
+          </button>
+          <DeviceMenu client={client} kind="video" onBackground={() => setBgOpen(true)} onSettings={() => setDevices(true)} />
+        </div>
         {canShareScreen() && (
           <button className={`meet-btn meet-wide-only${client.sharing ? ' on' : ''}`} onClick={() => void (client.sharing ? client.stopScreen() : client.shareScreen())} title={client.sharing ? t('Teilen beenden') : t('Bildschirm teilen')}>
             <MonitorUp size={18} />

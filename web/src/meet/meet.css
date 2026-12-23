@@ -52,6 +52,19 @@ html.dragging .meet-bubble-edit { cursor: grabbing; }
 .meet-btn.on { background: var(--brand, #2563eb); color: #fff; }
 .meet-btn.leave { background: #dc2626; color: #fff; padding: 0 16px; }
 .meet-btn.leave:hover { background: #b91c1c; }
+.meet-split { position: relative; display: inline-flex; align-items: stretch; border-radius: 22px; }
+.meet-split > .meet-btn { border-radius: 22px 0 0 22px; padding-right: 8px; }
+/* the list opens above the whole split button, from its left edge */
+.meet-split .meet-caret-wrap { position: static; display: flex; }
+.meet-caret { display: inline-flex; align-items: center; justify-content: center; width: 24px; border: 0; border-left: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0 22px 22px 0; background: #2b3240; color: #f3f4f6; cursor: pointer; padding: 0 6px 0 4px; }
+.meet-caret:hover, .meet-caret.on { background: #374151; }
+.meet-split.off .meet-caret { background: #e5e7eb; color: #111827; border-left-color: rgba(0, 0, 0, 0.12); }
+.meet-split.off .meet-caret:hover, .meet-split.off .meet-caret.on { background: #d1d5db; }
+.meet .ck-menu.meet-dev-menu { left: 0; right: auto; min-width: 280px; max-height: min(70vh, 520px); overflow-y: auto; }
+.meet-dev-menu h5 { margin: 6px 10px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted, #6b7280); }
+.meet-dev-menu .muted { margin: 2px 12px 6px; }
+.meet-dev-check { display: inline-flex; width: 16px; flex: none; color: var(--brand, #2563eb); }
+html .meet .ck-menu .meet-dev-row .meet-dev-name { overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
 .meet-dot { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 11px; display: grid; place-items: center; padding: 0 4px; }
 .meet-lobby { max-width: 520px; margin: 24px auto; text-align: center; display: grid; gap: 10px; justify-items: center; padding: 28px; }
 .meet-lobby h2 { margin: 0; }
@@ -294,6 +307,9 @@ html .meet .ck-menu :is(button, a) { justify-content: flex-start; text-align: le
 .meet[data-look='broadcast'] .meet-btn:not(.off):not(.on):not(.leave) { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
 .meet[data-look='broadcast'] .meet-btn:not(.off):not(.on):not(.leave):hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
 .meet[data-look='broadcast'] .meet-bar .meet-end { border-radius: 22px; }
+.meet[data-look='broadcast'] .meet-split:not(.off) .meet-caret { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-left: 0; }
+.meet[data-look='broadcast'] .meet-split:not(.off) .meet-caret:hover, .meet[data-look='broadcast'] .meet-split:not(.off) .meet-caret.on { background: rgba(255, 255, 255, 0.16); }
+.meet[data-look='broadcast'] .meet-split:not(.off) > .meet-btn { border-right: 0; }
 .meet[data-look='broadcast'] .meet-chat, .meet[data-look='broadcast'] .meet-invite { background: rgba(13, 21, 51, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); }
 .meet[data-look='broadcast'] .meet-chat-form input, .meet[data-look='broadcast'] .meet-invite code { background: #060c22; }
 .meet[data-look='broadcast'] .meet-notice { background: rgba(30, 41, 82, 0.92); }

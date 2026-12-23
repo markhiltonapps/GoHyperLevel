@@ -219,4 +219,8 @@ export default {
   "Auch mit Bewegung: ein animiertes GIF oder ein kurzes Video (MP4, bis 15 MB) läuft in Schleife hinter dir.": "También con movimiento: un GIF animado o un vídeo corto (MP4, hasta 15 MB) se repite en bucle detrás de ti.",
   "Geplant – aber die Einladungen gingen nicht raus: Für dieses Unterkonto ist noch kein E-Mail-Versand eingerichtet (Einstellungen → E-Mail & SMS). Schick den Gäste-Link so lange selbst.": "Programada, pero las invitaciones no se enviaron: el envío de correo aún no está configurado para esta subcuenta (Ajustes → Correo y SMS). Mientras tanto, envía tú el enlace para invitados.",
   "Geplant – aber {n} Einladung(en) konnte der E-Mail-Anbieter nicht senden. Prüfe Einstellungen → E-Mail & SMS → Verbindung testen.": "Programada, pero el proveedor de correo no pudo enviar {n} invitación(es). Revisa Ajustes → Correo y SMS → Probar conexión.",
+  "Kamera und Hintergrund wählen": "Elegir cámara y fondo",
+  "Mikrofon und Lautsprecher wählen": "Elegir micrófono y altavoz",
+  "Kamera-Einstellungen …": "Ajustes de cámara …",
+  "Audio-Einstellungen …": "Ajustes de audio …",
 } satisfies Catalog;

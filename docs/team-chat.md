@@ -172,8 +172,8 @@ The buttons along the bottom of the meeting (on a phone they wrap into two rows)
 
 | Button | What it does |
 | --- | --- |
-| Microphone | Mute or unmute yourself. |
-| Camera | Turn your camera off or on. |
+| Microphone | Mute or unmute yourself. The small **^** (arrow) next to it opens a quick list: pick your **microphone** and **speaker** (headset, AirPods, external mic) or open **Audio settings …**. |
+| Camera | Turn your camera off or on. The small **^** next to it opens a quick list: pick your **camera**, **Background …**, the **video quality**, or **Camera settings …**. |
 | Screen (computers only) | Share your screen, a window or a browser tab. **Your camera stays on while you share:** your video sits in a round bubble in the bottom-right corner of what you share, so everyone sees your face and your screen at the same time (video and screen share together, picture-in-picture). Turn your camera off and only the screen shows. You can **move the bubble and change its size** – see [Your camera bubble](#camera-bubble). |
 | Hand | **Raise hand** – a yellow hand shows on your picture and you move to the top of the people list, so the host sees you want to speak. Tap it again to lower it. |
 | Smiley | **Reactions** – 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 float up over your picture for everyone for a few seconds. |
@@ -194,7 +194,7 @@ Everyone in the meeting – guests included – sees it in the chat right away a
 
 **Speaking:** a soft blue glow lights up around whoever is talking.
 
-**Choose a camera, microphone or speaker (headset, external webcam):** **⋯ (More) → Camera, microphone, video quality …**, pick the device. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
+**Choose a camera, microphone or speaker (headset, external webcam), step by step:** tap the small **^** (arrow) right next to the **microphone** button (microphone and speaker) or next to the **camera** button (camera, background, video quality) and pick the device from the list – the one in use has a tick. Or use **⋯ (More) → Camera, microphone, video quality …**. It switches right away, without leaving the meeting. (Choosing the speaker works in Chrome and Edge.)
 
 **Full screen:** **⋯ (More) → Full screen**; press Esc or **⋯ → Exit full screen** to go back.
 

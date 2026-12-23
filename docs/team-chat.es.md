@@ -179,8 +179,8 @@ Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
 
 | Botón | Qué hace |
 | --- | --- |
-| Micrófono | Silenciarte o activar tu micrófono. |
-| Cámara | Apagar o encender tu cámara. |
+| Micrófono | Silenciarte o activar tu micrófono. La pequeña **^** (flecha) a su lado abre una lista rápida: elige tu **micrófono** y **altavoz** (auriculares, AirPods, micrófono externo) o abre **Ajustes de audio …**. |
+| Cámara | Apagar o encender tu cámara. La pequeña **^** a su lado abre una lista rápida: elige tu **cámara**, **Fondo …**, la **calidad de vídeo** o **Ajustes de cámara …**. |
 | Pantalla (solo ordenadores) | Compartir tu pantalla, una ventana o una pestaña. **Tu cámara sigue encendida mientras compartes:** tu vídeo aparece en una burbuja redonda en la esquina inferior derecha de lo que compartes, así todos ven tu cara y tu pantalla a la vez (vídeo y pantalla compartida juntos, imagen en imagen). Si apagas la cámara, solo se ve la pantalla. Puedes **mover la burbuja y cambiar su tamaño**: consulta [Tu burbuja de cámara](#camera-bubble). |
 | Mano | **Levantar la mano**: aparece una mano amarilla en tu imagen y pasas arriba en la lista de participantes, para que el anfitrión vea que quieres hablar. Tócalo otra vez para bajarla. |
 | Carita | **Reacciones**: 👍 👏 😂 ❤️ 🎉 😮 🙌 🤔 suben sobre tu imagen unos segundos, para todos. |
@@ -201,7 +201,7 @@ Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden
 
 **Quién habla:** un suave brillo azul se ilumina alrededor de quien está hablando.
 
-**Elegir cámara, micrófono o altavoz (auriculares, webcam externa):** **⋯ (Más) → Cámara, micrófono, calidad de vídeo …** y elige el dispositivo. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
+**Elegir cámara, micrófono o altavoz (auriculares, webcam externa), paso a paso:** toca la pequeña **^** (flecha) junto al botón del **micrófono** (micrófono y altavoz) o junto al botón de la **cámara** (cámara, fondo, calidad de vídeo) y elige el dispositivo en la lista; el que está en uso lleva una marca. O usa **⋯ (Más) → Cámara, micrófono, calidad de vídeo …**. Cambia al momento, sin salir de la reunión. (Elegir el altavoz funciona en Chrome y Edge.)
 
 **Pantalla completa:** **⋯ (Más) → Pantalla completa**; pulsa Esc o **⋯ → Salir de pantalla completa** para volver.
 
