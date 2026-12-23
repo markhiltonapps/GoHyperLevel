@@ -366,3 +366,10 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
   .tc-panel { width: 100%; border-left: 0; }
   .tc-tools { right: 4px; }
 }
+
+/* Meeting card in the Team-Chat (ChatParts.tsx MeetingCard) */
+.tc-meet { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); max-width: 440px; margin-top: 2px; }
+.tc-meet .ck-grow { display: grid; }
+.tc-meet-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--soft, rgba(0, 0, 0, 0.05)); color: var(--muted); }
+.tc-meet.live .tc-meet-icon { background: color-mix(in srgb, #16a34a 16%, transparent); color: #16a34a; }
+@media (max-width: 760px) { .tc-meet-label { display: none; } }

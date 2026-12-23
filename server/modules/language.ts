@@ -1,3 +1,4 @@
+import { installContentLang } from '../i18n/content-lang.js';
 import type { Module } from '../core/app.js';
 import { bad } from '../core/http.js';
 import { registerDefaultNames } from '../i18n/default-names.js';
@@ -20,7 +21,7 @@ const DEFAULT: UiLocale = 'de';
 const isUiLocale = (v: unknown): v is UiLocale => typeof v === 'string' && (UI_LOCALES as readonly string[]).includes(v);
 
 /** `en-US,en;q=0.9,de;q=0.8` → the supported language with the highest weight (ties: order of the header); German when none. */
-export function pickLocale(header: string | string[] | undefined): UiLocale {
+export function pickLocale(header: string | string[] | undefined, fallback: UiLocale = DEFAULT): UiLocale {
   const raw = (Array.isArray(header) ? header.join(',') : (header ?? '')).slice(0, 1000);
   const ranked = raw
     .split(',')
@@ -32,7 +33,7 @@ export function pickLocale(header: string | string[] | undefined): UiLocale {
     .filter((x) => x.base && x.q > 0)
     .sort((a, b) => b.q - a.q || a.i - b.i);
   const hit = ranked.find((x) => isUiLocale(x.base));
-  return hit ? (hit.base as UiLocale) : DEFAULT;
+  return hit ? (hit.base as UiLocale) : fallback;
 }
 
 export const languageModule: Module = {
@@ -50,7 +51,8 @@ export const languageModule: Module = {
     // /api/me answers with the saved language, so the app starts in it without another request.
     app.services.meFields = [...(app.services.meFields ?? []), (user: { id: string }) => ({ lang: saved(user.id) })];
 
-    router.get('/api/language', 'public', (ctx) => ({ lang: pickLocale(ctx.req.headers['accept-language']), locales: UI_LOCALES }));
+    // no usable Accept-Language: the install's content language (PGHL_CONTENT_LANGUAGE), else the default
+    router.get('/api/language', 'public', (ctx) => ({ lang: pickLocale(ctx.req.headers['accept-language'], (installContentLang() as UiLocale | null) ?? DEFAULT), locales: UI_LOCALES }));
 
     router.get('/api/me/language', 'user', (ctx) => ({ lang: saved(ctx.user!.id), auto: pickLocale(ctx.req.headers['accept-language']), locales: UI_LOCALES }));
 

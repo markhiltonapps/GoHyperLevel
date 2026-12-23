@@ -21,6 +21,7 @@ Alle Variablen sind optional außer `PGHL_BASE_URL`; vieles lässt sich auch in 
 | `PGHL_BEHIND_PROXY=1` | Auf `0.0.0.0` lauschen und `X-Forwarded-For` vertrauen (hinter Traefik/Caddy) |
 | `PGHL_PROXY_HOPS` | Wie viele Proxys `X-Forwarded-For` ergänzen (Standard 1; 2 z. B. mit Cloudflare vor Traefik). Die Besucher-Adresse ist der Eintrag, den der eigene Proxy angehängt hat – nie ein vom Browser mitgeschickter |
 | `PGHL_CURRENCY` | Währung für Geldbeträge (ISO-Code wie `USD`, `EUR`, `GBP`); Standard USD bei `PGHL_CONTENT_LANGUAGE=en`, sonst EUR. Jeder Sub-Account kann unter *Einstellungen → Firma → Währung* seine eigene wählen |
+| `PGHL_MEET_ICE_SERVERS` | STUN/TURN-Server für die Besprechungen im Team-Chat, als JSON-Liste von WebRTC-ICE-Servern (`[{"urls":"turn:…","username":"…","credential":"…"}]`). Ohne: ein öffentlicher STUN-Server, das reicht in den meisten Netzen; strenge Firmennetze brauchen einen TURN-Server ([Team-Chat](team-chat.md#meetings)) |
 | `PGHL_SITES_URL` | Optionale zweite Adresse nur für Websites – Seiten ohne eigene Domain laufen dort ohne Sandbox und ohne Anmeldung (siehe [docs/livechat-voice.md](livechat-voice.md#websites-only-address-pghl_sites_url)) |
 | `PGHL_TICK_MS` | Takt für Wartezeiten, Erinnerungen, geplante Kampagnen und Abgleiche (Standard 15000; `0` = aus) |
 | `PGHL_VERSION`, `PGHL_BUILD` | Nur für Image-Bauer: Version, die Fehlermeldungen in der Diagnose nennen (Standard: `version` aus `package.json`), und eine Build-Kennung, die als `+<build>` angehängt wird ([docs/bug-reports.de.md](bug-reports.de.md)) |

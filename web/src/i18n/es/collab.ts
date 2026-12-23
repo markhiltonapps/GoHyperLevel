@@ -492,4 +492,10 @@ export default {
   'Canvas-Boards': 'Tableros de canvas',
   Dokumente: 'Documentos',
   'Wiki-Seiten': 'Páginas del wiki',
+  "Besprechung": "Reunión",
+  "Besprechung mit Video starten": "Iniciar una videollamada",
+  "Beitreten": "Unirse",
+  "Läuft gerade": "En curso",
+  "Läuft · {n} Personen drin": {"one": "En curso · {n} persona dentro", "other": "En curso · {n} personas dentro"},
+  "Beendet · {n} Minuten": {"one": "Terminada · {n} minuto", "other": "Terminada · {n} minutos"},
 } satisfies Catalog;

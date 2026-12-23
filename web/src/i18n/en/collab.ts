@@ -492,4 +492,10 @@ export default {
   'Canvas-Boards': 'Canvas boards',
   Dokumente: 'Documents',
   'Wiki-Seiten': 'Wiki pages',
+  "Besprechung": "Meeting",
+  "Besprechung mit Video starten": "Start a video meeting",
+  "Beitreten": "Join",
+  "Läuft gerade": "Live now",
+  "Läuft · {n} Personen drin": {"one": "Live · {n} person in it", "other": "Live · {n} people in it"},
+  "Beendet · {n} Minuten": {"one": "Ended · {n} minute", "other": "Ended · {n} minutes"},
 } satisfies Catalog;

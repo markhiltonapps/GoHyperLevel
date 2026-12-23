@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Bell, BellOff, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Bell, BellOff, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, Users, Video } from 'lucide-react';
 import './collab.css';
 import { api, currentLocation } from '../api';
-import { Empty, Spinner, navigate, toast, toastError, useLoad } from '../ui';
+import { Empty, Spinner, act, navigate, toast, toastError, useLoad } from '../ui';
 import { useSession } from '../session';
 import { Avatar, Menu, dayLabel, replaceRoute, useCardStore, type CardStore } from './CollabKit';
 import { Composer, MessageView, upsertMsg, type Chan, type Me, type Msg } from './ChatParts';
@@ -589,6 +589,20 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
             </span>
           )}
         </div>
+        {ch.can.post && ch.joined && !ch.archived && (
+          <button
+            className="btn secondary small"
+            data-tour="chat-meet"
+            title={t('Besprechung mit Video starten')}
+            aria-label={t('Besprechung mit Video starten')}
+            onClick={async () => {
+              const r = await act(() => api.post<{ id: string }>(`/api/team-chat/channels/${ch.id}/meetings`, {}));
+              if (r) navigate(`team-chat/meet/${r.id}`);
+            }}
+          >
+            <Video size={15} /> <span className="tc-meet-label">{t('Besprechung')}</span>
+          </button>
+        )}
         <button className="btn secondary small" onClick={() => setPanel(panel?.kind === 'pins' ? null : { kind: 'pins' })} title={t('Angepinnte Nachrichten')} aria-label={t('Angepinnte Nachrichten')} aria-pressed={panel?.kind === 'pins'} data-tour="chat-pins">
           <Pin size={15} />
         </button>

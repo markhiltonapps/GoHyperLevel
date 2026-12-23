@@ -372,7 +372,7 @@ function bodyLimit(app: App, method: string, path: string, auth: string, req: In
 }
 
 /** Baseline for every response; pages add their own CSP (funnels: sandbox, portals: strict). */
-const PERMISSIONS_POLICY = 'camera=(), geolocation=(), microphone=(self), payment=(self), usb=(), browsing-topics=()';
+const PERMISSIONS_POLICY = 'camera=(self), geolocation=(), microphone=(self), payment=(self), usb=(), browsing-topics=()';
 
 /**
  * The visitor's address. Behind a proxy the *rightmost* X-Forwarded-For entries are the ones our proxies added

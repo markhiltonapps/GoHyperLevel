@@ -22,6 +22,7 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | `PGHL_BEHIND_PROXY=1` | Listen on `0.0.0.0` and trust `X-Forwarded-For` (behind Traefik/Caddy) |
 | `PGHL_PROXY_HOPS` | How many proxies append to `X-Forwarded-For` (default 1; e.g. 2 with Cloudflare in front of Traefik). The visitor's address is the entry your own proxy appended – never one the browser sent |
 | `PGHL_CURRENCY` | Currency for money values (ISO code such as `USD`, `EUR`, `GBP`); default USD when `PGHL_CONTENT_LANGUAGE=en`, else EUR. Each sub-account can choose its own under *Settings → Company → Currency* |
+| `PGHL_MEET_ICE_SERVERS` | STUN/TURN servers for the Team-Chat meetings, as a JSON list of WebRTC ICE servers (`[{"urls":"turn:…","username":"…","credential":"…"}]`). Unset: a public STUN server, which works on most networks; strict company networks need a TURN server ([Team chat](team-chat.md#meetings)) |
 | `PGHL_SITES_URL` | Optional second address for websites only – sites without their own domain live there, unsandboxed, with no logins (see [docs/livechat-voice.md](livechat-voice.md#websites-only-address-pghl_sites_url)) |
 | `PGHL_TICK_MS` | Clock for waits, reminders, scheduled campaigns and syncs (default 15000; `0` = off) |
 | `PGHL_VERSION`, `PGHL_BUILD` | For image builders only: the version that error reports name (default: `version` from `package.json`), and a build id appended as `+<build>` ([docs/bug-reports.md](bug-reports.md)) |

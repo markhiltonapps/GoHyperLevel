@@ -122,6 +122,7 @@ const { Library } = lazyPages(() => import('./pages/Library'), 'Library');
 // Visibility: one score for how easily the business is found, with the Google Maps rank grid (docs/visibility.md).
 const { Visibility } = lazyPages(() => import('./pages/Visibility'), 'Visibility');
 const { TeamChat } = lazyPages(() => import('./pages/TeamChat'), 'TeamChat');
+const { MeetingRoom, GuestMeeting } = lazyPages(() => import('./meet/MeetingRoom'), 'MeetingRoom', 'GuestMeeting');
 // Live-Zusammenarbeit überall: who is on which page, "saved here", cursors – a chunk of its own (docs/collaboration.md).
 const { PresenceBar, PresenceLayer } = lazyPages(() => import('./presence/Presence'), 'PresenceBar', 'PresenceLayer');
 import { DemoBanner } from './demo';
@@ -414,7 +415,7 @@ function Page({ route, session }: { route: string[]; session: Session }) {
     case 'visibility':
       return <Visibility tab={id} />;
     case 'team-chat':
-      return <TeamChat id={id} />;
+      return id === 'meet' && route[2] ? <MeetingRoom id={route[2]} /> : <TeamChat id={id} />;
     case 'apps':
       return <AppsHub tab={id} />;
     case 'umzug':
@@ -595,6 +596,12 @@ function App() {
   }, []);
 
   if (state.loading) return <StartSpinner />;
+  // A meeting guest (shared link from the Team-Chat) needs no login (after loading: the visitor's language is set by then).
+  if (route[0] === 'join' && route[1]) return (
+    <PageSuspense>
+      <GuestMeeting token={route[1]} />
+    </PageSuspense>
+  );
   // The MCP OAuth consent screen (ChatGPT, Claude.ai, Codex …) lives outside the app shell.
   const consent = route[0] === 'oauth-consent';
   if (!state.session) return <LoginPage needsSetup={!!state.needsSetup} onDone={load} branding={branding} hint={consent ? t('Melde dich an, um eine KI-App mit deinem Konto zu verbinden.') : undefined} />;

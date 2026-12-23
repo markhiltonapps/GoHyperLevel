@@ -4939,6 +4939,21 @@ export const ERRORS_EN: Record<string, string> = {
   "Zu viele Ordner.": "Too many folders.",
   "Einen Ordner mit diesem Namen gibt es schon.": "A folder with this name already exists.",
   "keys fehlt.": "keys is missing.",
+  "Besprechung nicht gefunden.": "Meeting not found.",
+  "Diese Besprechung ist schon beendet.": "This meeting has already ended.",
+  "Das darf nur, wer die Besprechung gestartet hat.": "Only the person who started the meeting can do that.",
+  "Diesen Link gibt es nicht (mehr).": "This link does not exist (any more).",
+  "Bitte gib deinen Namen ein.": "Please enter your name.",
+  "Die Besprechung ist voll.": "The meeting is full.",
+  "Gerade zu viele Anfragen – bitte gleich noch einmal.": "Too many requests right now – please try again in a moment.",
+  "Nur mit Login.": "Only when signed in.",
+  "Diese Aufgabe läuft gerade schon.": "This job is already running.",
+  "Aufgabe nicht gefunden.": "Job not found.",
+  "Bitte gib der Aufgabe einen Namen.": "Please give the job a name.",
+  "Bitte schreib, was der Assistent tun soll.": "Please write what the assistant should do.",
+  "Ungültiger Wert für deliver": "Invalid value for deliver",
+  "Bitte wähle einen Bot.": "Please choose a bot.",
+  "Höchstens 25 geplante Aufgaben.": "At most 25 scheduled jobs.",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

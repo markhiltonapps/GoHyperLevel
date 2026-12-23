@@ -75,6 +75,15 @@ subcuenta y un modelo de texto (*Configuración → Agente de IA*, *Proveedor de
 inmediato con ese motivo.
 
 <a id="notifications"></a>
+## Reuniones
+
+Inicia una videollamada desde cualquier canal o mensaje directo con el botón **Reunión** en la parte superior de la conversación. La reunión aparece en la conversación como una tarjeta con un botón **Unirse**, y los miembros reciben la notificación habitual. Puede unirse cualquiera que pueda leer la conversación; la tarjeta muestra cuántas personas hay dentro y, al terminar, cuánto duró.
+
+- **En la sala:** cámara, micrófono y compartir pantalla (en ordenadores), un chat lateral (lo ven todos en la reunión, no se guarda) y *Salir*. El navegador pide la cámara y el micrófono la primera vez; sin ellos puedes ver y escribir igualmente.
+- **Invitados:** quien inició la reunión (o el propietario del canal) puede crear un **enlace de invitado** con el botón de enlace. Clientes o socios lo abren, escriben su nombre y se unen sin cuenta. Al desactivar el enlace, los invitados salen de la sala y el enlace deja de funcionar; al activarlo de nuevo se crea uno nuevo.
+- **Terminar:** *Terminar para todos* cierra la sala para todos. Una sala vacía termina sola a los 10 minutos, y cualquier sala a las 8 horas.
+- **Tamaño y red:** hasta 8 personas. El vídeo va directamente entre los navegadores (WebRTC) y nunca se graba ni se guarda; el servidor solo presenta los navegadores entre sí. Funciona en la mayoría de redes; algunas redes de empresa estrictas necesitan un servidor TURN (ver abajo).
+
 ## Notificaciones
 
 | Dónde | Cuándo |

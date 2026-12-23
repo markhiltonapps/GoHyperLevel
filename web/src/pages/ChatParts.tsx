@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { AtSign, Blocks, Check, CornerDownRight, FileText, Link2, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Send, Smile, SmilePlus, StickyNote, Trash2, X } from 'lucide-react';
+import { AtSign, Blocks, Check, CornerDownRight, FileText, Link2, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Send, Smile, SmilePlus, StickyNote, Trash2, Video, X } from 'lucide-react';
 import './collab.css';
 import { ApiError, api, dt } from '../api';
-import { confirmAsk, toast, toastError } from '../ui';
+import { confirmAsk, navigate, toast, toastError } from '../ui';
 import { can, useSession } from '../session';
 import { AutoTextarea, Avatar, EmbedCardView, EmojiMenu, Menu, Prose, RecordPicker, readAsDataUrl, refMarkdown, sizeLabel, timeOf, withLocation, type CardStore, type Person, type SlashItem } from './CollabKit';
 import { getLocale, useT } from '../i18n';
@@ -77,6 +77,31 @@ export function upsertMsg(list: Msg[], m: Msg): Msg[] {
 const touchOnly = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
 
 // --- one message ------------------------------------------------------------------------------------------------------------------
+
+/** A meeting started in this conversation (meet/MeetingRoom.tsx): join while it runs, its length once it is over. */
+function MeetingCard({ meeting }: { meeting: { id: string; title: string; ended_at: string | null; duration_sec?: number; people?: number } }) {
+  const t = useT('collab');
+  const live = !meeting.ended_at;
+  const mins = Math.max(1, Math.round((meeting.duration_sec ?? 0) / 60));
+  return (
+    <div className={`tc-meet${live ? ' live' : ''}`}>
+      <span className="tc-meet-icon">
+        <Video size={18} />
+      </span>
+      <span className="ck-grow">
+        <b>{meeting.title}</b>
+        <span className="muted small">
+          {live ? (meeting.people ? t.plural(meeting.people, { one: 'Läuft · {n} Person drin', other: 'Läuft · {n} Personen drin' }) : t('Läuft gerade')) : t.plural(mins, { one: 'Beendet · {n} Minute', other: 'Beendet · {n} Minuten' })}
+        </span>
+      </span>
+      {live && (
+        <button className="btn small" onClick={() => navigate(`team-chat/meet/${meeting.id}`)}>
+          {t('Beitreten')}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChange, onThread, onNote, mode = 'feed' }: { m: Msg; cont: boolean; ch: Chan; me: Me; store: CardStore; selected?: boolean; onSelect?: () => void; onChange: (m: Msg) => void; onThread?: (m: Msg) => void; onNote?: (m: Msg) => void; mode?: 'feed' | 'thread' | 'pins' }) {
   const t = useT('collab');
@@ -247,6 +272,8 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
                   </div>
                 )}
               </div>
+            ) : m.meta?.meeting ? (
+              <MeetingCard meeting={m.meta.meeting} />
             ) : (
               m.html && <Prose html={m.html} store={store} chat />
             )}

@@ -4899,6 +4899,21 @@ export const ERRORS_ES: Record<string, string> = {
   "Zu viele Ordner.": "Demasiadas carpetas.",
   "Einen Ordner mit diesem Namen gibt es schon.": "Ya existe una carpeta con este nombre.",
   "keys fehlt.": "Falta keys.",
+  "Besprechung nicht gefunden.": "Reunión no encontrada.",
+  "Diese Besprechung ist schon beendet.": "Esta reunión ya ha terminado.",
+  "Das darf nur, wer die Besprechung gestartet hat.": "Solo puede hacerlo quien inició la reunión.",
+  "Diesen Link gibt es nicht (mehr).": "Este enlace no existe (ya).",
+  "Bitte gib deinen Namen ein.": "Escribe tu nombre.",
+  "Die Besprechung ist voll.": "La reunión está llena.",
+  "Gerade zu viele Anfragen – bitte gleich noch einmal.": "Demasiadas solicitudes ahora mismo – inténtalo de nuevo en un momento.",
+  "Nur mit Login.": "Solo con sesión iniciada.",
+  "Diese Aufgabe läuft gerade schon.": "Esta tarea ya está en marcha.",
+  "Aufgabe nicht gefunden.": "Tarea no encontrada.",
+  "Bitte gib der Aufgabe einen Namen.": "Ponle un nombre a la tarea.",
+  "Bitte schreib, was der Assistent tun soll.": "Escribe qué debe hacer el asistente.",
+  "Ungültiger Wert für deliver": "Valor no válido para deliver",
+  "Bitte wähle einen Bot.": "Elige un bot.",
+  "Höchstens 25 geplante Aufgaben.": "Como máximo 25 tareas programadas.",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

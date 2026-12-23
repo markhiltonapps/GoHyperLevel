@@ -371,7 +371,7 @@ describe('transport, headers and request limits', () => {
     expect(r.headers.get('strict-transport-security')).toMatch(/max-age=31536000/);
     expect(r.headers.get('x-content-type-options')).toBe('nosniff');
     expect(r.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
-    expect(r.headers.get('permissions-policy')).toMatch(/camera=\(\)/);
+    expect(r.headers.get('permissions-policy')).toMatch(/camera=\(self\)/);
     const shell = await fetch(`${h.base}/app/contacts`);
     expect(shell.headers.get('content-security-policy')).toMatch(/frame-ancestors 'none'/);
     expect(shell.headers.get('content-security-policy')).toMatch(/script-src 'self';/);

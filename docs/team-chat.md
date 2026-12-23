@@ -67,6 +67,15 @@ Commands run with the caller's own rights through the normal routes, so they app
 everything else. The agent needs the NeatoOS Agent to be switched on for the sub-account and a text model
 (*Einstellungen → KI-Agent*, *KI-Anbieter*); otherwise the command answers with that reason immediately.
 
+## Meetings
+
+Start a video meeting from any channel or direct message with the **Meeting** button at the top of the conversation. The meeting appears in the conversation as a card with a **Join** button, and members get the usual notification. Everyone who can read the conversation can join; the card shows how many people are in, and how long the meeting lasted once it is over.
+
+- **In the room:** camera, microphone and screen sharing (on computers), a chat on the side (seen by everyone in the meeting, not saved), and *Leave*. Your browser asks for the camera and microphone the first time; without them you can still watch and type.
+- **Guests:** whoever started the meeting (or the channel's owner) can create a **guest link** with the link button. Customers or partners open it, type their name and join, with no login. Switching the link off removes guests from the room, and a link that was switched off stops working; switching it on again makes a new one.
+- **Ending:** *End for everyone* closes the room for all. A room nobody is in ends by itself after 10 minutes, and any room after 8 hours.
+- **Size and network:** up to 8 people. Video goes directly between the browsers (WebRTC) and is never recorded or stored; the server only introduces the browsers to each other. That works on most networks; some strict company networks need a TURN relay server (see below).
+
 ## Notifications
 
 | Where | When |
@@ -105,6 +114,7 @@ Deleting a channel removes its messages and files for good.
   stream is blocked, the chat still works – messages appear after you send or reload – but not live.
 * Files are stored under `data/teamchat-files` (random names, served only through the authenticated route with
   `nosniff` and a locked-down content-security-policy); the backup covers the folder. The demo mode empties it on reset.
+* **Meetings:** the browsers connect to each other with WebRTC; `/ws/meet` (WebSocket) only carries the connection offers and the side chat, so the reverse proxy must pass WebSocket upgrades for it. They use a public STUN server by default. For networks that block direct connections, set `PGHL_MEET_ICE_SERVERS` to a JSON list of your own STUN/TURN servers, e.g. `[{"urls":"turn:turn.example.com:3478","username":"…","credential":"…"}]` (a TURN service relays the video and has its own costs).
 * **Rate limit:** 20 messages per person per 10 seconds; messages up to 8,000 characters.
 * **Search** is SQLite FTS5 with a `LIKE` fallback, joined against the message table so that sub-account and
   access rules always apply.
