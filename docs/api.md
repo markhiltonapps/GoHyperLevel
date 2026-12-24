@@ -474,8 +474,8 @@ Details, limits and tests: [docs/ios-web-app.md](ios-web-app.md).
 
 | Area | Routes |
 | --- | --- |
-| Manifest (no login) | `GET /manifest.webmanifest` – name, colour and icons of the white label (a client's own domain gets the client's branding); `display: standalone`, `scope` and `start_url` `/app`, `orientation: any` |
-| Touch icons and launch images (no login) | `GET /pwa/icon/<icon-120\|152\|167\|180\|192\|512\|1024\|maskable-512>.png` (the white label's colour and logo; the shipped NeatoOS icon without branding), `GET /pwa/splash/<width>x<height>-<light\|dark>.png` (only the pixel sizes of `server/services/pwa-devices.ts`, else 404) |
+| Manifest (no login) | `GET /manifest.webmanifest` – name, color and icons of the white label (a client's own domain gets the client's branding); `display: standalone`, `scope` and `start_url` `/app`, `orientation: any` |
+| Touch icons and launch images (no login) | `GET /pwa/icon/<icon-120\|152\|167\|180\|192\|512\|1024\|maskable-512>.png` (the white label's color and logo; the shipped NeatoOS icon without branding), `GET /pwa/splash/<width>x<height>-<light\|dark>.png` (only the pixel sizes of `server/services/pwa-devices.ts`, else 404) |
 | Badge | `GET /api/app-badge` → `{unread, total, here}`: unread messages in every sub-account the login may see (`total`, capped at 999 – the icon; 0 without the area *Conversations*) and in the one named by `x-location-id` (`here` – the bottom bar); push payloads carry `total` as `badge` |
 
 ## Community

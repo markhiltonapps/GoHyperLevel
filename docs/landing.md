@@ -46,7 +46,7 @@ The home page leads with the agentic side, in this order:
    integrations catalogue or a file and a word in it – `tests/landing.test.ts` checks every one against the running app).
    No vendor the page compares against (competitors.json, replaces.json) and no AI lab's mark – Claude, OpenAI and Gemini are
    plain words; Zoom, DATEV, Outlook, Microsoft Teams, Mollie and Norman too. Marks from simple-icons 13.21.0 (CC0), inline
-   SVG in one hidden sprite, monochrome in the hero's muted ink, the brand colour on the icon on hover (where it keeps 3:1
+   SVG in one hidden sprite, monochrome in the hero's muted ink, the brand color on the icon on hover (where it keeps 3:1
    on the ink). CSS only: the list twice in a row slides by its own width, hover or keyboard focus (the row is a focusable
    region) pauses it, edges fade out, `prefers-reduced-motion` shows a still, wrapped grid; the copy of the list is
    `aria-hidden`. Under it: "Logos are trademarks of their owners and show available integrations."
@@ -193,7 +193,7 @@ MCP row says that other vendors have MCP servers too.
 `npm run landing:assets` (after `npm run build`) seeds a fictional demo, sets the product name to NeatoOS, takes
 the four hero screens at 1440×900 (`shot-workflow|inbox|funnel|pipeline.webp`) plus `shot-jarvis.webp` (focus mode with
 the assistant's briefing, first in the hero), `shot-academy.webp` (the Academy with a running tour – in German, like its tours),
-`shot-themes.webp` (four looks side by side: standard, dark with duotone icons, area colours, a white-label logo) and
+`shot-themes.webp` (four looks side by side: standard, dark with duotone icons, area colors, a white-label logo) and
 `shot-xr.webp` (a board in the 3D preview), converts them to WebP in Chromium (each well under 250 KB), renders the social
 cards `og-en.png` and `og-de.png` (1200×630, the page's own font, the NeatoOS mark and the tagline) plus
 `og-waitlist-en.png` and `og-waitlist-de.png` for the cloud waitlist mode ("Cloud bald verfügbar", no cloud price), and
@@ -207,7 +207,7 @@ the rotating words) and Geist for text; Inter Tight is still shipped for the soc
 
 The page is light: warm paper, a floating white header with a black pill button, pill buttons, the alternating sections as one
 big soft panel each. The look is a layer (`server/services/landing-theme.ts`) over the base CSS in `landing-page.ts`; the
-formerly dark boxes become light by re-scoping the colour variables inside them.
+formerly dark boxes become light by re-scoping the color variables inside them.
 
 Under the hero text stands a crowd (`server/services/landing-crowd.ts`): 41 people in three rows drawn from 20 Open Peeps
 (CC0) in `web/public/landing/peeps/`, light grey, with the NeatoOS mark above them. The page script picks a person near
@@ -228,7 +228,7 @@ product keeps.
   it is left out when GitHub does not answer – or in demo mode, where nothing may leave the server.
 - Semantic HTML (one `<main>`, skip link, headings in order, labelled form controls, table headers), WCAG AA contrast,
   works from 360 px wide. `tests/landing.test.ts` runs the BFSG check of the website builder (`services/site-a11y.ts`) on
-  the rendered pages and checks the colour pairs, the CSP hash, the shared-link result and that the inline script computes
+  the rendered pages and checks the color pairs, the CSP hash, the shared-link result and that the inline script computes
   the same numbers as the server.
 
 ## For developers

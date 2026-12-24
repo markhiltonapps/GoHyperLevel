@@ -330,7 +330,7 @@ Channels, telephony, Stripe, integrations catalogue, Zapier/Make/n8n, HubSpot im
 13. **Supabase mirror** – Mirrors data into a Supabase database for other projects. Not used? Just leave it off.
 14. **App for your phone** *(Settings → My account)* – The Android app brings the inbox, tasks, figures and widgets to your phone (QR code under “Get the app”, paired phones under “Devices (app)” – sign out unknown ones). On iPhone and iPad, NeatoOS runs as a web app from the home screen, with notifications and a badge on the icon.
 15. **SaaS mode** *(Agency → SaaS)* – Sells NeatoOS to customers as a subscription – with the agency's own Stripe. Check the running customer subscriptions.
-16. **White label** *(Agency → White label)* – Name, logo, colour, login texts and **Support email** – you should change these to yourself when you take over.
+16. **White label** *(Agency → White label)* – Name, logo, color, login texts and **Support email** – you should change these to yourself when you take over.
 17. **Domains** *(Agency → Domains)* – All domains with their status. The domains themselves are held at the domain registrar – put the expiry dates in your calendar!
 18. **Snapshots** *(Agency → Snapshots)* – Starter packs for new clients. Export your most important snapshots once as a file – that also backs up your templates.
 
@@ -409,7 +409,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 
 ### Course: Run your company
 
-- **Company setup: branding, team, permissions, tax details** (6 steps, about 15 min.) – Company details, logo and colours, tax and invoice details, your team with the right permissions – the foundation for everything else.
+- **Company setup: branding, team, permissions, tax details** (6 steps, about 15 min.) – Company details, logo and colors, tax and invoice details, your team with the right permissions – the foundation for everything else.
 - **Sales: pipeline, lead scoring, sequences, quotes** (6 steps, about 15 min.) – From prospect to customer: a pipeline that fits your sales process, lead scoring, personal sequences and quotes with signature.
 - **Marketing: funnels, forms, e-mail, social, attribution** (6 steps, about 15 min.) – Landing page and waitlist, forms with double opt-in, newsletter, social planner and the question of which channel really brings customers.
 - **Customer service: inbox, helpdesk, SLAs, knowledge base** (6 steps, about 15 min.) – All channels in one inbox, tickets with SLAs, a knowledge base that answers questions before they are asked.
@@ -469,7 +469,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 ### Websites, courses & community
 
 - **Building funnels & websites** (13 steps, about 8 min.) – Landing pages and whole websites from blocks – with live preview, SEO and your own domain.
-- **Website builder: templates, sections & design** (9 steps, about 9 min.) – Start from one of 23 templates, drag in sections with columns, fine-tune for phone and tablet, set colours and the header once for the whole website.
+- **Website builder: templates, sections & design** (9 steps, about 9 min.) – Start from one of 23 templates, drag in sections with columns, fine-tune for phone and tablet, set colors and the header once for the whole website.
 - **Collections, redirects, accessibility & statistics** (9 steps, about 8 min.) – Keep the team, projects or products as a collection, redirect old addresses, check the page for accessibility and see for each step where visitors drop off.
 - **Writing the blog** (6 steps, about 5 min.) – Posts in Markdown with a cover image – draft, scheduled or published, with RSS and sitemap.
 - **A/B tests** (5 steps, about 5 min.) – Test two versions of a page against each other – with a goal, a split and the winner in one click.
@@ -529,7 +529,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Connecting a mailbox: Gmail & Outlook** (12 steps, about 5 min.) – Connect Gmail or Outlook directly: e-mails in the inbox, reply from NeatoOS in the same thread, archive, labels, drafts and scheduled sending.
 - **Spatial mode and XR: working with gaze, pinch and headset** (9 steps, about 5 min.) – Large targets for Vision Pro, Quest and Android XR, four pages side by side on the headset's giant screen – and boards as floating panels in the room.
 - **Securing your account** (6 steps, about 4 min.) – Password, two-factor sign-in, signed-in devices and light/dark.
-- **Customising the look** (12 steps, about 5 min.) – Theme, accent colour, area colours, narrow sidebar, icon pack and which areas appear in the menu.
+- **Customising the look** (12 steps, about 5 min.) – Theme, accent color, area colors, narrow sidebar, icon pack and which areas appear in the menu.
 - **App & push notifications** (5 steps, about 3 min.) – Install NeatoOS as an app and get push notifications for messages, website outages, tasks and payments.
 - **Settings: the basics** (11 steps, about 7 min.) – Company details, e-mail and SMS sending, invoice details, custom fields & tags, API.
 - **Consent & legal** (11 steps, about 8 min.) – Collect consent with proof, cookie banner, legal texts and an order page under German law – as a draft, not as legal advice.
@@ -558,7 +558,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Clients & snapshots** (5 steps, about 4 min., agency) – New clients in seconds: a sub-account from a starter pack, client login, your own branding.
 - **SaaS mode** (5 steps, about 5 min., agency) – Sell sub-accounts as a subscription: plans, sign-up page, limits, payments via the agency's Stripe.
 - **Cloud operations** (12 steps, about 7 min., agency) – Running the hosted version: key figures, customers, prices, fair use, failed payments, Stripe and legal texts.
-- **White label & domains** (7 steps, about 5 min., agency) – Your own name, logo, colour and app domain – and domains for client websites.
+- **White label & domains** (7 steps, about 5 min., agency) – Your own name, logo, color and app domain – and domains for client websites.
 - **Sign-in: SSO, passkeys & rules** (7 steps, about 6 min., agency) – How the team and clients sign in: Google, Microsoft, GitHub, Apple, your own SSO provider, passkeys, e-mail link – with rules for new accounts and 2FA.
 - **Integrations: OAuth, mailboxes, Postiz** (5 steps, about 5 min., agency) – Google/Microsoft apps for calendars & the Google profile, IMAP mailbox sync and the Social Planner.
 - **Todoist sync** (5 steps, about 3 min., agency) – Sync the tasks of all projects with your Todoist in both directions.

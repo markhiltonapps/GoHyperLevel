@@ -103,7 +103,7 @@ export default {
 
   // sticky notes
   'Ziehen zum Verschieben': 'Drag to move',
-  'Farbe: {color} – wechseln zu {next}': 'Colour: {color} – switch to {next}',
+  'Farbe: {color} – wechseln zu {next}': 'Color: {color} – switch to {next}',
   Gelb: 'Yellow',
   Blau: 'Blue',
   Grün: 'Green',

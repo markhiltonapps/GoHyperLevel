@@ -446,7 +446,7 @@ export default {
   // PmSettings.tsx – project settings, statuses, sections, fields, automations, templates, rates
   Allgemein: 'General',
   Verantwortlich: 'Owner',
-  Projektfarbe: 'Project colour',
+  Projektfarbe: 'Project color',
   'Stundensatz (€)': 'Hourly rate (€)',
   'Gilt für Zeiten dieses Projekts, wenn keine Person einen eigenen Satz hat': 'Applies to time in this project when no person has a rate of their own',
   'Ziel-Termin': 'Target date',
@@ -460,7 +460,7 @@ export default {
   'Niemand sieht das Projekt, solange kein Kontakt, keine Firma und kein Deal verknüpft ist.': 'Nobody sees the project as long as no contact, company or deal is linked.',
   'Jedes Projekt hat eigene Status – die Spalten im Board. Die Kategorie sagt, ob eine Aufgabe als offen, in Arbeit oder erledigt zählt.':
     'Each project has its own statuses – the columns of the board. The category says whether a task counts as open, in progress or done.',
-  'Farbe von {name}': 'Colour of {name}',
+  'Farbe von {name}': 'Color of {name}',
   'Name des Status': 'Status name',
   'Kategorie von {name}': 'Category of {name}',
   'Nach oben': 'Move up',

@@ -3,7 +3,7 @@ import { alpha, deriveAccent, ensureContrast, isHex, mix } from './color';
 import { DEPTS, deptColors } from './depts';
 import { THEMES, themeById, type ModeTokens } from './themes';
 import { spatialVars } from '../xr/tokens';
-import { CALM_CANVAS, GLASS_ALPHA, STYLE_DEFAULTS, backdropTint, glassTint, imageVeil, over, styleVars, type StyleInput } from './look';
+import { CALM_CANVAS, GLASS_ALPHA, STYLE_DEFAULTS, backdropOf, backdropTint, glassTint, imageVeil, over, styleVars, type StyleInput } from './look';
 
 /**
  * Turns a theme, an accent and a department palette into CSS custom properties. The generated
@@ -107,7 +107,7 @@ export function buildVars(look: LookInput, dark: boolean): Record<string, string
   // How much colour the background gradients may carry (look.ts): readable muted text on the strongest spot. Glass over a
   // gradient or aurora carries more – its secondary text moves towards the text colour until it reads on every spot again.
   const tints = [a.brand, colors.ai?.base ?? a.brand, colors.inbox?.base ?? a.brand];
-  const vivid = style.surface === 'glass' && (style.backdrop === 'aurora' || style.backdrop === 'gradient');
+  const vivid = style.surface === 'glass' && ['aurora', 'gradient'].includes(backdropOf(style));
   const share = vivid ? glassTint(page, tints) : backdropTint({ ...page, muted: v['--muted'] }, tints);
   v['--tint-a'] = `${Math.round(share * 100)}%`;
   if (vivid) {

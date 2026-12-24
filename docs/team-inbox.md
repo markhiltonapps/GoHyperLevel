@@ -22,7 +22,7 @@ The rail on the left of the list shows how many conversations wait in each view:
 | Erwähnungen | internal notes that mention you and that you have not opened yet |
 | Erledigt / Alle | closed / everything |
 
-Each row shows the owner, priority (high and urgent), status, snooze time and, when a deadline is close or missed, a coloured chip. The checkbox on the left selects rows for **bulk actions** (assign, close, snooze). The view is remembered per browser.
+Each row shows the owner, priority (high and urgent), status, snooze time and, when a deadline is close or missed, a colored chip. The checkbox on the left selects rows for **bulk actions** (assign, close, snooze). The view is remembered per browser.
 
 The existing filters (search, channel, unread, starred, drafts, mailbox) combine with the views. `GET /api/conversations` accepts `view=`, `assignee=` (`me`, `none` or a user id), `status=` and `priority=` as well.
 

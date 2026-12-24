@@ -186,7 +186,7 @@ export const WORKFLOW_CATALOG_EN: Record<string, string> = {
   "Priorität setzen": "Set priority",
   "Interne Notiz an Konversation": "Internal note on conversation",
   "Schreibt eine interne Notiz in die Konversation des Kontakts – nur für das Team sichtbar, nie an den Kontakt gesendet.": "Writes an internal note in the contact's conversation – visible to the team only, never sent to the contact.",
-  "Der Text darf Platzhalter enthalten. Mit @Vorname oder @Vor- und Nachname erwähnst du Kolleginnen und Kollegen: Sie werden in der App, per Push und – wenn eingeschaltet – per E-Mail benachrichtigt. Die Notiz steht im Posteingang farbig abgesetzt als „Interne Notiz“.": "The text may contain placeholders. With @FirstName or @FirstName LastName you mention colleagues: they are notified in the app, by push and – if enabled – by email. The note appears in the inbox in a highlighted colour as \"Internal note\".",
+  "Der Text darf Platzhalter enthalten. Mit @Vorname oder @Vor- und Nachname erwähnst du Kolleginnen und Kollegen: Sie werden in der App, per Push und – wenn eingeschaltet – per E-Mail benachrichtigt. Die Notiz steht im Posteingang farbig abgesetzt als „Interne Notiz“.": "The text may contain placeholders. With @FirstName or @FirstName LastName you mention colleagues: they are notified in the app, by push and – if enabled – by email. The note appears in the inbox in a highlighted color as \"Internal note\".",
   "Notiz": "Note",
   "@Anna bitte nachfassen: {{contact.first_name}} hat nach dem Angebot gefragt": "@Anna please follow up: {{contact.first_name}} asked about the quote",
   "Plugin-Aktion ausführen": "Run plugin action",

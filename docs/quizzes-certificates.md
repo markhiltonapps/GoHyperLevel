@@ -54,7 +54,7 @@ New hand-ins and answers waiting for review reach you as a push message and in t
 | Field | |
 | --- | --- |
 | Ausstellen | **When the course is completed**, **when a chosen quiz is passed**, or **by hand only**. |
-| Gestaltung | Title, line above the name, text below (`{{course}}`, `{{name}}`, `{{date}}`, `{{score}}`), issuer, signer name and role, colours, portrait or landscape, number prefix, footer. |
+| Gestaltung | Title, line above the name, text below (`{{course}}`, `{{name}}`, `{{date}}`, `{{score}}`), issuer, signer name and role, colors, portrait or landscape, number prefix, footer. |
 | Logo, Unterschrift | PNG or JPG images from your media library (upload in the dialog). |
 | Quiz-Ergebnis nennen | Print the percentage. |
 | Per E-Mail senden | The person gets the PDF link and the verification page. |

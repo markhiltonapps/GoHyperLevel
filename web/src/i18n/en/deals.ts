@@ -56,7 +56,7 @@ export default {
   überfällig: 'overdue',
   'Grund: {reason}': 'Reason: {reason}',
   'Deal „{name}“': 'Deal “{name}”',
-  // board comfort: stage colours, folding, widths, pipeline order (pages/DealBoard.tsx)
+  // board comfort: stage colors, folding, widths, pipeline order (pages/DealBoard.tsx)
   'Stufe {name} aufklappen': 'Expand stage {name}',
   'Stufe {name} einklappen': 'Collapse stage {name}',
   Aufklappen: 'Expand',
@@ -70,7 +70,7 @@ export default {
   '{n} offen': { one: '{n} open', other: '{n} open' },
   '{name} nach oben': 'Move {name} up',
   '{name} nach unten': 'Move {name} down',
-  'Farbe der Stufe auf dem Board': 'Colour of the stage on the board',
+  'Farbe der Stufe auf dem Board': 'Color of the stage on the board',
   // the list view (pages/DealList.tsx) and the board/list switch
   Ansicht: 'View',
   Board: 'Board',

@@ -42,7 +42,7 @@ export default {
   'Vorlauf (Std.)': 'Minimum notice (h)',
   'frühestens so viele Stunden vorher': 'at the earliest this many hours ahead',
   'Buchbar bis (Tage)': 'Bookable up to (days)',
-  Farbe: 'Colour',
+  Farbe: 'Color',
   'Telefonnummer abfragen': 'Ask for a phone number',
   'Anliegen abfragen': 'Ask what it is about',
   'Nach Buchung weiterleiten zu (optional)': 'Redirect after booking to (optional)',

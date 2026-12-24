@@ -115,7 +115,7 @@ Add **Zahlung (Stripe)** and choose a product (*Umsatz → Produkte*). The form 
 
 ## Design
 
-*Design & Ablauf*: ten **presets** (Standard, Dunkel, Minimal, Warm, Ozean, Wald, Pastell, Elegant, Hoher Kontrast, Knallig), a **font** from five system font stacks (no external fonts are loaded – nothing is sent to a font service), colours for accent, text, card and background, a button text colour (automatic by default), roundness, left or centred, and a **background image** with a dark overlay. A warning appears when text, button or accent are hard to read (below WCAG AA 4.5 : 1). The design is scoped to the form, so a form inside a funnel page never restyles the page. The old single *Farbe* of a form keeps working until you pick a theme.
+*Design & Ablauf*: ten **presets** (Standard, Dunkel, Minimal, Warm, Ozean, Wald, Pastell, Elegant, Hoher Kontrast, Knallig), a **font** from five system font stacks (no external fonts are loaded – nothing is sent to a font service), colors for accent, text, card and background, a button text color (automatic by default), roundness, left or centred, and a **background image** with a dark overlay. A warning appears when text, button or accent are hard to read (below WCAG AA 4.5 : 1). The design is scoped to the form, so a form inside a funnel page never restyles the page. The old single *Farbe* of a form keeps working until you pick a theme.
 
 ## Analytics
 
@@ -272,7 +272,7 @@ The sources are real files in `server/assets/forms/`; `server/services/form-runt
 | `track` | analytics on (the default) |
 | `partial` | the form has an e-mail or phone field **and** an active workflow *Formular abgebrochen* listens (the server stores nothing otherwise, so the page does not send anything either) |
 
-The stylesheet works the same way (`base.css` plus `tf`, `choice`, `pics`, `stars`, `scale`, `slider`, `sig`, `rank`, `pay`, `calc` … – one file per field type or layout). Every rule sits under `.pf`, the root element of a form, so several forms on one page cannot disturb each other; colours, font and radius come from the `--pf-*` variables of the theme.
+The stylesheet works the same way (`base.css` plus `tf`, `choice`, `pics`, `stars`, `scale`, `slider`, `sig`, `rank`, `pay`, `calc` … – one file per field type or layout). Every rule sits under `.pf`, the root element of a form, so several forms on one page cannot disturb each other; colors, font and radius come from the `--pf-*` variables of the theme.
 
 How the parts work together: the page script is `(function(){var CFG=…,SPEC=…,$={}; <part>(…) … $.run();})()`. `CFG` holds the few settings a part reads (defaults are left out), `SPEC` the rules as data (only for forms with show-if, several screens or a calculator), `$` is shared by the parts: a small event bus (`$.on('show', fn)` – events `refresh`, `show`, `leave`, `nav`, `pick`, `pre`, `data`, `sent`, `result`, `fail`) and a few helpers (`$.raw()`, `$.clearErr(q)`, `$.go()`, `$.next`). A part is a file `server/assets/forms/<name>.js` that listens and adds listeners; list it in `JS_PARTS` and in `planRuntime()` (and add a CSS file the same way) – nothing else in the code base changes. `/*@include file.js*/` pulls another asset into a part.
 

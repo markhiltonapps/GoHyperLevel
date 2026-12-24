@@ -273,7 +273,7 @@ export default {
   'Text auf Karte: Kontrast {ratio} : 1 – mindestens 4,5 : 1 ist gut lesbar.': 'Text on card: contrast {ratio}:1 – at least 4.5:1 reads well.',
   'Text auf Hintergrund: Kontrast {ratio} : 1 – mindestens 4,5 : 1 ist gut lesbar.': 'Text on background: contrast {ratio}:1 – at least 4.5:1 reads well.',
   'Button: Kontrast {ratio} : 1 – mindestens 4,5 : 1 ist gut lesbar.': 'Button: contrast {ratio}:1 – at least 4.5:1 reads well.',
-  'Akzentfarbe auf Karte: Kontrast {ratio} : 1 – mindestens 3 : 1 für Markierungen.': 'Accent colour on card: contrast {ratio}:1 – at least 3:1 for highlights.',
+  'Akzentfarbe auf Karte: Kontrast {ratio} : 1 – mindestens 3 : 1 für Markierungen.': 'Accent color on card: contrast {ratio}:1 – at least 3:1 for highlights.',
   'Vorschau des Designs': 'Design preview',
   'Wie können wir dir helfen?': 'How can we help you?',
   'A · Beratung': 'A · Advice',
@@ -313,7 +313,7 @@ export default {
   'Macht Text auf dem Bild besser lesbar.': 'Makes text on the image easier to read.',
   Abdunkeln: 'Darken',
   Lesbarkeit: 'Readability',
-  'Die Vorschau zeigt Farben, Schrift und Rundung sofort. Das echte Formular (nach dem Speichern):': 'The preview shows colours, font and rounding right away. The real form (after saving):',
+  'Die Vorschau zeigt Farben, Schrift und Rundung sofort. Das echte Formular (nach dem Speichern):': 'The preview shows colors, font and rounding right away. The real form (after saving):',
   'Vorschau des Formulars': 'Form preview',
 
   // spam protection

@@ -10,7 +10,7 @@ nothing is copied and nothing moves:
 | **Websites** | Website and funnel template galleries, and a link to your own sites | [Funnels & websites](sites.md) |
 | **Emails** | The ready-made e-mail templates | Campaigns → Templates |
 | **Snapshots** | Packages (forms, automations, agents, websites …) to load into an account – agency admins only | Agency → Snapshots |
-| **Brand kit** | Name, logos, colours, fonts, voice and image style – see below | – |
+| **Brand kit** | Name, logos, colors, fonts, voice and image style – see below | – |
 
 **Any type of file:** Upload (or drag and drop onto **Files** or **Media**) takes every file type.
 
@@ -39,12 +39,12 @@ uploaded them or by someone with access to the settings.
 Set it once per sub-account; the AI follows it wherever it makes something:
 
 - **The AI assistant** (chat, bots, automations) gets the brand kit as part of its instructions – texts, e-mails, posts and
-  website copy use the brand's name, voice, audience, words to use and avoid, colours and fonts, unless you ask otherwise.
+  website copy use the brand's name, voice, audience, words to use and avoid, colors and fonts, unless you ask otherwise.
 - **The website AI** (create a site, a page or a section with AI) receives it next to the account's forms and calendars.
-- **AI Studio** images and videos: with **Use brand kit (image style and colours)** ticked (on by default once the kit has an
-  image style or colours), the image style and the colour palette are added to the prompt.
+- **AI Studio** images and videos: with **Use brand kit (image style and colors)** ticked (on by default once the kit has an
+  image style or colors), the image style and the color palette are added to the prompt.
 
-Fields: brand name, tagline, what you do, website, logo (light and dark background), icon, up to 10 colours (`#rrggbb`),
+Fields: brand name, tagline, what you do, website, logo (light and dark background), icon, up to 10 colors (`#rrggbb`),
 heading and body font, voice, audience, words to use, words never to use, image style. Logos are uploaded like any other
 image (PNG, JPG, GIF, WebP – no SVG) and are public links, so they work in e-mails and on websites.
 
@@ -65,5 +65,5 @@ Everyone in the sub-account can see the brand kit; people with access to the set
 
 - `GET /api/brand-kit` → `{ kit, can_edit }`
 - `PUT /api/brand-kit` with the fields above → `{ kit, can_edit }`; unknown fields are dropped, links must be `http(s)`,
-  colours `#rrggbb`. Stored in the sub-account's settings as `brand_kit` with `updated_at`.
+  colors `#rrggbb`. Stored in the sub-account's settings as `brand_kit` with `updated_at`.
 - AI Studio: `POST /api/genmedia/jobs` with `use_brand: true` adds the brand style to an image or video prompt.

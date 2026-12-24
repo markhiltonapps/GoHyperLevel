@@ -22,7 +22,7 @@ import {
 } from '../server/services/appearance-model';
 import { contrast, luminance } from '../web/src/theme/color';
 import { buildCss, buildVars, modeTokens, resolveAccent } from '../web/src/theme/css';
-import { BACKDROP_MAX_TINT, GLASS_ALPHA, GLASS_MAX_TINT, STYLE_DEFAULTS, SURFACE_DEFAULTS, TYPEFACE_STACKS, backdropTint, imageVeil, over, resolveStyle, styleOf, styleVars } from '../web/src/theme/look';
+import { BACKDROP_MAX_TINT, GLASS_ALPHA, GLASS_MAX_TINT, STYLE_DEFAULTS, SURFACE_DEFAULTS, TYPEFACE_STACKS, backdropTint, imageVeil, over, resolveStyle, styleAttrs, styleOf, styleVars } from '../web/src/theme/look';
 import { LOOK_PRESETS, presetOf } from '../web/src/theme/look-presets';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -100,6 +100,16 @@ describe('Stil & Fenster: presets and variables', () => {
       for (const bg of [v['--bg'], k.panel]) expect(contrast(v['--muted'], bg), theme).toBeGreaterThanOrEqual(4.5);
       expect(buildVars({ theme, accent: '', palette: 'harmonic', style: { ...STYLE_DEFAULTS, surface: 'calm' } }, true)['--bg'], theme).toBe(modeTokens(theme, true).bg);
     }
+  });
+
+  it('Raum-Modus leaves cards and page to a chosen style; glass without a background brings the aurora', () => {
+    const sp = readFileSync('web/src/xr/spatial.css', 'utf8');
+    for (const line of sp.split('\n').filter((l) => /^html/.test(l) && /:is\(\.card, \.table-wrap|\.topbar \{ background|\) body \{/.test(l)))
+      expect(line, line).toContain("[data-surface='standard']");
+    expect(readFileSync('web/src/theme/look.css', 'utf8')).not.toContain(":not([data-spatial='1'])");
+    expect(styleAttrs({ ...STYLE_DEFAULTS, surface: 'glass' }).backdrop).toBe('aurora');
+    expect(styleAttrs({ ...STYLE_DEFAULTS, surface: 'glass', backdrop: 'dots' }).backdrop).toBe('dots');
+    expect(styleAttrs({ ...STYLE_DEFAULTS, surface: 'calm' }).backdrop).toBe('plain');
   });
 
   it('the look sheet keeps blur off the boxes and the motion polite', () => {

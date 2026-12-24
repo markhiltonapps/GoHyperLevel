@@ -352,7 +352,7 @@ export default {
   'sofort und endgültig': 'immediately and permanently',
   'gelöscht. Exportiere vorher, was du brauchst (Daten & Konto → Export, gilt für alle Accounts).': 'deleted. Export what you need first (Data & account → Export, applies to all accounts).',
   'White-Label': 'White label',
-  'Gilt für dein Konto und alle Kunden-Accounts: Name, Logo und Farbe erscheinen statt der Marke des Anbieters.': 'Applies to your account and all client accounts: name, logo and colour appear instead of the provider\'s brand.',
+  'Gilt für dein Konto und alle Kunden-Accounts: Name, Logo und Farbe erscheinen statt der Marke des Anbieters.': 'Applies to your account and all client accounts: name, logo and color appear instead of the provider\'s brand.',
   'Login-Domain für {name}': 'Login domain for {name}',
   'Domain': 'Domain',
   'z. B. crm.kunde.de – lege bei deinem DNS-Anbieter einen CNAME-Eintrag auf die Adresse deines Anbieters an. Das Zertifikat kommt automatisch, sobald die Domain zeigt. Leer = keine eigene Domain.': 'e.g. crm.customer.com – create a CNAME record at your DNS provider pointing to your provider\'s address. The certificate is issued automatically once the domain points there. Empty = no domain of your own.',
@@ -432,6 +432,6 @@ export default {
   '30 Tage': '30 days',
   'je Sub-Account': 'per sub-account',
   'Logo-Adresse (https://…)': 'Logo address (https://…)',
-  'Akzentfarbe (#rrggbb)': 'Accent colour (#rrggbb)',
+  'Akzentfarbe (#rrggbb)': 'Accent color (#rrggbb)',
   'z. B. Pixel CRM': 'e.g. Pixel CRM',
 } satisfies Catalog;

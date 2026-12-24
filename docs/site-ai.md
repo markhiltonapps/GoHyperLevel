@@ -23,7 +23,7 @@ Inside the page builder an **AI side panel** works on the selected section or th
 **Funnels & Websites → Mit KI erstellen.** The dialog is a short chat:
 
 1. **Brief.** A greeting, suggestion chips (they fill in an example), radio cards for **what to build** (Landingpage – one page, one goal; Funnel – several steps; Website – several pages with a menu) and the **goal** (enquiries → form, appointments → calendar, sales → product & checkout, information → contact), your business, offer and audience, anything else that matters (prices, wanted pages or steps), **tone** (friendly, professional, casual, premium, bold), **du or Sie** and the **language (German or English)**. Below it: the estimated cost, the model and how much of this month's AI budget is used.
-2. **Page plan.** The AI proposes the site's name, a design (one of the gallery templates' looks: colours, fonts, corners) and the pages with their building blocks. Rename or remove pages, then *Seiten schreiben*.
+2. **Page plan.** The AI proposes the site's name, a design (one of the gallery templates' looks: colors, fonts, corners) and the pages with their building blocks. Rename or remove pages, then *Seiten schreiben*.
 3. **Review.** Notes on what is still to do (calendar, product, company data, placeholders), the cost, and a **preview of every page** in the chosen design – forms and calendars show as examples.
 4. **Als Entwurf anlegen.** The site is created **unpublished** with:
    - the design tokens, header, menu (websites) and footer of the chosen gallery look;
@@ -39,7 +39,7 @@ The editor opens with a purple banner *KI-Entwurf – noch nicht öffentlich* an
 - **Scope:** *Abschnitt* (the section that holds what you selected in the structure) or *Ganze Seite*.
 - **Suggestions** for a section: *Kürzer machen*, *FAQ hinzufügen*, *In Du-Form umschreiben*, *In Sie-Form umschreiben*, *Nutzen betonen*, *Aufruf ergänzen*; for the page: *Seite neu schreiben*, *Mehr Vertrauen*, *Kürzer & klarer*, *Alles in Du-Form*. Or type your own instruction (Ctrl/⌘ + Enter sends). Tone, du/Sie and language are radio cards.
 - **Review:** the answer comes back as a proposal – the sections that are new, changed or removed (unchanged ones are counted), a preview of the changed sections in your site's design and the cost. *Übernehmen* first stores a **restore point**, then puts the result into the editor **unsaved**; *Speichern* makes it live. *Rückgängig* in the chat and the list of restore points bring the earlier state back into the editor.
-- A section command only changes the selected section (and may add new ones after it). The section keeps its settings, and every block it keeps keeps its **styling** (colours, spacing, device settings) – only the texts change.
+- A section command only changes the selected section (and may add new ones after it). The section keeps its settings, and every block it keeps keeps its **styling** (colors, spacing, device settings) – only the texts change.
 
 ## How the answer is checked
 

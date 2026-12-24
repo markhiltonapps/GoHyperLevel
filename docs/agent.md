@@ -146,7 +146,7 @@ New module? Register tools in `app.services.mcpTools` for its everyday actions (
 
 **KI-Agenten → Neuer Agent** or **Vorlagen**. Fields:
 
-- **Grundlagen:** name, emoji, colour, role (shown on the card), instructions, starter prompts, visibility – *Nur ich*, *Agentur-Team* (all admins; admins only) or *Alle im Sub-Account* (also client logins). Only the owner edits; admins may edit shared agents.
+- **Grundlagen:** name, emoji, color, role (shown on the card), instructions, starter prompts, visibility – *Nur ich*, *Agentur-Team* (all admins; admins only) or *Alle im Sub-Account* (also client logins). Only the owner edits; admins may edit shared agents.
 - **Modell & Werkzeuge:** a connection (default, any text connection, or the bridge) and an optional model id (free text); all tools (including future ones) or a grouped checklist.
 - **Sicherheit:** mode, "always confirm sending/deleting/payments" (only admins can switch it off), web pages yes/no, max. steps.
 - **Wissen:** sources (own knowledge, KI-Assistent, knowledge base, documents, project profile), own knowledge text, memory on/off and the stored notes.

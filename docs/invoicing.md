@@ -109,7 +109,7 @@ Covered: seller and buyer with address and contact (BG-4/5/6/8/9), VAT IDs and t
 | XML | The CII generator and the own validator of the XRechnung (profile `en16931` relaxes only the XRechnung-only rules). Same data requirements – a missing seller phone number or IBAN answers `422` with the list. Checked in development against the Factur-X 1.07 EN 16931 XSD. |
 | Attachment | Embedded file stream `/Subtype text/xml` (compressed, `/Params` with size, MD5 and date), file specification with `/AFRelationship /Alternative`, the `EmbeddedFiles` name tree and the `/AF` array on the catalog. |
 | Metadata | XMP with `pdfaid:part 3` / `conformance B`, Dublin Core, the Factur-X PDF/A extension schema and `fx:DocumentType INVOICE`, `fx:DocumentFileName`, `fx:Version 1.0`, `fx:ConformanceLevel` (`EN 16931` or `XRECHNUNG`); an Info dictionary with the same title, author, subject and dates; a document ID. |
-| Colour | An OutputIntent `GTS_PDFA1` with an **sRGB ICC profile** (written by NeatoOS, ICC v2, no binary file in the repository). |
+| Color | An OutputIntent `GTS_PDFA1` with an **sRGB ICC profile** (written by NeatoOS, ICC v2, no binary file in the repository). |
 | Archive | Every generated file goes into the invoice archive (`kind: zugferd`, SHA-256, retention 8 years; identical bytes once) with an audit entry `zugferd.generated`. |
 
 The file is made by a small post-processing step on NeatoOS's own PDF writer (it reads the PDF's cross-reference table and writes it again as one PDF 1.7 revision) – **no PDF library and no new dependency**.

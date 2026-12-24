@@ -398,7 +398,7 @@ export default {
   'z. B. Automatisch eskaliert': 'e.g. Escalated automatically',
   'Zuständige/n per E-Mail und Push benachrichtigen': 'Notify the assignee by email and push',
   'Nur wenn jetzt': 'Only if now',
-  'jede Farbe': 'any colour',
+  'jede Farbe': 'any color',
   gelb: 'yellow',
   rot: 'red',
   jede: 'any',

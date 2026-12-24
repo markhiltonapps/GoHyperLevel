@@ -21,7 +21,7 @@ the editor is React + SVG, the scene is plain JSON, exports are rendered by Neat
 | Arrows | Start or end an arrow on a shape and it **sticks**: it follows when the shape moves. Straight, elbow or curved, with heads and a label (double-click) |
 | Frames / artboards | Presets Desktop 1440, Tablet 834, Mobile 390, Social 1080×1080 / 1080×1350 / 1200×675, Story, A4, Slide 16:9. Things dropped inside belong to the frame and move with it |
 | Insert | Images (upload, drag & drop, paste with `Ctrl V`, media library, **KI-Studio**), icons from the app's icon set, tables (paste from Excel), charts (bar, line, area, pie, donut), templates, Mermaid text, **live CRM cards** |
-| Style | Colours, fill, stroke, opacity, corners, font, size – and **Handgezeichnet**: the same shapes in a sketchy hand-drawn look |
+| Style | Colors, fill, stroke, opacity, corners, font, size – and **Handgezeichnet**: the same shapes in a sketchy hand-drawn look |
 | Select | Click, `⇧` click, marquee, lasso (`Q` or `Ctrl` + drag), `Ctrl A`; groups select as one |
 | Arrange | Smart guides and grid snapping, align and distribute, z-order (`[` `]`), group `Ctrl G`, lock `Ctrl L`, hide, layers panel |
 | Edit | Undo/redo `Ctrl Z` / `Ctrl ⇧ Z`, copy/paste (also between boards), duplicate `Ctrl D` or `Alt` + drag, arrow keys nudge |
@@ -65,7 +65,7 @@ API / MCP. They are ordinary elements: edit them like anything you draw.
   workflow (start → trigger, shapes → steps such as e-mail, SMS, wait, tag, task, diamonds → if/else). Nothing
   runs until you review and switch it on.
 * **Frames → funnel pages:** *⋯ → Rahmen → Funnel-Seiten* (or *Als Funnel-Seiten* in the inspector) creates
-  one page per frame, left to right: large or bold text becomes headings, other text paragraphs, coloured
+  one page per frame, left to right: large or bold text becomes headings, other text paragraphs, colored
   shapes with text buttons, images stay images.
 
 ## Output

@@ -1,4 +1,4 @@
-# Appearance: themes, accent, department colours, window style, sidebar, icons, logos
+# Appearance: themes, accent, department colors, window style, sidebar, icons, logos
 
 NeatoOS's look is data. A person picks it under **Einstellungen → Darstellung**, the agency sets defaults (and
 locks) under **Agentur → White-Label**, and nothing in a page component knows about any of it: everything
@@ -8,9 +8,9 @@ goes through CSS custom properties and a handful of attributes on `<html>`.
 | --- | --- |
 | Choices and validation (shared by server and browser) | `server/services/appearance-model.ts` |
 | Preferences API, agency defaults/locks, logo upload | `server/modules/appearance.ts`, `server/services/svg-safe.ts` |
-| Colour maths (WCAG contrast, OKLCH, accent derivation) | `web/src/theme/color.ts` |
+| Color maths (WCAG contrast, OKLCH, accent derivation) | `web/src/theme/color.ts` |
 | Theme data | `web/src/theme/themes.ts` |
-| Department colours and the route → department map | `web/src/theme/depts.ts` |
+| Department colors and the route → department map | `web/src/theme/depts.ts` |
 | CSS variable generation | `web/src/theme/css.ts` |
 | Store, cache, apply | `web/src/theme/store.ts`, `web/public/theme-boot.js` |
 | All styling that uses the variables | `web/src/theme/theme.css` |
@@ -24,15 +24,15 @@ goes through CSS custom properties and a handful of attributes on `<html>`.
 
 ## What people can choose
 
-![Four looks of the same dashboard: NeatoOS Standard (light), Mitternacht (dark, duotone icons), Wald (vibrant area colours, solid icons) and a white-label agency with its own logo and colour](assets/themes.png)
+![Four looks of the same dashboard: NeatoOS Standard (light), Mitternacht (dark, duotone icons), Wald (vibrant area colors, solid icons) and a white-label agency with its own logo and color](assets/themes.png)
 
 Per user (stored on the server, so it follows the account to every device; `localStorage` only makes the first
 paint fast):
 
 - **Theme** (19, each with a matched light and dark variant) and **mode** (hell / dunkel / wie das System).
-- **Accent colour**: any colour (picker or preset). Hover, soft tint, link text, focus ring and the text on the
+- **Accent color**: any color (picker or preset). Hover, soft tint, link text, focus ring and the text on the
   accent (black or white) are derived automatically and stay readable.
-- **Fields you type in** (search boxes, text fields, dropdowns) show focus with a quiet border in a tint of the accent colour, no ring around them – in every theme and in Room mode. Buttons, links, checkboxes and radio buttons keep a ring when you move with the keyboard (Tab). With *Increase contrast* in the operating system, or Windows contrast themes, fields get a clear ring again.
+- **Fields you type in** (search boxes, text fields, dropdowns) show focus with a quiet border in a tint of the accent color, no ring around them – in every theme and in Room mode. Buttons, links, checkboxes and radio buttons keep a ring when you move with the keyboard (Tab). With *Increase contrast* in the operating system, or Windows contrast themes, fields get a clear ring again.
 - **Bereichsfarben**: every area of the menu has its own hue. Intensity *Aus / Dezent / Klar / Vibrant*, three
   palettes (*Harmonisch*, *Regenbogen*, *Gedeckt*), and an optional switch that also tints buttons, links and
   tabs on a department's pages.
@@ -48,7 +48,7 @@ paint fast):
   (element rectangles, mouse and touch coordinates, the window size), so menus, drag & drop and drawing stay where they
   belong; the build divides `vh`/`vw` lengths by the zoom (`vite.config.ts`). Text on a computer is 13 px at "normal".
 - **Raum-Modus** (Automatisch / An / Aus): the spatial UI for headsets and display glasses – large targets, glass surfaces, a type scale for
-  eyes + pinch. Its colours are theme tokens (`--sp-*`, `web/src/xr/tokens.ts`, checked for contrast in every theme) and its stylesheet loads only
+  eyes + pinch. Its colors are theme tokens (`--sp-*`, `web/src/xr/tokens.ts`, checked for contrast in every theme) and its stylesheet loads only
   while `data-spatial="1"` is on the root; the store then also sets `data-density="comfortable"`. Never locked by an agency. See [xr.md](xr.md).
 - **Visible areas**: hide menu entries you do not use, or pick a starter profile.
 - **Own order of tiles and cards** on every page – drag them where you want them, see [Kacheln sortieren](#kacheln-sortieren).
@@ -165,7 +165,7 @@ and the web app; the web side lives in `web/src/areas/`.
   - *Kalender*: the booking dialog shows calendar, date, time and contact search ("Neuen Kontakt anlegen", note and
     repetition folded). The calendar settings show the tabs Allgemein, Verfügbarkeit, Bestätigung & Erinnerung, Typ & Team
     and Sync plus every tab that already holds settings – the rest behind "+ n weitere Bereiche"; on Allgemein only name,
-    description, place, duration and colour (timing, URL path and booking questions folded); the custom confirmation text
+    description, place, duration and color (timing, URL path and booking questions folded); the custom confirmation text
     and the booking limits fold away unless set.
   - Both modes: shorter hints (pipeline stages, loss reasons, inbox subtitle), the composer's placeholder warning only
     when one is typed, no "Keine Zahlung" section in the appointment drawer, no empty separator under contact data.
@@ -272,7 +272,7 @@ open a menu. Buttons are rounded pills, tabs look like a segmented switch, page 
 under the mouse, and the page behind a dialog is softly blurred.
 
 **Turn it on (computer):** Settings → Appearance → *Style & windows* → click the **Calm** preset. It changes only the
-style – your colours, density and font size stay. To go back, click **Standard**.
+style – your colors, density and font size stay. To go back, click **Standard**.
 **On the phone:** bottom bar → More → Settings → Appearance → *Style & windows* → **Calm**.
 **For all your clients (agency):** Agency → White-Label → *Default appearance of logins* → *Style & windows* → Calm;
 lock the group if clients should not change it.
@@ -284,15 +284,21 @@ turn on *reduce motion* in your device settings (Windows: Settings → Accessibi
 Mac: System Settings → Accessibility → Display → Reduce motion; iPhone/Android: Accessibility → reduce motion / remove
 animations) – NeatoOS follows it and keeps the look without the movement.
 
-**Glass** (*Glas*) is the colourful one: a clearly visible colour wash behind see-through cards; secondary grey text is
-a little darker in this look so it stays readable over the colours.
+**Glass** (*Glas*) is the colorful one: a clearly visible color wash behind see-through cards; secondary grey text is
+a little darker in this look so it stays readable over the colors. If you haven't picked a background, Glass brings the
+*Aurora* background with it, so there is something to see through the cards.
+
+**With Room mode on** (the setting with the large buttons, Settings → Appearance → *Room mode*): the look you pick
+still decides the cards, the page background and the hover growth – Room mode only adds its large buttons, roomier
+spacing and the glow around what you point at. Before, Room mode drew every card the same way, so the looks seemed not
+to change anything. The Room-mode glass cards remain the look of **Standard**.
 
 Long company names in the menu now wrap onto a second line instead of being cut off; point at the name to see it in full.
 
 ## Stil & Fenster
 
-How windows, cards, bars and the background look – independent of the colours (the theme). **Eight presets** set every
-style key at once (*Standard, Minimal, Klassisch, Weich, Glas, Ruhig, Redaktion, Kantig*); colours, density and font size stay.
+How windows, cards, bars and the background look – independent of the colors (the theme). **Eight presets** set every
+style key at once (*Standard, Minimal, Klassisch, Weich, Glas, Ruhig, Redaktion, Kantig*); colors, density and font size stay.
 Below them the fine-tuning:
 
 | Key | Values | |
@@ -300,7 +306,7 @@ Below them the fine-tuning:
 | `surface` | `standard` · `flat` · `classic` · `soft` · `glass` · `calm` · `brutal` | the character of cards and windows; `standard` is the look before this feature; `calm` adds frosted menus, a blurred dialog backdrop, segmented tabs and pill buttons (`look.css`) |
 | `radius` · `shadow` · `border` | `auto` + fixed steps | `auto` takes what the surface suggests (`SURFACE_DEFAULTS`) |
 | `typeface` | `system` · `modern` · `humanist` · `geometric` · `rounded` · `serif` · `mono` | font stacks of fonts the systems bring – nothing is downloaded (the CSP allows no font hosts) |
-| `side_style` | `solid` · `floating` · `blend` | floating: a rounded panel with a shadow (from 600 px); blend: the page colours, only a line apart |
+| `side_style` | `solid` · `floating` · `blend` | floating: a rounded panel with a shadow (from 600 px); blend: the page colors, only a line apart |
 | `header` | `solid` · `clear` · `glass` · `floating` | glass and floating from 600 px (below, the bar is not sticky) |
 | `backdrop` | `plain` · `gradient` · `aurora` · `dots` · `grid` · `image` | behind the pages and a floating or seamless sidebar |
 | `backdrop_image` | `''` or `/uploads/<20 chars>.jpg\|png\|webp` | the own picture; kept when another background is picked, presets leave it alone |
@@ -317,7 +323,7 @@ Rules that keep it safe:
 - **Readable on every background.** The gradients mix the accent into the page at `--tint-a`: the largest share up to
   12 % that keeps text and muted text ≥ 4.5:1 on the strongest spot (`backdropTint`). **Glass** over a gradient or aurora
   may carry up to 50 % (`glassTint`: the main text keeps ≥ 7:1 on the strongest spot) and moves its secondary text
-  (`--muted`) towards the text colour until it reads (≥ 4.5:1) on every spot and on the cards again. Glass cards are
+  (`--muted`) towards the text color until it reads (≥ 4.5:1) on every spot and on the cards again. Glass cards are
   60 % panel. **Calm** makes the page one step greyer in light mode (`CALM_CANVAS`, `--muted` re-checked on it) so the
   white cards on their shadow stand out. All of it is checked for every theme, mode and a set of accents
   (`tests/look.test.ts`).
@@ -325,13 +331,17 @@ Rules that keep it safe:
   `POST /api/appearance/backdrop` (JPEG/PNG/WebP ≤ 4 MB, content checked, no SVG, stored under `/uploads`, not in a
   sub-account's media). It is drawn under a *blended* veil instead of plain transparency: on a light page with `screen`
   (the picture can only get lighter than the veil), on a dark page with `multiply` (only darker). The veil is the page
-  colour moved as far towards black/white as text and muted text allow (`imageVeil`), so any photo stays readable.
+  color moved as far towards black/white as text and muted text allow (`imageVeil`), so any photo stays readable.
 - **No `backdrop-filter` on cards or bars.** Dialogs render inside cards (`position: fixed`, no portal) and a filter on
   an ancestor would trap them; the frosted top bar, the calm menus and the calm dialog backdrop blur through a
   `::before` behind their content (`isolation: isolate` keeps it inside the box). `tests/look.test.ts` checks this.
 - **Motion is polite.** The hover growth, press squeeze, card lift and ease-in of menus and dialogs (all looks) use the
   single `scale`/`translate` properties, so a component's own `transform` stays; they only apply with a mouse
-  (`hover: hover`), not when the device asks for reduced motion, and not in Raum-Modus (its own press feedback).
+  (`hover: hover`) and not when the device asks for reduced motion; in Raum-Modus the scale adds to its glow.
+- **Raum-Modus and the styles.** Raum-Modus draws its glass cards, glass top bar and room gradient only with the
+  `standard` style and no own background (`xr/spatial.css`); any other style or background decides those itself and
+  Raum-Modus keeps its targets, spacing, glow and focus ring. Glass with the background `plain` shows the aurora
+  (`backdropOf` in `look.ts`, also in `theme-boot.js`).
 - Agencies set all of it as a default per client and lock it as one group (*Stil & Fenster*).
 
 ## Agency defaults, locks and per-client overrides
@@ -345,7 +355,7 @@ inherits).
 
 What a person sees = built-in defaults ← agency defaults ← client defaults ← their own choices (for unlocked
 groups only). Only what a person changed is stored, so later changes of the defaults still reach everyone who
-did not touch that setting. The agency's brand colour (`color` of the branding) is the accent of the standard
+did not touch that setting. The agency's brand color (`color` of the branding) is the accent of the standard
 theme *NeatoOS Standard*; other themes keep their own accent unless a default or the person picks one.
 
 ### API
@@ -363,7 +373,7 @@ theme *NeatoOS Standard*; other themes keep their own accent unless a default or
 ## Logos, marks, favicon, app name
 
 The branding has five image slots: `logo_url`, `logo_dark_url`, `mark_url`, `mark_dark_url`, `favicon_url`, and
-`show_name` (`no` hides the app name beside the logo). The sidebar picks by *its own colour*: a dark sidebar
+`show_name` (`no` hides the app name beside the logo). The sidebar picks by *its own color*: a dark sidebar
 takes the "for dark" logo when there is one, a light sidebar (e.g. *Papier*) the normal one. In the narrow
 sidebar the square mark is used; without a mark the wide logo is cropped to its left square, without any logo
 the NeatoOS icon (`/icon.svg`, `PRODUCT_ICON` in `web/src/theme/brand-icon.ts`) – never an initial. The login page takes the "for dark" logo when the page is dark (no wide logo: the mark, else the NeatoOS icon). The favicon falls back to the mark. Clients can have their own set; empty
@@ -378,7 +388,7 @@ type and served with `nosniff` and `default-src 'none'`. Image addresses typed i
 
 ## Themes are data
 
-A theme is eight colours per mode:
+A theme is eight colors per mode:
 
 ```ts
 // web/src/theme/themes.ts
@@ -397,14 +407,14 @@ mytheme: {
 2. Add the entry above. A light `side` gives a light sidebar.
 3. Run `npm test`: `tests/theme.test.ts` checks every theme in both modes – text and muted text on the page and
    on cards ≥ 4.5:1 (the *Kontrast* theme ≥ 7:1), sidebar text, headings and icons, the accent as a UI element
-   ≥ 3:1, text on the accent, link text and focus ring, the status colours as text and all department colours (see
+   ≥ 3:1, text on the accent, link text and focus ring, the status colors as text and all department colors (see
    below). Use `ensureContrast` from `color.ts` to find a passing value.
 4. Pick an original name; palettes may be *inspired* by well-known families but are never copies of a
    trademarked theme.
 
 Applying a theme sets `data-theme-id` and `data-theme="light|dark"` on `<html>` and writes one generated
 `<style id="pghl-theme">` with the variables (`--bg --panel --text --muted --line --side* --brand* --d-*` and the
-status colours `--green --red --yellow`, moved in lightness until they read ≥ 4.5:1 as text on the page and on cards).
+status colors `--green --red --yellow`, moved in lightness until they read ≥ 4.5:1 as text on the page and on cards).
 Filled badges and buttons with white text (*Löschen*, error toasts, counters) use the fixed `--green-fill
 --red-fill --yellow-fill` from `styles.css` instead.
 Existing rules in `styles.css` keep working because they use the same variables; `theme.css` adds the new ones.
@@ -430,7 +440,7 @@ sign-in. The old "Hell/Dunkel" choice of the account page (`pghl.theme`) is carr
 
 That is why a yellow accent gives yellow buttons with black text and dark amber links.
 
-## Department colours
+## Department colors
 
 `web/src/theme/depts.ts`: `DEPTS` (12 departments with a base hue), `DEPT_OF_ROUTE` (menu route → department;
 `tests/theme.test.ts` fails if a menu entry has none) and `deptColors(palette, dark, accent, surfaces)`. Per
@@ -451,7 +461,7 @@ preference `sidebar`.
 
 `Icon` (`web/src/icons.tsx`) is the only way pages draw icons. Four packs are the same Lucide icons drawn by CSS
 (`theme.css`, `html[data-icons]`): *fine* (thin), *bold* (thick, round), *square* (miter joins, crisp edges),
-*duotone* (a soft fill in the department colour). *Gefüllt* is a hand-made set for the menu icons
+*duotone* (a soft fill in the department color). *Gefüllt* is a hand-made set for the menu icons
 (`web/src/theme/packs/solid.ts`, 24×24, `currentColor`, real holes via `fill-rule="evenodd"`); it is a separate
 chunk that loads only when chosen, and icons it does not have keep their Lucide drawing.
 
@@ -463,7 +473,7 @@ covers every menu icon and contains plain markup only.
 ## Android app
 
 The Android app is a WebView on the same pages: it follows theme, accent, dark mode and the logo automatically
-(the status bar colour is the theme's sidebar colour through `<meta name="theme-color">`).
+(the status bar color is the theme's sidebar color through `<meta name="theme-color">`).
 
 ## Screenshots
 

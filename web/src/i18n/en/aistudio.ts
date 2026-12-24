@@ -63,5 +63,5 @@ export default {
   "Formular öffnen": "Open form",
   "Anfragen aus dieser App werden zu Kontakten. Das Formular dafür entsteht mit der ersten Anfrage nach dem Veröffentlichen.": "Leads from this app become contacts. Their form is created with the first lead after you publish.",
   "Noch keine Projekte. Nimm eine fertige App aus der Bibliothek oder starte mit einer Idee:": "No projects yet. Pick a ready-made app from the library below or start from an idea:",
-  "Diese App ist fertig und funktioniert schon. Sag im Chat, was anders sein soll – z. B. „Ändere die Farben auf unser Grün“, „Passe die Preise an“ oder „Übersetze alles ins Spanische“.": "This app is finished and already works. Tell the chat what should be different – e.g. \"Change the colours to our green\", \"Update the prices\" or \"Translate everything into Spanish\".",
+  "Diese App ist fertig und funktioniert schon. Sag im Chat, was anders sein soll – z. B. „Ändere die Farben auf unser Grün“, „Passe die Preise an“ oder „Übersetze alles ins Spanische“.": "This app is finished and already works. Tell the chat what should be different – e.g. \"Change the colors to our green\", \"Update the prices\" or \"Translate everything into Spanish\".",
 } satisfies Catalog;

@@ -9,7 +9,7 @@ no build step: an update is a deploy.
 
 | Part | What it is | Where |
 | --- | --- | --- |
-| **Install** | Home-screen meta, touch icons in every size, launch images for every current iPhone/iPad/foldable screen in light and dark, a manifest with `display: standalone`; all in your agency's colour, name and logo | `web/index.html` (head lines are written at build time), `/manifest.webmanifest`, `/pwa/icon/*`, `/pwa/splash/*` |
+| **Install** | Home-screen meta, touch icons in every size, launch images for every current iPhone/iPad/foldable screen in light and dark, a manifest with `display: standalone`; all in your agency's color, name and logo | `web/index.html` (head lines are written at build time), `/manifest.webmanifest`, `/pwa/icon/*`, `/pwa/splash/*` |
 | **Install guide** | A friendly sheet "Zum Home-Bildschirm hinzufügen" with the Share icon drawn out, shown a few seconds after signing in on iOS (never in the installed app), remembered per person | `web/src/ios/InstallSheet.tsx`, also *Einstellungen → Mein Konto → iPhone & iPad* |
 | **Push** | Web Push from the installed app (iOS/iPadOS 16.4+), an explicit **Mitteilungen aktivieren** button, a tap on a notification opens the right page | `web/src/pages/PushSettings.tsx`, `web/public/sw.js`, `server/modules/push.ts` |
 | **Badge** | The number of unread messages on the app icon (Badging API) – set by the app and by every push message | `web/src/ios/badge.ts`, `server/modules/pwa-ios.ts` (`GET /api/app-badge`) |
@@ -52,13 +52,13 @@ device. It never shows inside the installed app, inside the Android app or on ot
 
 ### White label
 
-The agency's **name, colour and logo** (*Agentur → Branding*, or a client's own branding on their own domain) are used for
+The agency's **name, color and logo** (*Agentur → Branding*, or a client's own branding on their own domain) are used for
 
 - the manifest (`name`, `short_name`, `theme_color`) and the `apple-mobile-web-app-title`,
 - the **touch icons** (120, 152, 167, 180 and 1024 px – opaque and full-bleed, iOS rounds the corners itself) and the Android icons
-  (192, 512 and a maskable 512), drawn on the server in the brand colour with the logo (an uploaded or linked PNG/JPEG; an SVG or no
+  (192, 512 and a maskable 512), drawn on the server in the brand color with the logo (an uploaded or linked PNG/JPEG; an SVG or no
   logo gives the first letter of the name),
-- the **launch images**: the app icon and the name on the app's own background colour, light and dark, for every screen listed in
+- the **launch images**: the app icon and the name on the app's own background color, light and dark, for every screen listed in
   `server/services/pwa-devices.ts`.
 
 Without any branding change the shipped NeatoOS icons are used (scaled from `icon-1024.png`). Pictures are generated on demand (a few

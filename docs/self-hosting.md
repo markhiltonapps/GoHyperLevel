@@ -214,7 +214,7 @@ Overview, threat model and checklist: [security.md](security.md).
 
 ## Customer login domains
 
-Under **Agency → Clients → Branding** a client can optionally get its own login domain (e.g. `crm.client.com`). The domain agent treats it like the app domain: an A record to `PGHL_SERVER_IP`, then it sets up nginx and the certificate. The login page there shows the client's logo, colour and texts; after signing in, client logins see the client's branding everywhere.
+Under **Agency → Clients → Branding** a client can optionally get its own login domain (e.g. `crm.client.com`). The domain agent treats it like the app domain: an A record to `PGHL_SERVER_IP`, then it sets up nginx and the certificate. The login page there shows the client's logo, color and texts; after signing in, client logins see the client's branding everywhere.
 
 ## Live chat, contracts and trigger links on own domains
 

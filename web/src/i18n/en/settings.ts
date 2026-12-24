@@ -108,7 +108,7 @@ export default {
   'Live-Chat auf Websites anbieten': 'Offer live chat on websites',
   Titel: 'Title',
   Begrüßung: 'Greeting',
-  Farbe: 'Colour',
+  Farbe: 'Color',
   'Vor der ersten Nachricht nach Name und E-Mail fragen (nur ohne KI-Bot – der Bot fragt selbst im Gespräch)': 'Ask for name and email before the first message (only without the AI bot – the bot asks during the conversation)',
   'z. B. de-DE': 'e.g. en-US',
   'Sprache neuer Inhalte': 'Language of new content',

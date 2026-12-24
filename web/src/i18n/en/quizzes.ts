@@ -104,7 +104,7 @@ export default {
   'Aussteller (Firma)': 'Issuer (company)',
   'Unterschrift: Name': 'Signature: name',
   'Unterschrift: Funktion': 'Signature: role',
-  'Akzentfarbe': 'Accent colour',
+  'Akzentfarbe': 'Accent color',
   'Format': 'Format',
   'Querformat': 'Landscape',
   'Hochformat': 'Portrait',

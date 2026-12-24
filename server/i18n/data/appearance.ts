@@ -10,8 +10,8 @@ export const APPEARANCE_TEXTS: DataDict = {
   en: {
     'Von deiner Agentur festgelegt: {v0}': 'Set by your agency: {v0}',
     'Theme und Hell/Dunkel': 'Theme and light/dark',
-    Akzentfarbe: 'Accent colour',
-    Bereichsfarben: 'Area colours',
+    Akzentfarbe: 'Accent color',
+    Bereichsfarben: 'Area colors',
     'Seitenleiste (voll/schmal)': 'Sidebar (full/narrow)',
     'Icon-Pack': 'Icon pack',
     'Dichte und Schriftgröße': 'Density and font size',

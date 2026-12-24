@@ -30,7 +30,7 @@ a name, and it opens finished and working in the editor:
 | Countdown with waitlist | see a countdown to a launch, event or end of a sale | waitlist sign-ups |
 | Location finder | search by city or ZIP, see hours, "open now", call and directions | call-back requests |
 | Review wall | read your best reviews, filter by stars | new feedback with a star rating |
-| Product configurator | pick size, colour and add-ons, see the price live | order or quote request with the configuration |
+| Product configurator | pick size, color and add-ons, see the price live | order or quote request with the configuration |
 | First-visit checklist | tick off what to bring and prepare | email to send them the list |
 
 Filter the list with *Calculators*, *Quizzes & tests*, *Promotions* and *Info & trust*. The apps come in English or Spanish (the
@@ -38,7 +38,7 @@ language you use the app in); ask the chat to translate.
 
 **Changing an app**: every library app keeps its settings – texts, prices, questions, prizes, locations, opening hours – in a `CONFIG`
 block at the top of `app.js`. Tell the chat what to change ("Change the roof price to $7 per square foot", "Use our green #0f766e",
-"Add a fourth question about budget", "Put our two offices in"), or edit the block yourself. Colours for the whole app are at the top of
+"Add a fourth question about budget", "Put our two offices in"), or edit the block yourself. Colors for the whole app are at the top of
 `base.css`. Then **Publish** it and put the link on your website, in an email or behind a button – or embed it in an iframe.
 
 ## Collecting leads from App Builder apps

@@ -58,7 +58,7 @@ person wears, not the brand.
 
 It is **theme tokens and one stylesheet**, not a second version of each page:
 
-- `web/src/xr/tokens.ts` derives, per theme and mode, `--sp-glass` (the panel colour with an alpha), `--sp-glass-strong`,
+- `web/src/xr/tokens.ts` derives, per theme and mode, `--sp-glass` (the panel color with an alpha), `--sp-glass-strong`,
   `--sp-glass-solid`, `--sp-edge`, `--sp-glow`, `--sp-glow-strong`, `--sp-hover` and `--sp-shadow` from the theme and the accent.
   The alpha is chosen so that text, muted text and links reach 4.5:1 (7:1 in the *Kontrast* theme) **even over pure black or pure
   white**, because translucent glass shows whatever is behind it; the edge is ≥ 3:1 against the panel, the hover tint keeps the text
@@ -66,8 +66,8 @@ It is **theme tokens and one stylesheet**, not a second version of each page:
 - `web/src/xr/spatial.css` is **a chunk of its own** (loaded by the theme store while `data-spatial="1"`): the first download of
   everybody else does not grow. It sets `--sp-hit: 60px` as the floor for buttons, inputs, tabs, rows and nav entries; roomy
   `--dn-*` density tokens (the store sets `data-density="comfortable"` while the mode is on – your own density comes back when you
-  switch it off); the glass surfaces; a soft glow on `:hover` (gaze) and a stronger ring on `:focus-visible` for buttons and links (text fields only get a quiet tinted border while you type, no ring around them), both faded in, never
-  abrupt; `prefers-reduced-motion` (colour only, no movement) and `prefers-contrast: more` (opaque surfaces, 2 px edges, thicker focus).
+  switch it off); the glass surfaces (with the standard style and no own background only – a style chosen under *Style & windows* draws the cards itself, see [theming.md](theming.md)); a soft glow on `:hover` (gaze) and a stronger ring on `:focus-visible` for buttons and links (text fields only get a quiet tinted border while you type, no ring around them), both faded in, never
+  abrupt; `prefers-reduced-motion` (color only, no movement) and `prefers-contrast: more` (opaque surfaces, 2 px edges, thicker focus).
 - **No hover-only actions.** Everything a pointer used to reveal (card tools, row actions, “+” buttons, chat message tools) is simply
   visible. `tests/xr-spatial.test.ts` scans the app's CSS for hover-reveal rules and fails if a new one is not switched on in
   `spatial.css` – add one line there when you write one.

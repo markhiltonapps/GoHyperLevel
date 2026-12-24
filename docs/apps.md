@@ -5,7 +5,7 @@ Two ways to put NeatoOS on phones and desktops:
 | | Gray-label app | Own-brand app |
 | --- | --- | --- |
 | Store listing | one neutral app (working name **Hyperdesk**), published under the operator's developer accounts | the agency's own app, name and icon, under the **agency's own** developer accounts |
-| Branding | after the login: name, logo and colours of the agency (from *Agentur → Branding*) | built in |
+| Branding | after the login: name, logo and colors of the agency (from *Agentur → Branding*) | built in |
 | Server | any instance – found by e-mail address, instance address or QR code | fixed to the agency's instance |
 | Push | through the operator's [push relay](#push-relay) (the push keys belong to the operator) | the agency's own FCM/APNs keys (`PGHL_PUSH_MODE=own`) |
 | Apple | allowed: one app that many customers sign in to (like HighLevel's "LeadConnector") | required by guideline **4.2.6** for apps made from a template for one client: the client must submit it under their own account |

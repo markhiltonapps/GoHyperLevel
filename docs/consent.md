@@ -111,7 +111,7 @@ The inquiry acknowledgment of the workflow recipe *Neuer Lead* is a service mess
 - **Google Consent Mode v2:** `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` start as `denied` and are updated after the choice (inserted right after `<meta charset>`).
 - **Choice and proof:** cookie `pghl_cmp=v<version>.<bits>.<id>` (180 days by default, 1–395), plus the compatibility cookie `pghl_consent`. Every decision is logged pseudonymously (version, choice, page, IP network, browser hash) and kept **3 years**; when the visitor later becomes a contact the choice goes into the ledger on the channel *Tracking*. A **Sec-GPC** signal is respected until the visitor decides.
 - **Re-open and withdraw:** a small button (switch off if you like) and any `<a href="#cookie-settings">` link open the banner again. A changed wording or category creates a **new version** and everybody is asked again (or press *Alle neu fragen*).
-- **Texts, colours, layout** (card left/middle/right, bar, centred dialog) are editable with a live preview. Links to your Datenschutzerklärung and Impressum are shown in the banner.
+- **Texts, colors, layout** (card left/middle/right, bar, centred dialog) are editable with a live preview. Links to your Datenschutzerklärung and Impressum are shown in the banner.
 - **One banner only:** it replaces the older information line of the visitor statistics.
 
 Not covered: the banner is added to pages NeatoOS serves. Forms or booking pages **embedded in another website** (iframe) get no banner of their own – the host page needs its own. Webinar-room videos from YouTube/Vimeo are not controlled by the banner.

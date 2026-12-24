@@ -8,7 +8,7 @@ avatar or your logo). Everyone changes their own; nobody needs an admin for it.
 Where your picture shows: next to your messages and in direct messages in [Team chat](team-chat.md), in the list of people
 and on your video tile in [meetings](team-chat.md#meetings) when your camera is off, on tasks and projects, in the "who is
 here" badges at the top of a page, and next to your name at the bottom of the left menu. Without a picture, your initials
-show in a coloured circle, as before.
+show in a colored circle, as before.
 
 <a id="change"></a>
 ## Change your profile picture (avatar, photo) or your display name

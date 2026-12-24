@@ -65,7 +65,7 @@ export default {
   'ohne Bestandsführung': 'stock not tracked',
   '{n} auf Lager': '{n} in stock',
   'Preis {name}': 'Price {name}',
-  'Varianten (Größe, Farbe …) und Bestand legst du unter Lager & Einkauf an: einen Artikel mit diesem Produkt verknüpfen und Varianten dazu anlegen.': 'Variants (size, colour …) and stock are set up under Inventory & purchasing: link an article to this product and add variants to it.',
+  'Varianten (Größe, Farbe …) und Bestand legst du unter Lager & Einkauf an: einen Artikel mit diesem Produkt verknüpfen und Varianten dazu anlegen.': 'Variants (size, color …) and stock are set up under Inventory & purchasing: link an article to this product and add variants to it.',
   Veröffentlicht: 'Published',
   'Aus dem Shop genommen': 'Removed from the store',
   'Zu den Produkten': 'Go to products',

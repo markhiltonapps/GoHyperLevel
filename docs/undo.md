@@ -34,8 +34,8 @@ All dialogs have a ✕ at the top right and close with Esc; buttons and tick box
 | Appointments | edit, reschedule, status, cancel, delete | row | cancellation messages that already went out |
 | Conversations | star, „unread“ (marking as read is not journaled), delete a draft | row | sent messages cannot be deleted at all |
 | Tickets | edit, status/close, bulk, delete | row | replies already sent |
-| Products, forms, funnels and pages, tags | edit, delete (a funnel with its pages, a tag with the contacts that had it), a tag's colour and category | row + children | – |
-| Tag categories | rename, colour, order, delete (the tags that were in it go back in) | row + the tags' links | – |
+| Products, forms, funnels and pages, tags | edit, delete (a funnel with its pages, a tag with the contacts that had it), a tag's color and category | row + children | – |
+| Tag categories | rename, color, order, delete (the tags that were in it go back in) | row + the tags' links | – |
 | Invoices | **drafts only**: edit, delete | row | a sent, paid or void invoice is never offered |
 | Workflows | edit (name, trigger, steps), activate/pause, delete | the workflow's own **version history**: the entry names the version and a restore adds a new version | runs and mails already sent |
 | Wiki pages | edits (autosaves of ten minutes are one entry), move to trash | the wiki's own restore and version history | a page purged for good |

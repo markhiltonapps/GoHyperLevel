@@ -50,7 +50,7 @@ It does not replace the pieces that already exist – it connects to them:
 **bold**  *italic*  ~~struck~~  ==marked==  `code`  [link](https://…)  ![alt](/uploads/file.png)
 - list            1. numbered list            - [ ] open task      - [x] done task
 > quote
-> [!TIP] Own title        (INFO, NOTE, TIP, WARNING, DANGER, SUCCESS – a coloured box)
+> [!TIP] Own title        (INFO, NOTE, TIP, WARNING, DANGER, SUCCESS – a colored box)
 | A | B |
 | --- | --- |            (tables, with :--- / ---: alignment)
 ```code```                (fenced code block)

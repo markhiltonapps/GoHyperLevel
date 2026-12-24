@@ -63,7 +63,7 @@ Every dialog has a ✕ at the top right, closes with Esc, and puts the focus bac
 *Ablauf → Canvas* shows the workflow as a diagram, like HighLevel's Advanced Builder – the same step JSON as the list, so a change
 in one editor is in the other at once.
 
-- **Picture:** a dotted grid; white node cards with a coloured icon tile (colour = category), the step's name or summary, an
+- **Picture:** a dotted grid; white node cards with a colored icon tile (color = category), the step's name or summary, an
   on/off switch and a ⋮ menu; the trigger on top (a dashed *Auslöser hinzufügen* card when a workflow has none); header cards
   for the lanes of *Wenn/Sonst* (Ja/Nein), *Split-Test* (A · 50 % …) and *Schleife* (a dashed line goes back to the loop);
   lanes join again below; **END** pills where the flow stops; a round **+** on every connector inserts a step there (with
@@ -76,7 +76,7 @@ in one editor is in the other at once.
   from the automatic layout (`offsets[<step id> | trigger | <step id>/<lane>] = [dx, dy]`): moving a container moves its
   lanes with it, inserting a step keeps a hand-arranged canvas tidy, and a node without an offset sits where the
   auto-layout puts it. **Anordnen** drops all offsets (notes stay). Saved with the workflow like any other change.
-- **Sticky notes** (*Notiz*, N, or right-click on the background) are nodes of their own with text, five colours and a size
+- **Sticky notes** (*Notiz*, N, or right-click on the background) are nodes of their own with text, five colors and a size
   (`settings.layout.notes`); the engine never reads them.
 - **Statistik** shows on every step what the existing run counters say – of the last 300 runs: ✓ passed, ⚠ errors, ↷ skipped
   (paused), ⏳ waiting there now.

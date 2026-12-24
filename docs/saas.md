@@ -93,7 +93,7 @@ API (agency): `GET|POST /api/agency/banners`, `PATCH|DELETE /api/agency/banners/
 Every sub-account you run or sold sits in one list: **Agency → Sub-accounts** (on a phone: bottom bar → More → Agency → Sub-accounts). Only agency admins see it; a customer's login never sees other sub-accounts.
 
 - **Monitor:** per sub-account the list shows contacts, new leads and form entries of the last 30 days, open pipeline value, appointments, websites and funnels (with the domain status), logins, unread messages and when someone was last active. The search box above the list finds a sub-account by name.
-- **Open:** *Open* switches into the sub-account. *Branding* sets its own logo, colours and login domain. *As template* saves it as a snapshot.
+- **Open:** *Open* switches into the sub-account. *Branding* sets its own logo, colors and login domain. *As template* saves it as a snapshot.
 - **⋯ (more actions)** on each row:
   - **Export data** – a ZIP with all its data (tables as JSON and CSV, people, files), for example before a customer leaves.
   - **Activity log** – the audit log of just this sub-account: who changed what, when and how (app, API key, AI agent). The full log for all sub-accounts is under **Agency → Log**, with a filter by sub-account.

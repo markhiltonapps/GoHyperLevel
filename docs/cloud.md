@@ -337,7 +337,7 @@ gives `white_label`, `client_accounts` and `custom_domain` to `agency` alone, an
 entitlement (`/api/cloud/branding` → white-label, `/api/cloud/domain` → custom domain, `/api/cloud/clients` → client
 accounts) – Solo and Team & Company customers get 403 (`tests/cloud.test.ts`). It includes:
 
-- the agency's own **name, logos (light/dark, mark, favicon) and colours**, login title and text – for the agency and for
+- the agency's own **name, logos (light/dark, mark, favicon) and colors**, login title and text – for the agency and for
   each client account;
 - its own **login domain** and **custom domains for clients** (certificate on the first visit);
 - the **installable app (PWA)** with the brand's name and icon – the manifest and the iPhone/iPad icons follow the login

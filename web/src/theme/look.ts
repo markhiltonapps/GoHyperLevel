@@ -160,6 +160,9 @@ export function glassTint(k: { bg: string; text: string }, colors: string[]): nu
 /** Calm: the page one step greyer than the theme's, so white cards on their soft shadow stand out (light mode). */
 export const CALM_CANVAS = 0.065;
 
+/** The background that shows: glass without an own background brings the aurora, so the see-through cards have something to show. */
+export const backdropOf = (s: Pick<StyleInput, 'surface' | 'backdrop'>): StyleInput['backdrop'] => (s.surface === 'glass' && s.backdrop === 'plain' ? 'aurora' : s.backdrop);
+
 /** Every CSS variable of the style in one mode. */
 export function styleVars(s: StyleInput, dark: boolean): Record<string, string> {
   const r = resolveStyle(s);
@@ -169,7 +172,7 @@ export function styleVars(s: StyleInput, dark: boolean): Record<string, string> 
   const calm = s.surface === 'calm';
   const shadow = calm && r.shadow === 'subtle' ? CALM_SHADOW[dark ? 'dark' : 'light'] : brutal ? BRUTAL_SHADOW[r.shadow] : glass && r.shadow !== 'none' ? `${SHADOW_CSS[r.shadow][dark ? 'dark' : 'light']},inset 0 1px 0 ${dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.7)'}` : SHADOW_CSS[r.shadow][dark ? 'dark' : 'light'];
   const picture = s.backdrop === 'image' && !!s.backdrop_image && BACKDROP_IMAGE_RE.test(s.backdrop_image);
-  const bd = picture ? { image: `linear-gradient(var(--img-veil),var(--img-veil)),url("${s.backdrop_image}")`, size: 'cover' } : (BACKDROP_CSS[s.backdrop] ?? BACKDROP_CSS.plain);
+  const bd = picture ? { image: `linear-gradient(var(--img-veil),var(--img-veil)),url("${s.backdrop_image}")`, size: 'cover' } : (BACKDROP_CSS[backdropOf(s)] ?? BACKDROP_CSS.plain);
   return {
     '--r-card': `${card}px`,
     '--r-ctl': `${ctl}px`,
@@ -191,6 +194,6 @@ export function styleVars(s: StyleInput, dark: boolean): Record<string, string> 
 }
 
 /** The <html> attributes look.css keys on. */
-export const styleAttrs = (s: StyleInput): Record<string, string> => ({ surface: s.surface, sideStyle: s.side_style, header: s.header, backdrop: s.backdrop });
+export const styleAttrs = (s: StyleInput): Record<string, string> => ({ surface: s.surface, sideStyle: s.side_style, header: s.header, backdrop: backdropOf(s) });
 
 // The labels and presets of the editor (Darstellung → Stil & Fenster) live in look-presets.ts – only the lazy settings need them.

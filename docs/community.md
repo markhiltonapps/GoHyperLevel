@@ -108,7 +108,7 @@ working exactly as before.
 - **Points and levels:** points for posts, comments, likes received, finished lessons, live calls and challenges (all adjustable
   under *Aktivierung → Punkte & Rangliste*); nine levels with your own names and thresholds. A level can unlock a course.
 - **Leaderboard:** 7 days, 30 days or all time, plus an optional **monthly reset** with a **hall of fame** archive of past months.
-- **Badges:** a name, a description, an emoji, a colour and a rule. Rules: by hand only, points, level, posts, comments, likes received,
+- **Badges:** a name, a description, an emoji, a color and a rule. Rules: by hand only, points, level, posts, comments, likes received,
   courses finished, live calls attended, challenges completed, days as a member, days in a row active. The *Vorschau* button shows who
   would earn a badge before you save. Badges can pay bonus points (up to 1,000), appear on profiles and trigger workflows.
 - **Perks:** rewards that unlock at a level – a discount code, a file download (up to 8 MB), a link or a text. A *Vorteile* page
@@ -158,8 +158,8 @@ By default the public server `meet.jit.si` is used. Set your own with `PGHL_JITS
 
 ## The member app (PWA)
 
-The member area installs as an app on the home screen. It is branded per client: the name and the colour come from the sub-account,
-the icon is drawn from the agency branding (the first letter on the brand colour, or the uploaded logo). Nothing is built, signed or
+The member area installs as an app on the home screen. It is branded per client: the name and the color come from the sub-account,
+the icon is drawn from the agency branding (the first letter on the brand color, or the uploaded logo). Nothing is built, signed or
 submitted to a store.
 
 - **Install:** a banner offers it on Android and desktop Chrome/Edge after a few seconds; on iPhone it explains *Teilen → Zum
@@ -284,7 +284,7 @@ skool.com for its current plans and limits.
 | Calendar and live calls | Calendar with meeting links | Calendar, Jitsi calls with attendance, recording post, points |
 | Direct messages | Yes | Yes, with limits, blocks and reports; team inbox |
 | Member directory and map | Yes | Yes – the map without any map service |
-| Mobile app | Native app under Skool's brand | Installable app under **your client's** name, colour and icon, with push |
+| Mobile app | Native app under Skool's brand | Installable app under **your client's** name, color and icon, with push |
 | E-mail to members | Limited e-mail blasts | Segments, scheduled broadcasts by e-mail, bell and push through your campaigns, unsubscribe included |
 | Analytics | A metrics page | Members, MRR, churn, trial conversion, DAU, top contributors, per group and overall |
 | Automation | Zapier connection | Native workflow triggers and steps, MCP tools for AI agents, REST API |

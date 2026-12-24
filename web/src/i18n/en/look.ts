@@ -18,7 +18,7 @@ export default {
   Hintergrund: 'Background',
   'Hinter den Seiten – am schönsten mit „Glas“ oder einer schwebenden Seitenleiste.': 'Behind the pages – looks best with “Glass” or a floating sidebar.',
   'Stil zurücksetzen': 'Reset style',
-  'Farben, Dichte und Schriftgröße bleiben, wie sie sind.': 'Colours, density and font size stay as they are.',
+  'Farben, Dichte und Schriftgröße bleiben, wie sie sind.': 'Colors, density and font size stay as they are.',
 
   // window styles
   Standard: 'Standard',
@@ -60,14 +60,14 @@ export default {
 
   // sidebar and top bar
   Fest: 'Solid',
-  'Durchgehende Leiste in der Farbe des Themes.': 'A continuous bar in the theme’s colour.',
+  'Durchgehende Leiste in der Farbe des Themes.': 'A continuous bar in the theme’s color.',
   Schwebend: 'Floating',
   'Abgesetzt mit Rundung und Schatten.': 'Set apart with rounded corners and a shadow.',
   Nahtlos: 'Seamless',
-  'In der Farbe der Seite, nur durch eine Linie getrennt.': 'In the page colour, separated only by a line.',
+  'In der Farbe der Seite, nur durch eine Linie getrennt.': 'In the page color, separated only by a line.',
   'Kopfzeile als eigene Fläche mit Linie.': 'The top bar as its own surface with a line.',
   Offen: 'Open',
-  'In der Farbe der Seite, ohne Linie.': 'In the page colour, without a line.',
+  'In der Farbe der Seite, ohne Linie.': 'In the page color, without a line.',
   Milchglas: 'Frosted glass',
   'Halbtransparent – der Inhalt scheint beim Scrollen durch.': 'Translucent – the content shows through as you scroll.',
   'Als abgerundete Leiste über der Seite.': 'A rounded bar floating above the page.',
@@ -98,5 +98,5 @@ export default {
   'Serifenschrift auf Punkteraster – ruhig wie ein Magazin.': 'A serif typeface on a dot grid – calm like a magazine.',
   'Eckige Fenster, kräftige Rahmen, harte Schatten auf Raster.': 'Square windows, strong borders, hard shadows on a grid.',
   "Hell": "Light",
-  "Helle Leiste in der Farbe der Karten, durch eine Linie getrennt.": "A light bar in the colour of the cards, set off by a line.",
+  "Helle Leiste in der Farbe der Karten, durch eine Linie getrennt.": "A light bar in the color of the cards, set off by a line.",
 } satisfies Catalog;

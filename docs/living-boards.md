@@ -9,7 +9,7 @@ Where: **Boards** in the menu (route `/app/boards`; `/app/boards/<id>` is one bo
 ## What a board is
 
 - Per **sub-account**, **personal** (only the owner sees it) or **shared** (the team sees it; *ansehen* or *ansehen und ändern* – the owner decides). Agency admins can open every board by link and see all personal boards with *Als Admin auch die persönlichen Boards anderer zeigen*.
-- A **name, a symbol and an accent colour** (the board colours its highlights).
+- A **name, a symbol and an accent color** (the board colors its highlights).
 - A **layout**: a 12-column grid (desktop), 6 columns (tablet, container width < 900 px) and one column (phone, < 560 px). Tablet and phone are derived from the desktop arrangement until somebody arranges them by hand ("Anpassen" on that screen size); *Tablet-/Handy-Anordnung zurücksetzen* derives them again.
 - **Widgets**, each with a type, a title and its own settings.
 - A **version history** with undo, redo and restore (the last 300 versions are kept).
@@ -41,7 +41,7 @@ What happens:
 1. The model gets the board (widgets, settings, layout), the widget catalogue and the ids of the *person's own* pipelines, reports, workflows … – only those they may see – and answers with a **patch** in a fixed schema (strict structured output). Invalid answers get one repair round.
 2. The patch is checked by the same engine as every other change (unknown fields, types, values and widgets are errors; at most 25 steps and 40 widgets).
 3. The person sees a **card**: the message, the list of changes, a before/after thumbnail, a note on the risk and **Übernehmen / Verwerfen**. Nothing is saved before. The proposal belongs to the person who asked and expires after 30 minutes; only that person confirms it – never a key, never somebody else, never a spoken sentence.
-4. **Auto-apply** (*Board-Einstellungen → Kleine Layout-Änderungen per Wunsch sofort übernehmen*, on by default, per person) lets **low-risk layout changes** (move, resize, rename, colour, title) go straight through with an *Rückgängig* button. Anything that changes what is shown – and always anything with an address or buttons – waits for the card.
+4. **Auto-apply** (*Board-Einstellungen → Kleine Layout-Änderungen per Wunsch sofort übernehmen*, on by default, per person) lets **low-risk layout changes** (move, resize, rename, color, title) go straight through with an *Rückgängig* button. Anything that changes what is shown – and always anything with an address or buttons – waits for the card.
 5. Whatever is applied is a version (kind *Per Wunsch*, with the wish as text) and is audit-logged.
 6. If no widget can do what was asked, the card says so (*"Dafür gibt es noch kein Widget: …"*) and offers **In der Werkstatt bauen lassen** – a Werkstatt plugin can provide a widget.
 

@@ -38,7 +38,7 @@ A store product **is a CRM product** (name, description, net price, VAT rate) wi
 | *Digital* | no | product rate |
 | *Gutschein* (gift card) | no | none when sold – see [gift cards](#gift-cards) |
 
-**Variants reuse the inventory:** link an article to the product in *Lager & Einkauf* and add variants to it (size, colour …; each with its SKU and stock). The store shows them as a choice, with *ausverkauft* for variants without stock (unless *sell when out of stock*). A variant can have its own net price; otherwise it costs the product price. Without articles the product has no stock limit. Subscription products stay on buy links (Stripe subscription) and cannot be put in the cart.
+**Variants reuse the inventory:** link an article to the product in *Lager & Einkauf* and add variants to it (size, color …; each with its SKU and stock). The store shows them as a choice, with *ausverkauft* for variants without stock (unless *sell when out of stock*). A variant can have its own net price; otherwise it costs the product price. Without articles the product has no stock limit. Subscription products stay on buy links (Stripe subscription) and cannot be put in the cart.
 
 **Collections** group products; the product list block shows one collection (by its short name) or all products.
 

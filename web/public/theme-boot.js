@@ -33,7 +33,8 @@
     r.setAttribute('data-surface', p.surface || 'standard');
     r.setAttribute('data-side-style', p.side_style || 'solid');
     r.setAttribute('data-header', p.header || 'solid');
-    r.setAttribute('data-backdrop', p.backdrop || 'plain');
+    // glass without an own background brings the aurora (look.ts backdropOf)
+    r.setAttribute('data-backdrop', p.surface === 'glass' && (p.backdrop || 'plain') === 'plain' ? 'aurora' : p.backdrop || 'plain');
     var css = o.css && (dark ? o.css.dark : o.css.light);
     if (css) {
       var s = document.createElement('style');

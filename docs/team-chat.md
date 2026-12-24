@@ -39,7 +39,7 @@ The page looks like a familiar work chat app:
   groups), **Channels**. Click the pill again to show everything.
 - **Right, the conversation.** At the top the person's picture and name, the tabs **Chat** and **Files** (everything
   shared in this conversation), and the **Meeting** button for a video call. Messages are bubbles: other people's on
-  the left with their picture and name, **yours on the right** in your accent colour. Point at a message (or tap it on
+  the left with their picture and name, **yours on the right** in your accent color. Point at a message (or tap it on
   a phone) for 😀 reactions, ↳ reply in a thread and **…** (pin, edit, copy link, delete).
 
 **Write to one person (direct message, private chat) – step by step:**
@@ -159,7 +159,7 @@ their next meeting. **Remove** takes either one away again.
 
 The meeting room has a TV studio look (*Broadcast studio*), so meetings with customers look polished:
 
-- **Name bar:** each picture shows the person's name like a TV news caption (a *lower third*): a coloured bar, the name in capitals and a small line underneath with **Host**, **Guest**, **You**, *Camera off* or *connecting …*. A crossed-out microphone in front of the name means that person is muted.
+- **Name bar:** each picture shows the person's name like a TV news caption (a *lower third*): a colored bar, the name in capitals and a small line underneath with **Host**, **Guest**, **You**, *Camera off* or *connecting …*. A crossed-out microphone in front of the name means that person is muted.
 - **Company name and logo:** add them under **Settings → My account** and your name bar shows your logo on a small white panel and your company in the small line, e.g. **ACME INC · HOST** – step by step in [Company name and company logo](profile.md#company). Guests can type their company on the join screen.
 - **Frames:** every picture sits in a thin frame that shines blue at two corners. Whoever is talking gets a soft blue glow around their picture.
 - **Camera off:** the person's [profile picture](profile.md) (or their first letter) shows in a glowing ring, with their name bar underneath.

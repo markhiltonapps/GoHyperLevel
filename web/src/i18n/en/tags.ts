@@ -1,11 +1,11 @@
 import type { Catalog } from '../registry';
 
-/** English – tag colours and categories (pages/TagMeta.tsx, tag-chip.tsx). */
+/** English – tag colors and categories (pages/TagMeta.tsx, tag-chip.tsx). */
 export default {
-  'Farbe von {name} wählen': 'Choose the colour of {name}',
-  Farben: 'Colours',
-  'Keine Farbe': 'No colour',
-  'Eigene Farbe': 'Custom colour',
+  'Farbe von {name} wählen': 'Choose the color of {name}',
+  Farben: 'Colors',
+  'Keine Farbe': 'No color',
+  'Eigene Farbe': 'Custom color',
   Tags: 'Tags',
   'Neuer Tag': 'New tag',
   'Ohne Kategorie': 'No category',
