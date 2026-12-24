@@ -78,6 +78,17 @@ describe('deleting a sub-account', () => {
     expect(t.app.db.get('SELECT email FROM cognee_accounts WHERE location_id = ?', loc)).toEqual({ email: 'zorblax@cognee.example' });
   }, 120_000);
 
+  it('the audit log names the deleted sub-account and shows its entries by sub-account; unknown ids are a 404', async () => {
+    const loc = (await t.api.post('/api/locations', { name: 'Northwind Partners' })).data.id as string;
+    expect((await t.api.get(`/api/admin/audit?location_id=${loc}`)).status).toBe(200);
+    const r = await t.api.del(`/api/locations/${loc}`);
+    expect(r.status).toBe(200);
+    expect(r.data.name).toBe('Northwind Partners');
+    const row = t.app.db.get<{ action: string; summary: string; entity_id: string }>("SELECT action, summary, entity_id FROM audit_log WHERE route = 'DELETE /api/locations/:id' AND entity_id = ?", loc);
+    expect(row?.summary).toBe('Northwind Partners');
+    expect((await t.api.del('/api/locations/nope-not-there')).status).toBe(404);
+  });
+
   it('hosted customer: also the call recordings, hold music and scaled pictures – and the knowledge memory is still told', async () => {
     const loc = (await t.api.post('/api/locations', { name: 'Kunde Quux' })).data.id as string;
     recordings(loc, 'quuxquux');

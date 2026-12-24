@@ -375,12 +375,15 @@ export const coreModule: Module = {
       return { __raw: true, status: 200, headers: { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="export-${slugify(loc.name) || loc.id}-${new Date().toISOString().slice(0, 10)}.zip"`, 'cache-control': 'no-store' }, body: r.zip };
     });
     router.delete('/api/locations/:id', 'admin', (ctx) => {
-      if (db.get<{ n: number }>('SELECT COUNT(*) n FROM locations')!.n <= 1) throw bad('Der letzte Sub-Account kann nicht gelöscht werden');
       if (!/^[A-Za-z0-9_-]+$/.test(ctx.params.id)) throw notFound();
+      const gone = db.get<{ name: string }>('SELECT name FROM locations WHERE id = ?', ctx.params.id);
+      if (!gone) throw notFound('Sub-Account nicht gefunden');
+      if (db.get<{ n: number }>('SELECT COUNT(*) n FROM locations')!.n <= 1) throw bad('Der letzte Sub-Account kann nicht gelöscht werden');
       // Everything of the sub-account goes – also rows without a foreign key (web hook payloads, tracked links …) and the people's
       // files (form uploads, HR documents, certificates, imports, recordings …). The media library stays (pages of other
       // sub-accounts may show its pictures), and so does the audit log (the agency's own record).
-      return { ok: true, ...eraseLocations(app, [ctx.params.id], { keep: ['uploads', 'audit_log', 'docs'] }) };
+      // the name goes along in the answer, so the audit log line says which sub-account was deleted
+      return { ok: true, name: gone.name, ...eraseLocations(app, [ctx.params.id], { keep: ['uploads', 'audit_log', 'docs'] }) };
     });
 
     /** The current sub-account's profile and settings (providers, branding, review link). */

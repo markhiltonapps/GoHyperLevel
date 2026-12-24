@@ -641,4 +641,12 @@ export default {
   "· {n} Website-KI-Agenten": "· {n} website AI agents",
   "{n} ungelesen": "{n} unread",
   "seit {date}": "since {date}",
+  "Sub-Account suchen …": "Search sub-accounts …",
+  "Weitere Aktionen für {name}": "More actions for {name}",
+  "Daten exportieren": "Export data",
+  "Aktivitätsprotokoll": "Activity log",
+  "Steckbrief öffnen": "Open profile",
+  "Löschen …": "Delete …",
+  "Sub-Accounts": "Sub-accounts",
+  "Alle Sub-Accounts": "All sub-accounts",
 } satisfies Catalog;

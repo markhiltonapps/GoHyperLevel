@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { ago, api, euro } from '../api';
 import { can, useSession } from '../session';
 import { displayHost } from '../format';
-import { act, Badge, Empty, Field, Input, PageHead, pressable, Select, Spinner, Stat, Textarea, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Empty, Field, Input, navigate, PageHead, pressable, Select, Spinner, Stat, Textarea, toastError, useLoad } from '../ui';
+import type { Session } from '../session';
 import { ClaudeButton, CodexButton, refreshProjects } from '../nav';
 import { ProjectDocs } from './Docs';
 import { Slot } from '../slots';
 import { SortableGrid } from '../sortable/Sortable';
-import { useT } from '../i18n';
+import { getLocale, preloadLocale, tr, useT } from '../i18n';
 
 export const STATUS: Record<string, [string, any]> = {
   idee: ['Idee', 'gray'],
@@ -52,6 +53,33 @@ function ListEditor({ items, onChange, fields }: { items: any[]; onChange: (v: a
   );
 }
 
+/**
+ * Deletes a sub-account with everything in it (DELETE /api/locations/:id, agency only). The person types the name first;
+ * when it was the open one, the app moves to another sub-account. Used by the sub-account page and Agency → Sub-accounts.
+ */
+export async function deleteSubAccount(session: Session, l: { id: string; name: string }): Promise<boolean> {
+  // its words live with the project page: load them first, it is also called from Agency → Sub-accounts
+  await preloadLocale(getLocale(), ['growth']).catch(() => undefined);
+  const t = tr('growth');
+  if (session.locations.length <= 1) {
+    toastError(t('Der letzte Sub-Account kann nicht gelöscht werden.'));
+    return false;
+  }
+  const ok = await confirmDialog(
+    t('„{name}“ wird mit ALLEN Daten gelöscht: Kontakte, Deals, Nachrichten, Websites, Termine, Dateien und Einstellungen. Das lässt sich nicht rückgängig machen. Tipp: vorher unter ⋯ → Daten exportieren eine Kopie sichern.', { name: l.name }),
+    { typed: l.name, danger: true, confirm: t('Endgültig löschen'), title: t('Sub-Account löschen') },
+  );
+  if (!ok) return false;
+  const r = await act(() => api.del(`/api/locations/${l.id}`), t('„{name}“ ist gelöscht', { name: l.name }));
+  if (!r) return false;
+  if (l.id === session.locationId) {
+    const next = session.locations.find((x) => x.id !== l.id);
+    if (next) session.switchLocation(next.id, 'agency/clients');
+  }
+  await session.reload();
+  return true;
+}
+
 export function Project() {
   const t = useT('growth');
   const session = useSession();
@@ -73,6 +101,26 @@ export function Project() {
           <a className="btn secondary" href={v.website} target="_blank" rel="noreferrer">
             {t('Website öffnen')}
           </a>
+        )}
+        {session.user.role === 'admin' && (
+          <button className="btn secondary" data-tour="project-all" onClick={() => navigate('agency/clients')}>
+            {t('Alle Sub-Accounts verwalten')}
+          </button>
+        )}
+        {session.user.role === 'admin' && (
+          <a className="btn secondary" href={`/api/locations/${session.locationId}/export`} download>
+            {t('Daten exportieren')}
+          </a>
+        )}
+        {session.user.role === 'admin' && (
+          <button className="btn secondary" onClick={() => navigate(`agency/audit?location=${encodeURIComponent(session.locationId)}`)}>
+            {t('Aktivitätsprotokoll')}
+          </button>
+        )}
+        {session.user.role === 'admin' && session.locations.length > 1 && (
+          <button className="btn danger" data-tour="project-delete" onClick={() => void deleteSubAccount(session, { id: session.locationId, name: loc?.name ?? '' })}>
+            {t('Sub-Account löschen …')}
+          </button>
         )}
         {edit && (
           <button className="btn" data-tour="project-save" onClick={async () => (await act(() => api.put('/api/project', v), t('Gespeichert'))) && (p.reload(), void refreshProjects(session))}>

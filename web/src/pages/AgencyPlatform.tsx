@@ -100,12 +100,16 @@ export function AuditLog() {
   const tx = useT('agency');
   const [q, setQ] = useState('');
   const [via, setVia] = useState('');
-  const log = useLoad(() => api.get<any[]>(`/api/admin/audit?limit=200&q=${encodeURIComponent(q)}&via=${via}`), [q, via]);
+  const session = useSession();
+  // "?location=…" (from a sub-account's ⋯ → Aktivitätsprotokoll) opens the log of that sub-account
+  const [loc, setLoc] = useState(() => new URLSearchParams(location.search).get('location') ?? '');
+  const log = useLoad(() => api.get<any[]>(`/api/admin/audit?limit=200&q=${encodeURIComponent(q)}&via=${via}&location_id=${encodeURIComponent(loc)}`), [q, via, loc]);
   return (
     <>
       <div className="row" style={{ marginBottom: 12, maxWidth: 640 }} data-tour="audit-filter">
         <Input value={q} onChange={setQ} placeholder={tx('Suchen (Aktion, Person, Text)…')} />
         <Select value={via} onChange={setVia} placeholder={tx('Alle Wege')} options={Object.entries(VIA).map(([k, [l]]) => [k, tx(l)])} />
+        <Select value={loc} onChange={setLoc} placeholder={tx('Alle Sub-Accounts')} aria={tx('Sub-Account')} options={session.locations.map((l) => [l.id, l.name])} />
       </div>
       {!log.data ? (
         <Spinner />

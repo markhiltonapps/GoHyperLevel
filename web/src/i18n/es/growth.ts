@@ -236,4 +236,13 @@ export default {
   "Bericht": "Informe",
   "Werbung: CPL & ROAS": "Publicidad: CPL y ROAS",
   "Tracking & Werbekonten": "Seguimiento y cuentas publicitarias",
+  "Der letzte Sub-Account kann nicht gelöscht werden.": "No se puede eliminar la última subcuenta.",
+  "„{name}“ wird mit ALLEN Daten gelöscht: Kontakte, Deals, Nachrichten, Websites, Termine, Dateien und Einstellungen. Das lässt sich nicht rückgängig machen. Tipp: vorher unter ⋯ → Daten exportieren eine Kopie sichern.": "«{name}» se eliminará con TODOS sus datos: contactos, oportunidades, mensajes, sitios web, citas, archivos y ajustes. No se puede deshacer. Consejo: guarda antes una copia con ⋯ → Exportar datos.",
+  "Endgültig löschen": "Eliminar para siempre",
+  "Sub-Account löschen": "Eliminar subcuenta",
+  "„{name}“ ist gelöscht": "«{name}» se ha eliminado",
+  "Alle Sub-Accounts verwalten": "Gestionar todas las subcuentas",
+  "Daten exportieren": "Exportar datos",
+  "Aktivitätsprotokoll": "Registro de actividad",
+  "Sub-Account löschen …": "Eliminar subcuenta …",
 } satisfies Catalog;

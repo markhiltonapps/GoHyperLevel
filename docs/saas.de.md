@@ -88,6 +88,21 @@ Für Tarife mit „weiterberechnen“: Nach Monatsende rechnet die App je Sub-Ac
 
 API (Agentur): `GET|POST /api/agency/banners`, `PATCH|DELETE /api/agency/banners/:id`; im Sub-Account `GET /api/agency-banners/active`, `POST /api/agency-banners/:id/dismiss`. MCP (Agentur-Verbindung): `ghl_agency_banners`, `ghl_agency_banner_create`. Modul `server/modules/agency-banners.ts`, Oberfläche über die Slots `agency.clients` und `shell.banner`.
 
+## Alle Sub-Accounts verwalten: überwachen, prüfen, löschen
+
+Jeder Sub-Account, den du betreibst oder verkauft hast, steht in einer Liste: **Agentur → Sub-Accounts** (am Handy: untere Leiste → Mehr → Agentur → Sub-Accounts). Nur Agentur-Admins sehen sie; das Login eines Kunden sieht nie andere Sub-Accounts.
+
+- **Überwachen:** je Sub-Account Kontakte, neue Leads und Formulare der letzten 30 Tage, offener Pipeline-Wert, Termine, Websites und Funnels (mit Domain-Status), Logins, ungelesene Nachrichten und wann zuletzt jemand aktiv war. Das Suchfeld über der Liste findet einen Sub-Account nach Namen.
+- **Öffnen:** *Öffnen* wechselt in den Sub-Account. *Branding* setzt eigenes Logo, Farben und Login-Domain. *Als Vorlage* speichert ihn als Snapshot.
+- **⋯ (weitere Aktionen)** in jeder Zeile:
+  - **Daten exportieren** – ein ZIP mit allen Daten (Tabellen als JSON und CSV, Personen, Dateien), etwa bevor ein Kunde geht.
+  - **Aktivitätsprotokoll** – das Protokoll nur dieses Sub-Accounts: wer wann was wie geändert hat (App, API-Schlüssel, KI-Agent). Das ganze Protokoll aller Sub-Accounts steht unter **Agentur → Protokoll**, mit Filter nach Sub-Account.
+  - **Steckbrief öffnen** – die Projektseite des Sub-Accounts (Status, Notizen, Zahlen).
+  - **Löschen …** – löscht den Sub-Account mit allen Daten (Kontakte, Deals, Nachrichten, Websites, Termine, Dateien, Einstellungen). Zur Bestätigung tippst du seinen Namen; das lässt sich nicht rückgängig machen, also vorher exportieren. Der letzte Sub-Account kann nicht gelöscht werden. Das Löschen selbst bleibt mit dem Namen im Protokoll.
+- **Aus dem Sub-Account heraus:** auf seiner Projektseite (*Projekt* im Menü) hat das **⋯** oben rechts dieselben Aktionen: *Alle Sub-Accounts verwalten*, *Daten exportieren*, *Aktivitätsprotokoll* und *Sub-Account löschen …*.
+
+Statt zu löschen kannst du einen Kunden pausieren: Sub-Account auf einen Tarif mit Status *pausiert* setzen (Agentur → SaaS → Kunden-Abos) – alles bleibt lesbar, Änderungen sind gesperrt. API (Agentur): `GET /api/agency/overview`, `GET /api/locations/:id/export`, `DELETE /api/locations/:id`, `GET /api/admin/audit?location_id=…`.
+
 ## API
 
 Siehe [docs/api.md](api.md#saas-mode).

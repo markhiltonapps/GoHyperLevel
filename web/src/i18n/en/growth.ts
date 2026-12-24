@@ -236,4 +236,13 @@ export default {
   "Bericht": "Report",
   "Werbung: CPL & ROAS": "Ads: CPL & ROAS",
   "Tracking & Werbekonten": "Tracking & ad accounts",
+  "Der letzte Sub-Account kann nicht gelöscht werden.": "The last sub-account cannot be deleted.",
+  "„{name}“ wird mit ALLEN Daten gelöscht: Kontakte, Deals, Nachrichten, Websites, Termine, Dateien und Einstellungen. Das lässt sich nicht rückgängig machen. Tipp: vorher unter ⋯ → Daten exportieren eine Kopie sichern.": "“{name}” will be deleted with ALL its data: contacts, deals, messages, websites, appointments, files and settings. This cannot be undone. Tip: save a copy first with ⋯ → Export data.",
+  "Endgültig löschen": "Delete permanently",
+  "Sub-Account löschen": "Delete sub-account",
+  "„{name}“ ist gelöscht": "“{name}” was deleted",
+  "Alle Sub-Accounts verwalten": "Manage all sub-accounts",
+  "Daten exportieren": "Export data",
+  "Aktivitätsprotokoll": "Activity log",
+  "Sub-Account löschen …": "Delete sub-account …",
 } satisfies Catalog;

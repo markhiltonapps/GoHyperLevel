@@ -8,7 +8,7 @@ import { AcademyWelcome } from '../tour/welcome';
 // The default tab is in this chunk; every other tab loads when opened (web/src/lazy.tsx).
 import { PageSuspense, lazyPages } from '../lazy';
 const { AllTasks, ApiAndMcp, AuditLog, MailAccounts } = lazyPages(() => import('./AgencyPlatform'), 'AllTasks', 'ApiAndMcp', 'AuditLog', 'MailAccounts');
-import { ProjectsOverview } from './Project';
+import { ProjectsOverview, deleteSubAccount } from './Project';
 const { AllContacts, AllDeals } = lazyPages(() => import('./AgencyLists'), 'AllContacts', 'AllDeals');
 const { AgencyDocs } = lazyPages(() => import('./Docs'), 'AgencyDocs');
 const { SupabaseMirror } = lazyPages(() => import('./SupabaseMirror'), 'SupabaseMirror');
@@ -29,7 +29,7 @@ const { McpServers } = lazyPages(() => import('./McpServers'), 'McpServers');
 const { PartnerLinks } = lazyPages(() => import('./PartnerLinks'), 'PartnerLinks');
 const { BrandingLook, LogoPreview, LogoSet } = lazyPages(() => import('../theme/BrandingLook'), 'BrandingLook', 'LogoPreview', 'LogoSet');
 import { SignupLink } from '../referrals';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, PageHead, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
+import { ActionMenu, Badge, Check, CodeBox, Empty, Field, Input, Modal, PageHead, Select, Spinner, Textarea, act, confirmDialog, navigate, toast, useLoad } from '../ui';
 import { SnapshotTemplates } from './SnapshotTemplates';
 import { Slot } from '../slots';
 import { AgencyTabs } from '../areas/SettingsTabs';
@@ -144,12 +144,18 @@ function Clients() {
   const [modal, setModal] = useState(false);
   const [done, setDone] = useState<any>(null);
   const [brand, setBrand] = useState<any>(null);
+  const [q, setQ] = useState('');
   const open = (id: string) => session.switchLocation(id);
   if (!overview.data) return <Spinner />;
-  const list = overview.data;
+  const all = overview.data;
+  const needle = q.trim().toLowerCase();
+  const list = needle ? all.filter((l) => String(l.name).toLowerCase().includes(needle)) : all;
   return (
     <>
       <div className="row" style={{ marginBottom: 12, justifyContent: 'space-between' }}>
+        <div style={{ flex: '1 1 220px', maxWidth: 320 }}>
+          <Input type="search" value={q} onChange={setQ} placeholder={tx('Sub-Account suchen …')} aria-label={tx('Sub-Account suchen …')} />
+        </div>
         <span className="muted">
           {tx('{length} Kunden ·', { length: list.length })} {list.reduce((n, l) => n + l.contacts, 0)} {tx('Kontakte ·')} {list.reduce((n, l) => n + l.funnels.length, 0)} {tx('Websites/Funnels')}
         </span>
@@ -220,6 +226,22 @@ function Clients() {
                   <button className="btn small secondary" onClick={() => setBrand(l)}>
                     {tx('Branding')}
                   </button>
+                  <ActionMenu label={tx('Weitere Aktionen für {name}', { name: String(l.name) })} tour="clients-more">
+                    <a className="btn ghost" href={`/api/locations/${l.id}/export`} download>
+                      {tx('Daten exportieren')}
+                    </a>
+                    <button className="btn ghost" onClick={() => navigate(`agency/audit?location=${encodeURIComponent(l.id)}`)}>
+                      {tx('Aktivitätsprotokoll')}
+                    </button>
+                    <button className="btn ghost" onClick={() => session.switchLocation(l.id, 'project')}>
+                      {tx('Steckbrief öffnen')}
+                    </button>
+                    {all.length > 1 && (
+                      <button className="btn ghost danger" onClick={async () => (await deleteSubAccount(session, l)) && overview.reload()}>
+                        {tx('Löschen …')}
+                      </button>
+                    )}
+                  </ActionMenu>
                 </td>
               </tr>
             ))}
@@ -650,7 +672,7 @@ export function Agency({ tab = 'projects' }: { tab?: string }) {
           ['deals', tx('Deals')],
           ['tasks', tx('Aufgaben')],
           ['docs', tx('Dokumente')],
-          ['clients', tx('Kunden')],
+          ['clients', tx('Sub-Accounts')],
           ['saas', tx('SaaS')],
           ...(cloud ? ([['cloud', tx('Cloud')]] as [string, string][]) : []),
           ['snapshots', tx('Snapshots')],

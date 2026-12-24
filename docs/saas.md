@@ -88,6 +88,21 @@ For plans set to “bill on”: after the end of the month, the app calculates p
 
 API (agency): `GET|POST /api/agency/banners`, `PATCH|DELETE /api/agency/banners/:id`; in the sub-account `GET /api/agency-banners/active`, `POST /api/agency-banners/:id/dismiss`. MCP (agency connection): `ghl_agency_banners`, `ghl_agency_banner_create`. Module `server/modules/agency-banners.ts`, interface via the slots `agency.clients` and `shell.banner`.
 
+## Managing all sub-accounts: monitor, audit, delete
+
+Every sub-account you run or sold sits in one list: **Agency → Sub-accounts** (on a phone: bottom bar → More → Agency → Sub-accounts). Only agency admins see it; a customer's login never sees other sub-accounts.
+
+- **Monitor:** per sub-account the list shows contacts, new leads and form entries of the last 30 days, open pipeline value, appointments, websites and funnels (with the domain status), logins, unread messages and when someone was last active. The search box above the list finds a sub-account by name.
+- **Open:** *Open* switches into the sub-account. *Branding* sets its own logo, colours and login domain. *As template* saves it as a snapshot.
+- **⋯ (more actions)** on each row:
+  - **Export data** – a ZIP with all its data (tables as JSON and CSV, people, files), for example before a customer leaves.
+  - **Activity log** – the audit log of just this sub-account: who changed what, when and how (app, API key, AI agent). The full log for all sub-accounts is under **Agency → Log**, with a filter by sub-account.
+  - **Open profile** – the sub-account's project page (status, notes, stats).
+  - **Delete …** – deletes the sub-account with all its data (contacts, deals, messages, websites, appointments, files, settings). You type its name to confirm; it cannot be undone, so export first. The last remaining sub-account cannot be deleted. The deletion itself stays in the audit log with the sub-account's name.
+- **From inside a sub-account:** on its project page (*Projekt* in the menu) the **⋯** at the top right has the same actions: *Manage all sub-accounts*, *Export data*, *Activity log* and *Delete sub-account …*.
+
+To pause a customer instead of deleting them, put the sub-account on a plan with status *paused* (Agency → SaaS → Customer subscriptions): everything stays readable, changes are blocked. API (agency): `GET /api/agency/overview`, `GET /api/locations/:id/export`, `DELETE /api/locations/:id`, `GET /api/admin/audit?location_id=…`.
+
 ## API
 
 See [docs/api.md](api.md#saas-mode).
