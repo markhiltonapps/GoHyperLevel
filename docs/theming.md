@@ -32,6 +32,7 @@ paint fast):
 - **Theme** (19, each with a matched light and dark variant) and **mode** (hell / dunkel / wie das System).
 - **Accent colour**: any colour (picker or preset). Hover, soft tint, link text, focus ring and the text on the
   accent (black or white) are derived automatically and stay readable.
+- **Fields you type in** (search boxes, text fields, dropdowns) show focus with a quiet border in a tint of the accent colour, no ring around them – in every theme and in Room mode. Buttons, links, checkboxes and radio buttons keep a ring when you move with the keyboard (Tab). With *Increase contrast* in the operating system, or Windows contrast themes, fields get a clear ring again.
 - **Bereichsfarben**: every area of the menu has its own hue. Intensity *Aus / Dezent / Klar / Vibrant*, three
   palettes (*Harmonisch*, *Regenbogen*, *Gedeckt*), and an optional switch that also tints buttons, links and
   tabs on a department's pages.

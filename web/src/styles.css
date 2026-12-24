@@ -132,7 +132,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 
 /* controls */
 input, select, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
+/* a field you type in shows focus with a quiet tinted border, no blue ring around it; checkboxes and radios keep a ring for the keyboard */
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'])):focus, select:focus, textarea:focus { outline: none; border-color: color-mix(in srgb, var(--brand-ring, var(--brand)) 50%, var(--line)); }
+input:is([type='checkbox'], [type='radio'], [type='range'], [type='color']):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (forced-colors: active), (prefers-contrast: more) { input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'])):focus, select:focus, textarea:focus { outline: 2px solid CanvasText; outline-offset: 1px; } }
 input[type='checkbox'], input[type='radio'] { width: auto; }
 input[type='color'] { padding: 2px; height: 36px; }
 textarea { min-height: 90px; resize: vertical; }
@@ -246,7 +249,7 @@ table.t td.cell-clip { max-width: 220px; white-space: nowrap; overflow: hidden; 
 .tag button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
 .tag-input { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; background: var(--panel); }
 .tag-input input { border: 0; padding: 3px; flex: 1; min-width: 100px; outline: none; }
-.tag-input:focus-within { outline: 2px solid var(--brand-ring, var(--brand)); outline-offset: -1px; border-color: transparent; }
+.tag-input:focus-within { outline: none; border-color: color-mix(in srgb, var(--brand-ring, var(--brand)) 50%, var(--line)); }
 .codebox { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 .codebox code { flex: 1; overflow-x: auto; white-space: nowrap; font-size: 12px; }
 
@@ -378,7 +381,7 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .switcher-search .ico, .palette-head .ico { color: var(--muted); }
 .switcher-search input, .palette-head input { border: 0; padding: 6px 2px; background: transparent; outline: none; }
 .switcher-search input:focus, .palette-head input:focus { outline: none; }
-.switcher-search:focus-within, .palette-head:focus-within { box-shadow: inset 0 -2px 0 var(--brand-ring, var(--brand)); }
+.switcher-search:focus-within, .palette-head:focus-within { border-bottom-color: color-mix(in srgb, var(--brand-ring, var(--brand)) 50%, var(--line)); }
 .switcher-list { max-height: min(60vh, 420px); max-height: min(60dvh, 420px); overflow-y: auto; padding: 4px; }
 .switcher-row, .palette-row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 8px; cursor: pointer; }
 .switcher-row .grow, .palette-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -744,7 +747,7 @@ table.t.coupons { margin: 8px 0; } table.t.coupons td, table.t.coupons th { padd
 .phone-number { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 0 4px 0 10px; background: var(--bg); }
 .phone-number input { flex: 1; border: 0; background: transparent; font-size: 20px; padding: 8px 0; min-width: 0; color: var(--text); letter-spacing: .5px; }
 .phone-number input:focus { outline: none; }
-.phone-number:focus-within { outline: 2px solid var(--brand-ring, var(--brand)); outline-offset: -1px; }
+.phone-number:focus-within { outline: none; border-color: color-mix(in srgb, var(--brand-ring, var(--brand)) 50%, var(--line)); }
 .phone-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .phone-keys button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 12px; padding: 8px 0 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; font: inherit; }
 .phone-keys button span { font-size: 20px; font-weight: 600; }

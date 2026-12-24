@@ -66,7 +66,7 @@ It is **theme tokens and one stylesheet**, not a second version of each page:
 - `web/src/xr/spatial.css` is **a chunk of its own** (loaded by the theme store while `data-spatial="1"`): the first download of
   everybody else does not grow. It sets `--sp-hit: 60px` as the floor for buttons, inputs, tabs, rows and nav entries; roomy
   `--dn-*` density tokens (the store sets `data-density="comfortable"` while the mode is on – your own density comes back when you
-  switch it off); the glass surfaces; a soft glow on `:hover` (gaze) and a stronger ring on `:focus-visible`, both faded in, never
+  switch it off); the glass surfaces; a soft glow on `:hover` (gaze) and a stronger ring on `:focus-visible` for buttons and links (text fields only get a quiet tinted border while you type, no ring around them), both faded in, never
   abrupt; `prefers-reduced-motion` (colour only, no movement) and `prefers-contrast: more` (opaque surfaces, 2 px edges, thicker focus).
 - **No hover-only actions.** Everything a pointer used to reveal (card tools, row actions, “+” buttons, chat message tools) is simply
   visible. `tests/xr-spatial.test.ts` scans the app's CSS for hover-reveal rules and fails if a new one is not switched on in

@@ -165,11 +165,14 @@ html[data-spatial='1'] :is(button, summary, [role='button'], [role='tab'], [role
   box-shadow: 0 0 0 4px var(--sp-glow), 0 8px 26px -10px var(--sp-shadow);
   transform: translateY(-1px) scale(1.012);
 }
-html[data-spatial='1'] :is(input, textarea, select):not(:disabled):hover { box-shadow: 0 0 0 4px var(--sp-glow); border-color: var(--brand-ring); }
+html[data-spatial='1'] :is(input, textarea, select):not(:disabled):hover { border-color: color-mix(in srgb, var(--brand-ring) 45%, var(--sp-edge)); }
+/* fields: a quiet tinted border while you type, no ring or glow around them (the ring below is for buttons and links) */
+html[data-spatial='1'] :is(input, textarea, select):focus { outline: none; box-shadow: none; border-color: color-mix(in srgb, var(--brand-ring) 45%, var(--sp-edge)); }
 html[data-spatial='1'] :is(.side nav a, table.t tr.click, .tabs button):not(:disabled):hover { transform: none; }
 html[data-spatial='1'] .side nav a:hover { box-shadow: inset 0 0 0 2px var(--side-icon), 0 0 0 4px var(--sp-glow); }
 html[data-spatial='1'] table.t tr.click:hover td { background: var(--sp-hover); }
-html[data-spatial='1'] :is(button, summary, select, input, textarea, a, [role='button'], [role='tab'], [role='radio'], [tabindex]):focus-visible {
+html[data-spatial='1'] :is(button, summary, a, [role='button'], [role='tab'], [role='radio'], [tabindex]):not(input, textarea, select):focus-visible,
+html[data-spatial='1'] input:is([type='checkbox'], [type='radio']):focus-visible {
   outline: 3px solid var(--brand-ring);
   outline-offset: 3px;
   box-shadow: 0 0 0 8px var(--sp-glow-strong);
@@ -209,6 +212,7 @@ html[data-spatial='1'] .nav-fav-x, html[data-spatial='1'] .palette-fav, html[dat
   html[data-spatial='1'] .modal-bg { background: rgba(0, 0, 0, .8); -webkit-backdrop-filter: none; backdrop-filter: none; }
   html[data-spatial='1'] :is(input, select, textarea, .btn.secondary, .chip, .kcard) { border-width: 2px; border-color: var(--text); }
   html[data-spatial='1'] :is(button, summary, select, input, textarea, a, [role='button'], [role='tab'], [role='radio'], [tabindex]):focus-visible { outline-width: 4px; }
+  html[data-spatial='1'] :is(input, select, textarea):focus { outline: 3px solid var(--brand-ring); outline-offset: 2px; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html[data-spatial='1'] :is(.card, .table-wrap, .inbox, .kcol, .tag-input, .codebox, .proj-card, .stat, .topbar, .modal, .menu-pop, .switcher-pop, .palette, .search .results, .rail-flyout) { background: var(--sp-glass-solid); }

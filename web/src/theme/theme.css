@@ -32,7 +32,7 @@
 
 /* ---- accent: selection, focus, primary buttons ---- */
 ::selection { background: var(--brand-select); }
-input:focus, select:focus, textarea:focus { outline-color: var(--brand-ring); }
+input:is([type='checkbox'], [type='radio'], [type='range'], [type='color']):focus-visible { outline-color: var(--brand-ring); }
 :where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 2px; }
 .btn:not(.secondary):not(.ghost):not(.danger):hover { background: var(--brand-hover); filter: none; }
 .btn.danger { color: #fff; }
