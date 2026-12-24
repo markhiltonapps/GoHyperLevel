@@ -4996,6 +4996,7 @@ export const ERRORS_EN: Record<string, string> = {
   "Erlaubt: Bilder (PNG, JPG, GIF, WebP), Videos (MP4, MOV, WebM), Ton (MP3, M4A, WAV, OGG), PDF, Text/CSV, Office-Dokumente und ZIP": "Allowed: pictures (PNG, JPG, GIF, WebP), videos (MP4, MOV, WebM), audio (MP3, M4A, WAV, OGG), PDF, text/CSV, Office documents and ZIP",
   "Video oder Ton größer als 100 MB": "Video or audio larger than 100 MB",
   "Die KI hat keine lesbare Zusammenfassung geliefert.": "The AI did not return a readable summary.",
+  "{v0} hat die Anfrage abgelehnt{v1}": "{v0} rejected the request{v1}",
   "Die Zusammenfassung konnte nicht geschrieben werden: {v0}": "The summary could not be written: {v0}",
   "Die Zusammenfassung konnte nicht neu geschrieben werden – versuche es noch einmal.": "The summary could not be rewritten – please try again.",
   "Das ist kein Video (erlaubt: WebM, MP4)": "This is not a video (allowed: WebM, MP4)",

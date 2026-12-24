@@ -43,6 +43,9 @@ describe('request body (Claude Messages API)', () => {
     expect(b.system[1].cache_control).toEqual({ type: 'ephemeral' });
     expect(b.output_config).toEqual({ effort: 'high', format: { type: 'json_schema', schema: BOT_SCHEMA } });
     expect(b.fallbacks).toBe('default');
+    // structured outputs refuse an open object: every object of a schema is closed on the way out
+    const open: any = buildBody({ ...req, schema: { type: 'object', properties: { list: { type: 'array', items: { type: 'object', properties: { a: { type: 'string' } } } }, properties: { type: 'string' } } } });
+    expect(open.output_config.format.schema).toEqual({ type: 'object', properties: { list: { type: 'array', items: { type: 'object', properties: { a: { type: 'string' } }, additionalProperties: false } }, properties: { type: 'string' } }, additionalProperties: false });
     // Removed/unsupported knobs on these models must not be sent.
     expect(b).not.toHaveProperty('thinking');
     expect(b).not.toHaveProperty('temperature');

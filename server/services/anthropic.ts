@@ -96,6 +96,19 @@ export class AiError extends Error {
   }
 }
 
+/**
+ * Structured outputs refuse an object schema that leaves `additionalProperties` open ("must be explicitly set to
+ * false"): every object of the schema gets it, so a schema written without it still works.
+ */
+export function strictSchema(s: unknown): unknown {
+  if (Array.isArray(s)) return s.map(strictSchema);
+  if (!s || typeof s !== 'object') return s;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(s as Record<string, unknown>)) out[k] = k === 'properties' && v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([p, sub]) => [p, strictSchema(sub)])) : strictSchema(v);
+  if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = false;
+  return out;
+}
+
 const supportsFallbacks = (model: string) => model === 'claude-sonnet-5-5' || model === 'claude-opus-5-5';
 
 /** The request body (pure, so tests can check caching, effort and format without a network). */
@@ -105,7 +118,7 @@ export function buildBody(req: ClaudeRequest, opts: { fallbacks?: boolean; skipE
     .map((b) => ({ type: 'text', text: b.text, ...(b.cache ? { cache_control: { type: 'ephemeral' } } : {}) }));
   const outputConfig: Record<string, unknown> = {};
   Object.assign(outputConfig, effortFields('anthropic', planEffort({ provider: 'anthropic', wire: 'anthropic', model: req.model }, req.effort ?? DEFAULT_EFFORT, { strict: req.strictEffort, skip: opts.skipEffort })).output_config ?? {});
-  if (req.schema) outputConfig.format = { type: 'json_schema', schema: req.schema };
+  if (req.schema) outputConfig.format = { type: 'json_schema', schema: strictSchema(req.schema) };
   const body: Record<string, unknown> = {
     model: req.model,
     max_tokens: req.maxTokens,

@@ -86,11 +86,12 @@ const SUMMARY_SCHEMA = {
   properties: {
     summary: { type: 'string' },
     decisions: { type: 'array', items: { type: 'string' } },
-    action_items: { type: 'array', items: { type: 'object', properties: { owner: { type: 'string' }, task: { type: 'string' } }, required: ['owner', 'task'] } },
+    action_items: { type: 'array', items: { type: 'object', properties: { owner: { type: 'string' }, task: { type: 'string' } }, required: ['owner', 'task'], additionalProperties: false } },
     topics: { type: 'array', items: { type: 'string' } },
-    sections: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, items: { type: 'array', items: { type: 'string' } } }, required: ['title', 'items'] } },
+    sections: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, items: { type: 'array', items: { type: 'string' } } }, required: ['title', 'items'], additionalProperties: false } },
   },
   required: ['summary', 'decisions', 'action_items', 'topics', 'sections'],
+  additionalProperties: false,
 };
 
 const LANG_NAME: Record<string, string> = { en: 'English', de: 'German', es: 'Spanish' };
