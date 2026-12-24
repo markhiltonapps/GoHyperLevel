@@ -90,3 +90,29 @@ describe('meeting backgrounds', () => {
     expect((await maria('GET', '/api/team-chat/backgrounds')).data.items.find((b: any) => b.name === 'waves').motion).toBe('gif');
   });
 });
+
+describe('built-in meeting backgrounds (photos and moving scenes)', () => {
+  it('has the file and the tile picture for every photo and moving scene, small enough to load fast', async () => {
+    const { existsSync, statSync } = await import('node:fs');
+    const { PRESETS } = await import('../web/src/meet/presets');
+    const files = PRESETS.filter((p) => p.file);
+    expect(files.filter((p) => !p.motion).length).toBeGreaterThanOrEqual(8);
+    expect(files.filter((p) => p.motion === 'video').length).toBeGreaterThanOrEqual(4);
+    for (const p of files) {
+      const main = `web/public/meet-bg/${p.id}.${p.motion ? 'mp4' : 'jpg'}`;
+      for (const f of [main, `web/public/meet-bg/${p.id}-thumb.jpg`]) expect(existsSync(f), f).toBe(true);
+      expect(statSync(main).size, main).toBeLessThan(p.motion ? 1_500_000 : 400_000);
+    }
+    // the simple drawn ones stay, so a background chosen before keeps working
+    for (const id of ['soft', 'ocean', 'lights', 'study', 'slate']) expect(PRESETS.find((p) => p.id === id)?.draw).toBeTypeOf('function');
+  });
+
+  it('labels every moving background in the picker, in words', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('web/src/meet/BackgroundPicker.tsx', 'utf8');
+    expect(src).toContain("t('Bewegt')");
+    expect(src).toContain("t('Mit Bewegung')");
+    const { PRESETS } = await import('../web/src/meet/presets');
+    for (const p of PRESETS.filter((x) => x.file)) expect(src.includes(`'${p.id}':`) || src.includes(`\n    ${p.id}:`), `name for ${p.id}`).toBe(true);
+  });
+});

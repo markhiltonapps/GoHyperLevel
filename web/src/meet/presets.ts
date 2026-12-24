@@ -1,6 +1,9 @@
 /**
- * The built-in meeting backgrounds (drawn here – no picture files, nothing to license) and the shrinking of uploaded
- * pictures. Small on purpose: the picker shows these without loading the segmentation engine (background.ts).
+ * The built-in meeting backgrounds and the shrinking of uploaded pictures. Small on purpose: the picker shows these
+ * without loading the segmentation engine (background.ts).
+ * - Photos and moving scenes: files in web/public/meet-bg/ (made for NeatoOS with an image/video generator, 4:3 like the
+ *   video tiles, a quiet middle where the person sits): `<file>.jpg` or `<file>.mp4`, and `<file>-thumb.jpg` for the tile.
+ * - Simple ones: drawn here (no file to load).
  */
 export const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((res, rej) => {
@@ -10,7 +13,15 @@ export const loadImage = (url: string) =>
     img.src = url;
   });
 
-export type Preset = { id: string; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void };
+export type Preset = {
+  id: string;
+  /** a photo or a moving scene from /meet-bg/ (the id is the file name) */
+  file?: boolean;
+  /** 'video': a short loop that plays behind you (labelled "Moving" in the picker) */
+  motion?: 'video';
+  /** a simple background drawn on a canvas */
+  draw?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+};
 
 const gradient = (stops: string[], angle = 0) => (ctx: CanvasRenderingContext2D, w: number, h: number) => {
   const r = (angle * Math.PI) / 180;
@@ -65,6 +76,11 @@ const shelves = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
 };
 
 export const PRESETS: Preset[] = [
+  // photos
+  ...['home-office', 'living-room', 'library', 'open-office', 'boardroom', 'cafe', 'city-dusk', 'beach'].map((id) => ({ id, file: true })),
+  // moving scenes (short loops)
+  ...['fireplace-live', 'rain-live', 'beach-live', 'city-live'].map((id) => ({ id, file: true, motion: 'video' as const })),
+  // simple, drawn
   { id: 'soft', draw: gradient(['#fdf2e9', '#f6d7c3', '#e9c2d0'], 35) },
   { id: 'ocean', draw: gradient(['#0f2a4a', '#1f5f8b', '#6fb3d2'], 60) },
   { id: 'lights', draw: bokeh(['#1b1530', '#2c2350'], ['rgba(255,190,110,0.55)', 'rgba(255,120,150,0.45)', 'rgba(120,180,255,0.4)']) },
@@ -72,13 +88,19 @@ export const PRESETS: Preset[] = [
   { id: 'slate', draw: gradient(['#2b2f36', '#3c434d', '#262a30'], 90) },
 ];
 
-/** A preset as a picture (data URL): large for the video, small for the choice tiles. */
+/** A preset as a picture: the file (or a data URL for a drawn one), large for the video, small for the choice tiles. */
 export function presetUrl(p: Preset, w = 1280, h = 960): string {
+  if (p.file) return w <= 320 ? `/meet-bg/${p.id}-thumb.jpg` : `/meet-bg/${p.id}.${p.motion === 'video' ? 'mp4' : 'jpg'}`;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  p.draw(c.getContext('2d')!, w, h);
+  p.draw?.(c.getContext('2d')!, w, h);
   return c.toDataURL('image/jpeg', 0.9);
+}
+/** A saved built-in choice ("preset:beach") with its file and kind filled in. */
+export function presetBackground(id: string): { url: string; motion: 'video' | null } {
+  const p = PRESETS.find((x) => `preset:${x.id}` === id) ?? PRESETS[0];
+  return { url: presetUrl(p), motion: p.motion ?? null };
 }
 
 /** An uploaded picture, shrunk to at most 1600 px and saved as JPEG (a phone photo is 3–6 MB, this is ~200 KB). */

@@ -266,7 +266,12 @@ imagen terminada, nunca tu habitación real, y no se sube nada más.
 2. Ves tu propia cámara con el fondo aplicado. Elige:
    - **Sin fondo**: la imagen normal de tu cámara.
    - **Desenfoque suave** o **Desenfoque fuerte**: tu habitación queda borrosa y tú nítido.
-   - Una **imagen**: las incluidas (*Luz suave*, *Océano*, *Luces de noche*, *Estantería*, *Pizarra*), las tuyas o las
+   - Una **foto**: habitaciones y vistas realistas incluidas: *Despacho en casa*, *Sala de estar*, *Biblioteca*,
+     *Oficina abierta*, *Sala de juntas*, *Cafetería*, *Ciudad al anochecer* y *Terraza en la playa*.
+   - Un fondo **con movimiento** (su propio grupo, cada miniatura marcada **En movimiento**): *Chimenea* (un fuego que
+     crepita), *Ventana con lluvia*, *Olas del mar* y *Luces de la ciudad*. Se mueven suavemente detrás de ti y se
+     repiten sin saltos.
+   - Uno **sencillo** (*Luz suave*, *Océano*, *Luces de noche*, *Estantería*, *Pizarra*), **tus propias** imágenes o las
      **Imágenes del equipo**.
 3. Cierra la ventana. La elección se recuerda en este dispositivo y se usa de nuevo en tu próxima reunión: se activa
    *antes* de que alguien te vea. Si no se puede activar, tu cámara empieza apagada y un aviso lo indica.
@@ -296,13 +301,16 @@ imagen terminada, nunca tu habitación real, y no se sube nada más.
 Un fondo puede moverse: un vídeo corto en bucle (una oficina con árboles que se mueven tras la ventana, una vista de la
 ciudad, una animación lenta de tu marca) o un GIF animado se repite detrás de ti, igual que una imagen fija.
 
+**Fondos en movimiento listos para usar:** abre **Fondo …** y mira en **Con movimiento**: *Chimenea*, *Ventana con lluvia*, *Olas del mar* y *Luces de la ciudad*. Cada fondo en movimiento muestra la etiqueta **En movimiento** en su
+miniatura (también tus vídeos y los del equipo), así sabes siempre lo que eliges.
+
 **Añadir un fondo en movimiento (fondo de vídeo), paso a paso:**
 
 1. En una reunión: **⋯ (Más)** → **Fondo …** (o **Fondo: Ninguno** en la pantalla para unirse).
 2. Toca **Subir tu propia imagen o vídeo** y elige un vídeo corto (**MP4**, también WebM o MOV) o un **GIF animado**, de
    hasta **15 MB**. Lo mejor son 5–10 segundos que se repitan sin cortes; se reproduce sin sonido.
-3. Miembros del equipo: deja marcado **Guardar para todo el equipo**: el vídeo va a **Imágenes del equipo** (con un pequeño
-   icono de película) y todos en tu subcuenta pueden elegirlo, también en reuniones posteriores. Sin la marca (y para los
+3. Miembros del equipo: deja marcado **Guardar para todo el equipo**: el vídeo va a **Imágenes del equipo** (marcado
+   **En movimiento**) y todos en tu subcuenta pueden elegirlo, también en reuniones posteriores. Sin la marca (y para los
    invitados) se usa **solo en esta reunión**, porque un vídeo es demasiado grande para guardarlo en el dispositivo.
 4. Se activa enseguida; vuelve a elegirlo cuando quieras en **Imágenes del equipo**. Bórralo con la papelera como una imagen.
 

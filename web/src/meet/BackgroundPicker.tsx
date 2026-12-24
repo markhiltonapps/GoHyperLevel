@@ -4,7 +4,7 @@ import { api } from '../api';
 import { Modal, Spinner, confirmDialog, toast } from '../ui';
 import { useT } from '../i18n';
 import { OWN_MAX, backgroundsSupported, ownBackgrounds, processedTrack, saveBackground, saveOwnBackgrounds, type Background, type OwnBackground } from './client';
-import { PRESETS, presetUrl, shrinkImage } from './presets';
+import { PRESETS, presetBackground, presetUrl, shrinkImage } from './presets';
 
 type TeamBg = { id: string; name: string; url: string; by: string; mine: boolean; can_delete: boolean; motion?: 'video' | 'gif' | null };
 
@@ -70,8 +70,7 @@ function useLobbyPreview(on: boolean, bg: Background) {
           if (gone) return made.stop();
           proc.current = made;
         } else {
-          const p = bg.kind === 'image' && bg.id.startsWith('preset:') ? PRESETS.find((x) => `preset:${x.id}` === bg.id) : undefined;
-          await proc.current.setBackground(p && bg.kind === 'image' ? { ...bg, url: presetUrl(p) } : bg);
+          await proc.current.setBackground(bg.kind === 'image' && bg.id.startsWith('preset:') ? { ...bg, ...presetBackground(bg.id) } : bg);
         }
         if (!gone) setStream(new MediaStream([proc.current.track]));
       } catch {
@@ -105,7 +104,25 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
   const lobby = useLobbyPreview(!preview, chosen);
   const stream = preview ?? lobby.stream;
   const [thumbs] = useState<Record<string, string>>(() => Object.fromEntries(PRESETS.map((p) => [p.id, presetUrl(p, 160, 120)])));
-  const names: Record<string, string> = { soft: t('Sanftes Licht'), ocean: t('Ozean'), lights: t('Abendlichter'), study: t('Bücherregal'), slate: t('Schiefer') };
+  const names: Record<string, string> = {
+    'home-office': t('Arbeitszimmer'),
+    'living-room': t('Wohnzimmer'),
+    library: t('Bibliothek'),
+    'open-office': t('Großraumbüro'),
+    boardroom: t('Konferenzraum'),
+    cafe: t('Café'),
+    'city-dusk': t('Stadt am Abend'),
+    beach: t('Strandveranda'),
+    'fireplace-live': t('Kaminfeuer'),
+    'rain-live': t('Regen am Fenster'),
+    'beach-live': t('Meeresrauschen'),
+    'city-live': t('Stadtlichter'),
+    soft: t('Sanftes Licht'),
+    ocean: t('Ozean'),
+    lights: t('Abendlichter'),
+    study: t('Bücherregal'),
+    slate: t('Schiefer'),
+  };
 
   useEffect(() => {
     if (team) void api.get<{ items: TeamBg[] }>('/api/team-chat/backgrounds').then((r) => setTeamBgs(r.items), () => setTeamBgs([]));
@@ -190,11 +207,12 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
     }
   };
 
-  const choice = (key: string, bg: Background, label: string, inner: React.ReactNode, onDelete?: () => void) => {
+  /** `full` is the name with "(bewegt)" for tooltips and screen readers; the tile itself shows the short name and the badge. */
+  const choice = (key: string, bg: Background, label: string, inner: React.ReactNode, onDelete?: () => void, full = label) => {
     const on = same(chosen, bg);
     return (
       <div key={key} className={`meet-bg-choice${on ? ' on' : ''}`}>
-        <button type="button" onClick={() => void pick(bg)} title={label} aria-pressed={on} disabled={working}>
+        <button type="button" onClick={() => void pick(bg)} title={full} aria-label={full} aria-pressed={on} disabled={working}>
           {inner}
           {on && (
             <i className="meet-bg-check">
@@ -211,22 +229,22 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
       </div>
     );
   };
-  const pic = (src: string, motion?: 'video' | 'gif' | null) =>
+  // moving backgrounds carry a visible "Bewegt" label (and say so to screen readers), so nobody picks one by surprise
+  const moving = (
+    <span className="meet-bg-motion">
+      <Film size={11} aria-hidden="true" /> {t('Bewegt')}
+    </span>
+  );
+  const pic = (src: string, motion?: 'video' | 'gif' | null, poster?: string) =>
     motion === 'video' ? (
       <>
-        <video src={src} muted loop autoPlay playsInline preload="metadata" />
-        <i className="meet-bg-motion" aria-hidden="true">
-          <Film size={11} />
-        </i>
+        <video src={src} poster={poster} muted loop autoPlay playsInline preload="metadata" />
+        {moving}
       </>
     ) : (
       <>
         <img src={src} alt="" loading="lazy" />
-        {motion === 'gif' && (
-          <i className="meet-bg-motion" aria-hidden="true">
-            <Film size={11} />
-          </i>
-        )}
+        {motion === 'gif' && moving}
       </>
     );
   const icon = (i: React.ReactNode) => <span className="meet-bg-icon">{i}</span>;
@@ -257,11 +275,27 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
             {choice('light', { kind: 'blur', strength: 'light' }, t('Leicht unscharf'), icon(<Sparkles size={18} />))}
             {choice('strong', { kind: 'blur', strength: 'strong' }, t('Stark unscharf'), icon(<Sparkles size={24} />))}
           </div>
-          <h4>{t('Bilder')}</h4>
+          <h4>{t('Fotos')}</h4>
           <div className="meet-bg-grid">
-            {PRESETS.map((p) => choice(p.id, { kind: 'image', id: `preset:${p.id}`, url: '' }, names[p.id] ?? p.id, pic(thumbs[p.id])))}
-            {own.map((o) => choice(o.id, { kind: 'image', id: o.id, url: o.url, motion: o.motion }, o.name, pic(o.url, o.motion), () => removeOwn(o)))}
+            {PRESETS.filter((p) => p.file && !p.motion).map((p) => choice(p.id, { kind: 'image', id: `preset:${p.id}`, url: '' }, names[p.id] ?? p.id, pic(thumbs[p.id])))}
           </div>
+          <h4>{t('Mit Bewegung')}</h4>
+          <p className="muted small">{t('Diese Hintergründe bewegen sich leicht hinter dir (Feuer, Regen, Wellen, Lichter).')}</p>
+          <div className="meet-bg-grid">
+            {PRESETS.filter((p) => p.motion).map((p) => choice(p.id, { kind: 'image', id: `preset:${p.id}`, url: '', motion: 'video' }, names[p.id] ?? p.id, pic(presetUrl(p), 'video', thumbs[p.id]), undefined, `${names[p.id] ?? p.id} (${t('bewegt')})`))}
+          </div>
+          <h4>{t('Einfach')}</h4>
+          <div className="meet-bg-grid">
+            {PRESETS.filter((p) => !p.file).map((p) => choice(p.id, { kind: 'image', id: `preset:${p.id}`, url: '' }, names[p.id] ?? p.id, pic(thumbs[p.id])))}
+          </div>
+          {own.length > 0 && (
+            <>
+              <h4>{t('Eigene')}</h4>
+              <div className="meet-bg-grid">
+                {own.map((o) => choice(o.id, { kind: 'image', id: o.id, url: o.url, motion: o.motion }, o.name, pic(o.url, o.motion), () => removeOwn(o), o.motion ? `${o.name} (${t('bewegt')})` : o.name))}
+              </div>
+            </>
+          )}
           {team && (
             <>
               <h4>{t('Bilder des Teams')}</h4>
@@ -269,7 +303,7 @@ export function BackgroundPicker({ current, preview, busy, team, onPick, onClose
                 <Spinner />
               ) : teamBgs.length ? (
                 <div className="meet-bg-grid">
-                  {teamBgs.map((b) => choice(b.id, { kind: 'image', id: `team:${b.id}`, url: b.url, motion: b.motion }, b.name, pic(b.url, b.motion), b.can_delete ? () => void removeTeam(b) : undefined))}
+                  {teamBgs.map((b) => choice(b.id, { kind: 'image', id: `team:${b.id}`, url: b.url, motion: b.motion }, b.name, pic(b.url, b.motion), b.can_delete ? () => void removeTeam(b) : undefined, b.motion ? `${b.name} (${t('bewegt')})` : b.name))}
                 </div>
               ) : (
                 <p className="muted small">{t('Noch keine – lade ein Bild hoch (z. B. mit eurem Logo), dann kann es das ganze Team nehmen.')}</p>

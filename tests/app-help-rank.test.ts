@@ -47,6 +47,7 @@ describe('app help ranking', () => {
     ['how much does the texting registration cost', 'ten-dlc', 'Fees: what the texting registration costs (price)'],
     ['how do I get the frosted glass look', 'theming', 'Calm look: frosted glass and buttons that react to the mouse'],
     ['turn off the button animations', 'theming', 'Calm look: frosted glass and buttons that react to the mouse'],
+    ['moving video background for my meeting', 'team-chat', 'Moving background: a video (MP4) or animated GIF behind you'],
     ['appearance styles look the same in room mode', 'theming', 'Calm look: frosted glass and buttons that react to the mouse'],
     ['set up the Twilio ISV partner profile for my agency', 'ten-dlc', 'For agencies: the Twilio partner (ISV) profile'],
     ['are the ready made form templates in spanish or english', 'forms', 'Templates'],

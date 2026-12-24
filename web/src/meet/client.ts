@@ -124,12 +124,11 @@ export function saveOwnBackgrounds(l: OwnBackground[]): boolean {
     return false;
   }
 }
-/** A built-in background is stored by name ("preset:ocean") and drawn when used. */
+/** A built-in background is stored by name ("preset:beach") and its file (or drawing) looked up when used. */
 async function resolveBackground(bg: Background): Promise<Background> {
   if (bg.kind !== 'image' || !bg.id.startsWith('preset:')) return bg;
-  const { PRESETS, presetUrl } = await import('./presets');
-  const p = PRESETS.find((x) => `preset:${x.id}` === bg.id) ?? PRESETS[0];
-  return { ...bg, url: presetUrl(p) };
+  const { presetBackground } = await import('./presets');
+  return { ...bg, ...presetBackground(bg.id) };
 }
 /** A camera picture with the background already replaced (the preview before joining). */
 export async function processedTrack(raw: MediaStreamTrack, bg: Background): Promise<Processor> {

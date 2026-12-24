@@ -257,7 +257,11 @@ real room, and nothing extra is uploaded.
 2. You see your own camera with the background applied. Choose:
    - **No background** – your normal camera picture.
    - **Light blur** or **Strong blur** – your room is blurred, you stay sharp.
-   - A **picture**: the built-in ones (*Soft light*, *Ocean*, *Evening lights*, *Bookshelf*, *Slate*), your own, or your
+   - A **photo**: realistic rooms and views built in – *Home office*, *Living room*, *Library*, *Open office*,
+     *Boardroom*, *Café*, *City at dusk* and *Beach veranda*.
+   - A background **with motion** (its own group, every tile labelled **Moving**): *Fireplace* (a crackling fire),
+     *Rainy window*, *Ocean waves* and *City lights*. They move gently behind you and loop without a jump.
+   - A **simple** one (*Soft light*, *Ocean*, *Evening lights*, *Bookshelf*, *Slate*), **your own** pictures, or your
      **team's pictures**.
 3. Close the window. The choice is remembered on this device and used again in your next meeting – it is switched on
    *before* anyone sees you. If it cannot be switched on, your camera starts off and a note says so.
@@ -287,13 +291,15 @@ real room, and nothing extra is uploaded.
 A background can move: a short video loop – an office with trees swaying outside the window, a city view, a slow brand
 animation – or an animated GIF plays on a repeat behind you, just like a still picture.
 
+**Ready-made moving backgrounds:** open **Background …** and look under **With motion** – *Fireplace*, *Rainy window*, *Ocean waves* and *City lights*. Every moving background shows a **Moving** label on its tile (your own and team
+videos too), so you always know before you pick it.
+
 **Add a moving background (video background), step by step:**
 
 1. In a meeting: **⋯ (More)** → **Background …** (or **Background: None** on the join screen).
 2. Tap **Upload your own picture or video** and pick a short video (**MP4**, also WebM or MOV) or an **animated GIF**, up to
    **15 MB**. 5–10 seconds that loop smoothly work best; it plays without sound.
-3. Team members: leave **Save for the whole team** ticked – the video goes into **Team pictures** (marked with a small film
-   icon) and everyone in your sub-account can pick it, also in later meetings. Without the tick (and for guests) it is
+3. Team members: leave **Save for the whole team** ticked – the video goes into **Team pictures** (labelled **Moving**) and everyone in your sub-account can pick it, also in later meetings. Without the tick (and for guests) it is
    used **for this meeting only**, because a video is too big to keep on the device.
 4. It is switched on right away; pick it again any time from **Team pictures**. Delete it with the bin like a picture.
 

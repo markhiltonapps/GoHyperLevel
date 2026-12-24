@@ -31,6 +31,9 @@ const MIME: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.wasm': 'application/wasm',
+  // the built-in moving meeting backgrounds (web/public/meet-bg)
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
@@ -193,6 +196,27 @@ export async function serveStatic(req: IncomingMessage, res: ServerResponse, o: 
         body = gz;
         size = gz.length;
       }
+    }
+  }
+  // Videos are sent in parts when the browser asks (Safari plays a <video> only from a server that answers ranges).
+  if (e.type.startsWith('video/')) {
+    headers['accept-ranges'] = 'bytes';
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? Number(m[1]) : Math.max(0, e.size - Number(m[2]));
+      const end = m[1] && m[2] ? Math.min(Number(m[2]), e.size - 1) : e.size - 1;
+      if (start > end || start >= e.size) {
+        res.writeHead(416, { 'content-range': `bytes */${e.size}`, 'x-content-type-options': 'nosniff' });
+        return void res.end();
+      }
+      headers['content-range'] = `bytes ${start}-${end}/${e.size}`;
+      headers['content-length'] = String(end - start + 1);
+      res.writeHead(206, headers);
+      if (head) return void res.end();
+      const part = createReadStream(e.file, { start, end });
+      res.on('close', () => part.destroy());
+      part.on('error', () => res.destroy());
+      return void part.pipe(res);
     }
   }
   if (!headers['content-encoding']) body = await load(e.file, e.size, e);
