@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { MEETING_KINDS } from '../services/meeting-kinds.js';
 import type { Caller, Tool } from './mcp.js';
 
 /**
@@ -6,11 +7,17 @@ import type { Caller, Tool } from './mcp.js';
  * sub-account acts for the sub-account (like every other API) and signs with the key's name; it reaches public channels
  * only – never private channels or direct messages, which belong to their members. Everything relays onto the REST API
  * (/api/team-chat/…), so rights, validation, notifications and the audit log are the ordinary ones.
+ *
+ * Recorded meetings (docs/team-chat.md#ask-the-assistant): ghl_meeting_search finds them across all conversations the
+ * caller may read – in the app the assistant acts as the person asking, so private channels and direct messages count
+ * for their members; a key sees public channels only – and ghl_meeting_get reads one (notes and the transcript in pages).
  */
 
 const LOC = { location_id: { type: 'string', description: 'Sub-Account/Projekt-ID (aus ghl_list_projects)' } };
 const obj = (props: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties: props, required, additionalProperties: false });
 const link = (id: string) => `/app/team-chat/${id}`;
+/** A transcript part for ghl_meeting_get: about an hour of talk fits in one. */
+const TRANSCRIPT_PAGE = 30_000;
 
 /** The channel a tool names: by id, or by name (with or without "#"). */
 async function channelOf(call: Caller, location: string, wanted: unknown): Promise<{ id: string; name: string }> {
@@ -56,6 +63,60 @@ const TOOLS: Tool[] = [
       const q = new URLSearchParams({ limit: String(a.limit ?? 30), ...(a.before ? { before: String(a.before) } : {}) });
       const r = await call.api('GET', `/api/team-chat/channels/${encodeURIComponent(ch.id)}/messages?${q}`, { location: a.location_id });
       return { channel: ch.name, messages: (r.messages ?? []).map(slim), has_more: r.has_more, link: link(ch.id) };
+    },
+  },
+  {
+    name: 'ghl_meeting_search',
+    title: 'Aufgezeichnete Besprechungen durchsuchen',
+    description:
+      'Durchsucht die aufgezeichneten Besprechungen (Videoanrufe mit Transkript und KI-Zusammenfassung) – Titel, Transkript und Zusammenfassung. Für jede Frage dazu, was in Meetings/Calls gesagt, entschieden oder versprochen wurde („Was hat Acme zum Preis gesagt?“, „Einwände aus allen Verkaufsgesprächen seit Oktober“, „offene Aufgaben aus den Meetings dieses Monats“). q = Suchwörter (jedes Wort zählt; Treffer mit mehr Wörtern zuerst; Namen und Synonyme mitgeben, z. B. „preis kosten angebot“). Ohne q: die neuesten Aufnahmen. Filter: kind (Art des Meetings), from/to (ISO-Datum). Liefert je Aufnahme die Notizen (summary, decisions, action_items, sections) und die Stellen im Transkript mit Zeitmarke. Bei more=true mit offset weiterblättern; für das ganze Transkript ghl_meeting_get. Nenne in der Antwort Titel, Datum und link der Aufnahmen, auf die du dich stützt.',
+    inputSchema: obj(
+      {
+        ...LOC,
+        q: { type: 'string', description: 'Suchwörter, z. B. "preis rabatt" oder ein Name' },
+        kind: { type: 'string', enum: [...MEETING_KINDS], description: 'Art: general, internal, one_on_one, standup, sales, client, interview, kickoff, brainstorm, training, support, board' },
+        from: { type: 'string', description: 'ab Datum (ISO, z. B. 2026-10-01)' },
+        to: { type: 'string', description: 'bis Datum (ISO, einschließlich)' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Anzahl (Standard 10)' },
+        offset: { type: 'integer', minimum: 0 },
+      },
+      ['location_id'],
+    ),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (call, a) => {
+      const q = new URLSearchParams();
+      for (const k of ['q', 'kind', 'from', 'to', 'limit', 'offset']) if (a[k] !== undefined && a[k] !== '') q.set(k, String(a[k]));
+      return call.api('GET', `/api/team-chat/recording-search?${q}`, { location: a.location_id });
+    },
+  },
+  {
+    name: 'ghl_meeting_get',
+    title: 'Aufgezeichnete Besprechung lesen',
+    description:
+      'Liest eine aufgezeichnete Besprechung (id aus ghl_meeting_search): Titel, Datum, Dauer, wer aufgenommen hat, Art, die KI-Notizen und das Transkript mit Zeitmarken. Lange Transkripte kommen in Teilen (30 000 Zeichen): bei transcript_more=true mit transcript_offset=transcript_next weiterlesen.',
+    inputSchema: obj({ ...LOC, id: { type: 'string' }, transcript_offset: { type: 'integer', minimum: 0 } }, ['location_id', 'id']),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: async (call, a) => {
+      const r = await call.api('GET', `/api/team-chat/recordings/${encodeURIComponent(a.id)}`, { location: a.location_id });
+      const at = Math.max(0, Number(a.transcript_offset) || 0);
+      const transcript = String(r.transcript ?? '');
+      const part = transcript.slice(at, at + TRANSCRIPT_PAGE);
+      return {
+        id: r.id,
+        title: r.title,
+        kind: r.kind,
+        started_at: r.started_at,
+        duration_sec: r.duration_sec,
+        recorded_by: r.started_by_name,
+        status: r.status,
+        error: r.error || undefined,
+        summary: r.summary,
+        transcript: part,
+        transcript_length: transcript.length,
+        transcript_more: at + part.length < transcript.length,
+        transcript_next: at + part.length < transcript.length ? at + part.length : undefined,
+        link: `/app/team-chat/recording/${r.id}`,
+      };
     },
   },
 ];

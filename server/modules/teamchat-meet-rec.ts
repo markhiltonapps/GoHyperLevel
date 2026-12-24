@@ -28,6 +28,7 @@ import type { MeetApi } from './teamchat-meet.js';
  *   POST   /api/team-chat/recordings/:id/finish       location – all pieces are here: transcribe and summarise
  *   GET    /api/team-chat/recordings/:id              location – details, transcript, summary (who can read the conversation)
  *   GET    /api/team-chat/meetings/:id/recordings     location – the meeting's recordings {id, status, mine} (the screen after it)
+ *   GET    /api/team-chat/recording-search?q=&kind=&from=&to=&limit=&offset=  location – search recordings: notes and the passages where the words were said (the assistant: ghl_meeting_search)
  *   GET    /api/team-chat/recordings/:id/video        location – the video (ranges for seeking)
  *   GET    /api/team-chat/recordings/:id/transcript.txt location – notes and transcript as a text file
  *   POST   /api/team-chat/recordings/:id/retry        location – transcribe and summarise again (after an error)
@@ -587,6 +588,86 @@ export const teamchatMeetRecModule: Module = {
     });
 
     // --- the Meetings tab: past meetings with their recordings -----------------------------------------------------------
+    /**
+     * Search across recordings for the assistant (ghl_meeting_search, docs/team-chat.md#ask-the-assistant): words in
+     * the title, transcript or summary – any word counts, recordings with more of them and more hits come first – with
+     * the passages where they were said (time marks). Without words: the newest recordings with their notes. Only what
+     * the caller may read (visibleChannels: an API key sees public channels only).
+     */
+    router.get('/api/team-chat/recording-search', 'location', (ctx) => {
+      const chans = visibleChannels(app, ctx);
+      const empty = { recordings: [], total: 0, more: false };
+      if (!chans.length) return empty;
+      const byId = new Map(chans.map((c) => [c.ch.id, c.ch]));
+      const words = [...new Set(String(ctx.query.get('q') ?? '').toLowerCase().split(/[^\p{L}\p{N}'-]+/u).filter((w) => w.length >= 2))].slice(0, 12);
+      const kind = ctx.query.get('kind');
+      const from = String(ctx.query.get('from') ?? '').slice(0, 30);
+      const to = String(ctx.query.get('to') ?? '').slice(0, 30);
+      const limit = Math.min(50, Math.max(1, Number(ctx.query.get('limit')) || 10));
+      const offset = Math.max(0, Number(ctx.query.get('offset')) || 0);
+      const where = [`channel_id IN (${chans.map(() => '?').join(',')})`, "status = 'ready'"];
+      const args: Param[] = chans.map((c) => c.ch.id);
+      if (kind && isMeetingKind(kind)) (where.push('kind = ?'), args.push(kind));
+      if (from) (where.push('started_at >= ?'), args.push(from));
+      // a bare date ("2026-12-24") includes that whole day
+      if (to) (where.push('started_at <= ?'), args.push(/^\d{4}-\d{2}-\d{2}$/.test(to) ? `${to}T23:59:59.999Z` : to));
+      if (words.length) {
+        where.push(`(${words.map(() => "(LOWER(title) LIKE ? ESCAPE '\\' OR LOWER(transcript) LIKE ? ESCAPE '\\' OR LOWER(summary) LIKE ? ESCAPE '\\')").join(' OR ')})`);
+        for (const w of words) {
+          const like = `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+          args.push(like, like, like);
+        }
+      }
+      const rows = db.all<RecRow>(`SELECT * FROM teamchat_meet_recordings WHERE ${where.join(' AND ')} ORDER BY started_at DESC LIMIT 2000`, ...args);
+      const count = (hay: string, w: string) => hay.split(w).length - 1;
+      const scored = rows.map((r) => {
+        const hay = `${r.title}\n${r.transcript}\n${r.summary}`.toLowerCase();
+        const found = words.filter((w) => hay.includes(w));
+        return { r, found, score: found.length * 1000 + Math.min(999, words.reduce((n, w) => n + count(hay, w), 0)) };
+      });
+      // with words: the best matches first (newest first among equals); without: newest first
+      if (words.length) scored.sort((a, b) => b.score - a.score || (a.r.started_at < b.r.started_at ? 1 : -1));
+      const page = scored.slice(offset, offset + limit);
+      // the transcript in passages: "[12:30] …" paragraphs; a passage with a search word, cut around the first hit
+      const passages = (transcript: string) => {
+        if (!words.length) return [];
+        const out: string[] = [];
+        for (const para of transcript.split(/\n{2,}/)) {
+          const low = para.toLowerCase();
+          const at = Math.min(...words.map((w) => low.indexOf(w)).filter((i) => i >= 0));
+          if (!Number.isFinite(at)) continue;
+          const mark = /^\[[\d:]+\]/.exec(para)?.[0] ?? '';
+          const text = para.slice(mark.length).trim();
+          const hit = Math.max(0, at - mark.length - 1);
+          const start = Math.max(0, hit - 160);
+          out.push(`${mark} ${start > 0 ? '…' : ''}${text.slice(start, start + 400)}${start + 400 < text.length ? '…' : ''}`.trim());
+          if (out.length >= 6) break;
+        }
+        return out;
+      };
+      return {
+        total: scored.length,
+        more: offset + limit < scored.length,
+        recordings: page.map(({ r, found }) => {
+          const ch = byId.get(r.channel_id);
+          return {
+            id: r.id,
+            meeting_id: r.meeting_id,
+            title: r.title,
+            kind: r.kind || 'general',
+            started_at: r.started_at,
+            duration_sec: r.duration_sec,
+            recorded_by: r.started_by_name,
+            conversation: ch ? channelLabel(app, ch, ctx.user?.id ?? null) : '',
+            matched: found,
+            summary: sum(r),
+            passages: passages(r.transcript),
+            link: `/app/team-chat/recording/${r.id}`,
+          };
+        }),
+      };
+    });
+
     router.get('/api/team-chat/meetings', 'location', (ctx) => {
       const chans = visibleChannels(app, ctx);
       if (!chans.length) return { meetings: [], more: false };

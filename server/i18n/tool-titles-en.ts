@@ -318,6 +318,8 @@ export const TOOL_TITLES_EN: Record<string, string> = {
   "Tags umbenennen, zusammenführen, löschen, färben": "Rename, merge, delete, or color tags",
   "Tarif eines Sub-Accounts setzen": "Set sub-account plan",
   "Team-Chat lesen": "Read team chat",
+  "Aufgezeichnete Besprechungen durchsuchen": "Search recorded meetings",
+  "Aufgezeichnete Besprechung lesen": "Read a recorded meeting",
   "Teilnehmer einchecken": "Check in attendee",
   "Telegram-Link für Kampagne": "Telegram link for campaign",
   "Termin absagen": "Cancel appointment",

@@ -35,6 +35,7 @@ describe('app help ranking', () => {
     ['share an mp4 video in a meeting', 'team-chat', undefined],
     ['what happens after the meeting ends', 'team-chat', 'After the meeting ends: the recording opens for you, a thank-you for everyone else'],
     ['the summary could not be written', 'team-chat', undefined],
+    ['ask the assistant about what was said in my meetings', 'team-chat', 'Ask the AI assistant about your meetings (search all recordings)'],
     ['summary for a sales call or job interview', 'team-chat', 'Meeting types: the right summary for a sales call, job interview or team meeting'],
     ['name bar on the video in a meeting', 'team-chat', 'How the meeting room looks: name bars, frames and studio background'],
     ['kicked out of the meeting connection lost', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],

@@ -365,7 +365,7 @@ MCP tools: `ghl_wiki_search`, `ghl_wiki_get`, `ghl_wiki_upsert_page`.
 | Settings | `GET/PUT /api/team-chat/settings` `{retention_days: 0 \| 30 \| 90 \| 180 \| 365}` (`?scope=agency` for agency-wide channels, admins only; needs the right *Settings*) |
 | Mobile (device token) | `GET /api/mobile/chat/channels`, `GET/POST /api/mobile/chat/channels/:id/messages` (`before`, `thread`), `POST …/channels/:id/read`, `GET /api/mobile/chat/files/:id`, `GET /api/mobile/wiki/pages?q`, `GET /api/mobile/wiki/pages/:id` (Markdown, HTML and plain text). Feed events of type `chat` (`GET /api/mobile/feed`) announce direct messages and mentions. |
 
-MCP tools: `ghl_chat_post` (`channel` name or id, `text`, `thread_id?`) and `ghl_chat_history` – public channels of one sub-account only.
+MCP tools: `ghl_chat_post` (`channel` name or id, `text`, `thread_id?`) and `ghl_chat_history` – public channels of one sub-account only. Recorded meetings: `ghl_meeting_search` (`q`, `kind`, `from`, `to`, `limit`, `offset` – notes and transcript passages) and `ghl_meeting_get` (`id`, `transcript_offset`), over `GET /api/team-chat/recording-search?q=&kind=&from=&to=&limit=&offset=` and `GET /api/team-chat/recordings/:id`; the assistant in the app sees what the asking person may read, a key public channels only.
 
 ## Office (documents, spreadsheets, presentations, PDF)
 

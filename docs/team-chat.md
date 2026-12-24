@@ -388,6 +388,29 @@ No recordings yet? Record a meeting: in the meeting **⋯ (More) → Record** ([
 
 You see the recordings of every conversation you can read: public and private channels you are in, and your direct messages. A meeting in a private channel or a direct message stays private to its members.
 
+<a id="ask-the-assistant"></a>
+## Ask the AI assistant about your meetings (search all recordings)
+
+The **AI assistant** can answer questions about what was said in your recorded meetings – across all of them, even hundreds. It searches the transcripts and summaries, reads the meetings that matter and answers with links to the recordings it used, so you can check.
+
+**How:**
+
+1. Open the assistant (the glowing ball at the bottom right, or **Assistant** in the menu; on a phone: bottom bar → **More** → **Assistant**).
+2. Ask your question in plain words, for example:
+   - *"What did Acme say about pricing in our calls?"*
+   - *"List the objections from every sales call since October."*
+   - *"What did I promise Dana in our last three meetings?"*
+   - *"Which action items came out of this month's team meetings?"*
+   - *"Summarize the job interview with the marketing candidate."*
+3. The answer names each meeting (title and date) with a link – tap it to open the recording, watch the moment and read the full transcript.
+
+**Good to know:**
+
+- **Only meetings you may see:** the assistant searches the recordings of the conversations you can read – public channels, private channels you are in and your own direct messages – exactly like the [Recordings tab](#recordings-tab). Nobody finds a private meeting through the assistant.
+- **Tips for better answers:** mention a name, a company, a topic or a time ("since October", "last week"), or the meeting type ("sales calls", "interviews"). The assistant finds words that were actually said, so naming the customer or topic helps more than a vague question.
+- Only finished recordings with a transcript count; a meeting that was not recorded has nothing to search.
+- It uses your AI connection like any assistant question; questions across many meetings take a bit longer and use more AI tokens.
+
 <a id="meeting-types"></a>
 ## Meeting types: the right summary for a sales call, job interview or team meeting
 
@@ -494,5 +517,9 @@ Deleting a channel removes its messages and files for good.
 
 * MCP: `ghl_chat_post` and `ghl_chat_history` – **public channels of one sub-account only**; keys and MCP
   connections never see private channels or direct messages. Posts show up as a bot ("KI-App").
+* MCP for recorded meetings: `ghl_meeting_search` (`q` words – any word counts, best matches first –, `kind`, `from`, `to`,
+  `limit`, `offset`; returns the notes and the transcript passages with time marks) and `ghl_meeting_get` (`id`,
+  `transcript_offset`: the whole transcript in parts of 30 000 characters). REST: `GET /api/team-chat/recording-search`.
+  In the app the assistant acts as the person asking ([Ask the assistant](#ask-the-assistant)); a key sees public channels only.
 * Mobile (device token): `/api/mobile/chat/…` for the channel list, messages, posting and reading.
 * Full list: [api.md → Wiki & Team-Chat](api.md#wiki--team-chat).

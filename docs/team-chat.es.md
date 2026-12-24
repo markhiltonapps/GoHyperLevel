@@ -399,6 +399,29 @@ Todas tus **reuniones grabadas** están en una lista, como una biblioteca de tus
 
 Ves las grabaciones de todas las conversaciones que puedes leer: canales públicos y privados en los que estás y tus mensajes directos. Una reunión en un canal privado o un mensaje directo sigue siendo privada para sus miembros.
 
+<a id="ask-the-assistant"></a>
+## Pregunta al asistente de IA por tus reuniones (buscar en todas las grabaciones)
+
+El **asistente de IA** puede responder preguntas sobre lo que se dijo en tus reuniones grabadas, en todas ellas, aunque sean cientos. Busca en las transcripciones y los resúmenes, lee las reuniones que importan y responde con enlaces a las grabaciones que usó, para que puedas comprobarlo.
+
+**Cómo:**
+
+1. Abre el asistente (la bola luminosa abajo a la derecha, o **Asistente** en el menú; en el móvil: barra inferior → **Más** → **Asistente**).
+2. Haz tu pregunta con palabras normales, por ejemplo:
+   - *"¿Qué dijo Acme sobre el precio en nuestras llamadas?"*
+   - *"Enumera las objeciones de todas las llamadas de ventas desde octubre."*
+   - *"¿Qué le prometí a Dana en nuestras últimas tres reuniones?"*
+   - *"¿Qué tareas salieron de las reuniones de equipo de este mes?"*
+   - *"Resume la entrevista de trabajo con la candidata de marketing."*
+3. La respuesta nombra cada reunión (título y fecha) con un enlace: tócalo para abrir la grabación, ver el momento y leer la transcripción completa.
+
+**Conviene saber:**
+
+- **Solo las reuniones que puedes ver:** el asistente busca en las grabaciones de las conversaciones que puedes leer (canales públicos, canales privados en los que estás y tus propios mensajes directos), igual que la [pestaña Grabaciones](#recordings-tab). Nadie encuentra una reunión privada a través del asistente.
+- **Consejos para mejores respuestas:** menciona un nombre, una empresa, un tema o un periodo ("desde octubre", "la semana pasada"), o el tipo de reunión ("llamadas de ventas", "entrevistas"). El asistente encuentra palabras que se dijeron de verdad, así que nombrar al cliente o el tema ayuda más que una pregunta vaga.
+- Solo cuentan las grabaciones terminadas con transcripción; una reunión que no se grabó no tiene nada que buscar.
+- Usa tu conexión de IA como cualquier pregunta al asistente; las preguntas sobre muchas reuniones tardan un poco más y usan más tokens de IA.
+
 <a id="meeting-types"></a>
 ## Tipos de reunión: el resumen adecuado para una llamada de ventas, una entrevista o una reunión de equipo
 
@@ -512,5 +535,10 @@ siempre sus mensajes y archivos.
 
 * MCP: `ghl_chat_post` y `ghl_chat_history`: **solo canales públicos de una subcuenta**; las claves y las conexiones
   MCP nunca ven canales privados ni mensajes directos. Las publicaciones aparecen como un bot ("App de IA").
+* MCP para reuniones grabadas: `ghl_meeting_search` (palabras `q` –cuenta cualquier palabra, primero los mejores
+  resultados–, `kind`, `from`, `to`, `limit`, `offset`; devuelve las notas y los fragmentos de la transcripción con marcas de
+  tiempo) y `ghl_meeting_get` (`id`, `transcript_offset`: la transcripción completa en partes de 30 000 caracteres). REST:
+  `GET /api/team-chat/recording-search`. En la app, el asistente actúa como la persona que pregunta
+  ([Pregunta al asistente](#ask-the-assistant)); una clave solo ve canales públicos.
 * Móvil (token de dispositivo): `/api/mobile/chat/…` para la lista de canales, los mensajes, publicar y leer.
 * Lista completa: [api.md → Wiki y Chat del equipo](api.md#wiki--team-chat).

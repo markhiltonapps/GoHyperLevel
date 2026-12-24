@@ -243,6 +243,54 @@ describe('recording a meeting', () => {
     h.ws.close();
   });
 
+  it('lets the assistant search recordings and read one – only those the asker may read', async () => {
+    const m3 = (await t.api.post(`/api/team-chat/channels/${ch.id}/meetings`, { title: 'Acme pricing call' })).data;
+    const h = open((await t.api.post(`/api/team-chat/meetings/${m3.id}/ticket`, {})).data.path);
+    await waitFor(() => h.has('welcome'));
+    const id = (await t.api.post(`/api/team-chat/meetings/${m3.id}/recording`, { kind: 'sales' })).data.id;
+    expect((await piece(`/api/team-chat/recordings/${id}/video?seq=0`, WEBM(100))).status).toBe(200);
+    stt.push('Welcome everyone. Acme asked about pricing for twenty more seats and a discount.');
+    expect((await piece(`/api/team-chat/recordings/${id}/audio?part=0&start=0`, WEBM(100))).status).toBe(200);
+    expect((await t.api.post(`/api/team-chat/recordings/${id}/finish`, {})).status).toBe(200);
+    await waitFor(async () => (await t.api.get(`/api/team-chat/recordings/${id}`)).data.status === 'ready');
+    h.ws.close();
+
+    const search = (qs: string, headers?: Record<string, string>) => t.api.get(`/api/team-chat/recording-search?${qs}`, headers).then((r) => r.data);
+    const found = await search('q=discount%20pricing');
+    expect(found.total).toBe(1);
+    expect(found.recordings[0]).toMatchObject({ id, title: m3.title, kind: 'sales', matched: ['discount', 'pricing'], link: `/app/team-chat/recording/${id}`, summary: { summary: NOTES.summary } });
+    expect(found.recordings[0].passages).toEqual(['[0:00] Welcome everyone. Acme asked about pricing for twenty more seats and a discount.']);
+    // filters: type and dates
+    expect((await search('q=pricing&kind=interview')).total).toBe(0);
+    expect((await search(`q=pricing&from=${new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)}`)).total).toBe(0);
+    expect((await search(`q=pricing&to=${new Date().toISOString().slice(0, 10)}`)).total).toBe(1);
+    // without words: the newest recordings with their notes – the direct message one too, for its members
+    const all = await search('limit=1');
+    expect(all.recordings[0].id).toBe(id);
+    expect(all.more).toBe(true);
+    expect((await search('q=check-in')).recordings.map((r: any) => r.title)).toHaveLength(1);
+    // someone outside the direct message does not find it
+    const login = await t.api.raw('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-pghl': '1' }, body: JSON.stringify({ email: 'otto@example.com', password: 'geheim-12345' }) });
+    const otto = { cookie: String(login.headers.get('set-cookie')).split(';')[0] };
+    expect((await search('q=check-in', otto)).total).toBe(0);
+    expect((await search('q=pricing', otto)).total).toBe(1);
+
+    // the same as tools (MCP, as the assistant uses them): a key sees public channels only
+    const key = (await t.api.post('/api/api-keys', { name: 'Claude' })).data.key;
+    const rpc = async (name: string, args: Record<string, unknown>) => {
+      const r = await fetch(`${t.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { location_id: t.api.location, ...args } } }) });
+      return (await r.json()).result;
+    };
+    const s1 = await rpc('ghl_meeting_search', { q: 'seats', kind: 'sales' });
+    expect(s1.isError, s1.content[0].text).toBe(false);
+    expect(s1.structuredContent.recordings.map((r: any) => r.id)).toEqual([id]);
+    expect((await rpc('ghl_meeting_search', { q: 'check-in' })).structuredContent.total).toBe(0);
+    const one = await rpc('ghl_meeting_get', { id });
+    expect(one.structuredContent).toMatchObject({ id, title: m3.title, kind: 'sales', transcript: '[0:00] Welcome everyone. Acme asked about pricing for twenty more seats and a discount.', transcript_more: false, summary: { decisions: NOTES.decisions } });
+    const later = await rpc('ghl_meeting_get', { id, transcript_offset: 15 });
+    expect(later.structuredContent.transcript).toBe('everyone. Acme asked about pricing for twenty more seats and a discount.');
+  });
+
   it('stops the recording when the person recording leaves, and refuses to start on a full disk', async () => {
     const h = open((await t.api.post(`/api/team-chat/meetings/${meeting.id}/ticket`, {})).data.path);
     await waitFor(() => h.has('welcome'));
