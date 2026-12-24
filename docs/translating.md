@@ -43,6 +43,10 @@ shows the German text, never a raw key.
   browser asks for (`Accept-Language`). The login card has a *Deutsch · English · Español* switch; a choice made there is
   saved to the profile with the next sign-in.
 - When the browser asks for no supported language, the app is German.
+- **While the app is still starting** (the first spinner, and *This is taking longer than usual … Reload* when the
+  server is slow or restarting for an update) nothing is known yet, so that screen brings its own words in all three
+  languages (`web/src/boot.tsx`, like the crash page in `web/public/boot-guard.js`): the language picked on this device
+  before, else the browser's – never German for an English user just because the language files did not arrive.
 
 The server side lives in `server/modules/language.ts`:
 
