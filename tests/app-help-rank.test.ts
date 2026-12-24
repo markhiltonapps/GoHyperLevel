@@ -41,6 +41,7 @@ describe('app help ranking', () => {
     ['how do I delete a sub-account and see the activity log of all my sub accounts', 'saas', undefined],
     ['is there a ready made quote calculator or coupon wheel app I can put on my website', 'ai-studio', 'Library'],
     ['where do the leads from my app builder app go', 'ai-studio', 'Collecting leads from App Builder apps'],
+    ['are the ready made form templates in spanish or english', 'forms', 'Templates'],
     ['how do I switch my microphone or headset in a meeting', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['can I use a video or animated gif as my meeting background', 'team-chat', 'Moving background: a video (MP4) or animated GIF behind you'],
     ['how do I change the video quality in a meeting', 'team-chat', 'Change the video quality in a meeting: sharper (HD, Full HD) or smoother video'],

@@ -1,6 +1,6 @@
 # Forms in depth (Typeform-style)
 
-**Marketing → Formulare & Umfragen** has always created contacts, tags, opportunities and workflows from submissions. This page covers the depth added in the style of Typeform: **one question at a time**, **logic jumps**, **scoring and calculators**, a **payment field**, more **field types**, **themes**, **per-field analytics**, an optional **Cloudflare Turnstile**, and a **gallery of 26 German templates**. German UI, per sub-account.
+**Marketing → Formulare & Umfragen** has always created contacts, tags, opportunities and workflows from submissions. This page covers the depth added in the style of Typeform: **one question at a time**, **logic jumps**, **scoring and calculators**, a **payment field**, more **field types**, **themes**, **per-field analytics**, an optional **Cloudflare Turnstile**, and a **gallery of 26 ready-made templates** in English, Spanish and German. Per sub-account.
 
 - [Templates](#templates)
 - [Layout: one question at a time](#layout-one-question-at-a-time)
@@ -27,7 +27,29 @@ redirect, opportunity, notification address, consent, ticket and **Spam-Schutz**
 
 ## Templates
 
-**Formulare → Vorlagen** opens 26 ready-made German forms; *Vorlage verwenden* creates your own copy (nothing is shared) and opens it. Edit it like any form.
+**Marketing → Forms & surveys → Templates** (*Formulare → Vorlagen*; on a phone: bottom bar → More → Forms & surveys → Templates)
+opens 26 ready-made forms: contact form, quote request, job application, event sign-up, quiz, NPS survey, price calculator and more.
+**Use template** creates your own copy (nothing is shared) and opens it. Edit it like any form.
+
+**In your language.** The template opens in the language you use the app in: English, Spanish or German. That is everything in
+it, with no German left in an English or Spanish form:
+
+- the questions, answer choices, placeholders and hints;
+- the button, the welcome screen, the results and the thank-you text;
+- the tags it sets (`lead:hot`, `survey:nps`, `request:moving` …);
+- the field keys, which are the column names in submissions and exports (`budget`, `timeframe`, `zip` …).
+
+Points and jumps follow the translated choices. Prices are in dollars, and the painting and moving calculators count in
+square feet. A calculator shows its result in the sub-account's currency (*Settings → Company*). Without the app's language (API
+clients), a template follows the sub-account's content language. The form's own name is the template's name in your language.
+Already created forms stay as they are.
+
+Step by step:
+
+1. Open **Marketing → Forms & surveys** and switch to **Templates**.
+2. Pick a template (filter by category), look at its questions, and click **Use template**.
+3. For *Order with payment*, choose the product to be paid for.
+4. Change what you like (questions, choices, the thank-you text) and copy the link or the embed code.
 
 | Category | Templates |
 | --- | --- |
@@ -42,7 +64,7 @@ redirect, opportunity, notification address, consent, ticket and **Spam-Schutz**
 | Support | Reklamation und Support-Anfrage |
 | Shop | Bestellung mit Zahlung (needs a product – you choose it when you use the template) |
 
-Templates only use what a form can do: the consent checkbox is the DSGVO field of the editor, and the legal texts are placeholders you review (no legal advice).
+The table shows the German names; the gallery shows them in your language (Contact form, Lead qualification, Price calculator for painting work …). Templates only use what a form can do: the consent checkbox is the data-protection (GDPR) field of the editor, and the legal texts are placeholders you review (no legal advice).
 
 ## Layout: one question at a time
 
@@ -84,7 +106,7 @@ Every field can carry a hint under the question. Answers are checked on the serv
 - **Points:** every option of a choice question can give points (*Punkte für die Auswertung* on the field), numeric answers (number, stars, NPS, scale) can count with a **weight**. The sum is the variable `score`.
 - **Variables** (*Punkte & Ergebnis*): your own named values computed from a formula, e.g. `quote = score / 40 * 100`.
 - **Calculator fields** show a live result under the question and store it: `menge * 12,5`, `if(score >= 10, 1, 0)`. Formulas use the keys of other fields (the field editor offers them as buttons), `score` and your variables. Operators `+ − * / %`, parentheses, comparisons, `&&`, `||`, `? :`; functions `min, max, sum, avg, round, floor, ceil, abs, sqrt, pow, if`; decimal numbers with a dot or a comma (separate function arguments with a comma **and a space**: `min(a, 5)`). A choice counts as its points, a date range as its number of days, a consent box as 1/0. Division by zero gives 0. The formula language is a small parser of our own – **no `eval`**, nothing you type can run code.
-- **Ergebnisse** (results): by the value of `score` or a variable (from … to …) a visitor sees a title and text (`{{score}}` inserts a value), is redirected, or the contact gets a **tag**. *Berechnete Werte anzeigen* shows the numbers after sending. The server calculates everything again and ignores what the browser claims.
+- **Ergebnisse** (results): by the value of `score` or a variable (from … to …) a visitor sees a title and text (`{{score}}` inserts a value), is redirected, or the contact gets a **tag**. *Berechnete Werte anzeigen* shows the numbers after sending (the score is labelled *Score* on English forms). Money calculators show the sub-account's currency ($1,750.00). The server calculates everything again and ignores what the browser claims.
 - The submission list shows the points, the result and the payment state as badges.
 
 ## Payment field
@@ -227,9 +249,9 @@ API `GET /api/wordpress-plugin` (download path, shortcodes), `GET /api/wordpress
 
 ## For developers
 
-- Services: `form-fields.ts` (field model, cleaning, answer checks), `form-logic.ts` (rules, screens, jumps, formula parser, scoring – pure; the browser gets the same logic as small ES5 files, kept in step by fuzz tests), `form-render.ts` (the markup of the public page), `form-runtime.ts` + `form-assets.ts` (which browser parts a form gets, and how they are minified), `form-themes.ts`, `form-templates.ts`, `form-analytics.ts`, `form-captcha.ts`.
+- Services: `form-fields.ts` (field model, cleaning, answer checks), `form-logic.ts` (rules, screens, jumps, formula parser, scoring – pure; the browser gets the same logic as small ES5 files, kept in step by fuzz tests), `form-render.ts` (the markup of the public page), `form-runtime.ts` + `form-assets.ts` (which browser parts a form gets, and how they are minified), `form-themes.ts`, `form-templates.ts` (written in German) + `form-template-lang.ts` (the template in English or Spanish; texts, field names and the square-feet numbers in `server/i18n/data/templates-form-fields.ts`), `form-analytics.ts`, `form-captcha.ts`.
 - Modules: `forms` (CRUD, public page, submit), `form-mapping` (company/deal/object mapping: hooks `app.services.formMapping.clean/check/apply` called by `forms`), `form-library` (templates, themes, Turnstile keys), `form-analytics`, `form-payment` (hooks `buyPageHtml`/`buyCheckout` of the buy flow and the `product.purchased` listener).
-- Tests: `form-runtime` (which parts a form gets, minified output, the esbuild-less fallback, lean rules), `form-browser` (a real Chromium through Playwright: classic, pages with jumps, one question at a time with score, Turnstile, upload – opt in with `PGHL_BROWSER_TESTS=1`), `form-logic` (rules, jumps, formulas, scoring – server vs. browser parity), `form-mapping` (each target, protected columns, isolation, unchanged old forms), `forms-depth` (templates, field types, jumps, scoring, themes, Turnstile with a mocked verify endpoint, payment with a mocked Stripe, analytics, rate limit).
+- Tests: `form-runtime` (which parts a form gets, minified output, the esbuild-less fallback, lean rules), `form-browser` (a real Chromium through Playwright: classic, pages with jumps, one question at a time with score, Turnstile, upload – opt in with `PGHL_BROWSER_TESTS=1`), `form-logic` (rules, jumps, formulas, scoring – server vs. browser parity), `form-mapping` (each target, protected columns, isolation, unchanged old forms), `form-template-lang` (every template in English and Spanish: no German left, points, jumps and formulas still fit, a working form; the calculator in square feet and the sub-account's currency), `forms-depth` (templates, field types, jumps, scoring, themes, Turnstile with a mocked verify endpoint, payment with a mocked Stripe, analytics, rate limit).
 
 ### The browser side of a form: base plus parts
 

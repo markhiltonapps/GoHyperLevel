@@ -7,11 +7,13 @@ import { cleanFields, cleanFormSettings } from '../services/form-fields.js';
 import { TEMPLATES, TEMPLATE_CATEGORIES, templateById, templateCard } from '../services/form-templates.js';
 import { FONTS, PRESETS, cleanTheme } from '../services/form-themes.js';
 import { captchaKeys } from '../services/form-captcha.js';
-import { dataLang, dataText, localizeData } from '../i18n/data.js';
+import { dataLang, localizeData, type DataLang } from '../i18n/data.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { FORM_TEMPLATE_TEXTS } from '../i18n/data/templates-forms.js';
+import { localTemplate, templateDefaults } from '../services/form-template-lang.js';
 
 /**
- * The form editor's library (docs/forms.md): the template gallery (German starting points, opened as a normal form), the theme presets and
+ * The form editor's library (docs/forms.md): the template gallery (opened as a normal form in the reader's language), the theme presets and
  * the Turnstile keys of the sub-account (secret key sealed, never returned). These routes sit before /api/forms/:id in the registry.
  */
 
@@ -34,25 +36,29 @@ export const formLibraryModule: Module = {
 
     // --- templates -------------------------------------------------------------------------------------------------------------------------
     // The gallery's names and descriptions in the web app's language (categories and feature chips: the web's catalog).
-    // A template used without a name keeps its German name; its fields stay German.
+    // Opening and using a template gives its questions, choices, buttons and tags in that language too (form-template-lang.ts):
+    // the web app's language, else the sub-account's content language; German only for German.
+    const langOf = (ctx: { req: Parameters<typeof dataLang>[0]; locationId: string }): DataLang | null =>
+      dataLang(ctx.req) ?? (contentLang(app, ctx.locationId) === 'en' ? 'en' : null);
     router.get('/api/forms/templates', 'location', (ctx) => ({ categories: TEMPLATE_CATEGORIES, templates: localizeData(TEMPLATES.map(templateCard), dataLang(ctx.req), FORM_TEMPLATE_TEXTS, ['name', 'description']) }));
     router.get('/api/forms/templates/:tid', 'location', (ctx) => {
       const t = templateById(ctx.params.tid);
       if (!t) throw notFound('Vorlage nicht gefunden');
-      const lang = dataLang(ctx.req);
-      return lang ? { ...t, name: dataText(t.name, lang, FORM_TEMPLATE_TEXTS), description: dataText(t.description, lang, FORM_TEMPLATE_TEXTS) } : t;
+      return localTemplate(t, langOf(ctx));
     });
     /** Opens a template as a new form of this sub-account. A payment template needs one of the sub-account's products. */
     router.post('/api/forms/templates/:tid/use', 'location', (ctx) => {
-      const t = templateById(ctx.params.tid);
-      if (!t) throw notFound('Vorlage nicht gefunden');
+      const found = templateById(ctx.params.tid);
+      if (!found) throw notFound('Vorlage nicht gefunden');
+      const lang = langOf(ctx);
+      const t = localTemplate(found, lang);
       const productId = str(ctx.body?.product_id, 'Produkt', { max: 60 });
       if (t.needs_product) {
         if (!productId) throw bad('Bitte ein Produkt wählen, das bezahlt werden soll');
         if (!db.get('SELECT id FROM products WHERE id = ? AND location_id = ?', productId, ctx.locationId)) throw bad('Produkt nicht gefunden');
       }
       const draft = t.fields.map((f) => (f.type === 'payment' ? { ...f, product_id: productId } : { ...f }));
-      const settings = { submit_text: 'Absenden', thank_you: 'Danke! Wir melden uns in Kürze.', tags: [], notify_team: true, ...t.settings, mode: t.mode };
+      const settings = { ...templateDefaults(lang), tags: [], notify_team: true, ...t.settings, mode: t.mode };
       const fields = cleanFields(draft, { mode: t.mode, productOk: (pid) => !!db.get('SELECT id FROM products WHERE id = ? AND location_id = ?', pid, ctx.locationId) });
       const cleaned = cleanFormSettings(settings, fields);
       if (cleaned.theme) cleaned.theme = cleanTheme(cleaned.theme);

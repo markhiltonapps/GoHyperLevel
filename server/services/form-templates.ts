@@ -1,9 +1,10 @@
 import type { FieldType, FormField, FormSettings } from './form-fields.js';
 
 /**
- * Ready-made forms in German (Vorlagen-Galerie): lead qualification with a score, NPS survey, application, event registration, quiz,
- * quote request for craftspeople, coaching intro call, calculators, a paid order and more. Each one is a plain list of fields plus
- * settings – opening one makes a normal form that can be changed like any other.
+ * Ready-made forms, written in German (Vorlagen-Galerie): lead qualification with a score, NPS survey, application, event registration,
+ * quiz, quote request for craftspeople, coaching intro call, calculators, a paid order and more. Each one is a plain list of fields plus
+ * settings – opening one makes a normal form that can be changed like any other. English and Spanish readers get it translated
+ * (form-template-lang.ts): a new text here needs its entry in server/i18n/data/templates-form-fields.ts (tests/form-template-lang.test.ts).
  */
 
 type Draft = Partial<Omit<FormField, 'jumps' | 'show_if' | 'type'>> & {

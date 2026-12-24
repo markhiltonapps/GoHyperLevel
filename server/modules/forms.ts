@@ -1,5 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { contentLang } from '../i18n/content-lang.js';
+import { locationCurrency } from '../core/currency.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 import { extname, join } from 'node:path';
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
@@ -61,6 +63,7 @@ function runtimeOf(app: App, f: { id?: string; location_id: string; fields: Form
     const keys = captchaKeys(app, f.location_id);
     if (keys) rt.captcha = { site_key: keys.site_key };
   }
+  if (f.fields.some((x) => x.type === 'calculator')) rt.money = { currency: locationCurrency(app.db, f.location_id), locale: fmtLocale() };
   const pay = f.fields.find((x) => x.type === 'payment' && x.product_id);
   if (pay && app.services.stripeKey?.(f.location_id)) {
     const found = app.services.stripeBuy?.resolveProduct(pay.product_id);
@@ -181,7 +184,7 @@ export function storeSubmission(app: App, plan: Plan, meta: { ip?: string } = {}
   for (const f of reached) {
     if (['heading', 'page_break', 'payment'].includes(f.type)) continue;
     if (f.type === 'calculator') {
-      answers[label(f)] = formatValue(calculators[f.id] ?? 0, f.format);
+      answers[label(f)] = formatValue(calculators[f.id] ?? 0, f.format, locationCurrency(app.db, form.location_id));
       continue;
     }
     const v = raw[f.name];
@@ -204,10 +207,12 @@ export function storeSubmission(app: App, plan: Plan, meta: { ip?: string } = {}
   const utm = Object.fromEntries(Object.entries(raw).filter(([k]) => k.startsWith('_utm_') || k === '_gclid' || k === '_fbclid' || k === '_page' || k === '_ab').map(([k, v]) => [k.slice(1), String(v).slice(0, 500)]));
   // Scoring: the points, the calculators and the ending the score led to.
   const scored = !!(s.variables?.length || s.endings?.length || reached.some((f) => f.points || f.weight || f.type === 'calculator'));
+  // The score's label and the result title are shown to visitors: in the form's language (docs/forms.md#templates).
+  const en = contentLang(app, form.location_id) === 'en';
   const shown: Record<string, string> = {};
   if (scored) {
     const hasPoints = s.variables?.some((v: any) => varName(v.name) === 'score') || reached.some((f) => f.points || f.weight);
-    if (hasPoints) shown.Punkte = formatValue(values.score ?? 0);
+    if (hasPoints) shown[en ? 'Score' : 'Punkte'] = formatValue(values.score ?? 0);
     for (const v of s.variables ?? []) if (varName(v.name) !== 'score') shown[v.name] = formatValue(values[varName(v.name)] ?? 0);
   }
   let payment: Record<string, any> | undefined;
@@ -226,7 +231,7 @@ export function storeSubmission(app: App, plan: Plan, meta: { ip?: string } = {}
   if (contactInput.email || contactInput.phone || contactInput.first_name || contactInput.name) {
     // Public input: never changes a stored e-mail address or phone number (services/contacts.ts).
     // The lead source in the sub-account's content language ("Form: …" on English installs).
-    const source = `${contentLang(app, form.location_id) === 'en' ? 'Form' : 'Formular'}: ${form.name}`;
+    const source = `${en ? 'Form' : 'Formular'}: ${form.name}`;
     const { contact } = upsertContact(app, form.location_id, contactInput, { source, tags, publicInput: true });
     contactId = contact.id;
     logActivity(app, form.location_id, contact.id, 'form.submitted', `Formular „${form.name}“ ausgefüllt`, { answers });
@@ -264,7 +269,7 @@ export function storeSubmission(app: App, plan: Plan, meta: { ip?: string } = {}
   }
   app.events.emit(form.location_id, 'form.submitted', { contactId, formId: form.id, submission: sub, answers });
   if (scored) app.events.emit(form.location_id, 'form.scored', { contactId, formId: form.id, submissionId: subId, values: submissionMeta.score?.values ?? {}, ending: ending ? { title: ending.title, tag: ending.tag ?? '' } : null });
-  const result = ending || s.show_result ? { title: ending?.title || 'Dein Ergebnis', text: interpolate(ending?.text ?? '', values), redirect_url: ending?.redirect_url ?? '', ...(s.show_result && Object.keys(shown).length ? { values: shown } : {}) } : undefined;
+  const result = ending || s.show_result ? { title: ending?.title || (en ? 'Your result' : 'Dein Ergebnis'), text: interpolate(ending?.text ?? '', values), redirect_url: ending?.redirect_url ?? '', ...(s.show_result && Object.keys(shown).length ? { values: shown } : {}) } : undefined;
   return { ok: true as const, id: sub.id, contactId, ...(result ? { result } : {}), ...(payUrl ? { pay_url: payUrl } : {}) };
 }
 

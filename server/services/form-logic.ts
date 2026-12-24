@@ -515,8 +515,10 @@ export function pickEnding(endings: Ending[] | undefined, values: Record<string,
 }
 
 /** Number as shown to people: German separators, at most two decimals, optionally euro or percent. */
-export function formatValue(v: number, format: 'number' | 'currency' | 'percent' = 'number'): string {
+export function formatValue(v: number, format: 'number' | 'currency' | 'percent' = 'number', currency = 'EUR'): string {
   const n = Math.round(v * 100) / 100;
+  // Money in the sub-account's currency ($1,750.00); euros keep the amount-then-sign form.
+  if (format === 'currency' && currency !== 'EUR') return new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n).replace(/\u00a0/g, ' ');
   const base = new Intl.NumberFormat(fmtLocale(), { minimumFractionDigits: format === 'currency' ? 2 : 0, maximumFractionDigits: 2 }).format(n);
   return format === 'currency' ? `${base} €` : format === 'percent' ? `${base} %` : base;
 }

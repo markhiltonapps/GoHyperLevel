@@ -3,7 +3,7 @@ import type { DataDict } from '../data.js';
 /**
  * Forms, the template gallery "Formular-Vorlagen" (GET /api/forms/templates, GET /api/forms/templates/:tid). Keys: the
  * German names and descriptions in server/services/form-templates.ts; see server/i18n/data.ts. Categories and feature
- * chips are translated by the web (catalog `forms`); the fields a template creates stay German.
+ * chips are translated by the web (catalog `forms`); the fields a template creates: templates-form-fields.ts.
  */
 export const FORM_TEMPLATE_TEXTS: DataDict = {
   en: {
@@ -15,7 +15,7 @@ export const FORM_TEMPLATE_TEXTS: DataDict = {
     'Kundenumfrage mit NPS': 'Customer survey with NPS',
     'Die klassische Weiterempfehlungsfrage (0–10). Fans werden nach dem Grund gefragt, Kritiker nach dem, was fehlt.': 'The classic recommendation question (0–10). Fans are asked why, critics what is missing.',
     Bewerbung: 'Job application',
-    'Bewerbungsformular mit Lebenslauf-Upload, Wunschstart und Gehaltsvorstellung auf zwei Seiten.': 'Application form with CV upload, preferred start date and salary expectations on two pages.',
+    'Bewerbungsformular mit Lebenslauf-Upload, Wunschstart und Gehaltsvorstellung auf zwei Seiten.': 'Application form with resume upload, preferred start date and salary expectations on two pages.',
     'Event-Anmeldung': 'Event registration',
     'Anmeldung mit Teilnehmerzahl, Essenswünschen und einer Frage ans Publikum.': 'Registration with number of attendees, meal preferences and a question for the audience.',
     'Quiz mit Auswertung': 'Quiz with results',

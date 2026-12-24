@@ -19,6 +19,8 @@ export interface FormRuntime {
   partial?: boolean;
   /** Payment field: product name and price as shown. */
   products?: Record<string, { name: string; price: string }>;
+  /** Calculator fields shown as money: the sub-account's currency and the installation's number style. */
+  money?: { currency: string; locale: string };
 }
 
 export const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -103,7 +105,7 @@ function question(f: FormField, rt: FormRuntime, tf: boolean): string {
   // Fields with their own input get a real <label for>; groups of buttons are labelled by a heading-like element.
   const tag = ['select', 'textarea', 'file', 'text', 'email', 'phone', 'date', 'number'].includes(f.type) ? 'label' : 'div';
   const label = needsLabel ? `<${tag}${tag === 'label' ? ` for="${id}"` : ''} class="pf-label" id="L_${id}">${escapeHtml(f.label)}${f.required ? ' <span aria-hidden="true">*</span>' : ''}</${tag}>` : '';
-  const attrs = [`data-id="${id}"`, `data-name="${escapeHtml(f.name)}"`, `data-type="${f.type}"`, f.required ? 'data-req="1"' : '', f.min !== undefined && f.type === 'number' ? `data-min="${f.min}"` : '', f.max !== undefined && f.type === 'number' ? `data-max="${f.max}"` : '', f.type === 'calculator' ? `data-fmt="${f.format ?? 'number'}"` : '', f.show_if ? `data-show="${escapeHtml(JSON.stringify(f.show_if))}"` : '']
+  const attrs = [`data-id="${id}"`, `data-name="${escapeHtml(f.name)}"`, `data-type="${f.type}"`, f.required ? 'data-req="1"' : '', f.min !== undefined && f.type === 'number' ? `data-min="${f.min}"` : '', f.max !== undefined && f.type === 'number' ? `data-max="${f.max}"` : '', f.type === 'calculator' ? `data-fmt="${f.format ?? 'number'}" data-cur="${escapeHtml(rt.money?.currency ?? 'EUR')}" data-loc="${escapeHtml(rt.money?.locale ?? 'de-DE')}"` : '', f.show_if ? `data-show="${escapeHtml(JSON.stringify(f.show_if))}"` : '']
     .filter(Boolean)
     .join(' ');
   return `<div class="pf-q" ${attrs}>${label}${f.hint ? `<div class="pf-hint-text">${escapeHtml(f.hint)}</div>` : ''}${control(f, rt, tf)}<div class="pf-err" role="alert"></div></div>`;
