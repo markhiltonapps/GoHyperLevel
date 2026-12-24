@@ -69,6 +69,7 @@ import { gapsSitesModules } from './gaps-sites.js';
 import { socialCommentsModule } from './social-comments.js';
 import { voiceOutboundModule } from './voice-outbound.js';
 import { callerIdsModule } from './caller-ids.js';
+import { tenDlcModule } from './ten-dlc.js';
 import { bookingExtrasModule } from './booking-extras.js';
 import { workflowErrorsModule } from './workflow-errors.js';
 import { workflowPauseModule } from './workflow-pause.js';
@@ -832,6 +833,7 @@ export const MODULES: Module[] = [
   reviewSourcesModule,
   socialCommentsModule,
   callerIdsModule,
+  tenDlcModule,
   voiceOutboundModule,
   // HighLevel parity – sites, marketing, agency: SEO-Check & schema, URL text, own fonts, password pages, … (after funnels, social, agency).
   ...gapsSitesModules,

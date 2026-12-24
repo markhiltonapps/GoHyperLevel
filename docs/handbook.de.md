@@ -525,6 +525,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 - **Telefonmenü, Zeitpläne und Warteschlangen** (9 Schritte, ca. 7 Min.) – Anrufer mit einer Ansage begrüßen, per Taste verteilen, Öffnungszeiten und Feiertage beachten, in Gruppen und Warteschlangen klingeln lassen – und den Ablauf vorab testen.
 - **Nummern kaufen, zuordnen und Anrufe nach Quelle** (5 Schritte, ca. 6 Min.) – Rufnummern bei Twilio kaufen und freigeben, jeder Nummer ein Ziel geben, Tracking-Nummern je Kampagne und Pool-Nummern für die Website – mit Auswertung der Anrufe nach Quelle.
+- **SMS-Registrierung (10DLC)** (8 Schritte, ca. 5 Min.) – Die Firma und ihre SMS bei den US-Netzbetreibern registrieren, damit Nachrichten von Ortsnummern ankommen: Formular mit Prüfung, Textvorschläge, Marke und Kampagne bei Twilio, Status und Nummern.
 - **Postfach verbinden: Gmail & Outlook** (12 Schritte, ca. 5 Min.) – Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus NeatoOS im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.
 - **Raum-Modus und XR: mit Blick, Pinch und Brille arbeiten** (9 Schritte, ca. 5 Min.) – Große Ziele für Vision Pro, Quest und Android XR, vier Seiten nebeneinander auf dem Riesen-Bildschirm der Brille – und Boards als schwebende Panels im Raum.
 - **Dein Konto absichern** (6 Schritte, ca. 4 Min.) – Passwort, Zwei-Faktor-Login, angemeldete Geräte und hell/dunkel.

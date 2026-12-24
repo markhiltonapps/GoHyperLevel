@@ -141,6 +141,8 @@ export const NAMESPACES = {
   voiceout: { complete: true, files: ['pages/VoiceOutbound.tsx'] },
   // own numbers as caller ID under Einstellungen → Telefonie
   callerids: { complete: true, files: ['pages/CallerIds.tsx'] },
+  // 10DLC texting registration under Anrufe → SMS-Registrierung (docs/ten-dlc.md)
+  tendlc: { complete: true, files: ['pages/TenDlc.tsx'] },
   // the project's stored files on the Projekt-Steckbrief (slot "project.files")
   projectfiles: { complete: true, files: ['pages/ProjectFiles.tsx'] },
   // Einfach-Modus: goal setup and banner, the "Mehr" panel of the adaptive sidebar, area descriptions and quick actions

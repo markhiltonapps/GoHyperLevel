@@ -19,6 +19,7 @@ const { CallsNumbers } = lazyPages(() => import('./CallsNumbers'), 'CallsNumbers
 const { CallsDialer } = lazyPages(() => import('./CallsDialer'), 'CallsDialer');
 const { CallsIntel } = lazyPages(() => import('./CallsIntel'), 'CallsIntel');
 const { CallScripts } = lazyPages(() => import('./CallScripts'), 'CallScripts');
+const { TenDlc } = lazyPages(() => import('./TenDlc'), 'TenDlc');
 
 /** Telephony over Twilio: call log page, click-to-call button, call entries in threads, settings. */
 
@@ -133,6 +134,7 @@ const TOP: [string, string, boolean][] = [
   ['scripts', 'Leitfäden', true],
   ['ivr', 'Telefonmenü', true],
   ['numbers', 'Nummern', true],
+  ['tendlc', 'SMS-Registrierung (10DLC)', true],
 ];
 
 export function Calls({ tab, item }: { tab?: string; item?: string }) {
@@ -160,6 +162,7 @@ export function Calls({ tab, item }: { tab?: string; item?: string }) {
       {cur === 'dialer' && <CallsDialer />}
       {cur === 'intel' && <CallsIntel open={item} />}
       {cur === 'scripts' && <CallScripts />}
+      {cur === 'tendlc' && <TenDlc />}
     </>
   );
 }

@@ -525,6 +525,7 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 
 - **Menú telefónico, horarios y colas de espera** (9 pasos, unos 7 min.) – Da la bienvenida a quien llama con un mensaje, distribúyelo por tecla, respeta horarios y festivos, haz sonar grupos y colas, y prueba el flujo de antemano.
 - **Comprar y asignar números, y llamadas por origen** (5 pasos, unos 6 min.) – Compra y libera números de teléfono en Twilio, asigna un destino a cada número, usa números de seguimiento por campaña y números de grupo para el sitio web, con informes de llamadas por origen.
+- **Registro de SMS (10DLC)** (8 pasos, unos 5 min.) – Registrar la empresa y sus SMS ante los operadores de EE. UU. para que lleguen los mensajes de números locales: formulario con revisión, textos sugeridos, marca y campaña en Twilio, estado y números.
 - **Conectar un buzón: Gmail y Outlook** (12 pasos, unos 5 min.) – Conecta Gmail u Outlook directamente: correos en la bandeja de entrada, respuesta desde NeatoOS en el mismo hilo, archivar, etiquetas, borradores y envío programado.
 - **Modo espacial y XR: trabaja con la mirada, el pellizco y las gafas** (9 pasos, unos 5 min.) – Objetivos grandes para Vision Pro, Quest y Android XR, cuatro páginas una al lado de otra en la pantalla gigante de las gafas y tableros como paneles flotantes en el espacio.
 - **Protege tu cuenta** (6 pasos, unos 4 min.) – Contraseña, inicio de sesión en dos pasos, dispositivos con sesión iniciada y modo claro/oscuro.

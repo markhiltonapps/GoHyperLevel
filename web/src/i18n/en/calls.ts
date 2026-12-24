@@ -266,6 +266,7 @@ export default {
   'Noch keine Teammitglieder in diesem Projekt.': 'No team members in this project yet.',
   'Nummer(n) hinzufügen, z. B. +49151…': 'Add number(s), e.g. +49151…',
   'Nummern': 'Numbers',
+  'SMS-Registrierung (10DLC)': 'Texting registration (10DLC)',
   'Hinzufügen': 'Add',
   'Browser-Telefon': 'Browser phone',
   'nach oben': 'move up',

@@ -9,7 +9,7 @@
 - **call intelligence**: transcript, summary, action items, topics, sentiment, talk-time ratio and filler words for recorded calls and uploaded meeting recordings, and **scorecards** with an AI pre-score and manager review,
 - the **recording notice** (everybody is told before a call is recorded) and **retention** of recordings and voicemails.
 
-Everything works per sub-account with the sub-account's own Twilio credentials, nothing calls anybody by itself, and nothing is bought or sent without a click. The pages are tabs of **Anrufe**: *Anrufliste*, *Power-Dialer*, *Gespräche*, *Telefonmenü*, *Nummern* (the last two need the area *Einstellungen*). Without any of this set up, calls behave as before.
+Everything works per sub-account with the sub-account's own Twilio credentials, nothing calls anybody by itself, and nothing is bought or sent without a click. The pages are tabs of **Anrufe**: *Anrufliste*, *Power-Dialer*, *Gespräche*, *Telefonmenü*, *Nummern* and *SMS-Registrierung (10DLC)* (the last three need the area *Einstellungen*). Texting US phones from a local number needs the [10DLC registration](ten-dlc.md). Without any of this set up, calls behave as before.
 
 - [Set up](#set-up)
 - [Telephone menu (IVR)](#telephone-menu-ivr)

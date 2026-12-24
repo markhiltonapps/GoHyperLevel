@@ -266,6 +266,7 @@ export default {
   'Noch keine Teammitglieder in diesem Projekt.': 'Todavía no hay miembros del equipo en este proyecto.',
   'Nummer(n) hinzufügen, z. B. +49151…': 'Añadir número(s), p. ej. +49151…',
   'Nummern': 'Números',
+  'SMS-Registrierung (10DLC)': 'Registro de SMS (10DLC)',
   'Hinzufügen': 'Añadir',
   'Browser-Telefon': 'Teléfono del navegador',
   'nach oben': 'subir',

@@ -82,6 +82,8 @@ const ROUTES: [prefix: string, perm: Permission, readableByAll?: boolean][] = [
   ['/api/prompt-lab', 'settings'],
   // Own numbers as caller ID (verification call, default) are telephony settings.
   ['/api/caller-ids', 'settings'],
+  // 10DLC texting registration: business details and Twilio submissions are telephony settings.
+  ['/api/ten-dlc', 'settings'],
   // Stimme: setup, voices, test and latency are settings; push-to-talk, spoken replies and the own preferences need no extra area.
   ['/api/voice/settings', 'settings'],
   ['/api/voice/voices', 'settings'],

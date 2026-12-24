@@ -525,6 +525,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 
 - **Phone menu, schedules and queues** (9 steps, about 7 min.) – Greet callers with an announcement, route them by keypress, respect opening hours and public holidays, ring groups and queues – and test the flow beforehand.
 - **Buying and assigning numbers, and calls by source** (5 steps, about 6 min.) – Buy and release phone numbers at Twilio, give each number a destination, tracking numbers per campaign and pool numbers for the website – with call reports by source.
+- **Texting registration (10DLC)** (8 steps, about 5 min.) – Register the business and its texts with the US carriers so messages from local numbers get delivered: a form with checks, suggested texts, brand and campaign at Twilio, status and numbers.
 - **Connecting a mailbox: Gmail & Outlook** (12 steps, about 5 min.) – Connect Gmail or Outlook directly: e-mails in the inbox, reply from NeatoOS in the same thread, archive, labels, drafts and scheduled sending.
 - **Spatial mode and XR: working with gaze, pinch and headset** (9 steps, about 5 min.) – Large targets for Vision Pro, Quest and Android XR, four pages side by side on the headset's giant screen – and boards as floating panels in the room.
 - **Securing your account** (6 steps, about 4 min.) – Password, two-factor sign-in, signed-in devices and light/dark.

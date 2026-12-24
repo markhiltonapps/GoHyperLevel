@@ -88,3 +88,24 @@
 .phone-note-list { max-height: 110px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .phone-note-list div { padding: 4px 8px; border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
 .phone-transfer-state { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+
+/* Anrufe → SMS-Registrierung (10DLC, pages/TenDlc.tsx) */
+.tdlc-status { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.tdlc-issue { display: block; font-size: 12.5px; font-weight: 600; }
+.tdlc-issue.error { color: var(--red); }
+.tdlc-issue.warn { color: var(--yellow); }
+.tdlc-flags { display: block; margin: -4px 0 10px; }
+.tdlc-steps { margin: 6px 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.tdlc-steps li.done { color: var(--green); }
+.tdlc-steps li.done::marker { content: '✓  '; }
+.tdlc-h { font-size: 14px; margin: 6px 0 10px; }
+.tdlc-sample { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 6px; }
+.tdlc-sample textarea { flex: 1; min-width: 0; }
+.tdlc-more { margin-top: 6px; }
+.tdlc-more > summary, .tdlc-log > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
+.tdlc-log ul { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.tdlc-summary { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.tdlc-summary li::before { font-weight: 700; margin-right: 8px; }
+.tdlc-summary li.ok::before { content: '✓'; color: var(--green); }
+.tdlc-summary li.bad::before { content: '✕'; color: var(--red); }
+.tdlc-summary li.warn::before { content: '!'; color: var(--yellow); }
