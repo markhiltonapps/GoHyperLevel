@@ -105,6 +105,24 @@ Un buzón personal **no importa nada** hasta que añades una regla o una subcuen
 privado nunca llega al CRM por accidente. El correo que entró por un buzón personal es visible para la subcuenta en la que
 se archivó (son datos del CRM de esa subcuenta), pero solo el propietario puede cambiarlo en el proveedor.
 
+<a id="employees"></a>
+### Cada persona del equipo conecta su propio buzón
+
+Cada empleado conecta **su propio** buzón; nadie puede conectar el de otra persona, porque cada uno inicia sesión en su
+propia cuenta de Google o Microsoft:
+
+1. Un administrador lo añade al equipo (**Configuración → Equipo**) con acceso a la subcuenta.
+2. Inicia sesión en NeatoOS con su propio usuario y abre **Configuración → Correo y SMS → Conectar un buzón (Gmail /
+   Outlook)** (en el móvil: barra inferior → **Más** → **Configuración** → **Correo y SMS**).
+3. **Para quién:** *Solo para mí (personal)*. Un buzón personal no necesita permisos de administrador; un buzón compartido
+   *Esta subcuenta* (info@, soporte@) necesita acceso a la configuración de la subcuenta.
+4. Inicia sesión en Google o Microsoft, vuelve y, en la tarjeta del buzón, elige una **subcuenta predeterminada** o
+   reglas; si no, no se importa nada.
+
+**"La agencia aún no ha configurado una app de Google o Microsoft":** falta la [configuración de la agencia](#setup-for-the-agency-once),
+que se hace una sola vez. Los administradores ven en la propia tarjeta enlaces a **Agencia → Integraciones → Google y
+Microsoft** y a esta guía; los demás ven un aviso para pedírselo a un administrador. Una vez hecho, nadie vuelve a ver el aviso.
+
 <a id="settings-per-mailbox"></a>
 ### Ajustes de cada buzón
 

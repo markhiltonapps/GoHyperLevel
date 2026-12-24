@@ -98,6 +98,24 @@ A personal mailbox imports **nothing** until you add a rule or a default sub-acc
 CRM by accident. Mail that came through a personal mailbox is visible to the sub-account it was filed in (it is that
 sub-account's CRM data), but only the owner can change it at the provider.
 
+<a id="employees"></a>
+### Every person on the team connects their own mailbox
+
+Each employee connects **their own** mailbox – nobody can connect someone else's, because each person signs in to their
+own Google or Microsoft account themselves:
+
+1. An admin adds them to the team (**Settings → Team**) with access to the sub-account.
+2. They sign in to NeatoOS with their own login and open **Settings → Email & SMS → Connect a mailbox (Gmail / Outlook)**
+   (on a phone: bottom bar → **More** → **Settings** → **Email & SMS**).
+3. **For whom:** *Only for me (personal)*. No admin rights are needed for a personal mailbox; a shared *This sub-account*
+   mailbox (info@, support@) needs access to the sub-account's settings.
+4. They sign in at Google or Microsoft, come back, and on the mailbox card set a **default sub-account** or rules –
+   otherwise nothing is imported.
+
+**"The agency has not set up a Google or Microsoft app yet":** the one-time [agency setup](#setup-for-the-agency-once)
+is missing. Admins see links to **Agency → Integrations → Google & Microsoft** and to this guide right in the card;
+everyone else sees a note to ask an admin. Once it is done, nobody sees the note again.
+
 ### Settings per mailbox
 
 *Einstellungen* on the mailbox card: name, signature, **sync window** (30 days to a year, default 90), the **folder /

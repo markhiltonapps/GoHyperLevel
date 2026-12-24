@@ -615,4 +615,5 @@ export default {
   "Die vier Bereiche in der Leiste unten auf dem Handy; „Mehr“ öffnet immer das ganze Menü. Leer lassen = die üblichen (Start, Nachrichten, Kontakte, Aufgaben).": "The four areas in the bar at the bottom of the phone; “More” always opens the whole menu. Leave a place on Standard for the usual ones (Home, Messages, Contacts, Tasks).",
   "Platz {n}": "Place {n}",
   "Standard": "Standard",
+  'Anleitung': 'Guide',
 } satisfies Catalog;

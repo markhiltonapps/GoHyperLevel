@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, CodeBox, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Field, Input, Link, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
+import { useSession } from '../session';
 import { MoreFields } from '../areas/fields';
 import { useT, tr } from '../i18n';
 
@@ -23,6 +24,9 @@ const ACCESS: [string, string][] = [
 ];
 
 /** The focus goes back to what opened a dialog (the ✕ and Esc of Modal close it). */
+/** The setup guide inside the Help Center (docs/mailbox-sync.md#setup-for-the-agency-once). */
+const GUIDE_SETUP = 'help/mailbox-sync#setup-for-the-agency-once';
+
 function useRestoreFocus() {
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -73,6 +77,7 @@ function StatusBadge({ mb }: { mb: any }) {
 export function MailboxSettings() {
   const tx = useT('channels');
   const s = useLoad(() => api.get<any>('/api/mailboxes'), []);
+  const isAdmin = useSession().user.role === 'admin';
   const scheduled = useLoad(() => api.get<any[]>('/api/mail/scheduled'), []);
   useMailReturn(() => void s.reload());
   const [f, setF] = useState({ provider: 'google', scope: 'location', access: 'full', shared: '', name: '' });
@@ -117,7 +122,17 @@ export function MailboxSettings() {
       <p className="muted small">{tx('Über die offiziellen Schnittstellen von Google und Microsoft – ohne IMAP/SMTP-Passwörter. Antworten, Archivieren und Labels gelten in beide Richtungen.')}</p>
       {!s.data.providers.google && !s.data.providers.microsoft && (
         <p className="small" style={{ color: 'var(--red)' }}>
-          {tx('Die Agentur hat noch keine Google- oder Microsoft-App hinterlegt (')}<em>{tx('Agentur → Integrationen → Google & Microsoft')}</em>{tx('). Anleitung:')} <code>docs/mailbox-sync.md</code>.
+          {isAdmin ? (
+            <>
+              {tx('Die Agentur hat noch keine Google- oder Microsoft-App hinterlegt. Einmal einrichten unter')} <Link to="agency/integrations">{tx('Agentur → Integrationen → Google & Microsoft')}</Link> –{' '}
+              <Link to={GUIDE_SETUP}>{tx('Schritt-für-Schritt-Anleitung')}</Link>. {tx('Danach verbindet jede Person im Team ihr Postfach hier mit wenigen Klicks.')}
+            </>
+          ) : (
+            <>
+              {tx('Postfächer lassen sich noch nicht verbinden: Die Agentur muss einmalig eine Google- oder Microsoft-App hinterlegen. Bitte eine Person mit Admin-Rechten darum – danach geht es hier mit wenigen Klicks.')}{' '}
+              <Link to={GUIDE_SETUP}>{tx('Anleitung')}</Link>
+            </>
+          )}
         </p>
       )}
       <div className="grid2" data-tour="mailbox-connect">
@@ -150,7 +165,8 @@ export function MailboxSettings() {
       </button>
       {f.provider === 'google' && f.access !== 'send' && (
         <p className="muted small" style={{ marginTop: 8 }}>
-          {tx('Hinweis: Gmail-Lese-/Änderungsrechte sind bei Google „eingeschränkt“. Eine eigene Agentur-App im Modus „Testen“ (Testnutzer eintragen) oder als interne Workspace-App braucht keine Prüfung – im Testmodus muss alle 7 Tage neu verbunden werden. Details:')} <code>docs/mailbox-sync.md</code>.
+          {tx('Hinweis: Gmail-Lese-/Änderungsrechte sind bei Google „eingeschränkt“. Eine eigene Agentur-App im Modus „Testen“ (Testnutzer eintragen) oder als interne Workspace-App braucht keine Prüfung – im Testmodus muss alle 7 Tage neu verbunden werden.')}{' '}
+          <Link to="help/mailbox-sync#google-restricted-scopes-and-what-to-do-about-them">{tx('Details')}</Link>
         </p>
       )}
 
@@ -402,7 +418,7 @@ export function MailboxAgencyCard() {
         <Icon name="email" size={18} /> {tx('Postfach-Sync: Push (Gmail & Outlook)')}
       </h2>
       <p className="muted small">
-        {tx('Ohne diese Einstellungen funktioniert der Postfach-Sync trotzdem: NeatoOS fragt dann alle 3 Minuten nach neuen Mails. Mit Push erscheinen sie in Sekunden. Postfächer verbindet jedes Team unter')} <em>{tx('Einstellungen → E-Mail & SMS')}</em> {tx('mit der Google-/Microsoft-App von oben (zusätzliche Berechtigungen: Gmail')} <code>gmail.modify</code>, <code>gmail.send</code> {tx('bzw. Graph')} <code>{tx('Mail.ReadWrite')}</code>, <code>{tx('Mail.Send')}</code>{tx('; dieselben Weiterleitungs-URIs). Anleitung:')} <code>docs/mailbox-sync.md</code>.
+        {tx('Ohne diese Einstellungen funktioniert der Postfach-Sync trotzdem: NeatoOS fragt dann alle 3 Minuten nach neuen Mails. Mit Push erscheinen sie in Sekunden. Postfächer verbindet jedes Team unter')} <em>{tx('Einstellungen → E-Mail & SMS')}</em> {tx('mit der Google-/Microsoft-App von oben (zusätzliche Berechtigungen: Gmail')} <code>gmail.modify</code>, <code>gmail.send</code> {tx('bzw. Graph')} <code>{tx('Mail.ReadWrite')}</code>, <code>{tx('Mail.Send')}</code>{tx('; dieselben Weiterleitungs-URIs).')} <Link to={GUIDE_SETUP}>{tx('Anleitung')}</Link>
       </p>
       <div className="grid2">
         <div>

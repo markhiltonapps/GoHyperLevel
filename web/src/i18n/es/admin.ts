@@ -615,4 +615,5 @@ export default {
   "Die vier Bereiche in der Leiste unten auf dem Handy; „Mehr“ öffnet immer das ganze Menü. Leer lassen = die üblichen (Start, Nachrichten, Kontakte, Aufgaben).": "Las cuatro áreas de la barra inferior del móvil; “Más” siempre abre el menú completo. Deja un lugar en Estándar para las habituales (Inicio, Mensajes, Contactos, Tareas).",
   "Platz {n}": "Lugar {n}",
   "Standard": "Estándar",
+  'Anleitung': 'Guía',
 } satisfies Catalog;

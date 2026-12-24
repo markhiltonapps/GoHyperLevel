@@ -1416,6 +1416,8 @@ body.tour-on .toasts { z-index: 1002; }
 
 /* academy: docs and handbook */
 .doc-card { max-width: 900px; }
+/* a link to a heading (help/<guide>#section) stops below the sticky top bar */
+.doc-card :is(h1, h2, h3, h4) { scroll-margin-top: 76px; }
 .md { line-height: 1.6; }
 .md .md-h { margin: 18px 0 8px; }
 .md .md-h1 { font-size: 24px; margin-top: 0; }

@@ -83,7 +83,7 @@ export function OAuthApps() {
             ))}
           </Field>
           <p className="muted small">
-            {tx('APIs aktivieren: Google Calendar API; für Bewertungen/Beiträge die Business Profile APIs (Freischaltung durch Google nötig); für den Postfach-Sync die Gmail API (Bereiche gmail.modify und gmail.send sind bei Google „eingeschränkt“ –')} <code>docs/mailbox-sync.md</code>{tx('). Verbunden: Kalender')} {count('google', 'calendar')} {tx('· Unternehmensprofile')} {count('google', 'business')} {tx('· Postfächer')} {count('google', 'mail')}.
+            {tx('APIs aktivieren: Google Calendar API; für Bewertungen/Beiträge die Business Profile APIs (Freischaltung durch Google nötig); für den Postfach-Sync die Gmail API (Bereiche gmail.modify und gmail.send sind bei Google „eingeschränkt“ –')} <Link to="help/mailbox-sync#google-restricted-scopes-and-what-to-do-about-them">{tx('Anleitung')}</Link>{tx('). Verbunden: Kalender')} {count('google', 'calendar')} {tx('· Unternehmensprofile')} {count('google', 'business')} {tx('· Postfächer')} {count('google', 'mail')}.
           </p>
         </div>
         <div>
