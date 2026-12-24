@@ -305,6 +305,13 @@ describe('Stil & Fenster: CSS and first paint', () => {
     expect(read('web/src/theme/theme.css')).toContain("data-font='xlarge'");
   });
 
+  it('a button group with an open menu does not grow or shrink (the meeting bar ^ menu stayed clickable)', () => {
+    const css = read('web/src/theme/look.css');
+    // .meet-split grows on hover and shrinks on press; its ^ menu is inside it, so the menu moved under the pointer
+    expect(css).toMatch(/\.meet-split[^{]*:has\(\.ck-menu[^{]*\{\s*scale:\s*none\s*!important/);
+    expect(read('web/src/meet/MeetingRoom.tsx')).toMatch(/meet-split[\s\S]{0,400}DeviceMenu|className="ck-menu-wrap meet-caret-wrap"/);
+  });
+
   it('the boot script paints the style attributes, and an older cache gets the standard look', () => {
     const src = read('web/public/theme-boot.js');
     const run = (p: Record<string, unknown>) => {
