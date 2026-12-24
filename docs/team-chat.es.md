@@ -10,6 +10,8 @@ contacto o a un ticket se muestra una **tarjeta en vivo**, `/aufgabe` crea una t
 `/agent` consulta en el canal al agente de NeatoOS. Las notificaciones llegan como contadores en la app, **web
 push** y en la **app de Android**.
 
+**Tarjeta de contacto (tarjeta en vivo):** un contacto compartido en el chat muestra su correo, teléfono, oportunidades abiertas (número y valor), etiquetas y última actividad. Las etiquetas salen en el idioma de la app de cada lector (inglés, español o alemán) y los importes en la moneda de la subcuenta (Ajustes → Empresa). Las mismas tarjetas aparecen en la Wiki y en los tableros de Canvas.
+
 Menú: **Chat del equipo** (`/app/team-chat`, área `teamchat` en los derechos de los miembros) con una insignia de no
 leídos. Sin servicio adicional, sin paquete npm, nada que instalar: la parte en tiempo real es un flujo
 Server-Sent-Events por pestaña abierta (*SSE para lo que te cuenta el servidor, peticiones POST normales para todo lo

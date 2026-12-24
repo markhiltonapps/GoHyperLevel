@@ -316,6 +316,13 @@ describe('team chat: messages', () => {
     // previews show live data with the viewer's own rights
     const cards = (await maria('POST', '/api/team-chat/cards', { refs: [{ kind: 'contact', id: c.id }] })).data.cards;
     expect(cards[`contact:${c.id}`]).toMatchObject({ ok: true, title: 'Paula Preview' });
+    // the card's labels follow the viewer's language (the web app sends x-pghl-lang)
+    const inLang = async (lang: string) => (await maria('POST', '/api/team-chat/cards', { refs: [{ kind: 'contact', id: c.id }] }, { 'x-pghl-lang': lang })).data.cards[`contact:${c.id}`];
+    const en = await inLang('en');
+    expect(en.fields.map((f: string[]) => f[0])).toEqual(['Email', 'Phone', 'Open deals', 'Tags', 'Last activity']);
+    expect(en.fields[2][1]).toBe('none');
+    expect((await inLang('es')).fields[1][0]).toBe('Teléfono');
+    expect(cards[`contact:${c.id}`].fields[1][0]).toBe('Telefon');
     const noRight = (await vera('POST', '/api/team-chat/cards', { refs: [{ kind: 'contact', id: c.id }] })).data.cards;
     expect(noRight[`contact:${c.id}`]).toMatchObject({ ok: false });
     expect(JSON.stringify(noRight)).not.toContain('Paula');

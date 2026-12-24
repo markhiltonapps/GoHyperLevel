@@ -8,6 +8,8 @@ pinned messages, search, typing indicators and presence. It is wired into the CR
 ticket shows a **live card**, `/aufgabe` creates a task, `/kontakt` shares a contact, `/agent` asks the NeatoOS
 Agent in the channel. Notifications arrive as in-app counters, **web push** and on the **Android app**.
 
+**Contact card (live card):** a contact shared in the chat shows its email, phone, open deals (number and value), tags and last activity. The labels are in each reader's own app language (English, Spanish or German) and amounts are in the sub-account's currency (Settings → Company). The same cards appear in the Wiki and on Canvas boards.
+
 Menu: **Team-Chat** (`/app/team-chat`, area `teamchat` in the member rights) with an unread badge. No extra
 service, no npm package, nothing to install: the realtime part is one Server-Sent-Events stream per open tab
 (*SSE for what the server tells you, ordinary POST requests for everything you do*).
