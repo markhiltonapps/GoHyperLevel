@@ -47,10 +47,11 @@ const fakeStt = (async (url: string, init: any = {}) => {
   return json({ error: 'no route' }, 404);
 }) as unknown as typeof fetch;
 const prompts: string[] = [];
-const NOTES = { summary: 'The team planned the spring launch and agreed on the budget.', decisions: ['Launch on March 3'], action_items: [{ owner: 'Dana', task: 'Send the press release by Friday' }], topics: ['launch', 'budget'] };
+const NOTES = { summary: 'The team planned the spring launch and agreed on the budget.', decisions: ['Launch on March 3'], action_items: [{ owner: 'Dana', task: 'Send the press release by Friday' }], topics: ['launch', 'budget'], sections: [] as { title: string; items: string[] }[] };
+let reply: unknown = NOTES;
 const fakeClaude = (async (_u: string, init: any = {}) => {
   prompts.push(JSON.parse(init.body).messages[0].content);
-  return json({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content: [{ type: 'text', text: JSON.stringify(NOTES) }], stop_reason: 'end_turn', usage: { input_tokens: 500, output_tokens: 120 } });
+  return json({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content: [{ type: 'text', text: JSON.stringify(reply) }], stop_reason: 'end_turn', usage: { input_tokens: 500, output_tokens: 120 } });
 }) as unknown as typeof fetch;
 
 beforeAll(async () => {
@@ -74,6 +75,10 @@ describe('meeting recording helpers', () => {
   it('reads the AI notes, joins the transcript with time marks, writes the chat message', () => {
     expect(parseSummary('```json\n' + JSON.stringify(NOTES) + '\n```')).toEqual(NOTES);
     expect(parseSummary('{"summary": ""}')).toBeNull();
+    // a meeting type's own sections; empty ones are left out
+    const typed = parseSummary(JSON.stringify({ ...NOTES, sections: [{ title: 'Strengths', items: ['Clear answers'] }, { title: 'Concerns', items: [] }] }));
+    expect(typed?.sections).toEqual([{ title: 'Strengths', items: ['Clear answers'] }]);
+    expect(notesText('en', 'Interview', 60, 'ready', typed)).toContain('Strengths:\n• Clear answers');
     expect(parseSummary('not json')).toBeNull();
     expect(joinTranscript([{ start: 0, text: ' Hi all. ' }, { start: 600, text: '' }, { start: 3725, text: 'Bye.' }])).toBe('[0:00] Hi all.\n\n[1:02:05] Bye.');
     const done = notesText('en', 'Launch', 754, 'ready', NOTES);
@@ -97,7 +102,7 @@ describe('recording a meeting', () => {
     const g = open((await t.api.post(`/api/public/meet/${token}/ticket`, { name: 'Dana' })).data.path);
     await waitFor(() => g.has('welcome'));
 
-    const start = await t.api.post(`/api/team-chat/meetings/${meeting.id}/recording`, {});
+    const start = await t.api.post(`/api/team-chat/meetings/${meeting.id}/recording`, { kind: 'sales' });
     expect(start.status).toBe(200);
     const id = start.data.id as string;
     expect(start.data.max_sec).toBe(3 * 3600);
@@ -138,6 +143,35 @@ describe('recording a meeting', () => {
     expect(rec.can_delete).toBe(true);
     expect(prompts.at(-1)).toContain('[10:00] Dana sends the press release.');
     expect(prompts.at(-1)).toContain('in German');
+    // the meeting type picked at the start decides what the summary looks at
+    expect(rec.kind).toBe('sales');
+    expect(prompts.at(-1)).toContain('a sales call');
+    expect(prompts.at(-1)).toContain('"Einwände und Bedenken"');
+
+    // the Meetings tab: past meetings with their recordings, searchable (transcript too) and by type
+    const list = (qs = '') => t.api.get(`/api/team-chat/meetings${qs}`).then((r) => r.data.meetings as any[]);
+    const mine = (await list()).find((x) => x.id === meeting.id);
+    expect(mine).toMatchObject({ title: meeting.title, channel: { id: ch.id } });
+    expect(mine.recordings).toEqual([expect.objectContaining({ id, status: 'ready', kind: 'sales', video: true, transcript: true, summary: NOTES.summary })]);
+    expect((await list('?q=press%20release')).map((x) => x.id)).toContain(meeting.id);
+    expect(await list('?q=zebra-nothing')).toEqual([]);
+    expect((await list('?kind=sales')).map((x) => x.id)).toContain(meeting.id);
+    expect(await list('?kind=interview')).toEqual([]);
+
+    // the summary again for another meeting type – the transcript stays, nothing is transcribed again
+    expect((await t.api.post(`/api/team-chat/recordings/${id}/summary`, { kind: 'party' })).status).toBe(400);
+    reply = { ...NOTES, sections: [{ title: 'Stärken', items: ['Clear answers'] }] };
+    const sttBefore = stt.length;
+    const again = await t.api.post(`/api/team-chat/recordings/${id}/summary`, { kind: 'interview' });
+    expect(again.status).toBe(200);
+    await waitFor(async () => (await t.api.get(`/api/team-chat/recordings/${id}`)).data.kind === 'interview');
+    const re = (await t.api.get(`/api/team-chat/recordings/${id}`)).data;
+    expect(re).toMatchObject({ status: 'ready', kind: 'interview', transcript: rec.transcript });
+    expect(re.summary.sections).toEqual([{ title: 'Stärken', items: ['Clear answers'] }]);
+    expect(prompts.at(-1)).toContain('a job interview');
+    expect(stt.length).toBe(sttBefore);
+    expect((await msg()).body).toContain('Stärken:\n• Clear answers');
+    reply = NOTES;
     const m = await msg();
     expect(m.body).toContain('📝 Besprechungsnotizen: ');
     expect(m.body).toContain('Aufgaben:\n• Dana: Send the press release by Friday');

@@ -345,14 +345,15 @@ Un anfitrión puede **grabar** una videollamada. Después el equipo recibe el **
 
 1. Únete a la reunión (tienes que ser anfitrión: quien la inició, el propietario del canal o un administrador).
 2. Toca **⋯ (Más)** en la barra inferior → **Grabar**.
-3. Confirma. Arriba aparece para todos un aviso rojo **GRAB** con el tiempo, y todos ven *"… está grabando la reunión"*.
+3. Elige el **Tipo de reunión** (llamada de ventas, entrevista de trabajo, reunión interna del equipo… – ver [Tipos de reunión](#meeting-types)) y toca **Grabar**. El tipo que elegiste la última vez ya viene seleccionado. Arriba aparece para todos un aviso rojo **GRAB** con el tiempo, y todos ven *"… está grabando la reunión"*.
 4. Para terminar: **⋯ (Más)** → **Detener grabación**. Salir de la reunión o **Terminar para todos** también la detiene.
 
-**Después:** en el chat aparece enseguida un mensaje *"Grabación: …"*; a los pocos minutos se convierte en las **notas de la reunión** (resumen, decisiones, tareas). Toca **Grabación y transcripción** debajo para abrir la página de la grabación:
+**Después:** en el chat aparece enseguida un mensaje *"Grabación: …"*; a los pocos minutos se convierte en las **notas de la reunión** (resumen, decisiones, tareas). Toca **Grabación y transcripción** debajo, o ábrela más tarde desde la [pestaña Reuniones](#meetings-tab), para abrir la página de la grabación:
 
 - **Ver** el vídeo en el navegador o **Descargar vídeo**.
 - Leer la **transcripción**; toca una marca de tiempo (p. ej. *12:30*) para saltar a ese punto del vídeo.
 - **Descargar transcripción** (un archivo de texto con las notas y la transcripción) o **Copiar notas** para pegarlas en un correo o una tarea.
+- **Cambiar el tipo de reunión y reescribir el resumen** (ver más abajo).
 - **Eliminar** borra para siempre el vídeo, la transcripción y las notas (quien la grabó, el propietario del canal o un administrador).
 
 **Conviene saber:**
@@ -363,6 +364,58 @@ Un anfitrión puede **grabar** una videollamada. Después el equipo recibe el **
 - **Límites:** una grabación se detiene sola a las 3 horas. No puede empezar si el almacenamiento del servidor está casi lleno. Los vídeos se guardan 90 días (el propietario del servidor puede cambiarlo); la transcripción y las notas se quedan.
 - Grabar funciona en Chrome, Edge, Firefox y Safari en un ordenador. En el móvil puedes unirte a reuniones grabadas y leer las notas; para empezar a grabar, mejor un ordenador.
 - Pide permiso antes de grabar: en muchos lugares todos los participantes deben aceptar la grabación.
+
+<a id="meetings-tab"></a>
+## Pestaña Reuniones: volver a ver reuniones pasadas, leer la transcripción y el resumen
+
+Todas tus reuniones pasadas están en una lista: un historial de reuniones, como una biblioteca de tus llamadas grabadas. Abre una para **volver a ver la grabación**, **leer la transcripción** y **leer el resumen**.
+
+**Dónde:** **Chat de equipo** → **Reuniones**, arriba del todo en la lista de la izquierda (encima de Chats y Canales). En el móvil: barra inferior → **Más** → **Chat de equipo** → **Reuniones**. Enlace directo: `/app/team-chat/meetings`.
+
+**Paso a paso:**
+
+1. Abre el **Chat de equipo** y toca **Reuniones** (arriba a la izquierda).
+2. Ves tus reuniones pasadas, las más recientes primero: título, fecha y hora, duración, la conversación a la que pertenecen y quién las inició. Las reuniones grabadas muestran su **tipo** (p. ej. *Llamada de ventas*) y las primeras líneas del resumen.
+3. Toca una reunión grabada para abrir su página: vídeo, resumen (con las secciones propias del tipo), decisiones, tareas y la transcripción con marcas de tiempo. **Volver a las reuniones** te lleva de vuelta a la lista.
+4. Una reunión que no se grabó abre su conversación en el chat.
+
+**Encontrar una reunión:**
+
+- **Buscar** encuentra palabras en los títulos **y dentro de las transcripciones y los resúmenes**; p. ej. escribe *precio* para encontrar todas las llamadas donde se habló de precios.
+- **Todos los tipos** filtra por tipo de reunión, p. ej. solo **Llamada de ventas** o **Entrevista de trabajo**.
+- **Solo grabadas** oculta las reuniones que no se grabaron.
+
+Ves las reuniones de todas las conversaciones que puedes leer: canales públicos y privados en los que estás y tus mensajes directos. Una reunión en un canal privado o un mensaje directo sigue siendo privada para sus miembros.
+
+<a id="meeting-types"></a>
+## Tipos de reunión: el resumen adecuado para una llamada de ventas, una entrevista o una reunión de equipo
+
+El resumen de IA puede escribirse para el **tipo de reunión** que fue. Además del resumen, las decisiones y las tareas, cada tipo añade sus propias secciones:
+
+| Tipo | El resumen también incluye |
+| --- | --- |
+| General | – (solo resumen, decisiones y tareas) |
+| Reunión interna del equipo | Novedades · Bloqueos y riesgos |
+| Reunión individual | Logros · Retos · Comentarios dados · Objetivos y desarrollo |
+| Stand-up | Hecho desde la última vez · Lo siguiente · Bloqueos |
+| Llamada de ventas | Necesidades y problemas · Objeciones y dudas · Presupuesto y plazos · Quién decide · Próximos pasos · Perspectiva de la venta |
+| Reunión con cliente | Opinión del cliente · Peticiones y cambios · Riesgos para la relación · Próximos pasos |
+| Entrevista de trabajo | Trayectoria y experiencia · Puntos fuertes · Dudas · Preguntas del candidato · Recomendación |
+| Inicio de proyecto | Objetivos · Alcance · Roles y responsables · Plazos e hitos · Riesgos y preguntas abiertas |
+| Lluvia de ideas | Ideas · Favoritas · Preguntas abiertas |
+| Formación o taller | Lecciones clave · Ejemplos y consejos · Preguntas planteadas · Materiales y seguimiento |
+| Llamada de soporte | El problema · Pasos probados · Solución · Seguimiento |
+| Consejo o inversores | Lo más destacado · Cifras clave · Retos · Peticiones · Opinión del consejo |
+
+**Elige el tipo al empezar a grabar:** **⋯ (Más)** → **Grabar** → **Tipo de reunión** → **Grabar**. La siguiente grabación empieza con el mismo tipo seleccionado.
+
+**Cambiarlo después (reescribir el resumen):**
+
+1. Abre la grabación (Chat de equipo → **Reuniones** → la reunión, o **Grabación y transcripción** debajo de las notas en el chat).
+2. En **Tipo de reunión**, elige otro tipo; la línea de al lado dice en qué se centra ese resumen.
+3. Toca **Reescribir resumen**. La transcripción se queda como está; solo se vuelve a escribir el resumen (tarda entre unos segundos y un minuto). El mensaje con las notas en el chat también se actualiza.
+
+Pueden reescribirlo quien grabó la reunión, el propietario del canal o un administrador, y necesita el asistente de IA (**Configuración → Proveedores de IA**). Si una grabación tiene transcripción pero aún no tiene resumen (el asistente de IA no estaba configurado), en el mismo sitio aparece **Escribir resumen**. Las secciones de las que no se habló se omiten y no se inventa nada: todo sale de la transcripción.
 
 ## Programar una reunión
 

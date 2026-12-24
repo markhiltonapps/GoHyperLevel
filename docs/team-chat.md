@@ -334,14 +334,15 @@ A host can **record** a video call. Afterwards the team gets the **video**, a **
 
 1. Join the meeting (you need to be its host: whoever started it, the channel's owner or an admin).
 2. Tap **⋯ (More)** in the bottom bar → **Record**.
-3. Confirm. A red **REC** sign with the running time appears at the top for everyone, and everyone sees *"… is now recording the meeting"*.
+3. Pick the **Meeting type** (sales call, job interview, internal team meeting … – see [Meeting types](#meeting-types)) and tap **Record**. The type you picked last is already selected. A red **REC** sign with the running time appears at the top for everyone, and everyone sees *"… is now recording the meeting"*.
 4. To stop: **⋯ (More)** → **Stop recording**. Leaving the meeting or **End for everyone** stops it too.
 
-**Afterwards:** a message *"Recording: …"* appears in the chat right away; after a few minutes it turns into the **meeting notes** (summary, decisions, action items). Tap **Recording & transcript** under it to open the recording page:
+**Afterwards:** a message *"Recording: …"* appears in the chat right away; after a few minutes it turns into the **meeting notes** (summary, decisions, action items). Tap **Recording & transcript** under it – or open it later from the [Meetings tab](#meetings-tab) – to open the recording page:
 
 - **Watch** the video in the browser, or **Download video**.
 - Read the **transcript**; tap a time mark (e.g. *12:30*) to jump there in the video.
 - **Download transcript** (a text file with the notes and the transcript) or **Copy notes** to paste them into an email or a task.
+- **Change the meeting type and rewrite the summary** (see below).
 - **Delete** removes the video, transcript and notes for good (whoever recorded it, the channel's owner or an admin).
 
 **Good to know:**
@@ -352,6 +353,58 @@ A host can **record** a video call. Afterwards the team gets the **video**, a **
 - **Limits:** a recording stops by itself after 3 hours. It cannot start when the server's storage is nearly full. Videos are kept 90 days (the server owner can change that); the transcript and notes stay.
 - Recording works in Chrome, Edge, Firefox and Safari on a computer. On a phone you can join recorded meetings and read the notes; starting a recording works best from a computer.
 - Ask before you record: in many places everyone in a call has to agree to being recorded.
+
+<a id="meetings-tab"></a>
+## Meetings tab: watch past meetings again, read the transcript and the summary
+
+All your past meetings are in one list – a meeting history, like a library of your recorded calls. Open one to **watch the recording again**, **read the transcript** and **read the summary**.
+
+**Where:** **Team chat** → **Meetings** at the very top of the list on the left (above Chats and Channels). On a phone: bottom bar → **More** → **Team chat** → **Meetings**. Direct link: `/app/team-chat/meetings`.
+
+**Step by step:**
+
+1. Open **Team chat** and tap **Meetings** (top left).
+2. You see your past meetings, newest first: title, date and time, length, the conversation it belongs to and who started it. Recorded meetings show their **type** (e.g. *Sales call*) and the first lines of the summary.
+3. Tap a recorded meeting to open its recording page: video, summary (with the type's own sections), decisions, action items and the transcript with time marks. **Back to meetings** takes you back to the list.
+4. A meeting that was not recorded opens its conversation in the chat.
+
+**Find a meeting:**
+
+- **Search** finds words in meeting titles **and inside transcripts and summaries** – e.g. type *pricing* to find every call where pricing came up.
+- **All types** filters by meeting type, e.g. only **Sales call** or **Job interview**.
+- **Recorded only** hides meetings that were not recorded.
+
+You see the meetings of every conversation you can read: public and private channels you are in, and your direct messages. A meeting in a private channel or a direct message stays private to its members.
+
+<a id="meeting-types"></a>
+## Meeting types: the right summary for a sales call, job interview or team meeting
+
+The AI summary can be written for the **kind of meeting** it was. Besides the summary, decisions and action items, each type adds its own sections:
+
+| Type | The summary also lists |
+| --- | --- |
+| General | – (summary, decisions and action items only) |
+| Internal team meeting | Updates · Blockers and risks |
+| One-on-one | Wins · Challenges · Feedback given · Goals and development |
+| Stand-up | Done since last time · Planned next · Blockers |
+| Sales call | Needs and pain points · Objections and concerns · Budget and timeline · Decision makers · Next steps · Deal outlook |
+| Client check-in | Client feedback · Requests and changes · Risks to the relationship · Next steps |
+| Job interview | Background and experience · Strengths · Concerns · Questions the candidate asked · Recommendation |
+| Project kickoff | Goals · Scope · Roles and owners · Timeline and milestones · Risks and open questions |
+| Brainstorm | Ideas · Favorites · Open questions |
+| Training or workshop | Key lessons · Examples and tips · Questions asked · Materials and follow-up |
+| Support call | The problem · Steps tried · Resolution · Follow-up |
+| Board or investor update | Highlights · Key numbers · Challenges · Asks · Board feedback |
+
+**Choose the type when you start recording:** **⋯ (More)** → **Record** → **Meeting type** → **Record**. The next recording starts with the same type selected.
+
+**Change it afterwards (rewrite the summary):**
+
+1. Open the recording (Team chat → **Meetings** → the meeting, or **Recording & transcript** under the notes in the chat).
+2. Under **Meeting type**, pick another type – the line next to it says what that summary looks at.
+3. Tap **Rewrite summary**. The transcript stays as it is; only the summary is written again (it takes a few seconds to a minute). The notes message in the chat is updated too.
+
+Rewriting can be done by whoever recorded the meeting, the channel's owner or an admin, and needs the AI assistant (**Settings → AI providers**). If a recording has a transcript but no summary yet (the AI assistant was not set up), the same place offers **Write summary**. Sections the conversation said nothing about are left out, and nothing is made up: everything comes from the transcript.
 
 ## Schedule a meeting
 

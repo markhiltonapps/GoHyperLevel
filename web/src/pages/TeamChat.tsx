@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, ChevronDown, ChevronRight, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, SquarePen, Users, Video } from 'lucide-react';
 import { ScheduleMeeting } from '../meet/ScheduleMeeting';
+import { MeetingsList } from '../meet/MeetingsList';
 import './collab.css';
 import { api, currentLocation } from '../api';
 import { Empty, Spinner, act, navigate, toast, toastError, useLoad } from '../ui';
@@ -353,6 +354,15 @@ export function TeamChat({ id }: { id?: string }) {
           ))}
         </div>
         <div className="tc-scroll" data-tour="chat-channels">
+          <a href="/app/team-chat/meetings" className={`tc-ch tc-chat tc-meetings-row${id === 'meetings' ? ' on' : ''}`} onClick={(e) => (e.metaKey || e.ctrlKey ? undefined : (e.preventDefault(), navigate('team-chat/meetings')))} aria-current={id === 'meetings' ? 'page' : undefined} data-tour="chat-meetings">
+            <span className="tc-group-ic">
+              <Video size={16} />
+            </span>
+            <span className="tc-chat-text">
+              <span className="tc-name">{t('Besprechungen')}</span>
+              <span className="tc-prev">{t('Aufnahmen, Transkripte und Zusammenfassungen')}</span>
+            </span>
+          </a>
           {err && <p className="muted" style={{ padding: 10 }}>{err}</p>}
           {!chans && !err && <Spinner />}
           {chans && (
@@ -394,7 +404,9 @@ export function TeamChat({ id }: { id?: string }) {
         </div>
       </aside>
       <section className="tc-main">
-        {active && me ? (
+        {id === 'meetings' ? (
+          <MeetingsList />
+        ) : active && me ? (
           <Conversation
             key={active.id}
             ch={active}

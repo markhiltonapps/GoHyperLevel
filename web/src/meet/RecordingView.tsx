@@ -1,11 +1,12 @@
 // A meeting recording (docs/team-chat.md#recording): the video, the AI summary with decisions and action items, and the
 // transcript with time marks (a click on one jumps the video there). Team-Chat → the notes message → "Recording & transcript".
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Download, FileText, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowLeft, Download, FileText, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { api } from '../api';
 import { Copy, Spinner, confirmDialog, navigate, toast, toastError } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
 import { withLocation } from '../pages/CollabKit';
+import { isMeetingKind, useMeetingKinds, type MeetingKind } from './kinds';
 import './meet.css';
 
 type Rec = {
@@ -20,7 +21,8 @@ type Rec = {
   video: { mime: string; bytes: number; url: string } | null;
   video_deleted: boolean;
   transcript: string;
-  summary: { summary: string; decisions: string[]; action_items: { owner: string; task: string }[]; topics: string[] } | null;
+  summary: { summary: string; decisions: string[]; action_items: { owner: string; task: string }[]; topics: string[]; sections: { title: string; items: string[] }[] } | null;
+  kind: string;
   can_delete: boolean;
 };
 
@@ -35,6 +37,10 @@ const seconds = (mark: string) => mark.split(':').reduce((n, x) => n * 60 + Numb
 
 export function MeetingRecording({ id }: { id: string }) {
   const t = useT('meet');
+  const kinds = useMeetingKinds();
+  // opened from the Meetings tab: "back" goes there
+  const [fromList] = useState(() => new URLSearchParams(location.search).get('from') === 'meetings');
+  const [pick, setPick] = useState<MeetingKind | ''>('');
   const [rec, setRec] = useState<Rec | null>(null);
   const [err, setErr] = useState('');
   const player = useRef<HTMLVideoElement>(null);
@@ -51,10 +57,20 @@ export function MeetingRecording({ id }: { id: string }) {
   }, [working]);
   if (err) return <div className="card">{err}</div>;
   if (!rec) return <Spinner />;
-  const back = () => navigate(`team-chat/${rec.channel_id}`);
+  const back = () => navigate(fromList ? 'team-chat/meetings' : `team-chat/${rec.channel_id}`);
   const s = rec.summary;
+  const kind = pick || (isMeetingKind(rec.kind) ? rec.kind : 'general');
+  const canRewrite = rec.can_delete && rec.status === 'ready' && !!rec.transcript;
+  const rewrite = async () => {
+    try {
+      setRec(await api.post<Rec>(`/api/team-chat/recordings/${rec.id}/summary`, { kind }));
+      setPick('');
+    } catch (e) {
+      toastError(e);
+    }
+  };
   const notes = s
-    ? [s.summary, s.decisions.length ? `\n${t('Entscheidungen')}:\n${s.decisions.map((d) => `• ${d}`).join('\n')}` : '', s.action_items.length ? `\n${t('Aufgaben')}:\n${s.action_items.map((a) => `• ${a.owner ? `${a.owner}: ` : ''}${a.task}`).join('\n')}` : ''].filter(Boolean).join('\n')
+    ? [s.summary, ...(s.sections ?? []).map((x) => `\n${x.title}:\n${x.items.map((i) => `• ${i}`).join('\n')}`), s.decisions.length ? `\n${t('Entscheidungen')}:\n${s.decisions.map((d) => `• ${d}`).join('\n')}` : '', s.action_items.length ? `\n${t('Aufgaben')}:\n${s.action_items.map((a) => `• ${a.owner ? `${a.owner}: ` : ''}${a.task}`).join('\n')}` : ''].filter(Boolean).join('\n')
     : '';
   const seek = (sec: number) => {
     const v = player.current;
@@ -66,11 +82,13 @@ export function MeetingRecording({ id }: { id: string }) {
     <div className="meet-recview">
       <div className="actions" style={{ marginBottom: 12 }}>
         <button className="btn secondary small" onClick={back}>
-          <ArrowLeft size={14} /> {t('Zurück zum Chat')}
+          <ArrowLeft size={14} /> {fromList ? t('Zurück zu den Besprechungen') : t('Zurück zum Chat')}
         </button>
       </div>
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>{rec.title}</h2>
+        <h2 style={{ marginTop: 0 }}>
+          {rec.title} <span className="badge blue meet-recview-kind">{kinds.name(rec.kind)}</span>
+        </h2>
         <p className="muted small">{t('Aufgenommen von {name} · {when} · {len}', { name: rec.started_by_name, when: fmtDateTime(rec.started_at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), len: clock(rec.duration_sec) })}</p>
         {rec.video ? (
           <video
@@ -130,7 +148,7 @@ export function MeetingRecording({ id }: { id: string }) {
 
       {working && (
         <div className="card meet-recview-wait">
-          <Spinner /> {rec.status === 'recording' ? t('Die Besprechung wird gerade aufgenommen.') : t('Transkript und Zusammenfassung werden erstellt … Das dauert meist ein paar Minuten.')}
+          <Spinner /> {rec.status === 'recording' ? t('Die Besprechung wird gerade aufgenommen.') : rec.transcript ? t('Die Zusammenfassung wird neu geschrieben …') : t('Transkript und Zusammenfassung werden erstellt … Das dauert meist ein paar Minuten.')}
         </div>
       )}
       {rec.status === 'failed' && (
@@ -141,10 +159,39 @@ export function MeetingRecording({ id }: { id: string }) {
         </div>
       )}
 
+      {rec.status === 'ready' && rec.error && <p className="muted small">{rec.error}</p>}
+      {canRewrite && (
+        <div className="card meet-recview-type">
+          <label>
+            <span className="small muted">{t('Art der Besprechung')}</span>
+            <select value={kind} onChange={(e) => setPick(e.target.value as MeetingKind)} aria-label={t('Art der Besprechung')}>
+              {kinds.list.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="muted small ck-grow">{kinds.list.find((k) => k.id === kind)?.hint}</span>
+          <button className="btn small" onClick={() => void rewrite()} disabled={!!s && kind === rec.kind}>
+            <Sparkles size={14} /> {s ? t('Zusammenfassung neu schreiben') : t('Zusammenfassung schreiben')}
+          </button>
+        </div>
+      )}
       {s && (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>{t('Zusammenfassung')}</h3>
           <p style={{ whiteSpace: 'pre-wrap' }}>{s.summary}</p>
+          {(s.sections ?? []).map((x) => (
+            <div key={x.title}>
+              <h4>{x.title}</h4>
+              <ul>
+                {x.items.map((i, n) => (
+                  <li key={n}>{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
           {s.decisions.length > 0 && (
             <>
               <h4>{t('Entscheidungen')}</h4>

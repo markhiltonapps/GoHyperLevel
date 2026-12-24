@@ -1,11 +1,13 @@
 import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Module } from '../core/app.js';
+import type { Param } from '../core/db.js';
 import { HttpError, bad, notFound, type Ctx, type RawResult } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { errorText } from '../i18n/errors-en.js';
-import { indexMessage, messageOut, postMessage, publish, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
+import { isMeetingKind, kindInstructions, type MeetingKind } from '../services/meeting-kinds.js';
+import { channelLabel, indexMessage, messageOut, postMessage, publish, visibleChannels, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
 import { MAX_STT_BYTES, transcribe } from '../services/voice-engine.js';
 import type { MeetApi } from './teamchat-meet.js';
 
@@ -28,7 +30,15 @@ import type { MeetApi } from './teamchat-meet.js';
  *   GET    /api/team-chat/recordings/:id/video        location – the video (ranges for seeking)
  *   GET    /api/team-chat/recordings/:id/transcript.txt location – notes and transcript as a text file
  *   POST   /api/team-chat/recordings/:id/retry        location – transcribe and summarise again (after an error)
+ *   POST   /api/team-chat/recordings/:id/summary      location – write the summary again for another meeting type {kind}
+ *                                                      (the transcript stays; same people as retry)
  *   DELETE /api/team-chat/recordings/:id              location – whoever recorded it, the conversation's owner or an admin
+ *   GET    /api/team-chat/meetings?q=&kind=&recorded=1&before=  location – past meetings in the conversations the caller
+ *                                                      can read, newest first, with their recordings (the Meetings tab)
+ *
+ * The meeting type (docs/team-chat.md#meeting-types, server/services/meeting-kinds.ts) is picked when the recording starts
+ * ({kind} on the start request, default "general") and decides what the summary looks at: a job interview gets strengths,
+ * concerns and a recommendation, a sales call needs, objections and next steps …
  *
  * Storage: data/meet-recordings/<id>/. A recording stops at 3 hours or 3 GB, and is refused when the disk has less than
  * 1 GB free (PGHL_MEET_REC_MIN_FREE_MB) – the database lives on the same disk. Videos older than PGHL_MEET_REC_DAYS
@@ -65,9 +75,10 @@ type RecRow = {
   summary: string;
   error: string;
   created_at: string;
+  kind: MeetingKind;
 };
 type Part = { n: number; start: number; file: string; bytes: number };
-export type Summary = { summary: string; decisions: string[]; action_items: { owner: string; task: string }[]; topics: string[] };
+export type Summary = { summary: string; decisions: string[]; action_items: { owner: string; task: string }[]; topics: string[]; sections: { title: string; items: string[] }[] };
 
 const SUMMARY_SCHEMA = {
   type: 'object',
@@ -76,8 +87,9 @@ const SUMMARY_SCHEMA = {
     decisions: { type: 'array', items: { type: 'string' } },
     action_items: { type: 'array', items: { type: 'object', properties: { owner: { type: 'string' }, task: { type: 'string' } }, required: ['owner', 'task'] } },
     topics: { type: 'array', items: { type: 'string' } },
+    sections: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, items: { type: 'array', items: { type: 'string' } } }, required: ['title', 'items'] } },
   },
-  required: ['summary', 'decisions', 'action_items', 'topics'],
+  required: ['summary', 'decisions', 'action_items', 'topics', 'sections'],
 };
 
 const LANG_NAME: Record<string, string> = { en: 'English', de: 'German', es: 'Spanish' };
@@ -116,6 +128,11 @@ export function parseSummary(raw: string): Summary | null {
         .filter((a: { task: string }) => a.task)
         .slice(0, 30),
       topics: list(j.topics).slice(0, 12),
+      // the meeting type's own sections (strengths, objections …); empty ones are left out
+      sections: (Array.isArray(j.sections) ? j.sections : [])
+        .map((x: any) => ({ title: String(x?.title ?? '').trim().slice(0, 80), items: list(x?.items).map((i) => i.slice(0, 600)) }))
+        .filter((x: { title: string; items: string[] }) => x.title && x.items.length)
+        .slice(0, 8),
     };
   } catch {
     return null;
@@ -131,6 +148,7 @@ export function notesText(lang: string, title: string, durationSec: number, stat
   if (status === 'failed') return `${head}\n${W.failed}${error ? `: ${error}` : '.'}`;
   if (!s) return `${head}\n${W.noAi}`;
   const lines = [`📝 ${W.notes}: ${title} (${clock(durationSec)})`, '', s.summary];
+  for (const sec of s.sections ?? []) lines.push('', `${sec.title}:`, ...sec.items.map((i) => `• ${i}`));
   if (s.decisions.length) lines.push('', `${W.decisions}:`, ...s.decisions.map((d) => `• ${d}`));
   if (s.action_items.length) lines.push('', `${W.actions}:`, ...s.action_items.map((a) => `• ${a.owner ? `${a.owner}: ` : ''}${a.task}`));
   return lines.join('\n').slice(0, 7900);
@@ -158,6 +176,13 @@ export const teamchatMeetRecModule: Module = {
       CREATE INDEX teamchat_meet_recordings_status ON teamchat_meet_recordings(status);
       `,
     ],
+    [
+      '002-kind',
+      `
+      ALTER TABLE teamchat_meet_recordings ADD COLUMN kind TEXT NOT NULL DEFAULT 'general';
+      CREATE INDEX teamchat_meet_recordings_channel ON teamchat_meet_recordings(channel_id, started_at);
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -176,7 +201,12 @@ export const teamchatMeetRecModule: Module = {
         return Infinity;
       }
     };
-    const sum = (r: RecRow) => (r.summary ? (JSON.parse(r.summary) as Summary) : null);
+    const sum = (r: RecRow): Summary | null => {
+      if (!r.summary) return null;
+      const s = JSON.parse(r.summary) as Summary;
+      // summaries written before meeting types have no sections
+      return { ...s, sections: s.sections ?? [] };
+    };
     const elapsed = (r: RecRow) => Math.round(((r.stopped_at ? Date.parse(r.stopped_at) : Date.now()) - Date.parse(r.started_at)) / 1000);
 
     /** The message in the conversation follows the recording: on its way, then the notes. */
@@ -210,6 +240,41 @@ export const teamchatMeetRecModule: Module = {
 
     /** Transcribe the sound parts, then the AI summary; the message in the conversation shows the result. */
     const running = new Set<string>();
+    const aiProblem = (loc: string) => (app.services.aiReady ? (app.services.aiReady(loc) as string | null) : 'KI-Assistent fehlt');
+    /** The AI summary of a transcript, for the meeting type; null without an AI assistant or when it fails. */
+    const summarize = async (r: RecRow, transcript: string, kind: MeetingKind): Promise<Summary | null> => {
+      const loc = r.location_id;
+      const aiRun = app.services.aiRun as ((i: Record<string, unknown>) => Promise<{ text: string }>) | undefined;
+      if (!transcript || !loc || !aiRun || aiProblem(loc)) return null;
+      const lang = contentLang(app, loc);
+      try {
+        const res = await aiRun({
+          locationId: loc,
+          purpose: 'summary',
+          user: `<transcript title="${r.title.replace(/["<>]/g, "'")}">\n${transcript.slice(0, 120_000)}\n</transcript>\n\n${kindInstructions(kind, lang)} Write the notes in ${LANG_NAME[lang] ?? 'English'}: summary, decisions (what was agreed), action_items (owner = the person who will do it, by name when it is said, else empty; task = what, and by when if said), topics (a few words each), sections. Only what is in the transcript – nothing made up. Answer as JSON.`,
+          schema: SUMMARY_SCHEMA,
+          maxTokens: 4000,
+        });
+        return parseSummary(res.text);
+      } catch {
+        /* logged by aiRun; the transcript stays */
+        return null;
+      }
+    };
+    /** Only the summary again, for another meeting type – the transcript stays. The old summary stays when it fails. */
+    const resummarize = async (id: string, kind: MeetingKind) => {
+      if (running.has(id)) return;
+      running.add(id);
+      try {
+        const r = get(id)!;
+        const summary = await summarize(r, r.transcript, kind);
+        if (summary) db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, kind = ?, error = '' WHERE id = ?", JSON.stringify(summary), kind, id);
+        else db.run("UPDATE teamchat_meet_recordings SET status = 'ready', error = ? WHERE id = ?", 'Die Zusammenfassung konnte nicht neu geschrieben werden – versuche es noch einmal.', id);
+        updateMessage(get(id)!);
+      } finally {
+        running.delete(id);
+      }
+    };
     const processRec = async (id: string) => {
       if (running.has(id)) return;
       running.add(id);
@@ -220,6 +285,13 @@ export const teamchatMeetRecModule: Module = {
         const loc = r.location_id;
         if (!loc) throw new Error('Kein Unterkonto');
         const parts = partsOf(r).sort((a, b) => a.n - b.n);
+        if (r.transcript && !parts.some((p) => existsSync(join(dirOf(r.id), p.file)))) {
+          // the sound is gone (old recording) or this was a summary rewrite cut off by a restart: the transcript stays
+          const summary = (await summarize(r, r.transcript, r.kind)) ?? sum(r);
+          db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, error = '' WHERE id = ?", summary ? JSON.stringify(summary) : '', id);
+          updateMessage(get(id)!);
+          return;
+        }
         if (!parts.length) throw new Error('Kein Ton aufgenommen');
         const said: { start: number; text: string }[] = [];
         let firstError: unknown = null;
@@ -239,24 +311,7 @@ export const teamchatMeetRecModule: Module = {
         if (!said.length && firstError) throw firstError;
         const transcript = joinTranscript(said);
         db.run('UPDATE teamchat_meet_recordings SET transcript = ? WHERE id = ?', transcript, id);
-        let summary: Summary | null = null;
-        const aiRun = app.services.aiRun as ((i: Record<string, unknown>) => Promise<{ text: string }>) | undefined;
-        const aiProblem = app.services.aiReady ? (app.services.aiReady(loc) as string | null) : 'KI-Assistent fehlt';
-        if (transcript && aiRun && !aiProblem) {
-          const lang = contentLang(app, loc);
-          try {
-            const res = await aiRun({
-              locationId: loc,
-              purpose: 'summary',
-              user: `<transcript title="${r.title.replace(/["<>]/g, "'")}">\n${transcript.slice(0, 120_000)}\n</transcript>\n\nThis is the transcript of a team meeting (with time marks). Write meeting notes in ${LANG_NAME[lang] ?? 'English'}: summary (3–6 sentences: what was discussed and the outcome), decisions (what was agreed), action_items (owner = the person who will do it, by name when it is said, else empty; task = what, and by when if said), topics (a few words each). Only what is in the transcript – nothing made up. Answer as JSON.`,
-              schema: SUMMARY_SCHEMA,
-              maxTokens: 3000,
-            });
-            summary = parseSummary(res.text);
-          } catch {
-            /* logged by aiRun; the transcript stays */
-          }
-        }
+        const summary = await summarize(r, transcript, r.kind);
         db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, error = '' WHERE id = ?", summary ? JSON.stringify(summary) : '', id);
         r = get(id)!;
         updateMessage(r);
@@ -321,7 +376,7 @@ export const teamchatMeetRecModule: Module = {
       if (freeBytes() < minFree()) throw new HttpError(507, 'Zu wenig Speicherplatz für eine Aufnahme – lösche alte Aufnahmen oder vergrößere den Speicher.');
       const at = now();
       // direct messages and agency-wide channels belong to no sub-account: the recorder's pays for transcript and summary
-      const r: RecRow = { id: newId(), location_id: meeting.location_id ?? ctx.locationId ?? null, meeting_id: meeting.id, channel_id: ch.id, message_id: null, title: meeting.title, started_by: ctx.user.id, started_by_name: ctx.user.name, started_at: at, stopped_at: null, duration_sec: 0, status: 'recording', video_mime: '', video_bytes: 0, video_seq: 0, video_deleted: 0, audio_parts: '[]', last_piece_at: at, transcript: '', summary: '', error: '', created_at: at };
+      const r: RecRow = { id: newId(), location_id: meeting.location_id ?? ctx.locationId ?? null, meeting_id: meeting.id, channel_id: ch.id, message_id: null, title: meeting.title, started_by: ctx.user.id, started_by_name: ctx.user.name, started_at: at, stopped_at: null, duration_sec: 0, status: 'recording', video_mime: '', video_bytes: 0, video_seq: 0, video_deleted: 0, audio_parts: '[]', last_piece_at: at, transcript: '', summary: '', error: '', created_at: at, kind: isMeetingKind(ctx.body?.kind) ? ctx.body.kind : 'general' };
       db.insert('teamchat_meet_recordings', r);
       mkdirSync(dirOf(r.id), { recursive: true });
       const posted = postMessage(app, ctx, ch, { body: notesText(contentLang(app, r.location_id), r.title, 0, 'recording', null), meta: { recording: { id: r.id, status: 'recording', duration_sec: 0, video: false } }, raw: true, quiet: true });
@@ -441,6 +496,7 @@ export const teamchatMeetRecModule: Module = {
       video_deleted: !!r.video_deleted,
       transcript: r.transcript,
       summary: sum(r),
+      kind: r.kind || 'general',
       can_delete: r.started_by === ctx.user?.id || role === 'owner' || ctx.user?.role === 'admin',
     });
 
@@ -487,6 +543,79 @@ export const teamchatMeetRecModule: Module = {
       void processRec(r.id);
       return out(ctx, { ...r, status: 'processing' }, role);
     });
+    router.post('/api/team-chat/recordings/:id/summary', 'location', (ctx) => {
+      const { r, role } = readable(ctx);
+      const kind = ctx.body?.kind;
+      if (!isMeetingKind(kind)) throw bad('Unbekannte Art von Besprechung.');
+      if (!(r.started_by === ctx.user?.id || role === 'owner' || ctx.user?.role === 'admin')) throw new HttpError(403, 'Das darf nur, wer aufgenommen hat.');
+      if (r.status !== 'ready' || running.has(r.id)) throw new HttpError(409, 'Die Aufnahme wird gerade noch bearbeitet.');
+      if (!r.transcript) throw new HttpError(409, 'Es gibt kein Transkript, aus dem eine Zusammenfassung werden könnte.');
+      const problem = r.location_id ? aiProblem(r.location_id) : 'KI-Assistent fehlt';
+      if (problem) throw new HttpError(409, 'Für die Zusammenfassung braucht das Unterkonto den KI-Assistenten (Einstellungen → KI-Anbieter).');
+      db.run("UPDATE teamchat_meet_recordings SET status = 'processing', error = '' WHERE id = ?", r.id);
+      void resummarize(r.id, kind);
+      app.services.audit?.({ ctx, action: 'teamchat.recording.summary', entityId: r.id, summary: `${r.title} (${kind})` });
+      return out(ctx, get(r.id)!, role);
+    });
+
+    // --- the Meetings tab: past meetings with their recordings -----------------------------------------------------------
+    router.get('/api/team-chat/meetings', 'location', (ctx) => {
+      const chans = visibleChannels(app, ctx);
+      if (!chans.length) return { meetings: [], more: false };
+      const byId = new Map(chans.map((c) => [c.ch.id, c.ch]));
+      const q = String(ctx.query.get('q') ?? '').trim().slice(0, 100).toLowerCase();
+      const kind = ctx.query.get('kind');
+      const recorded = ctx.query.get('recorded') === '1' || (kind && isMeetingKind(kind));
+      const before = String(ctx.query.get('before') ?? '');
+      const limit = 40;
+      const marks = chans.map(() => '?').join(',');
+      const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      const where = [
+        `m.channel_id IN (${marks})`,
+        // past: ended, or opened and long gone quiet; planned ones that never opened are not meetings yet
+        `(m.ended_at IS NOT NULL OR EXISTS (SELECT 1 FROM teamchat_meet_recordings r WHERE r.meeting_id = m.id))`,
+        `m.opened_at IS NOT NULL`,
+      ];
+      const args: Param[] = chans.map((c) => c.ch.id);
+      if (before) (where.push('m.started_at < ?'), args.push(before));
+      if (recorded) where.push(`EXISTS (SELECT 1 FROM teamchat_meet_recordings r WHERE r.meeting_id = m.id${kind && isMeetingKind(kind) ? ' AND r.kind = ?' : ''})`);
+      if (kind && isMeetingKind(kind)) args.push(kind);
+      if (q) {
+        where.push(`(LOWER(m.title) LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM teamchat_meet_recordings r WHERE r.meeting_id = m.id AND (LOWER(r.transcript) LIKE ? ESCAPE '\\' OR LOWER(r.summary) LIKE ? ESCAPE '\\')))`);
+        args.push(like, like, like);
+      }
+      const rows = db.all<{ id: string; channel_id: string; title: string; started_by_name: string; started_at: string; opened_at: string | null; ended_at: string | null; agenda: string }>(
+        `SELECT m.id, m.channel_id, m.title, m.started_by_name, m.started_at, m.opened_at, m.ended_at, m.agenda FROM teamchat_meetings m WHERE ${where.join(' AND ')} ORDER BY m.started_at DESC LIMIT ${limit + 1}`,
+        ...args,
+      );
+      const page = rows.slice(0, limit);
+      const recs = page.length
+        ? db.all<RecRow>(`SELECT * FROM teamchat_meet_recordings WHERE meeting_id IN (${page.map(() => '?').join(',')}) ORDER BY started_at`, ...page.map((m) => m.id))
+        : [];
+      return {
+        more: rows.length > limit,
+        meetings: page.map((m) => {
+          const ch = byId.get(m.channel_id)!;
+          const start = m.opened_at && m.opened_at > m.started_at ? m.opened_at : m.started_at;
+          return {
+            id: m.id,
+            title: m.title,
+            started_by_name: m.started_by_name,
+            started_at: m.started_at,
+            ended_at: m.ended_at,
+            duration_sec: m.ended_at ? Math.max(0, Math.round((Date.parse(m.ended_at) - Date.parse(start)) / 1000)) : null,
+            channel: { id: ch.id, kind: ch.kind, label: channelLabel(app, ch, ctx.user?.id ?? null) },
+            recordings: recs
+              .filter((r) => r.meeting_id === m.id)
+              .map((r) => {
+                const s = sum(r);
+                return { id: r.id, status: r.status, kind: r.kind || 'general', duration_sec: r.duration_sec || elapsed(r), video: !r.video_deleted && r.video_bytes > 0, transcript: !!r.transcript, summary: s ? s.summary.slice(0, 240) : '' };
+              }),
+          };
+        }),
+      };
+    });
+
     router.delete('/api/team-chat/recordings/:id', 'location', (ctx) => {
       const { r, role } = readable(ctx);
       if (!(r.started_by === ctx.user?.id || role === 'owner' || ctx.user?.role === 'admin')) throw new HttpError(403, 'Löschen darf nur, wer aufgenommen hat, wem der Kanal gehört oder ein Admin.');

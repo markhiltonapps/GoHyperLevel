@@ -202,7 +202,7 @@ export const NAMESPACES = {
   integrations: { complete: true, files: ['pages/Composio.tsx', 'pages/Nango.tsx', 'pages/TodoistSync.tsx', 'pages/BooksSync.tsx', 'pages/Connectors.tsx', 'pages/RestHooks.tsx', 'pages/InboundWebhook.tsx', 'pages/Integrations.tsx', 'pages/SupabaseMirror.tsx'] },
   inventory: { complete: true, files: ['pages/Inventory.tsx'] },
   library: { complete: true, files: ['pages/Library.tsx'] },
-  meet: { complete: true, files: ['meet/MeetingRoom.tsx', 'meet/ScheduleMeeting.tsx', 'meet/BackgroundPicker.tsx', 'meet/RecordingView.tsx'] },
+  meet: { complete: true, files: ['meet/MeetingRoom.tsx', 'meet/ScheduleMeeting.tsx', 'meet/BackgroundPicker.tsx', 'meet/RecordingView.tsx', 'meet/MeetingsList.tsx', 'meet/kinds.ts'] },
   visibility: { complete: true, files: ['pages/Visibility.tsx'] },
   media: { complete: true, files: ['pages/VideoStudio.tsx', 'pages/KiStudio.tsx', 'pages/VideoRecycle.tsx', 'pages/GenMediaKit.tsx', 'pages/AiGallery.tsx', 'pages/ai-gallery-filter.ts'] },
   misc: { complete: true, files: ['ios/shortcuts.ts', 'ios/InstallSheet.tsx', 'companion/spoken.ts', 'pages/CreatorKit.tsx', 'pwa.tsx', 'sortable/drag.ts', 'pages/Tickets.tsx#percent,dec', 'companion/store.ts', 'companion/realtime.ts', 'a2ui/A2uiView.tsx', 'ios/IosLayer.tsx', 'pages/collab-badge.tsx', 'onboarding/home.ts', 'pages/PermissionPicker.tsx', 'pages/site/image-prep.ts'] },

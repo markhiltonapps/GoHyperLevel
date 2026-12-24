@@ -528,4 +528,6 @@ export default {
   "Für später planen": "Programar para más tarde",
   "Termin, Agenda und Einladung per E-Mail": "Fecha, agenda e invitación por e-mail",
   "Agenda": "Agenda",
+  "Besprechungen": "Reuniones",
+  "Aufnahmen, Transkripte und Zusammenfassungen": "Grabaciones, transcripciones y resúmenes",
 } satisfies Catalog;

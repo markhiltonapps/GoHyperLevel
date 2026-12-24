@@ -528,4 +528,6 @@ export default {
   "Für später planen": "Schedule for later",
   "Termin, Agenda und Einladung per E-Mail": "Date, agenda and email invitation",
   "Agenda": "Agenda",
+  "Besprechungen": "Meetings",
+  "Aufnahmen, Transkripte und Zusammenfassungen": "Recordings, transcripts and summaries",
 } satisfies Catalog;

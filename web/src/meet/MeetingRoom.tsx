@@ -9,6 +9,7 @@ import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpe
 import { BackgroundPicker } from './BackgroundPicker';
 import { BUBBLE_MAX, BUBBLE_MIN, type ScreenCam } from './screen-cam';
 import { MeetingRecorder, canRecord, stopOnServer, type RecSource } from './recorder';
+import { lastKind, rememberKind, useMeetingKinds, type MeetingKind } from './kinds';
 import { ProfileCard } from '../pages/ProfileCard';
 import { looksLikeSite, logoPng, squareJpeg } from '../pictures';
 import { useSession } from '../session';
@@ -611,6 +612,9 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const recorder = useRef<MeetingRecorder | null>(null);
   const mounted = useRef(true);
   const [recBusy, setRecBusy] = useState(false);
+  /** the "record this meeting?" question, with the meeting type the summary is written for */
+  const [recAsk, setRecAsk] = useState<MeetingKind | null>(null);
+  const kinds = useMeetingKinds();
   const [, tick] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -735,13 +739,18 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
     for (const p of client.peers) list.push({ id: p.id, name: p.name, video: p.stream.getVideoTracks()[0] ?? null, audio: p.stream.getAudioTracks()[0] ?? null, cam: p.cam, screen: p.screen, avatar: p.avatar, logo: p.logo, role: [p.company, p.host ? t('Gastgeber') : p.guest ? t('Gast') : null].filter(Boolean).join(' · ') || undefined });
     return list;
   };
-  const startRec = async () => {
+  const startRec = () => {
     if (!manage || recorder.current) return;
-    if (!(await confirmDialog(t('Die Besprechung aufnehmen? Alle im Raum sehen, dass aufgenommen wird. Danach kommen das Video, ein Transkript und eine KI-Zusammenfassung in den Chat.'), { confirm: t('Aufnehmen'), danger: false }))) return;
+    setRecAsk(lastKind());
+  };
+  const doStartRec = async (kind: MeetingKind) => {
+    setRecAsk(null);
+    if (!manage || recorder.current) return;
+    rememberKind(kind);
     setRecBusy(true);
     let id = '';
     try {
-      const r = await api.post<{ id: string; max_sec: number }>(`/api/team-chat/meetings/${manage.info.id}/recording`, {});
+      const r = await api.post<{ id: string; max_sec: number }>(`/api/team-chat/meetings/${manage.info.id}/recording`, { kind });
       id = r.id;
       // left the room while asking: nothing to record
       if (!mounted.current) return void stopOnServer(id);
@@ -1046,6 +1055,35 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
         )}
       </div>
       {devices && <DevicesDialog client={client} onClose={() => setDevices(false)} />}
+      {recAsk && (
+        <Modal
+          title={t('Besprechung aufnehmen')}
+          onClose={() => setRecAsk(null)}
+          footer={
+            <>
+              <button className="btn secondary" onClick={() => setRecAsk(null)}>
+                {t('Abbrechen')}
+              </button>
+              <button className="btn" onClick={() => void doStartRec(recAsk)} data-tour="meet-rec-start">
+                <Circle size={14} fill="currentColor" /> {t('Aufnehmen')}
+              </button>
+            </>
+          }
+        >
+          <p>{t('Alle im Raum sehen, dass aufgenommen wird. Danach kommen das Video, ein Transkript und eine KI-Zusammenfassung in den Chat – und unter Besprechungen.')}</p>
+          <label className="field">
+            <span>{t('Art der Besprechung')}</span>
+            <select value={recAsk} onChange={(e) => setRecAsk(e.target.value as MeetingKind)}>
+              {kinds.list.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+            <small className="muted">{t('Die Zusammenfassung achtet darauf: {what}. Das lässt sich später noch ändern.', { what: kinds.list.find((k) => k.id === recAsk)?.hint ?? '' })}</small>
+          </label>
+        </Modal>
+      )}
       {bgOpen && <BackgroundPicker current={client.bg} preview={client.local} busy={client.bgBusy} team={!me?.guest} onPick={(bg) => client.setBackground(bg)} onClose={() => setBgOpen(false)} />}
     </div>
   );

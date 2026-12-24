@@ -441,8 +441,8 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Custom objects & associations** (14 steps, about 7 min.) – Your own record types such as vehicles or contracts: object builder, records and associations with labels.
 - **Properties & groups** (12 steps, about 5 min.) – Custom fields for contacts, companies, deals and custom objects – in groups, with type and help text – and the labels for associations.
 - **Wiki: capturing knowledge in the team** (12 steps, about 7 min.) – Pages in spaces and levels, with live cards from the CRM, checklists, comments, history and a sharing link.
-- **Team chat: quick coordination** (11 steps, about 6 min.) – Channels, direct messages and threads – with cards from the CRM, commands such as /aufgabe and the AI agent.
-- **Team chat: video calls and meetings** (10 steps, about 5 min.) – Start a video call right away or schedule a meeting with an agenda – with a designed email invitation, preview and calendar file.
+- **Team chat: quick coordination** (12 steps, about 6 min.) – Channels, direct messages and threads – with cards from the CRM, commands such as /aufgabe and the AI agent.
+- **Team chat: video calls and meetings** (11 steps, about 5 min.) – Start a video call right away or schedule a meeting with an agenda – with a designed email invitation, preview and calendar file.
 - **Living Boards: your workspace, the way you want it** (12 steps, about 7 min.) – Put together your own start page from building blocks – by dragging, or by telling the board what you want to see – with history and undo.
 - **Sequences: reaching new customers in several steps** (11 steps, about 7 min.) – From your own mailbox: e-mails, tasks and calls with waiting times – and it stops as soon as someone replies.
 - **Quotas, duplicates and access** (10 steps, about 8 min.) – Targets and a leaderboard for the team, cleanly merging duplicate contacts and deciding who sees which records.
