@@ -76,10 +76,12 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color
    replacing it. Off when the device asks for less motion, on touch screens (no hover – a button would stay enlarged) and
    in Raum-Modus (it has its own press feedback, xr/spatial.css); brutal keeps its own hard press. ---- */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :root:not([data-spatial='1']) :is(.btn, button.btn, .icon-btn, .side-toggle) { transition: scale .22s cubic-bezier(.34, 1.56, .64, 1), filter .15s, background-color .15s, box-shadow .2s; }
-  :root:not([data-spatial='1']):not([data-surface='brutal']) :is(.btn, button.btn):not(:disabled):hover { scale: 1.04; }
-  :root:not([data-spatial='1']) :is(.icon-btn, .side-toggle):not(:disabled):hover { scale: 1.1; }
-  :root:not([data-spatial='1']):not([data-surface='brutal']) :is(.btn, button.btn):not(:disabled):active { scale: .96; transition-duration: .08s; }
+  :root:not([data-spatial='1']) :is(.btn, button.btn, .icon-btn, .side-toggle, .meet-btn:not(.meet-split *), .meet-split, .tx-btn, .claude-btn, .wkp-icon-btn, .undo-btn, .undo-top-btn, .cv-ai-btn, .qm-btn, .pz-team-btn, .pm-pop-btn, .filter-btn, .fb-btn, .cv-avatar-btn, .qr-btn, .pm-timer-btn, .jump-btn, .help-btn, .gm-gen-btn, .avatar-btn, .ap-prev-btn, .aisub-btn, .agent-btn) { transition: scale .22s cubic-bezier(.34, 1.56, .64, 1), filter .15s, background-color .15s, box-shadow .2s, border-color .15s; }
+  :root:not([data-spatial='1']):not([data-surface='brutal']) :is(.btn, button.btn):not(:disabled):hover { scale: 1.06; }
+  /* the app's own round and pill controls (meeting bar, top bar, chat, editors) */
+  :root:not([data-spatial='1']) :is(.meet-btn:not(.meet-split *), .meet-split, .tx-btn, .claude-btn, .wkp-icon-btn, .undo-btn, .undo-top-btn, .cv-ai-btn, .qm-btn, .pz-team-btn, .pm-pop-btn, .filter-btn, .fb-btn, .cv-avatar-btn, .qr-btn, .pm-timer-btn, .jump-btn, .help-btn, .gm-gen-btn, .avatar-btn, .ap-prev-btn, .aisub-btn, .agent-btn):not(:disabled):hover { scale: 1.08; }
+  :root:not([data-spatial='1']) :is(.icon-btn, .side-toggle):not(:disabled):hover { scale: 1.12; }
+  :root:not([data-spatial='1']):not([data-surface='brutal']) :is(.btn, button.btn):not(:disabled):active, :root:not([data-spatial='1']) :is(.meet-btn:not(.meet-split *), .meet-split, .tx-btn, .claude-btn, .wkp-icon-btn, .undo-btn, .undo-top-btn, .cv-ai-btn, .qm-btn, .pz-team-btn, .pm-pop-btn, .filter-btn, .fb-btn, .cv-avatar-btn, .qr-btn, .pm-timer-btn, .jump-btn, .help-btn, .gm-gen-btn, .avatar-btn, .ap-prev-btn, .aisub-btn, .agent-btn):not(:disabled):active { scale: .95; transition-duration: .08s; }
   :root:not([data-spatial='1']) :is(.icon-btn, .side-toggle):not(:disabled):active { scale: .92; transition-duration: .08s; }
   :root:not([data-spatial='1']) :is(.proj-card, .course-card, .obj-card, .wish-card, .mk-card, .jc-card, .wkp-tile, .aig-card, .tpl-card, .cms-card, .studio-lib-card, .pm-project-card, .ai-card, .studio-card) {
     transition: translate .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, border-color .15s;

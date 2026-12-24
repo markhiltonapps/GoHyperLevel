@@ -73,7 +73,7 @@ const SHADOW_CSS: Record<Fixed<Shadow>, { light: string; dark: string }> = {
   strong: { light: '0 22px 50px -16px rgba(15,23,42,.32),0 6px 14px rgba(15,23,42,.1)', dark: '0 24px 54px -16px rgba(0,0,0,.8),0 6px 14px rgba(0,0,0,.45)' },
 };
 /** Ruhig: a wider, fainter shadow than "subtle" – cards seem to float without a visible edge. */
-const CALM_SHADOW = { light: '0 1px 2px rgba(15,23,42,.05),0 4px 18px rgba(15,23,42,.06)', dark: '0 1px 2px rgba(0,0,0,.45),0 6px 20px rgba(0,0,0,.35)' };
+const CALM_SHADOW = { light: '0 1px 2px rgba(15,23,42,.06),0 8px 28px -6px rgba(15,23,42,.16)', dark: '0 1px 2px rgba(0,0,0,.5),0 10px 30px -6px rgba(0,0,0,.6)' };
 /** Brutal: hard offset shadows in the text colour instead of soft ones. */
 const BRUTAL_SHADOW: Record<Fixed<Shadow>, string> = { none: 'none', subtle: '2px 2px 0 var(--text)', medium: '4px 4px 0 var(--text)', strong: '7px 7px 0 var(--text)' };
 
@@ -145,7 +145,20 @@ export function backdropTint(k: { bg: string; text: string; muted: string }, col
   return pct / 100;
 }
 /** How opaque glass cards are (the backdrop shines through the rest). */
-export const GLASS_ALPHA = 0.76;
+export const GLASS_ALPHA = 0.6;
+/**
+ * Glass over a gradient or aurora may carry much more colour than the other looks: its secondary text is darkened (or
+ * lightened, in dark mode) until it reads on the strongest spot again (css.ts). The share is the largest up to this cap
+ * that keeps the main text ≥ 7:1 there – enough room for secondary text to sit at 4.5:1 and still look secondary.
+ */
+export const GLASS_MAX_TINT = 0.5;
+export function glassTint(k: { bg: string; text: string }, colors: string[]): number {
+  let pct = Math.round(GLASS_MAX_TINT * 100);
+  while (pct > 0 && !colors.every((c) => contrast(k.text, over(k.bg, c, pct / 100)) >= 7)) pct--;
+  return pct / 100;
+}
+/** Calm: the page one step greyer than the theme's, so white cards on their soft shadow stand out (light mode). */
+export const CALM_CANVAS = 0.065;
 
 /** Every CSS variable of the style in one mode. */
 export function styleVars(s: StyleInput, dark: boolean): Record<string, string> {

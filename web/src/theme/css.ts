@@ -3,7 +3,7 @@ import { alpha, deriveAccent, ensureContrast, isHex, mix } from './color';
 import { DEPTS, deptColors } from './depts';
 import { THEMES, themeById, type ModeTokens } from './themes';
 import { spatialVars } from '../xr/tokens';
-import { STYLE_DEFAULTS, backdropTint, imageVeil, styleVars, type StyleInput } from './look';
+import { CALM_CANVAS, GLASS_ALPHA, STYLE_DEFAULTS, backdropTint, glassTint, imageVeil, over, styleVars, type StyleInput } from './look';
 
 /**
  * Turns a theme, an accent and a department palette into CSS custom properties. The generated
@@ -100,8 +100,20 @@ export function buildVars(look: LookInput, dark: boolean): Record<string, string
     v[`--d-${d.id}-text`] = c.text;
     v[`--d-${d.id}-ink`] = c.ink;
   }
-  // How much colour the background gradients may carry (look.ts): readable muted text on the strongest spot.
-  v['--tint-a'] = `${Math.round(backdropTint(k, [a.brand, colors.ai?.base ?? a.brand, colors.inbox?.base ?? a.brand]) * 100)}%`;
+  const style = look.style ?? STYLE_DEFAULTS;
+  // Calm: a greyer page under the white cards (light mode); secondary text keeps ≥ 4.5:1 on it
+  const page = style.surface === 'calm' && !dark ? { ...k, bg: mix(k.bg, k.text, CALM_CANVAS) } : k;
+  if (page !== k) Object.assign(v, { '--bg': page.bg, '--muted': ensureContrast(k.muted, [page.bg, k.panel], 4.5) });
+  // How much colour the background gradients may carry (look.ts): readable muted text on the strongest spot. Glass over a
+  // gradient or aurora carries more – its secondary text moves towards the text colour until it reads on every spot again.
+  const tints = [a.brand, colors.ai?.base ?? a.brand, colors.inbox?.base ?? a.brand];
+  const vivid = style.surface === 'glass' && (style.backdrop === 'aurora' || style.backdrop === 'gradient');
+  const share = vivid ? glassTint(page, tints) : backdropTint({ ...page, muted: v['--muted'] }, tints);
+  v['--tint-a'] = `${Math.round(share * 100)}%`;
+  if (vivid) {
+    const spots = tints.flatMap((c) => [over(page.bg, c, share), over(over(page.bg, c, share), k.panel, GLASS_ALPHA)]);
+    v['--muted'] = ensureContrast(k.muted, [...spots, k.panel, page.bg], 4.5);
+  }
   // An own background picture is blended under this veil (look.ts imageVeil): readable whatever the photo holds.
   // (always set: the picture tile on the Darstellung page shows it before it is chosen)
   const iv = imageVeil(k);

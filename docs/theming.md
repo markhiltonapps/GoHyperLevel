@@ -266,7 +266,7 @@ and custom report dashboards keep their own arranging.
 
 ## Calm look: frosted glass and buttons that react to the mouse
 
-**Calm** (*Ruhig*) is a clean, glass-style look: cards and tables stay solid and easy to read on a soft shadow without
+**Calm** (*Ruhig*) is a clean, glass-style look: the page turns a light grey, and cards and tables stay solid white and easy to read on a soft shadow without
 frames, while the top bar, menus and pop-ups are frosted glass – the page shows through, blurred, when you scroll or
 open a menu. Buttons are rounded pills, tabs look like a segmented switch, page titles are larger, table rows light up
 under the mouse, and the page behind a dialog is softly blurred.
@@ -278,11 +278,14 @@ style – your colours, density and font size stay. To go back, click **Standard
 lock the group if clients should not change it.
 
 **Hover and click motion (every look):** with a mouse, buttons grow a little when you point at them and give a short
-squeeze when you click; small icon buttons grow a bit more; clickable cards (templates, projects, courses, agents) lift
+squeeze when you click; small icon buttons and the round buttons of the meeting bar, chat and top bar grow a bit more; clickable cards (templates, projects, courses, agents) lift
 toward you; menus and dialogs ease in instead of popping up. Nothing moves on touch screens. To switch the movement off,
 turn on *reduce motion* in your device settings (Windows: Settings → Accessibility → Visual effects → Animation effects;
 Mac: System Settings → Accessibility → Display → Reduce motion; iPhone/Android: Accessibility → reduce motion / remove
 animations) – NeatoOS follows it and keeps the look without the movement.
+
+**Glass** (*Glas*) is the colourful one: a clearly visible colour wash behind see-through cards; secondary grey text is
+a little darker in this look so it stays readable over the colours.
 
 Long company names in the menu now wrap onto a second line instead of being cut off; point at the name to see it in full.
 
@@ -312,8 +315,12 @@ using these variables. The boot script sets the attributes too, so the first pai
 Rules that keep it safe:
 
 - **Readable on every background.** The gradients mix the accent into the page at `--tint-a`: the largest share up to
-  12 % that keeps text and muted text ≥ 4.5:1 on the strongest spot (`backdropTint`). Glass cards are 76 % panel; the
-  contrast on them is checked for every theme, mode and a set of accents (`tests/look.test.ts`).
+  12 % that keeps text and muted text ≥ 4.5:1 on the strongest spot (`backdropTint`). **Glass** over a gradient or aurora
+  may carry up to 50 % (`glassTint`: the main text keeps ≥ 7:1 on the strongest spot) and moves its secondary text
+  (`--muted`) towards the text colour until it reads (≥ 4.5:1) on every spot and on the cards again. Glass cards are
+  60 % panel. **Calm** makes the page one step greyer in light mode (`CALM_CANVAS`, `--muted` re-checked on it) so the
+  white cards on their shadow stand out. All of it is checked for every theme, mode and a set of accents
+  (`tests/look.test.ts`).
 - **An own picture** is re-encoded in the browser (JPEG, ≤ 2400 px, photo metadata gone) and uploaded with
   `POST /api/appearance/backdrop` (JPEG/PNG/WebP ≤ 4 MB, content checked, no SVG, stored under `/uploads`, not in a
   sub-account's media). It is drawn under a *blended* veil instead of plain transparency: on a light page with `screen`

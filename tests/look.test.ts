@@ -22,7 +22,7 @@ import {
 } from '../server/services/appearance-model';
 import { contrast, luminance } from '../web/src/theme/color';
 import { buildCss, buildVars, modeTokens, resolveAccent } from '../web/src/theme/css';
-import { BACKDROP_MAX_TINT, GLASS_ALPHA, STYLE_DEFAULTS, SURFACE_DEFAULTS, TYPEFACE_STACKS, backdropTint, imageVeil, over, resolveStyle, styleOf, styleVars } from '../web/src/theme/look';
+import { BACKDROP_MAX_TINT, GLASS_ALPHA, GLASS_MAX_TINT, STYLE_DEFAULTS, SURFACE_DEFAULTS, TYPEFACE_STACKS, backdropTint, imageVeil, over, resolveStyle, styleOf, styleVars } from '../web/src/theme/look';
 import { LOOK_PRESETS, presetOf } from '../web/src/theme/look-presets';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -85,11 +85,21 @@ describe('Stil & Fenster: presets and variables', () => {
   it('calm: solid cards on a soft shadow, no frame, pill buttons – square corners stay square', () => {
     const v = styleVars({ ...STYLE_DEFAULTS, surface: 'calm' }, false);
     expect(v).toMatchObject({ '--surface': 'var(--panel)', '--bd-w': '0px', '--r-btn': '999px', '--r-card': '18px' });
-    expect(v['--sh-card']).toContain('18px');
+    expect(v['--sh-card']).toContain('28px');
     expect(styleVars({ ...STYLE_DEFAULTS, surface: 'calm' }, true)['--sh-card']).toContain('rgba(0,0,0');
     expect(styleVars({ ...STYLE_DEFAULTS, surface: 'calm', radius: 'square' }, false)['--r-btn']).toBe('0px');
     expect(styleVars({ ...STYLE_DEFAULTS, surface: 'calm', shadow: 'strong' }, false)['--sh-card']).toContain('50px');
     expect(presetOf(LOOK_PRESETS.find((p) => p.id === 'calm')!.style)).toBe('calm');
+  });
+
+  it('calm: a greyer page in light mode, secondary text still readable on page and cards', () => {
+    for (const theme of THEME_IDS) {
+      const k = modeTokens(theme, false);
+      const v = buildVars({ theme, accent: '', palette: 'harmonic', style: { ...STYLE_DEFAULTS, surface: 'calm' } }, false);
+      expect(v['--bg'], theme).not.toBe(k.bg);
+      for (const bg of [v['--bg'], k.panel]) expect(contrast(v['--muted'], bg), theme).toBeGreaterThanOrEqual(4.5);
+      expect(buildVars({ theme, accent: '', palette: 'harmonic', style: { ...STYLE_DEFAULTS, surface: 'calm' } }, true)['--bg'], theme).toBe(modeTokens(theme, true).bg);
+    }
   });
 
   it('the look sheet keeps blur off the boxes and the motion polite', () => {
@@ -241,17 +251,25 @@ describe('Stil & Fenster: readable in every theme and mode', () => {
           const k = modeTokens(theme, dark);
           const v = buildVars({ theme, accent, palette: 'rainbow', style: { ...STYLE_DEFAULTS, surface: 'glass', backdrop: 'aurora' } }, dark);
           const share = parseInt(v['--tint-a'], 10) / 100;
-          expect(share).toBeLessThanOrEqual(BACKDROP_MAX_TINT);
+          expect(share).toBeLessThanOrEqual(GLASS_MAX_TINT);
+          const muted = v['--muted'];
           for (const c of [v['--brand'], v['--d-ai'], v['--d-inbox']]) {
             const spot = over(k.bg, c, share);
             const glass = over(spot, k.panel, GLASS_ALPHA);
             const at = `${theme} ${dark ? 'dark' : 'light'} ${accent || 'own'} ${c}`;
-            expect(contrast(k.muted, spot), at).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(muted, spot), at).toBeGreaterThanOrEqual(4.5);
             expect(contrast(k.text, spot), at).toBeGreaterThanOrEqual(4.5);
-            expect(contrast(k.muted, glass), at).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(muted, glass), at).toBeGreaterThanOrEqual(4.5);
             expect(contrast(k.text, glass), at).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(muted, k.panel), at).toBeGreaterThanOrEqual(4.5);
           }
         }
+    // glass really carries colour now: on the standard light theme at least twice the share of the other looks
+    const g = buildVars({ theme: 'gohigh', accent: '', palette: 'harmonic', style: { ...STYLE_DEFAULTS, surface: 'glass', backdrop: 'aurora' } }, false);
+    const plain = buildVars({ theme: 'gohigh', accent: '', palette: 'harmonic', style: { ...STYLE_DEFAULTS, backdrop: 'aurora' } }, false);
+    expect(parseInt(g['--tint-a'], 10)).toBeGreaterThanOrEqual(2 * parseInt(plain['--tint-a'], 10));
+    // other looks keep the theme's own secondary text colour
+    expect(plain['--muted']).toBe(modeTokens('gohigh', false).muted);
     // a theme's own accent keeps a visible tint in the standard theme
     const k = modeTokens('gohigh', false);
     expect(backdropTint(k, [resolveAccent({ theme: 'gohigh', accent: '', palette: 'harmonic' }, false)])).toBeGreaterThanOrEqual(0.08);
