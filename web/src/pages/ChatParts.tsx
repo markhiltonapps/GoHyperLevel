@@ -344,6 +344,14 @@ export function MessageView({ m, cont, ch, me, store, selected, onSelect, onChan
                     <a key={f.id} href={withLocation(f.url)} target="_blank" rel="noopener noreferrer" title={f.name}>
                       <img className="tc-img" src={withLocation(f.url)} alt={f.name} loading="lazy" />
                     </a>
+                  ) : /^(video|audio)\//.test(f.mime) ? (
+                    // videos and sound play right here (the server streams them in parts while you skip)
+                    <div key={f.id} className={`tc-media${f.mime.startsWith('audio/') ? ' audio' : ''}`}>
+                      {f.mime.startsWith('video/') ? <video src={withLocation(f.url)} controls preload="metadata" playsInline /> : <audio src={withLocation(f.url)} controls preload="metadata" />}
+                      <a className="muted small" href={withLocation(`${f.url}?download=1`)} download={f.name}>
+                        {f.name} · {sizeLabel(f.size)}
+                      </a>
+                    </div>
                   ) : (
                     <a key={f.id} className="tc-file" href={withLocation(`${f.url}?download=1`)} download={f.name}>
                       <FileText size={16} />
@@ -391,6 +399,8 @@ interface Pending {
   name: string;
   size: number;
 }
+/** Videos and sound: up to 100 MB, sent as raw bytes, played right in the chat (server/services/teamchat-store.ts MEDIA_TYPES). */
+const MEDIA = /^(video\/(mp4|quicktime|webm)|audio\/(mpeg|mp4|x-m4a|wav|x-wav|wave|ogg|webm))$/;
 const UPLOAD = /^(image\/(png|jpeg|gif|webp)|application\/(pdf|zip)|text\/(plain|csv)|application\/vnd\.(openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|oasis\.opendocument\.(text|spreadsheet|presentation)))$/;
 
 export function Composer({ ch, threadId, people, groupMention, onPosted, onFocusFeed, placeholder, autoFocus }: { ch: Chan; threadId?: string; people: Person[]; groupMention?: boolean; onPosted: (msgs: Msg[]) => void; onFocusFeed?: () => void; placeholder?: string; autoFocus?: boolean }) {
@@ -444,17 +454,20 @@ export function Composer({ ch, threadId, people, groupMention, onPosted, onFocus
         toastError(new Error(t('Höchstens 10 Dateien je Nachricht.')));
         break;
       }
-      if (!UPLOAD.test(f.type)) {
-        toastError(new Error(t('„{name}“: Erlaubt sind Bilder (PNG, JPG, GIF, WebP), PDF, Text/CSV, Office-Dokumente und ZIP.', { name: f.name })));
+      const media = MEDIA.test(f.type);
+      if (!UPLOAD.test(f.type) && !media) {
+        toastError(new Error(t('„{name}“: Erlaubt sind Bilder, Videos (MP4, MOV, WebM), Ton (MP3, M4A, WAV), PDF, Text/CSV, Office-Dokumente und ZIP.', { name: f.name })));
         continue;
       }
-      if (f.size > 8 * 1024 * 1024) {
-        toastError(new Error(t('„{name}“ ist größer als 8 MB.', { name: f.name })));
+      if (media ? f.size > 100 * 1024 * 1024 : f.size > 8 * 1024 * 1024) {
+        toastError(new Error(media ? t('„{name}“ ist größer als 100 MB.', { name: f.name }) : t('„{name}“ ist größer als 8 MB.', { name: f.name })));
         continue;
       }
       setUploading((n) => n + 1);
       try {
-        const r = await api.post(`/api/team-chat/channels/${ch.id}/files`, { name: f.name || 'Bild.png', data: await readAsDataUrl(f) });
+        const r = media
+          ? await api.upload(`/api/team-chat/channels/${ch.id}/files?name=${encodeURIComponent(f.name || 'Video.mp4')}`, f)
+          : await api.post(`/api/team-chat/channels/${ch.id}/files`, { name: f.name || 'Bild.png', data: await readAsDataUrl(f) });
         setFiles((cur) => [...cur, { id: r.id, name: r.name, size: r.size }]);
       } catch (e) {
         toastError(e);
@@ -611,7 +624,7 @@ export function Composer({ ch, threadId, people, groupMention, onPosted, onFocus
         className="ck-sr"
         tabIndex={-1}
         aria-label={t('Dateien anhängen')}
-        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,application/zip,text/plain,text/csv,.docx,.xlsx,.pptx,.odt,.ods,.odp"
+        accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm,audio/*,.mp4,.mov,.m4v,.webm,.mp3,.m4a,.wav,.ogg,application/pdf,application/zip,text/plain,text/csv,.docx,.xlsx,.pptx,.odt,.ods,.odp"
         onChange={(e) => {
           const fs = [...(e.target.files ?? [])];
           e.target.value = '';

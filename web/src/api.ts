@@ -42,10 +42,11 @@ async function call<T = any>(method: string, path: string, body?: unknown): Prom
         'x-pghl': '1',
         // the UI language, so the server can answer with English error messages (server/i18n/errors-en.ts)
         'x-pghl-lang': getLocale(),
-        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        ...(body instanceof Blob ? { 'content-type': body.type || 'application/octet-stream' } : body !== undefined ? { 'content-type': 'application/json' } : {}),
         ...(locationId ? { 'x-location-id': locationId } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      // a file as it is (a video for the chat): no JSON, no base64 – the server reads it raw
+      body: body instanceof Blob ? body : body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'same-origin',
     });
   } catch (e) {
@@ -84,6 +85,8 @@ export const api = {
   patch: <T = any>(p: string, b: unknown = {}) => call<T>('PATCH', p, b),
   put: <T = any>(p: string, b: unknown = {}) => call<T>('PUT', p, b),
   del: <T = any>(p: string) => call<T>('DELETE', p),
+  /** A file sent as raw bytes with its own type (videos and sound for the chat; the route must read raw bodies). */
+  upload: <T = any>(p: string, file: Blob) => call<T>('POST', p, file),
   /** Raw text (CSV export, HTML preview). */
   text: async (method: string, p: string, b?: unknown) => {
     const r = await fetch(p, { method, headers: { 'x-pghl': '1', 'x-location-id': locationId, ...(b ? { 'content-type': 'application/json' } : {}) }, body: b ? JSON.stringify(b) : undefined });

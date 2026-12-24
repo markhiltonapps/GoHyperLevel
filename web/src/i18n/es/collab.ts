@@ -528,6 +528,8 @@ export default {
   "Für später planen": "Programar para más tarde",
   "Termin, Agenda und Einladung per E-Mail": "Fecha, agenda e invitación por e-mail",
   "Agenda": "Agenda",
-  "Besprechungen": "Reuniones",
-  "Aufnahmen, Transkripte und Zusammenfassungen": "Grabaciones, transcripciones y resúmenes",
+  "Aufnahmen": "Grabaciones",
+  "Aufgezeichnete Besprechungen mit Transkript und Zusammenfassung": "Reuniones grabadas con transcripción y resumen",
+  "„{name}“: Erlaubt sind Bilder, Videos (MP4, MOV, WebM), Ton (MP3, M4A, WAV), PDF, Text/CSV, Office-Dokumente und ZIP.": "«{name}»: se permiten imágenes, vídeos (MP4, MOV, WebM), audio (MP3, M4A, WAV), PDF, texto/CSV, documentos de Office y ZIP.",
+  "„{name}“ ist größer als 100 MB.": "«{name}» pesa más de 100 MB.",
 } satisfies Catalog;

@@ -428,6 +428,38 @@ describe('team chat: Files panel', () => {
     await maria('DELETE', `/api/team-chat/messages/${m2.id}`);
     expect((await list()).data.files.map((f: any) => f.name)).toEqual(['Angebot 100%.pdf']);
   });
+
+  it('takes videos and sound as raw bytes (up to 100 MB) and plays them in parts', async () => {
+    const ch = await mkChannel(maria, 'videos', 'private');
+    // an MP4 starts with an ISO "ftyp" box
+    const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(4000, 9)]);
+    const send = (body: Buffer, type: string, c: Call = maria, name = 'Demo clip.mp4') =>
+      realFetch(`${t.base}/api/team-chat/channels/${ch.id}/files?name=${encodeURIComponent(name)}`, { method: 'POST', body: new Uint8Array(body), headers: { cookie: c.cookie(), 'x-pghl': '1', 'x-pghl-lang': 'en', 'x-location-id': loc, 'content-type': type } });
+    const up = await send(mp4, 'video/mp4');
+    expect(up.status).toBe(200);
+    const f = await up.json();
+    expect(f).toMatchObject({ name: 'Demo clip.mp4', mime: 'video/mp4', size: mp4.length, image: false });
+    const get = (range?: string) => realFetch(`${t.base}${f.url}?locationId=${loc}`, { headers: { cookie: maria.cookie(), ...(range ? { range } : {}) } });
+    const whole = await get();
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get('content-type')).toBe('video/mp4');
+    expect(whole.headers.get('content-disposition')).toMatch(/^inline/);
+    expect(whole.headers.get('accept-ranges')).toBe('bytes');
+    expect(whole.headers.get('content-security-policy')).toContain('sandbox');
+    expect((await whole.arrayBuffer()).byteLength).toBe(mp4.length);
+    const part = await get('bytes=4-11');
+    expect(part.status).toBe(206);
+    expect(Buffer.from(await part.arrayBuffer()).toString('latin1')).toBe('ftypisom');
+    // sound too; a page dressed up as a video is refused, and so is anything over 100 MB
+    const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WAVE'), Buffer.alloc(100)]);
+    expect((await send(wav, 'audio/wav', maria, 'note.wav')).status).toBe(200);
+    const fake = await send(Buffer.from('<html><script>alert(1)</script></html>'), 'video/mp4');
+    expect(fake.status).toBe(400);
+    expect((await fake.json()).error).toContain('does not match');
+    expect((await send(Buffer.concat([mp4, Buffer.alloc(100 * 1024 * 1024)]), 'video/mp4')).status).toBe(413);
+    // only members of the conversation can send
+    expect((await send(mp4, 'video/mp4', vera)).status).toBe(404);
+  });
 });
 
 describe('team chat: mentions, unread counters and notifications', () => {

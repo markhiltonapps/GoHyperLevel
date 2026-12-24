@@ -66,7 +66,7 @@ distinto: eso publica en el canal para todos los que están en él y solo avisa 
 | Reaccionar | Pasa el cursor → 😀＋, o haz clic en una reacción existente. Una reacción por persona y emoji. |
 | Fijar | *… → Fijar* (hasta 100 por canal); el botón de fijados del encabezado los lista. |
 | Editar / eliminar | *…* → *Editar* (mensajes propios) / *Eliminar* (propios; los propietarios del canal y, en canales públicos, los administradores de la agencia para los de otros). Un mensaje eliminado deja una línea "eliminada"; su texto, archivos y reacciones desaparecen. |
-| Archivos | Clip, pegar o soltar (hasta 10 por mensaje, 8 MB cada uno; PNG, JPEG, GIF, WebP, PDF, texto/CSV, Office, ZIP; SVG/HTML se rechazan). Las imágenes se muestran en línea. Todos los archivos de una conversación: la pestaña **Archivos** de su encabezado; consulta [Archivos](#files). |
+| Archivos | Clip, pegar o soltar (hasta 10 por mensaje; documentos e imágenes hasta 8 MB cada uno: PNG, JPEG, GIF, WebP, PDF, texto/CSV, Office, ZIP; **vídeos y audio hasta 100 MB**: MP4, MOV, WebM, MP3, M4A, WAV, OGG; SVG/HTML se rechazan). Las imágenes se muestran en línea; los vídeos y el audio se reproducen en el chat. Todos los archivos de una conversación: la pestaña **Archivos** de su encabezado; consulta [Archivos](#files). |
 | Búsqueda | El campo sobre la lista de canales: encuentra mensajes en todos los canales y conversaciones que puedes leer; un resultado salta al mensaje. |
 | No leídos | Nombres en negrita y contadores (rojo = te mencionaron); una línea "Nuevo" marca dónde dejaste de leer. La entrada del menú muestra el total de los canales que no están silenciados. |
 | Silenciar / volumen | Campana en el encabezado de cada canal: *Todos los mensajes*, *Solo menciones*, *Silenciado*. |
@@ -107,13 +107,15 @@ inmediato con ese motivo.
 <a id="files"></a>
 ## Archivos compartidos en el chat
 
-Comparte documentos, fotos, PDF y hojas de cálculo con tu equipo directamente en la conversación y encuéntralos después en una sola lista, como una carpeta compartida por canal.
+Comparte documentos, fotos, vídeos, notas de voz o audio, PDF y hojas de cálculo con tu equipo directamente en la conversación y encuéntralos después en una sola lista, como una carpeta compartida por canal.
 
 **Compartir un archivo:**
 
 1. Abre la conversación en **Chat del equipo** (en el móvil: **Más** → **Chat del equipo** → el canal o la persona).
 2. Toca el **clip** bajo el cuadro de mensaje y elige el archivo, o arrástralo al chat, o pega una captura de pantalla.
-3. Añade unas palabras si quieres y envía. Hasta 10 archivos por mensaje, 8 MB cada uno.
+3. Añade unas palabras si quieres y envía. Hasta 10 archivos por mensaje.
+
+**Qué archivos y de qué tamaño:** imágenes (PNG, JPG, GIF, WebP), PDF, Word, Excel, PowerPoint, texto/CSV y ZIP hasta **8 MB** cada uno; **vídeos** (MP4, MOV, WebM) y **audio** (MP3, M4A, WAV, OGG) hasta **100 MB** cada uno. Un vídeo o un audio se reproduce directamente en el chat (con un enlace de descarga debajo); puedes avanzar sin descargar todo el archivo. Las páginas web y los dibujos SVG se rechazan porque podrían llevar código. Para un vídeo más largo, comparte un enlace (o recórtalo antes).
 
 **Encontrar archivos compartidos:**
 
@@ -197,9 +199,9 @@ Los botones de la parte inferior de la reunión (en el móvil ocupan dos filas):
 
 1. Toca el bocadillo (**Chat**) en la barra inferior.
 2. Toca el clip junto al cuadro de mensaje (o arrastra archivos al chat en un ordenador; o **⋯ (Más) → Compartir un archivo …**).
-3. Elige el archivo: imágenes, PDF, Word, Excel, PowerPoint, texto/CSV o ZIP, hasta 8 MB cada uno.
+3. Elige el archivo: imágenes, PDF, Word, Excel, PowerPoint, texto/CSV o ZIP hasta 8 MB cada uno, o un **vídeo (MP4, MOV, WebM) o audio (MP3, M4A, WAV, OGG) de hasta 100 MB**.
 
-Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden abrirlo o descargarlo. El archivo también se guarda en la conversación a la que pertenece la reunión, así que después tu equipo lo encuentra en **Archivos**, arriba en el chat ([Archivos compartidos en el chat](#files)). Los mensajes del chat de la reunión no se guardan; los archivos compartidos sí.
+Todos en la reunión, invitados incluidos, lo ven al momento en el chat y pueden abrirlo o descargarlo; un vídeo o un audio se reproduce directamente en el chat de la reunión. (Para mostrar un vídeo a todos a la vez, reprodúcelo en tu ordenador y usa **Compartir pantalla**.) El archivo también se guarda en la conversación a la que pertenece la reunión, así que después tu equipo lo encuentra en **Archivos**, arriba en el chat ([Archivos compartidos en el chat](#files)). Los mensajes del chat de la reunión no se guardan; los archivos compartidos sí.
 
 **Ver a una persona en grande (fijar, destacar):** haz doble clic en su imagen o toca el alfiler de la esquina. Los demás pasan a una fila de imágenes pequeñas debajo. Toca el alfiler otra vez, o **⋯ → Ver a todos del mismo tamaño**, para volver. Mientras alguien comparte pantalla, la pantalla se muestra en grande automáticamente.
 
@@ -348,7 +350,7 @@ Un anfitrión puede **grabar** una videollamada. Después el equipo recibe el **
 3. Elige el **Tipo de reunión** (llamada de ventas, entrevista de trabajo, reunión interna del equipo… – ver [Tipos de reunión](#meeting-types)) y toca **Grabar**. El tipo que elegiste la última vez ya viene seleccionado. Arriba aparece para todos un aviso rojo **GRAB** con el tiempo, y todos ven *"… está grabando la reunión"*.
 4. Para terminar: **⋯ (Más)** → **Detener grabación**. Salir de la reunión o **Terminar para todos** también la detiene.
 
-**Después:** en el chat aparece enseguida un mensaje *"Grabación: …"*; a los pocos minutos se convierte en las **notas de la reunión** (resumen, decisiones, tareas). Toca **Grabación y transcripción** debajo, o ábrela más tarde desde la [pestaña Reuniones](#meetings-tab), para abrir la página de la grabación:
+**Después:** en el chat aparece enseguida un mensaje *"Grabación: …"*; a los pocos minutos se convierte en las **notas de la reunión** (resumen, decisiones, tareas). Quien grabó llega directamente a la página de la grabación al terminar la reunión ([Después de la reunión](#after-the-meeting)); los demás pueden tocar **Grabación y transcripción** debajo del mensaje o abrirla más tarde desde la [pestaña Grabaciones](#recordings-tab). La página de la grabación:
 
 - **Ver** el vídeo en el navegador o **Descargar vídeo**.
 - Leer la **transcripción**; toca una marca de tiempo (p. ej. *12:30*) para saltar a ese punto del vídeo.
@@ -365,27 +367,37 @@ Un anfitrión puede **grabar** una videollamada. Después el equipo recibe el **
 - Grabar funciona en Chrome, Edge, Firefox y Safari en un ordenador. En el móvil puedes unirte a reuniones grabadas y leer las notas; para empezar a grabar, mejor un ordenador.
 - Pide permiso antes de grabar: en muchos lugares todos los participantes deben aceptar la grabación.
 
+<a id="after-the-meeting"></a>
+## Cuando termina la reunión: la grabación se abre para ti, un agradecimiento para los demás
+
+Qué pasa cuando termina una reunión (o cuando la abandonas) depende de si la grabaste:
+
+- **Tú grabaste la reunión:** cuando la reunión termina (o la abandonas), llegas enseguida a la **página de la grabación**. Muestra *"La grabación sigue en curso o se está guardando …"* y luego *procesando*: la transcripción y el resumen de IA se escriben ahí mientras esperas (unos minutos en una reunión larga). No hace falta volver al chat. **Volver** te lleva a la conversación.
+- **Todos los demás** (miembros del equipo e invitados) ven **"¡Gracias por participar!"** con el título de la reunión. Si se grabó, lo indica y ofrece **Abrir grabación**: el vídeo, la transcripción y el resumen están ahí (y en el chat) unos minutos después. Los invitados pueden cerrar la ventana.
+- **Te fuiste antes y la reunión sigue:** la misma pantalla de agradecimiento, con **Volver a unirse**.
+
+<a id="recordings-tab"></a>
 <a id="meetings-tab"></a>
-## Pestaña Reuniones: volver a ver reuniones pasadas, leer la transcripción y el resumen
+## Pestaña Grabaciones: volver a ver reuniones pasadas grabadas, leer la transcripción y el resumen
 
-Todas tus reuniones pasadas están en una lista: un historial de reuniones, como una biblioteca de tus llamadas grabadas. Abre una para **volver a ver la grabación**, **leer la transcripción** y **leer el resumen**.
+Todas tus **reuniones grabadas** están en una lista, como una biblioteca de tus llamadas grabadas. Abre una para **volver a ver la grabación**, **leer la transcripción** y **leer el resumen**. Solo aparecen las reuniones que se grabaron (una tarjeta por grabación); los chats y las llamadas sin grabar siguen en Chats.
 
-**Dónde:** **Chat de equipo** → **Reuniones**, arriba del todo en la lista de la izquierda (encima de Chats y Canales). En el móvil: barra inferior → **Más** → **Chat de equipo** → **Reuniones**. Enlace directo: `/app/team-chat/meetings`.
+**Dónde:** **Chat de equipo** → **Grabaciones**, arriba del todo en la lista de la izquierda (encima de Chats y Canales). En el móvil: barra inferior → **Más** → **Chat de equipo** → **Grabaciones**. Enlace directo: `/app/team-chat/recordings`. (Antes se llamaba *Reuniones*; el enlace antiguo sigue funcionando.)
 
 **Paso a paso:**
 
-1. Abre el **Chat de equipo** y toca **Reuniones** (arriba a la izquierda).
-2. Ves tus reuniones pasadas, las más recientes primero: título, fecha y hora, duración, la conversación a la que pertenecen y quién las inició. Las reuniones grabadas muestran su **tipo** (p. ej. *Llamada de ventas*) y las primeras líneas del resumen.
-3. Toca una reunión grabada para abrir su página: vídeo, resumen (con las secciones propias del tipo), decisiones, tareas y la transcripción con marcas de tiempo. **Volver a las reuniones** te lleva de vuelta a la lista.
-4. Una reunión que no se grabó abre su conversación en el chat.
+1. Abre el **Chat de equipo** y toca **Grabaciones** (arriba a la izquierda).
+2. Ves tus grabaciones, las más recientes primero: título, fecha y hora, duración, la conversación a la que pertenecen y quién grabó, el **tipo** de reunión (p. ej. *Llamada de ventas*) y las primeras líneas del resumen. Una grabación que aún se está procesando lo indica.
+3. Toca una para abrir su página: vídeo, resumen (con las secciones propias del tipo), decisiones, tareas y la transcripción con marcas de tiempo. **Volver a las grabaciones** te lleva de vuelta a la lista.
 
-**Encontrar una reunión:**
+**Encontrar una grabación:**
 
 - **Buscar** encuentra palabras en los títulos **y dentro de las transcripciones y los resúmenes**; p. ej. escribe *precio* para encontrar todas las llamadas donde se habló de precios.
 - **Todos los tipos** filtra por tipo de reunión, p. ej. solo **Llamada de ventas** o **Entrevista de trabajo**.
-- **Solo grabadas** oculta las reuniones que no se grabaron.
 
-Ves las reuniones de todas las conversaciones que puedes leer: canales públicos y privados en los que estás y tus mensajes directos. Una reunión en un canal privado o un mensaje directo sigue siendo privada para sus miembros.
+¿Aún no hay grabaciones? Graba una reunión: en la reunión **⋯ (Más) → Grabar** ([Grabar una reunión](#recording)).
+
+Ves las grabaciones de todas las conversaciones que puedes leer: canales públicos y privados en los que estás y tus mensajes directos. Una reunión en un canal privado o un mensaje directo sigue siendo privada para sus miembros.
 
 <a id="meeting-types"></a>
 ## Tipos de reunión: el resumen adecuado para una llamada de ventas, una entrevista o una reunión de equipo
@@ -411,11 +423,14 @@ El resumen de IA puede escribirse para el **tipo de reunión** que fue. Además 
 
 **Cambiarlo después (reescribir el resumen):**
 
-1. Abre la grabación (Chat de equipo → **Reuniones** → la reunión, o **Grabación y transcripción** debajo de las notas en el chat).
+1. Abre la grabación (Chat de equipo → **Grabaciones** → la grabación, o **Grabación y transcripción** debajo de las notas en el chat).
 2. En **Tipo de reunión**, elige otro tipo; la línea de al lado dice en qué se centra ese resumen.
 3. Toca **Reescribir resumen**. La transcripción se queda como está; solo se vuelve a escribir el resumen (tarda entre unos segundos y un minuto). El mensaje con las notas en el chat también se actualiza.
 
-Pueden reescribirlo quien grabó la reunión, el propietario del canal o un administrador, y necesita el asistente de IA (**Configuración → Proveedores de IA**). Si una grabación tiene transcripción pero aún no tiene resumen (el asistente de IA no estaba configurado), en el mismo sitio aparece **Escribir resumen**. Las secciones de las que no se habló se omiten y no se inventa nada: todo sale de la transcripción.
+Pueden reescribirlo quien grabó la reunión, el propietario del canal o un administrador, y necesita el asistente de IA (**Configuración → Proveedores de IA**). Si una grabación tiene transcripción pero aún no tiene resumen, en el mismo sitio aparece **Escribir resumen**. Las secciones de las que no se habló se omiten y no se inventa nada: todo sale de la transcripción. Una reunión muy corta recibe un resumen corto.
+
+<a id="summary-failed"></a>
+**"No se pudo escribir el resumen: …"**: la transcripción está guardada; solo falló el resumen de IA. El mensaje indica el motivo que dio el servicio de IA (por ejemplo, tiempo agotado, cuota agotada o una clave incorrecta). Toca **Escribir resumen** para intentarlo de nuevo; la app ya lo intenta dos veces sola. Si sigue fallando, revisa la conexión del asistente de IA en **Configuración → Proveedores de IA**; el registro de uso de IA muestra cada intento. *"El asistente de IA no está configurado"* significa que no hay ninguna conexión de IA para resúmenes.
 
 ## Programar una reunión
 

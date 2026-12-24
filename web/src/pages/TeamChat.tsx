@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, Bell, BellOff, CalendarClock, ChevronDown, ChevronRight, Hash, Lock, MessageSquareText, Pin, Plus, Settings2, SquarePen, Users, Video } from 'lucide-react';
 import { ScheduleMeeting } from '../meet/ScheduleMeeting';
-import { MeetingsList } from '../meet/MeetingsList';
+import { RecordingsList } from '../meet/MeetingsList';
 import './collab.css';
 import { api, currentLocation } from '../api';
 import { Empty, Spinner, act, navigate, toast, toastError, useLoad } from '../ui';
@@ -246,6 +246,8 @@ export function TeamChat({ id }: { id?: string }) {
   }, [id]);
 
   const active = chans?.find((c) => c.id === id);
+  // the Recordings tab (team-chat/recordings; the older address team-chat/meetings still opens it)
+  const listOpen = id === 'recordings' || id === 'meetings';
   const isUnread = (c: Chan) => c.unread > 0 || c.mentions > 0;
   const channels = (chans ?? []).filter((c) => (c.kind === 'public' || c.kind === 'private') && (filter !== 'unread' || isUnread(c)));
   const dms = (chans ?? []).filter((c) => (c.kind === 'dm' || c.kind === 'group') && (filter !== 'unread' || isUnread(c))).sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
@@ -354,13 +356,13 @@ export function TeamChat({ id }: { id?: string }) {
           ))}
         </div>
         <div className="tc-scroll" data-tour="chat-channels">
-          <a href="/app/team-chat/meetings" className={`tc-ch tc-chat tc-meetings-row${id === 'meetings' ? ' on' : ''}`} onClick={(e) => (e.metaKey || e.ctrlKey ? undefined : (e.preventDefault(), navigate('team-chat/meetings')))} aria-current={id === 'meetings' ? 'page' : undefined} data-tour="chat-meetings">
+          <a href="/app/team-chat/recordings" className={`tc-ch tc-chat tc-meetings-row${listOpen ? ' on' : ''}`} onClick={(e) => (e.metaKey || e.ctrlKey ? undefined : (e.preventDefault(), navigate('team-chat/recordings')))} aria-current={listOpen ? 'page' : undefined} data-tour="chat-meetings">
             <span className="tc-group-ic">
               <Video size={16} />
             </span>
             <span className="tc-chat-text">
-              <span className="tc-name">{t('Besprechungen')}</span>
-              <span className="tc-prev">{t('Aufnahmen, Transkripte und Zusammenfassungen')}</span>
+              <span className="tc-name">{t('Aufnahmen')}</span>
+              <span className="tc-prev">{t('Aufgezeichnete Besprechungen mit Transkript und Zusammenfassung')}</span>
             </span>
           </a>
           {err && <p className="muted" style={{ padding: 10 }}>{err}</p>}
@@ -404,8 +406,8 @@ export function TeamChat({ id }: { id?: string }) {
         </div>
       </aside>
       <section className="tc-main">
-        {id === 'meetings' ? (
-          <MeetingsList />
+        {listOpen ? (
+          <RecordingsList />
         ) : active && me ? (
           <Conversation
             key={active.id}

@@ -27,6 +27,7 @@ import type { MeetApi } from './teamchat-meet.js';
  *   POST   /api/team-chat/recordings/:id/stop         location – the recording stops (the sign goes away for everyone)
  *   POST   /api/team-chat/recordings/:id/finish       location – all pieces are here: transcribe and summarise
  *   GET    /api/team-chat/recordings/:id              location – details, transcript, summary (who can read the conversation)
+ *   GET    /api/team-chat/meetings/:id/recordings     location – the meeting's recordings {id, status, mine} (the screen after it)
  *   GET    /api/team-chat/recordings/:id/video        location – the video (ranges for seeking)
  *   GET    /api/team-chat/recordings/:id/transcript.txt location – notes and transcript as a text file
  *   POST   /api/team-chat/recordings/:id/retry        location – transcribe and summarise again (after an error)
@@ -94,10 +95,10 @@ const SUMMARY_SCHEMA = {
 
 const LANG_NAME: Record<string, string> = { en: 'English', de: 'German', es: 'Spanish' };
 /** The words of the message posted in the conversation, in the sub-account's language. */
-const WORDS: Record<string, { rec: string; working: string; notes: string; decisions: string; actions: string; failed: string; noAi: string }> = {
-  en: { rec: 'Recording', working: 'Transcript and summary are being written …', notes: 'Meeting notes', decisions: 'Decisions', actions: 'Action items', failed: 'The transcript could not be written', noAi: 'Transcript ready – no AI summary (the AI assistant is not set up).' },
-  de: { rec: 'Aufnahme', working: 'Transkript und Zusammenfassung werden erstellt …', notes: 'Besprechungsnotizen', decisions: 'Entscheidungen', actions: 'Aufgaben', failed: 'Das Transkript konnte nicht erstellt werden', noAi: 'Transkript fertig – keine KI-Zusammenfassung (der KI-Assistent ist nicht eingerichtet).' },
-  es: { rec: 'Grabación', working: 'Se están escribiendo la transcripción y el resumen …', notes: 'Notas de la reunión', decisions: 'Decisiones', actions: 'Tareas', failed: 'No se pudo escribir la transcripción', noAi: 'Transcripción lista; sin resumen de IA (el asistente de IA no está configurado).' },
+const WORDS: Record<string, { rec: string; working: string; notes: string; decisions: string; actions: string; failed: string; noAi: string; noSum: string }> = {
+  en: { rec: 'Recording', working: 'Transcript and summary are being written …', notes: 'Meeting notes', decisions: 'Decisions', actions: 'Action items', failed: 'The transcript could not be written', noAi: 'Transcript ready – no AI summary (the AI assistant is not set up).', noSum: 'Transcript ready – the summary could not be written. Open the recording to try again.' },
+  de: { rec: 'Aufnahme', working: 'Transkript und Zusammenfassung werden erstellt …', notes: 'Besprechungsnotizen', decisions: 'Entscheidungen', actions: 'Aufgaben', failed: 'Das Transkript konnte nicht erstellt werden', noAi: 'Transkript fertig – keine KI-Zusammenfassung (der KI-Assistent ist nicht eingerichtet).', noSum: 'Transkript fertig – die Zusammenfassung konnte nicht geschrieben werden. Öffne die Aufnahme, um es noch einmal zu versuchen.' },
+  es: { rec: 'Grabación', working: 'Se están escribiendo la transcripción y el resumen …', notes: 'Notas de la reunión', decisions: 'Decisiones', actions: 'Tareas', failed: 'No se pudo escribir la transcripción', noAi: 'Transcripción lista; sin resumen de IA (el asistente de IA no está configurado).', noSum: 'Transcripción lista; no se pudo escribir el resumen. Abre la grabación para intentarlo de nuevo.' },
 };
 
 export const clock = (sec: number) => {
@@ -146,7 +147,7 @@ export function notesText(lang: string, title: string, durationSec: number, stat
   if (status === 'recording') return head;
   if (status === 'uploading' || status === 'processing') return `${head}\n${W.working}`;
   if (status === 'failed') return `${head}\n${W.failed}${error ? `: ${error}` : '.'}`;
-  if (!s) return `${head}\n${W.noAi}`;
+  if (!s) return `${head}\n${error ? W.noSum : W.noAi}`;
   const lines = [`📝 ${W.notes}: ${title} (${clock(durationSec)})`, '', s.summary];
   for (const sec of s.sections ?? []) lines.push('', `${sec.title}:`, ...sec.items.map((i) => `• ${i}`));
   if (s.decisions.length) lines.push('', `${W.decisions}:`, ...s.decisions.map((d) => `• ${d}`));
@@ -241,25 +242,39 @@ export const teamchatMeetRecModule: Module = {
     /** Transcribe the sound parts, then the AI summary; the message in the conversation shows the result. */
     const running = new Set<string>();
     const aiProblem = (loc: string) => (app.services.aiReady ? (app.services.aiReady(loc) as string | null) : 'KI-Assistent fehlt');
-    /** The AI summary of a transcript, for the meeting type; null without an AI assistant or when it fails. */
-    const summarize = async (r: RecRow, transcript: string, kind: MeetingKind): Promise<Summary | null> => {
+    /**
+     * The AI summary of a transcript, for the meeting type. `summary` null: no AI assistant (no `error`), or it failed
+     * (`error` says why – shown on the recording page). Notes need no deep thinking: a low Denkstufe keeps a thinking
+     * model (Gemini 2.5) from spending the answer's tokens on thinking, which cut the JSON off; one more try if the
+     * answer is not readable.
+     */
+    const summarize = async (r: RecRow, transcript: string, kind: MeetingKind): Promise<{ summary: Summary | null; error?: string }> => {
       const loc = r.location_id;
       const aiRun = app.services.aiRun as ((i: Record<string, unknown>) => Promise<{ text: string }>) | undefined;
-      if (!transcript || !loc || !aiRun || aiProblem(loc)) return null;
+      if (!transcript || !loc || !aiRun || aiProblem(loc)) return { summary: null };
       const lang = contentLang(app, loc);
-      try {
-        const res = await aiRun({
-          locationId: loc,
-          purpose: 'summary',
-          user: `<transcript title="${r.title.replace(/["<>]/g, "'")}">\n${transcript.slice(0, 120_000)}\n</transcript>\n\n${kindInstructions(kind, lang)} Write the notes in ${LANG_NAME[lang] ?? 'English'}: summary, decisions (what was agreed), action_items (owner = the person who will do it, by name when it is said, else empty; task = what, and by when if said), topics (a few words each), sections. Only what is in the transcript – nothing made up. Answer as JSON.`,
-          schema: SUMMARY_SCHEMA,
-          maxTokens: 4000,
-        });
-        return parseSummary(res.text);
-      } catch {
-        /* logged by aiRun; the transcript stays */
-        return null;
+      let error = 'Die KI hat keine lesbare Zusammenfassung geliefert.';
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await aiRun({
+            locationId: loc,
+            purpose: 'summary',
+            user: `<transcript title="${r.title.replace(/["<>]/g, "'")}">\n${transcript.slice(0, 120_000)}\n</transcript>\n\n${kindInstructions(kind, lang)} Write the notes in ${LANG_NAME[lang] ?? 'English'}: summary, decisions (what was agreed), action_items (owner = the person who will do it, by name when it is said, else empty; task = what, and by when if said), topics (a few words each), sections. Only what is in the transcript – nothing made up; a very short meeting gets a short summary and empty lists. Answer as JSON.`,
+            schema: SUMMARY_SCHEMA,
+            maxTokens: 8000,
+            effort: 'low',
+            timeoutMs: 180_000,
+          });
+          const summary = parseSummary(res.text);
+          if (summary) return { summary };
+        } catch (e) {
+          /* logged by aiRun (Settings → AI usage); the transcript stays */
+          error = String((e as Error).message || e).slice(0, 240);
+          // the key, the budget or the plan: a second try would only fail the same way
+          if ((e as { status?: number }).status === 409) break;
+        }
       }
+      return { summary: null, error: `Die Zusammenfassung konnte nicht geschrieben werden: ${error}` };
     };
     /** Only the summary again, for another meeting type – the transcript stays. The old summary stays when it fails. */
     const resummarize = async (id: string, kind: MeetingKind) => {
@@ -267,9 +282,9 @@ export const teamchatMeetRecModule: Module = {
       running.add(id);
       try {
         const r = get(id)!;
-        const summary = await summarize(r, r.transcript, kind);
+        const { summary, error } = await summarize(r, r.transcript, kind);
         if (summary) db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, kind = ?, error = '' WHERE id = ?", JSON.stringify(summary), kind, id);
-        else db.run("UPDATE teamchat_meet_recordings SET status = 'ready', error = ? WHERE id = ?", 'Die Zusammenfassung konnte nicht neu geschrieben werden – versuche es noch einmal.', id);
+        else db.run("UPDATE teamchat_meet_recordings SET status = 'ready', error = ? WHERE id = ?", error ?? 'Die Zusammenfassung konnte nicht neu geschrieben werden – versuche es noch einmal.', id);
         updateMessage(get(id)!);
       } finally {
         running.delete(id);
@@ -287,8 +302,9 @@ export const teamchatMeetRecModule: Module = {
         const parts = partsOf(r).sort((a, b) => a.n - b.n);
         if (r.transcript && !parts.some((p) => existsSync(join(dirOf(r.id), p.file)))) {
           // the sound is gone (old recording) or this was a summary rewrite cut off by a restart: the transcript stays
-          const summary = (await summarize(r, r.transcript, r.kind)) ?? sum(r);
-          db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, error = '' WHERE id = ?", summary ? JSON.stringify(summary) : '', id);
+          const done = await summarize(r, r.transcript, r.kind);
+          const summary = done.summary ?? sum(r);
+          db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, error = ? WHERE id = ?", summary ? JSON.stringify(summary) : '', done.summary ? '' : (done.error ?? ''), id);
           updateMessage(get(id)!);
           return;
         }
@@ -311,8 +327,9 @@ export const teamchatMeetRecModule: Module = {
         if (!said.length && firstError) throw firstError;
         const transcript = joinTranscript(said);
         db.run('UPDATE teamchat_meet_recordings SET transcript = ? WHERE id = ?', transcript, id);
-        const summary = await summarize(r, transcript, r.kind);
-        db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, error = '' WHERE id = ?", summary ? JSON.stringify(summary) : '', id);
+        const { summary, error } = await summarize(r, transcript, r.kind);
+        // the transcript is there either way; a summary that failed says why (and "Write summary" tries again)
+        db.run("UPDATE teamchat_meet_recordings SET status = 'ready', summary = ?, error = ? WHERE id = ?", summary ? JSON.stringify(summary) : '', error ?? '', id);
         r = get(id)!;
         updateMessage(r);
         app.services.audit?.({ action: 'teamchat.recording.ready', actor: 'Besprechung', locationId: loc, entityId: id, route: 'recording', summary: r.title });
@@ -498,6 +515,16 @@ export const teamchatMeetRecModule: Module = {
       summary: sum(r),
       kind: r.kind || 'general',
       can_delete: r.started_by === ctx.user?.id || role === 'owner' || ctx.user?.role === 'admin',
+    });
+
+    // After the meeting: the person who recorded it goes straight to the recording page; everyone else sees a thank-you
+    // that the notes are on their way (web/src/meet/MeetingRoom.tsx). Same people as the meeting itself.
+    router.get('/api/team-chat/meetings/:id/recordings', 'location', (ctx) => {
+      const m = meet();
+      if (!m) throw notFound('Besprechung nicht gefunden.');
+      m.access(ctx, ctx.params.id);
+      const rows = db.all<RecRow>('SELECT * FROM teamchat_meet_recordings WHERE meeting_id = ? ORDER BY started_at DESC', ctx.params.id);
+      return { recordings: rows.map((r) => ({ id: r.id, status: r.status, mine: r.started_by === ctx.user?.id })) };
     });
 
     router.get('/api/team-chat/recordings/:id', 'location', (ctx) => {

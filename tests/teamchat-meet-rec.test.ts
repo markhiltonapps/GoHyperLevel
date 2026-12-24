@@ -192,6 +192,21 @@ describe('recording a meeting', () => {
     // over: no more pieces
     expect((await piece(`/api/team-chat/recordings/${id}/video?seq=2`, WEBM(10))).status).toBe(409);
 
+    // a rewrite the AI cannot answer readably: the old notes stay and the reason is shown, not "AI not set up"
+    reply = 'not json at all';
+    const promptsBefore = prompts.length;
+    expect((await t.api.post(`/api/team-chat/recordings/${id}/summary`, { kind: 'sales' })).status).toBe(200);
+    await waitFor(async () => !!(await t.api.get(`/api/team-chat/recordings/${id}`)).data.error);
+    const failed = (await t.api.get(`/api/team-chat/recordings/${id}`, { 'x-pghl-lang': 'en' })).data;
+    expect(failed).toMatchObject({ status: 'ready', kind: 'interview', transcript: rec.transcript });
+    expect(failed.error).toBe('The summary could not be written: The AI did not return a readable summary.');
+    expect(failed.summary.sections).toEqual([{ title: 'Stärken', items: ['Clear answers'] }]);
+    expect(prompts.length - promptsBefore).toBe(2); // asked twice before giving up
+    reply = NOTES;
+
+    // after the meeting: whoever recorded is sent to the recording; the others see that one exists
+    expect((await t.api.get(`/api/team-chat/meetings/${meeting.id}/recordings`)).data.recordings).toEqual([{ id, status: 'ready', mine: true }]);
+
     // delete: files, notes message and row go
     const dir = join(t.app.config.dataDir, 'meet-recordings', id);
     expect(readdirSync(dir).sort()).toEqual(['audio-000.webm', 'audio-001.webm', 'video']);

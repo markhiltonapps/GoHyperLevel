@@ -39,7 +39,7 @@ export function MeetingRecording({ id }: { id: string }) {
   const t = useT('meet');
   const kinds = useMeetingKinds();
   // opened from the Meetings tab: "back" goes there
-  const [fromList] = useState(() => new URLSearchParams(location.search).get('from') === 'meetings');
+  const [fromList] = useState(() => ['recordings', 'meetings'].includes(new URLSearchParams(location.search).get('from') ?? ''));
   const [pick, setPick] = useState<MeetingKind | ''>('');
   const [rec, setRec] = useState<Rec | null>(null);
   const [err, setErr] = useState('');
@@ -57,7 +57,7 @@ export function MeetingRecording({ id }: { id: string }) {
   }, [working]);
   if (err) return <div className="card">{err}</div>;
   if (!rec) return <Spinner />;
-  const back = () => navigate(fromList ? 'team-chat/meetings' : `team-chat/${rec.channel_id}`);
+  const back = () => navigate(fromList ? 'team-chat/recordings' : `team-chat/${rec.channel_id}`);
   const s = rec.summary;
   const kind = pick || (isMeetingKind(rec.kind) ? rec.kind : 'general');
   const canRewrite = rec.can_delete && rec.status === 'ready' && !!rec.transcript;
@@ -82,7 +82,7 @@ export function MeetingRecording({ id }: { id: string }) {
     <div className="meet-recview">
       <div className="actions" style={{ marginBottom: 12 }}>
         <button className="btn secondary small" onClick={back}>
-          <ArrowLeft size={14} /> {fromList ? t('Zurück zu den Besprechungen') : t('Zurück zum Chat')}
+          <ArrowLeft size={14} /> {fromList ? t('Zurück zu den Aufnahmen') : t('Zurück zum Chat')}
         </button>
       </div>
       <div className="card">
@@ -148,7 +148,7 @@ export function MeetingRecording({ id }: { id: string }) {
 
       {working && (
         <div className="card meet-recview-wait">
-          <Spinner /> {rec.status === 'recording' ? t('Die Besprechung wird gerade aufgenommen.') : rec.transcript ? t('Die Zusammenfassung wird neu geschrieben …') : t('Transkript und Zusammenfassung werden erstellt … Das dauert meist ein paar Minuten.')}
+          <Spinner /> {rec.status === 'recording' ? t('Die Aufnahme läuft noch oder wird gerade gespeichert …') : rec.transcript ? t('Die Zusammenfassung wird neu geschrieben …') : t('Transkript und Zusammenfassung werden erstellt … Das dauert meist ein paar Minuten.')}
         </div>
       )}
       {rec.status === 'failed' && (
@@ -226,7 +226,7 @@ export function MeetingRecording({ id }: { id: string }) {
           )}
         </div>
       )}
-      {rec.status === 'ready' && !s && rec.transcript && <p className="muted small">{t('Keine KI-Zusammenfassung – der KI-Assistent ist für dieses Unterkonto nicht eingerichtet.')}</p>}
+      {rec.status === 'ready' && !s && !rec.error && rec.transcript && <p className="muted small">{t('Keine KI-Zusammenfassung – der KI-Assistent ist für dieses Unterkonto nicht eingerichtet.')}</p>}
 
       {rec.transcript && (
         <div className="card">

@@ -62,8 +62,10 @@ interface MemberRow {
 }
 export type Role = 'owner' | 'member' | 'reader';
 
-export const LIMITS = { body: 8000, files: 10, fileBytes: 8 * 1024 * 1024, groupMax: 8, name: 40, channels: 200, pins: 100, perWindow: 20, window: 10_000 };
+export const LIMITS = { body: 8000, files: 10, fileBytes: 8 * 1024 * 1024, mediaBytes: 100 * 1024 * 1024, groupMax: 8, name: 40, channels: 200, pins: 100, perWindow: 20, window: 10_000 };
 export const UPLOAD_TYPES = /^(image\/(png|jpeg|gif|webp)|application\/(pdf|zip)|text\/(plain|csv)|application\/vnd\.(openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|oasis\.opendocument\.(text|spreadsheet|presentation)))$/;
+/** Videos and sound (up to LIMITS.mediaBytes, sent as raw bytes; played in the chat). */
+export const MEDIA_TYPES = /^(video\/(mp4|quicktime|webm)|audio\/(mpeg|mp4|x-m4a|wav|x-wav|wave|ogg|webm))$/;
 export const EMOJI = /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|[\u{1f3fb}-\u{1f3ff}])*|[#*0-9]️?⃣)$/u;
 
 export const hubOf = (app: App) => app.services.chatHub as ChatHub;
@@ -600,18 +602,28 @@ export function setPinned(app: App, ctx: Ctx, ch: ChannelRow, msg: MessageRow, p
 
 // --- files -----------------------------------------------------------------------------------------------------------------------------
 
-export function saveFile(app: App, ctx: Ctx, ch: ChannelRow, o: { name: unknown; data: unknown }) {
+/** A file for a conversation: a data: URL in JSON ({name, data}), or – for videos and sound – the raw bytes with their type. */
+export function saveFile(app: App, ctx: Ctx, ch: ChannelRow, o: { name: unknown; data?: unknown; raw?: Buffer; mime?: unknown }) {
   const actor = actorOf(app, ctx);
   const name = String(o.name ?? '').replace(/[\\/\u0000-\u001f]+/g, '_').trim().slice(0, 200);
   if (!name) throw bad('Dateiname fehlt');
-  const m = String(o.data ?? '').match(/^data:([\w/+.-]+);base64,(.+)$/);
-  if (!m) throw bad('Erwarte eine data:-URL');
-  const mime = m[1];
+  let mime: string;
+  let buf: Buffer;
+  if (o.raw) {
+    mime = String(o.mime ?? '').split(';')[0].trim().toLowerCase();
+    buf = o.raw;
+  } else {
+    const m = String(o.data ?? '').match(/^data:([\w/+.-]+);base64,(.+)$/);
+    if (!m) throw bad('Erwarte eine data:-URL');
+    mime = m[1];
+    buf = Buffer.from(m[2], 'base64');
+  }
+  const media = MEDIA_TYPES.test(mime);
   // No SVG or HTML: even served by us they could carry script.
-  if (!UPLOAD_TYPES.test(mime)) throw bad('Erlaubt: Bilder (PNG, JPG, GIF, WebP), PDF, Text/CSV, Office-Dokumente und ZIP');
-  const buf = Buffer.from(m[2], 'base64');
+  if (!UPLOAD_TYPES.test(mime) && !media) throw bad('Erlaubt: Bilder (PNG, JPG, GIF, WebP), Videos (MP4, MOV, WebM), Ton (MP3, M4A, WAV, OGG), PDF, Text/CSV, Office-Dokumente und ZIP');
   if (!buf.length) throw bad('Die Datei ist leer');
-  if (buf.length > LIMITS.fileBytes) throw bad('Datei größer als 8 MB');
+  if (media && buf.length > LIMITS.mediaBytes) throw bad('Video oder Ton größer als 100 MB');
+  if (!media && buf.length > LIMITS.fileBytes) throw bad('Datei größer als 8 MB');
   if (!contentMatches(mime, buf)) throw bad('Dateiinhalt passt nicht zum Dateityp');
   mkdirSync(filesDir(app), { recursive: true });
   const fid = id();

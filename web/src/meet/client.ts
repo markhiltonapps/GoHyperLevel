@@ -17,6 +17,9 @@ export type Waiting = { id: string; name: string; since: string };
 export type ControlAction = 'mute' | 'cam-off' | 'ask-unmute' | 'lower-hand' | 'remove' | 'mute-all';
 export const REACTIONS = ['👍', '👏', '😂', '❤️', '🎉', '😮', '🙌', '🤔'];
 export const MAX_FILE_BYTES = 8 * 1024 * 1024;
+/** Videos and sound shared in the meeting: up to 100 MB, sent as raw bytes, played in the chat. */
+export const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
+export const isMediaFile = (f: { type: string }) => /^(video\/(mp4|quicktime|webm)|audio\/(mpeg|mp4|x-m4a|wav|x-wav|wave|ogg|webm))$/.test(f.type);
 
 type Conn = { state: PeerState; pc: RTCPeerConnection | null; stream: MediaStream; video: RTCRtpSender | null; audio: RTCRtpSender | null; queued: RTCIceCandidateInit[]; status: PeerView['status'] };
 
@@ -499,7 +502,8 @@ export class MeetClient {
     this.send({ type: 'deny', id });
   }
   /** A file for everyone in the room; it is also saved in the conversation's Files. */
-  async shareFile(file: File, post: (path: string, body: unknown) => Promise<unknown>) {
+  async shareFile(file: File, post: (path: string, body: unknown) => Promise<unknown>, upload?: (path: string, file: Blob) => Promise<unknown>) {
+    if (upload && isMediaFile(file)) return void (await upload(`/api/public/meet/files?key=${encodeURIComponent(this.key)}&name=${encodeURIComponent(file.name)}`, file));
     const data = await new Promise<string>((res, rej) => {
       const r = new FileReader();
       r.onload = () => res(String(r.result));

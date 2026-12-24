@@ -528,6 +528,8 @@ export default {
   "Für später planen": "Schedule for later",
   "Termin, Agenda und Einladung per E-Mail": "Date, agenda and email invitation",
   "Agenda": "Agenda",
-  "Besprechungen": "Meetings",
-  "Aufnahmen, Transkripte und Zusammenfassungen": "Recordings, transcripts and summaries",
+  "Aufnahmen": "Recordings",
+  "Aufgezeichnete Besprechungen mit Transkript und Zusammenfassung": "Recorded meetings with transcript and summary",
+  "„{name}“: Erlaubt sind Bilder, Videos (MP4, MOV, WebM), Ton (MP3, M4A, WAV), PDF, Text/CSV, Office-Dokumente und ZIP.": "“{name}”: allowed are pictures, videos (MP4, MOV, WebM), audio (MP3, M4A, WAV), PDF, text/CSV, Office documents and ZIP.",
+  "„{name}“ ist größer als 100 MB.": "“{name}” is larger than 100 MB.",
 } satisfies Catalog;

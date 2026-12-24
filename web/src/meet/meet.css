@@ -364,3 +364,10 @@ html .meet .ck-menu :is(button, a) { justify-content: flex-start; text-align: le
 @media (max-width: 720px) {
   .meet-list { padding: 12px; }
 }
+
+/* a video or sound file shared in the meeting chat plays right there */
+.meet-file-media { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.meet-file-media video { width: 100%; max-height: 240px; border-radius: 8px; background: #000; display: block; }
+.meet-file-media audio { width: 100%; }
+.meet-file-media a { display: inline-flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meet-after p:not(.muted) { max-width: 460px; margin-left: auto; margin-right: auto; }

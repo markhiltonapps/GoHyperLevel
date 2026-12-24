@@ -321,6 +321,10 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 .tc-file { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--panel); color: var(--text); text-decoration: none !important; font-size: 13px; max-width: 280px; }
 .tc-file:hover { border-color: var(--brand); }
 .tc-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-media { display: flex; flex-direction: column; gap: 4px; max-width: min(440px, 100%); }
+.tc-media video { width: 100%; max-height: 340px; border-radius: 10px; background: #000; display: block; }
+.tc-media.audio audio { width: min(340px, 100%); }
+.tc-media a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-img { max-width: min(360px, 100%); max-height: 260px; border-radius: 10px; border: 1px solid var(--line); display: block; background: var(--bg); object-fit: contain; }
 .tc-agent { border: 1px solid color-mix(in srgb, #8b5cf6 35%, var(--line)); background: color-mix(in srgb, #8b5cf6 7%, var(--panel)); border-radius: 12px; padding: 8px 12px; }
 .tc-agent.error { border-color: color-mix(in srgb, var(--red) 40%, var(--line)); background: color-mix(in srgb, var(--red) 7%, var(--panel)); }

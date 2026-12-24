@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Module } from '../core/app.js';
+import { rangedFile } from '../core/files.js';
 import { HttpError, bad, clampLimit, notFound, str, type Ctx, type RawResult } from '../core/http.js';
 import { now } from '../core/util.js';
 import { isBot, teamUsers, userById } from '../services/collab-actor.js';
@@ -13,6 +14,7 @@ import { ChatHub } from '../services/teamchat-hub.js';
 import { notifyMessage } from '../services/teamchat-notify.js';
 import {
   LIMITS,
+  MEDIA_TYPES,
   addInvited,
   addMember,
   channelAccess,
@@ -408,9 +410,14 @@ export const teamchatModule: Module = {
     });
 
     // --- files -----------------------------------------------------------------------------------------------------
+    // Videos and sound come as raw bytes (`?name=`, their type in content-type), up to 100 MB – only with a login.
+    const prevRaw = app.services.rawBodyLimit;
+    app.services.rawBodyLimit = (method: string, path: string, req: any, cookies: Record<string, string>): number | undefined =>
+      method === 'POST' && /^\/api\/team-chat\/channels\/[^/]+\/files$/.test(path) && /^(video|audio)\//.test(String(req.headers['content-type'] ?? '')) && (cookies.pghl_session || req.headers.authorization) ? LIMITS.mediaBytes + 1024 : prevRaw?.(method, path, req, cookies);
     router.post('/api/team-chat/channels/:id/files', 'location', (ctx) => {
       const { ch } = loadChannel(app, ctx, ctx.params.id, 'member');
       if (ch.archived_at) throw new HttpError(409, 'Dieser Kanal ist archiviert');
+      if (ctx.rawBuffer) return saveFile(app, ctx, ch, { name: ctx.query.get('name'), raw: ctx.rawBuffer, mime: ctx.req.headers['content-type'] });
       return saveFile(app, ctx, ch, ctx.body ?? {});
     });
     // every file shared in the conversation, newest first (the Files panel, like a Files tab)
@@ -437,6 +444,15 @@ export const teamchatModule: Module = {
       const p = filePath(app, f.file);
       if (!p) throw notFound('Datei nicht gefunden');
       const image = /^image\/(png|jpeg|gif|webp)$/.test(f.mime);
+      // videos and sound play in the chat: inline, streamed, in parts when the player seeks
+      if (MEDIA_TYPES.test(f.mime))
+        return rangedFile(p, ctx.req.headers.range, {
+          'content-type': f.mime,
+          'content-disposition': `${ctx.query.get('download') === '1' ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+          'cache-control': 'private, max-age=3600',
+          'x-content-type-options': 'nosniff',
+          'content-security-policy': "sandbox; default-src 'none'",
+        });
       return {
         __raw: true,
         status: 200,

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { dragFrom, saveNumber, savedNumber } from '../drag';
 import { ArrowLeft, Check, ChevronUp, Circle, Download, FileText, Hand, Link2, Lock, Maximize2, MessageSquare, Mic, MicOff, Minimize2, MonitorUp, MoreHorizontal, Paperclip, PhoneOff, Pin, PinOff, Send, SlidersHorizontal, Smile, Sparkles, Users, Video, VideoOff, X } from 'lucide-react';
 import { api } from '../api';
-import { Copy, Modal, Spinner, act, confirmDialog, navigate, toast, toastError } from '../ui';
+import { BASE, Copy, Modal, Spinner, act, confirmDialog, navigate, toast, toastError } from '../ui';
 import { fmtDateTime, useT } from '../i18n';
 import { Menu } from '../pages/CollabKit';
-import { MAX_FILE_BYTES, MeetClient, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, VIDEO_QUALITIES, type Background, type ChatLine, type ControlAction, type VideoQuality } from './client';
+import { MAX_FILE_BYTES, MAX_MEDIA_BYTES, MeetClient, isMediaFile, REACTIONS, backgroundsSupported, canPickSpeaker, canShareScreen, getLocalMedia, listDevices, savedBackground, VIDEO_QUALITIES, type Background, type ChatLine, type ControlAction, type VideoQuality } from './client';
 import { BackgroundPicker } from './BackgroundPicker';
 import { BUBBLE_MAX, BUBBLE_MIN, type ScreenCam } from './screen-cam';
 import { MeetingRecorder, canRecord, stopOnServer, type RecSource } from './recorder';
@@ -806,13 +806,14 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
   const peerTile = (p: (typeof peers)[number]) => <Tile key={p.id} stream={p.stream} name={p.name} avatar={p.avatar} company={p.company} logo={p.logo} mic={p.mic} cam={p.cam} screen={p.screen} status={p.status} hand={p.hand} host={p.host} guest={p.guest} speaker={client.speaker} floats={floatsOf(p.id)} focused={focusValid === p.id} onPin={() => togglePin(p.id)} small={!!focusValid && focusValid !== p.id} />;
   const share = async (files: FileList | File[] | null) => {
     for (const f of [...(files ?? [])].slice(0, 5)) {
-      if (f.size > MAX_FILE_BYTES) {
-        toast(t('{name} ist größer als 8 MB.', { name: f.name }));
+      const media = isMediaFile(f);
+      if (f.size > (media ? MAX_MEDIA_BYTES : MAX_FILE_BYTES)) {
+        toast(media ? t('{name} ist größer als 100 MB.', { name: f.name }) : t('{name} ist größer als 8 MB.', { name: f.name }));
         continue;
       }
       setUploading((n) => n + 1);
       try {
-        await client.shareFile(f, (path, body) => api.post(path, body));
+        await client.shareFile(f, (path, body) => api.post(path, body), (path, file) => api.upload(path, file));
       } catch (e) {
         toast((e as Error).message);
       } finally {
@@ -933,6 +934,13 @@ function Room({ client, title, onLeave, manage }: { client: MeetClient; title: s
                       <a className="meet-file-img" href={l.file.url} target="_blank" rel="noopener noreferrer">
                         <img src={l.file.url} alt={l.file.name} loading="lazy" />
                       </a>
+                    ) : /^(video|audio)\//.test(l.file.mime) ? (
+                      <div className="meet-file-media">
+                        {l.file.mime.startsWith('video/') ? <video src={l.file.url} controls preload="metadata" playsInline /> : <audio src={l.file.url} controls preload="metadata" />}
+                        <a className="muted small" href={`${l.file.url}?download=1`} download={l.file.name}>
+                          <Download size={12} /> {l.file.name} · {sizeText(l.file.size)}
+                        </a>
+                      </div>
                     ) : (
                       <a className="meet-file" href={`${l.file.url}?download=1`} download={l.file.name}>
                         <FileText size={16} />
@@ -1260,25 +1268,14 @@ export function MeetingRoom({ id }: { id: string }) {
     </button>
   );
   if (state === 'removed') return <Gone text={t('Du wurdest aus der Besprechung entfernt.')}>{header}</Gone>;
-  if (state === 'ended' || info.ended_at)
-    return (
-      <div className="meet-lobby card">
-        <h2>{info.title}</h2>
-        <p className="muted">{t('Diese Besprechung ist beendet.')}</p>
-        {header}
-      </div>
-    );
+  if (state === 'ended' || info.ended_at) return <AfterMeeting id={id} title={info.title} ended back={header} />;
   if (state === 'left' || state === 'lost')
     return (
-      <div className="meet-lobby card">
-        <h2>{state === 'left' ? t('Du hast die Besprechung verlassen.') : t('Die Verbindung ist abgebrochen.')}</h2>
-        <div className="actions" style={{ justifyContent: 'center' }}>
-          <button className="btn" onClick={() => (setState('lobby'), void load())}>
-            {t('Wieder beitreten')}
-          </button>
-          {header}
-        </div>
-      </div>
+      <AfterMeeting id={id} title={state === 'left' ? t('Du hast die Besprechung verlassen.') : t('Die Verbindung ist abgebrochen.')} back={header}>
+        <button className="btn" onClick={() => (setState('lobby'), void load())}>
+          {t('Wieder beitreten')}
+        </button>
+      </AfterMeeting>
     );
   const names = info.people.map((p) => p.name);
   return (
@@ -1298,6 +1295,60 @@ export function MeetingRoom({ id }: { id: string }) {
         <JoinAs />
       </Lobby>
     </>
+  );
+}
+
+type AfterRec = { id: string; status: string; mine: boolean };
+/**
+ * The screen after a meeting (docs/team-chat.md#after-the-meeting). Whoever recorded it goes straight to the recording page,
+ * where the transcript and summary are being written (it replaces this address, so Back does not bounce). Everyone else
+ * gets a thank-you and, when it was recorded, where the notes will be. Left or cut off: the same card with "Join again".
+ */
+function AfterMeeting({ id, title, ended, back, children }: { id: string; title: string; ended?: boolean; back: ReactNode; children?: ReactNode }) {
+  const t = useT('meet');
+  const [recs, setRecs] = useState<AfterRec[] | null>(null);
+  useEffect(() => {
+    let gone = false;
+    api.get<{ recordings: AfterRec[] }>(`/api/team-chat/meetings/${id}/recordings`).then(
+      (r) => {
+        if (gone) return;
+        const mine = ended ? r.recordings.find((x) => x.mine) : undefined;
+        if (mine) {
+          history.replaceState(null, '', `${BASE}/team-chat/recording/${mine.id}?from=meeting`);
+          window.dispatchEvent(new Event('pghl:nav'));
+          return;
+        }
+        setRecs(r.recordings);
+      },
+      () => !gone && setRecs([]),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [id, ended]);
+  if (!recs) return <Spinner />;
+  const rec = recs.find((x) => x.mine) ?? recs[0];
+  return (
+    <div className="meet-lobby card meet-after">
+      {ended ? (
+        <>
+          <h2>{t('Danke fürs Mitmachen!')}</h2>
+          <p className="muted">{t('„{title}“ ist beendet.', { title })}</p>
+        </>
+      ) : (
+        <h2>{title}</h2>
+      )}
+      {rec && <p>{t('Die Besprechung wurde aufgenommen. Video, Transkript und Zusammenfassung erscheinen in ein paar Minuten unter „Aufnahmen“ und im Chat.')}</p>}
+      <div className="actions" style={{ justifyContent: 'center' }}>
+        {children}
+        {rec && (
+          <button className={children ? 'btn secondary' : 'btn'} onClick={() => navigate(`team-chat/recording/${rec.id}?from=meeting`)}>
+            <Video size={14} /> {t('Zur Aufnahme')}
+          </button>
+        )}
+        {back}
+      </div>
+    </div>
   );
 }
 
@@ -1334,9 +1385,9 @@ export function GuestMeeting({ token }: { token: string }) {
   else if (state === 'in' && client) body = <Room client={client} title={info.title} onLeave={() => client.leave()} />;
   else if (info.ended || state === 'ended')
     body = (
-      <div className="meet-lobby card">
-        <h2>{info.title}</h2>
-        <p className="muted">{t('Diese Besprechung ist beendet.')}</p>
+      <div className="meet-lobby card meet-after">
+        <h2>{t('Danke fürs Mitmachen!')}</h2>
+        <p className="muted">{t('„{title}“ ist beendet. Du kannst dieses Fenster jetzt schließen.', { title: info.title })}</p>
       </div>
     );
   else if (state === 'left' || state === 'lost')

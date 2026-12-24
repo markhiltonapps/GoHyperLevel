@@ -62,7 +62,7 @@ The chat then stays in **Chats** with their picture. Only the two of you can rea
 | React | Hover → 😀＋, or click an existing reaction. One reaction per person and emoji. |
 | Pin | *… → Pin* (up to 100 per channel); the pin button in the header lists them. |
 | Edit / delete | *…* → *Edit* (own messages) / *Delete* (own; channel owners and – in public channels – agency admins for others). A deleted message leaves a "deleted" line, its text, files and reactions are gone. |
-| Share files | Paperclip, paste or drop (up to 10 per message, 8 MB each; PNG, JPEG, GIF, WebP, PDF, text/CSV, Office, ZIP – SVG/HTML refused). Images show inline. All files of a conversation: the **Files** tab in its header – see [Files](#files). |
+| Share files | Paperclip, paste or drop (up to 10 per message; documents and pictures up to 8 MB each – PNG, JPEG, GIF, WebP, PDF, text/CSV, Office, ZIP; **videos and sound up to 100 MB** – MP4, MOV, WebM, MP3, M4A, WAV, OGG; SVG/HTML refused). Images show inline, videos and sound play right in the chat. All files of a conversation: the **Files** tab in its header – see [Files](#files). |
 | Search | The field above the channel list: finds messages in every channel and conversation you may read; a hit jumps to the message. |
 | Unread | Bold names and counters (red = you were mentioned); a "New" line marks where you stopped reading. The menu entry shows the total of channels that are not muted. |
 | Mute / loudness | Bell in the header per channel: *All messages*, *Mentions only*, *Muted*. |
@@ -99,13 +99,15 @@ everything else. The agent needs the NeatoOS Agent to be switched on for the sub
 <a id="files"></a>
 ## Files shared in the chat
 
-Share documents, photos, PDFs and spreadsheets with your team right in the conversation, and find a file someone sent you again later in one list – like a shared folder for each channel or direct message.
+Share documents, photos, videos, voice or sound files, PDFs and spreadsheets with your team right in the conversation, and find a file someone sent you again later in one list – like a shared folder for each channel or direct message.
 
 **Share a file:**
 
 1. Open the conversation in **Team chat** (on a phone: **More** → **Team chat** → the channel or person).
 2. Tap the **paperclip** under the message box and pick the file – or drag it into the chat, or paste a screenshot.
-3. Add a few words if you like and send. Up to 10 files per message, 8 MB each.
+3. Add a few words if you like and send. Up to 10 files per message.
+
+**Which files, how big:** pictures (PNG, JPG, GIF, WebP), PDF, Word, Excel, PowerPoint, text/CSV and ZIP up to **8 MB** each; **videos** (MP4, MOV, WebM) and **sound** (MP3, M4A, WAV, OGG) up to **100 MB** each. A video or sound file plays right in the chat (with a download link under it); you can skip ahead without downloading the whole file. Web pages and SVG drawings are refused because they could carry code. For a longer video, share a link to it instead (or trim it first).
 
 **Find shared files:**
 
@@ -190,9 +192,9 @@ The buttons along the bottom of the meeting (on a phone they wrap into two rows)
 
 1. Tap the speech bubble (**Chat**) in the bottom bar.
 2. Tap the paper clip next to the message box (or drag files onto the chat on a computer; or **⋯ (More) → Share a file …**).
-3. Pick the file – pictures, PDF, Word, Excel, PowerPoint, text/CSV or ZIP, up to 8 MB each.
+3. Pick the file – pictures, PDF, Word, Excel, PowerPoint, text/CSV or ZIP up to 8 MB each, or a **video (MP4, MOV, WebM) or sound file (MP3, M4A, WAV, OGG) up to 100 MB**.
 
-Everyone in the meeting – guests included – sees it in the chat right away and can open or download it. The file is also saved in the conversation the meeting belongs to, so after the meeting your team finds it under **Files** at the top of the chat ([Files shared in the chat](#files)). Chat messages in the meeting are not saved; shared files are.
+Everyone in the meeting – guests included – sees it in the chat right away and can open or download it; a video or sound file plays right in the meeting chat. (To show a video to everyone at the same moment, play it on your computer and use **Share screen** instead.) The file is also saved in the conversation the meeting belongs to, so after the meeting your team finds it under **Files** at the top of the chat ([Files shared in the chat](#files)). Chat messages in the meeting are not saved; shared files are.
 
 **Show one person large (pin, spotlight):** double-click their picture or tap the pin in its corner. The others move to a row of small pictures below. Tap the pin again, or **⋯ → Show everyone the same size**, to go back. While someone shares their screen, the screen is shown large automatically.
 
@@ -337,7 +339,7 @@ A host can **record** a video call. Afterwards the team gets the **video**, a **
 3. Pick the **Meeting type** (sales call, job interview, internal team meeting … – see [Meeting types](#meeting-types)) and tap **Record**. The type you picked last is already selected. A red **REC** sign with the running time appears at the top for everyone, and everyone sees *"… is now recording the meeting"*.
 4. To stop: **⋯ (More)** → **Stop recording**. Leaving the meeting or **End for everyone** stops it too.
 
-**Afterwards:** a message *"Recording: …"* appears in the chat right away; after a few minutes it turns into the **meeting notes** (summary, decisions, action items). Tap **Recording & transcript** under it – or open it later from the [Meetings tab](#meetings-tab) – to open the recording page:
+**Afterwards:** a message *"Recording: …"* appears in the chat right away; after a few minutes it turns into the **meeting notes** (summary, decisions, action items). Whoever recorded is taken straight to the recording page when the meeting ends ([After the meeting](#after-the-meeting)); everyone else can tap **Recording & transcript** under the message – or open it later from the [Recordings tab](#recordings-tab). The recording page:
 
 - **Watch** the video in the browser, or **Download video**.
 - Read the **transcript**; tap a time mark (e.g. *12:30*) to jump there in the video.
@@ -354,27 +356,37 @@ A host can **record** a video call. Afterwards the team gets the **video**, a **
 - Recording works in Chrome, Edge, Firefox and Safari on a computer. On a phone you can join recorded meetings and read the notes; starting a recording works best from a computer.
 - Ask before you record: in many places everyone in a call has to agree to being recorded.
 
+<a id="after-the-meeting"></a>
+## After the meeting ends: the recording opens for you, a thank-you for everyone else
+
+What happens after a meeting ends (or after you leave it) depends on whether you recorded it:
+
+- **You recorded the meeting:** when the meeting ends (or you leave it), you land on the **recording page** right away. It shows *"The recording is still running or being saved …"* and then *processing*: the transcript and the AI summary are written there while you wait – a few minutes for a long meeting. You do not have to go back to the chat. **Back** takes you to the conversation.
+- **Everyone else** (team members and guests) sees **"Thanks for joining!"** with the meeting's title. If the meeting was recorded, it says so and offers **Open recording** – the video, transcript and summary are ready there (and in the chat) a few minutes later. Guests can simply close the window.
+- **You left early, the meeting goes on:** the same thank-you screen, with **Rejoin** to go back in.
+
+<a id="recordings-tab"></a>
 <a id="meetings-tab"></a>
-## Meetings tab: watch past meetings again, read the transcript and the summary
+## Recordings tab: watch past recorded meetings again, read the transcript and the summary
 
-All your past meetings are in one list – a meeting history, like a library of your recorded calls. Open one to **watch the recording again**, **read the transcript** and **read the summary**.
+All your **recorded meetings** are in one list – like a library of your recorded calls. Open one to **watch the recording again**, **read the transcript** and **read the summary**. Only meetings that were recorded are listed (one card per recording); ordinary chats and calls that were not recorded stay in Chats.
 
-**Where:** **Team chat** → **Meetings** at the very top of the list on the left (above Chats and Channels). On a phone: bottom bar → **More** → **Team chat** → **Meetings**. Direct link: `/app/team-chat/meetings`.
+**Where:** **Team chat** → **Recordings** at the very top of the list on the left (above Chats and Channels). On a phone: bottom bar → **More** → **Team chat** → **Recordings**. Direct link: `/app/team-chat/recordings`. (It used to be called *Meetings*; the old link still works.)
 
 **Step by step:**
 
-1. Open **Team chat** and tap **Meetings** (top left).
-2. You see your past meetings, newest first: title, date and time, length, the conversation it belongs to and who started it. Recorded meetings show their **type** (e.g. *Sales call*) and the first lines of the summary.
-3. Tap a recorded meeting to open its recording page: video, summary (with the type's own sections), decisions, action items and the transcript with time marks. **Back to meetings** takes you back to the list.
-4. A meeting that was not recorded opens its conversation in the chat.
+1. Open **Team chat** and tap **Recordings** (top left).
+2. You see your recordings, newest first: title, date and time, length, the conversation it belongs to and who recorded it, the meeting **type** (e.g. *Sales call*) and the first lines of the summary. A recording that is still being processed says so.
+3. Tap one to open its recording page: video, summary (with the type's own sections), decisions, action items and the transcript with time marks. **Back to recordings** takes you back to the list.
 
-**Find a meeting:**
+**Find a recording:**
 
-- **Search** finds words in meeting titles **and inside transcripts and summaries** – e.g. type *pricing* to find every call where pricing came up.
+- **Search** finds words in titles **and inside transcripts and summaries** – e.g. type *pricing* to find every call where pricing came up.
 - **All types** filters by meeting type, e.g. only **Sales call** or **Job interview**.
-- **Recorded only** hides meetings that were not recorded.
 
-You see the meetings of every conversation you can read: public and private channels you are in, and your direct messages. A meeting in a private channel or a direct message stays private to its members.
+No recordings yet? Record a meeting: in the meeting **⋯ (More) → Record** ([Record a meeting](#recording)).
+
+You see the recordings of every conversation you can read: public and private channels you are in, and your direct messages. A meeting in a private channel or a direct message stays private to its members.
 
 <a id="meeting-types"></a>
 ## Meeting types: the right summary for a sales call, job interview or team meeting
@@ -400,11 +412,14 @@ The AI summary can be written for the **kind of meeting** it was. Besides the su
 
 **Change it afterwards (rewrite the summary):**
 
-1. Open the recording (Team chat → **Meetings** → the meeting, or **Recording & transcript** under the notes in the chat).
+1. Open the recording (Team chat → **Recordings** → the recording, or **Recording & transcript** under the notes in the chat).
 2. Under **Meeting type**, pick another type – the line next to it says what that summary looks at.
 3. Tap **Rewrite summary**. The transcript stays as it is; only the summary is written again (it takes a few seconds to a minute). The notes message in the chat is updated too.
 
-Rewriting can be done by whoever recorded the meeting, the channel's owner or an admin, and needs the AI assistant (**Settings → AI providers**). If a recording has a transcript but no summary yet (the AI assistant was not set up), the same place offers **Write summary**. Sections the conversation said nothing about are left out, and nothing is made up: everything comes from the transcript.
+Rewriting can be done by whoever recorded the meeting, the channel's owner or an admin, and needs the AI assistant (**Settings → AI providers**). If a recording has a transcript but no summary yet, the same place offers **Write summary**. Sections the conversation said nothing about are left out, and nothing is made up: everything comes from the transcript. A very short meeting gets a short summary.
+
+<a id="summary-failed"></a>
+**"The summary could not be written: …"** – the transcript is saved, only the AI summary failed. The message names the reason the AI service gave (for example a timeout, a used-up quota or a wrong key). Tap **Write summary** to try again; the app already tries twice by itself. If it keeps failing, check the AI assistant's connection in **Settings → AI providers** – the AI usage log there shows each attempt. *"The AI assistant is not set up"* means there is no AI connection for summaries at all.
 
 ## Schedule a meeting
 

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { Module } from '../core/app.js';
-import { contentMatches } from '../core/files.js';
+import { contentMatches, rangedFile } from '../core/files.js';
 import { avatarOf, avatarResponse, companyLogoOf, companyOf } from './profile.js';
 import { HttpError, bad, notFound, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
@@ -14,7 +14,7 @@ import { findSiteLogo, siteUrl } from '../services/site-logo.js';
 import { parseRange } from '../services/webinar-video.js';
 import { deliverEmail } from '../services/messaging.js';
 import { agendaLines, meetingMail } from '../services/meeting-mail.js';
-import { filePath, loadChannel, messageOut, postMessage, publish, saveFile, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
+import { LIMITS, MEDIA_TYPES, filePath, loadChannel, messageOut, postMessage, publish, saveFile, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
 import { notifyMessage } from '../services/teamchat-notify.js';
 import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js';
 
@@ -720,8 +720,17 @@ export const teamchatMeetModule: Module = {
     // The person proves they are in the room with their room key; the file is saved in the conversation (it stays in its
     // Files, team members find it later) and gets a link that works for everyone in the room while the meeting runs.
     app.services.bodyLimits = [...(app.services.bodyLimits ?? []), { match: (method: string, path: string) => method === 'POST' && path === '/api/public/meet/files', bytes: 12 * 1024 * 1024 }];
+    // A video or sound file comes as raw bytes (?key=&name=, its type in content-type), up to 100 MB – read only for
+    // someone who is in a meeting right now (their room key), so nobody else can make the server take 100 MB.
+    const prevRaw = app.services.rawBodyLimit;
+    app.services.rawBodyLimit = (method: string, path: string, req: any, cookies: Record<string, string>): number | undefined => {
+      if (method !== 'POST' || path !== '/api/public/meet/files' || !/^(video|audio)\//.test(String(req.headers['content-type'] ?? ''))) return prevRaw?.(method, path, req, cookies);
+      const key = new URL(String(req.url ?? ''), 'http://x').searchParams.get('key') ?? '';
+      const where = keys.get(key);
+      return where && rooms.get(where.meeting)?.peers.has(where.peer) ? LIMITS.mediaBytes + 1024 : undefined;
+    };
     router.post('/api/public/meet/files', 'public', (ctx) => {
-      const where = keys.get(String(ctx.body?.key ?? ''));
+      const where = keys.get(String(ctx.body?.key ?? ctx.query.get('key') ?? ''));
       const room = where && rooms.get(where.meeting);
       const me = room?.peers.get(where!.peer);
       const m = where && getMeeting(where.meeting);
@@ -729,7 +738,7 @@ export const teamchatMeetModule: Module = {
       if (me.files >= FILES_PER_PERSON) throw new HttpError(429, 'Höchstens 20 Dateien pro Person und Besprechung.');
       const ch = db.get<ChannelRow>('SELECT * FROM teamchat_channels WHERE id = ?', m.channel_id);
       if (!ch || ch.archived_at) throw new HttpError(409, 'Dieser Kanal ist archiviert');
-      const f = saveFile(app, ctx, ch, { name: ctx.body?.name, data: ctx.body?.data });
+      const f = ctx.rawBuffer ? saveFile(app, ctx, ch, { name: ctx.query.get('name'), raw: ctx.rawBuffer, mime: ctx.req.headers['content-type'] }) : saveFile(app, ctx, ch, { name: ctx.body?.name, data: ctx.body?.data });
       me.files++;
       const lang = contentLang(app, m.location_id);
       const posted = postMessage(app, ctx, ch, { body: '', fileIds: [f.id], as: { id: me.userId, name: me.guest ? `${me.name} (${GUEST_WORD[lang] ?? GUEST_WORD.en})` : me.name }, kind: 'user', quiet: true, meta: { meeting_file: m.id } });
@@ -749,6 +758,14 @@ export const teamchatMeetModule: Module = {
       const p = f && filePath(app, f.file);
       if (!f || !p) throw notFound('Datei nicht gefunden – nach der Besprechung liegt sie im Chat unter Dateien.');
       const image = /^image\/(png|jpeg|gif|webp)$/.test(f.mime);
+      if (MEDIA_TYPES.test(f.mime))
+        return rangedFile(p, ctx.req.headers.range, {
+          'content-type': f.mime,
+          'content-disposition': `${ctx.query.get('download') === '1' ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+          'cache-control': 'private, max-age=3600',
+          'x-content-type-options': 'nosniff',
+          'content-security-policy': "sandbox; default-src 'none'",
+        });
       return {
         __raw: true,
         status: 200,

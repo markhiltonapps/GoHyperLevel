@@ -145,13 +145,24 @@ describe('meeting host controls', () => {
     const res = await fetch(`${t.base}${line.file.url}`);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-security-policy')).toContain('sandbox');
+    // a video goes up as raw bytes – only with a key of someone in the room – and plays in parts
+    const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(2000, 3)]);
+    const raw = (k: string) => fetch(`${t.base}/api/public/meet/files?key=${k}&name=${encodeURIComponent('demo.mp4')}`, { method: 'POST', body: new Uint8Array(mp4), headers: { 'x-pghl': '1', 'content-type': 'video/mp4' } });
+    expect((await raw('nope')).status).toBe(403); // a stranger: refused (and a big file of theirs is not even read)
+    expect((await raw(key)).status).toBe(200);
+    await waitFor(() => h.has('chat', (m) => m.file?.mime === 'video/mp4'));
+    const vid = h.got.find((m) => m.type === 'chat' && m.file?.mime === 'video/mp4').file;
+    const seek = await fetch(`${t.base}${vid.url}`, { headers: { range: 'bytes=4-11' } });
+    expect(seek.status).toBe(206);
+    expect(seek.headers.get('content-disposition')).toMatch(/^inline/);
+    expect(Buffer.from(await seek.arrayBuffer()).toString('latin1')).toBe('ftypmp42');
     // in the conversation's Files, from the guest (marked as guest in the sub-account's language)
     const files = (await t.api.get(`/api/team-chat/channels/${ch.id}/files`)).data.files;
-    expect(files[0]).toMatchObject({ name: 'plan.png', by: expect.stringMatching(/^Peggy \((guest|Gast)\)$/) });
+    expect(files.find((f: any) => f.name === 'plan.png')).toMatchObject({ name: 'plan.png', by: expect.stringMatching(/^Peggy \((guest|Gast)\)$/) });
     // after the meeting the room link is gone; the file stays in the conversation
     await t.api.post(`/api/team-chat/meetings/${meeting.id}/end`, {});
     await h.closed;
     expect((await fetch(`${t.base}${line.file.url}`)).status).toBe(404);
-    expect((await t.api.get(`/api/team-chat/channels/${ch.id}/files`)).data.files).toHaveLength(1);
+    expect((await t.api.get(`/api/team-chat/channels/${ch.id}/files`)).data.files).toHaveLength(2);
   });
 });
