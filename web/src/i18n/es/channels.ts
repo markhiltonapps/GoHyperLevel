@@ -497,4 +497,6 @@ export default {
   'Datei nicht mehr verfügbar': 'Archivo ya no disponible',
   'bzw.': 'o',
   'verbunden': 'conectado',
+  "eingerichtet": "configurado",
+  "info@deine-domain.de": "info@tu-dominio.com",
 } satisfies Catalog;

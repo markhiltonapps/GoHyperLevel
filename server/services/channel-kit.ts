@@ -464,6 +464,12 @@ export async function serveMedia(fetcher: FetchLike, url: string, opts: { allowH
   };
 }
 
+/** Translates German texts the server shows on a settings screen into the web app's language (x-pghl-lang). */
+export function screenText(ctx: { req: { headers: Record<string, unknown> } }): (de: string) => string {
+  const lang = String(ctx.req.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
+  return lang === 'en' ? errorText : lang === 'es' ? errorTextEs : (s: string) => s;
+}
+
 type ProviderField = { key: string; label: string; hint?: string; optional?: boolean; options?: [string, string][]; pattern?: RegExp };
 
 /**
@@ -471,8 +477,7 @@ type ProviderField = { key: string; label: string; hint?: string; optional?: boo
  * same dictionaries as the error texts: server/i18n/errors-en.ts, errors-es.ts). The patterns stay on the server.
  */
 export function providerForm(ctx: { req: { headers: Record<string, unknown> } }, spec: { secrets: ProviderField[]; config: ProviderField[]; signed: string }) {
-  const lang = String(ctx.req.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
-  const tr = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : (s: string) => s;
+  const tr = screenText(ctx);
   const field = ({ pattern: _p, ...f }: ProviderField) => ({ ...f, label: tr(f.label), ...(f.hint ? { hint: tr(f.hint) } : {}), ...(f.options ? { options: f.options.map(([v, l]) => [v, tr(l)] as [string, string]) } : {}) });
   return { fields: { secrets: spec.secrets.map(field), config: spec.config.map(field) }, signed: tr(spec.signed) };
 }

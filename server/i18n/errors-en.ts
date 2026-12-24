@@ -5015,6 +5015,16 @@ export const ERRORS_EN: Record<string, string> = {
   "Signiertes JWT (HS256 mit dem Signature Secret, payload_hash), wenn eingetragen": "Signed JWT (HS256 with the signature secret, payload_hash), when entered",
   "Svix-Signatur (svix-id, svix-timestamp, svix-signature)": "Svix signature (svix-id, svix-timestamp, svix-signature)",
   "X-Plivo-Signature-V2 (HMAC mit dem Auth Token) – immer geprüft": "X-Plivo-Signature-V2 (HMAC with the auth token) – always checked",
+  "Domains": "Domains",
+  "Domain": "Domain",
+  "bestätigt": "verified",
+  "Verbunden – noch keine Domain bestätigt": "Connected – no verified domain yet",
+  "Server": "Server",
+  "max. {v0} pro Tag": "max. {v0} per day",
+  "Produktion": "Production",
+  "Sandbox – nur an bestätigte Adressen": "Sandbox – only to verified addresses",
+  "Konto": "Account",
+  "aktiv": "active",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

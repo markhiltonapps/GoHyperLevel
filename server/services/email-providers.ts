@@ -216,29 +216,29 @@ export async function sendMail(p: MailProvider, c: MailCreds, m: Outgoing, fetch
 }
 
 /** A harmless read call that proves the credentials work; returns one line for the settings screen. */
-export async function testMail(p: MailProvider, c: MailCreds, fetcher: FetchLike): Promise<string> {
+export async function testMail(p: MailProvider, c: MailCreds, fetcher: FetchLike, tr: (de: string) => string = (s) => s): Promise<string> {
   switch (p) {
     case 'resend': {
       const j = await readJson(await fetcher('https://api.resend.com/domains', { headers: { authorization: `Bearer ${c.secrets.api_key}` }, signal: T() }), 'Resend');
       const list: any[] = Array.isArray(j.data) ? j.data : [];
-      return list.length ? `Domains: ${list.slice(0, 5).map((d) => `${d.name} (${d.status === 'verified' ? 'bestätigt' : d.status})`).join(', ')}` : 'Verbunden – noch keine Domain bestätigt';
+      return list.length ? `${tr('Domains')}: ${list.slice(0, 5).map((d) => `${d.name} (${d.status === 'verified' ? tr('bestätigt') : d.status})`).join(', ')}` : tr('Verbunden – noch keine Domain bestätigt');
     }
     case 'postmark': {
       const j = await readJson(await fetcher('https://api.postmarkapp.com/server', { headers: { accept: 'application/json', 'x-postmark-server-token': c.secrets.server_token }, signal: T() }), 'Postmark', (x) => x?.Message);
-      return `Server „${j.Name ?? '?'}“`;
+      return `${tr('Server')} „${j.Name ?? '?'}“`;
     }
     case 'ses': {
       const j = await ses(fetcher, c, 'GET', '/v2/email/account');
-      const quota = j.SendQuota?.Max24HourSend ? ` · max. ${j.SendQuota.Max24HourSend} pro Tag` : '';
-      return `SES ${c.config.region}: ${j.ProductionAccessEnabled ? 'Produktion' : 'Sandbox – nur an bestätigte Adressen'}${quota}`;
+      const quota = j.SendQuota?.Max24HourSend ? ` · ${tr('max. {v0} pro Tag').replace('{v0}', String(j.SendQuota.Max24HourSend))}` : '';
+      return `SES ${c.config.region}: ${j.ProductionAccessEnabled ? tr('Produktion') : tr('Sandbox – nur an bestätigte Adressen')}${quota}`;
     }
     case 'brevo': {
       const j = await readJson(await fetcher('https://api.brevo.com/v3/account', { headers: { accept: 'application/json', 'api-key': c.secrets.api_key }, signal: T() }), 'Brevo');
-      return `Konto ${j.email ?? ''}${j.companyName ? ` (${j.companyName})` : ''}`.trim();
+      return `${tr('Konto')} ${j.email ?? ''}${j.companyName ? ` (${j.companyName})` : ''}`.trim();
     }
     case 'mailgun': {
       const j = await readJson(await fetcher(`https://${mailgunHost(c)}/v3/domains/${encodeURIComponent(c.config.domain)}`, { headers: { authorization: `Basic ${Buffer.from(`api:${c.secrets.api_key}`).toString('base64')}` }, signal: T() }), 'Mailgun');
-      return `Domain ${j.domain?.name ?? c.config.domain} (${j.domain?.state === 'active' ? 'aktiv' : (j.domain?.state ?? '?')})`;
+      return `${tr('Domain')} ${j.domain?.name ?? c.config.domain} (${j.domain?.state === 'active' ? tr('aktiv') : (j.domain?.state ?? '?')})`;
     }
   }
 }

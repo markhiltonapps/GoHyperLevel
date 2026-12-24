@@ -125,6 +125,8 @@ describe('email providers: settings, sending, delivery reports, inbound', () => 
     const s = await settings();
     expect(s.active).toBe('resend');
     expect((await t.api.post('/api/settings/channels/mail/resend/test')).data.info).toContain('example.com (bestätigt)');
+    expect((await t.api.post('/api/settings/channels/mail/resend/test', {}, { 'x-pghl-lang': 'en' })).data.info).toBe('Domains: example.com (verified)');
+    expect((await t.api.post('/api/settings/channels/mail/resend/test', {}, { 'x-pghl-lang': 'es' })).data.info).toBe('Dominios: example.com (verificado)');
     expect((await t.api.put('/api/settings/channels/mail/unknown', {})).status).toBe(404);
   });
 

@@ -4975,6 +4975,16 @@ export const ERRORS_ES: Record<string, string> = {
   "Signiertes JWT (HS256 mit dem Signature Secret, payload_hash), wenn eingetragen": "JWT firmado (HS256 con el signature secret, payload_hash), si está indicado",
   "Svix-Signatur (svix-id, svix-timestamp, svix-signature)": "Firma Svix (svix-id, svix-timestamp, svix-signature)",
   "X-Plivo-Signature-V2 (HMAC mit dem Auth Token) – immer geprüft": "X-Plivo-Signature-V2 (HMAC con el auth token): siempre se comprueba",
+  "Domains": "Dominios",
+  "Domain": "Dominio",
+  "bestätigt": "verificado",
+  "Verbunden – noch keine Domain bestätigt": "Conectado: aún no hay ningún dominio verificado",
+  "Server": "Servidor",
+  "max. {v0} pro Tag": "máx. {v0} al día",
+  "Produktion": "Producción",
+  "Sandbox – nur an bestätigte Adressen": "Sandbox: solo a direcciones verificadas",
+  "Konto": "Cuenta",
+  "aktiv": "activo",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

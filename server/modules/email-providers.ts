@@ -1,6 +1,6 @@
 import type { App, LocationRow, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
-import { applyDelivery, channelFetch, deleteAccount, firstSeen, forgetSeen, getAccount, header, noteError, noteWebhook, safeEqual, saveAccount, secretsSet, providerForm, type ChannelAccount } from '../services/channel-kit.js';
+import { applyDelivery, channelFetch, deleteAccount, firstSeen, forgetSeen, getAccount, header, noteError, noteWebhook, safeEqual, saveAccount, secretsSet, providerForm, screenText, type ChannelAccount } from '../services/channel-kit.js';
 import { MAIL_PROVIDERS, isMailProvider, parseBrevo, parseMailgun, parseMultipart, parsePostmark, parseResend, parseSesMessage, sendMail, testMail, verifyMailgun, verifySns, verifySvix, isSnsHost, type MailProvider, type MailWebhook } from '../services/email-providers.js';
 import { receiveMessage, type OutMail } from '../services/messaging.js';
 
@@ -120,7 +120,7 @@ export const emailProvidersModule: Module = {
       const a = getAccount(app, ctx.locationId, chan(p));
       if (!mailConfigured(p, a)) throw bad(`${MAIL_PROVIDERS[p].label} ist noch nicht vollständig eingerichtet`);
       try {
-        const info = await testMail(p, mailCreds(a), fetcher());
+        const info = await testMail(p, mailCreds(a), fetcher(), screenText(ctx));
         noteError(app, ctx.locationId, chan(p), null);
         return { ok: true, info };
       } catch (e) {

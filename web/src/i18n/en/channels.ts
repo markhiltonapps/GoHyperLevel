@@ -497,4 +497,6 @@ export default {
   'Datei nicht mehr verfügbar': 'File no longer available',
   'bzw.': 'or',
   'verbunden': 'connected',
+  "eingerichtet": "set up",
+  "info@deine-domain.de": "info@your-domain.com",
 } satisfies Catalog;
