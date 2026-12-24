@@ -37,6 +37,7 @@ describe('app help ranking', () => {
     ['how do I add an agenda to a meeting invite and preview the email', 'team-chat', 'Schedule a meeting'],
     ['where can I search all the guides of the app', 'help-center', undefined],
     ['open the help center', 'help-center', undefined],
+    ['is there a guided tour that shows me how to schedule a video meeting', 'team-chat', undefined],
     ['how do I switch my microphone or headset in a meeting', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['can I use a video or animated gif as my meeting background', 'team-chat', 'Moving background: a video (MP4) or animated GIF behind you'],
     ['how do I change the video quality in a meeting', 'team-chat', 'Change the video quality in a meeting: sharper (HD, Full HD) or smoother video'],

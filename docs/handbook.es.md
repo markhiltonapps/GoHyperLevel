@@ -441,7 +441,8 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 - **Objetos personalizados y asociaciones** (14 pasos, unos 7 min.) – Tus propios tipos de registro, como vehículos o contratos: constructor de objetos, registros y asociaciones con etiquetas.
 - **Propiedades y grupos** (12 pasos, unos 5 min.) – Campos personalizados para contactos, empresas, oportunidades y objetos propios, en grupos, con tipo y texto de ayuda, y las etiquetas para las asociaciones.
 - **Wiki: guardar el conocimiento del equipo** (12 pasos, unos 7 min.) – Páginas en espacios y niveles, con tarjetas en vivo del CRM, listas de tareas, comentarios, historial y enlace para compartir.
-- **Chat de equipo: coordinarse rápido** (9 pasos, unos 6 min.) – Canales, mensajes directos e hilos, con tarjetas del CRM, comandos como /aufgabe y el agente de IA.
+- **Chat de equipo: coordinarse rápido** (11 pasos, unos 6 min.) – Canales, mensajes directos e hilos, con tarjetas del CRM, comandos como /aufgabe y el agente de IA.
+- **Chat del equipo: videollamadas y reuniones** (10 pasos, unos 5 min.) – Empieza una videollamada al momento o programa una reunión con agenda, con una invitación por correo diseñada, vista previa y archivo de calendario.
 - **Living Boards: tu espacio de trabajo como tú quieras** (12 pasos, unos 7 min.) – Arma tu propia página de inicio con bloques, arrastrando o diciéndole al tablero qué quieres ver, con historial y deshacer.
 - **Secuencias: contactar con clientes nuevos en varios pasos** (11 pasos, unos 7 min.) – Desde tu propio buzón: correos, tareas y llamadas con tiempos de espera, y se detiene en cuanto alguien responde.
 - **Cuotas, duplicados y acceso** (10 pasos, unos 8 min.) – Objetivos y clasificación para el equipo, fusión limpia de contactos duplicados y control de quién ve qué registros.

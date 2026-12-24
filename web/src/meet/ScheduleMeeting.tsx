@@ -100,9 +100,9 @@ export function ScheduleMeeting({ channelId, onClose, onDone }: { channelId: str
       ) : (
       <div className="meet-schedule">
         <Field label={t('Titel')}>
-          <Input value={title} onChange={setTitle} maxLength={80} placeholder={t('Besprechung')} />
+          <Input value={title} onChange={setTitle} maxLength={80} placeholder={t('Besprechung')} data-tour="meet-schedule-title" />
         </Field>
-        <div className="meet-schedule-row">
+        <div className="meet-schedule-row" data-tour="meet-schedule-when">
           <Field label={t('Tag')}>
             <Input type="date" value={day} min={localDay(new Date())} onChange={setDay} />
           </Field>
@@ -126,7 +126,7 @@ export function ScheduleMeeting({ channelId, onClose, onDone }: { channelId: str
         </div>
         <Field label={t('Gäste per E-Mail einladen (optional)')} hint={t('Kunden oder Partner ohne Login: Sie bekommen den Link zum Beitreten und eine Kalenderdatei. Mehrere Adressen mit Komma trennen.')}>
           {/* i18n-ignore – sample addresses */}
-          <Textarea value={invite} onChange={setInvite} rows={2} placeholder="dana@example.com, sam@example.com" />
+          <Textarea value={invite} onChange={setInvite} rows={2} placeholder="dana@example.com, sam@example.com" data-tour="meet-schedule-guests" />
         </Field>
         <Field label={t('Agenda (optional)')} hint={t('Ein Punkt pro Zeile – steht in der Einladung, im Chat und im Kalendereintrag.')}>
           <Textarea value={agenda} onChange={setAgenda} rows={4} placeholder={t('Begrüßung und Ziele\nStand des Projekts\nNächste Schritte')} data-tour="meet-schedule-agenda" />

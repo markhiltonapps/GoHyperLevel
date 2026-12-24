@@ -124,6 +124,8 @@ export interface MenuItem {
   label: string;
   /** a short second line under the label; the menu then shows the icon in a tile */
   hint?: string;
+  /** `data-tour` key of the entry, for guided tours */
+  tour?: string;
   icon?: ReactNode;
   onClick?: () => void;
   href?: string;
@@ -160,7 +162,7 @@ export function Menu({ trigger, items, up, left, title, className = 'btn seconda
         {trigger}
       </button>
       {open && (
-        <div className={`ck-menu${up ? ' up' : ''}${left ? ' left' : ''}${shown.some((i) => i.hint) ? ' rich' : ''}`} role="menu">
+        <div className={`ck-menu${up ? ' up' : ''}${left ? ' left' : ''}${shown.some((i) => i.hint) ? ' rich' : ''}`} role="menu" data-tour={tour ? `${tour}-menu` : undefined}>
           {shown.map((i, n) =>
             i.sep ? (
               <hr key={n} />
@@ -174,6 +176,7 @@ export function Menu({ trigger, items, up, left, title, className = 'btn seconda
                 type="button"
                 role="menuitem"
                 className={i.danger ? 'danger' : ''}
+                data-tour={i.tour}
                 onClick={() => {
                   setOpen(false);
                   i.onClick?.();

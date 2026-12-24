@@ -118,6 +118,8 @@ Only people who can read the conversation see its files. Deleting a message also
 
 Video meetings (a video call or video conference, like Zoom or Teams, built in) happen inside Team chat. Everyone's picture is shown in the classic 4:3 shape, side by side, sized to fill the screen; while someone shares their screen, the pictures switch to widescreen so text stays readable.
 
+**Show me in the app (guided tour):** open Team chat, click **?** at the top right and choose **Team chat: video calls and meetings**. The tour points at the **Meeting** button, opens **Schedule for later** with you and walks through title, time, guests, agenda and the email preview (you can stop with **Cancel**, nothing is sent). It is also in the Academy. The tour **Team chat: quick coordination** shows channels, messages, files and commands.
+
 **Start one, step by step:**
 
 1. Open **Team chat** (on a phone: **More** in the bottom bar → **Team chat**).

@@ -30,6 +30,8 @@ function uiTargets() {
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/(?:data-tour|\btour)=["']([\w-]+)["']/g)) literal.add(m[1]);
+    // menu entries name their key as an object property (`{ label, tour: 'chat-meet-schedule' }`, CollabKit Menu)
+    for (const m of src.matchAll(/\btour: '([\w-]+)'/g)) literal.add(m[1]);
     for (const m of src.matchAll(/(?:data-tour|\btour)=\{([^}]*)\}/g)) {
       for (const q of m[1].matchAll(/'([\w-]+)'/g)) literal.add(q[1]);
       for (const t of m[1].matchAll(/`([\w-]+)\$\{/g)) prefixes.push({ prefix: t[1], file: f, src });

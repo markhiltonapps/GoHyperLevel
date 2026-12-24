@@ -441,7 +441,8 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Eigene Objekte & Verknüpfungen** (14 Schritte, ca. 7 Min.) – Eigene Datensatz-Typen wie Fahrzeuge oder Verträge: Objekt-Builder, Datensätze und Verknüpfungen mit Labels.
 - **Eigenschaften & Gruppen** (12 Schritte, ca. 5 Min.) – Eigene Felder für Kontakte, Firmen, Deals und eigene Objekte – in Gruppen, mit Typ und Hilfetext – und die Labels für Verknüpfungen.
 - **Wiki: Wissen im Team festhalten** (12 Schritte, ca. 7 Min.) – Seiten in Bereichen und Ebenen, mit Live-Karten aus dem CRM, Checklisten, Kommentaren, Verlauf und Freigabe-Link.
-- **Team-Chat: schnell abstimmen** (9 Schritte, ca. 6 Min.) – Kanäle, Direktnachrichten und Threads – mit Karten aus dem CRM, Befehlen wie /aufgabe und dem KI-Agenten.
+- **Team-Chat: schnell abstimmen** (11 Schritte, ca. 6 Min.) – Kanäle, Direktnachrichten und Threads – mit Karten aus dem CRM, Befehlen wie /aufgabe und dem KI-Agenten.
+- **Team-Chat: Videoanrufe und Meetings** (10 Schritte, ca. 5 Min.) – Einen Videoanruf sofort starten oder ein Meeting mit Agenda planen – mit gestalteter E-Mail-Einladung, Vorschau und Kalenderdatei.
 - **Living Boards: dein Arbeitsplatz, wie du ihn willst** (12 Schritte, ca. 7 Min.) – Setze dir aus Bausteinen eine eigene Startseite zusammen – per Ziehen oder indem du dem Board sagst, was du sehen willst – mit Verlauf und Rückgängig.
 - **Sequenzen: Neukunden in mehreren Schritten ansprechen** (11 Schritte, ca. 7 Min.) – Aus dem eigenen Postfach: E-Mails, Aufgaben und Anrufe mit Wartezeiten – und Schluss, sobald jemand antwortet.
 - **Quoten, Dubletten und Zugriff** (10 Schritte, ca. 8 Min.) – Ziele und Rangliste fürs Team, doppelte Kontakte sauber zusammenführen und festlegen, wer welche Datensätze sieht.

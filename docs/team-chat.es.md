@@ -125,6 +125,8 @@ Solo quienes pueden leer la conversación ven sus archivos. Al eliminar un mensa
 
 Las reuniones por vídeo (videollamada o videoconferencia, como Zoom o Teams, integradas) se hacen dentro del chat del equipo. La imagen de cada persona se muestra en el formato clásico 4:3, una junto a otra y del mayor tamaño que cabe; mientras alguien comparte su pantalla, las imágenes pasan a panorámico para que el texto se lea bien.
 
+**Enséñamelo en la app (recorrido guiado):** abre el chat del equipo, haz clic en **?** arriba a la derecha y elige **Chat del equipo: videollamadas y reuniones**. El recorrido señala el botón **Reunión**, abre contigo **Programar para más tarde** y pasa por el título, la hora, los invitados, la agenda y la vista previa del correo (puedes parar con **Cancelar**, no se envía nada). También está en la Academia. El recorrido **Chat de equipo: coordinarse rápido** muestra canales, mensajes, archivos y comandos.
+
 **Iniciar una, paso a paso:**
 
 1. Abre **Chat del equipo** (en el móvil: **Más** en la barra inferior → **Chat del equipo**).
