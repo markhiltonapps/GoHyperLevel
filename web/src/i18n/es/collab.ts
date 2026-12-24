@@ -496,7 +496,6 @@ export default {
   "Beendet · {n} Minuten": {"one": "Terminada · {n} minuto", "other": "Terminada · {n} minutos"},
   "Besprechung mit Video": "Reunión por vídeo",
   "Jetzt starten": "Empezar ahora",
-  "Für später planen …": "Programar para más tarde …",
   "Geplant · {when} · {n} Min.": "Programada · {when} · {n} min",
   "Abgesagt · {when}": "Cancelada · {when}",
   "Hat nicht stattgefunden · {when}": "No se celebró · {when}",
@@ -525,4 +524,8 @@ export default {
   "Schreibe jemandem aus deinem Team:": "Escribe a alguien de tu equipo:",
   "Ungelesen": "No leídos",
   "online – Chat beginnen": "en línea – empezar un chat",
+  "Videoraum sofort öffnen": "Abrir una sala de vídeo ahora",
+  "Für später planen": "Programar para más tarde",
+  "Termin, Agenda und Einladung per E-Mail": "Fecha, agenda e invitación por e-mail",
+  "Agenda": "Agenda",
 } satisfies Catalog;

@@ -354,24 +354,26 @@ Un anfitrión puede **grabar** una videollamada. Después el equipo recibe el **
 
 ## Programar una reunión
 
-Programa una videollamada para más tarde – con tu equipo o con clientes sin cuenta – y todos reciben la hora, un recordatorio y el enlace.
+Programa una videollamada para más tarde – con tu equipo o con clientes sin cuenta – y todos reciben la hora, la agenda, un recordatorio y el enlace (un correo de invitación diseñado, con imagen, un botón grande **Unirse a la reunión** y un archivo de calendario).
 
 1. Abre la conversación en **Chat del equipo** (en el móvil: **Más** → **Chat del equipo** → el canal o la persona).
-2. Toca **Reunión** → **Programar para más tarde …**
+2. Toca **Reunión** → **Programar para más tarde**.
 3. Rellena el título, el día, la hora y la duración. Para invitar a clientes o socios, escribe sus correos (separados por comas).
-4. Toca **Programar**.
+4. **Agenda (opcional):** escribe la agenda de la reunión, un punto por línea (por ejemplo *Bienvenida y objetivos*, *Estado del proyecto*, *Próximos pasos*). Aparece como lista numerada en el correo de invitación, en la tarjeta del chat y en el evento del calendario.
+5. **Vista previa del e-mail:** muestra exactamente la invitación que recibirán tus invitados: a quién va, el asunto y el propio correo (el logo o el nombre de tu empresa, la imagen de cabecera, la hora, la agenda y el botón para unirse). **Volver a editar** te devuelve al formulario.
+6. Toca **Programar e invitar** (solo **Programar** si nadie está invitado por correo).
 
 **Qué pasa después:**
 
-- En la conversación aparece una tarjeta con la fecha y la hora, con **Calendario** (la añade a Google, Outlook o Apple), **Unirse** y, para ti, **Cancelar reunión**.
-- Los invitados reciben un correo con el enlace (se abre en el navegador, sin cuenta ni app) y un archivo de calendario.
+- En la conversación aparece una tarjeta con la fecha, la hora y la agenda, con **Calendario** (la añade a Google, Outlook o Apple), **Unirse** y, para ti, **Cancelar reunión**.
+- Los invitados reciben el correo de invitación diseñado con el enlace (se abre en el navegador, sin cuenta ni app), la agenda y un archivo de calendario. El correo muestra el logo de tu empresa (de **Ajustes → Mi cuenta**) o, si no hay, el nombre de tu empresa.
 - Todos en la conversación reciben un recordatorio en la campana y en el móvil 10 minutos antes.
 - Puedes entrar antes: la reunión se abre cuando entra la primera persona. **Reunión → Empezar ahora** en los 10 minutos previos entra en la reunión programada en lugar de crear otra.
 - **Cancelar reunión** en la tarjeta la anula; los invitados reciben un correo de cancelación. Una reunión programada a la que nadie entra termina sola media hora después de su fin previsto y muestra *No se celebró*.
 
 Las horas se introducen en la zona horaria de tu dispositivo; los correos las muestran en la zona horaria de la subcuenta. Hasta 20 invitados por correo y hasta un año de antelación.
 
-Los correos de invitación solo salen cuando el **envío de correo está configurado** para la subcuenta ([configurar el envío de correo, paso a paso](channels.md#email-setup)). Si no lo está, la reunión se programa igual, pero la app avisa de que *las invitaciones no se enviaron*: envía tú el enlace para invitados (**⋯ → Invitar a invitados …** en la reunión).
+Los correos de invitación solo salen cuando el **envío de correo está configurado** para la subcuenta ([configurar el envío de correo, paso a paso](channels.md#email-setup)). Una reunión programada en un mensaje directo o en un canal de toda la agencia usa el envío de correo de la subcuenta en la que estás trabajando (arriba en el menú izquierdo). Si no lo está, la reunión se programa igual, pero la app avisa de que *las invitaciones no se enviaron*: envía tú el enlace para invitados (**⋯ → Invitar a invitados …** en la reunión).
 
 ## Notificaciones
 

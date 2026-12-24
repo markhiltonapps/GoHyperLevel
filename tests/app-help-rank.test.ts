@@ -34,6 +34,7 @@ describe('app help ranking', () => {
     ['how do I send a private message to one person', 'team-chat', 'The chat screen: Chats, Channels and a private message (direct message) to one person'],
     ['can I share my screen and keep my camera on', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['how do I set up email so meeting invitations are sent', 'channels', 'Set up email sending (Resend), step by step – so invitations, reminders and messages really go out'],
+    ['how do I add an agenda to a meeting invite and preview the email', 'team-chat', 'Schedule a meeting'],
     ['how do I switch my microphone or headset in a meeting', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],
     ['can I use a video or animated gif as my meeting background', 'team-chat', 'Moving background: a video (MP4) or animated GIF behind you'],
     ['how do I change the video quality in a meeting', 'team-chat', 'Change the video quality in a meeting: sharper (HD, Full HD) or smoother video'],

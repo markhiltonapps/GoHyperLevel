@@ -687,13 +687,14 @@ function Conversation({ ch, me, people, online, store, bus, typing, markRead, pa
             items={[
               {
                 label: t('Jetzt starten'),
-                icon: <Video size={15} />,
+                hint: t('Videoraum sofort öffnen'),
+                icon: <Video size={17} />,
                 onClick: async () => {
                   const r = await act(() => api.post<{ id: string }>(`/api/team-chat/channels/${ch.id}/meetings`, {}));
                   if (r) navigate(`team-chat/meet/${r.id}`);
                 },
               },
-              { label: t('Für später planen …'), icon: <CalendarClock size={15} />, onClick: () => setPlanFor(ch.id) },
+              { label: t('Für später planen'), hint: t('Termin, Agenda und Einladung per E-Mail'), icon: <CalendarClock size={17} />, onClick: () => setPlanFor(ch.id) },
             ]}
           />
         )}

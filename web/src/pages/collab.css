@@ -77,6 +77,14 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 .ck-menu hr { margin: 4px 0; }
 .ck-menu .danger { color: var(--red); }
 .ck-menu .ico { color: var(--muted); }
+/* items with a second line: icon in a soft tile, title and hint stacked, never wrapping into each other */
+.ck-menu.rich { min-width: 280px; padding: 6px; }
+.ck-menu.rich button { gap: 12px; padding: 9px 10px; border-radius: 9px; white-space: nowrap; }
+.ck-menu-tile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft); color: var(--brand); }
+.ck-menu.rich button:hover .ck-menu-tile { background: var(--brand); color: #fff; }
+.ck-menu-text { display: grid; gap: 1px; min-width: 0; }
+.ck-menu-text b { font-weight: 600; }
+.ck-menu-text small { color: var(--muted); font-size: 12px; }
 .ck-emoji { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding: 6px; min-width: 264px; }
 .ck-emoji button { justify-content: center; padding: 5px 0; font-size: 18px; width: auto; }
 
@@ -377,18 +385,27 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 /* a planned meeting has three buttons: they get their own row under the title */
 .tc-meet.planned { flex-wrap: wrap; }
 .tc-meet.planned > .tc-meet-actions { flex: 1 0 100%; padding-left: 44px; }
+.tc-meet:has(.tc-meet-agenda) { flex-wrap: wrap; }
+.tc-meet-agenda { flex: 1 0 100%; padding-left: 44px; }
+.tc-meet-agenda ol { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 2px; font-size: 14px; }
 .tc-meet.planned .tc-meet-icon { background: color-mix(in srgb, var(--accent, #2563eb) 14%, transparent); color: var(--accent, #2563eb); }
 .tc-meet.live .tc-meet-icon { background: color-mix(in srgb, #16a34a 16%, transparent); color: #16a34a; }
 /* phone: the meeting button keeps its word, and Join gets a full row (clear of the floating assistant and the message menu) */
 @media (max-width: 760px) {
   .tc-meet { flex-wrap: wrap; max-width: none; }
   .tc-meet > .tc-meet-actions { flex: 1 0 100%; padding-left: 0; }
+  .tc-meet-agenda { padding-left: 0; }
   .tc-meet-actions .btn { flex: 1; justify-content: center; min-height: 40px; }
 }
 
 /* planning a meeting (meet/ScheduleMeeting.tsx) */
 .meet-schedule-row { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px; }
 @media (max-width: 560px) { .meet-schedule-row { grid-template-columns: 1fr 1fr; } }
+/* the invitation preview: the real e-mail in an isolated frame, on its own light background like in a mail program */
+.meet-mail-preview { display: grid; gap: 10px; }
+.meet-mail-head { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; overflow-wrap: anywhere; }
+.meet-mail-head .muted { display: inline-block; min-width: 64px; }
+.meet-mail-frame { width: 100%; height: min(62vh, 640px); border: 1px solid var(--line); border-radius: 12px; background: #f1f5f9; }
 
 /* Files panel (ChatDialogs.tsx FilesPanel) */
 .tc-file-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }

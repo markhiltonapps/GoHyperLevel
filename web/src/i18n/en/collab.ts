@@ -496,7 +496,6 @@ export default {
   "Beendet · {n} Minuten": {"one": "Ended · {n} minute", "other": "Ended · {n} minutes"},
   "Besprechung mit Video": "Video meeting",
   "Jetzt starten": "Start now",
-  "Für später planen …": "Schedule for later …",
   "Geplant · {when} · {n} Min.": "Planned · {when} · {n} min",
   "Abgesagt · {when}": "Cancelled · {when}",
   "Hat nicht stattgefunden · {when}": "Did not take place · {when}",
@@ -525,4 +524,8 @@ export default {
   "Schreibe jemandem aus deinem Team:": "Message someone on your team:",
   "Ungelesen": "Unread",
   "online – Chat beginnen": "online – start a chat",
+  "Videoraum sofort öffnen": "Open a video room right away",
+  "Für später planen": "Schedule for later",
+  "Termin, Agenda und Einladung per E-Mail": "Date, agenda and email invitation",
+  "Agenda": "Agenda",
 } satisfies Catalog;

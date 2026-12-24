@@ -80,7 +80,7 @@ const touchOnly = () => typeof matchMedia === 'function' && matchMedia('(hover: 
 // --- one message ------------------------------------------------------------------------------------------------------------------
 
 /** A meeting started in this conversation (meet/MeetingRoom.tsx): join while it runs, its length once it is over. */
-type MeetingMeta = { id: string; title: string; ended_at: string | null; duration_sec?: number; people?: number; scheduled_at?: string; duration_min?: number; opened?: boolean; started_by?: string; cancelled?: boolean; not_held?: boolean };
+type MeetingMeta = { id: string; title: string; ended_at: string | null; duration_sec?: number; people?: number; scheduled_at?: string; duration_min?: number; opened?: boolean; started_by?: string; cancelled?: boolean; not_held?: boolean; agenda?: string[] };
 function MeetingCard({ meeting, meId }: { meeting: MeetingMeta; meId?: string }) {
   const t = useT('collab');
   const ended = !!meeting.ended_at;
@@ -107,6 +107,16 @@ function MeetingCard({ meeting, meId }: { meeting: MeetingMeta; meId?: string })
         <b>{meeting.title}</b>
         <span className="muted small">{status}</span>
       </span>
+      {!!meeting.agenda?.length && (live || planned) && (
+        <div className="tc-meet-agenda">
+          <span className="muted small">{t('Agenda')}</span>
+          <ol>
+            {meeting.agenda.map((a, i) => (
+              <li key={i}>{a}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       {(live || planned) && (
         <span className="tc-meet-actions">
           {planned && (

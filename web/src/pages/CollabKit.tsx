@@ -122,6 +122,8 @@ export function Dialog({ title, onClose, children, wide, footer }: { title: stri
 
 export interface MenuItem {
   label: string;
+  /** a short second line under the label; the menu then shows the icon in a tile */
+  hint?: string;
   icon?: ReactNode;
   onClick?: () => void;
   href?: string;
@@ -158,7 +160,7 @@ export function Menu({ trigger, items, up, left, title, className = 'btn seconda
         {trigger}
       </button>
       {open && (
-        <div className={`ck-menu${up ? ' up' : ''}${left ? ' left' : ''}`} role="menu">
+        <div className={`ck-menu${up ? ' up' : ''}${left ? ' left' : ''}${shown.some((i) => i.hint) ? ' rich' : ''}`} role="menu">
           {shown.map((i, n) =>
             i.sep ? (
               <hr key={n} />
@@ -177,7 +179,19 @@ export function Menu({ trigger, items, up, left, title, className = 'btn seconda
                   i.onClick?.();
                 }}
               >
-                {i.icon} {i.label}
+                {i.hint ? (
+                  <>
+                    <span className="ck-menu-tile" aria-hidden>{i.icon}</span>
+                    <span className="ck-menu-text">
+                      <b>{i.label}</b>
+                      <small>{i.hint}</small>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {i.icon} {i.label}
+                  </>
+                )}
               </button>
             ),
           )}

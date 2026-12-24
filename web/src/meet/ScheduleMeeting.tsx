@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Eye } from 'lucide-react';
 import { api } from '../api';
 import { act, Field, Input, Modal, Select, Textarea, toast } from '../ui';
 import { useT } from '../i18n';
 
 /**
- * Plan a Team-chat meeting for later (docs/team-chat.md#schedule-a-meeting): title, day, time, length and guests
- * invited by e-mail. The card with the time lands in the conversation; guests get the link and a calendar file.
+ * Plan a Team-chat meeting for later (docs/team-chat.md#schedule-a-meeting): title, day, time, length, agenda and guests
+ * invited by e-mail. The card with the time lands in the conversation; guests get a designed invitation with the link, the
+ * agenda and a calendar file – "Preview e-mail" shows exactly that e-mail before anything is sent.
  */
 const pad = (n: number) => String(n).padStart(2, '0');
 const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -26,12 +27,26 @@ export function ScheduleMeeting({ channelId, onClose, onDone }: { channelId: str
   const [time, setTime] = useState(`${pad(next.getHours())}:00`);
   const [length, setLength] = useState('30');
   const [invite, setInvite] = useState('');
+  const [agenda, setAgenda] = useState('');
   const [busy, setBusy] = useState(false);
-  const save = async () => {
+  const [preview, setPreview] = useState<{ subject: string; html: string; to: string[] } | null>(null);
+  const body = () => {
     const at = new Date(`${day}T${time}`);
-    if (Number.isNaN(at.getTime())) return;
+    return Number.isNaN(at.getTime()) ? null : { title: title.trim(), at: at.toISOString(), duration_min: Number(length), invite, agenda };
+  };
+  const showPreview = async () => {
+    const b = body();
+    if (!b) return;
     setBusy(true);
-    const r = await act(() => api.post(`/api/team-chat/channels/${channelId}/meetings/schedule`, { title: title.trim(), at: at.toISOString(), duration_min: Number(length), invite }));
+    const r = await act(() => api.post<{ subject: string; html: string; to: string[] }>(`/api/team-chat/channels/${channelId}/meetings/preview`, b));
+    setBusy(false);
+    if (r) setPreview(r);
+  };
+  const save = async () => {
+    const b = body();
+    if (!b) return;
+    setBusy(true);
+    const r = await act(() => api.post(`/api/team-chat/channels/${channelId}/meetings/schedule`, b));
     setBusy(false);
     if (!r) return;
     const mail = (r as { mail?: { sent: number; logged: number; failed: number } }).mail;
@@ -43,19 +58,46 @@ export function ScheduleMeeting({ channelId, onClose, onDone }: { channelId: str
   };
   return (
     <Modal
-      title={t('Besprechung planen')}
+      title={preview ? t('So sieht die Einladung aus') : t('Besprechung planen')}
       onClose={onClose}
+      wide={!!preview}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>
-            {t('Abbrechen')}
-          </button>
+          {preview ? (
+            <button className="btn secondary" onClick={() => setPreview(null)}>
+              <ArrowLeft size={15} /> {t('Zurück zum Bearbeiten')}
+            </button>
+          ) : (
+            <>
+              <button className="btn secondary" onClick={onClose}>
+                {t('Abbrechen')}
+              </button>
+              <button className="btn secondary" disabled={busy || !day || !time} onClick={showPreview} data-tour="meet-schedule-preview">
+                <Eye size={15} /> {t('E-Mail-Vorschau')}
+              </button>
+            </>
+          )}
           <button className="btn" disabled={busy || !day || !time} onClick={save} data-tour="meet-schedule-save">
-            <CalendarClock size={15} /> {t('Planen')}
+            <CalendarClock size={15} /> {invite.trim() ? t('Planen und einladen') : t('Planen')}
           </button>
         </>
       }
     >
+      {preview ? (
+        <div className="meet-mail-preview">
+          <div className="meet-mail-head">
+            <div>
+              <span className="muted">{t('An')}</span> {preview.to.length ? preview.to.join(', ') : <i className="muted">{t('noch keine Gäste eingetragen')}</i>}
+            </div>
+            <div>
+              <span className="muted">{t('Betreff')}</span> <b>{preview.subject}</b>
+            </div>
+          </div>
+          {/* the e-mail itself, isolated: no scripts, no access to the app */}
+          <iframe className="meet-mail-frame" title={t('E-Mail-Vorschau')} sandbox="" srcDoc={preview.html} />
+          <p className="muted small">{t('Dazu kommt eine Kalenderdatei (.ics) für Google, Outlook und Apple. Der Link zum Beitreten wird beim Planen erzeugt.')}</p>
+        </div>
+      ) : (
       <div className="meet-schedule">
         <Field label={t('Titel')}>
           <Input value={title} onChange={setTitle} maxLength={80} placeholder={t('Besprechung')} />
@@ -86,8 +128,12 @@ export function ScheduleMeeting({ channelId, onClose, onDone }: { channelId: str
           {/* i18n-ignore – sample addresses */}
           <Textarea value={invite} onChange={setInvite} rows={2} placeholder="dana@example.com, sam@example.com" />
         </Field>
+        <Field label={t('Agenda (optional)')} hint={t('Ein Punkt pro Zeile – steht in der Einladung, im Chat und im Kalendereintrag.')}>
+          <Textarea value={agenda} onChange={setAgenda} rows={4} placeholder={t('Begrüßung und Ziele\nStand des Projekts\nNächste Schritte')} data-tour="meet-schedule-agenda" />
+        </Field>
         <p className="muted small">{t('Alle im Chat sehen die Besprechung mit Uhrzeit und bekommen 10 Minuten vorher eine Erinnerung.')}</p>
       </div>
+      )}
     </Modal>
   );
 }

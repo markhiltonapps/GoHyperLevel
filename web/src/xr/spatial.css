@@ -48,6 +48,9 @@ html[data-spatial='1'] :is(button, summary, select, [role='button'], [role='tab'
   min-height: var(--sp-hit);
 }
 html[data-spatial='1'] :is(button, [role='button'], [role='tab'], [role='radio'], .btn, .icon-btn, .chip) { min-width: var(--sp-hit); justify-content: center; }
+/* menu entries stay lists: left-aligned, one line, and the list as wide as its longest entry */
+html[data-spatial='1'] .ck-menu { width: max-content; max-width: min(440px, 92vw); }
+html[data-spatial='1'] .ck-menu :is(button, a) { justify-content: flex-start; text-align: left; white-space: nowrap; }
 /* a set minimum width replaces the automatic one: without this a row of buttons (the settings tabs) shrinks them into each other */
 html[data-spatial='1'] :is(button, [role='button'], [role='tab'], [role='radio'], .btn, .icon-btn, .chip) { flex-shrink: 0; }
 html[data-spatial='1'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='hidden'], [type='file']), select, textarea) { min-height: var(--sp-hit); font-size: var(--fs); border-radius: 14px; }

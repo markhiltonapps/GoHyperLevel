@@ -99,4 +99,44 @@ describe('scheduled meetings', () => {
     const card = (await t.api.get(`/api/team-chat/channels/${ch.id}/messages`)).data.messages.find((x: any) => x.meta?.meeting?.id === r.data.id);
     expect(card.meta.meeting.not_held).toBe(true);
   });
+  it('an agency-wide chat sends the invitation through the sub-account the host works in', async () => {
+    const team = (await t.api.post('/api/team-chat/channels', { name: 'agency-team', kind: 'public', scope: 'agency' })).data;
+    expect(team.scope).toBe('agency');
+    const before = mails.length;
+    const r = await t.api.post(`/api/team-chat/channels/${team.id}/meetings/schedule`, { title: 'Agency sync', at: inHours(30), invite: 'marcus@example.com' });
+    expect(r.status).toBe(200);
+    expect(r.data.mail).toEqual({ sent: 1, logged: 0, failed: 0 });
+    expect(mails.length).toBe(before + 1);
+    expect(mails.at(-1).to).toBe('marcus@example.com');
+  });
+  it('carries the agenda into the card, the designed e-mail and the calendar file; the preview shows that e-mail', async () => {
+    const body = { title: 'Roadmap review', at: inHours(50), duration_min: 60, invite: 'priya@example.com', agenda: '- Welcome\n2. Q1 results\n\n• Next steps <b>now</b>' };
+    const pv = await t.api.post(`/api/team-chat/channels/${ch.id}/meetings/preview`, body);
+    expect(pv.status).toBe(200);
+    expect(pv.data.to).toEqual(['priya@example.com']);
+    expect(pv.data.subject).toMatch(/^Invitation: Roadmap review – /);
+    expect(pv.data.html).toContain('/email/meeting-invite.jpg');
+    expect(pv.data.html).toContain('Join the meeting');
+    expect(pv.data.html).toContain('Q1 results');
+    expect(pv.data.html).toContain('Next steps &lt;b&gt;now&lt;/b&gt;');
+    expect(pv.data.html).not.toContain('<b>now</b>');
+    const before = mails.length;
+    // the preview saves and sends nothing
+    expect((await t.api.get(`/api/team-chat/channels/${ch.id}/messages`)).data.messages.some((m: any) => m.meta?.meeting?.title === 'Roadmap review')).toBe(false);
+    const r = await t.api.post(`/api/team-chat/channels/${ch.id}/meetings/schedule`, body);
+    expect(r.status).toBe(200);
+    expect(r.data.agenda).toEqual(['Welcome', 'Q1 results', 'Next steps <b>now</b>']);
+    const card = (await t.api.get(`/api/team-chat/channels/${ch.id}/messages`)).data.messages.at(-1);
+    expect(card.meta.meeting.agenda).toEqual(['Welcome', 'Q1 results', 'Next steps <b>now</b>']);
+    const mail = mails.at(-1);
+    expect(mails.length).toBe(before + 1);
+    expect(mail.html).toContain('Roadmap review');
+    expect(mail.html).toContain('/app/join/');
+    expect(mail.text).toContain('1. Welcome');
+    expect(mail.text).toContain('3. Next steps <b>now</b>');
+    expect(mail.attachments[0].content).toContain('Q1 results');
+    // no company logo uploaded: the e-mail shows the company name, and the logo address answers 404
+    const token = mail.text.match(/\/app\/join\/([\w-]+)/)[1];
+    expect((await t.api.get(`/api/public/meet/${token}/host-logo`)).status).toBe(404);
+  });
 });

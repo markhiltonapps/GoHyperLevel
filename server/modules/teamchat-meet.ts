@@ -13,6 +13,7 @@ import { icsFeed } from '../services/ical.js';
 import { findSiteLogo, siteUrl } from '../services/site-logo.js';
 import { parseRange } from '../services/webinar-video.js';
 import { deliverEmail } from '../services/messaging.js';
+import { agendaLines, meetingMail } from '../services/meeting-mail.js';
 import { filePath, loadChannel, messageOut, postMessage, publish, saveFile, type ChannelRow, type MessageRow } from '../services/teamchat-store.js';
 import { notifyMessage } from '../services/teamchat-notify.js';
 import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js';
@@ -30,6 +31,8 @@ import { acceptWebSocket, refuse, type ServerWs } from '../services/voice-ws.js'
  * without a TURN server some company networks cannot connect.
  *
  *   POST /api/team-chat/channels/:id/meetings   location – start (or return the one running in this conversation)
+ *   POST /api/team-chat/channels/:id/meetings/preview  location – {title, at, duration_min, invite, agenda} → the invitation e-mail {subject, html, to} (nothing saved)
+ *   GET  /api/public/meet/:token/host-logo      public – the host's company logo, for the invitation e-mail
  *   GET  /api/team-chat/meetings/:id            location – state, people in the room, guest link
  *   POST /api/team-chat/meetings/:id/ticket     location – one-time ticket for the socket
  *   POST /api/team-chat/meetings/:id/guests     location – {on} guest link on/off (whoever started it, or the channel's owner)
@@ -121,6 +124,8 @@ type Meeting = {
   reminded_at?: string | null;
   /** When the first person joined; until then a planned meeting waits. Meetings started right away have it at once. */
   opened_at?: string | null;
+  /** Agenda points, one per line (planned meetings). */
+  agenda?: string;
 };
 /** A guest's own picture or company logo: kept in memory while they are in the meeting, never saved. */
 type GuestPic = { buf: Buffer; mime: string; v: string };
@@ -151,27 +156,6 @@ const GUEST_WORD: Record<string, string> = { de: 'Gast', en: 'guest', es: 'invit
 const TITLE: Record<string, string> = { de: 'Besprechung', en: 'Meeting', es: 'Reunión' };
 
 /** The e-mails to guests, in the sub-account's language. */
-const MAIL: Record<string, { invite: string; cancelled: string; body: (host: string, company: string, title: string, when: string, url: string) => string; cancelBody: (host: string, company: string, title: string, when: string) => string }> = {
-  en: {
-    invite: 'Invitation',
-    cancelled: 'Cancelled',
-    body: (h, c, t, w, u) => `Hello,\n\n${h} from ${c} invites you to a video meeting: ${t}\nWhen: ${w}\n\nJoin here (no account or app needed – it opens in your browser):\n${u}\n\nThe attached file adds the meeting to your calendar.`,
-    cancelBody: (h, c, t, w) => `Hello,\n\n${h} from ${c} has cancelled the video meeting "${t}" (${w}).`,
-  },
-  de: {
-    invite: 'Einladung',
-    cancelled: 'Abgesagt',
-    body: (h, c, t, w, u) => `Hallo,\n\n${h} von ${c} lädt dich zu einer Videobesprechung ein: ${t}\nWann: ${w}\n\nHier teilnehmen (ohne Konto oder App – öffnet sich im Browser):\n${u}\n\nMit der angehängten Datei landet der Termin in deinem Kalender.`,
-    cancelBody: (h, c, t, w) => `Hallo,\n\n${h} von ${c} hat die Videobesprechung „${t}“ (${w}) abgesagt.`,
-  },
-  es: {
-    invite: 'Invitación',
-    cancelled: 'Cancelada',
-    body: (h, c, t, w, u) => `Hola:\n\n${h} de ${c} te invita a una videollamada: ${t}\nCuándo: ${w}\n\nÚnete aquí (sin cuenta ni app, se abre en el navegador):\n${u}\n\nEl archivo adjunto añade la reunión a tu calendario.`,
-    cancelBody: (h, c, t, w) => `Hola:\n\n${h} de ${c} ha cancelado la videollamada «${t}» (${w}).`,
-  },
-};
-
 export function iceServers(): unknown[] {
   try {
     const v = JSON.parse(process.env.PGHL_MEET_ICE_SERVERS || 'null');
@@ -217,6 +201,7 @@ export const teamchatMeetModule: Module = {
       CREATE INDEX teamchat_meet_backgrounds_location ON teamchat_meet_backgrounds(location_id, created_at);
       `,
     ],
+    ['004-agenda', `ALTER TABLE teamchat_meetings ADD COLUMN agenda TEXT NOT NULL DEFAULT '';`],
   ],
   register(app) {
     const { db, router } = app;
@@ -297,16 +282,43 @@ export const teamchatMeetModule: Module = {
     };
 
     /** "Tue, Dec 29, 3:00 PM (30 min)" in the sub-account's time zone and language. */
-    const whenText = (m: Meeting, lang: string) => {
+    const whenText = (m: Meeting, lang: string, withLength = true) => {
       const tz = (m.location_id && app.location(m.location_id)?.timezone) || 'UTC';
       const at = new Date(m.scheduled_at ?? m.started_at);
       const locale = lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'en-US';
       const d = new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(at);
-      return `${d} (${m.duration_min ?? 30} min)`;
+      return withLength ? `${d} (${m.duration_min ?? 30} min)` : d;
     };
     const icsOf = (m: Meeting, joinUrl: string) =>
-      icsFeed(m.title, [{ id: `meet-${m.id}`, start_at: new Date(m.scheduled_at ?? m.started_at).toISOString(), end_at: new Date(Date.parse(m.scheduled_at ?? m.started_at) + (m.duration_min ?? 30) * 60_000).toISOString(), title: m.title, description: joinUrl, status: m.ended_at && !m.opened_at ? 'cancelled' : 'confirmed' }]);
+      icsFeed(m.title, [{ id: `meet-${m.id}`, start_at: new Date(m.scheduled_at ?? m.started_at).toISOString(), end_at: new Date(Date.parse(m.scheduled_at ?? m.started_at) + (m.duration_min ?? 30) * 60_000).toISOString(), title: m.title, description: [joinUrl, ...agendaOf(m).map((a, i) => `${i + 1}. ${a}`)].join('\n'), status: m.ended_at && !m.opened_at ? 'cancelled' : 'confirmed' }]);
+    /**
+     * The sub-account a new meeting belongs to: the chat's, or, for an agency-wide chat or direct message (no sub-account),
+     * the one the host is working in – so invitations go out through that sub-account's e-mail sending, in its time zone.
+     */
+    const meetingLocation = (ctx: Ctx, ch: { location_id: string | null }) => ch.location_id ?? ctx.locationId ?? null;
     const guestUrl = (m: Meeting) => `${app.baseUrl()}/app/join/${m.guest_token}`;
+
+    const agendaOf = (m: Meeting) => (m.agenda ? m.agenda.split('\n').filter(Boolean) : []);
+    /** The designed invitation (or cancellation) e-mail – the same one the scheduling dialog shows as its preview. */
+    const inviteMail = (m: Meeting, joinUrl: string, cancelled = false, preview = false) => {
+      const loc = m.location_id ? app.location(m.location_id) : null;
+      const lang = contentLang(app, m.location_id);
+      const logo = companyLogoOf(db, app.config.dataDir, m.started_by);
+      return meetingMail({
+        lang,
+        host: m.started_by_name,
+        company: companyOf(db, m.started_by) || loc?.name || 'NeatoOS',
+        title: m.title,
+        when: whenText(m, lang, false),
+        durationMin: m.duration_min ?? 30,
+        agenda: agendaOf(m),
+        joinUrl,
+        // the preview's meeting is not saved yet, so its logo address would not answer: the preview carries the picture itself
+        logoUrl: !logo ? null : preview ? `data:${logo.mime};base64,${readFileSync(logo.path).toString('base64')}` : `${app.baseUrl()}/api/public/meet/${m.guest_token}/host-logo?v=${logo.v}`,
+        heroUrl: `${app.baseUrl()}/email/meeting-invite.jpg`,
+        cancelled,
+      });
+    };
 
     /**
      * Invitation (or cancellation) for the guests invited by e-mail, with the calendar file. Says how many really went out:
@@ -316,15 +328,13 @@ export const teamchatMeetModule: Module = {
       const res = { sent: 0, logged: 0, failed: 0 };
       const to = JSON.parse(m.invitees || '[]') as string[];
       const loc = m.location_id ? app.location(m.location_id) : null;
-      if (!to.length || !loc) return res;
-      const lang = contentLang(app, m.location_id);
-      const when = whenText(m, lang);
-      const L = MAIL[lang] ?? MAIL.en;
-      const subject = `${cancelled ? L.cancelled : L.invite}: ${m.title} – ${when}`;
-      const body = cancelled ? L.cancelBody(m.started_by_name, loc.name, m.title, when) : L.body(m.started_by_name, loc.name, m.title, when, guestUrl(m));
+      if (!to.length) return res;
+      // nowhere to send from: say so instead of reporting nothing
+      if (!loc) return { ...res, logged: to.length };
+      const mail = inviteMail(m, guestUrl(m), cancelled);
       const ics = icsOf(m, guestUrl(m)).replace('METHOD:PUBLISH', cancelled ? 'METHOD:CANCEL' : 'METHOD:REQUEST');
       for (const email of to) {
-        await deliverEmail(loc as any, { to: email, subject: subject.slice(0, 200), text: body, html: body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>'), attachments: [{ filename: 'meeting.ics', content: ics, contentType: 'text/calendar; charset=utf-8' }] }).then(
+        await deliverEmail(loc as any, { to: email, subject: mail.subject, text: mail.text, html: mail.html, attachments: [{ filename: 'meeting.ics', content: ics, contentType: 'text/calendar; charset=utf-8' }] }).then(
           (r) => (r.status === 'logged' ? res.logged++ : res.sent++),
           (e) => {
             res.failed++;
@@ -353,6 +363,7 @@ export const teamchatMeetModule: Module = {
       ended_at: m.ended_at,
       scheduled_at: m.scheduled_at ?? null,
       duration_min: m.duration_min ?? 30,
+      agenda: agendaOf(m),
       opened: !!m.opened_at,
       invitees: canRun(ctx, m, role) ? (JSON.parse(m.invitees || '[]') as string[]) : [],
       people: m.ended_at ? [] : peopleIn(m.id),
@@ -370,9 +381,9 @@ export const teamchatMeetModule: Module = {
       const soon = new Date(Date.now() + REMIND_MS).toISOString();
       const running = db.get<Meeting>('SELECT * FROM teamchat_meetings WHERE channel_id = ? AND ended_at IS NULL AND (opened_at IS NOT NULL OR started_at <= ?) ORDER BY opened_at IS NULL, started_at DESC LIMIT 1', ch.id, soon);
       if (running) return out(ctx, running, role);
-      const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', ctx.user.id)?.lang || contentLang(app, ctx.locationId);
+      const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', ctx.user!.id)?.lang || contentLang(app, ctx.locationId);
       const title = ctx.body?.title ? str(ctx.body.title, 'Titel', { max: 80 }) : TITLE[lang] ?? TITLE.en;
-      const m: Meeting = { id: newId(), location_id: ch.location_id, channel_id: ch.id, message_id: null, title: title || TITLE.en, guest_token: randomBytes(18).toString('base64url'), guests: ctx.body?.guests ? 1 : 0, started_by: ctx.user.id, started_by_name: ctx.user.name, started_at: now(), ended_at: null, opened_at: now() };
+      const m: Meeting = { id: newId(), location_id: meetingLocation(ctx, ch), channel_id: ch.id, message_id: null, title: title || TITLE.en, guest_token: randomBytes(18).toString('base64url'), guests: ctx.body?.guests ? 1 : 0, started_by: ctx.user.id, started_by_name: ctx.user.name, started_at: now(), ended_at: null, opened_at: now() };
       db.insert('teamchat_meetings', m);
       const posted = postMessage(app, ctx, ch, { body: `📹 ${m.title}`, meta: { meeting: { id: m.id, title: m.title, ended_at: null } }, raw: true });
       db.run('UPDATE teamchat_meetings SET message_id = ? WHERE id = ?', posted.row.id, m.id);
@@ -386,9 +397,8 @@ export const teamchatMeetModule: Module = {
     });
 
     /** A meeting for later: a card with the time in the conversation, a reminder before, e-mail invitations for guests. */
-    router.post('/api/team-chat/channels/:id/meetings/schedule', 'location', async (ctx) => {
-      if (!ctx.user) throw bad('Nur mit Login.');
-      const { ch, role } = loadChannel(app, ctx, ctx.params.id, 'member');
+    /** A planned meeting from the dialog's fields, checked – for planning it and for the e-mail preview. */
+    const planOf = (ctx: Ctx, ch: ChannelRow): Meeting => {
       const at = Date.parse(String(ctx.body?.at ?? ''));
       if (!Number.isFinite(at) || at < Date.now() - 60_000) throw bad('Bitte wähle einen Zeitpunkt in der Zukunft.');
       if (at > Date.now() + 366 * 86_400_000) throw bad('Höchstens ein Jahr im Voraus.');
@@ -399,12 +409,29 @@ export const teamchatMeetModule: Module = {
       if (invitees.length > MAX_INVITEES) throw bad('Höchstens 20 Gäste per E-Mail.');
       const wrong = invitees.find((e) => !EMAIL.test(e) || e.length > 200);
       if (wrong) throw bad(`Keine gültige E-Mail-Adresse: ${wrong.slice(0, 60)}`);
-      const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', ctx.user.id)?.lang || contentLang(app, ctx.locationId);
+      const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', ctx.user!.id)?.lang || contentLang(app, ctx.locationId);
       const title = (ctx.body?.title ? str(ctx.body.title, 'Titel', { max: 80 }).trim() : '') || (TITLE[lang] ?? TITLE.en);
       const start = new Date(at).toISOString();
-      const m: Meeting = { id: newId(), location_id: ch.location_id, channel_id: ch.id, message_id: null, title, guest_token: randomBytes(18).toString('base64url'), guests: invitees.length || ctx.body?.guests ? 1 : 0, started_by: ctx.user.id, started_by_name: ctx.user.name, started_at: start, ended_at: null, scheduled_at: start, duration_min: duration, invitees: JSON.stringify(invitees), reminded_at: null, opened_at: null };
+      const agenda = agendaLines(String(ctx.body?.agenda ?? '')).join('\n');
+      return { id: newId(), location_id: meetingLocation(ctx, ch), channel_id: ch.id, message_id: null, title, guest_token: randomBytes(18).toString('base64url'), guests: invitees.length || ctx.body?.guests ? 1 : 0, started_by: ctx.user!.id, started_by_name: ctx.user!.name, started_at: start, ended_at: null, scheduled_at: start, duration_min: duration, invitees: JSON.stringify(invitees), reminded_at: null, opened_at: null, agenda };
+    };
+
+    /** The invitation e-mail exactly as the guests will get it (nothing is saved or sent). */
+    router.post('/api/team-chat/channels/:id/meetings/preview', 'location', (ctx) => {
+      if (!ctx.user) throw bad('Nur mit Login.');
+      const { ch } = loadChannel(app, ctx, ctx.params.id, 'member');
+      const m = planOf(ctx, ch);
+      const { subject, html } = inviteMail(m, `${app.baseUrl()}/app/join/…`, false, true);
+      return { subject, html, to: JSON.parse(m.invitees || '[]') as string[] };
+    });
+
+    router.post('/api/team-chat/channels/:id/meetings/schedule', 'location', async (ctx) => {
+      if (!ctx.user) throw bad('Nur mit Login.');
+      const { ch, role } = loadChannel(app, ctx, ctx.params.id, 'member');
+      const m = planOf(ctx, ch);
+      const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', ctx.user.id)?.lang || contentLang(app, ctx.locationId);
       db.insert('teamchat_meetings', m);
-      const posted = postMessage(app, ctx, ch, { body: `📅 ${m.title} – ${whenText(m, lang)}`, meta: { meeting: { id: m.id, title: m.title, ended_at: null, scheduled_at: start, duration_min: duration, started_by: m.started_by } }, raw: true });
+      const posted = postMessage(app, ctx, ch, { body: `📅 ${m.title} – ${whenText(m, lang)}`, meta: { meeting: { id: m.id, title: m.title, ended_at: null, scheduled_at: m.scheduled_at, duration_min: m.duration_min, started_by: m.started_by, agenda: agendaOf(m) } }, raw: true });
       db.run('UPDATE teamchat_meetings SET message_id = ? WHERE id = ?', posted.row.id, m.id);
       notifyMessage(app, ctx, ch, posted.row, posted.mentioned);
       const mail = await mailInvitees(m);
@@ -751,6 +778,14 @@ export const teamchatMeetModule: Module = {
       if (!pic) throw notFound('Kein Bild');
       return { __raw: true, status: 200, headers: { 'content-type': pic.mime, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" }, body: pic.buf };
     });
+    /** The host's company logo for the invitation e-mail (whoever has the meeting's guest link may see it). */
+    router.get('/api/public/meet/:token/host-logo', 'public', (ctx): RawResult => {
+      const m = db.get<Meeting>('SELECT * FROM teamchat_meetings WHERE guest_token = ?', ctx.params.token);
+      const logo = m ? companyLogoOf(db, app.config.dataDir, m.started_by) : null;
+      if (!logo) throw notFound('Kein Logo');
+      return avatarResponse(logo, 'public, max-age=86400');
+    });
+
     router.get('/api/public/meet/logo/:meeting/:user', 'public', (ctx): RawResult => {
       const room = rooms.get(ctx.params.meeting);
       const inRoom = room && [...room.peers.values()].some((p) => p.userId === ctx.params.user);

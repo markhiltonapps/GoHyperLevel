@@ -345,24 +345,26 @@ A host can **record** a video call. Afterwards the team gets the **video**, a **
 
 ## Schedule a meeting
 
-Plan a video meeting or video call for later – tomorrow, next week, any day and time – with your team or with a customer who has no login, and everyone gets the time, a reminder and the link (a meeting invite with a calendar file).
+Plan a video meeting or video call for later – tomorrow, next week, any day and time – with your team or with a customer who has no login, and everyone gets the time, the agenda, a reminder and the link (a designed meeting invite email with a picture, a big **Join the meeting** button and a calendar file).
 
 1. Open the conversation in **Team chat** (on a phone: **More** → **Team chat** → the channel or person).
-2. Tap **Meeting** → **Schedule for later …**
+2. Tap **Meeting** → **Schedule for later**.
 3. Fill in the title, day, time and length. To invite customers or partners, type their email addresses (separated by commas).
-4. Tap **Schedule**.
+4. **Agenda (optional):** type the meeting agenda, one point per line (for example *Welcome and goals*, *Project status*, *Next steps*). It appears as a numbered list in the invitation email, on the card in the chat and in the calendar entry.
+5. **Preview email:** tap it to see exactly the invitation your guests will get – who it goes to, the subject line and the email itself (your company logo or name, the header picture, the time, the agenda and the join button). **Back to editing** takes you back to change anything.
+6. Tap **Schedule and invite** (just **Schedule** when nobody is invited by email).
 
 **What happens then:**
 
-- A card with the date and time appears in the conversation, with **Calendar** (adds it to Google, Outlook or Apple calendar), **Join** and, for you, **Cancel meeting**.
-- Invited guests get an email with the join link (it opens in their browser, no account or app needed) and a calendar file.
+- A card with the date, time and agenda appears in the conversation, with **Calendar** (adds it to Google, Outlook or Apple calendar), **Join** and, for you, **Cancel meeting**.
+- Invited guests get the designed invitation email with the join link (it opens in their browser, no account or app needed), the agenda and a calendar file. The email shows your company logo (from **Settings → My account**) or, without one, your company name.
 - Everyone in the conversation gets a reminder in the bell and on their phone 10 minutes before.
 - You can join early: the meeting opens when the first person comes in. Tapping **Meeting → Start now** within 10 minutes of the planned time joins the planned meeting instead of starting another one.
 - **Cancel meeting** on the card calls it off; invited guests get a cancellation email. A planned meeting nobody joins ends by itself half an hour after its planned end and shows *Did not take place*.
 
 Times are entered in your device's time zone; the emails show them in the sub-account's time zone. Up to 20 guests by email, up to one year ahead.
 
-The invitation emails only go out once **email sending is set up** for the sub-account ([set up email sending, step by step](channels.md#email-setup)). If it is not, scheduling still works, but the app says *the invitations were not sent* – then send the guest link yourself (**⋯ → Invite guests …** in the meeting).
+The invitation emails only go out once **email sending is set up** for the sub-account ([set up email sending, step by step](channels.md#email-setup)). A meeting planned in a direct message or an agency-wide channel uses the email sending of the sub-account you are working in (shown at the top of the left menu). If it is not, scheduling still works, but the app says *the invitations were not sent* – then send the guest link yourself (**⋯ → Invite guests …** in the meeting).
 
 ## Notifications
 
