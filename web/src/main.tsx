@@ -644,6 +644,9 @@ function App() {
 initViewport();
 registerPwa();
 resumeFocus();
+/** Release of the screens, readable on the page (`<html data-release>`) for support; also marks a new build. */
+document.documentElement.dataset.release = '1.0.79';
+
 createRoot(document.getElementById('root')!).render(
   <RootBoundary>
     {/* Texts of a language that are still loading (e.g. the login page after signing out in English): the start spinner. */}
