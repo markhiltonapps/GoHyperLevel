@@ -16,6 +16,7 @@ export const AGENT_EXEMPT: Record<string, string> = {
   twofactor: 'Zweiter Faktor der eigenen Anmeldung – Identität, nie für Agenten',
   security: 'Eigene Sitzungen und Abmelden anderer Geräte – Identität, nie für Agenten',
   language: 'Sprache des eigenen Logins (/api/me) – persönliche Einstellung, nie für Agenten',
+  profile: 'Eigenes Profilbild, Anzeigename und Firmenlogo (/api/me) – persönliche Einstellung, nie für Agenten',
   'calendar-connect': 'Persönliche Kalender-Verbindungen (/api/me, OAuth) – Zugangsdaten, nie für Agenten',
   'saas-signup': 'Einladung aus einer SaaS-Anmeldung – Einladungen/Anmeldelinks, nie für Agenten (Übersicht lesbar)',
   'app-share': 'Teilen-Ziel der Mobil-App (Gerät) – dieselben Inhalte legen ghl_upsert_contact/ghl_add_note an',

@@ -80,9 +80,20 @@ async function rpc(key: string, method: string, params: unknown) {
   return { status: r.status, j, text, ok: !!j.result && !j.result.isError };
 }
 const call = (name: string, args: unknown, key = agencyKey) => rpc(key, 'tools/call', { name, arguments: args });
+/**
+ * Tools that answer with documentation text as it is written (the handbook): words like "undefined" in a quoted code
+ * example are not a crash, so their text is only checked when the call failed.
+ */
+const QUOTES_DOCS = new Set(['ghl_app_help']);
 /** What is wrong with an answer: a transport problem, an internal JSON-RPC error or a crash in the text. */
-const problem = (r: Awaited<ReturnType<typeof rpc>>) =>
-  r.status !== 200 ? `HTTP ${r.status}` : r.j.error && ![-32600, -32601, -32602].includes(r.j.error.code) ? `RPC-Code ${r.j.error.code}` : CRASH.test(r.text) ? r.text.slice(0, 200) : '';
+const problem = (r: Awaited<ReturnType<typeof rpc>>, tool = '') =>
+  r.status !== 200
+    ? `HTTP ${r.status}`
+    : r.j.error && ![-32600, -32601, -32602].includes(r.j.error.code)
+      ? `RPC-Code ${r.j.error.code}`
+      : CRASH.test(r.text) && !(QUOTES_DOCS.has(tool) && r.ok)
+        ? r.text.slice(0, 200)
+        : '';
 
 /**
  * Tables written since the last reset (temporary triggers on every ordinary table). Not on the shadow tables of a full-text
@@ -147,7 +158,7 @@ describe('MCP sweep over every tool', () => {
       const audit0 = Number(t.app.db.get('SELECT COUNT(*) n FROM audit_log')!.n);
       const e0 = serverErrors.length;
       const r = await call(tool.name, args);
-      if (problem(r)) found.push(`${tool.name} minimal: ${problem(r)}`);
+      if (problem(r, tool.name)) found.push(`${tool.name} minimal: ${problem(r, tool.name)}`);
       const written = changes.tables().filter((x) => !READ_NOISE.has(x));
       if (tool.annotations.readOnlyHint) {
         const extra = written.filter((x) => !(READ_WRITES[tool.name] ?? []).includes(x));
@@ -159,11 +170,11 @@ describe('MCP sweep over every tool', () => {
       if (serverErrors.slice(e0).some((x) => x.startsWith('[request'))) found.push(`${tool.name} minimal: Serverfehler ${serverErrors.slice(e0).join(' | ')}`);
 
       const empty = await call(tool.name, {});
-      if (problem(empty)) found.push(`${tool.name} ohne Argumente: ${problem(empty)}`);
+      if (problem(empty, tool.name)) found.push(`${tool.name} ohne Argumente: ${problem(empty, tool.name)}`);
       if ((tool.inputSchema.required ?? []).length && !(empty.j.error?.code === -32602 && /Fehlende Parameter/.test(empty.j.error.message))) found.push(`${tool.name} ohne Pflichtargumente: ${empty.text.slice(0, 120)}`);
       for (const [k, s] of Object.entries(props)) {
         const w = await call(tool.name, { ...args, [k]: wrong(s) });
-        if (problem(w)) found.push(`${tool.name} ${k} falscher Typ: ${problem(w)}`);
+        if (problem(w, tool.name)) found.push(`${tool.name} ${k} falscher Typ: ${problem(w, tool.name)}`);
         else if (!w.j.error && w.ok && (s as any).type !== undefined && k !== 'location_id') found.push(`${tool.name} ${k} falscher Typ wurde angenommen`);
       }
       for (const bad of ['x', [1, 2], 5]) {
@@ -303,7 +314,7 @@ describe('MCP sweep with every argument (contract sweep)', () => {
         changes.reset();
         const e0 = serverErrors.length;
         const r = await call(tool.name, a);
-        if (problem(r)) found.push(`${tool.name} ${label}: ${problem(r)}`);
+        if (problem(r, tool.name)) found.push(`${tool.name} ${label}: ${problem(r, tool.name)}`);
         if (serverErrors.slice(e0).some((x) => x.startsWith('[request'))) found.push(`${tool.name} ${label}: Serverfehler ${serverErrors.slice(e0).join(' | ')}`);
         if (tool.annotations.readOnlyHint) {
           const extra = changes.tables().filter((x) => !READ_NOISE.has(x) && !(READ_WRITES[tool.name] ?? []).includes(x));
