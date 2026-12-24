@@ -13,10 +13,12 @@ provider.)
 - **Answer from NeatoOS through your own mailbox**, in the same thread (Gmail `threadId` + `In-Reply-To`/`References`,
   Graph `createReply`), with signature, attachments, a draft or **scheduled send**.
 - **Push** where possible (Gmail → Cloud Pub/Sub, Graph change notifications), otherwise a poll every 3 minutes.
+- **No Google or Microsoft app of your own?** Connect Gmail or Outlook [through Composio](#composio) – its sign-in is
+  ready to use; only a Composio key is needed.
 - **Workflow e-mails** can optionally go out through a connected mailbox (provider *Verbundenes Postfach*).
 - **MCP tools** `ghl_mailbox_list`, `ghl_mail_search`, `ghl_mail_draft`, `ghl_mail_send` for the NeatoOS Agent, Claude and Codex.
 
-Contents: [Setup](#setup-for-the-agency-once) · [Connecting](#connecting-a-mailbox) · [How the sync works](#how-the-sync-works) ·
+Contents: [Setup](#setup-for-the-agency-once) · [Connecting](#connecting-a-mailbox) · [Through Composio](#composio) · [How the sync works](#how-the-sync-works) ·
 [Sending](#sending-and-drafts) · [Push](#push-notifications) · [Policy and review](#google-restricted-scopes-and-what-to-do-about-them) ·
 [Microsoft consent](#microsoft-permissions-and-admin-consent) · [Security](#security-and-privacy) · [API and MCP](#api-and-mcp) ·
 [Troubleshooting](#troubleshooting) · [For developers](#for-developers)
@@ -114,7 +116,38 @@ own Google or Microsoft account themselves:
 
 **"The agency has not set up a Google or Microsoft app yet":** the one-time [agency setup](#setup-for-the-agency-once)
 is missing. Admins see links to **Agency → Integrations → Google & Microsoft** and to this guide right in the card;
-everyone else sees a note to ask an admin. Once it is done, nobody sees the note again.
+everyone else sees a note to ask an admin. Once it is done, nobody sees the note again. The quicker way is a Composio
+key – then everyone can connect [through Composio](#composio) and no Google or Microsoft app is needed at all.
+
+<a id="composio"></a>
+### Connect through Composio (no Google or Microsoft app needed)
+
+If you use [Composio](connectors.md#composio-setup), people can sign in to Gmail or Outlook with **Composio's own
+sign-in** – no app registration at Google or Microsoft, no test users, no 7-day reconnects.
+
+1. Once: put a Composio API key in **Agency → Integrations → Composio** (or a sub-account's own key under **Apps →
+   Composio**). See [Composio setup](connectors.md#composio-setup).
+2. Open **Settings → Email & SMS → Connect a mailbox (Gmail / Outlook)** (on a phone: bottom bar → **More** →
+   **Settings** → **Email & SMS**).
+3. Pick the provider and **for whom** (*Only for me (personal)* or *This sub-account*), then under **Sign in through**
+   choose **Composio**. (If the agency has no Google/Microsoft app, Composio is already selected.)
+4. Click **Connect Gmail through Composio** (or Outlook), sign in at Google or Microsoft on Composio's page, and allow
+   access. You come back to NeatoOS and the first import starts.
+
+From then on the mailbox works like any other: inbox, sent mail, replies, drafts, archive, labels, rules, the assistant.
+The card shows **via Composio**.
+
+- **Only for that person:** a personal mailbox gets a Composio user of its own (`gohigh:user:<person>`), so it is never
+  shared with the sub-account. Composio mailboxes are also **not** offered to the assistant's app actions under *Apps →
+  Composio* – the mailbox's own privacy rules apply, as for any mailbox.
+- **New mail:** Composio's "new message" trigger tells NeatoOS right away; otherwise NeatoOS checks every **15 minutes**
+  (30 minutes while the trigger works). The first import looks back **30 days** (change it under *Settings* of the mailbox).
+- **Costs:** every request to the mailbox goes through Composio's proxy and counts as a call on your Composio plan
+  (a small import is a few hundred calls; each new mail a handful). The free plan's proxy allowance is small – for
+  regular use pick a paid plan. Check [composio.dev/pricing](https://composio.dev/pricing).
+- **Disconnect** removes the trigger and the account at Composio too. If the account expires at Composio, the card shows
+  **reconnect**; reconnecting keeps the mailbox and its settings.
+- Not available through Composio: Outlook **shared mailboxes** (use the agency's Microsoft app for those).
 
 ### Settings per mailbox
 
@@ -294,7 +327,7 @@ Routes (sub-account scoped, `x-location-id`; the *area* decides who may call the
 
 | Area | Route |
 | --- | --- |
-| Einstellungen | `GET /api/mailboxes` (mailboxes, providers, push readiness), `POST /api/mailboxes/connect` `{provider, scope: location\|user, access: full\|readonly\|send, name?, shared_address?, mailbox_id?}` → `{url}`, `PATCH /api/mailboxes/:id` `{name, enabled, window_days, folders[], rules[], default_location_id, contact_policy: all\|known, skip_promotions, trigger_workflows, signature}`, `DELETE /api/mailboxes/:id`, `POST /api/mailboxes/:id/sync` `{full?}`, `GET /api/mailboxes/:id/folders`, `POST /api/mailboxes/:id/push` `{enable}` |
+| Einstellungen | `GET /api/mailboxes` (mailboxes, providers, push readiness), `POST /api/mailboxes/connect` `{provider, scope: location\|user, access: full\|readonly\|send, name?, shared_address?, mailbox_id?}` → `{url}`, `POST /api/mailboxes/composio/connect` `{provider, scope, access, name?, mailbox_id?}` → `{url}` (Composio's sign-in; back on `/mailboxes/composio/callback`), `PATCH /api/mailboxes/:id` `{name, enabled, window_days, folders[], rules[], default_location_id, contact_policy: all\|known, skip_promotions, trigger_workflows, signature}`, `DELETE /api/mailboxes/:id`, `POST /api/mailboxes/:id/sync` `{full?}`, `GET /api/mailboxes/:id/folders`, `POST /api/mailboxes/:id/push` `{enable}` |
 | Agentur | `GET/PUT /api/agency/mailbox-push` `{gmail_topic, audience, service_account, rotate_secret}` |
 | Konversationen | `GET /api/mail/mailboxes`, `GET/POST /api/mail/mailboxes/:id/labels`, `GET /api/mail/conversations/:id`, `POST /api/mail/conversations/:id/archive` `{archive, mailbox_id?}`, `POST …/labels` `{add[], remove[]}`, `POST …/reply`, `POST /api/mail/send`, `GET/POST /api/mail/drafts`, `PUT/DELETE /api/mail/drafts/:id`, `POST /api/mail/drafts/:id/send`, `GET /api/mail/scheduled`, `DELETE /api/mail/scheduled/:id`, `GET /api/mail/search?q&mailbox_id&folder&unread&label&limit&remote=1`, `GET /api/mail/attachments/:messageId/:index?mailbox=` |
 | Public | `GET /oauth/<google\|microsoft>/callback` (shared with calendar and Business Profile), `POST /hooks/mailbox/gmail`, `POST /hooks/mailbox/graph` and `/hooks/mailbox/graph/lifecycle` |

@@ -2,7 +2,7 @@ import type { App } from '../core/app.js';
 import type { Ctx } from '../core/http.js';
 import { mailboxManageable } from './mailbox-access.js';
 import { canModify, canRead, canSend } from './mailbox-kit.js';
-import { needsReconnect, type MailboxRow } from './mailbox-sync.js';
+import { needsReconnect, viaComposio, type MailboxRow } from './mailbox-sync.js';
 
 /** What the browser may see of a mailbox: never tokens, cursors or push secrets. */
 export function mailboxOut(app: App, mb: MailboxRow, who?: Pick<Ctx, 'locationId' | 'user' | 'via'>) {
@@ -16,6 +16,8 @@ export function mailboxOut(app: App, mb: MailboxRow, who?: Pick<Ctx, 'locationId
     address: mb.shared_address || mb.address,
     login: conn?.account_email ?? '',
     provider: mb.provider,
+    /** 'composio': connected with Composio's sign-in (requests go through Composio). */
+    via: viaComposio(app, mb) ? 'composio' : 'direct',
     scope: mb.scope,
     location_id: mb.location_id,
     mine: !!who?.user && who.user.id === mb.owner_user_id,

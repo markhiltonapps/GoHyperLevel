@@ -15,10 +15,12 @@ anterior se mantiene para cualquier otro proveedor.)
 - **Responde desde NeatoOS con tu propio buzón**, en el mismo hilo (Gmail `threadId` + `In-Reply-To`/`References`,
   Graph `createReply`), con firma, adjuntos, un borrador o **envío programado**.
 - **Push** cuando es posible (Gmail → Cloud Pub/Sub, notificaciones de cambios de Graph); si no, una consulta cada 3 minutos.
+- **¿Sin app propia de Google o Microsoft?** Conecta Gmail u Outlook [a través de Composio](#composio): su inicio de sesión
+  ya está listo; solo hace falta una clave de Composio.
 - **Los correos de las automatizaciones** pueden salir opcionalmente por un buzón conectado (proveedor *Buzón conectado*).
 - **Herramientas MCP** `ghl_mailbox_list`, `ghl_mail_search`, `ghl_mail_draft`, `ghl_mail_send` para el agente de NeatoOS, Claude y Codex.
 
-Contenido: [Configuración](#setup-for-the-agency-once) · [Conexión](#connecting-a-mailbox) · [Cómo funciona la sincronización](#how-the-sync-works) ·
+Contenido: [Configuración](#setup-for-the-agency-once) · [Conexión](#connecting-a-mailbox) · [A través de Composio](#composio) · [Cómo funciona la sincronización](#how-the-sync-works) ·
 [Envío](#sending-and-drafts) · [Push](#push-notifications) · [Política y revisión](#google-restricted-scopes-and-what-to-do-about-them) ·
 [Consentimiento de Microsoft](#microsoft-permissions-and-admin-consent) · [Seguridad](#security-and-privacy) · [API y MCP](#api-and-mcp) ·
 [Solución de problemas](#troubleshooting) · [Para desarrolladores](#for-developers)
@@ -122,6 +124,39 @@ propia cuenta de Google o Microsoft:
 **"La agencia aún no ha configurado una app de Google o Microsoft":** falta la [configuración de la agencia](#setup-for-the-agency-once),
 que se hace una sola vez. Los administradores ven en la propia tarjeta enlaces a **Agencia → Integraciones → Google y
 Microsoft** y a esta guía; los demás ven un aviso para pedírselo a un administrador. Una vez hecho, nadie vuelve a ver el aviso.
+Lo más rápido es una clave de Composio: así todos pueden conectar [a través de Composio](#composio) y no hace falta ninguna
+app de Google o Microsoft.
+
+<a id="composio"></a>
+### Conectar a través de Composio (sin app de Google o Microsoft)
+
+Si usas [Composio](connectors.md#composio-setup), cada persona puede iniciar sesión en Gmail u Outlook con **el propio
+inicio de sesión de Composio**: sin registrar una app en Google o Microsoft, sin usuarios de prueba y sin reconectar cada 7 días.
+
+1. Una sola vez: pon una clave de API de Composio en **Agencia → Integraciones → Composio** (o la clave propia de una
+   subcuenta en **Apps → Composio**). Consulta la [configuración de Composio](connectors.md#composio-setup).
+2. Abre **Configuración → Correo y SMS → Conectar un buzón (Gmail / Outlook)** (en el móvil: barra inferior → **Más** →
+   **Configuración** → **Correo y SMS**).
+3. Elige el proveedor y **para quién** (*Solo para mí (personal)* o *Esta subcuenta*) y, en **Iniciar sesión con**, elige
+   **Composio**. (Si la agencia no tiene app de Google/Microsoft, Composio ya viene elegido.)
+4. Pulsa **Conectar Gmail a través de Composio** (u Outlook), inicia sesión en Google o Microsoft en la página de Composio y
+   permite el acceso. Vuelves a NeatoOS y empieza la primera importación.
+
+A partir de ahí el buzón funciona como cualquier otro: bandeja de entrada, enviados, respuestas, borradores, archivar,
+etiquetas, reglas y el asistente. La tarjeta muestra **vía Composio**.
+
+- **Solo para esa persona:** un buzón personal recibe su propio usuario de Composio (`gohigh:user:<persona>`), así que nunca
+  se comparte con la subcuenta. Los buzones de Composio tampoco se ofrecen a las acciones de apps del asistente en *Apps →
+  Composio*: se aplican las reglas de privacidad del buzón, como en cualquier buzón.
+- **Correo nuevo:** el disparador de "mensaje nuevo" de Composio avisa a NeatoOS al instante; si no, NeatoOS revisa cada
+  **15 minutos** (30 minutos mientras el disparador funciona). La primera importación mira **30 días** atrás (se cambia en
+  *Configuración* del buzón).
+- **Costes:** cada solicitud al buzón pasa por el proxy de Composio y cuenta como una llamada en tu plan de Composio (una
+  importación pequeña son unos cientos de llamadas; cada correo nuevo, unas pocas). El cupo de proxy del plan gratuito es
+  pequeño: para un uso habitual elige un plan de pago. Consulta [composio.dev/pricing](https://composio.dev/pricing).
+- **Desconectar** elimina también el disparador y la cuenta en Composio. Si la cuenta caduca en Composio, la tarjeta muestra
+  **volver a conectar**; al reconectar se conservan el buzón y sus ajustes.
+- No disponible a través de Composio: los **buzones compartidos** de Outlook (para ellos usa la app de Microsoft de la agencia).
 
 <a id="settings-per-mailbox"></a>
 ### Ajustes de cada buzón
@@ -315,7 +350,7 @@ Rutas (con ámbito de subcuenta, `x-location-id`; el *área* decide quién puede
 
 | Área | Ruta |
 | --- | --- |
-| Configuración | `GET /api/mailboxes` (buzones, proveedores, disponibilidad del push), `POST /api/mailboxes/connect` `{provider, scope: location\|user, access: full\|readonly\|send, name?, shared_address?, mailbox_id?}` → `{url}`, `PATCH /api/mailboxes/:id` `{name, enabled, window_days, folders[], rules[], default_location_id, contact_policy: all\|known, skip_promotions, trigger_workflows, signature}`, `DELETE /api/mailboxes/:id`, `POST /api/mailboxes/:id/sync` `{full?}`, `GET /api/mailboxes/:id/folders`, `POST /api/mailboxes/:id/push` `{enable}` |
+| Configuración | `GET /api/mailboxes` (buzones, proveedores, disponibilidad del push), `POST /api/mailboxes/connect` `{provider, scope: location\|user, access: full\|readonly\|send, name?, shared_address?, mailbox_id?}` → `{url}`, `POST /api/mailboxes/composio/connect` `{provider, scope, access, name?, mailbox_id?}` → `{url}` (inicio de sesión de Composio; vuelta en `/mailboxes/composio/callback`), `PATCH /api/mailboxes/:id` `{name, enabled, window_days, folders[], rules[], default_location_id, contact_policy: all\|known, skip_promotions, trigger_workflows, signature}`, `DELETE /api/mailboxes/:id`, `POST /api/mailboxes/:id/sync` `{full?}`, `GET /api/mailboxes/:id/folders`, `POST /api/mailboxes/:id/push` `{enable}` |
 | Agencia | `GET/PUT /api/agency/mailbox-push` `{gmail_topic, audience, service_account, rotate_secret}` |
 | Conversaciones | `GET /api/mail/mailboxes`, `GET/POST /api/mail/mailboxes/:id/labels`, `GET /api/mail/conversations/:id`, `POST /api/mail/conversations/:id/archive` `{archive, mailbox_id?}`, `POST …/labels` `{add[], remove[]}`, `POST …/reply`, `POST /api/mail/send`, `GET/POST /api/mail/drafts`, `PUT/DELETE /api/mail/drafts/:id`, `POST /api/mail/drafts/:id/send`, `GET /api/mail/scheduled`, `DELETE /api/mail/scheduled/:id`, `GET /api/mail/search?q&mailbox_id&folder&unread&label&limit&remote=1`, `GET /api/mail/attachments/:messageId/:index?mailbox=` |
 | Público | `GET /oauth/<google\|microsoft>/callback` (compartido con el calendario y Business Profile), `POST /hooks/mailbox/gmail`, `POST /hooks/mailbox/graph` y `/hooks/mailbox/graph/lifecycle` |

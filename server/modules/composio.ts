@@ -81,6 +81,8 @@ export interface ComposioApi {
   webhookSecret(scopeKey: string): string | null;
   refreshWebhookSecret(scopeKey: string): Promise<boolean>;
   setStatus(connectedAccountId: string, status: string, reason?: string): void;
+  /** The auth config to sign in to an app with: an enabled one (Composio-managed first), else a new managed one. */
+  authConfigFor(info: KeyInfo, toolkit: string, appName?: string): Promise<string>;
 }
 
 /** Composio's account status → ours. */
@@ -333,7 +335,21 @@ export const composioModule: Module = {
       }
     };
 
-    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus };
+    const authConfigFor = async (info: KeyInfo, toolkit: string, appName = toolkit) => {
+      const c = client(info);
+      const configs = await call(() => c.listAuthConfigs({ toolkit }));
+      const usable = configs.items.filter((x) => x.enabled && x.toolkit === toolkit);
+      const found = (usable.find((x) => x.managed) ?? usable[0])?.id;
+      if (found) return found;
+      try {
+        return await c.createManagedAuthConfig(toolkit);
+      } catch (e) {
+        if (e instanceof ComposioError && e.status === 400) throw bad(`Für ${appName} gibt es bei Composio keine fertige Anmeldung. Leg im Composio-Dashboard unter „Auth Configs“ eine an (z. B. mit eigener OAuth-App) und versuch es erneut.`);
+        throw e instanceof ComposioError ? new HttpError(e.status, e.message) : e;
+      }
+    };
+
+    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor };
     app.services.composio = api;
 
     // --- status & settings (sub-account) ------------------------------------------------------
@@ -455,17 +471,7 @@ export const composioModule: Module = {
       const c = client(info);
       const tk = await cached(info, `toolkit:${toolkit}`, 3600_000, () => c.getToolkit(toolkit));
       if (tk.no_auth) throw bad(`${tk.name} braucht keine Verbindung – die Aktionen gehen sofort.`);
-      const configs = await call(() => c.listAuthConfigs({ toolkit }));
-      const usable = configs.items.filter((x) => x.enabled && x.toolkit === toolkit);
-      let authConfigId = (usable.find((x) => x.managed) ?? usable[0])?.id;
-      if (!authConfigId) {
-        try {
-          authConfigId = await c.createManagedAuthConfig(toolkit);
-        } catch (e) {
-          if (e instanceof ComposioError && e.status === 400) throw bad(`Für ${tk.name} gibt es bei Composio keine fertige Anmeldung. Leg im Composio-Dashboard unter „Auth Configs“ eine an (z. B. mit eigener OAuth-App) und versuch es erneut.`);
-          throw e instanceof ComposioError ? new HttpError(e.status, e.message) : e;
-        }
-      }
+      const authConfigId = await authConfigFor(info, toolkit, tk.name);
       const nonce = token(18);
       const state = signLinkState(app.config.secret, { n: nonce, l: loc, u: ctx.user!.id, s: sha256(sid), e: Date.now() + LINK_TTL_MS });
       const link = await call(() => c.createLink({ authConfigId: authConfigId!, userId: userIdFor(loc), callbackUrl: `${app.baseUrl()}/composio/callback?state=${encodeURIComponent(state)}` }));

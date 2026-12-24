@@ -66,7 +66,7 @@ describe('connecting a Gmail mailbox', () => {
     expect(text).not.toMatch(/v[12]:[A-Za-z0-9+/=]{10}/);
     expect(list.data.mailboxes).toHaveLength(1);
     expect(list.data.mailboxes[0]).toMatchObject({ name: 'Info', address: 'inhaber@gmail.example', provider: 'google', scope: 'location', access: 'full', can_send: true, can_modify: true, can_manage: true, status: 'ok' });
-    expect(list.data.providers).toEqual({ google: true, microsoft: true });
+    expect(list.data.providers).toEqual({ google: true, microsoft: true, composio: false });
   });
 
   it('rejects a forged state and offers read-only and send-only access levels', async () => {

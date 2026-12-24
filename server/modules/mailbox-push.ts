@@ -8,7 +8,7 @@ import { gmailStop, gmailWatch } from '../services/mailbox-gmail.js';
 import { graphRenew, graphSubscribe, graphUnsubscribe } from '../services/mailbox-graph.js';
 import { canRead } from '../services/mailbox-kit.js';
 import { parseGraphNotices, parsePubSub, verifyPubSubJwt } from '../services/mailbox-push.js';
-import { getMailbox, kickSync, type MailboxRow } from '../services/mailbox-sync.js';
+import { getMailbox, kickSync, viaComposio, type MailboxRow } from '../services/mailbox-sync.js';
 import { mailboxManageable } from '../services/mailbox-access.js';
 
 /**
@@ -133,6 +133,8 @@ export const mailboxPushModule: Module = {
 
     async function stop(mailboxId: string): Promise<void> {
       const mb = getMailbox(app, mailboxId);
+      // Through Composio: its "new mail" trigger, not Gmail watch / Graph subscriptions.
+      if (mb && viaComposio(app, mb)) return app.services.composioMail?.stop(mailboxId);
       if (!mb?.push?.id) return;
       try {
         if (mb.push.kind === 'gmail_watch') await gmailStop(fetcher(), tokenFn(mb));
@@ -147,6 +149,7 @@ export const mailboxPushModule: Module = {
     async function register(mailboxId: string): Promise<{ ok: boolean; error?: string }> {
       const mb = getMailbox(app, mailboxId);
       if (!mb || !mb.enabled || !canRead(mb.access)) return { ok: false, error: 'Postfach nicht bereit' };
+      if (viaComposio(app, mb)) return app.services.composioMail?.register(mailboxId) ?? { ok: false, error: 'Composio-Modul fehlt' };
       const fail = (error: string) => {
         savePush(mailboxId, { kind: mb.provider === 'google' ? 'gmail_watch' : 'graph_subscription', error, tried_at: new Date().toISOString() });
         return { ok: false, error };
@@ -176,6 +179,12 @@ export const mailboxPushModule: Module = {
       for (const r of rows) {
         const mb = getMailbox(app, r.id);
         if (!mb) continue;
+        // Composio triggers don't run out; one that could not be set up is tried again now and then.
+        if (viaComposio(app, mb)) {
+          const tried = mb.push?.tried_at ? Date.parse(mb.push.tried_at) : 0;
+          if (!mb.push?.id && Date.now() - tried > RETRY_REGISTER_MS && !/neu verbinden/.test(mb.last_error ?? '')) await register(mb.id);
+          continue;
+        }
         const left = mb.push?.expires_at ? Date.parse(mb.push.expires_at) - Date.now() : -1;
         if (mb.push?.id && mb.push.kind === 'graph_subscription') {
           if (left > GRAPH_RENEW_BEFORE_MS) continue;

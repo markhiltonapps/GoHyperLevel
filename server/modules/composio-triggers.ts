@@ -280,6 +280,12 @@ export const composioTriggersModule: Module = {
           return { ok: true, ignored: true };
         }
         const inScope = (scope: string, loc: string) => (sk === 'agency' ? scope === 'agency' : scope === 'location' && loc === sk);
+        // Mailboxes connected through Composio (modules/mailbox-composio.ts): "new mail" starts a sync, an expired account asks to reconnect.
+        const mail = app.services.composioMail?.onEvent(ev, sk) as { mailboxId: string; kind: string } | null | undefined;
+        if (mail) {
+          record(msgId, { type: ev.triggerSlug || ev.type, status: 'ok', detail: mail.kind === 'mail' ? 'Postfach: neue E-Mail' : 'Postfach-Verbindung' });
+          return { ok: true, mailbox: mail.mailboxId };
+        }
         if (ev.type.startsWith('composio.connected_account.')) {
           const conn = ev.connectedAccountId ? c.connectionByAccount(ev.connectedAccountId) : undefined;
           if (conn && inScope(conn.scope, conn.location_id)) c.setStatus(conn.connected_account_id, ev.type.endsWith('.expired') ? 'expired' : mapStatus(String(ev.data.status ?? '')), String(ev.data.status_reason ?? ''));

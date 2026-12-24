@@ -10,6 +10,7 @@ import { gmailApi } from './mailbox-gmail.js';
 import { graphApi } from './mailbox-graph.js';
 import { MailError, canRead, formatAddress, sameAddress, type MailAccess, type MailApi, type MailProviderKind, type MsgChange, type RemoteMessage } from './mailbox-kit.js';
 import { inboundGate } from './inbound-gate.js';
+import { composioFetcher, composioLinkOf, composioToken, markComposioGone, type ComposioMailLink } from './mailbox-composio.js';
 
 /**
  * The sync engine behind native mailboxes: turns what Gmail / Graph report into conversations and messages
@@ -61,15 +62,43 @@ export function getMailbox(app: App, id: string): MailboxRow | undefined {
 export const MAX_BATCH = 50;
 const POLL_MS = 3 * 60_000;
 const POLL_WITH_PUSH_MS = 15 * 60_000;
+/** Mailboxes through Composio: every request is a paid proxy call, so they check rarely (new mail is announced by a trigger). */
+const COMPOSIO_POLL_MS = 15 * 60_000;
+const COMPOSIO_POLL_WITH_TRIGGER_MS = 30 * 60_000;
 const FRESH_MS = 48 * 3600_000;
 
 export function apiFor(app: App, mb: Pick<MailboxRow, 'provider' | 'connection_id' | 'shared_address'>): MailApi {
+  const link = composioLinkOf(app, mb.connection_id);
+  if (link) return composioApiFor(app, mb, link);
   const oauth = app.services.oauth;
   if (!oauth) throw new HttpError(503, 'OAuth-Modul fehlt');
   const fetcher: typeof fetch = oauth.fetcher();
   const token = (force?: boolean) => oauth.token(mb.connection_id, force) as Promise<string>;
   return mb.provider === 'google' ? gmailApi(fetcher, token) : graphApi(fetcher, token, mb.shared_address);
 }
+
+/** The same Gmail / Graph clients, with their requests going through Composio's proxy (services/mailbox-composio.ts). */
+function composioApiFor(app: App, mb: Pick<MailboxRow, 'provider' | 'connection_id' | 'shared_address'>, link: ComposioMailLink): MailApi {
+  const c = app.services.composio as { keyInfo(loc: string): unknown; client(info: unknown): { proxy(p: any): Promise<any> } } | undefined;
+  if (!c) throw new HttpError(503, 'Composio-Modul fehlt');
+  const base = composioToken(app, mb.connection_id);
+  const token = async () => {
+    const t = await base();
+    if (!c.keyInfo(link.key_location)) throw new OAuthError('Composio: kein API-Schlüssel mehr hinterlegt – bitte Composio einrichten und neu verbinden', 'invalid_grant', 401);
+    return t;
+  };
+  const proxy = async (p: { endpoint: string; method: string; body?: unknown; parameters: unknown[] }) => {
+    const info = c.keyInfo(link.key_location);
+    if (!info) throw new HttpError(409, 'Composio ist nicht eingerichtet');
+    return c.client(info).proxy({ ...p, connectedAccountId: link.connected_account_id, userId: link.user_id });
+  };
+  const direct: typeof fetch = app.services.oauthFetch ?? fetch;
+  const fetcher = composioFetcher(proxy, (detail) => markComposioGone(app, mb.connection_id, detail), direct);
+  return mb.provider === 'google' ? gmailApi(fetcher, token) : graphApi(fetcher, token, mb.shared_address);
+}
+
+/** Is this mailbox connected through Composio (no token of its own, paid requests)? */
+export const viaComposio = (app: App, mb: Pick<MailboxRow, 'connection_id'>) => !!composioLinkOf(app, mb.connection_id);
 
 /** Has this mailbox's connection lost its grant (only reconnecting helps)? */
 export const needsReconnect = (mb: Pick<MailboxRow, 'status' | 'last_error'>) => mb.status === 'error' && /neu verbinden/.test(mb.last_error ?? '');
@@ -572,7 +601,7 @@ export async function syncMailbox(app: App, mailboxId: string, opts: SyncOptions
       }
     }
     const finished = !more;
-    const interval = mb.push?.id ? POLL_WITH_PUSH_MS : POLL_MS;
+    const interval = viaComposio(app, mb) ? (mb.push?.id ? COMPOSIO_POLL_WITH_TRIGGER_MS : COMPOSIO_POLL_MS) : mb.push?.id ? POLL_WITH_PUSH_MS : POLL_MS;
     db.run(
       // sync_due 2 = a push arrived while this run was going: run again.
       `UPDATE mailboxes SET state = ?, status = 'ok', last_sync_at = ?, last_error = NULL, last_result = ?, sync_due = CASE WHEN sync_due = 2 THEN 1 ELSE ? END, next_sync_at = CASE WHEN sync_due = 2 THEN NULL ELSE ? END, updated_at = ? WHERE id = ?`,

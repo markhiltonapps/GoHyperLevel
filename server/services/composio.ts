@@ -262,6 +262,30 @@ export function composioClient(o: ClientOptions) {
       return { successful: r?.successful !== false && !r?.error, data: r?.data ?? null, error: r?.error ? String(r.error) : r?.successful === false ? 'Die App hat die Aktion abgelehnt.' : null, log_id: String(r?.log_id ?? '') };
     },
 
+    /**
+     * POST /tools/execute/proxy – one HTTP request to the app's own API with the connected account's login,
+     * which Composio adds. Answers with the app's status, headers and body (JSON or text). Used by mailboxes
+     * that are connected through Composio (Gmail, Outlook): the mail engine sends its usual requests this way.
+     * Never retried here: a send must not go out twice; the caller decides.
+     */
+    async proxy(p: { connectedAccountId: string; userId?: string; endpoint: string; method: string; body?: unknown; parameters?: { name: string; value: string; type: 'header' | 'query' }[]; timeoutMs?: number }): Promise<{ status: number; headers: Record<string, string>; data: unknown; binary_url: string }> {
+      const r = await request('POST', '/tools/execute/proxy', {
+        body: {
+          connected_account_id: p.connectedAccountId,
+          ...(p.userId ? { user_id: p.userId } : {}),
+          endpoint: p.endpoint,
+          method: p.method.toUpperCase(),
+          ...(p.body !== undefined ? { body: p.body } : {}),
+          ...(p.parameters?.length ? { parameters: p.parameters } : {}),
+        },
+        retries: 0,
+        timeoutMs: p.timeoutMs ?? 60_000,
+      });
+      const headers: Record<string, string> = {};
+      for (const [k, v] of Object.entries(r?.headers ?? {})) headers[k.toLowerCase()] = String(v);
+      return { status: Number(r?.status) || 502, headers, data: r?.data ?? null, binary_url: String(r?.binary_data?.url ?? '') };
+    },
+
     // --- triggers --------------------------------------------------------------------------
     async listTriggerTypes(toolkit: string): Promise<TriggerType[]> {
       const r = await request('GET', '/triggers_types', { query: { toolkit_slugs: [toolkit], limit: 50 } });

@@ -5015,6 +5015,22 @@ export const ERRORS_ES: Record<string, string> = {
   "Sandbox – nur an bestätigte Adressen": "Sandbox: solo a direcciones verificadas",
   "Konto": "Cuenta",
   "aktiv": "activo",
+  "Die Anmeldung ist abgelaufen oder wurde schon benutzt – bitte noch einmal verbinden": "El inicio de sesión caducó o ya se usó – vuelve a conectar",
+  "Die Anmeldung wurde abgebrochen oder abgelehnt": "El inicio de sesión se canceló o fue rechazado",
+  "Composio ist nicht mehr eingerichtet": "Composio ya no está configurado",
+  "Die Rückmeldung von Composio passt nicht zu diesem Verbindungsversuch": "La respuesta de Composio no coincide con este intento de conexión",
+  "Composio kennt dieses Konto nicht": "Composio no conoce esta cuenta",
+  "Composio meldet eine andere App als erwartet": "Composio indica una app distinta de la esperada",
+  "Composio meldet ein anderes Konto als erwartet": "Composio indica una cuenta distinta de la esperada",
+  "Die Verbindung bei Composio ist noch nicht aktiv – bitte noch einmal verbinden": "La conexión en Composio aún no está activa – vuelve a conectar",
+  "Composio: kein API-Schlüssel mehr hinterlegt – bitte Composio einrichten und neu verbinden": "Composio: ya no hay clave de API – configura Composio y vuelve a conectar",
+  "Composio: Zugriff abgelaufen oder entzogen – bitte neu verbinden": "Composio: el acceso caducó o se revocó – vuelve a conectar",
+  "Composio-Modul fehlt": "Falta el módulo de Composio",
+  "Composio ist nicht eingerichtet": "Composio no está configurado",
+  "Composio bietet für dieses Postfach keinen Auslöser für neue E-Mails": "Composio no ofrece un disparador de correo nuevo para este buzón",
+  "Composio: Kontingent aufgebraucht – im Composio-Tarif nachsehen": "Composio: cuota agotada – revisa tu plan de Composio",
+  "Über Composio gehen nur JSON-Anfragen": "Solo las solicitudes JSON pueden pasar por Composio",
+  "Bitte zuerst anmelden und das Postfach dann noch einmal verbinden.": "Inicia sesión primero y luego vuelve a conectar el buzón.",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

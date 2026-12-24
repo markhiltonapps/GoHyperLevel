@@ -160,6 +160,7 @@ All requests go to `https://backend.composio.dev/api/v3.1` with the header `x-ap
 | Connections | `GET /connected_accounts?user_ids=`, `GET /connected_accounts/{id}`, `DELETE /connected_accounts/{id}` |
 | Actions | `GET /tools?toolkit_slug&query&tool_slugs&limit`, `GET /tools/{slug}`, `POST /tools/execute/{slug}` `{user_id, connected_account_id, arguments}` → `{data, error, successful, log_id}` |
 | App events | `GET /triggers_types?toolkit_slugs=`, `GET /triggers_types/{slug}`, `POST /trigger_instances/{slug}/upsert` `{user_id, connected_account_id, trigger_config, egress_url?}` → `{trigger_id}`, `PATCH /trigger_instances/manage/{id}` `{status: enable\|disable}`, `DELETE /trigger_instances/manage/{id}` |
+| Mailboxes ([through Composio](mailbox-sync.md#composio)) | `POST /tools/execute/proxy` `{connected_account_id, user_id, endpoint, method, body?, parameters: [{name, value, type: query\|header}]}` → `{data, status, headers}` – the Gmail / Graph requests of the mail engine, unchanged; trigger `GMAIL_NEW_GMAIL_MESSAGE` / `OUTLOOK_MESSAGE_TRIGGER` with Composio's default config |
 | Webhook | `GET /webhook_subscriptions`, `POST /webhook_subscriptions` `{webhook_url, enabled_events: ["composio.trigger.message", "composio.connected_account.expired"], version: "V3"}`, `PATCH /webhook_subscriptions/{id}` `{enabled_events}` |
 
 ## What to verify with a real key
@@ -173,6 +174,8 @@ The integration was written against Composio's published OpenAPI spec (Platform 
 5. **`egress_url`** on trigger upsert is only sent when the project's subscription points somewhere else; confirm your plan supports it.
 6. **Execute response**: failures inside the app come back as HTTP 200 with `successful: false` and `error` – NeatoOS shows that error in the run log.
 7. **Trigger payloads**: the contact finder expects the e-mail somewhere in `data` (V3). Check the payload of the triggers you use in *App-Ereignisse → Protokoll → Daten* and add a field mapping where needed.
+8. **Proxy for mailboxes** ([through Composio](mailbox-sync.md#composio)): NeatoOS sends the query string as `parameters` of type `query` (repeated keys such as Gmail's `labelIds` as repeated entries) and the endpoint without it; check one import that Gmail's label filter and Graph's `$select`/`$filter` arrive. Also check the largest body the proxy accepts (a sent mail with attachments goes as one JSON body).
+9. **Mail trigger slugs and config**: NeatoOS picks `GMAIL_NEW_GMAIL_MESSAGE` / `OUTLOOK_MESSAGE_TRIGGER` (or the best-named "new message" trigger of the toolkit) and sends only the defaults from the trigger's own config schema.
 
 ## Troubleshooting
 

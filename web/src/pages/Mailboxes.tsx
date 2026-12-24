@@ -26,6 +26,7 @@ const ACCESS: [string, string][] = [
 /** The focus goes back to what opened a dialog (the ✕ and Esc of Modal close it). */
 /** The setup guide inside the Help Center (docs/mailbox-sync.md#setup-for-the-agency-once). */
 const GUIDE_SETUP = 'help/mailbox-sync#setup-for-the-agency-once';
+const GUIDE_COMPOSIO = 'help/mailbox-sync#composio';
 
 function useRestoreFocus() {
   useEffect(() => {
@@ -80,7 +81,7 @@ export function MailboxSettings() {
   const isAdmin = useSession().user.role === 'admin';
   const scheduled = useLoad(() => api.get<any[]>('/api/mail/scheduled'), []);
   useMailReturn(() => void s.reload());
-  const [f, setF] = useState({ provider: 'google', scope: 'location', access: 'full', shared: '', name: '' });
+  const [f, setF] = useState({ provider: 'google', scope: 'location', access: 'full', shared: '', name: '', via: '' });
   const [editing, setEditing] = useState<any>(null);
   const [busy, setBusy] = useState('');
   // While a first import runs the list refreshes itself.
@@ -93,11 +94,18 @@ export function MailboxSettings() {
   }, [importing]);
   if (!s.data) return s.error ? <p style={{ color: 'var(--red)' }}>{s.error}</p> : <Spinner />;
   const list: any[] = s.data.mailboxes;
-  const usable = s.data.providers[f.provider];
+  const hasApp = s.data.providers.google || s.data.providers.microsoft;
+  const hasComposio = !!s.data.providers.composio;
+  // Sign-in: the agency's own Google/Microsoft app, or Composio's (needs only a Composio key).
+  const via = f.via || (s.data.providers[f.provider] || !hasComposio ? 'direct' : 'composio');
+  const usable = via === 'composio' ? hasComposio : s.data.providers[f.provider];
   const connect = async (mailboxId?: string) => {
     const mb = mailboxId ? list.find((m) => m.id === mailboxId) : null;
-    const body = mb ? { provider: mb.provider, scope: mb.scope, access: mb.access, mailbox_id: mb.id } : { provider: f.provider, scope: f.scope, access: f.access, name: f.name, ...(f.provider === 'microsoft' && f.shared ? { shared_address: f.shared } : {}) };
-    const r = await act(() => api.post<{ url: string }>('/api/mailboxes/connect', body));
+    const composio = mb ? mb.via === 'composio' : via === 'composio';
+    const body = mb
+      ? { provider: mb.provider, scope: mb.scope, access: mb.access, mailbox_id: mb.id }
+      : { provider: f.provider, scope: f.scope, access: f.access, name: f.name, ...(!composio && f.provider === 'microsoft' && f.shared ? { shared_address: f.shared } : {}) };
+    const r = await act(() => api.post<{ url: string }>(composio ? '/api/mailboxes/composio/connect' : '/api/mailboxes/connect', body));
     if (r?.url) location.href = r.url;
   };
   const sync = async (m: any, full = false) => {
@@ -120,12 +128,13 @@ export function MailboxSettings() {
         <Icon name="email" size={18} /> {tx('Postfach verbinden (Gmail / Outlook)')}
       </h2>
       <p className="muted small">{tx('Über die offiziellen Schnittstellen von Google und Microsoft – ohne IMAP/SMTP-Passwörter. Antworten, Archivieren und Labels gelten in beide Richtungen.')}</p>
-      {!s.data.providers.google && !s.data.providers.microsoft && (
+      {!hasApp && !hasComposio && (
         <p className="small" style={{ color: 'var(--red)' }}>
           {isAdmin ? (
             <>
               {tx('Die Agentur hat noch keine Google- oder Microsoft-App hinterlegt. Einmal einrichten unter')} <Link to="agency/integrations">{tx('Agentur → Integrationen → Google & Microsoft')}</Link> –{' '}
-              <Link to={GUIDE_SETUP}>{tx('Schritt-für-Schritt-Anleitung')}</Link>. {tx('Danach verbindet jede Person im Team ihr Postfach hier mit wenigen Klicks.')}
+              <Link to={GUIDE_SETUP}>{tx('Schritt-für-Schritt-Anleitung')}</Link>. {tx('Danach verbindet jede Person im Team ihr Postfach hier mit wenigen Klicks.')}{' '}
+              {tx('Schneller: einen Composio-Schlüssel hinterlegen – dann melden sich alle über Composio an.')} <Link to={GUIDE_COMPOSIO}>{tx('Wie das geht')}</Link>
             </>
           ) : (
             <>
@@ -144,6 +153,20 @@ export function MailboxSettings() {
         <Field label={tx('Für wen?')} hint={tx('Sub-Account: fürs ganze Team. Persönlich: nur für dich – Regeln bestimmen, was ins CRM kommt.')}>
           <Select value={f.scope} onChange={(v) => setF({ ...f, scope: v })} options={[['location', s.data.can_manage_location ? tx('Dieser Sub-Account') : tx('Dieser Sub-Account (Einstellungs-Recht fehlt)')], ['user', tx('Nur für mich (persönlich)')]]} />
         </Field>
+        {hasComposio && (
+          <Field label={tx('Anmelden über')} hint={tx('Composio: Anmeldung mit der App von Composio – keine eigene Google-/Microsoft-App nötig.')}>
+            <div data-tour="mailbox-via">
+              <Select
+                value={via}
+                onChange={(v) => setF({ ...f, via: v, ...(v === 'composio' ? { shared: '' } : {}) })}
+                options={[
+                  ['direct', s.data.providers[f.provider] ? tx('App der Agentur (direkt)') : tx('App der Agentur (nicht eingerichtet)')],
+                  ['composio', 'Composio'],
+                ]}
+              />
+            </div>
+          </Field>
+        )}
       </div>
       <MoreFields id="mailbox-connect" values={[f.name, f.shared]}>
         <div className="grid2">
@@ -153,7 +176,7 @@ export function MailboxSettings() {
           <Field label={tx('Name (optional)')}>
             <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder={tx('z. B. Info-Postfach')} />
           </Field>
-          {f.provider === 'microsoft' && (
+          {f.provider === 'microsoft' && via !== 'composio' && (
             <Field label={tx('Gemeinsames Postfach (optional)')} hint={tx('Adresse eines Shared Mailbox; du meldest dich mit deinem Konto an, das Zugriff darauf hat.')}>
               <Input value={f.shared} onChange={(v) => setF({ ...f, shared: v })} placeholder="team@firma.de" />
             </Field>
@@ -161,9 +184,15 @@ export function MailboxSettings() {
         </div>
       </MoreFields>
       <button className="btn" disabled={!usable} onClick={() => connect()}>
-        {tx('Mit {v0} verbinden', { v0: PROVIDER[f.provider] })}
+        {via === 'composio' ? tx('Mit {v0} über Composio verbinden', { v0: PROVIDER[f.provider] }) : tx('Mit {v0} verbinden', { v0: PROVIDER[f.provider] })}
       </button>
-      {f.provider === 'google' && f.access !== 'send' && (
+      {via === 'composio' && (
+        <p className="muted small" style={{ marginTop: 8 }}>
+          {tx('Jede Anfrage ans Postfach zählt bei Composio als Aufruf. Darum meldet Composio neue E-Mails sofort, und sonst wird nur alle 15–30 Minuten nachgesehen.')}{' '}
+          <Link to={GUIDE_COMPOSIO}>{tx('Details')}</Link>
+        </p>
+      )}
+      {via !== 'composio' && f.provider === 'google' && f.access !== 'send' && (
         <p className="muted small" style={{ marginTop: 8 }}>
           {tx('Hinweis: Gmail-Lese-/Änderungsrechte sind bei Google „eingeschränkt“. Eine eigene Agentur-App im Modus „Testen“ (Testnutzer eintragen) oder als interne Workspace-App braucht keine Prüfung – im Testmodus muss alle 7 Tage neu verbunden werden.')}{' '}
           <Link to="help/mailbox-sync#google-restricted-scopes-and-what-to-do-about-them">{tx('Details')}</Link>
@@ -177,11 +206,11 @@ export function MailboxSettings() {
           <div key={m.id} className="card oauth-conn mbx-item">
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <strong>{m.name}</strong> <span className="muted">{m.address}</span> <Badge tone="blue">{PROVIDER[m.provider]}</Badge> <Badge>{m.scope === 'user' ? tx('persönlich') : tx('Sub-Account')}</Badge> <StatusBadge mb={m} />
+                <strong>{m.name}</strong> <span className="muted">{m.address}</span> <Badge tone="blue">{PROVIDER[m.provider]}</Badge> {m.via === 'composio' && <Badge>{tx('über Composio')}</Badge>} <Badge>{m.scope === 'user' ? tx('persönlich') : tx('Sub-Account')}</Badge> <StatusBadge mb={m} />
                 <div className="muted small">
                   {m.access === 'send' ? tx('Nur Senden – kein Abgleich') : m.last_sync_at ? tx('Letzter Abgleich {v0} · {messages} Nachrichten', { v0: dt(m.last_sync_at), messages: String(m.messages) }) : tx('Noch nicht abgeglichen')}
                   {m.access === 'readonly' ? (' ' + tx('· nur lesen')) : ''}
-                  {m.access !== 'send' ? (m.push.active ? (' ' + tx('· Push aktiv')) : (' ' + tx('· Abruf alle 3 Minuten'))) : ''}
+                  {m.access !== 'send' ? (m.push.active ? (' ' + tx('· Push aktiv')) : m.via === 'composio' ? (' ' + tx('· Abruf alle 15 Minuten')) : (' ' + tx('· Abruf alle 3 Minuten'))) : ''}
                 </div>
                 {m.last_error && <div className="small" style={{ color: 'var(--red)' }}>{m.last_error}</div>}
                 {m.push.error && !m.push.active && m.access !== 'send' && <div className="muted small">{tx('Push:')} {m.push.error}</div>}

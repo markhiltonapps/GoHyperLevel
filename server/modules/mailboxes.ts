@@ -12,6 +12,8 @@ import { mailboxOut } from '../services/mailbox-out.js';
 import { apiFor, flushOutbox, getMailbox, ownerMayUse, queueDraftDelete, syncDue, syncMailbox, type MailboxRow } from '../services/mailbox-sync.js';
 import { mailboxMailModule } from './mailbox-mail.js';
 import { mailboxPushModule } from './mailbox-push.js';
+import { mailboxComposioModule } from './mailbox-composio.js';
+import { composioLinkOf } from '../services/mailbox-composio.js';
 import { clientConfig, canManageLocation, redirectUriFor } from './oauth-connect.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 
@@ -292,7 +294,12 @@ export const mailboxesModule: Module = {
     };
     router.get('/api/mailboxes', 'location', (ctx) => ({
       mailboxes: visibleMailboxes(app, ctx).map((mb) => mailboxOut(app, mb, ctx)),
-      providers: { google: !!clientConfig(app, 'google'), microsoft: !!clientConfig(app, 'microsoft') },
+      providers: {
+        google: !!clientConfig(app, 'google'),
+        microsoft: !!clientConfig(app, 'microsoft'),
+        // Gmail / Outlook through Composio's own sign-in: needs only a Composio key (this sub-account's or the agency's).
+        composio: !!app.services.composio?.keyInfo(ctx.locationId),
+      },
       push: app.services.mailboxPush?.status() ?? { gmail: false, graph: false },
       locations: locationsFor(ctx),
       can_manage_location: canManageLocation(ctx.user, ctx.locationId),
@@ -366,14 +373,17 @@ export const mailboxesModule: Module = {
       await app.services.mailboxPush?.stop(mb.id).catch(() => undefined);
       let revoked = false;
       const cfg = clientConfig(app, mb.provider);
-      // Each mailbox has its own grant: it is revoked at Google (Microsoft has no way to revoke a single token).
-      if (cfg && conn) {
+      const viaComposio = !!composioLinkOf(app, mb.connection_id);
+      // Through Composio: its trigger and connected account go. Otherwise each mailbox has its own grant:
+      // it is revoked at Google (Microsoft has no way to revoke a single token).
+      if (viaComposio) revoked = !!(await app.services.composioMail?.remove(mb.id).catch(() => false));
+      else if (cfg && conn) {
         const tok = conn.refresh_token ? openSecret(app, conn.refresh_token) : conn.access_token ? openSecret(app, conn.access_token) : '';
         revoked = await revokeToken(fetcher(), mb.provider, cfg, tok);
       }
       // Deleting the connection removes the mailbox, its mapping and queue; the mail in the conversations stays.
       db.run('DELETE FROM oauth_connections WHERE id = ?', mb.connection_id);
-      audit(ctx, 'mailbox.disconnect', `${PROVIDER_LABEL[mb.provider]}: ${mb.shared_address || mb.address}`, mb);
+      audit(ctx, 'mailbox.disconnect', `${PROVIDER_LABEL[mb.provider]}${viaComposio ? ' über Composio' : ''}: ${mb.shared_address || mb.address}`, mb);
       return { ok: true, revoked };
     });
 
@@ -498,4 +508,4 @@ export const mailboxesModule: Module = {
   },
 };
 
-export const mailboxModules: Module[] = [mailboxesModule, mailboxPushModule, mailboxMailModule];
+export const mailboxModules: Module[] = [mailboxesModule, mailboxPushModule, mailboxMailModule, mailboxComposioModule];

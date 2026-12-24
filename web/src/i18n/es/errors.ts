@@ -71,4 +71,12 @@ export default {
   'Du kannst dir die Admin-Rolle nicht selbst nehmen': 'No puedes quitarte a ti mismo el rol de administrador',
   'Du kannst dich nicht selbst löschen': 'No puedes eliminarte a ti mismo',
   'Der letzte Sub-Account kann nicht gelöscht werden': 'La última subcuenta no se puede eliminar',
+  "Die Anmeldung ist abgelaufen oder wurde schon benutzt – bitte noch einmal verbinden": "El inicio de sesión caducó o ya se usó – vuelve a conectar",
+  "Die Anmeldung wurde abgebrochen oder abgelehnt": "El inicio de sesión se canceló o fue rechazado",
+  "Composio ist nicht mehr eingerichtet": "Composio ya no está configurado",
+  "Die Rückmeldung von Composio passt nicht zu diesem Verbindungsversuch": "La respuesta de Composio no coincide con este intento de conexión",
+  "Composio kennt dieses Konto nicht": "Composio no conoce esta cuenta",
+  "Composio meldet eine andere App als erwartet": "Composio indica una app distinta de la esperada",
+  "Composio meldet ein anderes Konto als erwartet": "Composio indica una cuenta distinta de la esperada",
+  "Die Verbindung bei Composio ist noch nicht aktiv – bitte noch einmal verbinden": "La conexión en Composio aún no está activa – vuelve a conectar",
 } satisfies Catalog;

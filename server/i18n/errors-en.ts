@@ -5055,6 +5055,22 @@ export const ERRORS_EN: Record<string, string> = {
   "Sandbox – nur an bestätigte Adressen": "Sandbox – only to verified addresses",
   "Konto": "Account",
   "aktiv": "active",
+  "Die Anmeldung ist abgelaufen oder wurde schon benutzt – bitte noch einmal verbinden": "The sign-in has expired or was already used – please connect again",
+  "Die Anmeldung wurde abgebrochen oder abgelehnt": "The sign-in was cancelled or declined",
+  "Composio ist nicht mehr eingerichtet": "Composio is no longer set up",
+  "Die Rückmeldung von Composio passt nicht zu diesem Verbindungsversuch": "Composio's answer does not match this connection attempt",
+  "Composio kennt dieses Konto nicht": "Composio does not know this account",
+  "Composio meldet eine andere App als erwartet": "Composio reports a different app than expected",
+  "Composio meldet ein anderes Konto als erwartet": "Composio reports a different account than expected",
+  "Die Verbindung bei Composio ist noch nicht aktiv – bitte noch einmal verbinden": "The connection at Composio is not active yet – please connect again",
+  "Composio: kein API-Schlüssel mehr hinterlegt – bitte Composio einrichten und neu verbinden": "Composio: no API key is set any more – set up Composio and reconnect",
+  "Composio: Zugriff abgelaufen oder entzogen – bitte neu verbinden": "Composio: access expired or revoked – please reconnect",
+  "Composio-Modul fehlt": "The Composio module is missing",
+  "Composio ist nicht eingerichtet": "Composio is not set up",
+  "Composio bietet für dieses Postfach keinen Auslöser für neue E-Mails": "Composio offers no trigger for new mail for this mailbox",
+  "Composio: Kontingent aufgebraucht – im Composio-Tarif nachsehen": "Composio: quota used up – check your Composio plan",
+  "Über Composio gehen nur JSON-Anfragen": "Only JSON requests can go through Composio",
+  "Bitte zuerst anmelden und das Postfach dann noch einmal verbinden.": "Please sign in first, then connect the mailbox again.",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

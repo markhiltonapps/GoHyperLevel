@@ -34,7 +34,7 @@ export const ALLOW = new Set([
   'NeatoOS', 'GoHighLevel', 'GHL', 'HubSpot', 'Votel.ai', 'Claude', 'Codex', 'ChatGPT', 'OpenAI', 'Anthropic', 'Stripe', 'Twilio', 'Google', 'Gmail', 'Outlook',
   'Microsoft', 'Apple', 'GitHub', 'WhatsApp', 'Instagram', 'Messenger', 'Facebook', 'Telegram', 'Discord', 'Slack', 'Zapier', 'Make', 'Postiz',
   'Zoom', 'Google Meet', 'Teams', 'Jitsi', 'Norman', 'Authy', 'Lexware', 'sevDesk', 'DATEV', 'SEPA', 'IBAN', 'BIC', 'ZUGFeRD', 'XRechnung', 'Factur-X', 'GiroCode', 'Brevo', 'Mailgun',
-  'Postmark', 'Resend', 'Hostinger', 'Cloudflare', 'ImprovMX', 'Android', 'iPhone', 'iPad', 'iPhone & iPad', 'iOS', 'Mac', 'Windows', 'Linux', 'Chrome', 'Edge', 'Firefox', 'Safari',
+  'Postmark', 'Resend', 'Composio', 'Hostinger', 'Cloudflare', 'ImprovMX', 'Android', 'iPhone', 'iPad', 'iPhone & iPad', 'iOS', 'Mac', 'Windows', 'Linux', 'Chrome', 'Edge', 'Firefox', 'Safari',
   'SMTP', 'IMAP', 'SMS', 'API', 'URL', 'CSV', 'PDF', 'JSON', 'HTML', 'MCP', 'OK', 'ID', 'UTC', 'iCal', 'ICS', 'UTM', 'SSO', 'OIDC', '2FA', 'BYOK', 'KI', 'AI',
   'DND', 'MB', 'KB', 'GB', 'EUR', 'E-Mail', 'Account SID', 'Auth Token', 'Secret', 'Webhook', 'Webhooks', 'Port', 'Admin', 'Dashboard', 'Opportunities', 'Pipeline', 'Pipelines', 'Tags',
   'Tag', 'Name', 'Status', 'Team', 'Canvas', 'Wiki', 'Boards', 'Tickets', 'Funnels', 'Community', 'Affiliates', 'Attribution', 'Lead-Scoring', 'Social Planner',
