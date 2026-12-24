@@ -276,6 +276,13 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .toasts { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 100; }
 .toast { background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 380px; }
 .toast.err { background: var(--red-fill); }
+/* "A new version is available – Reload" (lazy.tsx UpdatePrompt): bottom middle, above the phone's bottom bar */
+.update-prompt { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 101; display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 16px; border-radius: 14px; background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,.18); max-width: calc(100vw - 24px); animation: update-in .25s ease-out; }
+.update-prompt-text { display: flex; flex-direction: column; gap: 2px; font-size: .92em; min-width: 0; }
+.update-prompt-text span { color: var(--muted); font-size: .92em; }
+@keyframes update-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+@media (max-width: 720px) { .update-prompt { bottom: calc(72px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); } .update-prompt-text { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .update-prompt { animation: none; } }
 .spinner { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin .7s linear infinite; margin: 30px auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

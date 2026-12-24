@@ -29,6 +29,7 @@ describe('app help ranking', () => {
     ['how do I record a meeting', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['record video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['transcript of the video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
+    ['update available reload new version', 'app', 'New version available: the “Reload” prompt (app updates)'],
     ['where can I watch past meetings again', 'team-chat', 'Meetings tab: watch past meetings again, read the transcript and the summary'],
     ['summary for a sales call or job interview', 'team-chat', 'Meeting types: the right summary for a sales call, job interview or team meeting'],
     ['name bar on the video in a meeting', 'team-chat', 'How the meeting room looks: name bars, frames and studio background'],

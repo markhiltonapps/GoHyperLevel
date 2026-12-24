@@ -142,7 +142,7 @@ export function MeetingsList() {
                       {len ? ` · ${clock(len)}` : ''}
                       {' · '}
                       <span className="meet-list-ch">
-                        {chIcon(m.channel.kind)} {m.channel.label}
+                        {chIcon(m.channel.kind)} {m.channel.label.replace(/^#/, '')}
                       </span>
                       {m.started_by_name ? ` · ${m.started_by_name}` : ''}
                     </span>

@@ -8,7 +8,7 @@ import { BASE, ConfirmHost, PrivacyChip, Toasts, navigate, useFocusLayer, useRou
 import { useLocale, useT, type TFn } from './i18n';
 import { startSignedIn, startSignedOut } from './i18n/session';
 // Shell, login and dashboard are in the first download; every other page is its own chunk (lazy.tsx).
-import { Deferred, Later, PageSuspense, lazyPages, preload, whenIdle } from './lazy';
+import { Deferred, Later, PageSuspense, UpdatePrompt, lazyPages, preload, whenIdle } from './lazy';
 import { Dashboard } from './pages/Dashboard';
 const { Contacts, ContactDetail } = lazyPages(() => import('./pages/Contacts'), 'Contacts', 'ContactDetail');
 const { Opportunities } = lazyPages(() => import('./pages/Opportunities'), 'Opportunities');
@@ -651,6 +651,7 @@ createRoot(document.getElementById('root')!).render(
       <App />
     </Suspense>
     <Toasts />
+    <UpdatePrompt />
     <ConfirmHost />
     <InstallHint />
     <MountFlag />

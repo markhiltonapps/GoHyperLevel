@@ -228,4 +228,7 @@ export default {
   "Bitte wählen …": "Please choose …",
   "Kundendaten wieder zeigen": "Show customer data again",
   "Kundendaten verborgen": "Customer data hidden",
+  "Eine neue Version ist verfügbar": "A new version is available",
+  "Lade neu, um die neuesten Verbesserungen zu bekommen.": "Reload to get the latest improvements.",
+  "Später": "Later",
 } satisfies Catalog;

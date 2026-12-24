@@ -16,6 +16,17 @@ La interfaz es una app web instalable (PWA): con su propio icono en la pantalla 
 El nombre, el color y el icono proceden de la marca (Agencia → marca blanca; en un dominio de acceso de cliente, la marca del cliente). El icono (cuadrado azul con dos flechas) se ofrece como `icon.svg` y como PNG en 192/512 px, además de una variante “maskable”.
 
 <a id="turning-on-notifications"></a>
+<a id="new-version"></a>
+## Nueva versión disponible: el aviso «Recargar» (actualizaciones de la app)
+
+Cuando se publica una nueva versión de la app mientras la tienes abierta, aparece un pequeño recuadro abajo en la pantalla: **«Hay una nueva versión disponible – Recarga para obtener las últimas mejoras.»**
+
+- **Recargar** carga la nueva versión al momento (como actualizar la página). Termina de escribir antes: el texto que aún no has guardado se pierde al recargar.
+- **Más tarde** oculta el recuadro hasta la próxima actualización. La nueva versión también se carga sola la próxima vez que abras o recargues la app.
+- La app comprueba si hay actualizaciones cada pocos minutos y cada vez que vuelves a la pestaña o ventana, así que el recuadro suele aparecer a los pocos minutos de una actualización.
+- **Durante una videollamada** el recuadro espera: aparece cuando sales de la reunión, para que una recarga nunca corte tu llamada.
+- Funciona igual en el navegador, en la app instalada y en el móvil (allí el recuadro queda justo encima de la barra inferior).
+
 ## Activar las notificaciones
 
 **Configuración → Mi cuenta → Notificaciones:** marca “Notificaciones en este dispositivo”, permite el aviso del navegador, “Enviar una notificación de prueba”. Esto se aplica por dispositivo; todos los dispositivos con notificaciones se listan debajo y se pueden quitar uno a uno.

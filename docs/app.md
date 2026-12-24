@@ -13,6 +13,17 @@ The interface is an installable web app (PWA): its own icon on the home screen o
 
 Name, color and icon come from the branding (Agency → white label; on a client login domain, the client branding). The icon (blue square with two arrows) comes as `icon.svg` and as PNG in 192/512 px, plus a “maskable” variant.
 
+<a id="new-version"></a>
+## New version available: the “Reload” prompt (app updates)
+
+When a new version of the app has been released while you have it open, a small box appears at the bottom of the screen: **“A new version is available – Reload to get the latest improvements.”**
+
+- **Reload** loads the new version right away (like refreshing the page). Finish typing first – text you have not saved yet is lost when the page reloads.
+- **Later** hides the box until the next update. The new version also loads by itself the next time you open or refresh the app.
+- The app checks for an update every few minutes and whenever you come back to the tab or window, so the box usually shows within minutes of an update.
+- **During a video call** the box waits: it appears once you have left the meeting, so a reload never drops your call.
+- It works the same in the browser, in the installed app and on a phone (there the box sits just above the bottom bar).
+
 ## Turning on notifications
 
 **Settings → My account → Notifications:** tick “Notifications on this device”, allow the browser prompt, “Send a test notification”. This applies per device; all devices with notifications are listed below and can be removed one by one.

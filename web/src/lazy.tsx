@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { tr, useT } from './i18n';
+import { buildId } from './feedback/diagnostics';
 
 /**
  * Route-level code splitting. Pages (and the heavier parts of the app shell) load as their own chunks:
@@ -142,4 +143,73 @@ export function Deferred({ children, delay = 2500 }: { children: ReactNode; dela
   const [ready, setReady] = useState(false);
   useEffect(() => whenIdle(() => setReady(true), { delay, always: true }), []);
   return ready ? <Later>{children}</Later> : null;
+}
+
+/** How often an open tab asks whether a new version was deployed (and when it is looked at again, at most once a minute). */
+export const UPDATE_CHECK_MS = 5 * 60_000;
+/** The build a start page names: the hash of its main script (`/assets/index-<hash>.js`). */
+export const buildOf = (html: string) => html.match(/\/assets\/index-([\w-]+)\.js/)?.[1] ?? null;
+/** No prompt in a video call or on its join page: reloading would drop the call (it shows once you are out). */
+const inCall = () => /\/(team-chat\/meet|join)\//.test(location.pathname);
+
+/**
+ * "A new version is available – Reload" (docs/app.md#new-version): an open tab notices a deploy. It reads the start page
+ * now and then (every 5 minutes, and when you come back to the tab; the server answers "unchanged" cheaply) and compares
+ * the build it names with the one running. "Later" hides the note until the next deploy.
+ */
+export function UpdatePrompt() {
+  const t = useT('core');
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [later, setLater] = useState<string | null>(null);
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const mine = buildId();
+    if (mine === 'dev') return;
+    let last = 0;
+    const check = async () => {
+      if (Date.now() - last < 60_000 || !navigator.onLine) return;
+      last = Date.now();
+      try {
+        const r = await fetch('/index.html', { cache: 'no-cache', credentials: 'same-origin' });
+        const v = r.ok ? buildOf(await r.text()) : null;
+        if (v && v !== mine) setFresh(v);
+      } catch {
+        /* offline or the server is restarting for the deploy: the next check tries again */
+      }
+    };
+    const look = () => {
+      if (document.visibilityState === 'visible') void check();
+      setTick((n) => n + 1);
+    };
+    const iv = window.setInterval(() => void check(), UPDATE_CHECK_MS);
+    document.addEventListener('visibilitychange', look);
+    window.addEventListener('focus', look);
+    window.addEventListener('online', look);
+    // leaving a call (the address changes without a reload) shows a waiting note
+    window.addEventListener('popstate', look);
+    window.addEventListener('pghl:nav', look);
+    return () => {
+      window.clearInterval(iv);
+      document.removeEventListener('visibilitychange', look);
+      window.removeEventListener('focus', look);
+      window.removeEventListener('online', look);
+      window.removeEventListener('popstate', look);
+      window.removeEventListener('pghl:nav', look);
+    };
+  }, []);
+  if (!fresh || later === fresh || inCall()) return null;
+  return (
+    <div className="update-prompt" role="status" aria-live="polite">
+      <div className="update-prompt-text">
+        <b>{t('Eine neue Version ist verfügbar')}</b>
+        <span>{t('Lade neu, um die neuesten Verbesserungen zu bekommen.')}</span>
+      </div>
+      <button type="button" className="btn ghost small" onClick={() => setLater(fresh)}>
+        {t('Später')}
+      </button>
+      <button type="button" className="btn small" onClick={() => location.reload()}>
+        {t('Neu laden')}
+      </button>
+    </div>
+  );
 }

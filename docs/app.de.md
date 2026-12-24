@@ -13,6 +13,17 @@ Die Oberfläche ist eine installierbare Web-App (PWA): eigenes Symbol auf dem Ho
 
 Name, Farbe und Symbol kommen aus dem Branding (Agentur → White-Label; auf einer Kunden-Login-Domain das Kunden-Branding). Das Symbol (blaue Fläche mit zwei Pfeilen) liegt als `icon.svg` und PNG in 192/512 px sowie als „maskable“-Variante bei.
 
+<a id="new-version"></a>
+## Neue Version verfügbar: der Hinweis „Neu laden“ (App-Updates)
+
+Wird eine neue Version der App veröffentlicht, während du sie offen hast, erscheint unten auf dem Bildschirm ein kleiner Kasten: **„Eine neue Version ist verfügbar – Lade neu, um die neuesten Verbesserungen zu bekommen.“**
+
+- **Neu laden** lädt die neue Version sofort (wie die Seite aktualisieren). Schreib vorher zu Ende – noch nicht gespeicherter Text geht beim Neuladen verloren.
+- **Später** blendet den Kasten bis zum nächsten Update aus. Die neue Version lädt außerdem von selbst, wenn du die App das nächste Mal öffnest oder neu lädst.
+- Die App prüft alle paar Minuten und jedes Mal, wenn du zum Tab oder Fenster zurückkehrst, ob es ein Update gibt – der Kasten erscheint also meist wenige Minuten nach einem Update.
+- **Während eines Videoanrufs** wartet der Kasten: Er erscheint erst, wenn du die Besprechung verlassen hast, damit ein Neuladen nie deinen Anruf abbricht.
+- Das funktioniert gleich im Browser, in der installierten App und auf dem Handy (dort sitzt der Kasten direkt über der unteren Leiste).
+
 ## Benachrichtigungen einschalten
 
 **Einstellungen → Mein Konto → Benachrichtigungen:** Haken bei „Benachrichtigungen auf diesem Gerät“, Browser-Nachfrage erlauben, „Test-Benachrichtigung senden“. Das gilt pro Gerät; alle Geräte mit Benachrichtigungen stehen darunter und lassen sich einzeln entfernen.

@@ -228,4 +228,7 @@ export default {
   "Bitte wählen …": "Elige …",
   "Kundendaten wieder zeigen": "Volver a mostrar datos de clientes",
   "Kundendaten verborgen": "Datos de clientes ocultos",
+  "Eine neue Version ist verfügbar": "Hay una nueva versión disponible",
+  "Lade neu, um die neuesten Verbesserungen zu bekommen.": "Recarga para obtener las últimas mejoras.",
+  "Später": "Más tarde",
 } satisfies Catalog;
