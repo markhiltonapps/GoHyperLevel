@@ -14,6 +14,7 @@ export const SURFACE_LABEL: Record<Surface, [string, string]> = {
   classic: ['Klassisch', 'Rahmen mit leichtem Schatten, wie ein Desktop-Programm.'],
   soft: ['Weich', 'Große Rundungen und weiche, schwebende Schatten.'],
   glass: ['Glas', 'Halbtransparente Karten, die den Hintergrund durchscheinen lassen.'],
+  calm: ['Ruhig', 'Klare Karten auf weichem Schatten, Milchglas nur bei Leisten und Menüs.'],
   brutal: ['Kantig', 'Eckig, kräftige Rahmen und harte Schatten.'],
 };
 export const RADIUS_LABEL: Record<Radius, string> = { auto: 'Wie der Stil', square: 'Eckig', small: 'Leicht', medium: 'Mittel', large: 'Rund', round: 'Sehr rund' };
@@ -52,6 +53,7 @@ export const LOOK_PRESETS: LookPreset[] = [
   preset('classic', 'Klassisch', 'Rahmen und zarte Schatten wie ein Desktop-Programm.', { surface: 'classic', typeface: 'humanist' }),
   preset('soft', 'Weich', 'Große Rundungen, schwebende Leisten, sanfter Verlauf.', { surface: 'soft', typeface: 'rounded', side_style: 'floating', header: 'floating', backdrop: 'gradient' }),
   preset('glass', 'Glas', 'Halbtransparente Fenster über Polarlicht, Kopfzeile aus Milchglas.', { surface: 'glass', typeface: 'modern', side_style: 'floating', header: 'glass', backdrop: 'aurora' }),
+  preset('calm', 'Ruhig', 'Klare Karten, Kopfzeile und Menüs aus Milchglas, runde Knöpfe – ruhig und aufgeräumt.', { surface: 'calm', side_style: 'light', header: 'glass' }),
   preset('editorial', 'Redaktion', 'Serifenschrift auf Punkteraster – ruhig wie ein Magazin.', { surface: 'flat', radius: 'small', border: 'on', typeface: 'serif', side_style: 'blend', header: 'clear', backdrop: 'dots' }),
   preset('brutal', 'Kantig', 'Eckige Fenster, kräftige Rahmen, harte Schatten auf Raster.', { surface: 'brutal', typeface: 'geometric', backdrop: 'grid' }),
 ];

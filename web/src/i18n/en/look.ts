@@ -31,6 +31,8 @@ export default {
   'Große Rundungen und weiche, schwebende Schatten.': 'Generous rounding and soft, floating shadows.',
   Glas: 'Glass',
   'Halbtransparente Karten, die den Hintergrund durchscheinen lassen.': 'Translucent cards that let the background shine through.',
+  Ruhig: 'Calm',
+  'Klare Karten auf weichem Schatten, Milchglas nur bei Leisten und Menüs.': 'Clear cards on a soft shadow, frosted glass only on bars and menus.',
   Kantig: 'Bold edges',
   'Eckig, kräftige Rahmen und harte Schatten.': 'Square, strong borders and hard shadows.',
 
@@ -91,6 +93,7 @@ export default {
   'Rahmen und zarte Schatten wie ein Desktop-Programm.': 'Borders and faint shadows like a desktop program.',
   'Große Rundungen, schwebende Leisten, sanfter Verlauf.': 'Generous rounding, floating bars, a gentle gradient.',
   'Halbtransparente Fenster über Polarlicht, Kopfzeile aus Milchglas.': 'Translucent windows over aurora light, a frosted-glass top bar.',
+  'Klare Karten, Kopfzeile und Menüs aus Milchglas, runde Knöpfe – ruhig und aufgeräumt.': 'Clear cards, frosted top bar and menus, rounded buttons – calm and tidy.',
   Redaktion: 'Editorial',
   'Serifenschrift auf Punkteraster – ruhig wie ein Magazin.': 'A serif typeface on a dot grid – calm like a magazine.',
   'Eckige Fenster, kräftige Rahmen, harte Schatten auf Raster.': 'Square windows, strong borders, hard shadows on a grid.',

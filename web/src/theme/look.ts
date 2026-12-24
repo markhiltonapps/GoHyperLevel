@@ -46,6 +46,8 @@ export const SURFACE_DEFAULTS: Record<Surface, { radius: Fixed<Radius>; shadow: 
   classic: { radius: 'small', shadow: 'subtle', border: 'on' },
   soft: { radius: 'large', shadow: 'medium', border: 'off' },
   glass: { radius: 'large', shadow: 'medium', border: 'on' },
+  // Ruhig: solid cards that float on a soft shadow; glass only on the bars, menus and behind dialogs (look.css)
+  calm: { radius: 'large', shadow: 'subtle', border: 'off' },
   brutal: { radius: 'square', shadow: 'medium', border: 'on' },
 };
 
@@ -70,6 +72,8 @@ const SHADOW_CSS: Record<Fixed<Shadow>, { light: string; dark: string }> = {
   medium: { light: '0 10px 30px -12px rgba(15,23,42,.2),0 2px 6px rgba(15,23,42,.06)', dark: '0 12px 32px -12px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.35)' },
   strong: { light: '0 22px 50px -16px rgba(15,23,42,.32),0 6px 14px rgba(15,23,42,.1)', dark: '0 24px 54px -16px rgba(0,0,0,.8),0 6px 14px rgba(0,0,0,.45)' },
 };
+/** Ruhig: a wider, fainter shadow than "subtle" – cards seem to float without a visible edge. */
+const CALM_SHADOW = { light: '0 1px 2px rgba(15,23,42,.05),0 4px 18px rgba(15,23,42,.06)', dark: '0 1px 2px rgba(0,0,0,.45),0 6px 20px rgba(0,0,0,.35)' };
 /** Brutal: hard offset shadows in the text colour instead of soft ones. */
 const BRUTAL_SHADOW: Record<Fixed<Shadow>, string> = { none: 'none', subtle: '2px 2px 0 var(--text)', medium: '4px 4px 0 var(--text)', strong: '7px 7px 0 var(--text)' };
 
@@ -149,13 +153,15 @@ export function styleVars(s: StyleInput, dark: boolean): Record<string, string> 
   const [card, ctl, btn, pop] = RADIUS_PX[r.radius];
   const brutal = s.surface === 'brutal';
   const glass = s.surface === 'glass';
-  const shadow = brutal ? BRUTAL_SHADOW[r.shadow] : glass && r.shadow !== 'none' ? `${SHADOW_CSS[r.shadow][dark ? 'dark' : 'light']},inset 0 1px 0 ${dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.7)'}` : SHADOW_CSS[r.shadow][dark ? 'dark' : 'light'];
+  const calm = s.surface === 'calm';
+  const shadow = calm && r.shadow === 'subtle' ? CALM_SHADOW[dark ? 'dark' : 'light'] : brutal ? BRUTAL_SHADOW[r.shadow] : glass && r.shadow !== 'none' ? `${SHADOW_CSS[r.shadow][dark ? 'dark' : 'light']},inset 0 1px 0 ${dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.7)'}` : SHADOW_CSS[r.shadow][dark ? 'dark' : 'light'];
   const picture = s.backdrop === 'image' && !!s.backdrop_image && BACKDROP_IMAGE_RE.test(s.backdrop_image);
   const bd = picture ? { image: `linear-gradient(var(--img-veil),var(--img-veil)),url("${s.backdrop_image}")`, size: 'cover' } : (BACKDROP_CSS[s.backdrop] ?? BACKDROP_CSS.plain);
   return {
     '--r-card': `${card}px`,
     '--r-ctl': `${ctl}px`,
-    '--r-btn': `${btn}px`,
+    // calm: pill-shaped buttons unless the corners are set to square
+    '--r-btn': `${calm && r.radius !== 'square' ? 999 : btn}px`,
     '--r-pop': `${pop}px`,
     '--radius': `${Math.min(ctl + 2, 14)}px`,
     '--sh-card': shadow,

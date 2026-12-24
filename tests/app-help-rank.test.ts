@@ -45,6 +45,8 @@ describe('app help ranking', () => {
     ['my text messages to US numbers are not delivered', 'ten-dlc', undefined],
     ['A2P registration for texting', 'ten-dlc', undefined],
     ['how much does the texting registration cost', 'ten-dlc', 'Fees: what the texting registration costs (price)'],
+    ['how do I get the frosted glass look', 'theming', 'Calm look: frosted glass and buttons that react to the mouse'],
+    ['turn off the button animations', 'theming', 'Calm look: frosted glass and buttons that react to the mouse'],
     ['set up the Twilio ISV partner profile for my agency', 'ten-dlc', 'For agencies: the Twilio partner (ISV) profile'],
     ['are the ready made form templates in spanish or english', 'forms', 'Templates'],
     ['how do I switch my microphone or headset in a meeting', 'team-chat', 'In the meeting: raise hand, reactions, chat, send and share files'],

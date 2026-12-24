@@ -30,8 +30,8 @@ export const SETTINGS_TOURS: Tour[] = [
     group: 'settings',
     minutes: 5,
     routes: ['settings/appearance'],
-    keywords: 'darstellung theme design farbe akzent dunkelmodus dark hell bereichsfarben seitenleiste schmal icons icon pack dichte schrift menü ausblenden profil',
-    learned: ['Den Raum-Modus für Headsets und Brillen einschalten (große Ziele, Blick und Pinch)', 'Ein Theme wählen – hell, dunkel oder wie das System', 'Die Akzentfarbe ändern; Schrift auf der Farbe bleibt automatisch lesbar', 'Bereichsfarben (dezent bis vibrant) einschalten, damit du dich schneller zurechtfindest', 'Die Seitenleiste auf Symbole verkleinern (Strg B) und ein Icon-Pack wählen', 'Ungenutzte Bereiche ausblenden – nur eine Ansicht, keine Berechtigung'],
+    keywords: 'darstellung theme design farbe akzent dunkelmodus dark hell bereichsfarben seitenleiste schmal icons icon pack dichte schrift menü ausblenden profil stil ruhig glas milchglas animation calm glass frosted',
+    learned: ['Den Raum-Modus für Headsets und Brillen einschalten (große Ziele, Blick und Pinch)', 'Ein Theme wählen – hell, dunkel oder wie das System', 'Die Akzentfarbe ändern; Schrift auf der Farbe bleibt automatisch lesbar', 'Bereichsfarben (dezent bis vibrant) einschalten, damit du dich schneller zurechtfindest', 'Die Seitenleiste auf Symbole verkleinern (Strg B) und ein Icon-Pack wählen', 'Ungenutzte Bereiche ausblenden – nur eine Ansicht, keine Berechtigung', 'Mit einem Klick den Stil wählen, z. B. „Ruhig“ mit Milchglas-Menüs'],
     docs: { label: 'Darstellung & Themes', file: 'theming' },
     steps: [
       { title: 'Darstellung', route: 'settings/appearance', target: 'appearance-theme', text: 'Alles hier wirkt sofort und gilt für dein Konto auf jedem Gerät. Was deine Agentur festgelegt hat, ist mit „Festgelegt“ markiert und gesperrt.' },
@@ -41,6 +41,7 @@ export const SETTINGS_TOURS: Tour[] = [
       { title: 'Seitenleiste', target: 'appearance-sidebar', text: '„Nur Symbole“ macht die Leiste schmal; Namen erscheinen beim Darüberfahren, Untermenüs als Flyout. Mit **Strg B** (⌘ B) wechselst du jederzeit – auch ohne diese Seite.' },
       { title: 'Icon-Pack', target: 'appearance-icons', text: 'Linien, fein, kräftig, eckig, Duotone oder gefüllt: dieselben Symbole in anderem Stil. Das gefüllte Pack lädt erst, wenn du es wählst.' },
       { title: 'Dichte und Schrift', target: 'appearance-density', text: 'Kompakt zeigt mehr auf einmal, komfortabel gibt Luft. Die Schriftgröße gilt für den Fließtext der ganzen App.' },
+      { title: 'Stil & Fenster', target: 'appearance-style-presets', text: 'Ein Klick ändert den ganzen Stil, Farben und Schrift bleiben. **Ruhig** zum Beispiel: klare Karten, Kopfzeile und Menüs aus Milchglas, runde Knöpfe. „Standard“ führt zurück.' },
       { title: 'Raum-Modus', target: 'appearance-spatial', text: 'Für Brillen und Headsets (Vision Pro, Quest, Android XR): große Ziele, mehr Abstand, sanftes Leuchten beim Anschauen. „Automatisch“ erkennt das Gerät, „An“ geht auch an einer Display-Brille.' },
       { title: 'Sichtbare Bereiche', target: 'appearance-modules', text: 'Wähle ein Starter-Profil (Agentur, Coach & Kurse, Handwerk, E-Commerce, Vertrieb) oder blende Bereiche einzeln aus. Das ist nur eine Ansicht: nichts wird gelöscht, Rechte bleiben gleich, „Alle Bereiche anzeigen“ unten im Menü holt alles zurück.' },
       { title: 'Zurücksetzen', target: 'appearance-reset', text: 'Mit einem Klick zurück zum Standard – oder zu dem, was deine Agentur als Standard eingestellt hat.' },

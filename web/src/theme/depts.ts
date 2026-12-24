@@ -95,6 +95,7 @@ export const DEPT_OF_ROUTE: Record<string, DeptId> = {
   inventory: 'backoffice',
   personal: 'backoffice',
   academy: 'system',
+  help: 'system',
   trash: 'system',
   settings: 'system',
 };

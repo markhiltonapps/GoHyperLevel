@@ -79,6 +79,11 @@ h3 { font-size: calc(var(--fs) * 1.07); }
 .brand-wide { display: block; max-height: 30px; max-width: 128px; width: auto; height: auto; object-fit: contain; border-radius: 6px; flex: none; }
 .brand-mark { display: block; width: 34px; height: 34px; object-fit: contain; border-radius: 9px; flex: none; }
 .brand-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a long company name gets a second line instead of being cut to its first letters */
+.side .brand-name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.15; }
+/* Raum-Modus: the large touch targets leave no room beside the logo – the name moves to its own row */
+html[data-spatial='1'] .side .brand { flex-wrap: wrap; row-gap: 6px; }
+html[data-spatial='1'] .side .brand-name { order: 9; flex-basis: 100%; }
 .side-toggle { margin-left: auto; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: var(--side-icon); cursor: pointer; padding: 0; }
 .side-toggle:hover { background: var(--side-hover); color: var(--side-text); }
 .side select { background: var(--side-control); color: var(--side-text); border-color: var(--side-control-line); }

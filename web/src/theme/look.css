@@ -43,6 +43,60 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color
 :root[data-surface='brutal'] .modal-head, :root[data-surface='brutal'] .modal-foot { border-color: var(--text); }
 @media (prefers-reduced-motion: reduce) { :root[data-surface='brutal'] :is(.btn, button.btn):active { transform: none; } }
 
+/* ---- Ruhig (calm): solid cards on a soft shadow; frosted glass only on menus, behind dialogs and on the top bar (the
+   preset picks header 'glass'). The blur always sits on a ::before behind the content, never on the box itself: a filter
+   would trap the dialogs (position: fixed) that a menu or dialog renders inside. `isolation` keeps the ::before (z-index -1)
+   inside the box instead of behind the page. ---- */
+:root[data-surface='calm'] :is(.menu-pop, .act-pop, .help-pop, .avatar-menu, .lang-pop, .set-more-menu, .cols-picker-menu, .switcher-pop, .qm-pop, .tx-pop, .ck-menu, .topbar .search .results) {
+  isolation: isolate; background: transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: max(var(--r-ctl), 12px); box-shadow: 0 18px 50px rgba(15, 23, 42, .18), 0 0 0 .5px rgba(15, 23, 42, .06);
+}
+:root[data-surface='calm'] :is(.menu-pop, .act-pop, .help-pop, .avatar-menu, .lang-pop, .set-more-menu, .cols-picker-menu, .switcher-pop, .qm-pop, .tx-pop, .ck-menu, .topbar .search .results)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: color-mix(in srgb, var(--panel) 80%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+}
+/* dialogs: the page behind softly blurred, the dialog itself solid with larger corners */
+:root[data-surface='calm'] .modal-bg { isolation: isolate; background: rgba(15, 23, 42, .3); }
+:root[data-surface='calm'] .modal-bg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+:root[data-surface='calm'] .modal-head, :root[data-surface='calm'] .modal-foot { border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+/* tabs as a segmented control (the look of tabs on the title row, everywhere) */
+:root[data-surface='calm'] .tabs { border: 0; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--line) 55%, transparent); width: fit-content; max-width: 100%; }
+:root[data-surface='calm'] .tabs button { border: 0; border-radius: 8px; padding: 6px 13px; }
+:root[data-surface='calm'] .tabs button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+/* quieter fields: a soft fill instead of a frame until you type in them */
+:root[data-surface='calm'] .topbar .search input { background: color-mix(in srgb, var(--text) 5%, var(--panel)); border-color: transparent; }
+/* table rows answer the mouse */
+:root[data-surface='calm'] .table-wrap tbody tr:hover > td { background: color-mix(in srgb, var(--brand) 4%, transparent); }
+@media screen and (min-width: 600px) {
+  :root[data-surface='calm'] .page-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+}
+
+/* ---- motion (every look): buttons grow a little and spring back, a short squeeze on click, clickable cards lift, menus
+   and dialogs ease in. The single `scale` / `translate` properties add to a component's own `transform` instead of
+   replacing it. Off when the device asks for less motion, on touch screens (no hover – a button would stay enlarged) and
+   in Raum-Modus (it has its own press feedback, xr/spatial.css); brutal keeps its own hard press. ---- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-spatial='1']) :is(.btn, button.btn, .icon-btn, .side-toggle) { transition: scale .22s cubic-bezier(.34, 1.56, .64, 1), filter .15s, background-color .15s, box-shadow .2s; }
+  :root:not([data-spatial='1']):not([data-surface='brutal']) :is(.btn, button.btn):not(:disabled):hover { scale: 1.04; }
+  :root:not([data-spatial='1']) :is(.icon-btn, .side-toggle):not(:disabled):hover { scale: 1.1; }
+  :root:not([data-spatial='1']):not([data-surface='brutal']) :is(.btn, button.btn):not(:disabled):active { scale: .96; transition-duration: .08s; }
+  :root:not([data-spatial='1']) :is(.icon-btn, .side-toggle):not(:disabled):active { scale: .92; transition-duration: .08s; }
+  :root:not([data-spatial='1']) :is(.proj-card, .course-card, .obj-card, .wish-card, .mk-card, .jc-card, .wkp-tile, .aig-card, .tpl-card, .cms-card, .studio-lib-card, .pm-project-card, .ai-card, .studio-card) {
+    transition: translate .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, border-color .15s;
+  }
+  :root:not([data-spatial='1']) :is(.proj-card, .course-card, .obj-card, .wish-card, .mk-card, .jc-card, .wkp-tile, .aig-card, .tpl-card, .cms-card, .studio-lib-card, .pm-project-card, .ai-card, .studio-card):hover {
+    translate: 0 -3px; box-shadow: 0 12px 28px -10px rgba(15, 23, 42, .22);
+  }
+  :root:not([data-spatial='1']) :is(.menu-pop, .act-pop, .help-pop, .avatar-menu, .lang-pop, .set-more-menu, .cols-picker-menu, .switcher-pop, .qm-pop, .tx-pop, .ck-menu) { animation: look-pop .16s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 600px) {
+  :root:not([data-spatial='1']) .modal-bg { animation: look-fade .18s ease-out both; }
+  :root:not([data-spatial='1']) .modal:not(.drawer, .cv-drawer) { animation: look-dialog .22s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes look-pop { from { opacity: 0; scale: .97; translate: 0 -4px; } }
+@keyframes look-dialog { from { opacity: 0; scale: .97; translate: 0 6px; } }
+@keyframes look-fade { from { opacity: 0; } }
+
 /* ---- app background (behind pages and a floating or seamless sidebar) ---- */
 @media screen {
   body { background-image: var(--backdrop); background-size: var(--backdrop-size); background-blend-mode: var(--backdrop-blend); background-position: center; background-attachment: fixed; }

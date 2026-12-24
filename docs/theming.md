@@ -59,6 +59,7 @@ Hiding an area removes it from the menu, the search box, Ctrl+K and the dashboar
 change what the account may do: the permission areas (`server/core/permissions.ts`) are untouched, the page and
 its API stay reachable by address, and *Alle Bereiche anzeigen* at the bottom of the menu brings everything back
 for the session. Never use it to keep something from a person – use the area permissions of the login for that.
+Dashboard, Settings, Agency, the Help Center and the trash can't be hidden (`ALWAYS_VISIBLE`) – help is always one click away.
 
 Starter profiles (`PROFILES` in the model): *Agentur*, *Coach & Kurse*, *Lokales Business / Handwerk*,
 *E-Commerce*, *Vertriebsteam*, *Alles*. Choosing one shows which areas stay visible before it is applied. New
@@ -263,15 +264,37 @@ loading with the app, and the tiles show in their natural order until it is ther
 then, so no iframe is mounted twice). Tables, kanban boards, Living Boards
 and custom report dashboards keep their own arranging.
 
+## Calm look: frosted glass and buttons that react to the mouse
+
+**Calm** (*Ruhig*) is a clean, glass-style look: cards and tables stay solid and easy to read on a soft shadow without
+frames, while the top bar, menus and pop-ups are frosted glass – the page shows through, blurred, when you scroll or
+open a menu. Buttons are rounded pills, tabs look like a segmented switch, page titles are larger, table rows light up
+under the mouse, and the page behind a dialog is softly blurred.
+
+**Turn it on (computer):** Settings → Appearance → *Style & windows* → click the **Calm** preset. It changes only the
+style – your colours, density and font size stay. To go back, click **Standard**.
+**On the phone:** bottom bar → More → Settings → Appearance → *Style & windows* → **Calm**.
+**For all your clients (agency):** Agency → White-Label → *Default appearance of logins* → *Style & windows* → Calm;
+lock the group if clients should not change it.
+
+**Hover and click motion (every look):** with a mouse, buttons grow a little when you point at them and give a short
+squeeze when you click; small icon buttons grow a bit more; clickable cards (templates, projects, courses, agents) lift
+toward you; menus and dialogs ease in instead of popping up. Nothing moves on touch screens. To switch the movement off,
+turn on *reduce motion* in your device settings (Windows: Settings → Accessibility → Visual effects → Animation effects;
+Mac: System Settings → Accessibility → Display → Reduce motion; iPhone/Android: Accessibility → reduce motion / remove
+animations) – NeatoOS follows it and keeps the look without the movement.
+
+Long company names in the menu now wrap onto a second line instead of being cut off; point at the name to see it in full.
+
 ## Stil & Fenster
 
-How windows, cards, bars and the background look – independent of the colours (the theme). **Seven presets** set every
-style key at once (*Standard, Minimal, Klassisch, Weich, Glas, Redaktion, Kantig*); colours, density and font size stay.
+How windows, cards, bars and the background look – independent of the colours (the theme). **Eight presets** set every
+style key at once (*Standard, Minimal, Klassisch, Weich, Glas, Ruhig, Redaktion, Kantig*); colours, density and font size stay.
 Below them the fine-tuning:
 
 | Key | Values | |
 | --- | --- | --- |
-| `surface` | `standard` · `flat` · `classic` · `soft` · `glass` · `brutal` | the character of cards and windows; `standard` is the look before this feature |
+| `surface` | `standard` · `flat` · `classic` · `soft` · `glass` · `calm` · `brutal` | the character of cards and windows; `standard` is the look before this feature; `calm` adds frosted menus, a blurred dialog backdrop, segmented tabs and pill buttons (`look.css`) |
 | `radius` · `shadow` · `border` | `auto` + fixed steps | `auto` takes what the surface suggests (`SURFACE_DEFAULTS`) |
 | `typeface` | `system` · `modern` · `humanist` · `geometric` · `rounded` · `serif` · `mono` | font stacks of fonts the systems bring – nothing is downloaded (the CSP allows no font hosts) |
 | `side_style` | `solid` · `floating` · `blend` | floating: a rounded panel with a shadow (from 600 px); blend: the page colours, only a line apart |
@@ -297,7 +320,11 @@ Rules that keep it safe:
   (the picture can only get lighter than the veil), on a dark page with `multiply` (only darker). The veil is the page
   colour moved as far towards black/white as text and muted text allow (`imageVeil`), so any photo stays readable.
 - **No `backdrop-filter` on cards or bars.** Dialogs render inside cards (`position: fixed`, no portal) and a filter on
-  an ancestor would trap them; the frosted top bar blurs through a `::before` behind its content.
+  an ancestor would trap them; the frosted top bar, the calm menus and the calm dialog backdrop blur through a
+  `::before` behind their content (`isolation: isolate` keeps it inside the box). `tests/look.test.ts` checks this.
+- **Motion is polite.** The hover growth, press squeeze, card lift and ease-in of menus and dialogs (all looks) use the
+  single `scale`/`translate` properties, so a component's own `transform` stays; they only apply with a mouse
+  (`hover: hover`), not when the device asks for reduced motion, and not in Raum-Modus (its own press feedback).
 - Agencies set all of it as a default per client and lock it as one group (*Stil & Fenster*).
 
 ## Agency defaults, locks and per-client overrides

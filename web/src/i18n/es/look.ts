@@ -31,6 +31,8 @@ export default {
   'Große Rundungen und weiche, schwebende Schatten.': 'Grandes redondeces y sombras suaves y flotantes.',
   Glas: 'Cristal',
   'Halbtransparente Karten, die den Hintergrund durchscheinen lassen.': 'Tarjetas semitransparentes que dejan ver el fondo.',
+  Ruhig: 'Sereno',
+  'Klare Karten auf weichem Schatten, Milchglas nur bei Leisten und Menüs.': 'Tarjetas nítidas sobre una sombra suave, vidrio esmerilado solo en barras y menús.',
   Kantig: 'Angular',
   'Eckig, kräftige Rahmen und harte Schatten.': 'Esquinas rectas, bordes marcados y sombras duras.',
 
@@ -91,6 +93,7 @@ export default {
   'Rahmen und zarte Schatten wie ein Desktop-Programm.': 'Bordes y sombras tenues como un programa de escritorio.',
   'Große Rundungen, schwebende Leisten, sanfter Verlauf.': 'Grandes redondeces, barras flotantes, degradado suave.',
   'Halbtransparente Fenster über Polarlicht, Kopfzeile aus Milchglas.': 'Ventanas semitransparentes sobre una aurora, barra superior de cristal esmerilado.',
+  'Klare Karten, Kopfzeile und Menüs aus Milchglas, runde Knöpfe – ruhig und aufgeräumt.': 'Tarjetas nítidas, barra superior y menús de vidrio esmerilado, botones redondeados: sereno y ordenado.',
   Redaktion: 'Editorial',
   'Serifenschrift auf Punkteraster – ruhig wie ein Magazin.': 'Tipografía con serifas sobre una cuadrícula de puntos – tranquila como una revista.',
   'Eckige Fenster, kräftige Rahmen, harte Schatten auf Raster.': 'Ventanas rectas, bordes marcados y sombras duras sobre una cuadrícula.',

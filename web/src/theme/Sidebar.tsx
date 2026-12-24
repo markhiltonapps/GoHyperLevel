@@ -297,7 +297,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
         ) : (
           <>
             {wideLogo ? <img className="brand-wide" src={wideLogo} alt={showName ? '' : b.name} /> : mark ? <img className="brand-mark" src={mark} alt="" /> : fallback}
-            {showName && <span className="brand-name">{b.name}</span>}
+            {showName && <span className="brand-name" title={b.name}>{b.name}</span>}
             <QuickMenuButton />
           </>
         )}

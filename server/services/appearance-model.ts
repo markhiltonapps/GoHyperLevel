@@ -55,7 +55,7 @@ export type FontSize = (typeof FONT_SIZES)[number];
  * without knowing about them). `surface` is the character of cards and windows; `radius`, `shadow` and `border`
  * fine-tune it – 'auto' takes the value the surface style suggests. The defaults are the classic NeatoOS look.
  */
-export const SURFACES = ['standard', 'flat', 'classic', 'soft', 'glass', 'brutal'] as const;
+export const SURFACES = ['standard', 'flat', 'classic', 'soft', 'glass', 'calm', 'brutal'] as const;
 export type Surface = (typeof SURFACES)[number];
 export const RADII = ['auto', 'square', 'small', 'medium', 'large', 'round'] as const;
 export type Radius = (typeof RADII)[number];
@@ -201,7 +201,7 @@ export const MODULE_SECTIONS: { id: string; label: string; modules: [route: stri
 
 export const MODULE_IDS: string[] = MODULE_SECTIONS.flatMap((s) => s.modules.map(([id]) => id));
 /** The menu entries that cannot be hidden: the landing page, the settings (the way back), the agency and the Papierkorb (deleted things must stay findable). */
-export const ALWAYS_VISIBLE = ['dashboard', 'settings', 'agency', 'trash'];
+export const ALWAYS_VISIBLE = ['dashboard', 'settings', 'agency', 'help', 'trash'];
 
 export interface Profile {
   id: string;

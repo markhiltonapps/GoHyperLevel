@@ -82,6 +82,26 @@ describe('Stil & Fenster: presets and variables', () => {
     expect(presetOf({ ...STYLE_DEFAULTS, radius: 'round' })).toBe('');
   });
 
+  it('calm: solid cards on a soft shadow, no frame, pill buttons – square corners stay square', () => {
+    const v = styleVars({ ...STYLE_DEFAULTS, surface: 'calm' }, false);
+    expect(v).toMatchObject({ '--surface': 'var(--panel)', '--bd-w': '0px', '--r-btn': '999px', '--r-card': '18px' });
+    expect(v['--sh-card']).toContain('18px');
+    expect(styleVars({ ...STYLE_DEFAULTS, surface: 'calm' }, true)['--sh-card']).toContain('rgba(0,0,0');
+    expect(styleVars({ ...STYLE_DEFAULTS, surface: 'calm', radius: 'square' }, false)['--r-btn']).toBe('0px');
+    expect(styleVars({ ...STYLE_DEFAULTS, surface: 'calm', shadow: 'strong' }, false)['--sh-card']).toContain('50px');
+    expect(presetOf(LOOK_PRESETS.find((p) => p.id === 'calm')!.style)).toBe('calm');
+  });
+
+  it('the look sheet keeps blur off the boxes and the motion polite', () => {
+    const css = readFileSync(new URL('../web/src/theme/look.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // every backdrop-filter sits on a ::before (a filter on the box itself would trap the dialogs it renders)
+    for (const rule of css.split('}').filter((r) => /backdrop-filter/.test(r))) expect(rule.split('{')[0], rule).toContain('::before');
+    // hover growth only for mouse users who did not ask for less motion
+    const motion = css.slice(css.indexOf('@media (hover: hover) and (prefers-reduced-motion: no-preference)'));
+    expect(motion.length).toBeLessThan(css.length);
+    expect(css.slice(0, css.indexOf('@media (hover: hover) and (prefers-reduced-motion: no-preference)'))).not.toMatch(/scale: 1\.0/);
+  });
+
   it('the standard style is exactly the look before this feature', () => {
     const v = styleVars(STYLE_DEFAULTS, false);
     expect(v).toMatchObject({ '--r-card': '12px', '--r-ctl': '8px', '--r-btn': '8px', '--r-pop': '14px', '--sh-card': 'none', '--bd-w': '1px', '--bd-c': 'var(--line)', '--surface': 'var(--panel)', '--backdrop': 'none' });

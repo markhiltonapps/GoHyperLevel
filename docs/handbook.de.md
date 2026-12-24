@@ -529,7 +529,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Postfach verbinden: Gmail & Outlook** (12 Schritte, ca. 5 Min.) – Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus NeatoOS im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.
 - **Raum-Modus und XR: mit Blick, Pinch und Brille arbeiten** (9 Schritte, ca. 5 Min.) – Große Ziele für Vision Pro, Quest und Android XR, vier Seiten nebeneinander auf dem Riesen-Bildschirm der Brille – und Boards als schwebende Panels im Raum.
 - **Dein Konto absichern** (6 Schritte, ca. 4 Min.) – Passwort, Zwei-Faktor-Login, angemeldete Geräte und hell/dunkel.
-- **Darstellung anpassen** (11 Schritte, ca. 5 Min.) – Theme, Akzentfarbe, Bereichsfarben, schmale Seitenleiste, Icon-Pack und welche Bereiche im Menü stehen.
+- **Darstellung anpassen** (12 Schritte, ca. 5 Min.) – Theme, Akzentfarbe, Bereichsfarben, schmale Seitenleiste, Icon-Pack und welche Bereiche im Menü stehen.
 - **App & Push-Benachrichtigungen** (5 Schritte, ca. 3 Min.) – NeatoOS als App installieren und Push für Nachrichten, Website-Ausfälle, Aufgaben und Zahlungen.
 - **Einstellungen: die Grundlagen** (11 Schritte, ca. 7 Min.) – Firmendaten, E-Mail- und SMS-Versand, Rechnungsdaten, eigene Felder & Tags, API.
 - **Einwilligung & Recht** (11 Schritte, ca. 8 Min.) – Einwilligungen nachweisbar einholen, Cookie-Banner, Rechtstexte und Bestellseite nach deutschem Recht – als Entwurf, nicht als Rechtsberatung.
