@@ -24,7 +24,7 @@ const TYPES: Record<string, string> = {
 };
 /** Static only: scripts and styles from the app itself, no forms to elsewhere, an opaque origin (no cookies, no same-origin API). Framing is allowed – widgets are embedded. */
 export const SITE_CSP =
-  "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; media-src 'self' https:; connect-src https:; base-uri 'self'; form-action 'none'; frame-ancestors *";
+  "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; media-src 'self' https:; connect-src 'self' https:; base-uri 'self'; form-action 'none'; frame-ancestors *";
 
 const countFiles = (dir: string): number => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
 const slugOf = (name: string) => String(name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');

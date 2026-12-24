@@ -514,7 +514,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Claude tools (MCP)** (5 steps, about 4 min., agency) – Claude & co. work directly with NeatoOS: contacts, deals, inbox, blog drafts, reports.
 - **The AI agent** (10 steps, about 5 min.) – An AI employee on every page: searches, summarises, creates records and gets tasks done – with confirmation before any change.
 - **AI providers (BYOK)** (8 steps, about 4 min.) – Any model with your own key: OpenAI, Anthropic, Gemini, OpenRouter, Groq, local models, fal.ai, kie.ai and more.
-- **App Builder: build apps in the chat (beta)** (5 steps, about 3 min.) – With your own Claude, OpenAI or OpenRouter key, build small apps and websites in the chat, check them in the preview and publish them at their own address.
+- **App Builder: build apps in the chat (beta)** (6 steps, about 3 min.) – With your own Claude, OpenAI or OpenRouter key, build small apps and websites in the chat, check them in the preview and publish them at their own address.
 - **AI studio: images, videos & voice** (12 steps, about 5 min.) – Generate images, videos, music and speech with your own AI provider (fal.ai, kie.ai, Replicate, OpenAI, Gemini, ElevenLabs …) – with any model.
 - **Werkstatt: have wishes built** (15 steps, about 6 min.) – A wish becomes a plan and, after your confirmation, a setup or a plugin of your own – at first just for you.
 - **Marketplace: discovering and installing plugins** (8 steps, about 4 min.) – Plugins with categories, search, live preview and ratings – installed with a clear list of permissions.

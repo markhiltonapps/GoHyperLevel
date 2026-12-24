@@ -14,3 +14,18 @@
 .studio-connect p { margin: 0; }
 .studio-examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0; }
 .studio-example { display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; }
+/* Library of ready-made apps (Library in AiStudioPublish.tsx) */
+.studio-library { margin-top: 24px; }
+.studio-library-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.studio-library-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
+.studio-library-head p { margin: 0; }
+.studio-cats { display: flex; gap: 4px; flex-wrap: wrap; }
+.studio-cats button { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: transparent; border: 1px solid var(--border, #e5e7eb); color: inherit; }
+.studio-cats button.on { background: var(--brand-soft, #eff6ff); border-color: var(--brand, #2563eb); color: var(--brand, #2563eb); font-weight: 600; }
+.studio-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.studio-lib-card { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer; }
+.studio-lib-card:hover { border-color: var(--brand, #2563eb); }
+.studio-lib-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft, #eff6ff); color: var(--brand, #2563eb); margin-bottom: 4px; }
+.studio-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.studio-leads { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; padding: 8px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; background: var(--brand-soft, #eff6ff); }
+.studio-tip { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--brand-soft, #eff6ff); }

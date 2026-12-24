@@ -117,6 +117,7 @@ Alle Variablen sind optional außer `PGHL_BASE_URL`; vieles lässt sich auch in 
 | `PGHL_PROJECT_FILES_MB` | Projektdateien (Anweisungen, Wissensdateien und Repo-Dateien, die Claude über MCP ablegt): Speicher je Sub-Account in MB (Standard 1024, `0` = ohne eigene Grenze; in der Cloud zählt zusätzlich der Medien-Speicher des Tarifs) – siehe [docs/ai-tools.md](ai-tools.md#project-files) |
 | `PGHL_CONTACT_DOCS_MB` | Dokumente am Kontakt und Anhänge an Notizen: Speicher je Sub-Account in MB (Standard 2048, `0` = ohne Grenze; je Datei höchstens 8 MB) – siehe [docs/sales.md](sales.md#crm-housekeeping) |
 | `PGHL_APPS_ORIGIN` | AI Studio: eigener Host für veröffentlichte Apps, z. B. `https://apps.example.com` (DNS auf diesen Server; dort antworten nur `/apps/<adresse>/`, keine Cookies der App) – ohne die Variable liegen sie unter der Adresse der Installation – [docs/ai-studio.md](ai-studio.md#publish) |
+| `PGHL_APP_LEADS_PER_MINUTE` | App Builder: so viele Anfragen darf eine Besucher-Adresse pro Minute an veröffentlichte Apps senden (Standard `10`; darüber `429`) – [docs/ai-studio.md](ai-studio.md#collecting-leads-from-app-builder-apps) |
 | `PGHL_UMZUG_MAX_MB` | Optional: größte Export-Datei für den Umzug in MB (Standard 50, höchstens 500) – siehe [Umzug](#umzug-zu-neatoos) |
 
 ### Android, Domains, Partner-Links, Screenshots

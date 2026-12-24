@@ -2,6 +2,7 @@ import type { App, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { bad, notFound } from '../core/http.js';
 import { now } from '../core/util.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { CUSTOM_OBJECT_RE, STANDARD_PROPS, companyDomain, validateProps, ValueError, type PropertyDef } from '../services/objects.js';
 import { cleanCloseDate, cleanCurrency, createOpportunity, getPipeline, updateOpportunity } from '../services/opportunities.js';
 import type { FormField } from '../services/form-fields.js';
@@ -305,7 +306,7 @@ export function applySubmission(app: App, form: any, plan: Plan, contactId: stri
   if (!p || !m) return undefined;
   const loc = form.location_id;
   const overwrite = !!m.overwrite;
-  const source = `Formular: ${form.name}`.slice(0, 80);
+  const source = `${contentLang(app, loc) === 'en' ? 'Form' : 'Formular'}: ${form.name}`.slice(0, 80);
   const contact = { type: 'contact', id: contactId };
   const res: MappingResult = {};
   const errors = [...p.skipped];

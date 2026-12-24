@@ -9,6 +9,9 @@ import { textCost, type FetchLike, type Resolved } from '../services/ai-presets.
 import { MAX_VERSIONS, Workspace, buildProject, cleanPath, runTurn, starterFiles, stubChat, type Stack } from '../services/ai-studio.js';
 import { budget } from '../services/site-ai-kit.js';
 import { buildZip } from '../services/acc-datev.js';
+import { libraryItem, libraryList } from '../services/ai-studio-library.js';
+import { dataLang } from '../i18n/data.js';
+import { leadAnswer, leadInput } from './ai-studio-leads.js';
 
 /**
  * AI Studio (docs/ai-studio.md): chat-first builder of static apps and websites per sub-account. Projects, files, the agent turn
@@ -87,12 +90,17 @@ export const aiStudioModule: Module = {
       const exp = Math.floor(Date.now() / 1000) + PREVIEW_TTL_S;
       return `/studio-preview/${pid}.${exp}.${sign(pid, exp)}/`;
     };
-    const servePreview = (ctx: Ctx): RawResult => {
+    /** The project a signed preview address belongs to (404 when the signature is wrong or expired). */
+    const previewProject = (ctx: Ctx) => {
       const [pid, exp, sig] = String(ctx.params.token).split('.');
       const want = pid && exp ? Buffer.from(sign(pid, Number(exp))) : Buffer.alloc(0);
       if (!sig || Number(exp) < Date.now() / 1000 || want.length !== Buffer.from(sig).length || !timingSafeEqual(want, Buffer.from(sig))) throw notFound('Vorschau abgelaufen – bitte neu laden');
-      const p = db.get<any>('SELECT id, location_id FROM studio_projects WHERE id = ?', pid);
+      const p = db.get<any>('SELECT id, location_id, lang FROM studio_projects WHERE id = ?', pid);
       if (!p) throw notFound();
+      return p;
+    };
+    const servePreview = (ctx: Ctx): RawResult => {
+      const p = previewProject(ctx);
       const dist = ws(p).dist;
       const rel = [ctx.params.a, ctx.params.b].filter(Boolean).join('/') || 'index.html';
       let file = normalize(join(dist, rel));
@@ -106,9 +114,26 @@ export const aiStudioModule: Module = {
     router.get('/studio-preview/:token', 'public', servePreview);
     router.get('/studio-preview/:token/:a', 'public', servePreview);
     router.get('/studio-preview/:token/:a/:b', 'public', servePreview);
+    // lead.js in the preview: checked like a real lead, never saved (docs/ai-studio.md#collecting-leads-from-app-builder-apps).
+    router.post('/studio-preview/:token/lead', 'public', (ctx) => {
+      let p: any;
+      try {
+        p = previewProject(ctx);
+      } catch {
+        return leadAnswer(404, { error: 'Not found' });
+      }
+      const { input, error } = leadInput(p, ctx.body);
+      return input || !error ? leadAnswer(200, { ok: true, preview: true }) : leadAnswer(400, { error });
+    });
 
     // --- projects ----------------------------------------------------------------------------------------------------
     const view = (p: any) => ({ ...p, cost_usd: p.cost_micros / 1e6 });
+    /** The form the app's leads go to (created with the first lead), with its submission count. */
+    const leadForm = (p: any) => {
+      const f = p.lead_form_id ? db.get<{ id: string; name: string }>('SELECT id, name FROM forms WHERE id = ? AND location_id = ?', p.lead_form_id, p.location_id) : undefined;
+      if (!f) return null;
+      return { ...f, submissions: db.get<{ n: number }>('SELECT COUNT(*) AS n FROM form_submissions WHERE form_id = ?', f.id)?.n ?? 0 };
+    };
     /** Whether a turn can run: a text connection of the sub-account (or the install) speaking OpenAI or Anthropic, or the test stub. */
     const aiReady = (loc: string) => {
       const r = app.services.aiConnections?.resolve(loc, 'text') as Resolved | null | undefined;
@@ -116,13 +141,20 @@ export const aiStudioModule: Module = {
     };
     router.get('/api/ai-studio/setup', 'location', (ctx) => ({ ai_ready: aiReady(ctx.locationId), settings_path: 'settings/ai-providers' }));
     router.get('/api/ai-studio/projects', 'location', (ctx) => db.all('SELECT * FROM studio_projects WHERE location_id = ? ORDER BY updated_at DESC', ctx.locationId).map(view));
+    // The library of ready-made apps (services/ai-studio-library.ts), in the reader's language.
+    router.get('/api/ai-studio/library', 'location', (ctx) => libraryList(dataLang(ctx.req) ?? 'de'));
     router.post('/api/ai-studio/projects', 'location', async (ctx) => {
       const name = str(ctx.body?.name, 'Name', { required: true, max: 80 });
-      const stack: Stack = ctx.body?.stack === 'html' ? 'html' : 'react';
+      const tpl = ctx.body?.template ? libraryItem(String(ctx.body.template)) : undefined;
+      if (ctx.body?.template && !tpl) throw bad('Unbekannte Vorlage');
+      const stack: Stack = tpl || ctx.body?.stack === 'html' ? 'html' : 'react';
+      // The visitor-facing language of the app (and of its lead form): the reader's, German installs get German forms.
+      const lang = dataLang(ctx.req) ?? 'de';
       if ((db.get<{ n: number }>('SELECT COUNT(*) AS n FROM studio_projects WHERE location_id = ?', ctx.locationId)?.n ?? 0) >= 50) throw bad('Höchstens 50 Projekte je Sub-Account.');
-      const p = { id: id(), location_id: ctx.locationId, name, stack, connection_id: str(ctx.body?.connection_id, 'Verbindung', { max: 64 }), created_by: ctx.user?.id ?? null, created_at: now(), updated_at: now() };
+      const p = { id: id(), location_id: ctx.locationId, name, stack, template: tpl?.id ?? '', lang, connection_id: str(ctx.body?.connection_id, 'Verbindung', { max: 64 }), created_by: ctx.user?.id ?? null, created_at: now(), updated_at: now() };
       db.insert('studio_projects', p);
-      ws(p).replaceAll(starterFiles(stack, name));
+      const appLang = lang === 'es' ? 'es' : 'en';
+      ws(p).replaceAll(tpl ? tpl.files(appLang) : starterFiles(stack, name, lang));
       snapshot(p, 'Vorlage');
       await build(p);
       return view(db.get('SELECT * FROM studio_projects WHERE id = ?', p.id));
@@ -140,6 +172,7 @@ export const aiStudioModule: Module = {
         connections: (app.services.aiConnections?.list(ctx.locationId, 'text') ?? []).map((c: any) => ({ id: c.id, label: c.label, model: c.model })),
         budget: budget(app, ctx.locationId),
         ai_ready: aiReady(ctx.locationId),
+        lead_form: leadForm(p),
       };
     });
     router.patch('/api/ai-studio/projects/:id', 'location', (ctx) => {

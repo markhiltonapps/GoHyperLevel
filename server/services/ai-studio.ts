@@ -1,3 +1,4 @@
+import { LEAD_JS } from './ai-studio-library.js';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -122,19 +123,24 @@ export class Workspace {
 
 // --- templates ----------------------------------------------------------------------------------------------------
 
-export function starterFiles(stack: Stack, name: string): Record<string, string> {
+/** The blank project: a heading and a hint in the reader's language, plus `lead.js` (services/ai-studio-library.ts) for leads. */
+export function starterFiles(stack: Stack, name: string, lang: 'de' | 'en' | 'es' = 'de'): Record<string, string> {
   const title = name.replace(/[<>&"]/g, '');
+  const hint = lang === 'es' ? 'Describe en el chat lo que quieres crear aquí.' : lang === 'en' ? 'Describe in the chat what you want to build here.' : 'Beschreibe im Chat, was hier entstehen soll.';
+  const lead = LEAD_JS(lang);
   if (stack === 'html')
     return {
-      'index.html': `<!doctype html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${title}</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main>\n    <h1>${title}</h1>\n    <p>Beschreibe im Chat, was hier entstehen soll.</p>\n  </main>\n  <script src="script.js" defer></script>\n</body>\n</html>\n`,
+      'index.html': `<!doctype html>\n<html lang="${lang}">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${title}</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main>\n    <h1>${title}</h1>\n    <p>${hint}</p>\n  </main>\n  <script src="lead.js" defer></script>\n  <script src="script.js" defer></script>\n</body>\n</html>\n`,
       'style.css': 'body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }\nmain { max-width: 720px; margin: 10vh auto; padding: 24px; }\n',
       'script.js': '// Your JavaScript\n',
+      'lead.js': lead,
     };
   return {
-    'index.html': `<!doctype html>\n<html lang="de">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>${title}</title>\n  </head>\n  <body>\n    <div id="root"></div>\n    <script type="module" src="/src/main.jsx"></script>\n  </body>\n</html>\n`,
+    'index.html': `<!doctype html>\n<html lang="${lang}">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>${title}</title>\n    <script src="lead.js" defer></script>\n  </head>\n  <body>\n    <div id="root"></div>\n    <script type="module" src="/src/main.jsx"></script>\n  </body>\n</html>\n`,
     'src/main.jsx': "import { createRoot } from 'react-dom/client';\nimport App from './App.jsx';\nimport './index.css';\n\ncreateRoot(document.getElementById('root')).render(<App />);\n",
-    'src/App.jsx': `export default function App() {\n  return (\n    <main className="page">\n      <h1>${title}</h1>\n      <p>Beschreibe im Chat, was hier entstehen soll.</p>\n    </main>\n  );\n}\n`,
+    'src/App.jsx': `export default function App() {\n  return (\n    <main className="page">\n      <h1>${title}</h1>\n      <p>${hint}</p>\n    </main>\n  );\n}\n`,
     'src/index.css': 'body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }\n.page { max-width: 720px; margin: 10vh auto; padding: 24px; }\n',
+    'public/lead.js': lead,
     'package.json': `${JSON.stringify({ name: 'studio-app', private: true, type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' }, devDependencies: { vite: '^7.0.0', '@vitejs/plugin-react': '^5.0.0' } }, null, 2)}\n`,
     'vite.config.js': "import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({ plugins: [react()], base: './' });\n",
   };
@@ -307,6 +313,8 @@ export const systemPrompt = (stack: Stack) =>
   `You are AI Studio, a builder of static websites and web apps inside a CRM. Work only through the tools on the project files.
 Stack: ${stack === 'react' ? 'React 19 bundled by esbuild (entry src/main.jsx from index.html; only the packages react and react-dom exist; plain CSS files imported from JS)' : 'plain HTML, CSS and JavaScript (index.html at the root)'}.
 Rules: the app runs fully client-side and static; never put secrets or API keys in files; keep files small and focused; after changes run_build and fix errors.
+Leads: ${stack === 'react' ? 'public/lead.js (loaded by index.html)' : 'lead.js'} connects the app to the CRM – keep it and its script tag. To save a visitor (contact form, quote request, sign-up …) call window.sendLead({ name, email, phone, message, details }) – email or phone is required, details is an object of extra answers – or window.leadForm(element, { title, button, fields, details }) for a ready-made form. Never send data to other servers or third-party form services; the app may only connect to its own "lead" address.
+Library apps keep their settings (texts, prices, questions) in a CONFIG object at the top of app.js: change those first.
 Finish with a short summary for the user, in the user's language.`;
 
 export interface ToolCard {

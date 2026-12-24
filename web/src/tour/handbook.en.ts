@@ -3842,4 +3842,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   "Die Einladungs-E-Mail vorab ansehen": "Look at the invitation email beforehand",
   "Wo im Meeting Kamera, Mikrofon, Hintergrund, Bildschirm und Aufnahme sitzen": "Where camera, microphone, background, screen sharing and recording sit in a meeting",
   "Meetings": "Meetings",
+  "Eine fertige App aus der Bibliothek nehmen – sie sammelt Anfragen als Kontakte": "Take a ready-made app from the library – it collects enquiries as contacts",
+  "Fertige Apps aus der Bibliothek": "Ready-made apps in the library",
+  "Zwölf fertige Apps – Angebotsrechner, Quiz, Glücksrad, Standort-Finder und mehr. Sie funktionieren sofort, auch ohne KI-Key: Namen geben, veröffentlichen, auf die Website stellen. Jede Anfrage wird ein Kontakt im Formular „App: …“.": "Twelve finished apps – quote calculator, quiz, coupon wheel, location finder and more. They work right away, even without an AI key: give it a name, publish it, put it on your website. Every enquiry becomes a contact in the form \"App: …\".",
 };

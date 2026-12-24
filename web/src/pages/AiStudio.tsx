@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConnectKey, Examples, PublishDialog } from './AiStudioPublish';
+import { ConnectKey, Examples, LeadBanner, Library, PublishDialog } from './AiStudioPublish';
 import { api } from '../api';
 import { useT } from '../i18n';
 import './aistudio.css';
@@ -59,7 +59,7 @@ function Projects() {
         <Spinner />
       ) : !list.data.length ? (
         <>
-          <Empty>{t('Noch keine Projekte. Starte mit einem Beispiel:')}</Empty>
+          <Empty>{t('Noch keine Projekte. Nimm eine fertige App aus der Bibliothek oder starte mit einer Idee:')}</Empty>
           <Examples onPick={(e) => void create(t(e.title), e.stack, t(e.prompt))} />
         </>
       ) : (
@@ -74,6 +74,7 @@ function Projects() {
           ))}
         </SortableGrid>
       )}
+      <Library />
       {open && (
         <Modal title={t('Neues Projekt')} onClose={() => setOpen(false)} footer={<button className="primary" disabled={!name.trim()} onClick={() => void create()}>{t('Anlegen')}</button>}>
           <Field label="Name">
@@ -96,7 +97,7 @@ function Editor({ id }: { id: string }) {
   const [frame, setFrame] = useState(0);
   const [publish, setPublish] = useState(false);
   if (!data.data) return <Spinner />;
-  const { project, turns, versions, preview_url, connections, budget, ai_ready } = data.data;
+  const { project, turns, versions, preview_url, connections, budget, ai_ready, lead_form } = data.data;
   const send = async () => {
     setBusy(true);
     await act(() => api.post(`/api/ai-studio/projects/${id}/turns`, { prompt }));
@@ -127,7 +128,7 @@ function Editor({ id }: { id: string }) {
       {!ai_ready && <ConnectKey />}
       <div className="studio-split">
         <section className="studio-chat" data-tour="studio-chat">
-          {!turns.length && !prompt && <Examples onPick={(e) => setPrompt(t(e.prompt))} />}
+          {!turns.length && !prompt && (project.template ? <p className="muted small studio-tip">{t('Diese App ist fertig und funktioniert schon. Sag im Chat, was anders sein soll – z. B. „Ändere die Farben auf unser Grün“, „Passe die Preise an“ oder „Übersetze alles ins Spanische“.')}</p> : <Examples onPick={(e) => setPrompt(t(e.prompt))} />)}
           {turns.map((turn: any) => (
             <div key={turn.id} className="studio-turn">
               <p className="studio-prompt">{turn.prompt}</p>
@@ -156,7 +157,10 @@ function Editor({ id }: { id: string }) {
             {busy ? t('Arbeitet …') : t('Senden')}
           </button>
         </section>
-        <iframe key={frame} className="studio-preview" data-tour="studio-preview" title={t('Vorschau')} src={preview_url} sandbox="allow-scripts allow-forms" />
+        <div className="studio-right">
+          <LeadBanner form={lead_form} />
+          <iframe key={frame} className="studio-preview" data-tour="studio-preview" title={t('Vorschau')} src={preview_url} sandbox="allow-scripts allow-forms" />
+        </div>
       </div>
     </div>
   );

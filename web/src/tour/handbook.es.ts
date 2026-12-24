@@ -3841,4 +3841,7 @@ export const HANDBOOK_ES: Record<string, string> = {
   "Die Einladungs-E-Mail vorab ansehen": "Ver antes el correo de invitación",
   "Wo im Meeting Kamera, Mikrofon, Hintergrund, Bildschirm und Aufnahme sitzen": "Dónde están en una reunión la cámara, el micrófono, el fondo, compartir pantalla y la grabación",
   "Meetings": "Reuniones",
+  "Eine fertige App aus der Bibliothek nehmen – sie sammelt Anfragen als Kontakte": "Usar una app lista de la biblioteca: guarda las solicitudes como contactos",
+  "Fertige Apps aus der Bibliothek": "Apps listas en la biblioteca",
+  "Zwölf fertige Apps – Angebotsrechner, Quiz, Glücksrad, Standort-Finder und mehr. Sie funktionieren sofort, auch ohne KI-Key: Namen geben, veröffentlichen, auf die Website stellen. Jede Anfrage wird ein Kontakt im Formular „App: …“.": "Doce apps terminadas: calculadora de presupuesto, quiz, ruleta de cupones, buscador de sucursales y más. Funcionan al instante, incluso sin clave de IA: ponle nombre, publícala y llévala a tu sitio web. Cada solicitud se convierte en un contacto del formulario «App: …».",
 };

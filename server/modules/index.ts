@@ -30,6 +30,7 @@ import { customValuesModule } from './custom-values.js';
 import { siteAiModules } from './site-ai.js';
 import { aiStudioModule } from './ai-studio.js';
 import { aiStudioPublishModule } from './ai-studio-publish.js';
+import { aiStudioLeadsModule } from './ai-studio-leads.js';
 import { agentAiModule } from './agent-ai.js';
 import { pmCostingModule } from './pm-costing.js';
 import { pmRetainersModule } from './pm-retainers.js';
@@ -784,6 +785,8 @@ export const MODULES: Module[] = [
   aiStudioModule,
   // Publishing of AI Studio apps: static files under /apps/<slug>/ with a sandboxing CSP, optional own origin or custom domain – docs/ai-studio.md#publish.
   aiStudioPublishModule,
+  // Library of ready-made apps and their leads (POST /apps/<slug>/lead → a submission of the app's form) – docs/ai-studio.md#library.
+  aiStudioLeadsModule,
   // Lexware Office / sevDesk live sync (finalised invoices out, payments back) and Google Ads offline conversions (consent-gated) –
   // docs/integrations.md, docs/ads-manager.md. After invoicing, invoice-links, ads, attribution and consent, whose tables and hooks they use.
   booksSyncModule,

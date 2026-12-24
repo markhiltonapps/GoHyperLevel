@@ -119,6 +119,7 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | `PGHL_PROJECT_FILES_MB` | Project files (instructions, knowledge files and repo files Claude stores over MCP): storage per sub-account in MB (default 1024, `0` = no own limit; in the cloud the plan's media storage counts as well) – see [docs/ai-tools.md](ai-tools.md#project-files) |
 | `PGHL_CONTACT_DOCS_MB` | Documents on a contact and attachments to notes: storage per sub-account in MB (default 2048, `0` = no limit; at most 8 MB per file) – see [docs/sales.md](sales.md#crm-housekeeping) |
 | `PGHL_APPS_ORIGIN` | AI Studio: a separate host for published apps, e.g. `https://apps.example.com` (DNS to this server; only `/apps/<address>/` answers there, no cookies of the app) – without the variable they live under the installation's address – [docs/ai-studio.md](ai-studio.md#publish) |
+| `PGHL_APP_LEADS_PER_MINUTE` | App Builder: leads one visitor address may send to published apps per minute (default `10`; more answer `429`) – [docs/ai-studio.md](ai-studio.md#collecting-leads-from-app-builder-apps) |
 | `PGHL_UMZUG_MAX_MB` | Optional: the largest export file for a switch-over in MB (default 50, at most 500) – see [Switching to NeatoOS](#switching-to-neatoos) |
 
 ### Android, domains, partner links, screenshots

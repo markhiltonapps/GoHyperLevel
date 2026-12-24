@@ -514,7 +514,7 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 - **Herramientas de Claude (MCP)** (5 pasos, unos 4 min., agencia) – Claude y compañía trabajan directamente con NeatoOS: contactos, oportunidades, bandeja de entrada, borradores de blog, informes.
 - **El agente de IA** (10 pasos, unos 5 min.) – Un empleado de IA en cada página: busca, resume, crea registros y hace tareas, con confirmación antes de cualquier cambio.
 - **Proveedores de IA (BYOK)** (8 pasos, unos 4 min.) – Cualquier modelo con tu propia clave: OpenAI, Anthropic, Gemini, OpenRouter, Groq, modelos locales, fal.ai, kie.ai y más.
-- **Creador de apps: crear apps en el chat (beta)** (5 pasos, unos 3 min.) – Con tu propia clave de Claude, OpenAI u OpenRouter, crea pequeñas apps y sitios web en el chat, revísalos en la vista previa y publícalos en su propia dirección.
+- **Creador de apps: crear apps en el chat (beta)** (6 pasos, unos 3 min.) – Con tu propia clave de Claude, OpenAI u OpenRouter, crea pequeñas apps y sitios web en el chat, revísalos en la vista previa y publícalos en su propia dirección.
 - **Estudio de IA: imágenes, videos y voz** (12 pasos, unos 5 min.) – Genera imágenes, videos, música y voz con tu propio proveedor de IA (fal.ai, kie.ai, Replicate, OpenAI, Gemini, ElevenLabs …), con cualquier modelo.
 - **Werkstatt: haz que se construyan tus deseos** (15 pasos, unos 6 min.) – De un deseo sale un plan y, tras tu confirmación, una configuración o un plugin propio, al principio solo para ti.
 - **Marketplace: descubrir e instalar plugins** (8 pasos, unos 4 min.) – Plugins con categorías, búsqueda, vista previa en vivo y valoraciones, que se instalan con una lista clara de permisos.

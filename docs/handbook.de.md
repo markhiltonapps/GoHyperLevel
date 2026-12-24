@@ -514,7 +514,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Claude-Werkzeuge (MCP)** (5 Schritte, ca. 4 Min., Agentur) – Claude & Co. arbeiten direkt mit NeatoOS: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte.
 - **Der KI-Agent** (10 Schritte, ca. 5 Min.) – Ein KI-Mitarbeiter auf jeder Seite: sucht, fasst zusammen, legt an und erledigt Aufgaben – mit Bestätigung vor Änderungen.
 - **KI-Anbieter (BYOK)** (8 Schritte, ca. 4 Min.) – Jedes Modell mit deinem eigenen Schlüssel: OpenAI, Anthropic, Gemini, OpenRouter, Groq, lokale Modelle, fal.ai, kie.ai und mehr.
-- **AI Studio: Apps im Chat bauen (Beta)** (5 Schritte, ca. 3 Min.) – Mit deinem eigenen Claude-, OpenAI- oder OpenRouter-Key kleine Apps und Websites im Chat bauen, in der Vorschau prüfen und unter einer eigenen Adresse veröffentlichen.
+- **AI Studio: Apps im Chat bauen (Beta)** (6 Schritte, ca. 3 Min.) – Mit deinem eigenen Claude-, OpenAI- oder OpenRouter-Key kleine Apps und Websites im Chat bauen, in der Vorschau prüfen und unter einer eigenen Adresse veröffentlichen.
 - **KI-Studio: Bilder, Videos & Sprache** (12 Schritte, ca. 5 Min.) – Mit deinem eigenen KI-Anbieter (fal.ai, kie.ai, Replicate, OpenAI, Gemini, ElevenLabs …) Bilder, Videos, Musik und Sprache erzeugen – mit jedem Modell.
 - **Werkstatt: Wünsche bauen lassen** (15 Schritte, ca. 6 Min.) – Aus einem Wunsch wird ein Plan, nach deiner Bestätigung eine Einrichtung oder ein eigenes Plugin – erst nur für dich.
 - **Marktplatz: Plugins entdecken und installieren** (8 Schritte, ca. 4 Min.) – Plugins mit Kategorien, Suche, Live-Vorschau und Bewertungen – installieren mit einer klaren Berechtigungsliste.

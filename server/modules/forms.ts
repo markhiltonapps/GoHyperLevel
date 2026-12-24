@@ -225,13 +225,15 @@ export function storeSubmission(app: App, plan: Plan, meta: { ip?: string } = {}
   const tags = [...(s.tags ?? []), ...(ending?.tag ? [ending.tag] : [])];
   if (contactInput.email || contactInput.phone || contactInput.first_name || contactInput.name) {
     // Public input: never changes a stored e-mail address or phone number (services/contacts.ts).
-    const { contact } = upsertContact(app, form.location_id, contactInput, { source: `Formular: ${form.name}`, tags, publicInput: true });
+    // The lead source in the sub-account's content language ("Form: …" on English installs).
+    const source = `${contentLang(app, form.location_id) === 'en' ? 'Form' : 'Formular'}: ${form.name}`;
+    const { contact } = upsertContact(app, form.location_id, contactInput, { source, tags, publicInput: true });
     contactId = contact.id;
     logActivity(app, form.location_id, contact.id, 'form.submitted', `Formular „${form.name}“ ausgefüllt`, { answers });
     mapped = app.services.formMapping?.apply(form, plan, contact.id);
     if (s.pipeline_id && !mapped?.dealHandled) {
       try {
-        createOpportunity(app, form.location_id, { pipeline_id: s.pipeline_id, stage_id: s.stage_id, contact_id: contact.id, source: `Formular: ${form.name}` });
+        createOpportunity(app, form.location_id, { pipeline_id: s.pipeline_id, stage_id: s.stage_id, contact_id: contact.id, source });
       } catch (e) {
         console.warn('[forms] opportunity:', (e as Error).message);
       }
