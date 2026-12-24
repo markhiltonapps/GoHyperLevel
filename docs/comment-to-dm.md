@@ -1,4 +1,4 @@
-# Comment to DM (Kommentar-zu-DM)
+# Comment to DM – answer post comments with a direct message
 
 **Marketing → Kommentar-zu-DM** is the "comment *guide* and get the link" automation known from ManyChat – for **Instagram** (posts and reels) and **Facebook pages**. A rule says: when a comment contains a keyword, **answer publicly** (with rotating texts), send a **private message** with a link and buttons, **create or update the contact**, give it tags and **start a workflow**. The same works for **replies to Instagram stories**. A second feature, the workflow action **Nachricht mit Buttons senden**, sends messages with buttons and quick replies on Instagram, Messenger and WhatsApp.
 

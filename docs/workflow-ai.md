@@ -1,4 +1,4 @@
-# AI workflow builder (KI-Workflow-Builder)
+# AI workflow builder
 
 In **Automationen** the buttons **Mit KI erstellen** (list) and **Mit KI ändern** (editor) turn a plain-language description – "when somebody fills in the contact form, tag them *lead*, send a welcome mail and follow up after two days if no appointment was booked" – into a workflow. The AI works with the **real building blocks** of NeatoOS (the live workflow catalogue) and the ids that exist in your sub-account, its answer is **checked against that catalogue**, and you see a **preview with a list of what is new or changed** before anything is saved.
 

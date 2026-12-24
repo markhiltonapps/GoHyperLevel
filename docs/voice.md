@@ -1,4 +1,4 @@
-# Voice (Stimme): bring your own speech providers
+# Voice: bring your own speech providers
 
 **Settings → Stimme** puts one voice layer on top of the [AI providers (BYOK)](ai-providers.md): text to speech (TTS) and speech to text (STT) with your own keys, used by
 

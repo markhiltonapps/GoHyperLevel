@@ -145,4 +145,6 @@ export default {
   'Lernen': 'Aprender',
   'Geführte Tour starten': 'Iniciar tour guiado',
   'Academy starten': 'Iniciar la Academia',
+  "Hilfe-Center": "Centro de ayuda",
+  "Alle Anleitungen durchsuchen und lesen": "Buscar y leer todas las guías",
 } satisfies Catalog;

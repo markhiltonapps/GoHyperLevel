@@ -49,7 +49,7 @@ Pages marked **(DE)** are only available in German for now – translations are 
 ## Courses, community & service
 
 - [Courses](courses.md) · [Quizzes & certificates](quizzes-certificates.md) · [Community](community.md) · [Academy](academy.md)
-- [Helpdesk: tickets, SLAs, knowledge base](helpdesk.md) · [Bug reports & wishes](bug-reports.md) · [Reports & dashboards](reports.md)
+- [Help Center: search every guide inside the app](help-center.md) · [Helpdesk: tickets, SLAs, knowledge base](helpdesk.md) · [Bug reports & wishes](bug-reports.md) · [Reports & dashboards](reports.md)
 
 ## Apps
 

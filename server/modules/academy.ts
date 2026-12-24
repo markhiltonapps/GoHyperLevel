@@ -5,6 +5,7 @@ import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, type Ctx } from '../core/http.js';
 import { id, now, sha256, token } from '../core/util.js';
 import { createLocation } from './core.js';
+import { HELP_CATEGORIES, HELP_MEMBER_DOCS, guideInfo, guideParts, guideSections, helpWords, rankHelp, snippet } from '../services/help-center.js';
 
 /**
  * Akademie: guided in-app tours. The tours themselves live in the web app (web/src/tour/*);
@@ -46,7 +47,8 @@ export function sandboxOf(app: App): { id: string; name: string } | null {
 
 /** Docs a member (client login) may read – each with its German version `<page>.de`; the agency reads all of docs/ (they include server details). */
 const MEMBER_DOCS = ['academy', 'handbook', 'app', 'ios-web-app', 'email-builder', 'email-marketing', 'growth', 'ai-assistant', 'meta-channels', 'stripe', 'helpdesk', 'reports', 'objects', 'integrations', 'genmedia', 'canvas', 'backoffice', 'mailbox-sync', 'wiki', 'team-chat', 'werkstatt', 'README'];
-const memberDoc = (name: string) => MEMBER_DOCS.includes(name.replace(/\.(de|es)$/, ''));
+// the Help Center's guides for everyone (docs/help-center.md); the agency's setup guides stay with the agency
+const memberDoc = (name: string) => [...MEMBER_DOCS, ...HELP_MEMBER_DOCS].includes(name.replace(/\.(de|es)$/, ''));
 
 /** The repository's docs folder: next to the working directory (Docker, Hostinger) or the source. */
 function docsDir(): string | undefined {
@@ -330,6 +332,57 @@ export const academyModule: Module = {
       if (!file) throw notFound('Anleitung nicht gefunden');
       const markdown = readFileSync(file, 'utf8');
       return { name, title: markdown.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? name, markdown };
+    });
+
+    /**
+     * The Help Center (docs/help-center.md): the guides grouped by topic, with title, summary and sections – in Spanish
+     * the Spanish twin where there is one. Sub-account logins see the guides for using the app, the agency also its setup guides.
+     */
+    const helpGuides = (ctx: Ctx) => {
+      // German and Spanish read their twin (docs/<page>.de.md / .es.md) where there is one, else the English page
+      const lang = ctx.query.get('lang');
+      const twin = lang === 'de' || lang === 'es' ? `.${lang}` : '';
+      const admin = user(ctx).role === 'admin';
+      return HELP_CATEGORIES.filter((c) => admin || !c.agency).map((c) => ({
+        c,
+        guides: c.docs.flatMap((name) => {
+          const own = twin ? docFile(`${name}${twin}`) : undefined;
+          const file = own ?? docFile(name);
+          if (!file || !(admin || memberDoc(name))) return [];
+          const markdown = readFileSync(file, 'utf8');
+          // the page the app opens: in German the German twin by name, in Spanish the viewer asks for the twin itself
+          return [{ name: own && twin === '.de' ? `${name}.de` : name, markdown, ...guideInfo(markdown, name) }];
+        }),
+      }));
+    };
+    router.get('/api/help/center', 'user', (ctx) =>
+      helpGuides(ctx)
+        .filter((g) => g.guides.length)
+        .map(({ c, guides }) => ({
+          id: c.id,
+          label: c.label,
+          icon: c.icon,
+          blurb: c.blurb,
+          guides: guides.map((g) => ({ name: g.name, title: g.title, summary: g.summary, sections: guideSections(g.markdown).slice(0, 40) })),
+        })),
+    );
+    /** Search every guide of the Help Center: the best sections with the words around the match. */
+    router.get('/api/help/search', 'user', (ctx) => {
+      const q = String(ctx.query.get('q') ?? '').slice(0, 200);
+      const words = helpWords(q);
+      if (!words.length) return { q, results: [] };
+      const parts = helpGuides(ctx).flatMap(({ c, guides }) => guides.flatMap((g) => guideParts(g.name, g.title, g.markdown).map((p) => ({ ...p, category: c.id }))));
+      const ranked = rankHelp(parts, words).sort((a, b) => b.score - a.score);
+      const seen = new Set<string>();
+      const results = [];
+      for (const r of ranked) {
+        const key = `${r.doc}#${r.heading}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        results.push({ guide: r.doc, title: r.title, section: r.top ? null : r.heading, category: r.category, snippet: snippet(r.text, words) });
+        if (results.length >= 12) break;
+      }
+      return { q, results };
     });
 
     router.post('/api/academy/sandbox', 'admin', async (ctx) => {

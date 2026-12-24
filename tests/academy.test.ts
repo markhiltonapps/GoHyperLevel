@@ -278,6 +278,20 @@ describe('academy API', () => {
     expect((await t.api.get('/api/academy/docs/..%2Fpackage')).status).not.toBe(200);
     expect((await t.api.get('/api/academy/docs')).data).not.toContain('self-hosting');
     expect((await t.api.get('/api/academy/docs')).data).not.toContain('self-hosting.de');
+    // the Help Center (docs/help-center.md): the guides for using the app, never the agency's setup topic
+    const hc = await t.api.get('/api/help/center?lang=en');
+    expect(hc.status).toBe(200);
+    expect(hc.data.map((c: any) => c.id)).not.toContain('agency');
+    const team = hc.data.find((c: any) => c.id === 'team');
+    expect(team.guides.find((g: any) => g.name === 'team-chat')).toMatchObject({ title: expect.stringContaining('Team chat'), sections: expect.arrayContaining(['Schedule a meeting']) });
+    expect(hc.data.flatMap((c: any) => c.guides).every((g: any) => g.summary && !/^\*\*English/.test(g.summary))).toBe(true);
+    expect((await t.api.get('/api/academy/docs/saas')).status).toBe(403);
+    const hit = await t.api.get(`/api/help/search?lang=en&q=${encodeURIComponent('schedule a meeting')}`);
+    expect(hit.data.results[0]).toMatchObject({ guide: 'team-chat', section: 'Schedule a meeting', category: 'team' });
+    expect((await t.api.get('/api/help/search?q=saas+plan+stripe')).data.results.some((r: any) => r.guide === 'saas')).toBe(false);
+    // in Spanish the Spanish guide answers
+    const es = await t.api.get(`/api/help/search?lang=es&q=${encodeURIComponent('programar reunión')}`);
+    expect(es.data.results[0]).toMatchObject({ guide: 'team-chat', section: 'Programar una reunión' });
     // back to the admin
     t.api.clearCookie();
     expect((await t.api.post('/api/auth/login', { email: 'chef@example.com', password: 'geheim123' })).status).toBe(200);
@@ -286,6 +300,9 @@ describe('academy API', () => {
     expect((await t.api.get('/api/academy/docs/self-hosting')).status).toBe(200);
     expect((await t.api.get('/api/academy/docs/README')).data.title).toBeTruthy();
     expect((await t.api.get('/api/academy/docs/..%2F..%2Fpackage')).status).toBe(404);
+    // the agency sees its setup topic too
+    expect((await t.api.get('/api/help/center')).data.map((c: any) => c.id)).toContain('agency');
+    expect((await t.api.get('/api/help/search?q=')).data.results).toEqual([]);
   });
 
   it('creates the practice company with demo data and deletes it again', async () => {

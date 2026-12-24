@@ -19,7 +19,7 @@ function useAnchor(ready: boolean) {
 }
 
 /** A page from docs/ (or the README), read inside the app – in English the English twin of a German page (`growth.de` → `growth`), in Spanish its Spanish twin when there is one. */
-export function DocViewer({ name }: { name: string }) {
+export function DocViewer({ name, back = 'academy' }: { name: string; back?: 'academy' | 'help' }) {
   const t = useT('academy');
   const locale = useLocale();
   const page = locale !== 'de' ? name.replace(/\.de$/, '') : name;
@@ -28,7 +28,7 @@ export function DocViewer({ name }: { name: string }) {
   useAnchor(!!doc.data);
   return (
     <div className="doc-view">
-      <PageHead title={doc.data?.title ?? t('Anleitung')} sub={<Link to="academy">{t('← Akademie')}</Link>}>
+      <PageHead title={doc.data?.title ?? t('Anleitung')} sub={back === 'help' ? <Link to="help">{t('← Hilfe-Center')}</Link> : <Link to="academy">{t('← Akademie')}</Link>}>
         <button className="btn secondary" onClick={() => window.print()}>
           <Icon name="printer" size={15} /> {t('Drucken / PDF')}
         </button>

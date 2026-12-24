@@ -1,4 +1,4 @@
-# Umzug (switch-over importers)
+# Switch over from another tool (importers)
 
 **Umzug** (menu *Umzug*, also *Einstellungen → Umzug* and *Agentur → Umzug*) moves an existing business over to NeatoOS: contacts with tags and custom fields and their consent, lists and segments, companies, deals with pipelines, notes, tasks, e-mail templates, products and courses, helpdesk tickets and help-center articles, conversations, **projects with tasks, wiki pages, tables as custom objects**, forms with their answers, calendars with appointments and accounting documents as history – from **Mailchimp, ActiveCampaign, Kit (ConvertKit), Kajabi, Teachable, Keap, Pipedrive, systeme.io, Klaviyo, Brevo, KlickTipp, ManyChat, Zendesk, Intercom, Salesforce, Zoho CRM, monday.com, ClickUp, Notion, Airtable, Typeform, Calendly, Lexware Office (lexoffice) and sevDesk**, either through the tool's public REST API (you paste an API key) or from the export files you download there. The wizard shows what is there, lets you map the fields, runs a dry run and then the import as a background job – resumable, idempotent and **undoable**.
 

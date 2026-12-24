@@ -1,6 +1,6 @@
 **English** · [Español](genmedia.es.md)
 
-# AI media generation (KI-Studio)
+# AI media generation (AI Studio)
 
 Create **images, videos, music, text-to-speech and transcripts** with your own AI provider – any model it offers. NeatoOS never resells AI: you connect your own key (BYOK, *bring your own key*) and pay the provider directly. Results are downloaded and kept in NeatoOS, so provider links may expire without breaking your e-mails, funnels or posts.
 

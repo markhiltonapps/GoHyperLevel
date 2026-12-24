@@ -1,4 +1,4 @@
-# Living Boards (Genius-Modulbaukasten)
+# Living Boards – boards built from smart modules
 
 > **Software, die sich an dich anpasst. Nicht andersrum.**
 

@@ -1,4 +1,4 @@
-# Webinare (automated webinars)
+# Webinars (automated webinars)
 
 **Marketing → Webinare** turns a video into a webinar that plays at an appointment – for everybody who registered, at the same time. It has a registration page, a confirmation with a calendar file, reminders by e-mail and SMS, a room with a countdown, questions, polls and an offer button, a recording, and numbers for every session. Webinars are **automated** and say so: the room is labelled *Automatisiertes Webinar* (and *Aufzeichnung* for the recording), never "live" – see [Honest by design](#honest-by-design-and-german-law-uwg).
 

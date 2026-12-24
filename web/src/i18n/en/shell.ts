@@ -235,4 +235,5 @@ export default {
   "Datenschutz": "Privacy",
   "Sichtbarkeit": "Visibility",
   "Profilbild und Name ändern": "Change profile picture and name",
+  "Hilfe-Center": "Help Center",
 } satisfies Catalog;

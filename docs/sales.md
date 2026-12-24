@@ -1,4 +1,4 @@
-# Vertrieb (sales)
+# Sales: sequences, deal quotes, teams and quotas
 
 **Vertrieb** is the sales workbench of a sub-account: **sequences** that write to prospects from your own mailbox, **deal positions and quotes** a customer can compare, tick, sign and pay, **record-level access** with sales teams, an **assistant for duplicate contacts**, **quotas with a leaderboard**, and the hook that hangs **call and meeting summaries** on a deal.
 

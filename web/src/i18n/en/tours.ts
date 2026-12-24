@@ -145,4 +145,6 @@ export default {
   'Lernen': 'Learn',
   'Geführte Tour starten': 'Start guided tour',
   'Academy starten': 'Start Academy',
+  "Hilfe-Center": "Help Center",
+  "Alle Anleitungen durchsuchen und lesen": "Search and read every guide",
 } satisfies Catalog;

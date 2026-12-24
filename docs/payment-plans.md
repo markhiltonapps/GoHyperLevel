@@ -1,4 +1,4 @@
-# Payment plans (Ratenzahlung)
+# Payment plans (instalments)
 
 **Umsatz → Ratenzahlung** lets a customer pay a one-time product in instalments – "3 × 99,00 € monthly" next to "297,00 € once" on the buy page. Stripe collects the instalments and the subscription **ends by itself** after the last one; access follows the payments. If an instalment fails, the [dunning module](dunning.md) takes over and the plan decides what happens to the access.
 

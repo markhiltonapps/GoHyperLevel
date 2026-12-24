@@ -64,6 +64,8 @@ own picture, and add their company logo – uploaded, or found from their websit
 - **Who sees your logo:** like your picture, your team, and the guests of a meeting while you are in it.
 - A new picture can take a moment to replace the old one in a page that is already open; reload the page if it does not.
 
+For developers: your own picture and logo are `POST|DELETE /api/me/avatar` and `POST|DELETE /api/me/company-logo` (an image up to 2 MB; `POST /api/me/company-logo/from-site` takes the logo from a website address) under `/api/me`. `GET /api/avatars` lists the people with a picture (`{items: {user_id: version}}`), `GET /api/avatars/<user id>?v=<version>` and `GET /api/company-logos/<user id>?v=<version>` return the picture itself (signed-in users only).
+
 Search words: company logo, company name, business name, logo on name bar, brand in meetings, lower third logo,
 profile picture, avatar, photo, change my name, display name, edit name, my account, upload picture, user
 picture, headshot.

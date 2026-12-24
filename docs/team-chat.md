@@ -1,6 +1,6 @@
 **English** · [Español](team-chat.es.md)
 
-# Team-Chat – talk to your team inside NeatoOS
+# Team chat – messages, video calls and meetings with your team
 
 Team chat is where you talk to your teammates – team messaging, internal chat, direct messages, group chats, file sharing and video meetings in one place. It is the internal messenger of a sub-account (and, if you want, of the whole agency): **channels**
 (public or private), **direct messages and small groups**, **threads**, emoji reactions, @mentions, files,

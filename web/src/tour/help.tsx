@@ -110,6 +110,22 @@ export function HelpButton() {
             </button>
           )}
           <a
+            className="help-row help-center-link"
+            href="/app/help"
+            data-tour="help-center-link"
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              navigate('help');
+            }}
+          >
+            <Icon name="service" size={15} />
+            <span className="grow">
+              {tx('Hilfe-Center')}
+              <small>{tx('Alle Anleitungen durchsuchen und lesen')}</small>
+            </span>
+          </a>
+          <a
             className="help-all"
             href="/app/academy"
             onClick={(e) => {

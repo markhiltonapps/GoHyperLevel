@@ -102,6 +102,7 @@ import { registerNav } from './areas/registry';
 import { startNavSession, trackVisit } from './areas/adaptive';
 const { BrowserPhone } = lazyPages(() => import('./pages/Phone'), 'BrowserPhone');
 const { Academy } = lazyPages(() => import('./pages/Academy'), 'Academy');
+const { HelpCenter } = lazyPages(() => import('./pages/HelpCenter'), 'HelpCenter');
 const { TourLayer } = lazyPages(() => import('./tour/engine'), 'TourLayer');
 const { HelpButton, SandboxBanner } = lazyPages(() => import('./tour/help'), 'HelpButton', 'SandboxBanner');
 const { Companies, CompanyDetail } = lazyPages(() => import('./pages/Companies'), 'Companies', 'CompanyDetail');
@@ -216,6 +217,7 @@ const NAV: (['group', string] | NavItem)[] = [
   ['marktplatz', 'store', 'Marktplatz', '*'],
   ['apps', 'apps', 'Apps', 'settings'],
   ['umzug', 'umzug', 'Umzug', 'settings'],
+  ['help', 'service', 'Hilfe-Center', '*'],
   ['academy', 'academy', 'Akademie', '*'],
   ['trash', 'trash', 'Papierkorb', '*'],
   ['settings', 'settings', 'Einstellungen', 'settings'],
@@ -233,7 +235,7 @@ const ROUTE_PAGES: Record<string, unknown[]> = {
   'ki-studio': [KiStudio], 'ai-studio': [AiStudio], attribution: [Attribution], ads: [AdsManager], 'lead-scoring': [LeadScoring], funnels: [Funnels], 'ai-agents': [AiAgentsPage], forms: [Forms], courses: [Courses],
   community: [Community], invoices: [Invoices], contracts: [Contracts], products: [Products], affiliates: [Affiliates], calc: [Calc], webinars: [Webinars], reviews: [Reviews], 'payment-plans': [PaymentPlans], dunning: [Dunning], sepa: [Sepa], shop: [Shop], 'gift-cards': [GiftCards], quizzes: [Quizzes], 'comment-dm': [CommentDm],
   accounting: [Accounting], inventory: [Inventory], personal: [Hr], focus: [FocusPage],
-  agents: [AgentsPage], trash: [Trash], canvas: [CanvasPage], werkstatt: [WerkstattPage], marktplatz: [MarktplatzPage], wiki: [Wiki], office: [Office], 'team-chat': [TeamChat], apps: [AppsHub], umzug: [UmzugAssistent], academy: [Academy], settings: [Settings], feedback: [FeedbackPage], wishes: [WishesPage], properties: [Properties],
+  agents: [AgentsPage], trash: [Trash], canvas: [CanvasPage], werkstatt: [WerkstattPage], marktplatz: [MarktplatzPage], wiki: [Wiki], office: [Office], 'team-chat': [TeamChat], apps: [AppsHub], umzug: [UmzugAssistent], academy: [Academy], help: [HelpCenter], settings: [Settings], feedback: [FeedbackPage], wishes: [WishesPage], properties: [Properties],
 };
 const preloadRoute = (route: string) => preload(...(ROUTE_PAGES[route] ?? []));
 
@@ -429,6 +431,8 @@ function Page({ route, session }: { route: string[]; session: Session }) {
       return <Settings tab={id} />;
     case 'academy':
       return <Academy path={route.slice(1)} />;
+    case 'help':
+      return <HelpCenter path={route.slice(1)} />;
     case 'trash':
       return <Trash />;
     case 'feedback':

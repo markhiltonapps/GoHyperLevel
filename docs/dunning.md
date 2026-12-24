@@ -1,4 +1,4 @@
-# Dunning (Mahnwesen) and the billing page
+# Dunning (payment reminders) and the billing page
 
 **Umsatz → Mahnwesen** catches money that did not arrive, in two parts that share one settings page:
 

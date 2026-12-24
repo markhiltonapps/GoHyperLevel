@@ -1,6 +1,6 @@
 **English** · [Español](werkstatt.es.md)
 
-# Werkstatt, plugins and Marktplatz
+# Workshop, plugins and Marketplace
 
 Wishes that people submit are built by AI agents – first only for the person (or sub-account) who wished for them,
 then, if they prove good, for everyone.

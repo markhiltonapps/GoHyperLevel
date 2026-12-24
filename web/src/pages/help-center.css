@@ -1,0 +1,233 @@
+/* Help Center (pages/HelpCenter.tsx): search hero, ways to get help, topic cards, search results */
+.hc {
+  display: grid;
+  gap: 18px;
+  max-width: 1180px;
+}
+.hc-hero {
+  padding: 28px 28px 22px;
+  background:
+    radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--accent, var(--brand)) 30%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #6d28d9));
+  color: #fff;
+  border: 0;
+}
+.hc-hero h2 {
+  margin: 0 0 14px;
+  font-size: 1.45rem;
+  color: #fff;
+}
+.hc-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 4px 8px 4px 14px;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.22);
+}
+.hc-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.05rem;
+  padding: 12px 0;
+  min-width: 0;
+}
+.hc-search .icon-btn {
+  color: #475569;
+}
+.hc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.hc-chips > span {
+  opacity: 0.85;
+  margin-right: 2px;
+}
+.hc-chip {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.hc-chip:hover {
+  background: rgb(255 255 255 / 0.25);
+}
+.hc-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.hc-way {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+  padding: 16px;
+  color: var(--text);
+  font: inherit;
+}
+.hc-way > svg {
+  flex: none;
+  color: var(--brand-text, var(--brand));
+  margin-top: 2px;
+}
+.hc-way span {
+  display: grid;
+  gap: 3px;
+}
+.hc-way small {
+  color: var(--muted);
+}
+.hc-way:hover,
+.hc-hit:hover {
+  border-color: var(--brand);
+}
+.hc-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+}
+.hc-h h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.hc-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.hc-topic {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hc-topic header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.hc-topic h3 {
+  margin: 0 0 2px;
+  font-size: 1rem;
+}
+.hc-topic-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-text, var(--brand));
+}
+.hc-topic ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.hc-topic li button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.hc-topic li button > svg {
+  flex: none;
+  color: var(--muted);
+}
+.hc-topic li button:hover {
+  background: var(--brand-soft);
+  color: var(--brand-text, var(--brand));
+}
+.hc-more {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--brand-text, var(--brand));
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  padding: 2px 8px;
+}
+.hc-results {
+  display: grid;
+  gap: 10px;
+}
+.hc-hit {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+}
+.hc-hit-path {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.hc-hit-snip {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.hc-ask {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  margin-top: 4px;
+}
+.hc-ask > svg {
+  flex: none;
+  color: var(--brand-text, var(--brand));
+}
+.hc-ask .grow {
+  display: grid;
+  gap: 2px;
+}
+.hc-note {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .hc-hero {
+    padding: 20px 16px 16px;
+  }
+  .hc-hero h2 {
+    font-size: 1.2rem;
+  }
+  .hc-ask {
+    flex-wrap: wrap;
+  }
+  .hc-topics {
+    grid-template-columns: 1fr;
+  }
+}
+/* the cards line up in their grids (the global .card + .card gap would push all but the first down) */
+.hc .card {
+  margin: 0;
+}

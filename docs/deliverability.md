@@ -1,4 +1,4 @@
-# E-Mail-Zustellung prüfen (deliverability)
+# Check email deliverability
 
 **Einstellungen → E-Mail-Zustellung** checks whether the domain you send mail from is set up the way Gmail, Yahoo, Microsoft and the others expect – **SPF, DKIM, DMARC and MX** – and shows the missing DNS records ready to copy, with German step-by-step instructions. The same verdict warns you in the send dialog of every campaign. Campaign and automation mails carry the one-click unsubscribe header (**RFC 8058**) automatically.
 

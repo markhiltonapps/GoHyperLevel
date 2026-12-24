@@ -81,4 +81,5 @@ export default {
   'Drucken / als PDF speichern': 'Imprimir / guardar como PDF',
   'Tipp: Im Druckdialog „Als PDF speichern“ wählen – dann hast du das Handbuch als Datei. Die Markdown-Fassung liegt im Code unter docs/handbook.de.md (Englisch: docs/handbook.md).':
     'Consejo: elige “Guardar como PDF” en el cuadro de impresión para tener el manual como archivo. La versión en Markdown está en el código en docs/handbook.md (alemán: docs/handbook.de.md).',
+  "← Hilfe-Center": "← Centro de ayuda",
 } satisfies Catalog;
