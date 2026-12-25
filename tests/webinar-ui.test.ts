@@ -82,9 +82,9 @@ describe('the page is part of the app', () => {
   const main = readFileSync(new URL('../web/src/main.tsx', import.meta.url), 'utf8');
   const editor = readFileSync(new URL('../web/src/pages/WebinarEditor.tsx', import.meta.url), 'utf8');
 
-  it('has a lazy page, a menu entry under Marketing with the Funnels area, and every theme registry entry', () => {
+  it('has a lazy page, a menu entry under Get customers (Kunden gewinnen) with the Funnels area, and every theme registry entry', () => {
     expect(main).toContain("lazyPages(() => import('./pages/Webinars'), 'Webinars')");
-    expect(main).toMatch(/\['group', 'Marketing'\][\s\S]*\['webinars', 'webinar', 'Webinare', 'funnels'\][\s\S]*\['group', 'Seiten'\]/);
+    expect(main).toMatch(/\['group', 'Kunden gewinnen'\][\s\S]*\['webinars', 'webinar', 'Webinare', 'funnels'\][\s\S]*\['group', 'Websites & Formulare'\]/);
     expect(main).toContain("case 'webinars':");
     expect(MODULE_IDS).toContain('webinars');
     expect(DEPT_OF_ROUTE.webinars).toBe('marketing');
@@ -102,7 +102,7 @@ describe('the page is part of the app', () => {
     const t = WEBINAR_TOURS[0];
     expect(t).toMatchObject({ id: 'webinars', perm: 'funnels', group: 'marketing', docs: { file: 'webinars' } });
     expect(t.routes).toContain('webinars');
-    expect(readFileSync(new URL('../docs/webinars.md', import.meta.url), 'utf8')).toContain('# Webinare');
+    expect(readFileSync(new URL('../docs/webinars.md', import.meta.url), 'utf8')).toContain('# Webinars');
   });
 
   it('every modal of the pages is the shared Modal (top-right ✕, Esc, focus back)', () => {

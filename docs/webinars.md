@@ -1,6 +1,6 @@
 # Webinars (automated webinars)
 
-**Marketing → Webinare** turns a video into a webinar that plays at an appointment – for everybody who registered, at the same time. It has a registration page, a confirmation with a calendar file, reminders by e-mail and SMS, a room with a countdown, questions, polls and an offer button, a recording, and numbers for every session. Webinars are **automated** and say so: the room is labelled *Automatisiertes Webinar* (and *Aufzeichnung* for the recording), never "live" – see [Honest by design](#honest-by-design-and-german-law-uwg).
+**Get customers → Webinars** (*Kunden gewinnen → Webinare*; on a phone: bottom bar → More → Webinars) turns a video into a webinar that plays at an appointment – for everybody who registered, at the same time. It has a registration page, a confirmation with a calendar file, reminders by e-mail and SMS, a room with a countdown, questions, polls and an offer button, a recording, and numbers for every session. Webinars are **automated** and say so: the room is labelled *Automatisiertes Webinar* (and *Aufzeichnung* for the recording), never "live" – see [Honest by design](#honest-by-design-and-german-law-uwg).
 
 Everything is per sub-account. The menu entry and the API use the area **Funnels & Websites** (member logins need it; the SaaS plan decides whether a sub-account has it).
 
@@ -16,7 +16,7 @@ Everything is per sub-account. The menu entry and the API use the area **Funnels
 
 ## How it works
 
-1. **Create** a webinar (Marketing → Webinare → *Neues Webinar*): title, description, presenter, a video and its length. It starts as a **draft** nobody can see.
+1. **Create** a webinar (Get customers → Webinars → *Neues Webinar*): title, description, presenter, a video and its length. It starts as a **draft** nobody can see.
 2. **Choose appointments** (tab *Termine*): fixed weekdays and times, single dates, *just in time*, *start right away*, blackout days, seats per session. Sessions are never stored in advance – a session is just its start time, calculated from these rules; it exists once somebody registers.
 3. **Publish.** The registration page is `https://<your-domain>/w/<slug>`; it also works as an embed (`?embed=1`) inside a funnel page (block *HTML*) and as a target for forms.
 4. Somebody **registers**: a contact is created or updated (tags, source *Webinar: …*), a registration is stored, the confirmation goes out with the personal room link and a `.ics` file, `webinar.registered` runs.
