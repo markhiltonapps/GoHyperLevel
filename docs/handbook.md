@@ -59,7 +59,7 @@ Projects and clients, the project switcher, Ctrl+K and each project's Claude ses
 1. **All projects** *(Agency → Projects)* – Each card is a project or client (sub-account) – with status, website availability, open deals, tasks and messages. One click takes you into it.
 2. **Your project** *(Project)* – Every project has a profile: what it is, how it is going, where everything is.
 3. **Project switcher** – At the top left you switch between projects – with search. Recently used ones are at the top.
-4. **Ctrl+K** – The command bar finds projects, pages, documents and Claude sessions. – *How to:* Click **Jump** or press Ctrl+K.
+4. **Ctrl+K** – The command bar finds projects, pages, documents and Claude sessions. – *How to:* Click **Go to page** or press Ctrl+K.
 5. **Try it** – Type the name of a project and press Enter. Esc closes the bar.
 6. **Claude sessions** – Many projects have a Claude session (claude.ai/code) where work on the project happens. The link is here and on the Claude button – that is how you take over ongoing development too.
 7. **Documents & artefacts** – Reports, concepts and Claude artefacts for the project. Read through them once when you take over.
@@ -404,7 +404,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 
 - **Finding your way around** (10 steps, about 5 min.) – Menu, project switcher, search, Ctrl+K and the “?” – the interface in five minutes.
 - **The Academy & the practice company** (7 steps, about 4 min.) – Complete guide, module tours, badges, handover status and the handbook.
-- **Undo, history and bin** (8 steps, about 3 min.) – Every change can be undone: the notice after the change, Ctrl+Z, history and bin.
+- **Undo, history and bin** (9 steps, about 3 min.) – Every change can be undone: the notice after the change, Ctrl+Z, history and bin.
 - **Bug reports & wish list** (15 steps, about 4 min.) – Report a bug with a screenshot, read replies under “My reports” and vote for new features.
 
 ### Course: Run your company

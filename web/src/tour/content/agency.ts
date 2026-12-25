@@ -21,7 +21,7 @@ export const AGENCY_TOURS: Tour[] = [
       { title: 'Alle Deals', target: 'tab-deals', text: 'Die offenen Deals aller Pipelines, nach Projekt gruppiert.' },
       { title: 'Alle Aufgaben', target: 'tab-tasks', kind: 'click', text: 'Überfällige zuerst – deine tägliche To-do-Liste über alle Projekte.', do: 'Klicke auf **Aufgaben**.' },
       { title: 'Dokumente & Artefakte', target: 'tab-docs', text: 'Berichte, Konzepte und Claude-Artefakte aller Projekte an einem Ort – auch über Strg+K auffindbar.' },
-      { title: 'Protokoll', target: 'tab-audit', text: 'Wer hat wann was geändert – über die Oberfläche, die API oder MCP. Eigene Tour unter „Betrieb“.' },
+      { title: 'Protokoll', route: 'agency/audit', target: 'tab-audit', text: 'Wer hat wann was geändert – über die Oberfläche, die API oder MCP. Eigene Tour unter „Betrieb“.' },
     ],
   },
   {

@@ -59,7 +59,7 @@ Proyectos y clientes, selector de proyectos, Ctrl+K y las sesiones de Claude de 
 1. **Todos los proyectos** *(Agencia → Proyectos)* – Cada tarjeta es un proyecto o cliente (subcuenta) – con estado, disponibilidad del sitio web, oportunidades abiertas, tareas y correo. Un clic te lleva dentro.
 2. **Tu proyecto** *(Proyecto)* – Cada proyecto tiene una ficha: qué es, cómo va y dónde está cada cosa.
 3. **Selector de proyectos** – Arriba a la izquierda cambias entre proyectos – con búsqueda. Los usados recientemente aparecen primero.
-4. **Ctrl+K** – La barra de comandos encuentra proyectos, páginas, documentos y sesiones de Claude. – *Cómo se hace:* Haz clic en **Ir a** o pulsa Ctrl+K.
+4. **Ctrl+K** – La barra de comandos encuentra proyectos, páginas, documentos y sesiones de Claude. – *Cómo se hace:* Haz clic en **Ir a página** o pulsa Ctrl+K.
 5. **Pruébalo** – Escribe el nombre de un proyecto y pulsa Enter. Esc cierra la barra.
 6. **Sesiones de Claude** – Muchos proyectos tienen una sesión de Claude (claude.ai/code) en la que se trabaja en el proyecto. El enlace está aquí y en el botón de Claude – así también retomas el desarrollo en curso.
 7. **Documentos y artefactos** – Informes, conceptos y artefactos de Claude del proyecto. Léelos una vez al hacer el traspaso.
@@ -404,7 +404,7 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 
 - **Cómo orientarte** (10 pasos, unos 5 min.) – Menú, selector de proyecto, búsqueda, Ctrl+K y el “?”: la interfaz en cinco minutos.
 - **La Academia y la empresa de práctica** (7 pasos, unos 4 min.) – Guía completa, recorridos de módulos, insignias, estado de la entrega y el manual.
-- **Deshacer, historial y papelera** (8 pasos, unos 3 min.) – Todo cambio se puede deshacer: el aviso tras el cambio, Ctrl+Z, el historial y la papelera.
+- **Deshacer, historial y papelera** (9 pasos, unos 3 min.) – Todo cambio se puede deshacer: el aviso tras el cambio, Ctrl+Z, el historial y la papelera.
 - **Informar de errores y lista de deseos** (15 pasos, unos 4 min.) – Informa de un error con una captura de pantalla, lee las respuestas en “Mis avisos” y vota por nuevas funciones.
 
 ### Curso: dirige tu empresa

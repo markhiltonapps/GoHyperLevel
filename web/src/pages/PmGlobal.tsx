@@ -50,12 +50,8 @@ function TimerChip() {
       clearInterval(t);
     };
   }, []);
-  if (!run)
-    return (
-      <Link to="time" className="btn secondary small pm-chip-idle" tour="pm-timer-chip" label={t('Zeiterfassung')}>
-        <Icon name="schedule" size={14} /> <span>{t('Zeit')}</span>
-      </Link>
-    );
+  // No timer running: nothing in the bar – "Zeiterfassung" is in the Werkzeuge menu (pages/Feedback.tsx).
+  if (!run) return null;
   const title = run.task_title || run.project_name || t('Zeiterfassung');
   return (
     <span className="pm-chip" data-tour="pm-timer-chip" role="status" aria-label={t('Timer läuft: {title}', { title })}>
@@ -104,10 +100,11 @@ function Bell() {
     <Pop
       label={data.unread ? t.plural(data.unread, { one: '{n} ungelesene Benachrichtigung', other: '{n} ungelesene Benachrichtigungen' }) : t('Benachrichtigungen')}
       width={340}
-      className="pm-bell"
+      className="pm-bell top-labeled"
       button={
         <>
           <Icon name="notify" size={17} />
+          <span className="top-label">{t('Benachrichtigungen')}</span>
           {data.unread > 0 && <b className="pm-bell-n">{data.unread > 9 ? '9+' : data.unread}</b>}
         </>
       }

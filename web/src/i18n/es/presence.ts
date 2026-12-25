@@ -16,7 +16,6 @@ export default {
   '{name} – ist auch auf dieser Seite': '{name} – también está en esta página',
   'Auch auf dieser Seite': 'También en esta página',
   'Team ist hier': 'El equipo está aquí',
-  'Team ist hier: {n} Personen online': { one: 'El equipo está aquí: {n} persona en línea', other: 'El equipo está aquí: {n} personas en línea' },
   'Live-Zusammenarbeit ist in diesem Sub-Account ausgeschaltet.': 'La colaboración en vivo está desactivada en esta subcuenta.',
   'Gerade ist niemand sonst online.': 'Ahora mismo no hay nadie más en línea.',
   'bearbeitet gerade': 'editando ahora',

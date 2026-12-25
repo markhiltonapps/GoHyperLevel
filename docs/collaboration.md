@@ -6,7 +6,7 @@ Who on the team is where in the app right now? NeatoOS shows it on every page �
 
 - **Avatars in the top bar:** the colleagues who currently have the same page open. The hover hint says “Anna – editing right now”, and a yellow dot on the avatar shows that someone is typing there.
 - **In the side menu:** small avatars next to the menu item where someone is working right now (can be turned off: “Show the team in the menu”). A click on an avatar shows the name and page, and **Go there** opens the same page. By keyboard: from the menu item, press Tab to reach the “Who is in …” button (it appears as soon as it has focus), Enter or Space opens the list, Esc closes it and returns the focus.
-- **“Team is here”:** the button with the people icon in the top bar lists everyone who is online in the sub-account, with their page and **Go there** – the switches are there too.
+- **Who's online:** **Tools → Who's online** in the top bar ([Tools menu](navigation.md#tools-menu)) lists everyone who is online in the sub-account, with their page and **Go there** – the switches are there too.
 - **“Anna just saved here”:** if someone saves on the page you have open, a hint with **Reload** appears (it reloads only the page, not the whole app).
 - **“Anna is editing this too”:** if you both type on the same page, a yellow hint warns you – so nobody overwrites the other's change.
 - **Other people's mouse pointers** with name and color: on by default on Canvas boards and Living Boards, on all other pages only if both sides turn it on.

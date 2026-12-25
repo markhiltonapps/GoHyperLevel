@@ -29,7 +29,7 @@ none for implementation. Whoever reports becomes a **contact** in the support su
 
 ## Reporting a bug
 
-At the top right, **Feedback** (next to the “?” of the academy) → *Report a bug* – or, on any page,
+At the top right, **Tools** → *Report a bug* ([Tools menu](navigation.md#tools-menu); on a phone: **⋯** → **Tools**) – or, on any page,
 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>. The window (✕ at the top right, <kbd>Esc</kbd> closes it) asks:
 
 - **Kind:** bug, improvement request or question,
@@ -48,18 +48,18 @@ After that, NeatoOS shows the **ticket number**. The agency gets a push notifica
 
 ## My reports
 
-*Feedback → My reports* (`/app/feedback`): only your own reports with status, the **public replies
+*Tools → My reports* (`/app/feedback`): only your own reports with status, the **public replies
 from the team** (never internal notes), status changes and “Fixed in version …”. You can add info (with a screenshot too)
 and **reopen** a finished or rejected report (it goes back to *New*).
 
 When the status changes or the team replies, you get an **in-app notification** (red number on the
-Feedback button), a **push notification** (kind “My reports & wishes”, can be turned off under My account), a
+Tools button), a **push notification** (kind “My reports & wishes”, can be turned off under My account), a
 notification in the **Android app** and an **e-mail** (sent through the support sub-account's mail delivery, can be turned off under
 My reports). Replies from the normal ticket view by e-mail are not sent twice.
 
 ## Wish list
 
-*Feedback → Wish list* (`/app/wishes`) – for all users:
+*Tools → Wish list* (`/app/wishes`) – for all users:
 
 - **All wishes** of all users; only the agency sees the names of submitters and sub-accounts.
 - **Submit:** title, description, area (CRM, Marketing, Websites & Funnels, Automations, Service, Revenue,
@@ -76,7 +76,7 @@ My reports). Replies from the normal ticket view by e-mail are not sent twice.
 
 *Wish list → What's new*: implemented wishes and fixed bugs, grouped by version. The titles of
 bug reports stay private – only the line the team enters under “Fixed in version …” appears there (otherwise
-“n bug fixes”). If there is something new since your last visit, the Feedback button shows a hint.
+“n bug fixes”). If there is something new since your last visit, the Tools button shows a red dot.
 
 ## Automatic error capture
 

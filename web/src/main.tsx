@@ -71,8 +71,8 @@ const { Shop } = lazyPages(() => import('./pages/Shop'), 'Shop');
 const { GiftCards } = lazyPages(() => import('./pages/GiftCards'), 'GiftCards');
 const { Quizzes } = lazyPages(() => import('./pages/Quizzes'), 'Quizzes');
 const { CommentDm } = lazyPages(() => import('./pages/CommentDm'), 'CommentDm');
-// Rückgängig: toast, Strg+Z, Verlauf (UndoLayer, HistoryButton) and the Papierkorb page – one small chunk each.
-const { UndoLayer, HistoryButton } = lazyPages(() => import('./undo/Undo'), 'UndoLayer', 'HistoryButton');
+// Rückgängig: toast, Strg+Z, Verlauf (UndoLayer; opened from the Werkzeuge menu) and the Papierkorb page – one small chunk each.
+const { UndoLayer } = lazyPages(() => import('./undo/Undo'), 'UndoLayer');
 const { Trash } = lazyPages(() => import('./pages/Trash'), 'Trash');
 const { UmzugAssistent } = lazyPages(() => import('./pages/UmzugAssistent'), 'UmzugAssistent');
 import { DEFAULT_BRANDING, SessionCtx, applyBranding, can, takeLocParam, type Branding, type Session } from './session';
@@ -142,57 +142,65 @@ const { WerkstattPage } = lazyPages(() => import('./werkstatt/Werkstatt'), 'Werk
 // The Canvas (editor + renderer, its own CSS) is a chunk of its own, loaded only when someone opens it.
 const { CanvasPage } = lazyPages(() => import('./canvas/CanvasPage').then((m) => ({ CanvasPage: m.default })), 'CanvasPage');
 
-/** [route, icon, label, permission] or a group heading. The German labels are the message ids of the menu (shell catalog). */
+/**
+ * [route, icon, label, permission] or a group heading. The German labels are the message ids of the menu (shell catalog).
+ * Headings say what the pages are for (Kunden, Kunden gewinnen, Bezahlt werden …; docs/navigation.md#menu); each entry
+ * shows its one-line description (areas/info.ts AREA_DESC) on hover.
+ */
 type NavItem = [string, IconName, string, string];
 const NAV: (['group', string] | NavItem)[] = [
   ['dashboard', 'dashboard', 'Dashboard', 'dashboard'],
   ['boards', 'boards', 'Boards', 'dashboard'],
-  ['workspace', 'workspace', 'Arbeitsfläche', 'dashboard'],
   ['reports', 'reports', 'Berichte', 'dashboard'],
-  ['project', 'project', 'Projekt', 'dashboard'],
+  ['workspace', 'workspace', 'Arbeitsfläche', 'dashboard'],
+  ['group', 'Kunden'],
+  ['contacts', 'contacts', 'Kontakte', 'contacts'],
+  ['companies', 'company', 'Firmen', 'contacts'],
   ['conversations', 'conversations', 'Konversationen', 'conversations'],
   ['calls', 'phone', 'Anrufe', 'conversations'],
   ['calendars', 'calendars', 'Kalender', 'calendars'],
-  ['contacts', 'contacts', 'Kontakte', 'contacts'],
-  ['companies', 'company', 'Firmen', 'contacts'],
-  ['objects', 'objects', 'Objekte', 'contacts'],
   ['opportunities', 'opportunities', 'Opportunities', 'opportunities'],
   ['sales', 'trophy', 'Vertrieb', 'opportunities'],
+  ['objects', 'objects', 'Objekte', 'contacts'],
+  ['group', 'Team & Projekte'],
   ['tasks', 'tasks', 'Aufgaben', 'tasks'],
+  ['project', 'project', 'Projekt', 'dashboard'],
   ['pm', 'gantt', 'Projektplanung', 'tasks'],
   ['time', 'schedule', 'Zeiterfassung', 'tasks'],
-  ['canvas', 'canvas', 'Canvas', 'canvas'],
+  ['team-chat', 'teamchat', 'Team-Chat', 'teamchat'],
   ['wiki', 'wiki', 'Wiki', 'wiki'],
   ['office', 'office', 'Office', 'office'],
+  ['canvas', 'canvas', 'Canvas', 'canvas'],
   ['library', 'library', 'Bibliothek', 'dashboard'],
-  ['team-chat', 'teamchat', 'Team-Chat', 'teamchat'],
-  ['group', 'Service'],
-  ['tickets', 'ticket', 'Tickets', 'helpdesk'],
-  ['help-center', 'kb', 'Wissensdatenbank', 'helpdesk'],
-  ['surveys', 'survey', 'Umfragen', 'helpdesk'],
-  ['group', 'Marketing'],
-  ['visibility', 'radar', 'Sichtbarkeit', 'reviews'],
+  ['group', 'Kunden gewinnen'],
   ['campaigns', 'campaigns', 'Kampagnen', 'campaigns'],
   ['workflows', 'workflows', 'Automationen', 'workflows'],
   ['social', 'social', 'Social Planner', 'social'],
+  ['ads', 'ads', 'Anzeigen', 'campaigns'],
+  ['comment-dm', 'instagram', 'Kommentar-zu-DM', 'social'],
+  ['lead-scoring', 'gauge', 'Lead-Scoring', 'contacts'],
+  ['attribution', 'attribution', 'Attribution', 'dashboard'],
+  ['visibility', 'radar', 'Sichtbarkeit', 'reviews'],
+  ['webinars', 'webinar', 'Webinare', 'funnels'],
   ['video-studio', 'studio', 'Video-Studio', 'social'],
   ['ki-studio', 'sparkles', 'KI-Studio', 'social'],
-  ['attribution', 'attribution', 'Attribution', 'dashboard'],
-  ['ads', 'ads', 'Anzeigen', 'campaigns'],
-  ['lead-scoring', 'gauge', 'Lead-Scoring', 'contacts'],
-  ['webinars', 'webinar', 'Webinare', 'funnels'],
-  ['comment-dm', 'instagram', 'Kommentar-zu-DM', 'social'],
-  ['group', 'Seiten'],
+  ['group', 'Websites & Formulare'],
   ['funnels', 'funnels', 'Funnels & Websites', 'funnels'],
   // the website chat and voice agents (pages/ChatAgents.tsx) – next to the websites they talk on
   ['ai-agents', 'headset', 'KI-Agenten', 'funnels'],
   // Beta pill: areas/info.ts AREA_BADGE. Einfach-Modus: under "Mehr" until used (areas-model.ts promotes it).
   ['ai-studio', 'sparkles', 'AI Studio', 'funnels'],
   ['forms', 'forms', 'Formulare & Umfragen', 'forms'],
+  ['group', 'Kurse & Community'],
   ['courses', 'courses', 'Kurse', 'courses'],
   ['quizzes', 'award', 'Quiz & Zertifikate', 'courses'],
   ['community', 'community', 'Community', 'courses'],
-  ['group', 'Umsatz'],
+  ['group', 'Service'],
+  ['tickets', 'ticket', 'Tickets', 'helpdesk'],
+  ['help-center', 'kb', 'Wissensdatenbank', 'helpdesk'],
+  ['surveys', 'survey', 'Umfragen', 'helpdesk'],
+  ['reviews', 'reviews', 'Bewertungen', 'reviews'],
+  ['group', 'Bezahlt werden'],
   ['invoices', 'invoices', 'Rechnungen & Angebote', 'payments'],
   ['contracts', 'contracts', 'Verträge', 'payments'],
   ['products', 'products', 'Produkte', 'payments'],
@@ -204,13 +212,12 @@ const NAV: (['group', string] | NavItem)[] = [
   ['affiliates', 'affiliates', 'Affiliates', 'payments'],
   ['calc', 'calculator', 'Gewinnrechner', 'payments'],
   ['profit', 'trendUp', 'Rentabilität', 'payments'],
-  ['reviews', 'reviews', 'Bewertungen', 'reviews'],
   ['group', 'Back-Office'],
   ['accounting', 'ledger', 'Buchhaltung', 'accounting'],
   ['inventory', 'warehouse', 'Lager & Einkauf', 'inventory'],
   // 'hr' = Personal for HR staff (area granted explicitly) and "Mein Bereich" for every employee/manager (see can()).
   ['personal', 'hr', 'Personal', 'hr'],
-  ['group', ''],
+  ['group', 'Werkzeuge & Einstellungen'],
   ['agents', 'bot', 'KI-Assistenten', '*'],
   // The labels are literals (the menu tests parse this list); tests/werkstatt.test.ts keeps them equal to NAMES.
   ['werkstatt', 'hammer', 'Werkstatt', '*'],
@@ -506,13 +513,12 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
             <FocusEnter place="top" />
           </Later>
           <Search />
-          <button className="btn secondary small jump-btn" data-tour="jump" onClick={() => window.dispatchEvent(new Event('pghl:palette'))} title={t('Projekt, Seite oder Claude-Sitzung (Strg+K)')}>
-            <SearchIcon size={14} /> {t('Springen')} <kbd>{t(modKey(navigator.platform ?? '', navigator.userAgent))} K</kbd>
+          <button className="btn secondary small jump-btn top-labeled" data-tour="jump" onClick={() => window.dispatchEvent(new Event('pghl:palette'))} title={t('Projekt, Seite oder Claude-Sitzung (Strg+K)')}>
+            <SearchIcon size={14} /> <span className="top-label">{t('Springen')}</span> <kbd>{t(modKey(navigator.platform ?? '', navigator.userAgent))} K</kbd>
           </button>
           <Deferred>
             <PresenceBar nav={nav} />
             {can(session, 'contacts') && <PmTopbar />}
-            <HistoryButton />
             <AgentButton />
             <FeedbackButton />
             <HelpButton />

@@ -193,6 +193,16 @@ html[data-keyboard='open'] .modal { max-height: calc(var(--vv-h, 100dvh) - 16px)
   :root .topbar .btn kbd { display: none; }
   :root .topbar .search { min-width: 150px; }
 }
+/* the main tools say what they do in words (Go to page, Notifications, Assistant, Tools, Help): from 1100 px; between
+   600 and 1100 px icons only, as before; on phones the words show in the row behind "⋯" */
+@media (min-width: 600px) and (max-width: 1099.98px) { :root .topbar .top-label { display: none; } }
+@media (min-width: 1100px) {
+  :root .topbar .btn.small.top-labeled, :root .topbar .pm-bell.top-labeled { font-size: 13px; font-weight: 500; gap: 6px; padding-left: 10px; padding-right: 10px; min-width: 0; color: var(--text); }
+  :root .topbar .pm-bell.top-labeled { border-color: var(--line); background: var(--panel); height: 30px; }
+  :root .topbar .jump-btn.top-labeled kbd { display: inline-block; font-size: 11px; }
+  :root .topbar .agent-btn.top-labeled kbd { display: none; }
+}
+.topbar .top-caret { font-size: 10px; opacity: .7; }
 /* desktops: smaller icon buttons than for fingers */
 @media (min-width: 900px) and (pointer: fine) {
   :root .topbar .btn.small { min-width: 32px; height: 30px; padding-left: 6px; padding-right: 6px; }

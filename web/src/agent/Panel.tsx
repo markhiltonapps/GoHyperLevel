@@ -330,8 +330,8 @@ export function AgentButton() {
   // the assistant's name (own choice → sub-account → agency → "Assistent") – the same in focus mode, the panel and here
   const { name, avatar } = useCompanion();
   return (
-    <button className="btn secondary small agent-btn" data-tour="agent-button" onClick={() => window.dispatchEvent(new CustomEvent('pghl:agent', { detail: { toggle: true } }))} title={t('{name} öffnen ({key}+J)', { name, key: mod })} aria-label={t('{name} öffnen', { name })}>
-      {avatar && avatar !== '✨' ? <span aria-hidden="true">{avatar}</span> : <Bot size={15} />} <span className="agent-btn-label">{name}</span> <kbd>{mod} J</kbd>
+    <button className="btn secondary small agent-btn top-labeled" data-tour="agent-button" onClick={() => window.dispatchEvent(new CustomEvent('pghl:agent', { detail: { toggle: true } }))} title={t('{name} öffnen ({key}+J)', { name, key: mod })} aria-label={t('{name} öffnen', { name })}>
+      {avatar && avatar !== '✨' ? <span aria-hidden="true">{avatar}</span> : <Bot size={15} />} <span className="agent-btn-label top-label">{name}</span> <kbd>{mod} J</kbd>
     </button>
   );
 }

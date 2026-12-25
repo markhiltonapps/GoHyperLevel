@@ -49,8 +49,9 @@ export function HelpButton() {
 
   return (
     <div className="help-wrap" ref={ref}>
-      <button className="btn secondary small help-btn" data-tour="help" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={tx('Hilfe und Touren')} title={tx('Hilfe: geführte Tour für diese Seite')}>
+      <button className="btn secondary small help-btn top-labeled" data-tour="help" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={tx('Hilfe und Touren')} title={tx('Hilfe: geführte Tour für diese Seite')}>
         <Icon name="help" size={16} />
+        <span className="top-label">{tx('Hilfe')}</span>
       </button>
       {open && (
         <div className="help-pop" role="dialog" aria-label={tx('Hilfe')}>

@@ -40,7 +40,8 @@ describe('undo UI', () => {
     expect(main).toContain("import('./undo/Undo')");
     expect(main).toContain("import('./pages/Trash')");
     expect(main).toContain("['trash', 'trash', 'Papierkorb', '*']");
-    expect(main).toMatch(/<HistoryButton \/>/);
+    // the Verlauf opens from the top bar's Werkzeuge menu (docs/navigation.md#tools-menu)
+    expect(readFileSync(join(root, 'pages', 'Feedback.tsx'), 'utf8')).toMatch(/tour="history-button"[\s\S]{0,400}'pghl:verlauf'/);
     expect(main).toMatch(/<UndoLayer /);
     expect(readFileSync(join(root, 'nav-palette.tsx'), 'utf8')).toContain("'pghl:verlauf'");
     expect(readFileSync(join(root, 'pages', 'Tasks.tsx'), 'utf8')).toContain("'Erledigt heute'");

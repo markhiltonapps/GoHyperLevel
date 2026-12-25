@@ -19,7 +19,7 @@ import { PRODUCT_ICON } from './brand-icon';
 import { DEPT_OF_ROUTE } from './depts';
 import { resolveDark, setShowAll, toggleSidebar, useLook } from './store';
 import { setPinned, useNavSplit } from '../areas/adaptive';
-import { AREA_BADGE } from '../areas/info';
+import { AREA_BADGE, AREA_DESC } from '../areas/info';
 import { QuickMenuButton } from '../areas/QuickMenu';
 import { FocusEnter } from '../focus/FocusEnter';
 import '../areas/shell.css';
@@ -84,6 +84,8 @@ function NavLink({ to, className, tour, dept, label, children, ...events }: { to
 
 interface Tip {
   label: string;
+  /** one line on what the page is for (areas/info.ts AREA_DESC) */
+  sub?: string;
   x: number;
   y: number;
 }
@@ -95,12 +97,14 @@ const anchor = (el: Element) => {
 export function Sidebar({ session, cur, route, open, entries, childrenOf, preload, moreSignal = 0, onFullMenu }: { session: Session; cur: string; route: string[]; open: boolean; entries: NavEntry[]; childrenOf: Record<string, ComponentType<{ cur: string[] }>>; preload: (route: string) => void; moreSignal?: number; onFullMenu?: () => void }) {
   // `entries` arrive translated (main.tsx → translateNav); the sidebar's own words come from the shell catalog too.
   const t = useT('shell');
+  const ts = useT('simple');
   const look = useLook();
   const wide = useWide();
   // Tablet widths always get the rail: the full menu would take a third of an iPad in portrait.
   const medium = useSizeClass() === 'medium';
   const rail = (look.prefs.sidebar === 'rail' || medium) && wide;
   const [tip, setTip] = useState<Tip | null>(null);
+  const tipTimer = useRef<number | undefined>(undefined);
   const [fly, setFly] = useState<{ route: string; label: string; x: number; y: number } | null>(null);
   const presence = usePresence();
   const around = presence.live && presence.prefs.menu ? peersByRoute(presence.peers) : null;
@@ -134,6 +138,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
     return () => window.removeEventListener('keydown', on);
   }, [wide]);
   useEffect(() => (setTip(null), setFly(null)), [rail, cur]);
+  useEffect(() => () => window.clearTimeout(tipTimer.current), []);
 
   // The full menu's width: drag its right edge (or arrow keys on the handle); double-click returns to the theme's width.
   const asideRef = useRef<HTMLElement>(null);
@@ -262,12 +267,25 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
     return next ? DEPT_OF_ROUTE[next[0]] : undefined;
   };
 
-  const tipFor = (label: string) => ({
-    onPointerEnter: (e: React.PointerEvent) => rail && setTip({ label, ...anchor(e.currentTarget) }),
-    onPointerLeave: () => setTip(null),
-    onFocus: (e: React.FocusEvent) => rail && setTip({ label, ...anchor(e.currentTarget) }),
-    onBlur: () => setTip(null),
-  });
+  // Hover hint: the rail shows the name and what the page is for at once; the full menu shows the one-line description after
+  // a short pause, so moving the mouse down the menu doesn't flash a tooltip on every entry (docs/navigation.md#menu).
+  const hideTip = () => (window.clearTimeout(tipTimer.current), setTip(null));
+  const tipFor = (label: string, route?: string) => {
+    const desc = route && AREA_DESC[route] ? ts(AREA_DESC[route]) : undefined;
+    const show = (el: Element, now: boolean) => {
+      window.clearTimeout(tipTimer.current);
+      if (rail) return setTip({ label, sub: desc, ...anchor(el) });
+      if (!desc) return;
+      if (now) return setTip({ label: desc, ...anchor(el) });
+      tipTimer.current = window.setTimeout(() => el.isConnected && setTip({ label: desc, ...anchor(el) }), 450);
+    };
+    return {
+      onPointerEnter: (e: React.PointerEvent) => e.pointerType !== 'touch' && show(e.currentTarget, false),
+      onPointerLeave: hideTip,
+      onFocus: (e: React.FocusEvent) => e.currentTarget.matches(':focus-visible') && show(e.currentTarget, true),
+      onBlur: hideTip,
+    };
+  };
   // Items with a sub-menu open it as a flyout in the rail instead of a tooltip.
   const flyFor = (r: string, label: string) => ({
     onPointerEnter: (e: React.PointerEvent) => rail && setFly({ route: r, label, ...anchor(e.currentTarget) }),
@@ -367,7 +385,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
               onPointerLeave={() => setFly(null)}
             >
               <span className="nav-row">
-                <NavLink to={r} className={cur === r ? 'on' : ''} tour={`nav-${r}`} dept={DEPT_OF_ROUTE[r]} label={rail ? label : undefined} {...(Children ? flyFor(r, label) : tipFor(label))}>
+                <NavLink to={r} className={cur === r ? 'on' : ''} tour={`nav-${r}`} dept={DEPT_OF_ROUTE[r]} label={rail ? label : undefined} {...(Children && rail ? flyFor(r, label) : tipFor(label, r))}>
                   <Icon name={icon} size={18} />
                   <span className="nav-label">{label}</span>
                   {AREA_BADGE[r] && !rail && <small className="nav-beta">{t(AREA_BADGE[r])}</small>}
@@ -505,6 +523,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
       {tip && !fly && (
         <div className="rail-tip" role="tooltip" style={{ left: tip.x, top: tip.y }}>
           {tip.label}
+          {tip.sub && <span className="rail-tip-sub">{tip.sub}</span>}
         </div>
       )}
       {wide && !rail && !open && edge > 0 &&

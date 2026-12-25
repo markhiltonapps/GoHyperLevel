@@ -29,7 +29,7 @@ keine für die Umsetzung. Wer meldet, wird im Support-Sub-Account ein **Kontakt*
 
 ## Fehler melden
 
-Oben rechts **Feedback** (neben dem „?“ der Akademie) → *Fehler melden* – oder auf jeder Seite
+Oben rechts **Werkzeuge** → *Fehler melden* ([Menü Werkzeuge](navigation.md#tools-menu); am Handy **⋯** → **Werkzeuge**) – oder auf jeder Seite
 <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>F</kbd>. Das Fenster (✕ oben rechts, <kbd>Esc</kbd> schließt) fragt:
 
 - **Art:** Fehler, Verbesserungswunsch oder Frage,
@@ -48,18 +48,18 @@ Danach zeigt NeatoOS die **Ticketnummer**. Die Agentur bekommt bei neuen Fehlern
 
 ## Meine Meldungen
 
-*Feedback → Meine Meldungen* (`/app/feedback`): nur die eigenen Meldungen mit Status, den **öffentlichen Antworten
+*Werkzeuge → Meine Meldungen* (`/app/feedback`): nur die eigenen Meldungen mit Status, den **öffentlichen Antworten
 des Teams** (interne Notizen nie), Status-Wechseln und „Behoben in Version …“. Man kann Infos (auch mit Screenshot)
 nachreichen und eine erledigte oder abgelehnte Meldung **wieder öffnen** (sie geht zurück auf *Neu*).
 
 Ändert sich der Status oder antwortet das Team, gibt es eine **Benachrichtigung in der App** (rote Zahl am
-Feedback-Knopf), eine **Push-Mitteilung** (Art „Meine Meldungen & Wünsche“, abschaltbar unter Mein Konto), eine
+Werkzeuge-Knopf), eine **Push-Mitteilung** (Art „Meine Meldungen & Wünsche“, abschaltbar unter Mein Konto), eine
 Meldung in der **Android-App** und eine **E-Mail** (über den Versand des Support-Sub-Accounts, abschaltbar unter
 Meine Meldungen). Antworten aus der normalen Ticket-Ansicht per E-Mail gehen nicht doppelt raus.
 
 ## Wunschliste
 
-*Feedback → Wunschliste* (`/app/wishes`) – für alle Nutzer:
+*Werkzeuge → Wunschliste* (`/app/wishes`) – für alle Nutzer:
 
 - **Alle Wünsche** aller Nutzer; Namen der Einreichenden und Sub-Accounts sieht nur die Agentur.
 - **Einreichen:** Titel, Beschreibung, Bereich (CRM, Marketing, Websites & Funnels, Automationen, Service, Umsatz,
@@ -76,7 +76,7 @@ Meine Meldungen). Antworten aus der normalen Ticket-Ansicht per E-Mail gehen nic
 
 *Wunschliste → Was ist neu*: umgesetzte Wünsche und behobene Fehler, gruppiert nach Version. Titel von
 Fehlermeldungen bleiben privat – dort steht nur die Zeile, die das Team bei „Behoben in Version …“ einträgt (sonst
-„n Fehlerbehebungen“). Gibt es seit dem letzten Besuch Neues, zeigt der Feedback-Knopf einen Hinweis.
+„n Fehlerbehebungen“). Gibt es seit dem letzten Besuch Neues, zeigt der Werkzeuge-Knopf einen roten Punkt.
 
 ## Automatische Fehlererfassung
 

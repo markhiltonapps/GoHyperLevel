@@ -138,12 +138,10 @@ export default {
   'Sonstiges': 'Otros',
   'Suchen …': 'Buscar …',
   'Nichts gefunden.': 'No se encontró nada.',
-  'Weitere Bereiche': 'Más áreas',
   'Über alle Projekte': 'En todos los proyectos',
   'Kunden & Vorlagen': 'Clientes y plantillas',
   'Marke & Anmeldung': 'Marca e inicio de sesión',
   'Integrationen, API & KI': 'Integraciones, API e IA',
-  'Protokoll & System': 'Registro y sistema',
   'Was muss ich einrichten?': '¿Qué tengo que configurar?',
   'Ausblenden': 'Ocultar',
   'Firmendaten ergänzen': 'Completa los datos de la empresa',
@@ -170,4 +168,5 @@ export default {
   "Volles Menü: alle Bereiche im Menü, dazu die Profi-Felder.": "Menú completo: todas las áreas en el menú y los campos avanzados.",
   "Alle Bereiche zeigen": "Mostrar todas las áreas",
   "{n} Bereiche sind ausgeblendet – in beiden Modi.": {"one": "{n} área está oculta – en ambos modos.", "other": "{n} áreas están ocultas – en ambos modos."},
+  'Meldungen, Protokoll & System': 'Avisos, registro y sistema',
 } satisfies Catalog;

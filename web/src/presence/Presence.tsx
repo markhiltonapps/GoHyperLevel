@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Users } from 'lucide-react';
 import { api } from '../api';
 import { useT, type TFn } from '../i18n';
 import { can, useSession } from '../session';
@@ -191,9 +190,15 @@ export function PresenceBar({ nav }: { nav: NavEntry[] }) {
   const session = useSession();
   const [open, setOpen] = useState(false);
   const manage = can(session, 'settings');
+  // The team list opens from the top bar's Werkzeuge menu ("Wer ist online", pages/Feedback.tsx); the faces of
+  // colleagues on this page stay in the bar.
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener('pghl:team', on);
+    return () => window.removeEventListener('pghl:team', on);
+  }, []);
   if (!s.enabled && !manage) return null;
   const here = s.live ? people(s.peers.filter((p) => p.page && p.page === s.page)) : [];
-  const online = s.live ? people(s.peers) : [];
   const tip = (p: Peer) => (p.editing ? t('{name} – bearbeitet gerade', { name: p.name }) : t('{name} – ist auch auf dieser Seite', { name: p.name }));
   return (
     <div className="pz-bar" data-tour="presence-bar">
@@ -211,18 +216,6 @@ export function PresenceBar({ nav }: { nav: NavEntry[] }) {
           )}
         </span>
       )}
-      <button
-        type="button"
-        className={`btn secondary small pz-team-btn pz-opener${s.enabled ? '' : ' off'}`}
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label={online.length ? t.plural(online.length, { one: 'Team ist hier: {n} Person online', other: 'Team ist hier: {n} Personen online' }) : t('Team ist hier')}
-        title={t('Team ist hier')}
-      >
-        <Users size={14} />
-        {online.length > 0 && <span className="pz-count">{online.length}</span>}
-      </button>
       {open && <TeamPopover nav={nav} manage={manage} onClose={() => setOpen(false)} />}
     </div>
   );

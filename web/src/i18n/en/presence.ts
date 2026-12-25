@@ -16,7 +16,6 @@ export default {
   '{name} – ist auch auf dieser Seite': '{name} – also on this page',
   'Auch auf dieser Seite': 'Also on this page',
   'Team ist hier': 'Team is here',
-  'Team ist hier: {n} Personen online': { one: 'Team is here: {n} person online', other: 'Team is here: {n} people online' },
   'Live-Zusammenarbeit ist in diesem Sub-Account ausgeschaltet.': 'Live collaboration is switched off in this sub-account.',
   'Gerade ist niemand sonst online.': 'Nobody else is online right now.',
   'bearbeitet gerade': 'editing right now',

@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useT } from '../i18n';
 import { BASE, navigate, Tabs, useFocusLayer } from '../ui';
 import { useLook } from '../theme/store';
-import { AGENCY_GROUPS, AGENCY_KEYWORDS, groupTabs, searchTabs, SETTINGS_GROUPS, SETTINGS_KEYWORDS, splitAgencyTabs, splitSettingsTabs, type TabGroup } from './settings-nav';
+import { AGENCY_GROUPS, groupTabs, searchTabs, SETTINGS_GROUPS, SETTINGS_KEYWORDS, splitSettingsTabs, type TabGroup } from './settings-nav';
 import './settings-easy.css';
 
 /**
@@ -30,14 +30,41 @@ export function SettingsTabs(props: TabsProps) {
   return <FoldedTabs {...props} split={split} groups={SETTINGS_GROUPS} keywords={SETTINGS_KEYWORDS} title={t('Weitere Einstellungen')} tour="settings-more" />;
 }
 
-export function AgencyTabs(props: TabsProps) {
-  const t = useT('simple');
-  const goals = useLook().prefs.goals;
-  const split = splitAgencyTabs(
-    props.tabs.map(([k]) => k),
-    { goals, current: props.value },
+/**
+ * Agentur: one row of five groups (Über alle Projekte, Kunden & Vorlagen, Marke & Anmeldung, Integrationen, API & KI,
+ * Meldungen & System – ./settings-nav.ts AGENCY_GROUPS) and the open group's pages below. 21 tabs in two rows were too
+ * many to scan (docs/navigation.md#agency). A group opens its first page; the open page's group is always the one shown,
+ * so links and tours into any page keep working.
+ */
+export function AgencyTabs({ tabs, value, onChange }: TabsProps) {
+  const GROUP = useGroupLabels();
+  const label = Object.fromEntries(tabs) as Record<string, string>;
+  const groups = groupTabs(
+    tabs.map(([k]) => k),
+    AGENCY_GROUPS,
   );
-  return <FoldedTabs {...props} split={split} groups={AGENCY_GROUPS} keywords={AGENCY_KEYWORDS} title={t('Weitere Bereiche')} tour="agency-more" />;
+  const cur = groups.find((g) => g.tabs.includes(value)) ?? groups[0];
+  if (!cur) return null;
+  return (
+    <div className="ag-tabs" data-tour="agency-groups">
+      <div className="ag-groups">
+        {groups.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            className={`ag-group${g.id === cur.id ? ' on' : ''}`}
+            aria-pressed={g.id === cur.id}
+            title={g.tabs.map((k) => label[k]).join(' · ')}
+            onClick={() => g.id !== cur.id && onChange(g.tabs[0])}
+            data-tour={`agency-group-${g.id}`}
+          >
+            {GROUP[g.id] ?? GROUP.other}
+          </button>
+        ))}
+      </div>
+      <Tabs tabs={tabs.filter(([k]) => cur.tabs.includes(k))} value={value} onChange={onChange} wrap />
+    </div>
+  );
 }
 
 function FoldedTabs({ tabs, value, onChange, split, groups, keywords, title, tour }: TabsProps & { split: { main: string[]; more: string[] }; groups: readonly TabGroup[]; keywords: Readonly<Record<string, string>>; title: string; tour: string }) {
@@ -105,7 +132,7 @@ function useGroupLabels(): Record<string, string> {
     clients: t('Kunden & Vorlagen'),
     brand: t('Marke & Anmeldung'),
     connect: t('Integrationen, API & KI'),
-    system: t('Protokoll & System'),
+    system: t('Meldungen, Protokoll & System'),
     other: t('Sonstiges'),
   };
 }

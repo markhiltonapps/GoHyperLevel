@@ -14,8 +14,8 @@ export const FEEDBACK_TOURS: Tour[] = [
     learned: ['Einen Fehler mit Screenshot und Diagnosedaten melden', 'Diagnosedaten ansehen und einzeln entfernen', 'Antworten und Status unter „Meine Meldungen“ verfolgen', 'Für Wünsche abstimmen und selbst einen einreichen', 'Roadmap und „Was ist neu“ lesen'],
     docs: { label: 'Fehler & Wünsche', file: 'bug-reports.de', anchor: 'fehler-melden' },
     steps: [
-      { title: 'Etwas klappt nicht?', target: 'feedback-button', text: 'Über **Feedback** oben rechts meldest du Fehler, stellst Fragen und reichst Wünsche ein. Ein roter Punkt zeigt Antworten des Teams und Neues aus „Was ist neu“.' },
-      { title: 'Das Menü', target: 'feedback-button', kind: 'click', text: 'Hier geht es auch zu „Meine Meldungen“, zur Wunschliste und zu „Was ist neu“.', do: 'Klicke auf **Feedback**.', demo: { click: true, label: 'Zeig’s mir' } },
+      { title: 'Etwas klappt nicht?', target: 'feedback-button', text: 'Über **Werkzeuge** oben rechts meldest du Fehler, stellst Fragen und reichst Wünsche ein. Ein roter Punkt zeigt Antworten des Teams und Neues aus „Was ist neu“.' },
+      { title: 'Das Menü', target: 'feedback-button', kind: 'click', text: 'Hier stehen auch Zeiterfassung, Verlauf, wer online ist, „Meine Meldungen“, die Wunschliste und „Was ist neu“.', do: 'Klicke auf **Werkzeuge**.', demo: { click: true, label: 'Zeig’s mir' } },
       { title: 'Fehler melden', target: 'fb-menu-report', kind: 'click', text: 'Schneller geht es mit der Tastenkombination **Strg + Umschalt + F** – auf jeder Seite.', do: 'Klicke auf **Fehler melden**.', demo: { click: true, label: 'Zeig’s mir' } },
       { title: 'Fehler, Wunsch oder Frage', target: 'fb-category', text: 'Fehler und Fragen sieht nur das Team. Ein Verbesserungswunsch landet – ohne deinen Namen – in der Wunschliste, wo andere dafür stimmen.' },
       { title: 'Was ist passiert?', target: 'fb-what', kind: 'fill', text: 'Ein, zwei Sätze reichen. Darunter kannst du ergänzen, was du erwartet hast und wie man den Fehler nachstellt.', do: 'Beschreibe kurz, was passiert ist.', demo: { fill: 'Übung: Beim Speichern dreht sich der Kreis endlos' } },

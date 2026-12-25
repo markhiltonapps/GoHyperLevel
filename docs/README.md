@@ -33,6 +33,7 @@ Pages marked **(DE)** are only available in German for now – translations are 
 - [Team inbox](team-inbox.md) · [Team calendars](team-calendars.md) · [Booking rules](booking.md) · [A2UI appointment picker](a2ui.md) · [Telephony](telephony.md) · [Texting registration (10DLC)](ten-dlc.md) · [Reputation](reputation.md)
 - [Team chat](team-chat.md) · [Live collaboration](collaboration.md) · [Wiki](wiki.md) · [Canvas](canvas.md) · [Living Boards](living-boards.md) · [Office](office.md) · [Library & brand kit](library.md) · [XR](xr.md)
 - [Undo, history & trash](undo.md)
+- [Finding your way: top bar, Tools menu, left menu and Agency groups](navigation.md) · [Español](navigation.es.md)
 
 ## Marketing
 

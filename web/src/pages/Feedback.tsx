@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, ago, currentLocation, dt } from '../api';
 import { Icon, type IconName } from '../icons';
-import { useSession } from '../session';
+import { can, useSession } from '../session';
+import { people, usePresence } from '../presence/store';
 import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Textarea, act, navigate, toastError, useLoad, useRoute } from '../ui';
 import { BuildHint } from '../werkstatt/Build';
 import { collectDiagnostics, installDiagnostics, setAutoCapture, type DiagnosticsBlock } from '../feedback/diagnostics';
@@ -445,10 +446,20 @@ function MenuRow({ icon, label, sub, onClick, extra, tour }: { icon: IconName; l
   );
 }
 
+/**
+ * The top bar's "Werkzeuge" (Tools) menu: the less used tools with a one-line hint each – time tracking, history & undo,
+ * who's online – and feedback (report a problem, wishes, what's new). Before, each was a bare icon in the bar
+ * (docs/navigation.md#tools-menu). History opens the Verlauf panel (undo/Undo.tsx), "Wer ist online" the team popover
+ * (presence/Presence.tsx, event pghl:team).
+ */
 export function FeedbackButton() {
   // The top-bar button and its menu are translated (shell catalog); the report forms and pages are German in phase 1.
   const t = useT('shell');
   const me = useFeedbackMe();
+  const session = useSession();
+  const pz = usePresence();
+  const online = pz.live ? people(pz.peers).length : 0;
+  const showTeam = pz.enabled || can(session, 'settings');
   const route = useRoute();
   const [open, setOpen] = useState(false);
   const [modal, setModal] = useState<null | 'bug' | 'wish' | 'question'>(null);
@@ -499,25 +510,44 @@ export function FeedbackButton() {
   return (
     <div className="fb-wrap" ref={ref}>
       <button
-        className="btn secondary small fb-btn"
+        className="btn secondary small fb-btn top-labeled"
         data-tour="feedback-button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        aria-label={`${t('Feedback: Fehler melden, Wünsche, Was ist neu')}${badge ? ` (${t('{n} neu', { n: badge })})` : ''}`}
-        title={t('Fehler melden, Wunschliste, Was ist neu (Strg+Umschalt+F)')}
+        aria-label={`${t('Werkzeuge: Zeiterfassung, Verlauf, wer online ist, Fehler melden')}${badge ? ` (${t('{n} neu', { n: badge })})` : ''}`}
+        title={t('Zeiterfassung, Verlauf, wer online ist, Fehler melden und Wünsche')}
       >
-        <Icon name="bug" size={16} />
-        <span className="fb-btn-label">{t('Feedback')}</span>
+        <Icon name="wrench" size={15} />
+        <span className="top-label">{t('Werkzeuge')}</span>
+        <span className="top-label top-caret" aria-hidden="true">▾</span>
         {badge > 0 && <span className="fb-badge">{badge > 9 ? '9+' : badge}</span>}
       </button>
       {open && (
-        <div className="help-pop fb-pop" role="dialog" aria-label={t('Feedback')}>
+        <div className="help-pop fb-pop" role="dialog" aria-label={t('Werkzeuge')}>
           <div className="help-head">
-            <strong>{t('Feedback')}</strong>
+            <strong>{t('Werkzeuge')}</strong>
             <button className="icon-btn" onClick={() => setOpen(false)} aria-label={t('Schließen')}>
               ✕
             </button>
           </div>
+          {can(session, 'tasks') && <MenuRow tour="tools-time" icon="schedule" label={t('Zeiterfassung')} sub={t('Timer starten oder deine Stunden ansehen')} onClick={() => go('time')} />}
+          <MenuRow
+            tour="history-button"
+            icon="history"
+            label={t('Verlauf & Rückgängig')}
+            sub={t('Deine letzten Änderungen – jede lässt sich rückgängig machen')}
+            onClick={() => (setOpen(false), window.dispatchEvent(new Event('pghl:verlauf')))}
+          />
+          {showTeam && (
+            <MenuRow
+              tour="tools-team"
+              icon="contacts"
+              label={t('Wer ist online')}
+              sub={online ? t.plural(online, { one: '{n} Person arbeitet gerade', other: '{n} Personen arbeiten gerade' }) : t('Wer aus dem Team gerade arbeitet')}
+              onClick={() => (setOpen(false), window.dispatchEvent(new Event('pghl:team')))}
+            />
+          )}
+          <div className="fb-sep" />
           <MenuRow
             tour="fb-menu-report"
             icon="bug"

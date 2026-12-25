@@ -138,12 +138,10 @@ export default {
   'Sonstiges': 'Other',
   'Suchen …': 'Search …',
   'Nichts gefunden.': 'Nothing found.',
-  'Weitere Bereiche': 'More sections',
   'Über alle Projekte': 'Across all projects',
   'Kunden & Vorlagen': 'Clients & templates',
   'Marke & Anmeldung': 'Brand & sign-in',
   'Integrationen, API & KI': 'Integrations, API & AI',
-  'Protokoll & System': 'Log & system',
   'Was muss ich einrichten?': 'What do I need to set up?',
   'Ausblenden': 'Hide',
   'Firmendaten ergänzen': 'Complete your company details',
@@ -170,4 +168,5 @@ export default {
   "Volles Menü: alle Bereiche im Menü, dazu die Profi-Felder.": "Full menu: every area in the menu, plus the expert fields.",
   "Alle Bereiche zeigen": "Show all areas",
   "{n} Bereiche sind ausgeblendet – in beiden Modi.": {"one": "{n} area is hidden – in both modes.", "other": "{n} areas are hidden – in both modes."},
+  'Meldungen, Protokoll & System': 'Reports, log & system',
 } satisfies Catalog;

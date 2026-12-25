@@ -54,8 +54,9 @@ All views read the same tasks, so a change shows everywhere. The address keeps t
 ## Time tracking
 
 - **Timer**: one running timer per person (a database constraint); starting another stops the first at the same
-  moment. A global indicator in the top bar shows the running timer on every page, also when it runs in another
-  sub-account. Timers left running are stopped after `max_timer_hours` (default 16) and the person is notified.
+  moment. A timer chip in the top bar shows the running timer on every page, also when it runs in another
+  sub-account; it disappears when no timer runs. Start one from the task or with **Tools → Time tracking**
+  ([Tools menu](navigation.md#tools-menu)). Timers left running are stopped after `max_timer_hours` (default 16) and the person is notified.
 - **Manual entries**: a duration on a day, or from–to times. Entries with clock times cannot overlap another entry of
   the same person (switch off in the settings); one entry is at most 24 hours. Only the leadership books time for other people.
 - **Timesheets**: a week per person as a table (tasks × days). With "approval required" a person submits the week, the

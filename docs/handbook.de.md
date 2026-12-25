@@ -404,7 +404,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 - **So findest du dich zurecht** (10 Schritte, ca. 5 Min.) – Menü, Projekt-Wechsler, Suche, Strg+K und das „?“ – die Oberfläche in fünf Minuten.
 - **Die Akademie & die Übungs-Firma** (7 Schritte, ca. 4 Min.) – Gesamt-Guide, Modul-Touren, Abzeichen, Übergabe-Status und das Handbuch.
-- **Rückgängig, Verlauf und Papierkorb** (8 Schritte, ca. 3 Min.) – Jede Änderung lässt sich zurücknehmen: Hinweis nach der Änderung, Strg+Z, Verlauf und Papierkorb.
+- **Rückgängig, Verlauf und Papierkorb** (9 Schritte, ca. 3 Min.) – Jede Änderung lässt sich zurücknehmen: Hinweis nach der Änderung, Strg+Z, Verlauf und Papierkorb.
 - **Fehler melden & Wunschliste** (15 Schritte, ca. 4 Min.) – Einen Fehler mit Screenshot melden, Antworten unter „Meine Meldungen“ lesen und für neue Funktionen abstimmen.
 
 ### Kurs: Deine Firma führen

@@ -6,7 +6,7 @@ Wer aus dem Team ist gerade wo in der App? NeatoOS zeigt es auf jeder Seite – 
 
 - **Avatare in der oberen Leiste:** die Kolleginnen und Kollegen, die gerade dieselbe Seite offen haben. Der Hinweis beim Darüberfahren sagt „Anna – bearbeitet gerade“, ein gelber Punkt am Avatar zeigt, dass dort jemand tippt.
 - **Im Seitenmenü:** kleine Avatare neben dem Menüpunkt, in dem jemand gerade arbeitet (abschaltbar: „Team im Menü zeigen“). Ein Klick auf einen Avatar zeigt Name und Seite, **Hingehen** öffnet dieselbe Seite. Per Tastatur: vom Menüpunkt mit Tab auf den Knopf „Wer ist bei …“ (er erscheint, sobald er den Fokus hat), Enter oder Leertaste öffnet die Liste, Esc schließt sie und gibt den Fokus zurück.
-- **„Team ist hier“:** der Knopf mit dem Personen-Symbol in der oberen Leiste listet alle, die im Sub-Account online sind, mit ihrer Seite und **Hingehen** – dort liegen auch die Schalter.
+- **Wer ist online:** **Werkzeuge → Wer ist online** in der oberen Leiste ([Menü Werkzeuge](navigation.md#tools-menu)) listet alle, die im Sub-Account online sind, mit ihrer Seite und **Hingehen** – dort liegen auch die Schalter.
 - **„Anna hat hier gerade gespeichert“:** speichert jemand auf der Seite, die du offen hast, erscheint ein Hinweis mit **Neu laden** (lädt nur die Seite neu, nicht die ganze App).
 - **„Anna bearbeitet das gerade auch“:** tippt ihr beide auf derselben Seite, warnt ein gelber Hinweis – so überschreibt niemand die Änderung des anderen.
 - **Mauszeiger der anderen** mit Namen und Farbe: auf Canvas-Boards und Living Boards von Haus aus an, auf allen anderen Seiten nur, wenn beide Seiten es einschalten.
