@@ -16,7 +16,7 @@ import { useT, tr } from '../i18n';
 
 type Tone = 'gray' | 'green' | 'red' | 'blue' | 'yellow' | 'purple';
 export interface FeedbackMe {
-  prefs: { auto_capture: boolean; email: boolean };
+  prefs: { auto_capture: boolean; email: boolean; admin_email?: boolean };
   auto_capture_default: boolean;
   capture_client: boolean;
   unread: number;
@@ -607,6 +607,17 @@ function Prefs() {
         }
       />
       <Check checked={me.prefs.email} onChange={(v) => save({ email: v })} label={tx('E-Mail, wenn das Team antwortet oder sich der Status ändert')} />
+      {me.auto_capture_default && (
+        <Check
+          checked={me.prefs.admin_email !== false}
+          onChange={(v) => save({ admin_email: v })}
+          label={
+            <span>
+              {tx('E-Mail bei neuen Wünschen, Fehlermeldungen und Fragen')} <span className="muted small">{tx('– für Agentur-Admins')}</span>
+            </span>
+          }
+        />
+      )}
       <p className="muted small" style={{ margin: '6px 0 0' }}>
         {tx('Push-Benachrichtigungen stellst du unter Einstellungen → Mein Konto ein.')}
       </p>

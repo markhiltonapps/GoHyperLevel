@@ -103,6 +103,18 @@ Affected users with capture turned on only hear when the error is **fixed**.
 
 ## Triage for the agency
 
+### E-mail for every new wish, bug report and question
+
+Every agency admin gets an **e-mail** and a **push notification** as soon as someone sends a wish, a bug report or a
+question (not for their own, and not for automatically captured errors). The e-mail says who sent it and from which
+sub-account, the title and text, and has a link straight to the wish or ticket. It is written in the admin's language and
+goes out through the support sub-account's mail delivery (Settings → E-mail there must be set up, otherwise it is only logged).
+
+**Turn it off:** Bug reports & wishes → My reports → *Settings* → “Email me about new wishes, bug reports and questions”
+(phone: bottom bar → More → Bug reports & wishes → My reports). The switch is shown only to agency admins.
+
+Search words: wish notification, email when a customer sends a bug, new feature request email, admin alert, notify me.
+
 In *Tickets* of the support sub-account (view “Bug reports & wishes”), each of these tickets shows the field
 **Bug reports & wishes** on the right: diagnostics (page, versions – with a note if the browser had an old web version –,
 browser/device, latest errors with stack, failed requests, latest occurrences with request ID), screenshots,

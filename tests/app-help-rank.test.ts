@@ -61,6 +61,7 @@ describe('app help ranking', () => {
     ['my text messages to US numbers are not delivered', 'ten-dlc', undefined],
     ['A2P registration for texting', 'ten-dlc', undefined],
     ['how much does the texting registration cost', 'ten-dlc', 'Fees: what the texting registration costs (price)'],
+    ['email me when a customer sends a wish or bug report', 'bug-reports', 'E-mail for every new wish, bug report and question'],
     ['how do I top up my prepaid balance', 'saas', 'Prepaid balance: top-ups, monthly gift, automatic top-up'],
     ['how long will my balance last', 'saas', 'Prepaid balance: top-ups, monthly gift, automatic top-up'],
     ['set my profit margin on a plan', 'saas', 'Building a plan: step-by-step setup, profit goal and prices'],

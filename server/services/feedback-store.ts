@@ -8,6 +8,7 @@ import { id, now, uniq } from '../core/util.js';
 import { getBranding } from '../modules/agency.js';
 import { createLocation } from '../modules/core.js';
 import { upsertContact } from './contacts.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { deliverEmail } from './messaging.js';
 import {
   CATEGORY_OF,
@@ -470,6 +471,56 @@ export async function notifyUsers(app: App, f: FeedbackRow, userIds: string[], n
     }
   }
   return users.length;
+}
+
+/**
+ * A new wish, bug report or question: every agency admin (except the author) hears about it right away – push and an e-mail in
+ * their language, unless they turned "E-mail me about new reports" off (feedback_prefs.admin_email). Sent through the support
+ * sub-account's mail delivery like the other feedback mails. Returns how many e-mails went out.
+ */
+export async function notifyAdminsOfReport(app: App, f: FeedbackRow, author: { id: string; name?: string | null; email?: string | null }) {
+  const { db } = app;
+  const admins = db.all<{ id: string; name: string | null; email: string | null; lang: string | null }>(`SELECT id, name, email, lang FROM users WHERE role = 'admin' AND id != ?`, author.id);
+  if (!admins.length) return 0;
+  const t = ticketOf(app, f);
+  const nr = t?.number ? `#${t.number}` : '';
+  const url = f.kind === 'wish' ? `/app/wishes/${f.id}` : t ? `/app/tickets/${t.id}` : urlOf(f);
+  const who = author.name || author.email || '';
+  const origin = f.origin_location_id ? app.location(f.origin_location_id)?.name : '';
+  const pushTitle = { wish: `Neuer Wunsch von ${who}`, bug: `Neue Fehlermeldung ${nr} von ${who}`, question: `Neue Frage ${nr} von ${who}` }[f.kind as 'wish' | 'bug' | 'question'];
+  if (!pushTitle) return 0;
+  void Promise.resolve(app.services.pushNotify?.({ userIds: admins.map((a) => a.id), kind: 'feedback', title: pushTitle, body: f.title, url, tag: t ? `ticket-${t.id}` : `feedback-${f.id}` })).catch(() => {});
+  const loc = app.location(f.support_location_id);
+  if (!loc) return 0;
+  const brand = getBranding(app).name || 'NeatoOS';
+  const send = app.services.feedbackMailer ?? deliverEmail;
+  const link = `${app.baseUrl()}${url}`;
+  const excerpt = String(f.body || '').trim().slice(0, 600);
+  let sent = 0;
+  for (const a of admins) {
+    if (!a.email) continue;
+    const p = prefsOf(app, a.id);
+    if (p && p.admin_email === 0) continue;
+    const en = (a.lang || contentLang(app, f.support_location_id)).startsWith('en');
+    const first = String(a.name || '').split(' ')[0];
+    const what = en
+      ? { wish: 'a new wish', bug: `a new bug report ${nr}`, question: `a new question ${nr}` }[f.kind as 'wish']
+      : { wish: 'einen neuen Wunsch', bug: `eine neue Fehlermeldung ${nr}`, question: `eine neue Frage ${nr}` }[f.kind as 'wish'];
+    const subject = en
+      ? `${{ wish: 'New wish', bug: `New bug report ${nr}`, question: `New question ${nr}` }[f.kind as 'wish']} from ${who}: ${f.title}`
+      : `${{ wish: 'Neuer Wunsch', bug: `Neue Fehlermeldung ${nr}`, question: `Neue Frage ${nr}` }[f.kind as 'wish']} von ${who}: ${f.title}`;
+    const from = origin ? `${who} (${origin})` : who;
+    const text = en
+      ? `Hi ${first},\n\n${from} sent ${what}:\n\n"${f.title}"${excerpt ? `\n${excerpt}` : ''}\n\nOpen it: ${link}\n\nYou get this e-mail because you are an agency admin. Turn it off under Bug reports & wishes → My reports → Settings.\n\nBest regards,\n${brand}`
+      : `Hallo ${first},\n\n${from} hat ${what} geschickt:\n\n„${f.title}“${excerpt ? `\n${excerpt}` : ''}\n\nÖffnen: ${link}\n\nDu bekommst diese E-Mail, weil du Agentur-Admin bist. Abschalten unter Fehler & Wünsche → Meine Meldungen → Einstellungen.\n\nViele Grüße\n${brand}`;
+    try {
+      await send(loc, { to: a.email, subject: subject.slice(0, 200), text, html: textToHtml(text).replace(escapeHtml(link), `<a href="${escapeHtml(link)}">${escapeHtml(link)}</a>`) });
+      sent++;
+    } catch (e) {
+      console.error('[feedback] admin mail', (e as Error).message);
+    }
+  }
+  return sent;
 }
 
 export const urlOf = (f: FeedbackRow) => (f.kind === 'wish' ? `/app/wishes/${f.id}` : `/app/feedback/${f.id}`);

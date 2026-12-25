@@ -103,6 +103,19 @@ Betroffene Nutzer mit eingeschalteter Erfassung erfahren nur, wenn der Fehler **
 
 ## Triage für die Agentur
 
+### E-Mail bei jedem neuen Wunsch, jeder Fehlermeldung und Frage
+
+Jeder Agentur-Admin bekommt eine **E-Mail** und eine **Push-Mitteilung**, sobald jemand einen Wunsch, eine Fehlermeldung
+oder eine Frage schickt (nicht für eigene und nicht für automatisch erfasste Fehler). Die E-Mail nennt, wer sie geschickt hat
+und aus welchem Sub-Account, Titel und Text, und verlinkt direkt auf den Wunsch bzw. das Ticket. Sie ist in der Sprache des
+Admins geschrieben und geht über den Versand des Support-Sub-Accounts raus (dort muss Einstellungen → E-Mail eingerichtet
+sein, sonst wird sie nur protokolliert).
+
+**Abschalten:** Fehler & Wünsche → Meine Meldungen → *Einstellungen* → „E-Mail bei neuen Wünschen, Fehlermeldungen und
+Fragen“ (Handy: untere Leiste → Mehr → Fehler & Wünsche → Meine Meldungen). Der Schalter erscheint nur für Agentur-Admins.
+
+Suchwörter: Wunsch-Benachrichtigung, E-Mail bei Fehlermeldung, neuer Verbesserungswunsch, Admin-Hinweis, benachrichtigen.
+
 In *Tickets* des Support-Sub-Accounts (Ansicht „Fehler & Wünsche“) zeigt jedes dieser Tickets rechts das Feld
 **Fehler & Wünsche**: Diagnose (Seite, Versionen – mit Hinweis, wenn der Browser eine alte Web-Version hatte –,
 Browser/Gerät, letzte Fehler mit Stack, fehlgeschlagene Anfragen, letzte Vorkommen mit Request-ID), Screenshots,

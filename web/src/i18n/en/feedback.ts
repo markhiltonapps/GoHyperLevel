@@ -61,6 +61,8 @@ export default {
   '– technische Fehler im Browser gehen ohne Inhalte ans Team': '– technical errors in the browser go to the team without any content',
   '(für Admins Standard)': '(default for admins)',
   'E-Mail, wenn das Team antwortet oder sich der Status ändert': 'Email when the team replies or the status changes',
+  'E-Mail bei neuen Wünschen, Fehlermeldungen und Fragen': 'Email me about new wishes, bug reports and questions',
+  '– für Agentur-Admins': '– for agency admins',
   'Push-Benachrichtigungen stellst du unter Einstellungen → Mein Konto ein.': 'You set up push notifications under Settings → My account.',
   'Meine Meldungen': 'My reports',
   'Deine Fehlermeldungen, Fragen und Wünsche – mit Status und Antworten des Teams.': 'Your bug reports, questions and wishes – with status and replies from the team.',

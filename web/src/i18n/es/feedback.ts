@@ -61,6 +61,8 @@ export default {
   '– technische Fehler im Browser gehen ohne Inhalte ans Team': '– los errores técnicos del navegador llegan al equipo sin contenido',
   '(für Admins Standard)': '(por defecto para administradores)',
   'E-Mail, wenn das Team antwortet oder sich der Status ändert': 'Correo cuando el equipo responda o cambie el estado',
+  'E-Mail bei neuen Wünschen, Fehlermeldungen und Fragen': 'Correo cuando llegue un deseo, un error o una pregunta nueva',
+  '– für Agentur-Admins': '– para administradores de la agencia',
   'Push-Benachrichtigungen stellst du unter Einstellungen → Mein Konto ein.': 'Las notificaciones push se configuran en Configuración → Mi cuenta.',
   'Meine Meldungen': 'Mis avisos',
   'Deine Fehlermeldungen, Fragen und Wünsche – mit Status und Antworten des Teams.': 'Tus avisos de errores, preguntas y deseos, con el estado y las respuestas del equipo.',

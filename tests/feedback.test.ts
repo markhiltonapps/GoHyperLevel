@@ -378,6 +378,33 @@ describe('wish list', () => {
     expect((await t.api.get('/api/feedback/notifications')).data.notifications.some((n: any) => n.title.includes('Neuer Kommentar'))).toBe(true);
   });
 
+  it('agency admins get an e-mail for a new wish, bug report or question – and can turn it off', async () => {
+    const settle = () => new Promise((r) => setTimeout(r, 50));
+    mails.length = 0;
+    await asMia();
+    const w = (await t.api.post('/api/feedback/wishes', { title: 'Kalender im Dunkelmodus', body: 'Bitte auch dunkel', location_id: kundeLoc })).data.wish;
+    await settle();
+    const m = mails.find((x) => x.to === 'chef@example.com');
+    expect(m?.subject).toContain('Kalender im Dunkelmodus');
+    expect(m?.text).toContain('Mia Kunde (Bäckerei Mia)');
+    expect(m?.text).toContain(`/app/wishes/${w.id}`);
+    mails.length = 0;
+    await t.api.post('/api/feedback/reports', { category: 'question', title: 'Wie exportiere ich Kontakte?', what: 'Finde den Knopf nicht', location_id: kundeLoc });
+    await settle();
+    expect(mails.filter((x) => x.to === 'chef@example.com')).toHaveLength(1);
+    // Members can't turn the admin mail on or off; the admin can.
+    expect((await t.api.put('/api/feedback/prefs', { admin_email: false })).data.prefs.admin_email).toBe(true);
+    await asAdmin();
+    expect((await t.api.put('/api/feedback/prefs', { admin_email: false })).data.prefs.admin_email).toBe(false);
+    mails.length = 0;
+    await asMia();
+    await t.api.post('/api/feedback/wishes', { title: 'Noch ein Wunsch', body: 'x', location_id: kundeLoc });
+    await settle();
+    expect(mails.filter((x) => x.to === 'chef@example.com')).toHaveLength(0);
+    await asAdmin();
+    await t.api.put('/api/feedback/prefs', { admin_email: true });
+  });
+
   it('a wish ticket has no resolution deadline and the board follows the stage', async () => {
     await asAdmin();
     const d = (await t.api.get(`/api/feedback/admin/items/${wish.id}`)).data;

@@ -23,6 +23,7 @@ import {
   isLinked,
   itemByTicket,
   loadFeedbackSettings,
+  notifyAdminsOfReport,
   notifyReply,
   notifyUsers,
   numberOf,
@@ -226,13 +227,8 @@ export function createReport(app: App, ctx: Ctx, kindIn?: FeedbackKind) {
     diagnostics,
     screenshot: b.screenshot || undefined,
   });
-  // The agency hears about new bug reports right away (wishes are collected in the list).
-  if (kind !== 'wish') {
-    const admins = app.db.all(`SELECT id FROM users WHERE role = 'admin'`).map((r) => r.id as string).filter((u) => u !== user.id);
-    const t = ticketOf(app, f);
-    if (admins.length && t)
-      void Promise.resolve(app.services.pushNotify?.({ userIds: admins, kind: 'feedback', title: `${kind === 'question' ? 'Neue Frage' : 'Neue Fehlermeldung'} #${t.number} von ${user.name || user.email}`, body: f.title, url: `/app/tickets/${t.id}`, tag: `ticket-${t.id}` })).catch(() => {});
-  }
+  // The agency hears about every new wish, bug report and question right away (push + e-mail, see notifyAdminsOfReport).
+  void notifyAdminsOfReport(app, f, user).catch((e: Error) => console.error('[feedback] admins', e.message));
   return f;
 }
 
@@ -282,6 +278,7 @@ export const feedbackModule: Module = {
       );
       `,
     ],
+    ['002-admin-email', `ALTER TABLE feedback_prefs ADD COLUMN admin_email INTEGER NOT NULL DEFAULT 1;`],
   ],
   register(app) {
     const { db, router } = app;
@@ -320,7 +317,7 @@ export const feedbackModule: Module = {
       const p = ensurePrefs(u.id);
       const s = loadFeedbackSettings(app);
       return {
-        prefs: { auto_capture: autoCaptureOn(app, u.id), email: p.email !== 0 },
+        prefs: { auto_capture: autoCaptureOn(app, u.id), email: p.email !== 0, admin_email: p.admin_email !== 0 },
         auto_capture_default: u.role === 'admin',
         capture_client: s.capture_client,
         unread: db.get<{ n: number }>('SELECT COUNT(*) AS n FROM feedback_notifications WHERE user_id = ? AND read_at IS NULL', u.id)!.n,
@@ -343,6 +340,7 @@ export const feedbackModule: Module = {
       const b = ctx.body ?? {};
       if (b.auto_capture !== undefined) db.run('UPDATE feedback_prefs SET auto_capture = ?, updated_at = ? WHERE user_id = ?', b.auto_capture === null ? null : b.auto_capture ? 1 : 0, now(), ctx.user!.id);
       if (b.email !== undefined) db.run('UPDATE feedback_prefs SET email = ?, updated_at = ? WHERE user_id = ?', b.email ? 1 : 0, now(), ctx.user!.id);
+      if (b.admin_email !== undefined && isAdmin(ctx)) db.run('UPDATE feedback_prefs SET admin_email = ?, updated_at = ? WHERE user_id = ?', b.admin_email ? 1 : 0, now(), ctx.user!.id);
       return meOut(ctx);
     });
     router.get('/api/feedback/notifications', 'user', (ctx) => ({
