@@ -285,8 +285,21 @@ describe('composio: keys and catalogue', () => {
     await t.api.put('/api/composio/settings', { api_key: 'ak_wrong_key_1234' });
     const bad = await t.api.post('/api/composio/test');
     expect(bad.status).toBe(502);
-    expect(bad.data.error).toContain('ungültig');
+    expect(bad.data.error).toContain('nicht angenommen');
+    // in English, and with a hint at the right kind of key
+    const badEn = await t.api.post('/api/composio/test', {}, { 'x-pghl-lang': 'en' });
+    expect(badEn.data.error).toBe('Composio did not accept the API key. NeatoOS needs the project API key (starts with ak_) from the Composio dashboard – not the personal key (ck_).');
     await t.api.put('/api/composio/settings', { api_key: null });
+
+    // Composio's personal key (Connect → Sessions & API Key) is refused before it is stored
+    for (const path of ['/api/composio/settings', '/api/agency/composio']) {
+      const ck = await t.api.put(path, { api_key: 'ck_personal_key_0003' }, { 'x-pghl-lang': 'en' });
+      expect(ck.status, path).toBe(400);
+      expect(ck.data.error).toMatch(/^This is Composio's personal key \(starts with ck_\).+project API key \(starts with ak_\)/);
+      const es = await t.api.put(path, { api_key: 'ck_personal_key_0003' }, { 'x-pghl-lang': 'es' });
+      expect(es.data.error).toMatch(/^Esta es la clave personal de Composio/);
+    }
+    expect((await t.api.get('/api/agency/composio')).data.key_hint).toBe('…0001');
   });
 
   it('browses the catalogue with logos, marks connected apps and caches', async () => {

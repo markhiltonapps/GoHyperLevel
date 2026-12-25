@@ -133,7 +133,7 @@ app de Google o Microsoft.
 Si usas [Composio](connectors.md#composio-setup), cada persona puede iniciar sesión en Gmail u Outlook con **el propio
 inicio de sesión de Composio**: sin registrar una app en Google o Microsoft, sin usuarios de prueba y sin reconectar cada 7 días.
 
-1. Una sola vez: pon una clave de API de Composio en **Agencia → Integraciones → Composio** (o la clave propia de una
+1. Una sola vez: pon una clave de API **de proyecto** de Composio (empieza por `ak_`; no la clave personal `ck_`) en **Agencia → Integraciones → Composio** (o la clave propia de una
    subcuenta en **Apps → Composio**). Consulta la [configuración de Composio](connectors.md#composio-setup).
 2. Abre **Configuración → Correo y SMS → Conectar un buzón (Gmail / Outlook)** (en el móvil: barra inferior → **Más** →
    **Configuración** → **Correo y SMS**).

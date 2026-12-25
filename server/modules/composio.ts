@@ -192,6 +192,8 @@ export const composioModule: Module = {
     const hintOf = (k: string) => `…${k.slice(-4)}`;
     const cleanKey = (v: unknown) => {
       const k = str(v, 'API-Schlüssel', { required: true, max: 200 });
+      // Composio's personal key ("Connect" → Sessions & API Key, sent as x-consumer-api-key) does not open the platform API.
+      if (/^ck_/i.test(k)) throw bad('Das ist der persönliche Composio-Schlüssel (beginnt mit ck_), der nur für MCP-Apps gilt. NeatoOS braucht den Projekt-API-Schlüssel (beginnt mit ak_): im Composio-Dashboard ein Projekt öffnen → Settings → API Keys.');
       if (!KEY_RE.test(k)) throw bad('Der Composio-API-Schlüssel sieht nicht richtig aus (Composio → Settings → API Keys).');
       return k;
     };
@@ -619,7 +621,7 @@ export const composioModule: Module = {
         credentials: 'Composio-API-Schlüssel der Agentur unter Agentur → Integrationen → Einrichtung (optional ein eigener je Sub-Account unter Apps → Composio); Apps verbinden je Sub-Account mit „Verbinden“.',
         docs: 'docs/connectors.md',
         guide: [
-          'Bei composio.dev ein Konto anlegen (es gibt einen kostenlosen Einstieg) und unter Settings → API Keys einen Projekt-Schlüssel erzeugen.',
+          'Bei composio.dev ein Konto anlegen (es gibt einen kostenlosen Einstieg), im Dashboard ein Projekt öffnen und unter Settings → API Keys den Projekt-Schlüssel kopieren (beginnt mit ak_ – nicht der persönliche ck_-Schlüssel unter „Sessions & API Key“).',
           'Schlüssel unter Agentur → Integrationen → Einrichtung → Composio eintragen und „Verbindung testen“.',
           'Im Sub-Account Apps → Composio: App suchen, „Verbinden“ – die Anmeldung läuft bei Composio, danach geht es zurück zu NeatoOS.',
           'In Workflows die Aktion „App-Aktion ausführen (Composio)“ oder den Auslöser „App-Ereignis (Composio)“ nutzen.',

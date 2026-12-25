@@ -25,7 +25,11 @@ Everything lives in the sub-account under **Apps** (tabs *Katalog*, *Composio-Ap
 ## Composio setup
 
 1. Create an account at [composio.dev](https://composio.dev) and open your project.
-2. **Settings → API Keys**: create a *project* API key.
+2. **Settings → API Keys** of that project: copy the *project* API key. It starts with `ak_`.
+   - **Not** the personal key under **Connect → Settings → Sessions & API Key** (it starts with `ck_` and is sent as
+     `x-consumer-api-key`). That key only works for Composio's own MCP clients; NeatoOS refuses it with a hint
+     ("This is Composio's personal key …"). "Composio did not accept the API key" after saving means the same: wrong
+     key type, or a key that was regenerated.
 3. In NeatoOS: **Agentur → Integrationen → Einrichtung → Composio (250+ Apps)**, paste the key, **Speichern**, then **Verbindung testen**. The key is sealed (AES-256-GCM with the server secret) and never sent back to the browser.
    - Alternatively set `PGHL_COMPOSIO_API_KEY` in the server environment.
    - A sub-account can use its **own** Composio project: *Apps → Composio-Apps → Eigenen Schlüssel für diesen Sub-Account*. Apps connected under one key do not work under another.
@@ -180,7 +184,8 @@ The integration was written against Composio's published OpenAPI spec (Platform 
 ## Troubleshooting
 
 - *„Composio ist noch nicht eingerichtet“* – no agency key, no sub-account key and no `PGHL_COMPOSIO_API_KEY`.
-- *„Der Composio-API-Schlüssel ist ungültig“* – the key was revoked or belongs to another project.
+- *"Composio did not accept the API key"* – the key is the personal `ck_` key (use the project's `ak_` key), was regenerated, or belongs to another project.
+- *"This is Composio's personal key (starts with ck_)"* – you pasted the key from **Connect → Sessions & API Key**; open a project in the Composio dashboard and copy its key under **Settings → API Keys**.
 - *„… ist in diesem Sub-Account nicht verbunden“* – connect the app under *Apps → Composio-Apps* (or re-connect an expired one). Connections made with another key don't count.
 - App events don't arrive – the server must be reachable over HTTPS; *App-Ereignisse → Protokoll* lists every delivery (ignored ones with a reason). A signature error after rotating the secret in Composio fixes itself: NeatoOS fetches the secret again (at most every 5 minutes).
 - *„… ist für KI & MCP nicht freigegeben“* – add the action or the whole app under *Apps → KI & MCP*.

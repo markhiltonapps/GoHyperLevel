@@ -9,7 +9,7 @@ import { SignupLink } from '../referrals';
 import { NangoApps, NangoSuggestions } from './Nango';
 import { McpServers } from './McpServers';
 import { PageSuspense, lazyPages } from '../lazy';
-import { useT } from '../i18n';
+import { serverText, useT } from '../i18n';
 
 const { BooksSync } = lazyPages(() => import('./BooksSync'), 'BooksSync');
 
@@ -351,7 +351,7 @@ function ComposioKeyCard({ v, onChange }: { v: Json; onChange: () => void }) {
       {open && (
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div className="grow">
-            <Field label={tx('Composio-API-Schlüssel')} hint={<>{tx('Composio → Settings → API Keys. Wird verschlüsselt gespeichert und nie wieder angezeigt.')} <SignupLink id="composio" /></>}>
+            <Field label={tx('Composio-API-Schlüssel')} hint={<>{tx('Composio-Dashboard → Projekt öffnen → Settings → API Keys (Projekt-Schlüssel, beginnt mit ak_ – nicht der persönliche ck_-Schlüssel). Wird verschlüsselt gespeichert und nie wieder angezeigt.')} <SignupLink id="composio" /></>}>
               <Input type="password" value={key} onChange={setKey} autoComplete="off" placeholder={v.override ? tx('gespeichert {override_hint}', { override_hint: String(v.override_hint) }) : 'ak_…'} />
             </Field>
           </div>
@@ -541,7 +541,7 @@ function ComposioEvents() {
                         {r.toolkit_name} · {r.trigger_slug}
                         {r.tags.length ? (' ' + tx('· Tags: {v0}', { v0: String(r.tags.join(', ')) })) : ''}
                       </div>
-                      {r.last_error && <div className="small" style={{ color: 'var(--red)' }}>{r.last_error}</div>}
+                      {r.last_error && <div className="small" style={{ color: 'var(--red)' }}>{serverText(r.last_error)}</div>}
                     </td>
                     <td>{r.status === 'active' ? <Badge tone="green">{tx('aktiv')}</Badge> : r.status === 'paused' ? <Badge>{tx('pausiert')}</Badge> : <Badge tone="red">{tx('Fehler')}</Badge>}</td>
                     <td className="small">
@@ -655,7 +655,7 @@ function TriggerLog({ row, onClose }: { row: Json; onClose: () => void }) {
               <tr key={e.id}>
                 <td className="small" style={{ whiteSpace: 'nowrap' }}>{dt(e.created_at)}</td>
                 <td>
-                  <Badge tone={(LABEL[e.status] ?? [e.status, 'gray'])[1]}>{tx((LABEL[e.status] ?? [e.status])[0])}</Badge> <span className="muted small">{e.detail}</span>
+                  <Badge tone={(LABEL[e.status] ?? [e.status, 'gray'])[1]}>{tx((LABEL[e.status] ?? [e.status])[0])}</Badge> <span className="muted small">{e.detail ? serverText(e.detail) : e.detail}</span>
                   {open === e.id && <pre className="cx-pre">{JSON.stringify(e.payload, null, 2)}</pre>}
                 </td>
                 <td style={{ textAlign: 'right' }}>
@@ -956,7 +956,7 @@ export function ComposioAgencySetup() {
       <p className="muted small">
         {tx('Ein Projekt-Schlüssel von')} <a href="https://composio.dev" target="_blank" rel="noopener">composio.dev</a> {tx('für alle Sub-Accounts: Slack, Notion, HubSpot, Shopify, Google Sheets & Co. mit verwalteter Anmeldung. Jeder Sub-Account verbindet seine eigenen Konten; ein Sub-Account kann auch einen eigenen Schlüssel nutzen.')}
       </p>
-      <Field label={tx('API-Schlüssel')} hint={tx('Composio → Settings → API Keys (Projekt-Schlüssel). Wird verschlüsselt gespeichert.')}>
+      <Field label={tx('API-Schlüssel')} hint={tx('Composio-Dashboard → Projekt öffnen → Settings → API Keys (Projekt-Schlüssel, beginnt mit ak_ – nicht der persönliche ck_-Schlüssel). Wird verschlüsselt gespeichert.')}>
         <Input type="password" value={key} onChange={setKey} autoComplete="off" placeholder={v.key_set ? `•••••••• ${v.key_hint} (${v.source === 'env' ? tx('aus der Umgebung') : tx('gespeichert')})` : 'ak_…'} />
       </Field>
       <div className="row" style={{ gap: 6 }}>

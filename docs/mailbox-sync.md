@@ -125,7 +125,7 @@ key – then everyone can connect [through Composio](#composio) and no Google or
 If you use [Composio](connectors.md#composio-setup), people can sign in to Gmail or Outlook with **Composio's own
 sign-in** – no app registration at Google or Microsoft, no test users, no 7-day reconnects.
 
-1. Once: put a Composio API key in **Agency → Integrations → Composio** (or a sub-account's own key under **Apps →
+1. Once: put a Composio **project** API key (it starts with `ak_` – not the personal `ck_` key) in **Agency → Integrations → Composio** (or a sub-account's own key under **Apps →
    Composio**). See [Composio setup](connectors.md#composio-setup).
 2. Open **Settings → Email & SMS → Connect a mailbox (Gmail / Outlook)** (on a phone: bottom bar → **More** →
    **Settings** → **Email & SMS**).

@@ -79,4 +79,8 @@ export default {
   "Composio meldet eine andere App als erwartet": "Composio reports a different app than expected",
   "Composio meldet ein anderes Konto als erwartet": "Composio reports a different account than expected",
   "Die Verbindung bei Composio ist noch nicht aktiv – bitte noch einmal verbinden": "The connection at Composio is not active yet – please connect again",
+  "App wurde getrennt": "App was disconnected",
+  "Keine E-Mail oder Telefonnummer im Ereignis – Feldzuordnung prüfen": "No e-mail or phone number in the event – check the field mapping",
+  "Ereignis gehört zu einem anderen Sub-Account": "The event belongs to another sub-account",
+  "Auslöser pausiert": "Trigger paused",
 } satisfies Catalog;

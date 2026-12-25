@@ -51,7 +51,7 @@ export function errorFor(status: number, body: any): ComposioError {
     case 422:
       return new ComposioError(`Composio hat die Anfrage abgelehnt${detail}`, 400, slug, false, status);
     case 401:
-      return new ComposioError('Der Composio-API-Schlüssel ist ungültig (Agentur → Integrationen oder Apps → Composio prüfen).', 502, slug, false, status);
+      return new ComposioError('Composio hat den API-Schlüssel nicht angenommen. NeatoOS braucht den Projekt-API-Schlüssel (beginnt mit ak_) aus dem Composio-Dashboard – nicht den persönlichen Schlüssel (ck_).', 502, slug, false, status);
     case 402:
       return new ComposioError(`Composio: Kontingent oder Guthaben aufgebraucht${detail}`, 402, slug, false, status);
     case 403:
