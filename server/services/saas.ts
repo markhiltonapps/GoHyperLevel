@@ -1,6 +1,7 @@
 import { defaultCurrency } from '../core/currency.js';
 import { grants, type Permission, PERMISSIONS } from '../core/permissions.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { cleanPrices, cleanPricing, cleanWallet, type PlanPricing, type WalletRules } from './saas-pricing.js';
 
 /**
  * SaaS mode (agency resells sub-accounts): plan shape, limits, usage months, the billing
@@ -19,21 +20,25 @@ export const LIMITS = {
   emails: 'E-Mails pro Monat',
   sms: 'SMS pro Monat',
   ai: 'KI-Aufrufe pro Monat',
+  ai_minutes: 'KI-Anrufminuten pro Monat',
+  phone_minutes: 'Anrufminuten pro Monat',
+  numbers: 'Telefonnummern',
 } as const;
 export type LimitKey = keyof typeof LIMITS;
-export const USAGE_KEYS = ['emails', 'sms', 'ai'] as const;
+export const USAGE_KEYS = ['emails', 'sms', 'ai', 'ai_minutes', 'phone_minutes'] as const;
 export type UsageKey = (typeof USAGE_KEYS)[number];
-export const STOCK_KEYS = ['contacts', 'users', 'funnels', 'courses', 'agents'] as const;
+export const STOCK_KEYS = ['contacts', 'users', 'funnels', 'courses', 'agents', 'numbers'] as const;
 export type StockKey = (typeof STOCK_KEYS)[number];
 
 /** Short unit names for messages ("500 E-Mails", "3 Nutzer"). */
-const UNIT: Record<LimitKey, string> = { contacts: 'Kontakte', users: 'Nutzer', funnels: 'Funnels/Websites', courses: 'Kurse', agents: 'KI-Agenten', emails: 'E-Mails', sms: 'SMS', ai: 'KI-Aufrufe' };
+const UNIT: Record<LimitKey, string> = { contacts: 'Kontakte', users: 'Nutzer', funnels: 'Funnels/Websites', courses: 'Kurse', agents: 'KI-Agenten', emails: 'E-Mails', sms: 'SMS', ai: 'KI-Aufrufe', ai_minutes: 'KI-Anrufminuten', phone_minutes: 'Anrufminuten', numbers: 'Telefonnummern' };
 
 /** Areas that are always on: the customer must always reach "Abo & Rechnung". */
 export const ALWAYS_ON: Permission[] = ['settings'];
 
 export type Interval = 'month' | 'year';
-export type Overage = 'block' | 'bill';
+/** Above the allowance: stop (block), add to the next Stripe invoice (bill) or pay from the prepaid balance (wallet). */
+export type Overage = 'block' | 'bill' | 'wallet';
 export type SubStatus = 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
 
 export interface Plan {
@@ -52,6 +57,12 @@ export interface Plan {
   overage: Partial<Record<UsageKey, Overage>>;
   /** Markup on the agency's unit cost for rebilled usage; null = agency default. */
   markup_percent: number | null;
+  /** Profit goal and minimum; null = older plan priced by markup. */
+  pricing: PlanPricing | null;
+  /** Own prices per unit in cents, by service key; missing = from the profit goal. */
+  prices: Record<string, number>;
+  /** Prepaid balance rules; null = no balance on this plan. */
+  wallet: WalletRules | null;
   snapshot_id: string | null;
   public: number;
   active: number;
@@ -130,7 +141,7 @@ export function cleanPlan(b: any, cur?: Partial<Plan>): Omit<Plan, 'id' | 'strip
   }
   const overage: Plan['overage'] = { ...(cur?.overage ?? {}) };
   if (b.overage !== undefined) {
-    for (const k of USAGE_KEYS) if (b.overage?.[k] !== undefined) overage[k] = b.overage[k] === 'bill' ? 'bill' : 'block';
+    for (const k of USAGE_KEYS) if (b.overage?.[k] !== undefined) overage[k] = b.overage[k] === 'bill' || b.overage[k] === 'wallet' ? b.overage[k] : 'block';
   }
   let markup = cur?.markup_percent ?? null;
   if (b.markup_percent !== undefined) {
@@ -139,6 +150,9 @@ export function cleanPlan(b: any, cur?: Partial<Plan>): Omit<Plan, 'id' | 'strip
   }
   const currency = String(b.currency ?? cur?.currency ?? defaultCurrency()).toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Währung als ISO-Code, z. B. EUR');
+  const pricing = cleanPricing(b.pricing, cur?.pricing);
+  const prices = cleanPrices(b.prices, cur?.prices);
+  const wallet = cleanWallet(b.wallet, cur?.wallet);
   const price_month_cents = pick('month');
   const price_year_cents = pick('year');
   return {
@@ -152,6 +166,9 @@ export function cleanPlan(b: any, cur?: Partial<Plan>): Omit<Plan, 'id' | 'strip
     limits,
     overage,
     markup_percent: markup,
+    pricing,
+    prices,
+    wallet,
     snapshot_id: b.snapshot_id !== undefined ? (b.snapshot_id ? String(b.snapshot_id) : null) : (cur?.snapshot_id ?? null),
     public: b.public !== undefined ? (b.public ? 1 : 0) : (cur?.public ?? 1),
     active: b.active !== undefined ? (b.active ? 1 : 0) : (cur?.active ?? 1),

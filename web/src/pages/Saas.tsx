@@ -6,6 +6,7 @@ import { MoreFields } from '../areas/fields';
 import { SAAS_STATUS } from './SaasBilling';
 import { SortableGrid } from '../sortable/Sortable';
 import { intlLocale, useT } from '../i18n';
+import { DEFAULT_PRICING, DEFAULT_WALLET, PlanWizard, PricingTab, SERVICES_UI, WalletBox, paceText } from './SaasPricing';
 
 /**
  * Agentur → SaaS: sell sub-accounts to your own customers. Overview (MRR, statuses, churn,
@@ -22,11 +23,18 @@ const LIMIT_LABELS: [string, string][] = [
   ['emails', 'E-Mails / Monat'],
   ['sms', 'SMS / Monat'],
   ['ai', 'KI-Aufrufe / Monat'],
+  ['ai_minutes', 'KI-Anrufminuten / Monat'],
+  ['phone_minutes', 'Anrufminuten / Monat'],
+  ['numbers', 'Telefonnummern'],
 ];
+/** Limits the "Weitere Limits" tab keeps; the rest are on "Nutzung & Preise". */
+const OTHER_LIMITS = ['funnels', 'courses', 'agents'];
 const USAGE: [string, string][] = [
   ['emails', 'E-Mails'],
   ['sms', 'SMS'],
   ['ai', 'KI-Aufrufe'],
+  ['ai_minutes', 'KI-Anrufminuten'],
+  ['phone_minutes', 'Anrufminuten'],
 ];
 const EVENT_LABEL: Record<string, string> = {
   signup: 'Neue Anmeldung',
@@ -47,6 +55,10 @@ const EVENT_LABEL: Record<string, string> = {
   invite_accepted: 'Login eingerichtet',
   mail_failed: 'E-Mail fehlgeschlagen',
   snapshot_failed: 'Snapshot fehlgeschlagen',
+  wallet_gift: 'Guthaben geschenkt',
+  wallet_topup: 'Guthaben aufgeladen',
+  wallet_auto_topup: 'Automatisch aufgeladen',
+  wallet_auto_failed: 'Automatisches Aufladen fehlgeschlagen',
 };
 
 export function StatusBadge({ status }: { status?: string | null }) {
@@ -184,21 +196,22 @@ function PlanEditor({ plan, settings, onClose, onSaved }: { plan?: any; settings
     sort: String(plan?.sort ?? 0),
     features: plan?.features ?? ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'funnels', 'forms', 'settings'],
     limits: Object.fromEntries(LIMIT_LABELS.map(([k]) => [k, plan?.limits?.[k] ?? ''])),
-    overage: { emails: 'block', sms: 'block', ai: 'block', ...(plan?.overage ?? {}) },
+    overage: { emails: 'block', sms: 'block', ai: 'block', ai_minutes: 'block', phone_minutes: 'block', ...(plan?.overage ?? {}) },
     markup_percent: plan?.markup_percent ?? '',
+    pricing: plan?.pricing ?? DEFAULT_PRICING,
+    prices: plan?.prices ?? {},
+    wallet: plan ? (plan.wallet ?? null) : DEFAULT_WALLET,
+    currency: plan?.currency,
   }));
+  const [tab, setTab] = useState(plan ? 'pricing' : 'basics');
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);
-    const body = { ...f, trial_days: Number(f.trial_days || 0), sort: Number(f.sort || 0), markup_percent: f.markup_percent === '' ? null : Number(f.markup_percent) };
+    const { currency: _c, ...rest } = f;
+    const body = { ...rest, trial_days: Number(f.trial_days || 0), sort: Number(f.sort || 0), markup_percent: f.markup_percent === '' ? null : Number(f.markup_percent) };
     const r = await act(() => (plan ? api.patch(`/api/saas/plans/${plan.id}`, body) : api.post('/api/saas/plans', body)), t('Tarif gespeichert'));
     setBusy(false);
     if (r) onSaved();
-  };
-  const markup = f.markup_percent === '' ? settings.markup_percent : Number(f.markup_percent);
-  const resale = (k: string) => {
-    const c = (settings.unit_cost?.[k] ?? 0) * (1 + markup / 100);
-    return c >= 1 ? `${c.toFixed(2).replace('.', ',')} ct` : `${(c * 10).toFixed(2).replace('.', ',')} € je 1.000`;
   };
   return (
     <Modal
@@ -211,6 +224,12 @@ function PlanEditor({ plan, settings, onClose, onSaved }: { plan?: any; settings
         </button>
       }
     >
+      <div className="plan-editor-tabs">
+        <Tabs tabs={[['basics', t('Grundlagen')], ['pricing', t('Nutzung & Preise')], ['more', t('Weitere Limits')]]} value={tab} onChange={setTab} />
+      </div>
+      {tab === 'pricing' && <PricingTab f={f} setF={setF} settings={settings} />}
+      {tab === 'basics' && (
+      <>
       <Field label={t('Name *')}>
         <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} autoFocus placeholder={t('z. B. Starter')} />
       </Field>
@@ -244,34 +263,26 @@ function PlanEditor({ plan, settings, onClose, onSaved }: { plan?: any; settings
         <Spinner />
       )}
 
-      <MoreFields id="saas-plan-limits" label={t('Snapshot, Limits und Mehrverbrauch')} values={[f.snapshot_id, Object.values(f.limits).some((x) => x !== '' && x != null), Object.values(f.overage).includes('bill'), f.markup_percent]}>
+      </>
+      )}
+      {tab === 'more' && (
+      <>
       <Field label={t('Snapshot für neue Konten')} hint={t('Startpaket (Websites, Formulare, Workflows …); leer = Standard aus den Einstellungen')}>
         <Select value={f.snapshot_id} onChange={(v) => setF({ ...f, snapshot_id: v })} options={(snaps.data ?? []).map((s) => [s.id, s.name] as [string, string])} placeholder={t('Standard')} />
       </Field>
-      <h4>{t('Limits')}</h4>
+      <h4>{t('Weitere Limits')}</h4>
       <p className="muted small" style={{ marginTop: 0 }}>
-        {t('Leer = unbegrenzt. Kontakte, Nutzer, Funnels und Kurse werden beim Anlegen geprüft; E-Mails, SMS und KI-Aufrufe zählen je Kalendermonat.')}
+        {t('Leer = unbegrenzt. Kontakte, Nutzer, Nachrichten, KI und Telefon stellst du unter „Nutzung & Preise“ ein.')}
       </p>
       <div className="grid3">
-        {LIMIT_LABELS.map(([k, label]) => (
+        {LIMIT_LABELS.filter(([k]) => OTHER_LIMITS.includes(k)).map(([k, label]) => (
           <Field key={k} label={t(label)}>
             <Input type="number" min={0} value={f.limits[k]} onChange={(v) => setF({ ...f, limits: { ...f.limits, [k]: v } })} placeholder={t('unbegrenzt')} />
           </Field>
         ))}
       </div>
-
-      <h4>{t('Mehrverbrauch (E-Mails, SMS, KI)')}</h4>
-      <div className="grid3">
-        {USAGE.map(([k, label]) => (
-          <Field key={k} label={t('{label} über dem Limit', { label: t(label) })} hint={f.overage[k] === 'bill' ? t('Kunde zahlt {v0} je Stück', { v0: resale(k) }) : undefined}>
-            <Select value={f.overage[k]} onChange={(v) => setF({ ...f, overage: { ...f.overage, [k]: v } })} options={[['block', t('sperren')], ['bill', t('weiterberechnen (Stripe)')]]} />
-          </Field>
-        ))}
-      </div>
-      <Field label={t('Aufschlag auf deine Kosten (%)')} hint={t('leer = Standard ({markup_percent} %). Deine Kosten je Stück stehen unter Einstellungen.', { markup_percent: String(settings.markup_percent) })}>
-        <Input type="number" min={0} value={f.markup_percent} onChange={(v) => setF({ ...f, markup_percent: v })} placeholder={String(settings.markup_percent)} />
-      </Field>
-      </MoreFields>
+      </>
+      )}
     </Modal>
   );
 }
@@ -280,6 +291,7 @@ function Plans({ settings }: { settings: any }) {
   const t = useT('agency');
   const plans = useLoad(() => api.get<any[]>('/api/saas/plans'), []);
   const [edit, setEdit] = useState<any>(null);
+  const [wizard, setWizard] = useState(false);
   if (!plans.data) return <Spinner />;
   return (
     <>
@@ -287,9 +299,14 @@ function Plans({ settings }: { settings: any }) {
         <p className="muted" style={{ margin: 0 }}>
           {t('Tarife bestimmen, welche Bereiche ein Kunden-Account sieht und wie viel er nutzen darf. Preise landen als Produkt + Preise in deinem Stripe-Konto.')}
         </p>
-        <button className="btn" onClick={() => setEdit({})}>
-          {t('+ Neuer Tarif')}
-        </button>
+        <span className="actions">
+          <button className="btn secondary" onClick={() => setWizard(true)}>
+            <Icon name="sparkles" size={14} /> {t('Geführt anlegen')}
+          </button>
+          <button className="btn" onClick={() => setEdit({})}>
+            {t('+ Neuer Tarif')}
+          </button>
+        </span>
       </div>
       {plans.data.length ? (
         <div className="saas-plans">
@@ -310,14 +327,21 @@ function Plans({ settings }: { settings: any }) {
                 {p.trial_days ? t('{trial_days} Tage Test', { trial_days: String(p.trial_days) }) : t('ohne Testphase')}
               </div>
               <ul className="saas-limits">
-                {LIMIT_LABELS.filter(([k]) => p.limits?.[k] !== undefined && p.limits?.[k] !== null).map(([k, label]) => (
+                {LIMIT_LABELS.filter(([k]) => p.limits?.[k] !== undefined && p.limits?.[k] !== null && !(Number(p.limits[k]) === 0 && p.overage?.[k] !== 'wallet')).map(([k, label]) => (
                   <li key={k}>
                     {Number(p.limits[k]).toLocaleString(intlLocale())} {t(label)}
-                    {USAGE.some(([u]) => u === k) && p.overage?.[k] === 'bill' ? (' ' + t('(+ Mehrverbrauch)')) : ''}
+                    {USAGE.some(([u]) => u === k) && p.overage?.[k] === 'bill' ? (' ' + t('(+ Mehrverbrauch)')) : USAGE.some(([u]) => u === k) && p.overage?.[k] === 'wallet' ? (' ' + t('(+ aus dem Guthaben)')) : ''}
                   </li>
                 ))}
                 <li>{p.features.length - 1} {t('Bereiche')}</li>
+                {p.pricing && <li>{t('Gewinnziel {goal} %, Minimum {floor} %', { goal: String(Math.round(p.pricing.goal * 100)), floor: String(Math.round(p.pricing.floor * 100)) })}</li>}
+                {p.wallet && <li>{t('Guthaben, {gift} Geschenk pro Monat', { gift: money(p.wallet.monthly_gift_cents, p.currency) })}</li>}
               </ul>
+              {p.below_floor?.length > 0 && (
+                <p className="small" style={{ color: 'var(--yellow-text, #92400e)', margin: '0 0 8px' }}>
+                  {t('{n} Preise unter deinem Mindestgewinn', { n: String(p.below_floor.length) })}
+                </p>
+              )}
               <div className="saas-plan-foot">
                 <span className="muted small">
                   {p.subscribers} {p.subscribers === 1 ? t('Account') : t('Accounts')} ·{' '}
@@ -353,7 +377,18 @@ function Plans({ settings }: { settings: any }) {
           ))}
         </div>
       ) : (
-        <Empty action={<button className="btn" onClick={() => setEdit({})}>{t('Ersten Tarif anlegen')}</button>}>{t('Noch keine Tarife.')}</Empty>
+        <Empty action={<button className="btn" onClick={() => setWizard(true)}>{t('Ersten Tarif geführt anlegen')}</button>}>{t('Noch keine Tarife. In drei Minuten steht dein erster: für wen, was drin ist, was er kostet.')}</Empty>
+      )}
+      {wizard && (
+        <PlanWizard
+          settings={settings}
+          onClose={() => setWizard(false)}
+          onCreated={(p, editNow) => {
+            setWizard(false);
+            void plans.reload();
+            if (editNow) setEdit(p);
+          }}
+        />
       )}
       {edit && (
         <PlanEditor
@@ -387,6 +422,7 @@ function AccountEditor({ row, plans, onClose, onSaved }: { row: any; plans: any[
     return r;
   };
   const plan = plans.find((p) => p.id === f.plan_id);
+  const [wallet, setWallet] = useState(row);
   const intervals: string[] = plan?.intervals ?? ['month'];
   const iv = intervals.includes(f.interval) ? f.interval : intervals[0];
   return (
@@ -397,9 +433,14 @@ function AccountEditor({ row, plans, onClose, onSaved }: { row: any; plans: any[
           {sub.cancel_at_period_end ? <Badge tone="yellow">{t('endet {date}', { date: d(sub.current_period_end) })}</Badge> : null}
         </p>
       )}
+      {sub && (
+        <div className="card wallet-card">
+          <WalletBox row={wallet} onChanged={async () => setWallet((await api.get<any>(`/api/saas/locations/${row.location_id}`)) ?? row)} />
+        </div>
+      )}
       <div className="grid2">
         <Field label={t('Tarif')}>
-          <Select value={f.plan_id} onChange={(v) => setF({ ...f, plan_id: v })} options={plans.map((p) => [p.id, p.name] as [string, string])} />
+          <Select value={f.plan_id} onChange={(v) => setF({ ...f, plan_id: v })} options={plans.map((p) => [p.id, p.public ? p.name : `${p.name} (${t('versteckt')})`] as [string, string])} />
         </Field>
         <Field label={t('Abrechnung')}>
           <Select value={iv} onChange={(v) => setF({ ...f, interval: v })} options={intervals.map((i) => [i, i === 'year' ? t('jährlich') : t('monatlich')] as [string, string])} />
@@ -506,8 +547,9 @@ function Accounts() {
               <th>{t('Verlängerung')}</th>
               <th>{t('E-Mails')}</th>
               <th>SMS</th>
-              <th>KI</th>
+              <th>{t('KI')}</th>
               <th>{t('MRR')}</th>
+              <th>{t('Guthaben')}</th>
               <th />
             </tr>
           </thead>
@@ -532,6 +574,18 @@ function Accounts() {
                     </td>
                   ))}
                   <td className="nowrap">{r.mrr_cents ? money(r.mrr_cents) : '–'}</td>
+                  <td className="nowrap small">
+                    {r.wallet ? (
+                      <>
+                        {money(Math.round(r.wallet.balance_micros / 10_000), r.currency)}
+                        <div>
+                          <Badge tone={paceText(t, r.wallet)[1]}>{paceText(t, r.wallet)[0]}</Badge>
+                        </div>
+                      </>
+                    ) : (
+                      <span className="muted">–</span>
+                    )}
+                  </td>
                   <td>
                     <button className="btn small secondary" disabled={!plans.data!.length} onClick={() => setEdit(r)}>
                       {t('Tarif')}
@@ -715,20 +769,22 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
             <Input type="number" min={0} max={60} value={f.grace_days} onChange={(v) => setF({ ...f, grace_days: v })} />
           </Field>
         </div>
-        <MoreFields id="saas-costs" label={t('Aufschlag und deine Kosten')}>
-        <div className="grid2">
-          <Field label={t('Standard-Aufschlag (%)')} hint={t('auf deine Kosten für Mehrverbrauch')}>
-            <Input type="number" min={0} value={f.markup_percent} onChange={(v) => setF({ ...f, markup_percent: v })} />
-          </Field>
-        </div>
+        <MoreFields id="saas-costs" label={t('Deine Kosten je Einheit')}>
+        <p className="muted small" style={{ marginTop: 0 }}>
+          {t('Was dich eine Einheit bei deinen Anbietern kostet, in Cent (Bruchteile erlaubt, z. B. 0.83). Daraus und aus dem Gewinnziel eines Tarifs entstehen die Preise für deine Kunden.')}
+        </p>
         <div className="grid3">
-          {USAGE.map(([k, label]) => (
-            <Field key={k} label={t('Deine Kosten je {v0} (Cent)', { v0: label === 'E-Mails' ? t('E-Mail') : label === 'KI-Aufrufe' ? t('KI-Aufruf') : 'SMS' })}>
-              <Input value={String(f.unit_cost?.[k] ?? '').replace('.', ',')} onChange={(v) => setF({ ...f, unit_cost: { ...f.unit_cost, [k]: v } })} inputMode="decimal" />
+          {SERVICES_UI.filter((x) => !['contacts', 'users'].includes(x.key)).map((x) => (
+            <Field key={x.key} label={t('{label}: deine Kosten (Cent)', { label: t(x.label) })}>
+              <Input value={String(f.unit_cost?.[x.key] ?? '')} onChange={(v) => setF({ ...f, unit_cost: { ...f.unit_cost, [x.key]: v } })} inputMode="decimal" />
             </Field>
           ))}
         </div>
-        <p className="muted small">{t('Mehrverbrauch eines Monats geht nach Monatsende als Rechnungsposten an die nächste Stripe-Rechnung des Kunden.')}</p>
+        <div className="grid2">
+          <Field label={t('Aufschlag für ältere Tarife ohne Gewinnziel (%)')}>
+            <Input type="number" min={0} value={f.markup_percent} onChange={(v) => setF({ ...f, markup_percent: v })} />
+          </Field>
+        </div>
         </MoreFields>
         <button
           className="btn"
@@ -744,7 +800,7 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
               activate_workflows: f.activate_workflows,
               grace_days: Number(f.grace_days),
               markup_percent: Number(f.markup_percent),
-              unit_cost: Object.fromEntries(USAGE.map(([k]) => [k, String(f.unit_cost?.[k] ?? 0).replace(',', '.')])),
+              unit_cost: Object.fromEntries(SERVICES_UI.filter((x) => !['contacts', 'users'].includes(x.key)).map((x) => [x.key, String(f.unit_cost?.[x.key] ?? 0).replace(',', '.')])),
             })
           }
         >

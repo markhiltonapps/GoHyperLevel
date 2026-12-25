@@ -4,13 +4,15 @@ import { requiredPermission, type Permission } from '../core/permissions.js';
 import { normalizeEmail, normalizePhone } from '../core/util.js';
 import { disabledAreas, featureMessage, isReadOnly, limitMessage, limitOf, monthKey, readOnlyMessage, type StockKey, type UsageKey } from '../services/saas.js';
 import { accountOf, stockCount } from './saas.js';
+import { chargeUsage } from './saas-wallet.js';
 
 /**
  * Enforces a sub-account's SaaS plan without touching the feature modules:
  * - one guard (runs after login on every route): areas the plan leaves out → 403, paused or
  *   ended accounts are read-only, creating contacts/funnels/courses/users stops at the limit;
  * - `app.services.usageGate(locationId, 'email'|'sms'|'ai')`, called by the send and AI code
- *   right before the paid call: counts the month's usage and refuses above a "block" limit.
+ *   right before the paid call: counts the month's usage and refuses above a "block" limit; above a
+ *   "wallet" limit it pays the unit from the prepaid balance and refuses when that is empty.
  * Agency admins (and agency keys) are never held back by areas or a pause; limits apply to all.
  */
 
@@ -104,9 +106,15 @@ export const saasGateModule: Module = {
       if (acc) {
         if (isReadOnly(acc.sub.status)) return readOnlyMessage(acc.sub.status);
         const limit = limitOf(acc.plan, metric);
-        if (limit !== null && acc.plan.overage?.[metric] !== 'bill') {
+        const after = acc.plan.overage?.[metric];
+        if (limit !== null && after !== 'bill') {
           const used = Number(db.get<{ count: number }>('SELECT count FROM saas_usage WHERE location_id = ? AND month = ? AND metric = ?', locationId, month, metric)?.count ?? 0);
-          if (used >= limit) return limitMessage(metric, limit, acc.plan.name);
+          if (used >= limit) {
+            // Above the allowance: paid from the prepaid balance (modules/saas-wallet.ts), or stopped.
+            if (after !== 'wallet') return limitMessage(metric, limit, acc.plan.name);
+            const refused = chargeUsage(app, locationId, acc.plan, metric);
+            if (refused) return refused;
+          }
         }
       }
       db.run(

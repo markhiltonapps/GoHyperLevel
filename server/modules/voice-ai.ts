@@ -163,6 +163,12 @@ export const voiceAiModule: Module = {
       }
       const lastHour = db.get<{ n: number }>('SELECT COUNT(*) n FROM voice_ai_sessions WHERE location_id = ? AND started_at > ?', loc.id, new Date(Date.now() - 3600_000).toISOString())!.n;
       if (lastHour >= HOURLY_CALL_CAP) return undefined;
+      // SaaS plan: AI call minutes used up and nothing left to pay for more (modules/saas-wallet.ts).
+      const planStop: string | undefined = app.services.callGate?.(loc.id, 'ai_minutes');
+      if (planStop) {
+        console.warn(`[voice-ai] ${loc.id}: nimmt nicht ab – ${planStop}`);
+        return undefined;
+      }
       const t = now();
       const contact = call.contact_id ? getContact(app, loc.id, call.contact_id) : undefined;
       // Outbound calls (modules/voice-outbound.ts) bring their own opening line.

@@ -197,7 +197,7 @@ describe('SaaS mode', () => {
     expect((await t.api.put('/api/saas/settings', { secret_key: 'sk_test_51WrongAgencyKey000aaaa' })).data.error).toContain('401');
     const r = await t.api.put('/api/saas/settings', { secret_key: KEY, webhook_secret: WHSEC, grace_days: 5, signup_enabled: true, signup_title: 'Starte mit Paul', unit_cost: { emails: 10 }, markup_percent: 50 });
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ connected: true, webhook_set: true, key_hint: 'sk_test_…wxyz', account: { name: 'Agentur Paul' }, grace_days: 5, unit_cost: { emails: 10, sms: 8 } });
+    expect(r.data).toMatchObject({ connected: true, webhook_set: true, key_hint: 'sk_test_…wxyz', account: { name: 'Agentur Paul' }, grace_days: 5, unit_cost: { emails: 10, sms: 0.83 } });
     expect(JSON.stringify(r.data)).not.toContain(KEY);
     expect(JSON.stringify((await t.api.get('/api/saas/settings')).data)).not.toContain(WHSEC);
     // Members can't see agency settings.

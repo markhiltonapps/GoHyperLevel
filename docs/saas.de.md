@@ -59,8 +59,58 @@ Alles hängt an **einem Guard** (`server/modules/saas-gate.ts`), der nach der An
 
 - **Bereiche:** Jede API-Route gehört zu einem Bereich (`server/core/permissions.ts`, dieselbe Zuordnung wie bei den Rechten für Kunden-Logins). Ist der Bereich nicht im Tarif, antwortet die API mit **403** („„Kurse & Mitgliederbereich“ ist in deinem Tarif „Starter“ nicht enthalten …“), und das Menü blendet ihn aus. Einfache Nachschlage-Listen (z. B. Formular- oder Kalenderliste für andere Bildschirme) bleiben lesbar. *Einstellungen* ist immer an, damit „Abo & Rechnung“ erreichbar bleibt.
 - **Limits beim Anlegen:** Kontakte (`POST /api/contacts`, CSV-Import), Funnels & Websites (neu und kopiert), Kurse und Nutzer (Kunden-Logins mit Zugriff auf den Sub-Account; Admins zählen nicht). Am Limit: **403** „Limit erreicht: Dein Tarif „Starter“ enthält 1.000 Kontakte. Für mehr bitte auf einen größeren Tarif wechseln (Einstellungen → Abo & Rechnung).“ Einen vorhandenen Kontakt (gleiche E-Mail/Telefon) zu speichern geht immer. Kontakte aus öffentlichen Formularen, Buchungen oder Käufen werden nie verworfen.
-- **Verbrauch pro Monat:** E-Mails, SMS und KI-Aufrufe werden je Kalendermonat (UTC) gezählt – direkt vor dem Versand bzw. Claude-Aufruf, auch aus Workflows und Kampagnen (Haken `app.services.usageGate`). Tarif-Einstellung je Art: **sperren** (darüber hinaus wird die Nachricht als „fehlgeschlagen“ mit Hinweis gespeichert bzw. der KI-Aufruf abgelehnt) oder **weiterberechnen**.
+- **Verbrauch pro Monat:** E-Mails, SMS und KI-Aufrufe werden je Kalendermonat (UTC) gezählt – direkt vor dem Versand bzw. Claude-Aufruf, auch aus Workflows und Kampagnen (Haken `app.services.usageGate`). Tarif-Einstellung je Art: **sperren** (darüber hinaus wird die Nachricht als „fehlgeschlagen“ mit Hinweis gespeichert bzw. der KI-Aufruf abgelehnt) oder **weiterberechnen** (ältere Tarife) oder **aus dem Guthaben** (je Einheit aus dem Guthaben bezahlt – siehe oben). KI-Anrufminuten und andere Anrufminuten werden aus dem Anrufprotokoll gezählt.
 - **Agentur ausgenommen:** Agentur-Admins und Agentur-Schlüssel sehen alle Bereiche und können auch in pausierten Konten Daten ändern (um zu helfen; Versand und KI bleiben dort aus). Limits gelten für alle. Kunden-Logins und Sub-Account-API-Schlüssel unterliegen allen Regeln.
+
+## Tarif bauen: Schritt für Schritt, Gewinnziel und Preise
+
+**Wo:** Agentur → SaaS → Tarife. Am Handy: untere Leiste → Mehr → Agentur → SaaS → Tarife.
+
+**Schritt für Schritt (dein erster Tarif in drei Minuten).** Ohne Tarife klickst du **Ersten Tarif geführt anlegen**, später **Geführt anlegen** neben „+ Neuer Tarif“.
+
+1. **Für wen?** Selbstständige & Coaches, lokale Betriebe, Teams & Firmen oder etwas anderes – dazu der Name, den deine Kunden sehen.
+2. **Was ist drin?** Wähle ein Rezept: **Basis** (Kontakte, Postfach, Websites, Termine, Bewertungen), **Wachstum** (dazu Kampagnen, Automationen, Rechnungen, Social Media, Service) oder **Mit KI** (dazu ein KI-Telefonagent und mehr KI). Jede Karte zeigt, was dich ein typischer Monat kostet (dein Kunde nutzt die Hälfte jedes Kontingents; Kosten aus den Einstellungen).
+3. **Was kostet es?** Der Preis ist schon für dein Gewinnziel von 80 % vorgeschlagen – mit − / + ändern oder selbst eintippen. Jahrespreis (2 Monate geschenkt) und kostenlose Testphase wählen. Der Gewinnbalken zeigt deinen Gewinn in einem typischen Monat gegen dein Minimum von 65 % und dein Ziel von 80 %.
+4. **Fertig.** Der Tarif ist gespeichert, aber noch niemandem zugewiesen. **Feinschliff im Editor** oder **Fertig**.
+
+**Nutzung & Preise (der Tarif-Editor).** Öffne einen Tarif (**Bearbeiten**) – er startet auf dem Reiter **Nutzung & Preise**. *Grundlagen* enthält Name, Preise, Testphase und Bereiche; *Weitere Limits* Snapshot, Funnels, Kurse und Agenten.
+
+- **Dein Gewinnziel:** „Behalte 65 / 70 / 75 / 80 % von dem, was Kunden zahlen“ und „Warne mich, wenn etwas unter 50 / 60 / 65 % Gewinn fällt“. Jeder Preis je Einheit wird daraus berechnet: Preis = deine Kosten ÷ (1 − Ziel). Beispiel: Eine KI-Anrufminute kostet dich 0,09 $; bei 80 % zahlt der Kunde 0,45 $ und du behältst 0,36 $.
+- **Jedes Werkzeug** (KI-Anrufminuten, KI-Assistent & Texte, SMS, E-Mails, Anrufminuten, Telefonnummern, Kontakte, Nutzer) ist **Aus**, **Begrenzt** oder **Unbegrenzt**. Begrenzt: Kontingent pro Monat eintippen und was danach passiert – **Danach aus dem Guthaben** (jede weitere Einheit zahlt der Kunde aus seinem Guthaben) oder **Danach pausieren bis nächsten Monat**.
+- Jedes bezahlte Werkzeug zeigt **Kostet dich → Kunde zahlt → Du behältst $ (%)**. Mit **Eigenen Preis festlegen** tippst du jeden Preis ein; **Gewinnziel nutzen** geht zurück zum berechneten Preis.
+- **Unter deinem Minimum:** Ein Preis unter dem Minimum bekommt eine gelbe Warnung mit **Auf $X anheben**; der Kasten oben listet alle mit **Auf meinen Mindestgewinn anheben**. Die Tarifkarte zeigt „N Preise unter deinem Mindestgewinn“.
+- **Probier es an einem Kunden aus:** Drei Beispielkunden (Zahnarztpraxis mit KI-Empfang, Coach allein, volles Friseurstudio) zeigen, was der Kunde zahlt, was es dich kostet und deinen Gewinn in Prozent.
+- **Deine Kosten je Einheit:** Agentur → SaaS → Einstellungen → *Deine Kosten je Einheit* (in Cent, Bruchteile erlaubt, z. B. 0.83 für eine SMS, 115 für eine Telefonnummer). Die Preise entstehen aus diesen Kosten und dem Ziel des Tarifs.
+
+Suchwörter: Tarif-Baukasten, Preise, Gewinn, Marge, Aufschlag, Preis pro SMS, KI-Minuten verkaufen, geführt anlegen, Rezept.
+
+## Guthaben: aufladen, monatliches Geschenk, automatisch aufladen
+
+Das Guthaben ist in **Geld** (deine Währung), nicht in Credits – das verstehen Kunden am einfachsten. Es zahlt alles, was über die Monatskontingente des Tarifs hinausgeht.
+
+**Für einen Tarif einschalten:** Tarif-Editor → Nutzung & Preise → **Guthaben** → „Kunden zahlen Nutzung über dem Kontingent aus einem Guthaben“. Dann:
+
+- **Geschenktes Guthaben pro Monat** – kommt bei jeder monatlichen Verlängerung dazu (nicht bei offener Zahlung), damit ein voller Monat den Kunden nicht ausbremst.
+- **Aufladebeträge zur Auswahl** (10, 25, 50, 100, 250). Aufladen ist reines Guthaben; dein Gewinn steckt im Preis je Einheit.
+- **Automatisch aufladen** – Kunden dürfen ihre Karte selbst nachladen lassen, wenn das Guthaben knapp wird.
+
+**Was dein Kunde sieht** – Sub-Account → Einstellungen → **Abo & Rechnung** (Handy: untere Leiste → Mehr → Einstellungen → Abo & Rechnung):
+
+1. **Dein Guthaben** mit „Bei deinem Tempo reicht es etwa N Tage“ (aus dem Verbrauch der letzten 14 Tage).
+2. **Aufladen:** Betrag wählen → *Weiter zur Zahlung* → auf der sicheren Stripe-Seite per Karte zahlen → zurück in der App ist das Guthaben sofort aktualisiert.
+3. **Automatisch aufladen:** „Automatisch aufladen: 50 $, sobald mein Guthaben unter 10 $ fällt“ ankreuzen. Die Karte der ersten Aufladung wird dafür gemerkt; höchstens einmal pro Stunde. Ein Fehlschlag wird mit Grund angezeigt.
+4. **In diesem Monat enthalten:** eine Kachel je Werkzeug mit „120 von 500“, Balken und klarem Hinweis – „Reicht gut für diesen Monat“, „Bei diesem Tempo aufgebraucht um den 18.12. Danach 0,0415 $ pro Stück aus deinem Guthaben“, „Aufgebraucht. Ab … gibt es wieder neue“ oder „Als Upgrade verfügbar“ für ausgeschaltete Werkzeuge.
+5. **Telefonnummern** (enthalten oder Preis pro Monat), **Letzte Buchungen** (Aufladungen, Geschenke, Nutzung über dem Kontingent je Tag) und **Rechnungen**.
+
+Ist das Guthaben leer, stoppen SMS, E-Mails und KI über dem Kontingent mit einer klaren Meldung („Dein Guthaben ist aufgebraucht …“), und der KI-Telefonagent nimmt keine neuen Anrufe mehr an. Anrufminuten werden alle 5 Minuten aus dem Anrufprotokoll gezählt (jede angefangene Minute); schon gesprochene Minuten können das Guthaben leicht unter null bringen.
+
+**Für dich (Agentur):** Agentur → SaaS → Kunden-Abos zeigt eine Spalte **Guthaben** mit dem Tempo („Reicht etwa 12 Tage“, „Guthaben leer“). **Tarif** in einer Zeile öffnet den Guthaben-Kasten mit **Guthaben schenken** (+ 10 / + 25 / + 50 – kostenlos für den Kunden). Aufladungen gehen auf dein Stripe-Konto (Produkt „Guthaben“) und brauchen den Agentur-Stripe-Schlüssel und Webhook aus „Einrichten in Stripe“.
+
+Noch nicht: E-Mails bei knappem Guthaben, Abrechnung von KI-Bildern/-Videos und WhatsApp sowie monatliche Kartenbelastung für zusätzliche Telefonnummern (der Preis wird angezeigt; die Abbuchung kommt mit der Weiterberechnung der Telefonnummern).
+
+Assistent-Werkzeuge: `ghl_saas_balances` und `ghl_saas_gift_balance` (Agentur), `ghl_my_billing` (im Sub-Account: „Wie viel Guthaben habe ich noch?“). API: `GET /api/saas/account/billing`, `POST /api/saas/account/wallet/topup`, `POST /api/saas/account/wallet/confirm`, `PUT /api/saas/account/wallet/auto`, `POST /api/saas/locations/:id/wallet/gift` (Agentur). Module `server/services/saas-pricing.ts`, `server/modules/saas-wallet.ts`.
+
+Suchwörter: Guthaben, Prepaid, Credits, Wallet, aufladen, nachladen, Verbrauch, wie lange reicht mein Guthaben, Kontingent, Guthaben schenken.
 
 ## Zahlungsverzug, Pause, Kündigung
 

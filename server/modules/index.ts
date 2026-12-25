@@ -132,6 +132,7 @@ import { funnelAbModule } from './funnel-ab.js';
 import { buyOffersModule } from './buy-offers.js';
 import { saasModule } from './saas.js';
 import { saasGateModule } from './saas-gate.js';
+import { saasWalletModule } from './saas-wallet.js';
 import { saasSignupModule } from './saas-signup.js';
 import { cloudModule } from './cloud.js';
 import { publicUploadQuotaModule } from './public-upload-quota.js';
@@ -454,6 +455,7 @@ export const MODULES: Module[] = [
   funnelAbModule,
   buyOffersModule,
   saasModule,
+  saasWalletModule,
   saasGateModule,
   saasSignupModule,
   oauthConnectModule,

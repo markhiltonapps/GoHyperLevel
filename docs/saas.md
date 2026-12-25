@@ -59,8 +59,58 @@ Everything hangs on **one guard** (`server/modules/saas-gate.ts`) that runs on e
 
 - **Areas:** Every API route belongs to an area (`server/core/permissions.ts`, the same mapping as for the permissions of client logins). If the area is not in the plan, the API answers **403** (“‘Courses & member area’ is not included in your plan ‘Starter’ …”), and the menu hides it. Simple lookup lists (e.g. a form or calendar list for other screens) stay readable. *Settings* is always on, so that “Subscription & billing” stays reachable.
 - **Limits on creation:** contacts (`POST /api/contacts`, CSV import), funnels & websites (new and copied), courses and users (client logins with access to the sub-account; admins do not count). At the limit: **403** “Limit reached: Your plan ‘Starter’ includes 1,000 contacts. For more, please switch to a larger plan (Settings → Subscription & billing).” Saving an existing contact (same e-mail/phone) always works. Contacts from public forms, bookings or purchases are never discarded.
-- **Usage per month:** e-mails, SMS and AI calls are counted per calendar month (UTC) – right before sending or the Claude call, including from workflows and campaigns (hook `app.services.usageGate`). Plan setting per kind: **block** (beyond that, the message is saved as “failed” with a note, or the AI call is rejected) or **bill on**.
+- **Usage per month:** e-mails, SMS and AI calls are counted per calendar month (UTC) – right before sending or the Claude call, including from workflows and campaigns (hook `app.services.usageGate`). Plan setting per kind: **block** (beyond that, the message is saved as “failed” with a note, or the AI call is rejected) or **bill on** (older plans), or **from balance** (paid per unit from the prepaid balance – see below). AI call minutes and other call minutes are counted from the call log.
 - **Agency exempt:** agency admins and agency keys see all areas and can change data even in paused accounts (to help; sending and AI stay off there). Limits apply to everyone. Client logins and sub-account API keys are subject to all rules.
+
+## Building a plan: step-by-step setup, profit goal and prices
+
+**Where:** Agency → SaaS → Plans. On the phone: bottom bar → More → Agency → SaaS → Plans.
+
+**Step by step (your first plan in three minutes).** With no plans yet, click **Create your first plan step by step**; later, **Guided setup** next to “+ New plan”.
+
+1. **Who for?** Freelancers & coaches, local businesses, teams & companies, or something else – and the plan name your customers will see.
+2. **What's in it?** Pick a recipe: **Essentials** (contacts, inbox, websites, appointments, reviews), **Growth** (plus campaigns, automations, invoices, social media, help desk) or **AI-powered** (plus an AI phone agent and more AI). Each card shows what a typical month costs you (your customer uses half of every allowance; costs come from Settings).
+3. **What does it cost?** The price is already suggested for your 80 % profit goal – change it with − / + or type your own. Choose a yearly price (2 months free) and a free trial. The profit bar shows your profit in a typical month against your 65 % minimum and your 80 % goal.
+4. **Done.** The plan is saved but nobody has it yet. Click **Fine-tune in the editor** or **Done**.
+
+**Usage & pricing (the plan editor).** Open a plan (**Edit**) – it opens on the **Usage & pricing** tab. *Basics* holds name, prices, trial and areas; *Other limits* holds the snapshot, funnels, courses and agents.
+
+- **Your profit goal:** “Keep 65 / 70 / 75 / 80 % of what customers pay” and “Warn me when anything drops below 50 / 60 / 65 % profit”. Every price per unit is worked out from the goal: price = your cost ÷ (1 − goal). Example: an AI call minute costs you $0.09; at 80 % the customer pays $0.45 and you keep $0.36.
+- **Every tool** (AI call minutes, AI assistant & writing, texts, emails, call minutes, phone numbers, contacts, users) is **Off**, **Limited** or **Unlimited**. Limited: type the allowance per month and what happens after it – **Then from balance** (the customer pays each extra unit from their prepaid balance) or **Then pause until next month**.
+- Each paid tool shows **Costs you → Client pays → You keep $ (%)**. **Set my own price** lets you type any price; **Use my profit goal** goes back to the worked-out price.
+- **Below your minimum:** a price under your minimum gets a yellow warning with **Raise to $X**; the box at the top lists all of them with **Raise them to my minimum**. The plan card shows “N prices below your minimum profit”.
+- **Try it on a client:** three sample customers (dental office with AI front desk, solo coach, busy hair salon) show what the customer pays, what it costs you and your profit in percent.
+- **Your cost per unit:** Agency → SaaS → Settings → *Your cost per unit* (in cents, fractions allowed, e.g. 0.83 for a text, 115 for a phone number). Prices come from these costs and the plan's goal.
+
+Search words: plan builder, pricing, profit, margin, markup, price per text, sell AI minutes, guided setup, recipe.
+
+## Prepaid balance: top-ups, monthly gift, automatic top-up
+
+The balance is in **dollars** (your currency), not credits – the simplest thing for customers to understand. It pays for everything beyond the plan's monthly allowances.
+
+**Turn it on for a plan:** plan editor → Usage & pricing → **Balance** → “Clients pay for use beyond the allowance from a prepaid balance”. Then set:
+
+- **Free balance each month** – added at every monthly renewal (not while a payment is open), so a busy month doesn't slow the customer down.
+- **Top-up amounts to choose from** ($10, $25, $50, $100, $250). A top-up is plain balance; your profit is in the price per unit.
+- **Automatic top-up** – customers may let their card top up by itself when the balance runs low.
+
+**What your customer sees** – sub-account → Settings → **Subscription & billing** (phone: bottom bar → More → Settings → Subscription & billing):
+
+1. **Your balance** with “At your pace it lasts about N days” (from the last 14 days of use).
+2. **Top up:** pick an amount → *Continue to payment* → pay by card on Stripe's secure page → back in the app, the balance is updated right away.
+3. **Automatic top-up:** tick “Top up automatically: $50 when my balance drops below $10”. The card from the first top-up is saved for it; at most one automatic top-up per hour. A failed try is shown with the reason.
+4. **Included this month:** one tile per tool with “120 of 500”, a bar, and a plain note – “Plenty for this month”, “At this pace used up around Dec 18. After that $0.0415 each from your balance”, “Used up. New ones arrive on …”, or “Available as an upgrade” for tools that are off.
+5. **Phone numbers** (included or price per month), **Recent activity** (top-ups, gifts, use beyond the allowance per day) and **Invoices**.
+
+When the balance is empty, texts, emails and AI beyond the allowance stop with a clear message (“Your prepaid balance is used up …”), and the AI phone agent stops answering new calls. Call minutes are counted every 5 minutes from the call log (every started minute); minutes already spoken can push the balance slightly below zero.
+
+**For you (agency):** Agency → SaaS → Customer subscriptions shows a **Balance** column with the pace (“Lasts about 12 days”, “Balance empty”). **Plan** on a row opens the balance box with **Gift balance** (+ $10 / + $25 / + $50 – free for the customer). Top-ups are paid into your Stripe account (product “Prepaid balance”) and need the agency Stripe key and webhook from “Setting up Stripe”.
+
+Not yet: low-balance emails, AI image/video and WhatsApp metering, and monthly card charges for extra phone numbers (the price is shown; charging comes with the phone-number pass-through).
+
+Assistant tools: `ghl_saas_balances` and `ghl_saas_gift_balance` (agency), `ghl_my_billing` (in the sub-account: “How much balance do I have left?”). API: `GET /api/saas/account/billing`, `POST /api/saas/account/wallet/topup`, `POST /api/saas/account/wallet/confirm`, `PUT /api/saas/account/wallet/auto`, `POST /api/saas/locations/:id/wallet/gift` (agency). Modules `server/services/saas-pricing.ts`, `server/modules/saas-wallet.ts`.
+
+Search words: prepaid balance, credits, wallet, top up, recharge, add funds, burn rate, how long will my balance last, usage, allowance, gift credit.
 
 ## Late payment, pause, cancellation
 

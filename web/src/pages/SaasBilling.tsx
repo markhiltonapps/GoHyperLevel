@@ -3,6 +3,7 @@ import { Icon } from '../icons';
 import { useSession } from '../session';
 import { Badge, Link, Spinner, act, confirmDialog, useLoad } from '../ui';
 import { intlLocale, useT } from '../i18n';
+import { BillingUsage } from './SaasPricing';
 
 /**
  * SaaS mode, sub-account side: the plan state the shell needs (hidden areas, billing banner)
@@ -99,6 +100,9 @@ const METERS: [key: string, label: string, monthly: boolean][] = [
   ['sms', 'SMS diesen Monat', true],
   ['ai', 'KI-Aufrufe diesen Monat', true],
 ];
+
+/** Shown in their own card; contacts, users, messages, AI and phone are in "In diesem Monat enthalten" (SaasPricing.tsx). */
+const OTHER = ['funnels', 'courses', 'agents'];
 
 function Meter({ label, used, limit, billed }: { label: string; used: number; limit: number | null | undefined; billed: boolean }) {
   const t = useT('agency');
@@ -198,14 +202,18 @@ export function SubscriptionSettings() {
         {a.portal && <p className="muted small">{t('Im Stripe-Kundenportal änderst du Zahlungsmethode und Rechnungsadresse und lädst alle Rechnungen herunter.')}</p>}
       </div>
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>{t('Verbrauch & Limits')}</h3>
-        <div className="saas-meters">
-          {METERS.filter(([k]) => (k === 'funnels' || k === 'courses' ? a.plan!.features.includes(k) : true)).map(([k, l, monthly]) => (
-            <Meter key={k} label={t(l)} used={(monthly ? a.usage?.[k] : a.counts?.[k]) ?? 0} limit={a.plan!.limits[k]} billed={a.plan!.overage[k] === 'bill'} />
-          ))}
+      <BillingUsage />
+
+      {METERS.some(([k]) => OTHER.includes(k) && a.plan!.limits[k] !== null && a.plan!.limits[k] !== undefined) && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>{t('Weitere Limits')}</h3>
+          <div className="saas-meters">
+            {METERS.filter(([k]) => OTHER.includes(k) && a.plan!.limits[k] !== null && a.plan!.limits[k] !== undefined && (k === 'funnels' || k === 'courses' ? a.plan!.features.includes(k) : true)).map(([k, l, monthly]) => (
+              <Meter key={k} label={t(l)} used={(monthly ? a.usage?.[k] : a.counts?.[k]) ?? 0} limit={a.plan!.limits[k]} billed={a.plan!.overage[k] === 'bill'} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {!!a.disabled_areas?.length && (
         <div className="card">
@@ -213,7 +221,7 @@ export function SubscriptionSettings() {
           <div className="saas-locked-list">
             {a.disabled_areas.map((x) => (
               <span key={x.key}>
-                <Icon name="lock" size={14} /> {x.label}
+                <Icon name="lock" size={14} /> {t(x.label)}
               </span>
             ))}
           </div>

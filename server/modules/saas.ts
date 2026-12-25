@@ -38,6 +38,7 @@ import { getBranding } from './agency.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 import type { Tool } from './mcp.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { SERVICES, SERVICE_KEYS, belowFloor, serviceOf } from '../services/saas-pricing.js';
 
 /**
  * SaaS mode: the agency sells sub-accounts to its own customers (like GHL's SaaS Configurator).
@@ -64,8 +65,8 @@ export interface SaasSettings {
   signup_title: string;
   signup_text: string;
   terms_url: string;
-  /** What one unit costs the agency, in cents (fractions allowed). */
-  unit_cost: Record<UsageKey, number>;
+  /** What one unit costs the agency, in cents (fractions allowed), by service key (see services/saas-pricing.ts). */
+  unit_cost: Record<string, number>;
   markup_percent: number;
 }
 
@@ -85,7 +86,7 @@ const DEFAULTS: SaasSettings = {
   signup_title: '',
   signup_text: '',
   terms_url: '',
-  unit_cost: { emails: 0.1, sms: 8, ai: 3 },
+  unit_cost: Object.fromEntries(SERVICES.map((x) => [x.key, x.defaultCost])),
   markup_percent: 30,
 };
 
@@ -117,7 +118,7 @@ export async function saasStripe<T = any>(app: App, method: 'GET' | 'POST' | 'DE
 
 export function planById(app: App, planId: string | null | undefined): Plan | undefined {
   if (!planId) return undefined;
-  return parseJson(app.db.get<Plan>('SELECT * FROM saas_plans WHERE id = ?', planId), ['features', 'limits', 'overage', 'stripe_synced']);
+  return parseJson(app.db.get<Plan>('SELECT * FROM saas_plans WHERE id = ?', planId), ['features', 'limits', 'overage', 'stripe_synced', 'pricing', 'prices', 'wallet']);
 }
 export const subscriptionOf = (app: App, locationId: string) => app.db.get<Subscription>('SELECT * FROM saas_subscriptions WHERE location_id = ?', locationId);
 
@@ -140,6 +141,7 @@ export function stockCount(app: App, locationId: string, k: StockKey): number {
     funnels: 'SELECT COUNT(*) AS n FROM funnels WHERE location_id = ?',
     courses: 'SELECT COUNT(*) AS n FROM courses WHERE location_id = ?',
     agents: 'SELECT COUNT(*) AS n FROM chat_agents WHERE location_id = ?',
+    numbers: `SELECT COUNT(*) AS n FROM phone_numbers WHERE location_id = ? AND status = 'active'`,
   };
   try {
     return Number(app.db.get<{ n: number }>(sql[k], locationId)?.n ?? 0);
@@ -148,7 +150,7 @@ export function stockCount(app: App, locationId: string, k: StockKey): number {
   }
 }
 export function usageOf(app: App, locationId: string, month = monthKey()): Record<UsageKey, number> {
-  const out = { emails: 0, sms: 0, ai: 0 } as Record<UsageKey, number>;
+  const out = Object.fromEntries(USAGE_KEYS.map((k) => [k, 0])) as Record<UsageKey, number>;
   for (const r of app.db.all('SELECT metric, count FROM saas_usage WHERE location_id = ? AND month = ?', locationId, month)) if (r.metric in out) out[r.metric as UsageKey] = Number(r.count);
   return out;
 }
@@ -236,9 +238,9 @@ export function bannerFor(sub: Subscription, plan: Plan): { tone: 'info' | 'warn
   return null;
 }
 
-const planOut = (p: Plan) => {
+const planOut = (p: Plan, costs?: Record<string, number>) => {
   const { stripe_synced: _s, ...rest } = p as Plan & { stripe_synced?: unknown };
-  return { ...rest, intervals: intervalsOf(p), free: isFree(p) };
+  return { ...rest, prices: p.prices ?? {}, intervals: intervalsOf(p), free: isFree(p), below_floor: costs ? belowFloor(p, costs) : [] };
 };
 
 const TOOLS: Tool[] = [
@@ -313,6 +315,15 @@ export const saasModule: Module = {
       CREATE TABLE saas_stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, received_at TEXT NOT NULL);
       `,
     ],
+    [
+      // Profit goal and minimum, own prices per tool and the prepaid balance rules (services/saas-pricing.ts).
+      '002-pricing',
+      `
+      ALTER TABLE saas_plans ADD COLUMN pricing TEXT;
+      ALTER TABLE saas_plans ADD COLUMN prices TEXT NOT NULL DEFAULT '{}';
+      ALTER TABLE saas_plans ADD COLUMN wallet TEXT;
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -382,10 +393,10 @@ export const saasModule: Module = {
         s.terms_url = u;
       }
       if (b.unit_cost && typeof b.unit_cost === 'object') {
-        for (const k of USAGE_KEYS) {
+        for (const k of SERVICE_KEYS) {
           if (b.unit_cost[k] === undefined) continue;
           const v = Number(String(b.unit_cost[k]).replace(',', '.'));
-          if (!Number.isFinite(v) || v < 0 || v > 10000) throw bad(`Kosten je ${LIMITS[k]}: 0 bis 10.000 Cent`);
+          if (!Number.isFinite(v) || v < 0 || v > 10000) throw bad(`Kosten je ${serviceOf(k)!.unit}: 0 bis 10.000 Cent`);
           s.unit_cost[k] = v;
         }
       }
@@ -464,7 +475,7 @@ export const saasModule: Module = {
     app.services.saasPriceId = priceIdFor;
 
     const withCounts = (p: Plan) => ({
-      ...planOut(p),
+      ...planOut(p, settings().unit_cost),
       subscribers: Number(db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM saas_subscriptions WHERE plan_id = ? AND status != 'canceled'`, p.id)?.n ?? 0),
     });
     const allPlans = () => db.all<{ id: string }>('SELECT id FROM saas_plans ORDER BY sort, price_month_cents, name').map((r) => planById(app, r.id)!);
@@ -522,6 +533,11 @@ export const saasModule: Module = {
         mrr_cents: acc && PAYING.includes(acc.sub.status) ? monthlyValue(acc.plan, acc.sub.interval) : 0,
         usage: usageOf(app, l.id),
         limits: acc?.plan.limits ?? {},
+        // Prepaid balance (modules/saas-wallet.ts): only on plans that have one.
+        wallet: acc?.plan.wallet ? app.services.saasWalletSummary?.(l.id) : null,
+        currency: acc?.plan.currency ?? null,
+        monthly_cents: acc ? monthlyValue(acc.plan, acc.sub.interval) : 0,
+        card: !!acc?.sub.stripe_customer,
       };
     };
     router.get('/api/saas/locations', 'admin', () => db.all('SELECT id, name FROM locations ORDER BY name').map(accountRow));
@@ -681,6 +697,8 @@ export const saasModule: Module = {
 
     // --- webhook (agency Stripe) --------------------------------------------------------
     async function onCheckout(session: any) {
+      // A top-up of the prepaid balance (modules/saas-wallet.ts).
+      if (session?.mode === 'payment' && session.metadata?.saas_wallet_location) return (await app.services.saasWalletCheckout?.(session)) ?? { handled: 'ignored' };
       if (session?.mode !== 'subscription') return { handled: 'ignored' };
       const md = session.metadata ?? {};
       if (md.saas_signup_id) return (await app.services.saasCompleteSignup?.(session)) ?? { handled: 'ignored' };
@@ -759,6 +777,8 @@ export const saasModule: Module = {
         case 'invoice.paid':
         case 'invoice.payment_succeeded':
           return onInvoice(o, true);
+        case 'payment_intent.succeeded':
+          return app.services.saasWalletPayment?.(o) ?? { handled: 'ignored' };
         default:
           return { handled: 'ignored' };
       }
