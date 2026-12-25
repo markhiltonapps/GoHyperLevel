@@ -2,12 +2,14 @@
 
 # SaaS mode: selling sub-accounts to your own customers
 
-Like GoHighLevel's SaaS Configurator: you create **plans** (price, trial, areas, limits), customers book them themselves through a **sign-up page** in your white label and pay by **Stripe subscription** into your own Stripe account. After payment, a sub-account is created automatically from a snapshot, the customer gets their login and lands directly in their account. All under **Agency → SaaS**.
+Like GoHighLevel's SaaS Configurator: you create **plans** (price, trial, areas, limits), customers book them themselves through a **sign-up page** in your white label and pay by **Stripe subscription** into your own Stripe account. After payment, a sub-account is created automatically from a snapshot, the customer gets their login and lands directly in their account. All under **Agency → Clients & templates → SaaS**.
 
 - **Overview:** MRR/ARR, active subscriptions, trials, open payments (of which paused), churn of the last 30 days, subscriptions and MRR per plan, upcoming renewals, latest events.
-- **Plans:** name, description, monthly and yearly price, trial, snapshot, visible on the sign-up page (or hidden, only via the link `/signup?plan=<id>`), areas, limits, overage. `/signup` never shows or sells the plans of the hosted cloud (`cloud-solo`, `cloud-team`, `cloud-agency`, `cloud-agency-client` – [cloud.md](cloud.md)), not even by link: `/signup?plan=cloud-…` leads to `/cloud` in cloud mode, and a `POST` with it answers “Please choose a plan.”.
+- **Plans:** name, description, monthly and yearly price, trial, snapshot, visible on the sign-up page (or hidden, only via the link `/signup?plan=<id>`), areas, usage limits, prices and prepaid balance ([see below](#building-a-plan-step-by-step-setup-profit-goal-and-prices)). `/signup` never shows or sells the plans of the hosted cloud (`cloud-solo`, `cloud-team`, `cloud-agency`, `cloud-agency-client` – [cloud.md](cloud.md)), not even by link: `/signup?plan=cloud-…` leads to `/cloud` in cloud mode, and a `POST` with it answers “Please choose a plan.”.
 - **Customer subscriptions:** all sub-accounts with a plan, status, renewal and usage in the month; assign or change a plan (with or without Stripe), create a payment link, cancel. Below that, the sign-ups from the sign-up page (with “Resend invitation”).
-- **Settings:** agency Stripe, sign-up page, grace period, costs and markup for overage.
+- **Settings:** agency Stripe, sign-up page, grace period, your cost per unit (texts, emails, AI, call minutes, phone numbers).
+
+**Where to find it:** left menu → **Agency** → the **Clients & templates** button in the row of groups → tab **SaaS** (direct address `/app/agency/saas`). Its tabs: Overview, Plans, Customer subscriptions, Settings. On the phone: bottom bar → More → Agency → Clients & templates → SaaS.
 
 In the sub-account, under **Settings → Subscription & billing**, the customer sees their plan, status, next renewal, usage and limits, and gets to the **Stripe customer portal** with one click (payment method, billing address, invoices, cancellation). Areas outside their plan are hidden in the menu.
 
@@ -15,14 +17,14 @@ In the sub-account, under **Settings → Subscription & billing**, the customer 
 
 This is **your agency Stripe account** – separate from the Stripe that a sub-account connects under *Settings → Stripe* for its own invoices and buy links.
 
-1. **Secret key:** Stripe dashboard → *Developers* → *API keys* → secret key (`sk_live_…`, `sk_test_…` to try things out). Enter it in the app under **Agency → SaaS → Settings** – the app checks it right away.
+1. **Secret key:** Stripe dashboard → *Developers* → *API keys* → secret key (`sk_live_…`, `sk_test_…` to try things out). Enter it in the app under **Agency → Clients & templates → SaaS → Settings** – the app checks it right away.
 2. **Webhook:** Stripe dashboard → *Developers* → *Webhooks* → “Add endpoint”
    - URL: `https://<your-domain>/hooks/stripe-agency` (shown in the settings, ready to copy)
    - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed` (optionally `checkout.session.async_payment_succeeded`, `customer.subscription.paused`, `customer.subscription.resumed`)
    - Enter the **signing secret** (`whsec_…`) in the settings.
 3. **Customer portal:** Stripe dashboard → *Settings* → *Billing* → *Customer portal*, save once (this is where you decide whether customers may cancel, switch plans or download invoices). Without this step, Stripe rejects portal links.
 4. **Dunning:** Stripe dashboard → *Settings* → *Billing* → *Subscriptions and emails*: turn on automatic payment retries (Smart Retries) and e-mails for failed payments. The app reacts to the result (see below).
-5. **Create plans:** Agency → SaaS → Plans. When you save, the app creates in Stripe one **product** per plan and one **price** per interval (`metadata.saas_plan_id`). If an amount changes, a new price is created and the old one is archived – running subscriptions keep their price until you change the plan for them. With ↻ you sync a plan again.
+5. **Create plans:** Agency → Clients & templates → SaaS → Plans. When you save, the app creates in Stripe one **product** per plan and one **price** per interval (`metadata.saas_plan_id`). If an amount changes, a new price is created and the old one is archived – running subscriptions keep their price until you change the plan for them. With ↻ you sync a plan again.
 6. **Turn on the sign-up page:** Settings → “Sign-up page active”, heading/text, optionally a terms link (the customer then has to tick it), default snapshot and which sub-account the invitation e-mails go through (its SMTP from *Settings → E-mail & SMS*).
 
 The key and the signing secret are stored encrypted and never sent to the browser (only `sk_test_…abcd` as a hint).
@@ -44,7 +46,7 @@ Protection: required fields are checked, already used e-mail addresses are rejec
 
 ## Putting existing sub-accounts on a plan
 
-Agency → SaaS → Customer subscriptions → **Plan**:
+Agency → Clients & templates → SaaS → Customer subscriptions → **Plan**:
 
 - **Assign without Stripe:** plan, interval and status (active, trial, payment open, paused, ended) by hand – e.g. for customers who pay by invoice. Limits and areas apply immediately.
 - **Stripe payment link:** creates a Checkout link for the chosen plan that you send to the customer. After payment, the sub-account runs through Stripe.
@@ -64,7 +66,7 @@ Everything hangs on **one guard** (`server/modules/saas-gate.ts`) that runs on e
 
 ## Building a plan: step-by-step setup, profit goal and prices
 
-**Where:** Agency → SaaS → Plans. On the phone: bottom bar → More → Agency → SaaS → Plans.
+**Where:** Agency → Clients & templates → SaaS → Plans. On the phone: bottom bar → More → Agency → Clients & templates → SaaS → Plans.
 
 **Step by step (your first plan in three minutes).** With no plans yet, click **Create your first plan step by step**; later, **Guided setup** next to “+ New plan”.
 
@@ -80,7 +82,7 @@ Everything hangs on **one guard** (`server/modules/saas-gate.ts`) that runs on e
 - Each paid tool shows **Costs you → Client pays → You keep $ (%)**. **Set my own price** lets you type any price; **Use my profit goal** goes back to the worked-out price.
 - **Below your minimum:** a price under your minimum gets a yellow warning with **Raise to $X**; the box at the top lists all of them with **Raise them to my minimum**. The plan card shows “N prices below your minimum profit”.
 - **Try it on a client:** three sample customers (dental office with AI front desk, solo coach, busy hair salon) show what the customer pays, what it costs you and your profit in percent.
-- **Your cost per unit:** Agency → SaaS → Settings → *Your cost per unit* (in cents, fractions allowed, e.g. 0.83 for a text, 115 for a phone number). Prices come from these costs and the plan's goal.
+- **Your cost per unit:** Agency → Clients & templates → SaaS → Settings → *Your cost per unit* (in cents, fractions allowed, e.g. 0.83 for a text, 115 for a phone number). Prices come from these costs and the plan's goal.
 
 Search words: plan builder, pricing, profit, margin, markup, price per text, sell AI minutes, guided setup, recipe.
 
@@ -104,7 +106,7 @@ The balance is in **dollars** (your currency), not credits – the simplest thin
 
 When the balance is empty, texts, emails and AI beyond the allowance stop with a clear message (“Your prepaid balance is used up …”), and the AI phone agent stops answering new calls. Call minutes are counted every 5 minutes from the call log (every started minute); minutes already spoken can push the balance slightly below zero.
 
-**For you (agency):** Agency → SaaS → Customer subscriptions shows a **Balance** column with the pace (“Lasts about 12 days”, “Balance empty”). **Plan** on a row opens the balance box with **Gift balance** (+ $10 / + $25 / + $50 – free for the customer). Top-ups are paid into your Stripe account (product “Prepaid balance”) and need the agency Stripe key and webhook from “Setting up Stripe”.
+**For you (agency):** Agency → Clients & templates → SaaS → Customer subscriptions shows a **Balance** column with the pace (“Lasts about 12 days”, “Balance empty”). **Plan** on a row opens the balance box with **Gift balance** (+ $10 / + $25 / + $50 – free for the customer). Top-ups are paid into your Stripe account (product “Prepaid balance”) and need the agency Stripe key and webhook from “Setting up Stripe”.
 
 Not yet: low-balance emails, AI image/video and WhatsApp metering, and monthly card charges for extra phone numbers (the price is shown; charging comes with the phone-number pass-through).
 
@@ -151,7 +153,7 @@ Every sub-account you run or sold sits in one list: **Agency → Sub-accounts** 
   - **Delete …** – deletes the sub-account with all its data (contacts, deals, messages, websites, appointments, files, settings). You type its name to confirm; it cannot be undone, so export first. The last remaining sub-account cannot be deleted. The deletion itself stays in the audit log with the sub-account's name.
 - **From inside a sub-account:** on its project page (*Projekt* in the menu) the **⋯** at the top right has the same actions: *Manage all sub-accounts*, *Export data*, *Activity log* and *Delete sub-account …*.
 
-To pause a customer instead of deleting them, put the sub-account on a plan with status *paused* (Agency → SaaS → Customer subscriptions): everything stays readable, changes are blocked. API (agency): `GET /api/agency/overview`, `GET /api/locations/:id/export`, `DELETE /api/locations/:id`, `GET /api/admin/audit?location_id=…`.
+To pause a customer instead of deleting them, put the sub-account on a plan with status *paused* (Agency → Clients & templates → SaaS → Customer subscriptions): everything stays readable, changes are blocked. API (agency): `GET /api/agency/overview`, `GET /api/locations/:id/export`, `DELETE /api/locations/:id`, `GET /api/admin/audit?location_id=…`.
 
 ## API
 

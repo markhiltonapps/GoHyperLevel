@@ -3,7 +3,7 @@
 <a id="service-tickets-slas-knowledge-base-surveys--health-score"></a>
 # Servicio: tickets, SLA, base de conocimiento, encuestas y health score
 
-La mesa de ayuda de NeatoOS, comparable a HubSpot Service Hub. El menú **Servicio** tiene *Tickets*, *Base de conocimiento* y *Encuestas*; los ajustes están en **Configuración → Servicio**. Permisos: área **Servicio** (los accesos de cliente necesitan la casilla “Servicio”); los ajustes del servicio pertenecen al área *Configuración* y los health scores a *Contactos*. En modo SaaS, el plan debe incluir el área “Servicio” (los planes existentes no la reciben automáticamente: márcala en Agencia → SaaS → Plan).
+La mesa de ayuda de NeatoOS, comparable a HubSpot Service Hub. El menú **Servicio** tiene *Tickets*, *Base de conocimiento* y *Encuestas*; los ajustes están en **Configuración → Servicio**. Permisos: área **Servicio** (los accesos de cliente necesitan la casilla “Servicio”); los ajustes del servicio pertenecen al área *Configuración* y los health scores a *Contactos*. En modo SaaS, el plan debe incluir el área “Servicio” (los planes existentes no la reciben automáticamente: márcala en Agencia → Clientes y plantillas → SaaS → Plan).
 
 No hacen falta credenciales: las respuestas salen por el método de envío que esté configurado (Configuración → Correo y SMS, canales para WhatsApp); el correo → ticket funciona mediante un reenvío a una URL de webhook.
 

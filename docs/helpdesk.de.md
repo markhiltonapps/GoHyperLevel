@@ -2,7 +2,7 @@
 
 # Service: Tickets, SLAs, Wissensdatenbank, Umfragen & Health-Score
 
-Der Helpdesk von NeatoOS – vergleichbar mit dem HubSpot Service Hub. Menü **Service** mit *Tickets*, *Wissensdatenbank* und *Umfragen*; Einstellungen unter **Einstellungen → Service**. Rechte: Bereich **Service** (Kunden-Logins brauchen den Haken „Service“); die Service-Einstellungen gehören zum Bereich *Einstellungen*, Health-Scores zu *Kontakte*. Im SaaS-Modus muss der Tarif den Bereich „Service“ enthalten (bestehende Tarife bekommen ihn nicht automatisch – unter Agentur → SaaS → Tarif anhaken).
+Der Helpdesk von NeatoOS – vergleichbar mit dem HubSpot Service Hub. Menü **Service** mit *Tickets*, *Wissensdatenbank* und *Umfragen*; Einstellungen unter **Einstellungen → Service**. Rechte: Bereich **Service** (Kunden-Logins brauchen den Haken „Service“); die Service-Einstellungen gehören zum Bereich *Einstellungen*, Health-Scores zu *Kontakte*. Im SaaS-Modus muss der Tarif den Bereich „Service“ enthalten (bestehende Tarife bekommen ihn nicht automatisch – unter Agentur → Kunden & Vorlagen → SaaS → Tarif anhaken).
 
 Keine Zugangsdaten nötig: Antworten laufen über den eingerichteten Versand (Einstellungen → E-Mail & SMS, Kanäle für WhatsApp), E-Mail → Ticket über eine Weiterleitung an eine Webhook-URL.
 

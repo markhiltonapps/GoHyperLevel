@@ -2,7 +2,7 @@
 
 # Service: tickets, SLAs, knowledge base, surveys & health score
 
-NeatoOS's helpdesk – comparable to HubSpot Service Hub. The **Service** menu has *Tickets*, *Knowledge base* and *Surveys*; settings are under **Settings → Service**. Permissions: area **Service** (client logins need the “Service” checkbox); the service settings belong to the *Settings* area, health scores to *Contacts*. In SaaS mode, the plan must include the “Service” area (existing plans do not get it automatically – tick it under Agency → SaaS → Plan).
+NeatoOS's helpdesk – comparable to HubSpot Service Hub. The **Service** menu has *Tickets*, *Knowledge base* and *Surveys*; settings are under **Settings → Service**. Permissions: area **Service** (client logins need the “Service” checkbox); the service settings belong to the *Settings* area, health scores to *Contacts*. In SaaS mode, the plan must include the “Service” area (existing plans do not get it automatically – tick it under Agency → Clients & templates → SaaS → Plan).
 
 No credentials needed: replies go out through the sending method that is set up (Settings → Email & SMS, channels for WhatsApp); e-mail → ticket works through a forward to a webhook URL.
 
