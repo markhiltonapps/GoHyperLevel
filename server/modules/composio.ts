@@ -83,6 +83,8 @@ export interface ComposioApi {
   setStatus(connectedAccountId: string, status: string, reason?: string): void;
   /** The auth config to sign in to an app with: an enabled one (Composio-managed first), else a new managed one. */
   authConfigFor(info: KeyInfo, toolkit: string, appName?: string): Promise<string>;
+  /** Sign-in link for an app (browser session only); `ret: 'social'` brings the person back to the Social Planner. */
+  startLink(ctx: Ctx, toolkit: string, ret?: 'social'): Promise<{ url: string; id: string }>;
 }
 
 /** Composio's account status → ours. */
@@ -351,7 +353,7 @@ export const composioModule: Module = {
       }
     };
 
-    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor };
+    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor, startLink };
     app.services.composio = api;
 
     // --- status & settings (sub-account) ------------------------------------------------------
@@ -463,10 +465,14 @@ export const composioModule: Module = {
     });
 
     // --- connect (hosted Connect Link) -----------------------------------------------------------
-    router.post('/api/composio/connections', 'location', async (ctx) => {
+    /**
+     * Starts signing in to an app: Composio's login link plus a pending row the callback completes. `ret` = where the
+     * browser lands afterwards (the Social Planner's "Connect channel" passes `social`, server/modules/social.ts).
+     */
+    async function startLink(ctx: Ctx, toolkitIn: string, ret?: 'social') {
       const sid = ctx.cookies[SESSION_COOKIE];
       if (!sid || ctx.via !== 'session') throw new HttpError(403, 'Apps verbinden geht nur angemeldet im Browser.');
-      const toolkit = str(ctx.body.toolkit, 'App', { required: true, max: 80 }).toLowerCase();
+      const toolkit = toolkitIn.toLowerCase();
       if (!TOOLKIT_RE.test(toolkit)) throw bad('Unbekannte App');
       const loc = ctx.locationId;
       const info = requireKey(loc);
@@ -475,7 +481,7 @@ export const composioModule: Module = {
       if (tk.no_auth) throw bad(`${tk.name} braucht keine Verbindung – die Aktionen gehen sofort.`);
       const authConfigId = await authConfigFor(info, toolkit, tk.name);
       const nonce = token(18);
-      const state = signLinkState(app.config.secret, { n: nonce, l: loc, u: ctx.user!.id, s: sha256(sid), e: Date.now() + LINK_TTL_MS });
+      const state = signLinkState(app.config.secret, { n: nonce, l: loc, u: ctx.user!.id, s: sha256(sid), e: Date.now() + LINK_TTL_MS, ...(ret ? { r: ret } : {}) });
       const link = await call(() => c.createLink({ authConfigId: authConfigId!, userId: userIdFor(loc), callbackUrl: `${app.baseUrl()}/composio/callback?state=${encodeURIComponent(state)}` }));
       db.run(`DELETE FROM composio_connections WHERE location_id = ? AND status = 'pending' AND created_at < ?`, loc, new Date(Date.now() - 24 * 3600_000).toISOString());
       const row = {
@@ -497,9 +503,10 @@ export const composioModule: Module = {
       db.insert('composio_connections', row);
       app.services.audit?.({ ctx, action: 'composio.connect', summary: `App verbinden: ${tk.name}`, locationId: loc, entityId: row.id });
       return { url: link.redirect_url, id: row.id };
-    });
+    }
+    router.post('/api/composio/connections', 'location', (ctx) => startLink(ctx, str(ctx.body.toolkit, 'App', { required: true, max: 80 }), ctx.body.return_to === 'social' ? 'social' : undefined));
 
-    const back = (params: Record<string, string>) => redirect(`/app/apps/composio?${new URLSearchParams(params)}`);
+    const backTo = (r: string | undefined, params: Record<string, string>) => redirect(`${r === 'social' ? '/app/social' : '/app/apps/composio'}?${new URLSearchParams(params)}`);
     router.get('/composio/callback', 'public', async (ctx) => {
       const sid = ctx.cookies[SESSION_COOKIE];
       const user = sid ? db.get(`SELECT u.id FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`, sha256(sid), now()) : undefined;
@@ -511,6 +518,7 @@ export const composioModule: Module = {
       } catch (e) {
         return html(messagePage('Verbinden fehlgeschlagen', (e as Error).message), 400);
       }
+      const back = (params: Record<string, string>) => backTo(st.r, params);
       const row = db.get('SELECT * FROM composio_connections WHERE nonce = ?', st.n);
       if (!row || row.location_id !== st.l || row.user_id !== user.id || row.status !== 'pending') return back({ composio: 'error', msg: 'Dieser Anmelde-Link ist abgelaufen oder wurde schon benutzt – bitte noch einmal verbinden.' });
       db.run('UPDATE composio_connections SET nonce = NULL, updated_at = ? WHERE id = ?', now(), row.id);

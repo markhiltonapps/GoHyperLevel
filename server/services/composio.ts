@@ -505,6 +505,8 @@ export interface LinkState {
   s: string;
   /** Expiry, ms since epoch. */
   e: number;
+  /** Where the browser goes back to: the Social Planner (`social`) or, by default, Apps → Composio. */
+  r?: 'social';
 }
 
 const b64 = (b: Buffer) => b.toString('base64url');

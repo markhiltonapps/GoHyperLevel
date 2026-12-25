@@ -2,7 +2,31 @@
 
 # Social Planner: Kunden-Freigabe und Evergreen-Kategorien
 
-Der Social Planner plant Posts für die Kanäle eines Sub-Accounts über eine selbst gehostete Postiz-Instanz (Einrichten unter *Agentur → Integrationen*, siehe [self-hosting.md](self-hosting.md) und [api.md](api.md)). Diese Seite beschreibt zwei Erweiterungen: die **Freigabe durch Kunden per Link** und **Evergreen-Kategorien**.
+Der Social Planner plant Posts für die Kanäle eines Sub-Accounts. Veröffentlicht wird auf zwei Wegen: **über Composio** (LinkedIn, Facebook-Seiten und Instagram, ohne eigenen Server – siehe [unten](#kanäle-über-composio)) oder über eine selbst gehostete **Postiz**-Instanz (Einrichten unter *Agentur → Integrationen*, siehe [self-hosting.md](self-hosting.md) und [api.md](api.md)). Beides geht nebeneinander. Außerdem beschreibt diese Seite die **Freigabe durch Kunden per Link** und **Evergreen-Kategorien**.
+
+## Kanäle über Composio
+
+Ein Social-Media-Konto (LinkedIn, eine Facebook-Seite oder Instagram) mit demselben Composio-Konto verbinden, das auch für E-Mail und Apps dient – ohne Postiz.
+
+**Wo:** linkes Menü → *Kunden gewinnen* → **Social Planner** → **Kanal verbinden**. Am Handy: untere Leiste → **Mehr** → **Social Planner** → **Kanal verbinden**.
+
+1. Einmalig: Die Agentur trägt unter **Apps → Composio** ihren Composio-Schlüssel ein (siehe [connectors.md](connectors.md#composio-setup)). Bis dahin zeigt der Planner „Composio einrichten“.
+2. *Social Planner* → **Kanal verbinden** → z. B. **Facebook-Seite (über Composio)** → **Weiter zur Anmeldung**.
+3. Bei der Plattform anmelden und den Zugriff erlauben. Danach geht es zurück in den Planner, eine Meldung bestätigt die Verbindung.
+4. Die neuen Kanäle stehen in der Liste, markiert mit „· Composio“: bei Facebook **alle Seiten, die du verwaltest**, bei LinkedIn dein **Profil** (und eine Unternehmensseite, wenn LinkedIn sie freigibt), bei Instagram das **Business- oder Creator-Konto**.
+5. **Neuer Post** → Text schreiben, Kanäle wählen, auf Wunsch Bilder, dann *Planen*, *Sofort veröffentlichen* oder *Als Entwurf speichern*.
+
+Gut zu wissen:
+
+- Diese Posts veröffentlicht NeatoOS selbst (jede Minute geprüft). Die Grenzen werden schon beim Speichern geprüft: LinkedIn 3.000 Zeichen und noch keine Bilder, Instagram braucht mindestens ein Bild (bis 4), Facebook bis 4 Bilder. Mehrteilige Posts (Threads) und Videos gehen nur über Postiz.
+- Ein fehlgeschlagener Post steht auf **Fehler**, mit dem Grund der Plattform. Öffnen und **Jetzt veröffentlichen** klicken schickt ihn noch einmal (z. B. nachdem die App unter *Apps → Composio* neu verbunden wurde). Ist die Plattform nur überlastet, wird bis zu dreimal automatisch wiederholt.
+- Geplante Posts lassen sich im Planner löschen. Schon veröffentlichte Posts löscht man auf der Plattform selbst; **Ansehen** führt dorthin.
+- Statistiken gibt es für Kanäle über Composio noch nicht.
+- Jeder Sub-Account verbindet seine eigenen Konten; ein Konto je Plattform und Sub-Account.
+
+Suchbegriffe: Facebook verbinden, Instagram verbinden, LinkedIn verbinden, Social-Media-Konto, Composio Social, auf Facebook-Seite posten, Instagram-Post planen.
+
+Für Entwickler: `server/modules/social-composio.ts` (Tabellen `social_composio_targets`, `social_composio_posts`; Kanal-IDs `cx:<Verbindung>:<Ziel>`; Veröffentlichen über `app.onTick`), Plattform-Aktionen in `server/services/social-composio.ts` (`SOCIAL_DRIVERS`). `modules/social.ts` führt beide Arten zusammen in `GET /api/social`, `GET /api/social/posts`, `POST /api/social/posts` (auch Workflow-Aktion und `app.services.socialPost`) und `DELETE /api/social/posts/:id`; neu: `POST /api/social/composio/connect/:toolkit` (→ `{url}`; die Anmeldung führt zurück nach `/app/social?composio=ok`) und `POST /api/social/posts/:id/publish`. Tests: `tests/social-composio.test.ts`.
 
 ## Freigabe durch Kunden (Magic-Link)
 

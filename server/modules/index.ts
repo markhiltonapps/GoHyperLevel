@@ -41,6 +41,7 @@ import { dateTriggersModule } from './date-triggers.js';
 import { twofactorModule } from './twofactor.js';
 import { contractsModule } from './contracts.js';
 import { socialModule } from './social.js';
+import { socialComposioModule } from './social-composio.js';
 import { securityModule } from './security.js';
 import { supabaseMirrorModule } from './supabase-mirror.js';
 import { invoiceLinksModule } from './invoice-links.js';
@@ -406,6 +407,7 @@ export const MODULES: Module[] = [
   twofactorModule,
   contractsModule,
   socialModule,
+  socialComposioModule,
   securityModule,
   projectsModule,
   agencyListsModule,

@@ -1,7 +1,7 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useSession } from '../session';
-import { act, Badge, confirmDialog, Empty, Field, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, confirmDialog, Empty, Field, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, toastError, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { GenImageButton } from './GenMediaKit';
 import { getLocale, intlLocale, useT } from '../i18n';
@@ -16,6 +16,8 @@ const ICONS: Record<string, string> = { x: '𝕏', linkedin: 'in', 'linkedin-pag
 const STATE: Record<string, [string, any]> = { QUEUE: ['geplant', 'blue'], PUBLISHED: ['veröffentlicht', 'green'], ERROR: ['Fehler', 'red'], DRAFT: ['Entwurf', 'gray'] };
 // German labels (message ids of the social catalog), shown through t()
 const CONNECT_LABELS: Record<string, string> = { x: 'X (Twitter)', linkedin: 'LinkedIn (Profil)', 'linkedin-page': 'LinkedIn-Seite', facebook: 'Facebook-Seite', instagram: 'Instagram (über Facebook)', 'instagram-standalone': 'Instagram', threads: 'Threads', youtube: 'YouTube', tiktok: 'TikTok', pinterest: 'Pinterest', gmb: 'Google Unternehmensprofil' };
+
+const VIA_COMPOSIO = ' · Composio'; // i18n-ignore (product name)
 
 export function ChannelAvatar({ c, size = 26 }: { c: any; size?: number }) {
   const [broken, setBroken] = useState(false);
@@ -57,6 +59,17 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
   const [compose, setCompose] = useState<null | { date?: Date }>(null);
   const [open, setOpen] = useState<any>(null);
   const [connect, setConnect] = useState(false);
+  // Back from signing in through Composio (?composio=ok|pending|error&app=…): say so once, load the new channel.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const st = q.get('composio');
+    if (!st) return;
+    if (st === 'ok') toast(t('Verbunden – der Kanal erscheint jetzt in der Liste'));
+    else if (st === 'pending') toast(t('Die Verbindung wird noch geprüft – gleich noch einmal laden'));
+    else toastError(q.get('msg') || t('Verbinden fehlgeschlagen'));
+    history.replaceState(null, '', location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!info.data) return <Spinner />;
   const s = info.data;
   const admin = session.user.role === 'admin';
@@ -64,8 +77,17 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
     return (
       <>
         <PageHead title="Social Planner" />
-        <Empty action={admin ? <button className="btn" onClick={() => navigate('agency/integrations')}>{t('Jetzt verbinden')}</button> : undefined}>
-          {admin ? t('Verbinde zuerst deine Postiz-Instanz unter Agentur → Integrationen.') : t('Der Social Planner ist noch nicht eingerichtet – deine Agentur schaltet ihn frei.')} {admin && <SignupLink id="postiz" />}
+        <Empty
+          action={
+            admin ? (
+              <>
+                <button className="btn" onClick={() => navigate('apps/composio')}>{t('Composio einrichten')}</button>{' '}
+                <button className="btn secondary" onClick={() => navigate('agency/integrations')}>{t('Postiz verbinden')}</button>
+              </>
+            ) : undefined
+          }
+        >
+          {admin ? t('Zwei Wege: Trag unter Apps → Composio deinen Composio-Schlüssel ein (LinkedIn, Facebook-Seiten und Instagram ohne eigenen Server) – oder verbinde eine Postiz-Instanz unter Agentur → Integrationen.') : t('Der Social Planner ist noch nicht eingerichtet – deine Agentur schaltet ihn frei.')} {admin && <SignupLink id="postiz" />}
         </Empty>
       </>
     );
@@ -85,6 +107,7 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
           {t('+ Neuer Post')}
         </button>
       </PageHead>
+      {s.error && <p className="muted small">{t('Postiz antwortet gerade nicht – die Kanäle über Composio funktionieren trotzdem.')}</p>}
       {!s.channels.length ? (
         <Empty action={<button className="btn" onClick={() => setConnect(true)}>{t('Kanal verbinden')}</button>}>{t('Noch keine Kanäle für diesen Sub-Account.')}</Empty>
       ) : (
@@ -92,7 +115,7 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
           <div className="social-channels" data-tour="social-channels">
             {s.channels.map((c: any) => (
               <span key={c.id} className="social-chip">
-                <ChannelAvatar c={c} /> {c.name} <span className="muted small">{c.label}</span>
+                <ChannelAvatar c={c} /> {c.name} <span className="muted small">{t(c.label)}{c.via === 'composio' ? VIA_COMPOSIO : ''}</span>
               </span>
             ))}
           </div>
@@ -133,7 +156,7 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
           }}
         />
       )}
-      {connect && <ConnectModal connectable={s.connectable} onClose={() => (setConnect(false), info.reload())} />}
+      {connect && <ConnectModal connectable={s.connectable} composio={s.composio?.connectable ?? []} onClose={() => (setConnect(false), info.reload())} />}
     </>
   );
 }
@@ -254,6 +277,18 @@ function PostModal({ post, onClose, onDeleted }: { post: any; onClose: () => voi
               {t('Ansehen')}
             </a>
           )}
+          {post.via === 'composio' && (post.state === 'ERROR' || post.state === 'DRAFT') && (
+            <button
+              className="btn"
+              onClick={async () => {
+                if (!(await confirmDialog(t('Jetzt auf {channels} veröffentlichen?', { channels: post.integration?.name ?? '' })))) return;
+                const r = await act(() => api.post(`/api/social/posts/${post.id}/publish`), t('Wird veröffentlicht'));
+                if (r) onDeleted();
+              }}
+            >
+              {t('Jetzt veröffentlichen')}
+            </button>
+          )}
           {post.state !== 'PUBLISHED' && (
             <button
               className="btn danger"
@@ -272,6 +307,7 @@ function PostModal({ post, onClose, onDeleted }: { post: any; onClose: () => voi
       <p>
         <Badge tone={STATE[post.state]?.[1]}>{STATE[post.state] ? t(STATE[post.state][0]) : post.state}</Badge>
       </p>
+      {post.error && post.state !== 'PUBLISHED' && <p style={{ color: 'var(--red)' }}>{post.error}</p>}
       <p style={{ whiteSpace: 'pre-wrap' }}>{post.content}</p>
     </Modal>
   );
@@ -332,7 +368,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
             const ok = c.supported && !c.disabled;
             const on = sel.includes(c.id);
             return (
-              <button key={c.id} type="button" disabled={!ok} className={`social-chip pick${on ? ' on' : ''}`} onClick={() => setSel(on ? sel.filter((x) => x !== c.id) : [...sel, c.id])} title={ok ? c.label : t('Diese Plattform bitte direkt in Postiz planen')}>
+              <button key={c.id} type="button" disabled={!ok} className={`social-chip pick${on ? ' on' : ''}`} onClick={() => setSel(on ? sel.filter((x) => x !== c.id) : [...sel, c.id])} title={ok ? t(c.label) : t('Diese Plattform bitte direkt in Postiz planen')}>
                 <ChannelAvatar c={c} /> {c.name}
                 {!ok && <span className="muted small"> {t('(nur in Postiz)')}</span>}
               </button>
@@ -359,7 +395,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
       </Field>
       <div className="grid2">
         <Field label={t('Wann')}>
-          <Select value={mode} onChange={(v) => setMode(v as any)} options={[['schedule', t('Planen')], ['now', t('Sofort veröffentlichen')], ['draft', t('Als Entwurf (in Postiz freigeben)')]]} />
+          <Select value={mode} onChange={(v) => setMode(v as any)} options={[['schedule', t('Planen')], ['now', t('Sofort veröffentlichen')], ['draft', chosen.some((c) => c.via !== 'composio') ? t('Als Entwurf (in Postiz freigeben)') : t('Als Entwurf speichern')]]} />
         </Field>
         {mode === 'schedule' && (
           <Field label={t('Zeitpunkt')}>
@@ -401,9 +437,15 @@ function SocialStats({ channels }: { channels: any[] }) {
   );
 }
 
-function ConnectModal({ connectable, onClose }: { connectable: string[]; onClose: () => void }) {
+function ConnectModal({ connectable, composio, onClose }: { connectable: string[]; composio: { toolkit: string; label: string }[]; onClose: () => void }) {
   const t = useT('social');
-  const [p, setP] = useState(connectable[0]);
+  // Composio first when it is set up: no own server needed; `cx:<toolkit>` tells the two kinds apart.
+  const options: [string, string][] = [
+    ...composio.map((c): [string, string] => [`cx:${c.toolkit}`, t('{platform} (über Composio)', { platform: t(c.label) })]),
+    ...connectable.map((c): [string, string] => [c, `${CONNECT_LABELS[c] ? t(CONNECT_LABELS[c]) : c}${composio.length ? ' (Postiz)' : ''}`]),
+  ];
+  const [p, setP] = useState(options[0]?.[0] ?? '');
+  const viaComposio = p.startsWith('cx:');
   return (
     <Modal
       title={t('Kanal verbinden')}
@@ -411,7 +453,14 @@ function ConnectModal({ connectable, onClose }: { connectable: string[]; onClose
       footer={
         <button
           className="btn"
+          disabled={!p}
           onClick={async () => {
+            if (viaComposio) {
+              // Composio brings the browser back to the planner after the sign-in.
+              const r = await act(() => api.post<{ url: string }>(`/api/social/composio/connect/${p.slice(3)}`));
+              if (r?.url) location.href = r.url;
+              return;
+            }
             const r = await act(() => api.post(`/api/social/connect/${p}`));
             if (r?.url) {
               window.open(r.url, '_blank', 'noopener');
@@ -423,8 +472,8 @@ function ConnectModal({ connectable, onClose }: { connectable: string[]; onClose
         </button>
       }
     >
-      <Field label={t('Plattform')} hint={t('Du meldest dich direkt bei der Plattform an. Der neue Kanal gehört danach automatisch zu diesem Sub-Account.')}>
-        <Select value={p} onChange={setP} options={connectable.map((c) => [c, CONNECT_LABELS[c] ? t(CONNECT_LABELS[c]) : c])} />
+      <Field label={t('Plattform')} hint={viaComposio ? t('Du meldest dich bei der Plattform an und kommst danach hierher zurück. Bei Facebook erscheinen alle Seiten, die du verwaltest; Instagram braucht ein Business- oder Creator-Konto.') : t('Du meldest dich direkt bei der Plattform an. Der neue Kanal gehört danach automatisch zu diesem Sub-Account.')}>
+        <Select value={p} onChange={setP} options={options} />
       </Field>
     </Modal>
   );

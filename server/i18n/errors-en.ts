@@ -5098,6 +5098,23 @@ export const ERRORS_EN: Record<string, string> = {
   "Keine E-Mail oder Telefonnummer im Ereignis – Feldzuordnung prüfen": "No e-mail or phone number in the event – check the field mapping",
   "Ereignis gehört zu einem anderen Sub-Account": "The event belongs to another sub-account",
   "Auslöser pausiert": "Trigger paused",
+  // Social Planner through Composio (server/modules/social-composio.ts)
+  "Diese Plattform wird über Composio nicht mehr unterstützt": "This platform is no longer supported through Composio",
+  "Die App ist nicht mehr verbunden – unter Apps → Composio neu verbinden": "The app is no longer connected; reconnect it under Apps → Composio",
+  "Unklar, ob der Post veröffentlicht wurde – bitte auf der Plattform nachsehen": "Not clear whether the post went out; please check on the platform",
+  "{v0}: die App ist nicht mehr verbunden – unter Apps → Composio neu verbinden": "{v0}: the app is no longer connected; reconnect it under Apps → Composio",
+  "{v0}: mehrteilige Posts gehen hier nicht – bitte als einzelnen Post": "{v0}: multi-part posts are not possible here; please post it as one",
+  "{v0}: höchstens {v1} Bilder": "{v0}: at most {v1} images",
+  "{v0}: Bilder gehen hier noch nicht – bitte ohne Bild posten": "{v0}: images are not possible here yet; please post without an image",
+  "Dieser Post ist schon geplant oder veröffentlicht": "This post is already scheduled or published",
+  "LinkedIn hat kein Profil geliefert": "LinkedIn did not return a profile",
+  "Instagram hat kein Konto geliefert": "Instagram did not return an account",
+  "Instagram hat das Bild nicht angenommen": "Instagram did not accept the image",
+  "Videos gehen über Composio noch nicht – bitte einen Postiz-Kanal wählen": "Videos are not possible through Composio yet; please choose a Postiz channel",
+  "Composio ist für diesen Sub-Account nicht eingerichtet (Apps → Composio)": "Composio is not set up for this sub-account (Apps → Composio)",
+  "Facebook-Seite": "Facebook page",
+  "LinkedIn-Seite": "LinkedIn page",
+  "LinkedIn (Profil)": "LinkedIn (profile)",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

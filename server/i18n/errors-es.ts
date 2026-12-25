@@ -5058,6 +5058,23 @@ export const ERRORS_ES: Record<string, string> = {
   "Keine E-Mail oder Telefonnummer im Ereignis – Feldzuordnung prüfen": "No hay correo ni teléfono en el evento; revisa la asignación de campos",
   "Ereignis gehört zu einem anderen Sub-Account": "El evento pertenece a otra subcuenta",
   "Auslöser pausiert": "Disparador en pausa",
+  // Social Planner through Composio (server/modules/social-composio.ts)
+  "Diese Plattform wird über Composio nicht mehr unterstützt": "Esta plataforma ya no es compatible a través de Composio",
+  "Die App ist nicht mehr verbunden – unter Apps → Composio neu verbinden": "La app ya no está conectada; vuelve a conectarla en Apps → Composio",
+  "Unklar, ob der Post veröffentlicht wurde – bitte auf der Plattform nachsehen": "No está claro si la publicación salió; compruébalo en la plataforma",
+  "{v0}: die App ist nicht mehr verbunden – unter Apps → Composio neu verbinden": "{v0}: la app ya no está conectada; vuelve a conectarla en Apps → Composio",
+  "{v0}: mehrteilige Posts gehen hier nicht – bitte als einzelnen Post": "{v0}: aquí no se pueden hacer publicaciones en varias partes; publícalo como una sola",
+  "{v0}: höchstens {v1} Bilder": "{v0}: como máximo {v1} imágenes",
+  "{v0}: Bilder gehen hier noch nicht – bitte ohne Bild posten": "{v0}: aquí todavía no se pueden añadir imágenes; publica sin imagen",
+  "Dieser Post ist schon geplant oder veröffentlicht": "Esta publicación ya está programada o publicada",
+  "LinkedIn hat kein Profil geliefert": "LinkedIn no devolvió ningún perfil",
+  "Instagram hat kein Konto geliefert": "Instagram no devolvió ninguna cuenta",
+  "Instagram hat das Bild nicht angenommen": "Instagram no aceptó la imagen",
+  "Videos gehen über Composio noch nicht – bitte einen Postiz-Kanal wählen": "Los vídeos aún no son posibles a través de Composio; elige un canal de Postiz",
+  "Composio ist für diesen Sub-Account nicht eingerichtet (Apps → Composio)": "Composio no está configurado para esta subcuenta (Apps → Composio)",
+  "Facebook-Seite": "Página de Facebook",
+  "LinkedIn-Seite": "Página de LinkedIn",
+  "LinkedIn (Profil)": "LinkedIn (perfil)",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

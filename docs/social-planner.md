@@ -2,7 +2,31 @@
 
 # Social Planner: client approval and evergreen categories
 
-The Social Planner schedules posts for the channels of a sub-account through a self-hosted Postiz instance (set it up under *Agency → Integrations*, see [self-hosting.md](self-hosting.md) and [api.md](api.md)). This page describes two extensions: **client approval by link** and **evergreen categories**.
+The Social Planner schedules posts for the channels of a sub-account. There are two ways to publish: **through Composio** (LinkedIn, Facebook pages and Instagram, no server of your own – see [below](#channels-through-composio)) or through a self-hosted **Postiz** instance (set it up under *Agency → Integrations*, see [self-hosting.md](self-hosting.md) and [api.md](api.md)). Both can be used side by side. This page also describes **client approval by link** and **evergreen categories**.
+
+## Channels through Composio
+
+Connect a social media account (LinkedIn, a Facebook page or Instagram) with the same Composio account you use for email and apps – no Postiz needed.
+
+**Where:** left menu → *Get customers* → **Social Planner** → **Connect channel**. On the phone: bottom bar → **More** → **Social Planner** → **Connect channel**.
+
+1. Once: the agency adds its Composio key under **Apps → Composio** (see [connectors.md](connectors.md#composio-setup)). Until then the planner shows “Set up Composio”.
+2. *Social Planner* → **Connect channel** → pick e.g. **Facebook page (through Composio)** → **Continue to sign-in**.
+3. Sign in at the platform and allow access. You come back to the planner, and a message says the channel is connected.
+4. The new channels appear in the list, marked “· Composio”: for Facebook **every page you manage**, for LinkedIn your **profile** (and a company page if LinkedIn allows it), for Instagram the **Business or Creator account**.
+5. **New post** → write the text, pick the channels, add images if you like, choose *Schedule*, *Publish now* or *Save as draft*.
+
+What to know:
+
+- NeatoOS publishes these posts itself (checked every minute). The limits are checked before saving: LinkedIn 3,000 characters and no images yet, Instagram needs at least one image (up to 4), Facebook up to 4 images. Multi-part posts (threads) and videos go through Postiz only.
+- A post that fails shows **Error** with the platform's reason. Open it and click **Publish now** to send it again (for example after reconnecting the app under *Apps → Composio*). A busy platform is retried automatically up to three times.
+- A scheduled post can be deleted in the planner. An already published post must be deleted on the platform itself; **View** opens it there.
+- Statistics are not available yet for channels through Composio.
+- Each sub-account connects its own accounts; one account per platform and sub-account.
+
+Search words: connect Facebook, connect Instagram, connect LinkedIn, social media account, Composio social, post to Facebook page, schedule Instagram post.
+
+For developers: `server/modules/social-composio.ts` (tables `social_composio_targets`, `social_composio_posts`; channel ids `cx:<connection>:<target>`; publisher via `app.onTick`), platform actions in `server/services/social-composio.ts` (`SOCIAL_DRIVERS`). `modules/social.ts` merges both kinds in `GET /api/social`, `GET /api/social/posts`, `POST /api/social/posts` (also the workflow action and `app.services.socialPost`) and `DELETE /api/social/posts/:id`; new: `POST /api/social/composio/connect/:toolkit` (→ `{url}`; the sign-in returns to `/app/social?composio=ok`) and `POST /api/social/posts/:id/publish`. Tests: `tests/social-composio.test.ts`.
 
 ## Client approval (magic link)
 

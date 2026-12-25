@@ -3,11 +3,20 @@ import { HttpError, bad, notFound, str } from '../core/http.js';
 import { render } from '../core/template.js';
 import { id, now } from '../core/util.js';
 import { postiz, postizBase, type PostizConfig } from '../services/postiz.js';
+import { errorText } from '../i18n/errors-en.js';
+import { errorTextEs } from '../i18n/errors-es.js';
+import { installContentLang } from '../i18n/content-lang.js';
+import type { SocialComposioApi } from './social-composio.js';
+import type { ComposioApi } from './composio.js';
 
 /**
  * Social planner: plan and publish posts on the clients' social channels. The posting itself (OAuth
  * tokens, platform APIs, scheduler) is done by a self-hosted Postiz; this module talks to its public
  * API, keeps which channel belongs to which sub-account, and adds a workflow action.
+ *
+ * Second way in: social accounts connected through Composio (server/modules/social-composio.ts) – channel
+ * ids `cx:…`. Those work without Postiz; NeatoOS keeps and publishes their posts itself. Both kinds show
+ * side by side (docs/social-planner.md#composio).
  */
 
 /** Platforms the simple composer can post to, with the settings Postiz needs for them. */
@@ -100,6 +109,19 @@ export const socialModule: Module = {
       return c;
     };
 
+    const sc = () => app.services.socialComposio as SocialComposioApi | undefined;
+    /** Composio channels of the sub-account (none without a Composio key); an app that does not answer drops out, not the page. */
+    const cxChannels = async (loc: string, fresh = false) => {
+      const c = sc();
+      if (!c?.available(loc)) return [];
+      try {
+        return await c.channels(loc, fresh);
+      } catch (e) {
+        console.warn('[social] composio channels:', (e as Error).message);
+        return [];
+      }
+    };
+
     /** All Postiz channels; hands newly connected ones to the sub-account that started the connection. */
     const allChannels = async (fresh = false): Promise<any[]> => {
       const cfg = cfgOrFail();
@@ -140,15 +162,20 @@ export const socialModule: Module = {
      * YouTube title. `thread`: follow-up parts posted as replies (an X thread).
      */
     const createPost = async (locationId: string, input: { integrationIds: string[]; content: string; type: string; date?: string; uploadIds?: string[]; userId?: string; source?: string; mediaUrls?: string[]; video?: boolean; title?: string; thread?: string[] }) => {
-      const cfg = cfgOrFail();
       const type = ['now', 'schedule', 'draft'].includes(input.type) ? input.type : 'schedule';
       const content = String(input.content ?? '').trim();
       if (!content) throw bad('Text fehlt');
-      const mine = await channelsOf(locationId);
-      const ids = [...new Set((input.integrationIds ?? []).map(String))];
-      if (!ids.length) throw bad('Mindestens einen Kanal wählen');
+      const all = [...new Set((input.integrationIds ?? []).map(String))];
+      if (!all.length) throw bad('Mindestens einen Kanal wählen');
+      // Composio channels (cx:…) are stored and published here; the rest goes to Postiz as before.
+      const cx = sc();
+      const cxIds = cx ? all.filter((i) => cx.isChannel(i)) : [];
+      const ids = all.filter((i) => !cxIds.includes(i));
       const video = !!input.video && !!input.mediaUrls?.length;
+      if (video && cxIds.length) throw bad('Videos gehen über Composio noch nicht – bitte einen Postiz-Kanal wählen');
       const thread = (input.thread ?? []).map((t) => String(t ?? '').trim()).filter(Boolean).slice(0, 24);
+      const cfg = ids.length ? cfgOrFail() : null;
+      const mine = ids.length ? await channelsOf(locationId) : [];
       const chosen = ids.map((cid) => {
         const c = mine.find((m) => m.id === cid);
         if (!c) throw bad('Kanal gehört nicht zu diesem Sub-Account');
@@ -177,28 +204,35 @@ export const socialModule: Module = {
       });
       if (input.mediaUrls?.length) uploads.push(...input.mediaUrls.slice(0, 4));
       for (const c of chosen) if (PROVIDERS[c.identifier]?.needsImage && !uploads.length) throw bad(`${c.label} braucht ein Bild`);
-      const title = String(input.title ?? '').trim().slice(0, 100) || content.slice(0, 100);
-      const media: { id: string; path: string }[] = [];
-      for (const url of uploads) {
-        const m = await postiz<any>(cfg, 'POST', '/upload-from-url', { url });
-        media.push({ id: m.id, path: m.path });
+      // Composio channels: everything is checked before Postiz posts anything; stored once Postiz took its part.
+      const cxInput = { channelIds: cxIds, content, thread, images: uploads, type: type as 'now' | 'schedule' | 'draft', date, groupId: id(), source: input.source ?? 'manuell', userId: input.userId ?? null };
+      if (cxIds.length) cx!.check(locationId, cxInput);
+      let res: any[] = [];
+      if (cfg && chosen.length) {
+        const title = String(input.title ?? '').trim().slice(0, 100) || content.slice(0, 100);
+        const media: { id: string; path: string }[] = [];
+        for (const url of uploads) {
+          const m = await postiz<any>(cfg, 'POST', '/upload-from-url', { url });
+          media.push({ id: m.id, path: m.path });
+        }
+        res = await postiz<any[]>(cfg, 'POST', '/posts', {
+          type,
+          date,
+          shortLink: false,
+          tags: [],
+          posts: chosen.map((c) => ({
+            integration: { id: c.id },
+            value: [{ content, image: media }, ...thread.map((t) => ({ content: t, image: [] }))],
+            settings: { __type: c.identifier, ...(PROVIDERS[c.identifier]?.settings ?? { ...VIDEO_PROVIDERS[c.identifier]?.settings, title }) },
+          })),
+        });
       }
-      const res = await postiz<any[]>(cfg, 'POST', '/posts', {
-        type,
-        date,
-        shortLink: false,
-        tags: [],
-        posts: chosen.map((c) => ({
-          integration: { id: c.id },
-          value: [{ content, image: media }, ...thread.map((t) => ({ content: t, image: [] }))],
-          settings: { __type: c.identifier, ...(PROVIDERS[c.identifier]?.settings ?? { ...VIDEO_PROVIDERS[c.identifier]?.settings, title }) },
-        })),
-      });
+      if (cxIds.length) cx!.create(locationId, cxInput);
       const row = {
         id: id(),
         location_id: locationId,
         postiz_ids: (Array.isArray(res) ? res : []).map((p) => p.postId).filter(Boolean),
-        integration_ids: chosen.map((c) => c.id),
+        integration_ids: [...chosen.map((c) => c.id), ...cxIds],
         content: thread.length ? [content, ...thread].join('\n\n') : content,
         type,
         publish_at: date,
@@ -274,12 +308,28 @@ export const socialModule: Module = {
     // --- the planner of one sub-account ------------------------------------------------
     router.get('/api/social', 'location', async (ctx) => {
       const cfg = postizConfig(app);
-      if (!cfg) return { configured: false, channels: [], providers: PROVIDERS, connectable: CONNECTABLE };
+      const fresh = ctx.query.get('refresh') === '1';
+      const c = sc();
+      const composio = c?.available(ctx.locationId) ? { connectable: c.connectable() } : null;
+      const cx = await cxChannels(ctx.locationId, fresh);
+      if (!cfg) return { configured: !!composio, postiz: false, channels: cx, providers: PROVIDERS, connectable: [], composio };
+      let channels: any[] = [];
+      let error: string | undefined;
+      try {
+        channels = await channelsOf(ctx.locationId, fresh);
+      } catch (e) {
+        // Postiz unreachable: the Composio channels still work.
+        if (!composio) throw e;
+        error = (e as Error).message;
+      }
       return {
         configured: true,
-        channels: await channelsOf(ctx.locationId, ctx.query.get('refresh') === '1'),
+        postiz: true,
+        channels: [...channels, ...cx],
         providers: PROVIDERS,
         connectable: CONNECTABLE,
+        composio,
+        error,
         // The Postiz address only for the agency (clients see the white-labelled planner).
         postiz_url: ctx.user?.role === 'admin' ? postizBase(cfg.url) : undefined,
       };
@@ -289,12 +339,21 @@ export const socialModule: Module = {
       const to = new Date(ctx.query.get('to') || Date.now() + 35 * 864e5);
       if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) throw bad('Zeitraum ungültig');
       if (to.getTime() - from.getTime() > 93 * 864e5) throw bad('Höchstens drei Monate auf einmal');
-      const mine = new Set((await channelsOf(ctx.locationId)).map((c) => c.id));
-      const posts = await postsBetween(from.toISOString(), to.toISOString(), ctx.query.get('refresh') === '1');
-      return posts
-        .filter((p) => mine.has(p.integration?.id))
-        .map((p) => ({ id: p.id, content: p.content, publishDate: p.publishDate, state: p.state, releaseURL: p.releaseURL, group: p.group, integration: p.integration }))
-        .sort((a, b) => String(a.publishDate).localeCompare(String(b.publishDate)));
+      // A failed Composio post keeps its reason (German, like every server message) – shown in the web app's language.
+      const lang = String(ctx.req.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
+      const tr = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : (x: string) => x;
+      const cxPosts = (sc()?.posts(ctx.locationId, from.toISOString(), to.toISOString()) ?? []).map((p) => (p.error ? { ...p, error: tr(p.error) } : p));
+      if (!postizConfig(app)) return cxPosts;
+      let posts: any[] = [];
+      try {
+        const mine = new Set((await channelsOf(ctx.locationId)).map((c) => c.id));
+        posts = (await postsBetween(from.toISOString(), to.toISOString(), ctx.query.get('refresh') === '1')).filter((p) => mine.has(p.integration?.id));
+      } catch (e) {
+        if (!sc()?.available(ctx.locationId)) throw e;
+      }
+      return [...posts.map((p) => ({ id: p.id, content: p.content, publishDate: p.publishDate, state: p.state, releaseURL: p.releaseURL, group: p.group, integration: p.integration })), ...cxPosts].sort((a, b) =>
+        String(a.publishDate).localeCompare(String(b.publishDate)),
+      );
     });
     router.post('/api/social/posts', 'location', async (ctx) =>
       createPost(ctx.locationId, {
@@ -307,6 +366,7 @@ export const socialModule: Module = {
       }),
     );
     router.delete('/api/social/posts/:id', 'location', async (ctx) => {
+      if (sc()?.remove(ctx.locationId, ctx.params.id)) return { ok: true };
       const cfg = cfgOrFail();
       const at = new Date(ctx.query.get('date') || '');
       if (Number.isNaN(at.getTime())) throw bad('Datum des Posts fehlt');
@@ -320,6 +380,8 @@ export const socialModule: Module = {
       return { ok: true };
     });
     router.get('/api/social/analytics/:integration', 'location', async (ctx) => {
+      // Composio channels: no statistics yet (the planner says so).
+      if (sc()?.isChannel(ctx.params.integration)) return [];
       const cfg = cfgOrFail();
       if (!(await channelsOf(ctx.locationId)).some((c) => c.id === ctx.params.integration)) throw notFound('Kanal nicht gefunden');
       const days = [7, 30, 90].includes(Number(ctx.query.get('days'))) ? Number(ctx.query.get('days')) : 30;
@@ -335,6 +397,18 @@ export const socialModule: Module = {
       if (!r?.url) throw new HttpError(502, 'Postiz hat keinen Login-Link geliefert');
       db.insert('social_connects', { id: id(), location_id: ctx.locationId, provider: ctx.params.provider, known, created_at: now() });
       return { url: r.url };
+    });
+    // Connect through Composio: the person signs in at the platform and comes back to the planner (?composio=ok).
+    router.post('/api/social/composio/connect/:toolkit', 'location', async (ctx) => {
+      const c = sc();
+      if (!c?.available(ctx.locationId)) throw new HttpError(409, 'Composio ist für diesen Sub-Account nicht eingerichtet (Apps → Composio)');
+      if (!c.connectable().some((x) => x.toolkit === ctx.params.toolkit)) throw bad('Diese Plattform lässt sich hier nicht verbinden');
+      return (app.services.composio as ComposioApi).startLink(ctx, ctx.params.toolkit, 'social');
+    });
+    // A Composio post that failed or is a draft: publish it now.
+    router.post('/api/social/posts/:id/publish', 'location', (ctx) => {
+      if (!sc()?.publishNow(ctx.locationId, ctx.params.id)) throw notFound('Post nicht gefunden');
+      return { ok: true };
     });
   },
 };
