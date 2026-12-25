@@ -139,7 +139,7 @@ export default {
   'Suchen …': 'Search …',
   'Nichts gefunden.': 'Nothing found.',
   'Über alle Projekte': 'Across all projects',
-  'Kunden & Vorlagen': 'Clients & templates',
+  'Kunden, Tarife & Vorlagen': 'Clients, plans & templates',
   'Marke & Anmeldung': 'Brand & sign-in',
   'Integrationen, API & KI': 'Integrations, API & AI',
   'Was muss ich einrichten?': 'What do I need to set up?',

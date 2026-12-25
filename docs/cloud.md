@@ -126,7 +126,7 @@ Only `PGHL_CLOUD_MODE` is required. The other values seed the settings once; aft
 [waitlist mode](#waitlist-mode) (no signup, no payment); `PGHL_CLOUD_WAITLIST=1` keeps it there after that, `=0` opens it
 without Stripe (trials without a card only).
 
-In cloud mode **leave the SaaS sign-up page `/signup` off** (*Agentur → Kunden & Vorlagen → SaaS → Einstellungen*); the console's
+In cloud mode **leave the SaaS sign-up page `/signup` off** (*Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen*); the console's
 checklist warns if it is on. Self-serve signups run through `/start`. Either way `/signup` never shows or accepts the cloud
 plans (`cloud-solo|team|agency`, `cloud-agency-client`): a link to one redirects to `/cloud`, a `POST` with one is refused.
 
@@ -136,7 +136,7 @@ The cloud mode reuses the SaaS Stripe connection of the instance (the operator's
 never a customer's).
 
 1. Stripe Dashboard → Developers → API keys: create a **restricted or secret key** and enter it under
-   *Agentur → Kunden & Vorlagen → SaaS → Einstellungen* (stored sealed, never shown again) – or set
+   *Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen* (stored sealed, never shown again) – or set
    `PGHL_CLOUD_STRIPE_SECRET_KEY`.
 2. Developers → Webhooks → add endpoint `https://<your host>/hooks/stripe-agency` with the events
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
@@ -377,7 +377,7 @@ up, enter payment data or be charged, and the public pages lead with self-hostin
 
 | `PGHL_CLOUD_WAITLIST` | |
 | --- | --- |
-| unset (default) | on while the cloud mode has no Stripe key (*Agentur → Kunden & Vorlagen → SaaS → Einstellungen* or `PGHL_CLOUD_STRIPE_SECRET_KEY`); entering the key opens the signup at once, without a restart |
+| unset (default) | on while the cloud mode has no Stripe key (*Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen* or `PGHL_CLOUD_STRIPE_SECRET_KEY`); entering the key opens the signup at once, without a restart |
 | `1` | on, even with Stripe – and on the [landing page](landing.md#cloud-waitlist-mode) of an instance without cloud mode |
 | `0` | off, even without Stripe (a test instance whose trials need no card; card-required signups still stop at "Bezahlung nicht möglich") |
 

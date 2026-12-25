@@ -687,7 +687,7 @@ export default {
   "Eigenen Preis festlegen": "Set my own price",
   "Ein Tarif ist das, was deine Kunden bei dir kaufen: ein Preis, die Werkzeuge, die sie bekommen, und wie viel sie davon nutzen dürfen. Nichts geht live, bevor du es sagst.": "A plan is what your clients buy from you: a price, the tools they get, and how much of them they can use. Nothing goes live until you say so.",
   "Eine Person, viele E-Mails, ein paar Termine.": "One person, lots of emails, a few appointments.",
-  "Er ist noch nicht vergeben. Du kannst ihn jetzt Kunden zuweisen (Agentur → SaaS → Kunden-Abos) oder auf der Anmeldeseite anbieten.": "Nobody has it yet. You can now give it to clients (Agency → SaaS → Client subscriptions) or offer it on the sign-up page.",
+  "Er ist noch nicht vergeben. Du kannst ihn jetzt Kunden zuweisen (Agentur → Kunden, Tarife & Vorlagen → SaaS → Kunden-Abos) oder auf der Anmeldeseite anbieten.": "Nobody has it yet. You can now give it to clients (Agency → Clients, plans & templates → SaaS → Client subscriptions) or offer it on the sign-up page.",
   "Erst oben das Guthaben einschalten": "Turn on the prepaid balance above first",
   "Ersten Tarif geführt anlegen": "Create your first plan step by step",
   "Etwas anderes": "Something else",
@@ -847,4 +847,6 @@ export default {
   "Team-Chat": "Team chat",
   "Office (Dokumente, Tabellen, Präsentationen, PDF)": "Office (documents, spreadsheets, presentations, PDF)",
   "Einstellungen des Sub-Accounts": "Sub-account settings",
+  'Weniger zeigen': 'Show less',
+  '+ {n} weitere': '+ {n} more',
 } satisfies Catalog;

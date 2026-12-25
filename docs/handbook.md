@@ -37,7 +37,7 @@ Password, two-factor sign-in, devices, who has access – and where credentials 
 6. **Signed-in devices** – At a handover: sign out all other devices. Afterwards only you are signed in.
 7. **Who has access?** *(Settings → Team)* – Delete the accounts of former staff and check who is an **admin**. Every admin should have the green 2FA mark – otherwise “Reset 2FA” and have them set it up again.
 8. **Handover status** *(Academy)* – This shows at a glance who is still without 2FA, what is set up and what is missing. We come back to it at the end.
-9. **Keys for Claude & co.** *(Agency → API & MCP)* – Agency keys let Claude (MCP) and other programs access the system. Delete unknown or old keys; new ones are shown only once – straight into the password manager.
+9. **Keys for Claude & co.** *(Agency → Integrations, API & AI → API & MCP)* – Agency keys let Claude (MCP) and other programs access the system. Delete unknown or old keys; new ones are shown only once – straight into the password manager.
 10. **Sub-account API keys** *(Settings → API & webhooks)* – The same for each sub-account: delete anything you don't recognise. “Last used” shows what is still needed.
 11. **Accounts outside NeatoOS** – List every account that belongs to the company: domain registrar, server (e.g. Hostinger), Stripe, Twilio, Meta, Google, Anthropic, e-mail mailbox. For each one: credentials in the password manager, 2FA on, billing and contact e-mail up to date.
 
@@ -56,15 +56,15 @@ More: [Features: security](../README.md#features)
 
 Projects and clients, the project switcher, Ctrl+K and each project's Claude sessions. *(about 15 minutes)*
 
-1. **All projects** *(Agency → Projects)* – Each card is a project or client (sub-account) – with status, website availability, open deals, tasks and messages. One click takes you into it.
+1. **All projects** *(Agency → Across all projects → Projects)* – Each card is a project or client (sub-account) – with status, website availability, open deals, tasks and messages. One click takes you into it.
 2. **Your project** *(Project)* – Every project has a profile: what it is, how it is going, where everything is.
 3. **Project switcher** – At the top left you switch between projects – with search. Recently used ones are at the top.
 4. **Ctrl+K** – The command bar finds projects, pages, documents and Claude sessions. – *How to:* Click **Go to page** or press Ctrl+K.
 5. **Try it** – Type the name of a project and press Enter. Esc closes the bar.
 6. **Claude sessions** – Many projects have a Claude session (claude.ai/code) where work on the project happens. The link is here and on the Claude button – that is how you take over ongoing development too.
 7. **Documents & artefacts** – Reports, concepts and Claude artefacts for the project. Read through them once when you take over.
-8. **Clients** *(Agency → Clients)* – All clients with contacts, websites and logins. This is also where you add new clients.
-9. **Across all projects** *(Agency → Projects)* – Contacts, deals, tasks and documents are also available across projects – handy for the morning overview.
+8. **Clients** *(Agency → Clients, plans & templates → Clients)* – All clients with contacts, websites and logins. This is also where you add new clients.
+9. **Across all projects** *(Agency → Across all projects → Projects)* – Contacts, deals, tasks and documents are also available across projects – handy for the morning overview.
 10. **Help is always there** – Stuck on a page? Click the **?** at the top right – the matching tour starts there.
 
 **What you have learnt:**
@@ -94,7 +94,7 @@ The 15-minute round every morning: inbox (including WhatsApp and calls), tasks, 
 10. **6. Pipeline** *(Opportunities)* – Move deals on, update values, mark won and lost. A well-kept pipeline is your revenue forecast.
 11. **7. Tickets** *(Tickets)* – If you do support: sort by “SLA first” and filter by “Unassigned” – whatever is at risk comes first. More in the chapter “Service & support”.
 12. **Your morning dashboard** *(Reports)* – Under **Reports** you create a dashboard from a template with one click (e.g. “Sales” or “Activity”) – and have it sent to you every morning with “By email”.
-13. **All projects at once** *(Agency → Tasks)* – With several projects: Agency → Tasks shows all open tasks of all projects, overdue ones first.
+13. **All projects at once** *(Agency → Across all projects → Tasks)* – With several projects: Agency → Tasks shows all open tasks of all projects, overdue ones first.
 14. **Tip: push to your phone** *(Settings → My account)* – Turn on push notifications so you don't have to keep checking: new messages, tasks due, payments.
 
 **What you have learnt:**
@@ -125,7 +125,7 @@ Contact and company profiles, custom objects and properties, project profile, we
 10. **Website monitoring** – Green = the website responds. It is checked every 10 minutes; if it goes down, you get an alert.
 11. **Add the website** – If the address is missing, monitoring is off too.
 12. **Documents & artefacts** – Concepts, reports and Claude artefacts. Claude files reports here directly through the MCP tools.
-13. **All documents** *(Agency → Documents)* – All documents of all projects in one place – also findable with Ctrl+K.
+13. **All documents** *(Agency → Across all projects → Documents)* – All documents of all projects in one place – also findable with Ctrl+K.
 14. **Properties** *(Properties)* – Missing a piece of information (e.g. “Contract end”)? Under Properties you create your own fields for contacts, companies, deals and custom objects – in groups and with help text.
 
 **What you have learnt:**
@@ -182,7 +182,7 @@ Page builder, blog, A/B tests, forms, calendar booking and custom domains. *(abo
 7. **Form list** – Keep an eye on the submissions: if nothing comes in any more, a form may be broken or may have disappeared from the website.
 8. **Online booking** *(Calendar)* – Calendars have a public booking page. – *How to:* Click **Calendar**.
 9. **Booking link** – You'll find this link on websites, in e-mails and with the AI phone agent. Don't change it lightly.
-10. **Domains** *(Agency → Domains)* – Custom domains: an A record at the domain registrar pointing to the server, HTTPS comes by itself. Important: renew domains in good time!
+10. **Domains** *(Agency → Brand & sign-in → Domains)* – Custom domains: an A record at the domain registrar pointing to the server, HTTPS comes by itself. Important: renew domains in good time!
 
 **What you have learnt:**
 
@@ -297,7 +297,7 @@ AI assistant in the inbox and chat, AI phone agent and the Claude tools (MCP). *
 3. **Keeping knowledge up to date** – If prices, services or opening hours change, update them here – otherwise the assistant tells people outdated things.
 4. **In the inbox** *(Conversations)* – Suggestions appear next to the thread. Nothing is ever sent automatically.
 5. **AI phone agent** *(Settings → Telephony)* – Answers calls, books appointments and takes messages. After every call there is a summary on the contact.
-6. **Claude tools (MCP)** *(Agency → API & MCP)* – Through MCP, Claude works directly with NeatoOS: contacts, deals, inbox, blog drafts, reports, accounting. Every change is in the log.
+6. **Claude tools (MCP)** *(Agency → Integrations, API & AI → API & MCP)* – Through MCP, Claude works directly with NeatoOS: contacts, deals, inbox, blog drafts, reports, accounting. Every change is in the log.
 7. **Claude sessions** – Development and larger tasks run in Claude sessions per project (Project → Claude sessions). That is also where you see what was worked on last.
 
 **What you have learnt:**
@@ -324,15 +324,15 @@ Channels, telephony, Stripe, integrations catalogue, Zapier/Make/n8n, HubSpot im
 7. **Integrations catalogue** *(Apps)* – For each sub-account, the catalogue shows which integrations are set up, incomplete or still open – with a direct route to the setting. Ideal as a checklist when you take over.
 8. **Zapier, Make & n8n** *(Settings → API & webhooks)* – Which automation tools are connected to the system? Each subscription shows its source and last response. Pause anything unknown – and clarify who owns the Zapier, Make or n8n account.
 9. **Moving over from HubSpot** *(Settings → Import)* – Is the company coming from HubSpot, GoHighLevel or Votel.ai? This is where you bring the data across – with a dry run, and it can be run more than once. Afterwards, disconnect the HubSpot token again.
-10. **Google & Microsoft** *(Agency → Integrations)* – The agency's OAuth apps for calendar sync and the Google profile. They belong to a Google Cloud or Microsoft account of the company.
+10. **Google & Microsoft** *(Agency → Integrations, API & AI → Integrations)* – The agency's OAuth apps for calendar sync and the Google profile. They belong to a Google Cloud or Microsoft account of the company.
 11. **Mailboxes** – IMAP sync of the mailboxes, with rules for which e-mail goes to which project.
 12. **Todoist** – Syncs tasks with Todoist – runs with the Todoist account whose token is stored here. If that changes: enter the new token.
 13. **Supabase mirror** – Mirrors data into a Supabase database for other projects. Not used? Just leave it off.
 14. **App for your phone** *(Settings → My account)* – The Android app brings the inbox, tasks, figures and widgets to your phone (QR code under “Get the app”, paired phones under “Devices (app)” – sign out unknown ones). On iPhone and iPad, NeatoOS runs as a web app from the home screen, with notifications and a badge on the icon.
-15. **SaaS mode** *(Agency → SaaS)* – Sells NeatoOS to customers as a subscription – with the agency's own Stripe. Check the running customer subscriptions.
-16. **White label** *(Agency → White label)* – Name, logo, color, login texts and **Support email** – you should change these to yourself when you take over.
-17. **Domains** *(Agency → Domains)* – All domains with their status. The domains themselves are held at the domain registrar – put the expiry dates in your calendar!
-18. **Snapshots** *(Agency → Snapshots)* – Starter packs for new clients. Export your most important snapshots once as a file – that also backs up your templates.
+15. **SaaS mode** *(Agency → Clients, plans & templates → SaaS)* – Sells NeatoOS to customers as a subscription – with the agency's own Stripe. Check the running customer subscriptions.
+16. **White label** *(Agency → Brand & sign-in → White label)* – Name, logo, color, login texts and **Support email** – you should change these to yourself when you take over.
+17. **Domains** *(Agency → Brand & sign-in → Domains)* – All domains with their status. The domains themselves are held at the domain registrar – put the expiry dates in your calendar!
+18. **Snapshots** *(Agency → Clients, plans & templates → Snapshots)* – Starter packs for new clients. Export your most important snapshots once as a file – that also backs up your templates.
 
 **What you have learnt:**
 
@@ -351,9 +351,9 @@ Backups, the log, the weekly server resources routine and what to do when a webs
 
 1. **Backups** *(Settings → Sub-accounts)* – Automatic every day; the last 14 stay on the server. Download one now and keep it in a second place – repeat monthly. – *How to:* Click **Download now**.
 2. **What is in the backup** – The complete database (all sub-accounts, contacts, invoices …). Images and uploads are also in the server's data folder – the server provider backs those up too.
-3. **The log** *(Agency → Log)* – Every change with time, person and route (interface, API, MCP). If something has changed “by itself”, this is where you find the cause.
+3. **The log** *(Agency → Reports, log & system → Log)* – Every change with time, person and route (interface, API, MCP). If something has changed “by itself”, this is where you find the cause.
 4. **Weekly server routine** – Once a week (10 minutes): 1) Is the last backup from today? 2) Are all websites green? 3) In the server panel (e.g. Hostinger → VPS), look at CPU, memory and disk space – over 80 % disk means: clear out old backups/logs or upgrade the plan. 4) Are there any warnings from the domain or server provider?
-5. **Website down – step 1** *(Agency → Projects)* – A red dot means: the website is not responding. Open it yourself in the browser (also on your phone without Wi-Fi) – perhaps it was only brief.
+5. **Website down – step 1** *(Agency → Across all projects → Projects)* – A red dot means: the website is not responding. Open it yourself in the browser (also on your phone without Wi-Fi) – perhaps it was only brief.
 6. **Website down – step 2** – If it continues: check at the domain registrar that the domain is paid for and the A record points to the server. Then check in the server panel that the server is running – restart it if necessary.
 7. **Website down – step 3** – If that doesn't help: open the project's Claude session (Ctrl+K → “Claude: …”) and describe what you see. Let customers know briefly – honestly and with a time estimate.
 8. **Alerts to your phone** *(Settings → My account)* – With push, you find out immediately when a website goes down – and when it is back up.

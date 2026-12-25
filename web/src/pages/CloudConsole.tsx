@@ -83,7 +83,7 @@ function Overview({ go }: { go: (t: string) => void }) {
   if (!x) return <Spinner />;
   const h = x.health;
   const checks: [boolean, string, string?][] = [
-    [h.stripe_connected, tx('Stripe ist verbunden'), tx('Schlüssel unter Agentur → SaaS → Einstellungen')],
+    [h.stripe_connected, tx('Stripe ist verbunden'), tx('Schlüssel unter Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen')],
     [h.webhook_set, tx('Webhook-Secret ist hinterlegt'), tx('ohne Webhook entstehen keine Konten nach der Zahlung')],
     [h.signup_open, tx('Anmeldung ist offen'), tx('Einstellungen → Anmeldung')],
     [h.mail_ready, tx('System-Mails werden wirklich verschickt (Absender mit SMTP oder Mail-Dienst, nicht „nur speichern“)'), tx('Einstellungen → Domain & Mail')],

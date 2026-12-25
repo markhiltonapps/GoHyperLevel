@@ -596,7 +596,7 @@ export function PlanWizard({ settings, onClose, onCreated }: { settings: any; on
         <div className="wizard-done">
           <Icon name="check" size={28} />
           <h3>{t('„{name}“ ist angelegt', { name: plan.name })}</h3>
-          <p className="muted">{t('Er ist noch nicht vergeben. Du kannst ihn jetzt Kunden zuweisen (Agentur → SaaS → Kunden-Abos) oder auf der Anmeldeseite anbieten.')}</p>
+          <p className="muted">{t('Er ist noch nicht vergeben. Du kannst ihn jetzt Kunden zuweisen (Agentur → Kunden, Tarife & Vorlagen → SaaS → Kunden-Abos) oder auf der Anmeldeseite anbieten.')}</p>
           <div className="card wizard-preview">
             <strong>{plan.name}</strong>
             <div className="saas-price">

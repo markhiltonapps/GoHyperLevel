@@ -3706,7 +3706,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Grenzen gegen Missbrauch – keine Funktionssperren. Leer heißt unbegrenzt. Kunden sehen ihren Verbrauch offen in ihrem Konto.': 'Limits against abuse – not feature locks. Empty means unlimited. Customers see their usage openly in their account.',
   'Zahlungsausfall': 'Failed payment',
   'Zahlung scheitert, dann Hinweis und E-Mails, Kulanzzeit, schreibgeschützt, Löschung angekündigt, gelöscht. Exportieren geht bis zuletzt – das ist die DSGVO-Frist, die du festlegst.': 'Payment fails, then notice and e-mails, grace period, read-only, deletion announced, deleted. Exporting works until the end – that is the GDPR deadline you set.',
-  'Die Webhook-Adresse für Stripe und die Ereignisse, die {brand} braucht. Den Schlüssel trägst du unter Agentur → SaaS → Einstellungen ein. Preise legt {brand} bei Stripe selbst an.': 'The webhook address for Stripe and the events {brand} needs. You enter the key under Agency → SaaS → Settings. {brand} creates prices in Stripe itself.',
+  'Die Webhook-Adresse für Stripe und die Ereignisse, die {brand} braucht. Den Schlüssel trägst du unter Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen ein. Preise legt {brand} bei Stripe selbst an.': 'The webhook address for Stripe and the events {brand} needs. You enter the key under Agency → Clients, plans & templates → SaaS → Settings. {brand} creates prices in Stripe itself.',
   'Rechtliches': 'Legal',
   'AGB, AVV, Datenschutz und Impressum als bearbeitbare Vorlagen mit Platzhaltern.': 'Terms, DPA, privacy policy and legal notice as editable templates with placeholders.',
   'Klicke auf **Rechtliches**.': 'Click **Legal**.',

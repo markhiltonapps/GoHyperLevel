@@ -37,7 +37,7 @@ Passwort, Zwei-Faktor-Login, Geräte, wer Zugang hat – und wo Zugangsdaten lie
 6. **Angemeldete Geräte** – Bei einer Übergabe: alle anderen Geräte abmelden. Danach bist nur noch du angemeldet.
 7. **Wer hat Zugang?** *(Einstellungen → Team)* – Lösche Zugänge ehemaliger Mitarbeiter und prüfe, wer **Admin** ist. Jeder Admin sollte das grüne 2FA-Zeichen haben – sonst „2FA zurücksetzen“ und neu einrichten lassen.
 8. **Übergabe-Status** *(Akademie)* – Hier siehst du auf einen Blick, wer noch ohne 2FA ist, was eingerichtet ist und was fehlt. Wir kommen am Ende darauf zurück.
-9. **Schlüssel für Claude & Co.** *(Agentur → API & MCP)* – Agentur-Schlüssel erlauben Claude (MCP) und anderen Programmen den Zugriff. Unbekannte oder alte Schlüssel löschen; neue werden nur einmal angezeigt – sofort in den Passwort-Manager.
+9. **Schlüssel für Claude & Co.** *(Agentur → Integrationen, API & KI → API & MCP)* – Agentur-Schlüssel erlauben Claude (MCP) und anderen Programmen den Zugriff. Unbekannte oder alte Schlüssel löschen; neue werden nur einmal angezeigt – sofort in den Passwort-Manager.
 10. **API-Schlüssel des Sub-Accounts** *(Einstellungen → API & Webhooks)* – Dasselbe je Sub-Account: Was du nicht kennst, löschen. „Zuletzt benutzt“ zeigt, was noch gebraucht wird.
 11. **Konten außerhalb von NeatoOS** – Liste alle Konten auf, die zur Firma gehören: Domain-Anbieter, Server (z. B. Hostinger), Stripe, Twilio, Meta, Google, Anthropic, E-Mail-Postfach. Für jedes gilt: Zugang im Passwort-Manager, 2FA an, Rechnungs- und Kontakt-E-Mail aktuell.
 
@@ -56,15 +56,15 @@ Mehr dazu: [Funktionen: Sicherheit](../README.de.md#funktionen)
 
 Projekte und Kunden, Projekt-Wechsler, Strg+K und die Claude-Sitzungen jedes Projekts. *(ca. 15 Minuten)*
 
-1. **Alle Projekte** *(Agentur → Projekte)* – Jede Karte ist ein Projekt oder Kunde (Sub-Account) – mit Status, Website-Erreichbarkeit, offenen Deals, Aufgaben und Post. Ein Klick wechselt hinein.
+1. **Alle Projekte** *(Agentur → Über alle Projekte → Projekte)* – Jede Karte ist ein Projekt oder Kunde (Sub-Account) – mit Status, Website-Erreichbarkeit, offenen Deals, Aufgaben und Post. Ein Klick wechselt hinein.
 2. **Dein Projekt** *(Projekt)* – Jedes Projekt hat einen Steckbrief: Was ist das, wie läuft es, wo liegt was.
 3. **Projekt-Wechsler** – Oben links wechselst du zwischen den Projekten – mit Suche. Zuletzt benutzte stehen oben.
 4. **Strg+K** – Die Befehlsleiste findet Projekte, Seiten, Dokumente und Claude-Sitzungen. – *So geht's:* Klicke auf **Springen** oder drücke Strg+K.
 5. **Probier es** – Tippe den Namen eines Projekts und drücke Enter. Esc schließt die Leiste.
 6. **Claude-Sitzungen** – Für viele Projekte gibt es eine Claude-Sitzung (claude.ai/code), in der am Projekt gearbeitet wird. Der Link steht hier und im Claude-Knopf – so übernimmst du auch die laufende Entwicklung.
 7. **Dokumente & Artefakte** – Berichte, Konzepte und Claude-Artefakte zum Projekt. Lies sie bei der Übernahme einmal durch.
-8. **Kunden** *(Agentur → Kunden)* – Alle Kunden mit Kontakten, Websites und Logins. Hier legst du auch neue Kunden an.
-9. **Über alle Projekte** *(Agentur → Projekte)* – Kontakte, Deals, Aufgaben und Dokumente gibt es auch projektübergreifend – praktisch für den Überblick am Morgen.
+8. **Kunden** *(Agentur → Kunden, Tarife & Vorlagen → Kunden)* – Alle Kunden mit Kontakten, Websites und Logins. Hier legst du auch neue Kunden an.
+9. **Über alle Projekte** *(Agentur → Über alle Projekte → Projekte)* – Kontakte, Deals, Aufgaben und Dokumente gibt es auch projektübergreifend – praktisch für den Überblick am Morgen.
 10. **Hilfe ist immer da** – Weißt du auf einer Seite nicht weiter, klick oben rechts auf das **?** – dort startet die passende Tour.
 
 **Das hast du gelernt:**
@@ -94,7 +94,7 @@ Die 15-Minuten-Runde jeden Morgen: Posteingang (inkl. WhatsApp und Anrufe), Aufg
 10. **6. Pipeline** *(Opportunities)* – Deals weiterziehen, Werte aktualisieren, Gewonnenes und Verlorenes markieren. Eine gepflegte Pipeline ist deine Umsatzprognose.
 11. **7. Tickets** *(Tickets)* – Macht ihr Support: „SLA zuerst“ sortieren und auf „Nicht zugewiesen“ filtern – was gefährdet ist, kommt zuerst dran. Mehr im Kapitel „Service & Support“.
 12. **Dein Morgen-Dashboard** *(Berichte)* – Unter **Berichte** legst du dir mit einem Klick ein Dashboard aus einer Vorlage an (z. B. „Vertrieb“ oder „Aktivität“) – und lässt es dir mit „Per E-Mail“ jeden Morgen schicken.
-13. **Alle Projekte auf einmal** *(Agentur → Aufgaben)* – Mit mehreren Projekten: Agentur → Aufgaben zeigt alle offenen Aufgaben aller Projekte, überfällige zuerst.
+13. **Alle Projekte auf einmal** *(Agentur → Über alle Projekte → Aufgaben)* – Mit mehreren Projekten: Agentur → Aufgaben zeigt alle offenen Aufgaben aller Projekte, überfällige zuerst.
 14. **Tipp: Push aufs Handy** *(Einstellungen → Mein Konto)* – Schalte Push-Benachrichtigungen ein, dann musst du nicht ständig nachsehen: neue Nachrichten, fällige Aufgaben, Zahlungen.
 
 **Das hast du gelernt:**
@@ -125,7 +125,7 @@ Kontakt- und Firmen-Steckbriefe, eigene Objekte und Eigenschaften, Projekt-Steck
 10. **Website-Überwachung** – Grün = die Website antwortet. Alle 10 Minuten wird geprüft; bei einem Ausfall gibt es eine Meldung.
 11. **Website eintragen** – Fehlt die Adresse, ist auch die Überwachung aus.
 12. **Dokumente & Artefakte** – Konzepte, Berichte und Claude-Artefakte. Claude legt Berichte über die MCP-Werkzeuge direkt hier ab.
-13. **Alle Dokumente** *(Agentur → Dokumente)* – Alle Dokumente aller Projekte an einem Ort – auch über Strg+K zu finden.
+13. **Alle Dokumente** *(Agentur → Über alle Projekte → Dokumente)* – Alle Dokumente aller Projekte an einem Ort – auch über Strg+K zu finden.
 14. **Eigenschaften** *(Eigenschaften)* – Fehlt dir eine Information (z. B. „Vertragsende“)? Unter Eigenschaften legst du eigene Felder für Kontakte, Firmen, Deals und eigene Objekte an – in Gruppen und mit Hilfetext.
 
 **Das hast du gelernt:**
@@ -182,7 +182,7 @@ Seiten-Builder, Blog, A/B-Tests, Formulare, Kalender-Buchung und eigene Domains.
 7. **Formular-Liste** – Achte auf die Einsendungen: Kommt nichts mehr rein, ist vielleicht ein Formular kaputt oder von der Website verschwunden.
 8. **Online-Buchung** *(Kalender)* – Kalender haben eine öffentliche Buchungsseite. – *So geht's:* Klicke auf **Kalender**.
 9. **Buchungslink** – Diesen Link findest du auf Websites, in E-Mails und beim KI-Telefonagenten. Ändere ihn nicht leichtfertig.
-10. **Domains** *(Agentur → Domains)* – Eigene Domains: A-Record beim Domain-Anbieter auf den Server, HTTPS kommt von selbst. Wichtig: Domains rechtzeitig verlängern!
+10. **Domains** *(Agentur → Marke & Anmeldung → Domains)* – Eigene Domains: A-Record beim Domain-Anbieter auf den Server, HTTPS kommt von selbst. Wichtig: Domains rechtzeitig verlängern!
 
 **Das hast du gelernt:**
 
@@ -297,7 +297,7 @@ KI-Assistent im Posteingang und Chat, KI-Telefonagent und die Claude-Werkzeuge (
 3. **Wissen pflegen** – Ändern sich Preise, Leistungen oder Öffnungszeiten, hier nachziehen – sonst erzählt der Assistent Altes.
 4. **Im Posteingang** *(Konversationen)* – Vorschläge erscheinen neben dem Verlauf. Gesendet wird nie automatisch.
 5. **KI-Telefonagent** *(Einstellungen → Telefonie)* – Nimmt Anrufe an, bucht Termine und nimmt Nachrichten auf. Nach jedem Anruf gibt es eine Zusammenfassung am Kontakt.
-6. **Claude-Werkzeuge (MCP)** *(Agentur → API & MCP)* – Über MCP arbeitet Claude direkt mit NeatoOS: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte, Buchhaltung. Jede Änderung steht im Protokoll.
+6. **Claude-Werkzeuge (MCP)** *(Agentur → Integrationen, API & KI → API & MCP)* – Über MCP arbeitet Claude direkt mit NeatoOS: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte, Buchhaltung. Jede Änderung steht im Protokoll.
 7. **Claude-Sitzungen** – Entwicklung und größere Aufgaben laufen in Claude-Sitzungen je Projekt (Projekt → Claude-Sitzungen). Dort steht auch, woran zuletzt gearbeitet wurde.
 
 **Das hast du gelernt:**
@@ -324,15 +324,15 @@ Kanäle, Telefonie, Stripe, Integrations-Katalog, Zapier/Make/n8n, HubSpot-Impor
 7. **Integrations-Katalog** *(Apps)* – Der Katalog zeigt je Sub-Account, welche Integrationen eingerichtet, unvollständig oder offen sind – mit direktem Weg zur Einstellung. Ideal als Checkliste bei der Übernahme.
 8. **Zapier, Make & n8n** *(Einstellungen → API & Webhooks)* – Welche Automatisierungs-Tools hängen am System? Jedes Abo zeigt Quelle und letzte Antwort. Unbekanntes pausieren – und klären, wem das Zapier-, Make- oder n8n-Konto gehört.
 9. **Umzug aus HubSpot** *(Einstellungen → Import)* – Kommt die Firma aus HubSpot, GoHighLevel oder Votel.ai? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.
-10. **Google & Microsoft** *(Agentur → Integrationen)* – Die OAuth-Apps der Agentur für Kalender-Sync und Google-Profil. Sie gehören zu einem Google-Cloud- bzw. Microsoft-Konto der Firma.
+10. **Google & Microsoft** *(Agentur → Integrationen, API & KI → Integrationen)* – Die OAuth-Apps der Agentur für Kalender-Sync und Google-Profil. Sie gehören zu einem Google-Cloud- bzw. Microsoft-Konto der Firma.
 11. **Postfächer** – IMAP-Abgleich der Postfächer mit Regeln, welche Mail in welches Projekt kommt.
 12. **Todoist** – Abgleich der Aufgaben mit Todoist – läuft mit dem Todoist-Konto, dessen Token hier hinterlegt ist. Bei einem Wechsel: neuen Token eintragen.
 13. **Supabase-Spiegel** – Spiegelt Daten in eine Supabase-Datenbank für andere Projekte. Nicht genutzt? Einfach aus lassen.
 14. **App fürs Handy** *(Einstellungen → Mein Konto)* – Die Android-App bringt Posteingang, Aufgaben, Zahlen und Widgets aufs Handy (QR-Code unter „Zur App“, gekoppelte Handys unter „Geräte (App)“ – fremde abmelden). Auf iPhone und iPad läuft NeatoOS als Web-App vom Home-Bildschirm, mit Mitteilungen und Zahl auf dem Symbol.
-15. **SaaS-Modus** *(Agentur → SaaS)* – Verkauft NeatoOS als Abo an Kunden – mit eigenem Agentur-Stripe. Prüfe die laufenden Kunden-Abos.
-16. **White-Label** *(Agentur → White-Label)* – Name, Logo, Farbe, Login-Texte und **Support-E-Mail** – die solltest du bei der Übernahme auf dich ändern.
-17. **Domains** *(Agentur → Domains)* – Alle Domains mit Status. Die Domains selbst liegen beim Domain-Anbieter – Ablaufdaten im Kalender eintragen!
-18. **Snapshots** *(Agentur → Snapshots)* – Startpakete für neue Kunden. Exportiere deine wichtigsten Snapshots einmal als Datei – das ist zugleich eine Sicherung deiner Vorlagen.
+15. **SaaS-Modus** *(Agentur → Kunden, Tarife & Vorlagen → SaaS)* – Verkauft NeatoOS als Abo an Kunden – mit eigenem Agentur-Stripe. Prüfe die laufenden Kunden-Abos.
+16. **White-Label** *(Agentur → Marke & Anmeldung → White-Label)* – Name, Logo, Farbe, Login-Texte und **Support-E-Mail** – die solltest du bei der Übernahme auf dich ändern.
+17. **Domains** *(Agentur → Marke & Anmeldung → Domains)* – Alle Domains mit Status. Die Domains selbst liegen beim Domain-Anbieter – Ablaufdaten im Kalender eintragen!
+18. **Snapshots** *(Agentur → Kunden, Tarife & Vorlagen → Snapshots)* – Startpakete für neue Kunden. Exportiere deine wichtigsten Snapshots einmal als Datei – das ist zugleich eine Sicherung deiner Vorlagen.
 
 **Das hast du gelernt:**
 
@@ -351,9 +351,9 @@ Backups, Protokoll, die wöchentliche Server-Ressourcen-Routine und was zu tun i
 
 1. **Backups** *(Einstellungen → Sub-Accounts)* – Täglich automatisch, die letzten 14 bleiben auf dem Server. Lade jetzt eins herunter und leg es an einen zweiten Ort – monatlich wiederholen. – *So geht's:* Klicke auf **Jetzt herunterladen**.
 2. **Was im Backup ist** – Die komplette Datenbank (alle Sub-Accounts, Kontakte, Rechnungen …). Bilder und Uploads liegen zusätzlich im Datenordner des Servers – die sichert der Server-Anbieter mit.
-3. **Das Protokoll** *(Agentur → Protokoll)* – Jede Änderung mit Zeit, Person und Weg (Oberfläche, API, MCP). Wenn etwas „von allein“ anders ist, findest du hier die Ursache.
+3. **Das Protokoll** *(Agentur → Meldungen, Protokoll & System → Protokoll)* – Jede Änderung mit Zeit, Person und Weg (Oberfläche, API, MCP). Wenn etwas „von allein“ anders ist, findest du hier die Ursache.
 4. **Wöchentliche Server-Routine** – Einmal pro Woche (10 Minuten): 1) Letztes Backup von heute? 2) Alle Websites grün? 3) Im Server-Panel (z. B. Hostinger → VPS) CPU, Arbeitsspeicher und Speicherplatz ansehen – über 80 % Speicher heißt: alte Backups/Logs aufräumen oder Paket vergrößern. 4) Gibt es Warnungen beim Domain- oder Server-Anbieter?
-5. **Website down – Schritt 1** *(Agentur → Projekte)* – Ein roter Punkt heißt: Die Website antwortet nicht. Öffne sie selbst im Browser (auch am Handy ohne WLAN) – vielleicht war es nur kurz.
+5. **Website down – Schritt 1** *(Agentur → Über alle Projekte → Projekte)* – Ein roter Punkt heißt: Die Website antwortet nicht. Öffne sie selbst im Browser (auch am Handy ohne WLAN) – vielleicht war es nur kurz.
 6. **Website down – Schritt 2** – Dauert es an: Beim Domain-Anbieter prüfen, ob die Domain bezahlt ist und der A-Record auf den Server zeigt. Dann im Server-Panel prüfen, ob der Server läuft – notfalls neu starten.
 7. **Website down – Schritt 3** – Hilft das nicht: Öffne die Claude-Sitzung des Projekts (Strg+K → „Claude: …“) und beschreib, was du siehst. Kunden kurz informieren – ehrlich und mit einer Zeitangabe.
 8. **Meldungen aufs Handy** *(Einstellungen → Mein Konto)* – Mit Push erfährst du sofort, wenn eine Website ausfällt – und wenn sie wieder läuft.

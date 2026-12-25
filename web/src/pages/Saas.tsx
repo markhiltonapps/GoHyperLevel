@@ -9,7 +9,7 @@ import { intlLocale, useT } from '../i18n';
 import { DEFAULT_PRICING, DEFAULT_WALLET, PlanWizard, PricingTab, SERVICES_UI, WalletBox, paceText } from './SaasPricing';
 
 /**
- * Agentur → SaaS: sell sub-accounts to your own customers. Overview (MRR, statuses, churn,
+ * Agentur → Kunden, Tarife & Vorlagen → SaaS: sell sub-accounts to your own customers. Overview (MRR, statuses, churn,
  * renewals), plans (areas, limits, prices synced to Stripe), customer accounts (assign/change
  * plans with or without Stripe) and settings (agency Stripe, signup page, rebilling).
  */

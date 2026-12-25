@@ -76,7 +76,7 @@ one of its pages below it:
 | Group | Pages |
 |---|---|
 | **Across all projects** | Projects, Contacts, Deals, Tasks, Documents – lists over every sub-account |
-| **Clients & templates** | Sub-accounts (clients), SaaS plans, Cloud (when on), Snapshots, Switch over |
+| **Clients, plans & templates** | Sub-accounts (clients), SaaS plans, Cloud (when on), Snapshots, Switch over |
 | **Brand & sign-in** | Domains, White label, Sign-in |
 | **Integrations, API & AI** | Integrations, Partner links, API, MCP servers, AI tools, AI providers |
 | **Reports, log & system** | Bug reports & wishes, Log (audit), System |
@@ -86,4 +86,6 @@ still work and open the right group.
 
 On a phone: **☰** → **Agency**; the groups wrap onto two rows.
 
-Search words: agency tabs, agency menu, where did the agency tabs go, too many tabs, sub-accounts, snapshots, white label, domains, integrations, API keys, audit log.
+**Sub-accounts list:** the *Websites & funnels* column shows the first three sites of each sub-account; **+ N more** opens the rest in a short scrolling list (**Show less** closes it). An account with hundreds of imported sites no longer stretches its row.
+
+Search words: SaaS plans, where are plans, agency tabs, agency menu, where did the agency tabs go, too many tabs, sub-accounts, snapshots, white label, domains, integrations, API keys, audit log.

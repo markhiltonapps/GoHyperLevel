@@ -198,15 +198,7 @@ function Clients() {
                 <td>{euro(l.open_value)}</td>
                 <td>{l.appointments}</td>
                 <td className="small">
-                  {l.funnels.map((f: any) => (
-                    <div key={f.id}>
-                      <a href={f.url} target="_blank" rel="noreferrer">
-                        {f.domain || f.name}
-                      </a>{' '}
-                      {f.domain && <DomainBadge status={f.domain_status} />}
-                    </div>
-                  ))}
-                  {!l.funnels.length && <span className="muted">–</span>}
+                  <SiteList funnels={l.funnels} />
                 </td>
                 <td>{l.users}</td>
                 <td className="muted small">{l.last_activity ? ago(l.last_activity) : '–'}</td>
@@ -651,6 +643,32 @@ function Integrations() {
             <Empty>{tx('In Postiz sind noch keine Kanäle verbunden.')}</Empty>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+/** The sub-accounts table's sites column: the first three sites, then "+ N more" – one account can have hundreds of sites
+ * (an imported agency), and listing them all made its row so tall that its name scrolled out of view. */
+function SiteList({ funnels }: { funnels: any[] }) {
+  const tx = useT('agency');
+  const [all, setAll] = useState(false);
+  if (!funnels.length) return <span className="muted">–</span>;
+  const shown = all ? funnels : funnels.slice(0, 3);
+  return (
+    <div className={all ? 'site-list open' : 'site-list'}>
+      {shown.map((f: any) => (
+        <div key={f.id}>
+          <a href={f.url} target="_blank" rel="noreferrer">
+            {f.domain || f.name}
+          </a>{' '}
+          {f.domain && <DomainBadge status={f.domain_status} />}
+        </div>
+      ))}
+      {funnels.length > 3 && (
+        <button type="button" className="btn ghost small" onClick={() => setAll(!all)}>
+          {all ? tx('Weniger zeigen') : tx('+ {n} weitere', { n: funnels.length - 3 })}
+        </button>
       )}
     </div>
   );

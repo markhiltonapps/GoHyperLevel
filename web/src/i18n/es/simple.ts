@@ -139,7 +139,7 @@ export default {
   'Suchen …': 'Buscar …',
   'Nichts gefunden.': 'No se encontró nada.',
   'Über alle Projekte': 'En todos los proyectos',
-  'Kunden & Vorlagen': 'Clientes y plantillas',
+  'Kunden, Tarife & Vorlagen': 'Clientes, planes y plantillas',
   'Marke & Anmeldung': 'Marca e inicio de sesión',
   'Integrationen, API & KI': 'Integraciones, API e IA',
   'Was muss ich einrichten?': '¿Qué tengo que configurar?',

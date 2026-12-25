@@ -31,7 +31,7 @@ export function SettingsTabs(props: TabsProps) {
 }
 
 /**
- * Agentur: one row of five groups (Über alle Projekte, Kunden & Vorlagen, Marke & Anmeldung, Integrationen, API & KI,
+ * Agentur: one row of five groups (Über alle Projekte, Kunden, Tarife & Vorlagen, Marke & Anmeldung, Integrationen, API & KI,
  * Meldungen & System – ./settings-nav.ts AGENCY_GROUPS) and the open group's pages below. 21 tabs in two rows were too
  * many to scan (docs/navigation.md#agency). A group opens its first page; the open page's group is always the one shown,
  * so links and tours into any page keep working.
@@ -129,7 +129,7 @@ function useGroupLabels(): Record<string, string> {
     data: t('Daten, Recht & Schnittstellen'),
     account: t('Konto & Team'),
     overview: t('Über alle Projekte'),
-    clients: t('Kunden & Vorlagen'),
+    clients: t('Kunden, Tarife & Vorlagen'),
     brand: t('Marke & Anmeldung'),
     connect: t('Integrationen, API & KI'),
     system: t('Meldungen, Protokoll & System'),

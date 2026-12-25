@@ -2511,3 +2511,7 @@ html.dragging iframe { pointer-events: none; }
 .profile-logo:has(img) { border-style: solid; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
 .profile-actions p { flex-basis: 100%; margin: 2px 0 0; }
+
+/* Agency → sub-accounts: the sites column stays short; "+ N more" opens a scrolling list */
+.site-list.open { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.site-list .btn.small { margin-top: 2px; padding-left: 0; }

@@ -2,14 +2,14 @@
 
 # SaaS-Modus: Sub-Accounts an eigene Kunden verkaufen
 
-Wie der SaaS Configurator von GoHighLevel: Du legst **Tarife** an (Preis, Testphase, Bereiche, Limits), Kunden buchen sie selbst über eine **Anmeldeseite** in deinem White-Label und zahlen per **Stripe-Abo** an dein eigenes Stripe-Konto. Nach der Zahlung entsteht automatisch ein Sub-Account aus einem Snapshot, der Kunde bekommt seinen Login und landet direkt in seinem Konto. Alles unter **Agentur → Kunden & Vorlagen → SaaS**.
+Wie der SaaS Configurator von GoHighLevel: Du legst **Tarife** an (Preis, Testphase, Bereiche, Limits), Kunden buchen sie selbst über eine **Anmeldeseite** in deinem White-Label und zahlen per **Stripe-Abo** an dein eigenes Stripe-Konto. Nach der Zahlung entsteht automatisch ein Sub-Account aus einem Snapshot, der Kunde bekommt seinen Login und landet direkt in seinem Konto. Alles unter **Agentur → Kunden, Tarife & Vorlagen → SaaS**.
 
 - **Übersicht:** MRR/ARR, aktive Abos, Testphasen, offene Zahlungen (davon pausiert), Churn der letzten 30 Tage, Abos und MRR je Tarif, anstehende Verlängerungen, letzte Ereignisse.
 - **Tarife:** Name, Beschreibung, Monats- und Jahrespreis, Testphase, Snapshot, sichtbar auf der Anmeldeseite (oder versteckt, nur per Link `/signup?plan=<id>`), Bereiche, Limits, Mehrverbrauch. Die Tarife der gehosteten Cloud (`cloud-solo`, `cloud-team`, `cloud-agency`, `cloud-agency-client` – [cloud.md](cloud.md)) zeigt und verkauft `/signup` nie, auch nicht per Link: `/signup?plan=cloud-…` führt im Cloud-Modus zu `/cloud`, ein `POST` damit antwortet „Bitte einen Tarif wählen.“.
 - **Kunden-Abos:** alle Sub-Accounts mit Tarif, Status, Verlängerung und Verbrauch im Monat; Tarif vergeben oder ändern (mit oder ohne Stripe), Bezahllink erzeugen, kündigen. Darunter die Anmeldungen der Anmeldeseite (mit „Einladung neu“).
 - **Einstellungen:** Agentur-Stripe, Anmeldeseite, Kulanzzeit, Kosten und Aufschlag für Mehrverbrauch.
 
-**Wo du es findest:** linkes Menü → **Agentur** → Knopf **Kunden & Vorlagen** in der Reihe der Gruppen → Reiter **SaaS** (direkte Adresse `/app/agency/saas`). Reiter darin: Übersicht, Tarife, Kunden-Abos, Einstellungen. Am Handy: untere Leiste → Mehr → Agentur → Kunden & Vorlagen → SaaS.
+**Wo du es findest:** linkes Menü → **Agentur** → Knopf **Kunden, Tarife & Vorlagen** in der Reihe der Gruppen → Reiter **SaaS** (direkte Adresse `/app/agency/saas`). Reiter darin: Übersicht, Tarife, Kunden-Abos, Einstellungen. Am Handy: untere Leiste → Mehr → Agentur → Kunden, Tarife & Vorlagen → SaaS.
 
 Der Kunde sieht im Sub-Account unter **Einstellungen → Abo & Rechnung** seinen Tarif, Status, die nächste Verlängerung, Verbrauch und Limits und kommt mit einem Klick ins **Stripe-Kundenportal** (Zahlungsmethode, Rechnungsadresse, Rechnungen, Kündigung). Bereiche außerhalb seines Tarifs sind im Menü ausgeblendet.
 
@@ -17,14 +17,14 @@ Der Kunde sieht im Sub-Account unter **Einstellungen → Abo & Rechnung** seinen
 
 Das ist **dein Agentur-Stripe-Konto** – getrennt vom Stripe, das ein Sub-Account unter *Einstellungen → Stripe* für seine eigenen Rechnungen und Kauf-Links verbindet.
 
-1. **Secret Key:** Stripe-Dashboard → *Entwickler* → *API-Schlüssel* → geheimer Schlüssel (`sk_live_…`, zum Ausprobieren `sk_test_…`). In der App unter **Agentur → Kunden & Vorlagen → SaaS → Einstellungen** eintragen – die App prüft ihn sofort.
+1. **Secret Key:** Stripe-Dashboard → *Entwickler* → *API-Schlüssel* → geheimer Schlüssel (`sk_live_…`, zum Ausprobieren `sk_test_…`). In der App unter **Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen** eintragen – die App prüft ihn sofort.
 2. **Webhook:** Stripe-Dashboard → *Entwickler* → *Webhooks* → „Endpunkt hinzufügen“
    - URL: `https://<deine-domain>/hooks/stripe-agency` (steht in den Einstellungen zum Kopieren)
    - Ereignisse: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed` (optional `checkout.session.async_payment_succeeded`, `customer.subscription.paused`, `customer.subscription.resumed`)
    - Das **Signing Secret** (`whsec_…`) in den Einstellungen eintragen.
 3. **Kundenportal:** Stripe-Dashboard → *Einstellungen* → *Billing* → *Kundenportal* einmal speichern (dort legst du fest, ob Kunden kündigen, den Tarif wechseln oder Rechnungen laden dürfen). Ohne diesen Schritt lehnt Stripe Portal-Links ab.
 4. **Mahnwesen:** Stripe-Dashboard → *Einstellungen* → *Billing* → *Abonnements und E-Mails*: automatische Zahlungswiederholungen (Smart Retries) und E-Mails bei fehlgeschlagener Zahlung einschalten. Die App reagiert auf das Ergebnis (siehe unten).
-5. **Tarife anlegen:** Agentur → Kunden & Vorlagen → SaaS → Tarife. Beim Speichern legt die App in Stripe je Tarif ein **Produkt** und je Intervall einen **Preis** an (`metadata.saas_plan_id`). Ändert sich ein Betrag, entsteht ein neuer Preis und der alte wird archiviert – laufende Abos behalten ihren Preis, bis du den Tarif für sie änderst. Mit ↻ gleichst du einen Tarif erneut ab.
+5. **Tarife anlegen:** Agentur → Kunden, Tarife & Vorlagen → SaaS → Tarife. Beim Speichern legt die App in Stripe je Tarif ein **Produkt** und je Intervall einen **Preis** an (`metadata.saas_plan_id`). Ändert sich ein Betrag, entsteht ein neuer Preis und der alte wird archiviert – laufende Abos behalten ihren Preis, bis du den Tarif für sie änderst. Mit ↻ gleichst du einen Tarif erneut ab.
 6. **Anmeldeseite einschalten:** Einstellungen → „Anmeldeseite aktiv“, Überschrift/Text, optional AGB-Link (dann muss der Kunde sie anhaken), Standard-Snapshot und über welchen Sub-Account die Einladungs-Mails gehen (dessen SMTP aus *Einstellungen → E-Mail & SMS*).
 
 Schlüssel und Signing Secret werden verschlüsselt gespeichert und nie an den Browser geschickt (nur `sk_test_…abcd` als Hinweis).
@@ -46,7 +46,7 @@ Schutz: Pflichtfelder werden geprüft, bereits vergebene E-Mails abgelehnt („b
 
 ## Bestehende Sub-Accounts auf einen Tarif setzen
 
-Agentur → Kunden & Vorlagen → SaaS → Kunden-Abos → **Tarif**:
+Agentur → Kunden, Tarife & Vorlagen → SaaS → Kunden-Abos → **Tarif**:
 
 - **Ohne Stripe vergeben:** Tarif, Intervall und Status (aktiv, Testphase, Zahlung offen, pausiert, beendet) von Hand – z. B. für Kunden, die per Rechnung zahlen. Limits und Bereiche gelten sofort.
 - **Stripe-Bezahllink:** erzeugt einen Checkout-Link für den gewählten Tarif, den du dem Kunden schickst. Nach der Zahlung läuft der Sub-Account über Stripe.
@@ -66,7 +66,7 @@ Alles hängt an **einem Guard** (`server/modules/saas-gate.ts`), der nach der An
 
 ## Tarif bauen: Schritt für Schritt, Gewinnziel und Preise
 
-**Wo:** Agentur → Kunden & Vorlagen → SaaS → Tarife. Am Handy: untere Leiste → Mehr → Agentur → Kunden & Vorlagen → SaaS → Tarife.
+**Wo:** Agentur → Kunden, Tarife & Vorlagen → SaaS → Tarife. Am Handy: untere Leiste → Mehr → Agentur → Kunden, Tarife & Vorlagen → SaaS → Tarife.
 
 **Schritt für Schritt (dein erster Tarif in drei Minuten).** Ohne Tarife klickst du **Ersten Tarif geführt anlegen**, später **Geführt anlegen** neben „+ Neuer Tarif“.
 
@@ -82,7 +82,7 @@ Alles hängt an **einem Guard** (`server/modules/saas-gate.ts`), der nach der An
 - Jedes bezahlte Werkzeug zeigt **Kostet dich → Kunde zahlt → Du behältst $ (%)**. Mit **Eigenen Preis festlegen** tippst du jeden Preis ein; **Gewinnziel nutzen** geht zurück zum berechneten Preis.
 - **Unter deinem Minimum:** Ein Preis unter dem Minimum bekommt eine gelbe Warnung mit **Auf $X anheben**; der Kasten oben listet alle mit **Auf meinen Mindestgewinn anheben**. Die Tarifkarte zeigt „N Preise unter deinem Mindestgewinn“.
 - **Probier es an einem Kunden aus:** Drei Beispielkunden (Zahnarztpraxis mit KI-Empfang, Coach allein, volles Friseurstudio) zeigen, was der Kunde zahlt, was es dich kostet und deinen Gewinn in Prozent.
-- **Deine Kosten je Einheit:** Agentur → Kunden & Vorlagen → SaaS → Einstellungen → *Deine Kosten je Einheit* (in Cent, Bruchteile erlaubt, z. B. 0.83 für eine SMS, 115 für eine Telefonnummer). Die Preise entstehen aus diesen Kosten und dem Ziel des Tarifs.
+- **Deine Kosten je Einheit:** Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen → *Deine Kosten je Einheit* (in Cent, Bruchteile erlaubt, z. B. 0.83 für eine SMS, 115 für eine Telefonnummer). Die Preise entstehen aus diesen Kosten und dem Ziel des Tarifs.
 
 Suchwörter: Tarif-Baukasten, Preise, Gewinn, Marge, Aufschlag, Preis pro SMS, KI-Minuten verkaufen, geführt anlegen, Rezept.
 
@@ -106,7 +106,7 @@ Das Guthaben ist in **Geld** (deine Währung), nicht in Credits – das verstehe
 
 Ist das Guthaben leer, stoppen SMS, E-Mails und KI über dem Kontingent mit einer klaren Meldung („Dein Guthaben ist aufgebraucht …“), und der KI-Telefonagent nimmt keine neuen Anrufe mehr an. Anrufminuten werden alle 5 Minuten aus dem Anrufprotokoll gezählt (jede angefangene Minute); schon gesprochene Minuten können das Guthaben leicht unter null bringen.
 
-**Für dich (Agentur):** Agentur → Kunden & Vorlagen → SaaS → Kunden-Abos zeigt eine Spalte **Guthaben** mit dem Tempo („Reicht etwa 12 Tage“, „Guthaben leer“). **Tarif** in einer Zeile öffnet den Guthaben-Kasten mit **Guthaben schenken** (+ 10 / + 25 / + 50 – kostenlos für den Kunden). Aufladungen gehen auf dein Stripe-Konto (Produkt „Guthaben“) und brauchen den Agentur-Stripe-Schlüssel und Webhook aus „Einrichten in Stripe“.
+**Für dich (Agentur):** Agentur → Kunden, Tarife & Vorlagen → SaaS → Kunden-Abos zeigt eine Spalte **Guthaben** mit dem Tempo („Reicht etwa 12 Tage“, „Guthaben leer“). **Tarif** in einer Zeile öffnet den Guthaben-Kasten mit **Guthaben schenken** (+ 10 / + 25 / + 50 – kostenlos für den Kunden). Aufladungen gehen auf dein Stripe-Konto (Produkt „Guthaben“) und brauchen den Agentur-Stripe-Schlüssel und Webhook aus „Einrichten in Stripe“.
 
 Noch nicht: E-Mails bei knappem Guthaben, Abrechnung von KI-Bildern/-Videos und WhatsApp sowie monatliche Kartenbelastung für zusätzliche Telefonnummern (der Preis wird angezeigt; die Abbuchung kommt mit der Weiterberechnung der Telefonnummern).
 
@@ -153,7 +153,7 @@ Jeder Sub-Account, den du betreibst oder verkauft hast, steht in einer Liste: **
   - **Löschen …** – löscht den Sub-Account mit allen Daten (Kontakte, Deals, Nachrichten, Websites, Termine, Dateien, Einstellungen). Zur Bestätigung tippst du seinen Namen; das lässt sich nicht rückgängig machen, also vorher exportieren. Der letzte Sub-Account kann nicht gelöscht werden. Das Löschen selbst bleibt mit dem Namen im Protokoll.
 - **Aus dem Sub-Account heraus:** auf seiner Projektseite (*Projekt* im Menü) hat das **⋯** oben rechts dieselben Aktionen: *Alle Sub-Accounts verwalten*, *Daten exportieren*, *Aktivitätsprotokoll* und *Sub-Account löschen …*.
 
-Statt zu löschen kannst du einen Kunden pausieren: Sub-Account auf einen Tarif mit Status *pausiert* setzen (Agentur → Kunden & Vorlagen → SaaS → Kunden-Abos) – alles bleibt lesbar, Änderungen sind gesperrt. API (Agentur): `GET /api/agency/overview`, `GET /api/locations/:id/export`, `DELETE /api/locations/:id`, `GET /api/admin/audit?location_id=…`.
+Statt zu löschen kannst du einen Kunden pausieren: Sub-Account auf einen Tarif mit Status *pausiert* setzen (Agentur → Kunden, Tarife & Vorlagen → SaaS → Kunden-Abos) – alles bleibt lesbar, Änderungen sind gesperrt. API (Agentur): `GET /api/agency/overview`, `GET /api/locations/:id/export`, `DELETE /api/locations/:id`, `GET /api/admin/audit?location_id=…`.
 
 ## API
 

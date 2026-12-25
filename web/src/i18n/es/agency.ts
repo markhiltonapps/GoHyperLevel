@@ -687,7 +687,7 @@ export default {
   "Eigenen Preis festlegen": "Fijar mi propio precio",
   "Ein Tarif ist das, was deine Kunden bei dir kaufen: ein Preis, die Werkzeuge, die sie bekommen, und wie viel sie davon nutzen dürfen. Nichts geht live, bevor du es sagst.": "Un plan es lo que tus clientes te compran: un precio, las herramientas que reciben y cuánto pueden usarlas. Nada se publica hasta que tú lo digas.",
   "Eine Person, viele E-Mails, ein paar Termine.": "Una persona, muchos emails, algunas citas.",
-  "Er ist noch nicht vergeben. Du kannst ihn jetzt Kunden zuweisen (Agentur → SaaS → Kunden-Abos) oder auf der Anmeldeseite anbieten.": "Nadie lo tiene todavía. Ahora puedes asignarlo a clientes (Agencia → SaaS → Suscripciones de clientes) u ofrecerlo en la página de registro.",
+  "Er ist noch nicht vergeben. Du kannst ihn jetzt Kunden zuweisen (Agentur → Kunden, Tarife & Vorlagen → SaaS → Kunden-Abos) oder auf der Anmeldeseite anbieten.": "Nadie lo tiene todavía. Ahora puedes asignarlo a clientes (Agencia → Clientes, planes y plantillas → SaaS → Suscripciones de clientes) u ofrecerlo en la página de registro.",
   "Erst oben das Guthaben einschalten": "Activa primero el saldo prepago arriba",
   "Ersten Tarif geführt anlegen": "Crear tu primer plan paso a paso",
   "Etwas anderes": "Otra cosa",
@@ -847,4 +847,6 @@ export default {
   "Team-Chat": "Chat de equipo",
   "Office (Dokumente, Tabellen, Präsentationen, PDF)": "Office (documentos, hojas de cálculo, presentaciones, PDF)",
   "Einstellungen des Sub-Accounts": "Ajustes de la subcuenta",
+  'Weniger zeigen': 'Mostrar menos',
+  '+ {n} weitere': '+ {n} más',
 } satisfies Catalog;

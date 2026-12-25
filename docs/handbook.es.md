@@ -37,7 +37,7 @@ Contraseña, inicio de sesión en dos pasos, dispositivos, quién tiene acceso �
 6. **Dispositivos con sesión iniciada** – En un traspaso: cierra la sesión en todos los demás dispositivos. Después solo quedarás tú con la sesión iniciada.
 7. **¿Quién tiene acceso?** *(Configuración → Equipo)* – Elimina los accesos de antiguos empleados y revisa quién es **Admin**. Cada admin debería tener la señal verde de 2FA – si no, “Restablecer 2FA” y que lo configure de nuevo.
 8. **Estado del traspaso** *(Academia)* – Aquí ves de un vistazo quién aún no tiene 2FA, qué está configurado y qué falta. Volveremos a esto al final.
-9. **Claves para Claude y compañía** *(Agencia → API y MCP)* – Las claves de agencia permiten el acceso a Claude (MCP) y a otros programas. Elimina las claves desconocidas o antiguas; las nuevas se muestran una sola vez – guárdalas enseguida en el gestor de contraseñas.
+9. **Claves para Claude y compañía** *(Agencia → Integraciones, API e IA → API y MCP)* – Las claves de agencia permiten el acceso a Claude (MCP) y a otros programas. Elimina las claves desconocidas o antiguas; las nuevas se muestran una sola vez – guárdalas enseguida en el gestor de contraseñas.
 10. **Claves de API de la subcuenta** *(Configuración → API y webhooks)* – Lo mismo en cada subcuenta: elimina lo que no conozcas. “Último uso” muestra qué se sigue necesitando.
 11. **Cuentas fuera de NeatoOS** – Haz una lista de todas las cuentas que pertenecen a la empresa: proveedor de dominios, servidor (p. ej. Hostinger), Stripe, Twilio, Meta, Google, Anthropic, buzón de correo. Para cada una: acceso en el gestor de contraseñas, 2FA activado y correos de facturación y contacto al día.
 
@@ -56,15 +56,15 @@ Más información: [Funciones: seguridad](../README.md#features)
 
 Proyectos y clientes, selector de proyectos, Ctrl+K y las sesiones de Claude de cada proyecto. *(unos 15 minutos)*
 
-1. **Todos los proyectos** *(Agencia → Proyectos)* – Cada tarjeta es un proyecto o cliente (subcuenta) – con estado, disponibilidad del sitio web, oportunidades abiertas, tareas y correo. Un clic te lleva dentro.
+1. **Todos los proyectos** *(Agencia → En todos los proyectos → Proyectos)* – Cada tarjeta es un proyecto o cliente (subcuenta) – con estado, disponibilidad del sitio web, oportunidades abiertas, tareas y correo. Un clic te lleva dentro.
 2. **Tu proyecto** *(Proyecto)* – Cada proyecto tiene una ficha: qué es, cómo va y dónde está cada cosa.
 3. **Selector de proyectos** – Arriba a la izquierda cambias entre proyectos – con búsqueda. Los usados recientemente aparecen primero.
 4. **Ctrl+K** – La barra de comandos encuentra proyectos, páginas, documentos y sesiones de Claude. – *Cómo se hace:* Haz clic en **Ir a página** o pulsa Ctrl+K.
 5. **Pruébalo** – Escribe el nombre de un proyecto y pulsa Enter. Esc cierra la barra.
 6. **Sesiones de Claude** – Muchos proyectos tienen una sesión de Claude (claude.ai/code) en la que se trabaja en el proyecto. El enlace está aquí y en el botón de Claude – así también retomas el desarrollo en curso.
 7. **Documentos y artefactos** – Informes, conceptos y artefactos de Claude del proyecto. Léelos una vez al hacer el traspaso.
-8. **Clientes** *(Agencia → Clientes)* – Todos los clientes con contactos, sitios web e inicios de sesión. Aquí también creas clientes nuevos.
-9. **En todos los proyectos** *(Agencia → Proyectos)* – Contactos, oportunidades, tareas y documentos también están disponibles entre proyectos – práctico para el resumen de la mañana.
+8. **Clientes** *(Agencia → Clientes, planes y plantillas → Clientes)* – Todos los clientes con contactos, sitios web e inicios de sesión. Aquí también creas clientes nuevos.
+9. **En todos los proyectos** *(Agencia → En todos los proyectos → Proyectos)* – Contactos, oportunidades, tareas y documentos también están disponibles entre proyectos – práctico para el resumen de la mañana.
 10. **La ayuda siempre está a mano** – Si en una página no sabes cómo seguir, haz clic arriba a la derecha en **?** – ahí empieza el recorrido adecuado.
 
 **Lo que has aprendido:**
@@ -94,7 +94,7 @@ La ronda de 15 minutos de cada mañana: bandeja de entrada (incl. WhatsApp y lla
 10. **6. Pipeline** *(Oportunidades)* – Avanza las oportunidades, actualiza valores, marca las ganadas y las perdidas. Un pipeline bien cuidado es tu previsión de ingresos.
 11. **7. Tickets** *(Tickets)* – ¿Hacéis soporte? Ordena por “SLA primero” y filtra por “Sin asignar” – lo que está en riesgo se atiende primero. Más en el capítulo “Servicio y soporte”.
 12. **Tu panel de la mañana** *(Informes)* – En **Informes** creas con un clic un panel a partir de una plantilla (p. ej. “Ventas” o “Actividad”) – y te lo envían cada mañana con “Por correo”.
-13. **Todos los proyectos a la vez** *(Agencia → Tareas)* – Con varios proyectos: Agencia → Tareas muestra todas las tareas abiertas de todos los proyectos, las vencidas primero.
+13. **Todos los proyectos a la vez** *(Agencia → En todos los proyectos → Tareas)* – Con varios proyectos: Agencia → Tareas muestra todas las tareas abiertas de todos los proyectos, las vencidas primero.
 14. **Consejo: notificaciones push en el móvil** *(Configuración → Mi cuenta)* – Activa las notificaciones push y no tendrás que estar mirando todo el rato: mensajes nuevos, tareas por vencer, pagos.
 
 **Lo que has aprendido:**
@@ -125,7 +125,7 @@ Fichas de contactos y empresas, objetos y propiedades personalizados, ficha del 
 10. **Monitorización del sitio web** – Verde = el sitio web responde. Se comprueba cada 10 minutos; si cae, recibes un aviso.
 11. **Añadir el sitio web** – Si falta la dirección, la monitorización también está desactivada.
 12. **Documentos y artefactos** – Conceptos, informes y artefactos de Claude. Claude guarda los informes aquí directamente mediante las herramientas MCP.
-13. **Todos los documentos** *(Agencia → Documentos)* – Todos los documentos de todos los proyectos en un solo lugar – también se encuentran con Ctrl+K.
+13. **Todos los documentos** *(Agencia → En todos los proyectos → Documentos)* – Todos los documentos de todos los proyectos en un solo lugar – también se encuentran con Ctrl+K.
 14. **Propiedades** *(Propiedades)* – ¿Te falta algún dato (p. ej. “Fin del contrato”)? En Propiedades creas campos propios para contactos, empresas, oportunidades y objetos personalizados – en grupos y con texto de ayuda.
 
 **Lo que has aprendido:**
@@ -182,7 +182,7 @@ Constructor de páginas, blog, pruebas A/B, formularios, reserva de calendario y
 7. **Lista de formularios** – Vigila los envíos: si ya no entra nada, quizá un formulario esté roto o haya desaparecido del sitio web.
 8. **Reserva en línea** *(Calendario)* – Los calendarios tienen una página de reservas pública. – *Cómo se hace:* Haz clic en **Calendario**.
 9. **Enlace de reserva** – Este enlace está en sitios web, en correos y en el agente telefónico de IA. No lo cambies a la ligera.
-10. **Dominios** *(Agencia → Dominios)* – Dominios propios: registro A en el proveedor de dominios apuntando al servidor, el HTTPS llega solo. Importante: ¡renueva los dominios a tiempo!
+10. **Dominios** *(Agencia → Marca e inicio de sesión → Dominios)* – Dominios propios: registro A en el proveedor de dominios apuntando al servidor, el HTTPS llega solo. Importante: ¡renueva los dominios a tiempo!
 
 **Lo que has aprendido:**
 
@@ -297,7 +297,7 @@ Asistente de IA en la bandeja de entrada y el chat, agente telefónico de IA y l
 3. **Mantener el conocimiento** – Si cambian precios, servicios u horarios, actualízalo aquí – si no, el asistente cuenta cosas antiguas.
 4. **En la bandeja de entrada** *(Conversaciones)* – Las sugerencias aparecen junto al historial. Nunca se envía nada automáticamente.
 5. **Agente telefónico de IA** *(Configuración → Telefonía)* – Atiende llamadas, reserva citas y toma mensajes. Tras cada llamada hay un resumen en el contacto.
-6. **Herramientas de Claude (MCP)** *(Agencia → API y MCP)* – Con MCP, Claude trabaja directamente con NeatoOS: contactos, oportunidades, bandeja de entrada, borradores de blog, informes, contabilidad. Cada cambio queda en el registro.
+6. **Herramientas de Claude (MCP)** *(Agencia → Integraciones, API e IA → API y MCP)* – Con MCP, Claude trabaja directamente con NeatoOS: contactos, oportunidades, bandeja de entrada, borradores de blog, informes, contabilidad. Cada cambio queda en el registro.
 7. **Sesiones de Claude** – El desarrollo y las tareas más grandes se hacen en sesiones de Claude por proyecto (Proyecto → Sesiones de Claude). Ahí también se ve en qué se trabajó por última vez.
 
 **Lo que has aprendido:**
@@ -324,15 +324,15 @@ Canales, telefonía, Stripe, catálogo de integraciones, Zapier/Make/n8n, import
 7. **Catálogo de integraciones** *(Apps)* – El catálogo muestra por subcuenta qué integraciones están configuradas, incompletas o pendientes – con acceso directo al ajuste. Ideal como lista de comprobación en el traspaso.
 8. **Zapier, Make y n8n** *(Configuración → API y webhooks)* – ¿Qué herramientas de automatización están conectadas al sistema? Cada suscripción muestra su origen y la última respuesta. Pausa lo desconocido – y aclara de quién es la cuenta de Zapier, Make o n8n.
 9. **Migración desde HubSpot** *(Configuración → Importar)* – ¿La empresa viene de HubSpot, GoHighLevel o Votel.ai? Aquí traes los datos – con prueba previa y ejecutable varias veces. Después, desconecta de nuevo el token de HubSpot.
-10. **Google y Microsoft** *(Agencia → Integraciones)* – Las apps OAuth de la agencia para la sincronización del calendario y el perfil de Google. Pertenecen a una cuenta de Google Cloud o de Microsoft de la empresa.
+10. **Google y Microsoft** *(Agencia → Integraciones, API e IA → Integraciones)* – Las apps OAuth de la agencia para la sincronización del calendario y el perfil de Google. Pertenecen a una cuenta de Google Cloud o de Microsoft de la empresa.
 11. **Buzones** – Sincronización IMAP de los buzones con reglas sobre qué correo va a qué proyecto.
 12. **Todoist** – Sincronización de tareas con Todoist – funciona con la cuenta de Todoist cuyo token está guardado aquí. Si cambias de cuenta: introduce un token nuevo.
 13. **Espejo de Supabase** – Replica datos en una base de datos de Supabase para otros proyectos. ¿No lo usas? Déjalo desactivado.
 14. **App para el móvil** *(Configuración → Mi cuenta)* – La app de Android lleva bandeja de entrada, tareas, cifras y widgets al móvil (código QR en “Obtener la app”, móviles vinculados en “Dispositivos (app)” – cierra la sesión de los ajenos). En iPhone y iPad, NeatoOS funciona como app web desde la pantalla de inicio, con notificaciones y cifra en el icono.
-15. **Modo SaaS** *(Agencia → SaaS)* – Vende NeatoOS como suscripción a clientes – con un Stripe propio de la agencia. Revisa las suscripciones de clientes en curso.
-16. **Marca blanca** *(Agencia → Marca blanca)* – Nombre, logotipo, color, textos de inicio de sesión y **correo de soporte** – este último deberías cambiarlo por el tuyo en el traspaso.
-17. **Dominios** *(Agencia → Dominios)* – Todos los dominios con su estado. Los dominios en sí están en el proveedor de dominios – ¡anota las fechas de vencimiento en el calendario!
-18. **Snapshots** *(Agencia → Snapshots)* – Paquetes de inicio para clientes nuevos. Exporta tus snapshots más importantes una vez como archivo – a la vez es una copia de seguridad de tus plantillas.
+15. **Modo SaaS** *(Agencia → Clientes, planes y plantillas → SaaS)* – Vende NeatoOS como suscripción a clientes – con un Stripe propio de la agencia. Revisa las suscripciones de clientes en curso.
+16. **Marca blanca** *(Agencia → Marca e inicio de sesión → Marca blanca)* – Nombre, logotipo, color, textos de inicio de sesión y **correo de soporte** – este último deberías cambiarlo por el tuyo en el traspaso.
+17. **Dominios** *(Agencia → Marca e inicio de sesión → Dominios)* – Todos los dominios con su estado. Los dominios en sí están en el proveedor de dominios – ¡anota las fechas de vencimiento en el calendario!
+18. **Snapshots** *(Agencia → Clientes, planes y plantillas → Snapshots)* – Paquetes de inicio para clientes nuevos. Exporta tus snapshots más importantes una vez como archivo – a la vez es una copia de seguridad de tus plantillas.
 
 **Lo que has aprendido:**
 
@@ -351,9 +351,9 @@ Copias de seguridad, registro, la rutina semanal de recursos del servidor y qué
 
 1. **Copias de seguridad** *(Configuración → Subcuentas)* – Automáticas cada día; las últimas 14 se quedan en el servidor. Descarga una ahora y guárdala en un segundo lugar – repítelo cada mes. – *Cómo se hace:* Haz clic en **Descargar ahora**.
 2. **Qué incluye la copia de seguridad** – La base de datos completa (todas las subcuentas, contactos, facturas …). Las imágenes y archivos subidos están además en la carpeta de datos del servidor – esa la respalda el proveedor del servidor.
-3. **El registro** *(Agencia → Registro)* – Cada cambio con hora, persona y vía (interfaz, API, MCP). Si algo es distinto “por sí solo”, aquí encuentras la causa.
+3. **El registro** *(Agencia → Avisos, registro y sistema → Registro)* – Cada cambio con hora, persona y vía (interfaz, API, MCP). Si algo es distinto “por sí solo”, aquí encuentras la causa.
 4. **Rutina semanal del servidor** – Una vez por semana (10 minutos): 1) ¿La última copia es de hoy? 2) ¿Todos los sitios web en verde? 3) En el panel del servidor (p. ej. Hostinger → VPS) mira CPU, memoria y espacio en disco – más de un 80 % de espacio significa: limpiar copias o logs antiguos o ampliar el plan. 4) ¿Hay avisos del proveedor de dominios o del servidor?
-5. **Sitio web caído – paso 1** *(Agencia → Proyectos)* – Un punto rojo significa: el sitio web no responde. Ábrelo tú mismo en el navegador (también en el móvil sin wifi) – quizá fue solo un momento.
+5. **Sitio web caído – paso 1** *(Agencia → En todos los proyectos → Proyectos)* – Un punto rojo significa: el sitio web no responde. Ábrelo tú mismo en el navegador (también en el móvil sin wifi) – quizá fue solo un momento.
 6. **Sitio web caído – paso 2** – Si continúa: comprueba en el proveedor de dominios que el dominio esté pagado y que el registro A apunte al servidor. Luego comprueba en el panel del servidor que esté funcionando – si hace falta, reinícialo.
 7. **Sitio web caído – paso 3** – Si eso no ayuda: abre la sesión de Claude del proyecto (Ctrl+K → “Claude: …”) y describe lo que ves. Informa brevemente a los clientes – con sinceridad y con un plazo.
 8. **Avisos en el móvil** *(Configuración → Mi cuenta)* – Con push te enteras al instante cuando un sitio web cae – y cuando vuelve a funcionar.

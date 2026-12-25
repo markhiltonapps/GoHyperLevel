@@ -81,10 +81,12 @@ clic en un grupo y luego en una de sus páginas, debajo:
 | Grupo | Páginas |
 |---|---|
 | **En todos los proyectos** | Proyectos, Contactos, Oportunidades, Tareas, Documentos: listas de todas las subcuentas |
-| **Clientes y plantillas** | Subcuentas (clientes), Planes SaaS, Cloud (si está activo), Snapshots, Migración |
+| **Clientes, planes y plantillas** | Subcuentas (clientes), Planes SaaS, Cloud (si está activo), Snapshots, Migración |
 | **Marca e inicio de sesión** | Dominios, White-label, Inicio de sesión |
 | **Integraciones, API e IA** | Integraciones, Enlaces de socios, API, Servidores MCP, Herramientas de IA, Proveedores de IA |
 | **Avisos, registro y sistema** | Errores y deseos, Registro (auditoría), Sistema |
+
+**Lista de subcuentas:** la columna *Websites & funnels* muestra los tres primeros sitios de cada subcuenta; **+ N más** abre el resto en una lista corta con desplazamiento (**Mostrar menos** la cierra). Una cuenta con cientos de sitios importados ya no estira su fila.
 
 Pasa el ratón por un grupo para ver qué páginas contiene. Los enlaces y marcadores a una página (por ejemplo
 `/app/agency/domains`) siguen funcionando y abren el grupo correcto.

@@ -1,3 +1,4 @@
+import { AGENCY_GROUPS } from '../areas/settings-nav';
 import { JOURNEY, MODULE_TOURS, GROUPS, TOURS } from './catalog';
 import { HANDBOOK_EN } from './handbook.en';
 import { HANDBOOK_ES } from './handbook.es';
@@ -363,8 +364,17 @@ export function placeLabel(route: string, lang: HandbookLang = 'de'): string {
   const [a, b] = route.split('/');
   const first = sections[a] ?? a;
   const tab = b ? (tabs[`${a}/${b}`] ?? null) : null;
-  return tab ? `${first} → ${tab}` : first;
+  // Agentur shows its pages in five groups (areas/SettingsTabs.tsx): name the group, so the path can be clicked through.
+  const group = a === 'agency' && b ? AGENCY_GROUPS.find((g) => g.tabs.includes(b))?.id : undefined;
+  const groupName = group ? AGENCY_GROUP_NAMES[lang][group] : undefined;
+  return tab ? (groupName ? `${first} → ${groupName} → ${tab}` : `${first} → ${tab}`) : first;
 }
+
+const AGENCY_GROUP_NAMES: Record<HandbookLang, Record<string, string>> = {
+  de: { overview: 'Über alle Projekte', clients: 'Kunden, Tarife & Vorlagen', brand: 'Marke & Anmeldung', connect: 'Integrationen, API & KI', system: 'Meldungen, Protokoll & System' },
+  en: { overview: 'Across all projects', clients: 'Clients, plans & templates', brand: 'Brand & sign-in', connect: 'Integrations, API & AI', system: 'Reports, log & system' },
+  es: { overview: 'En todos los proyectos', clients: 'Clientes, planes y plantillas', brand: 'Marca e inicio de sesión', connect: 'Integraciones, API e IA', system: 'Avisos, registro y sistema' },
+};
 
 /** The fixed wording around the tour texts. */
 const WORDS = {
