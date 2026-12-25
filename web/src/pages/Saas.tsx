@@ -28,6 +28,15 @@ const LIMIT_LABELS: [string, string][] = [
   ['numbers', 'Telefonnummern'],
 ];
 /** Limits the "Weitere Limits" tab keeps; the rest are on "Nutzung & Preise". */
+/** Where a unit cost comes from – rough ranges, so the agency can check its own bills (Settings → Your cost per unit). */
+const COST_HINT: Record<string, string> = {
+  ai_minutes: 'Telefonleitung plus KI-Stimme je Gesprächsminute, grob 3–9 Cent. Prüfe deine Rechnungen.',
+  ai: 'Eine Frage an den Assistenten oder ein KI-Text, je nach Modell und Länge etwa 0,1–5 Cent.',
+  sms: 'Eine SMS (ein Segment), in den USA rund 0,8 Cent plus Netzgebühren.',
+  emails: 'Eine E-Mail beim Versanddienst, meist 0,04–0,1 Cent.',
+  phone_minutes: 'Eine Minute normaler Anruf ohne KI, rund 0,9–1,4 Cent.',
+  numbers: 'Eine Telefonnummer pro Monat, z. B. 115 Cent.',
+};
 const OTHER_LIMITS = ['funnels', 'courses', 'agents'];
 const USAGE: [string, string][] = [
   ['emails', 'E-Mails'],
@@ -775,7 +784,7 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
         </p>
         <div className="grid3">
           {SERVICES_UI.filter((x) => !['contacts', 'users'].includes(x.key)).map((x) => (
-            <Field key={x.key} label={t('{label}: deine Kosten (Cent)', { label: t(x.label) })}>
+            <Field key={x.key} label={t('{label}: deine Kosten je {one} (Cent)', { label: t(x.label), one: t(x.one) })} hint={COST_HINT[x.key] ? t(COST_HINT[x.key]) : undefined}>
               <Input value={String(f.unit_cost?.[x.key] ?? '')} onChange={(v) => setF({ ...f, unit_cost: { ...f.unit_cost, [x.key]: v } })} inputMode="decimal" />
             </Field>
           ))}

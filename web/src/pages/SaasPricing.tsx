@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, currentCurrency, d, money } from '../api';
 import { Icon, type IconName } from '../icons';
 import { Badge, Check, Field, Input, Modal, Spinner, act, confirmDialog, navigate, toast, useLoad, useSearch } from '../ui';
-import { fmtMoney, intlLocale, useT } from '../i18n';
+import { fmtMoney, getLocale, intlLocale, useT } from '../i18n';
 
 /**
  * SaaS mode: usage pricing and the prepaid balance (server: services/saas-pricing.ts, modules/saas-wallet.ts).
@@ -13,15 +13,15 @@ import { fmtMoney, intlLocale, useT } from '../i18n';
  *   recent activity and invoices (Settings → Subscription & billing).
  */
 
-export const SERVICES_UI: { key: string; group: string; label: string; units: string; hint: string; stock?: boolean; metered?: boolean }[] = [
-  { key: 'ai_minutes', group: 'ai', label: 'KI-Anrufminuten', units: 'Minuten', hint: 'Jede Minute, die ein KI-Telefonagent am Telefon spricht.', metered: true },
-  { key: 'ai', group: 'ai', label: 'KI-Assistent & Texte', units: 'Anfragen', hint: 'Fragen an den KI-Assistenten, KI-Texte und Chat-Agenten auf Websites.', metered: true },
-  { key: 'sms', group: 'messages', label: 'SMS', units: 'SMS', hint: 'Gesendete SMS, auch aus Workflows und Kampagnen.', metered: true },
-  { key: 'emails', group: 'messages', label: 'E-Mails', units: 'E-Mails', hint: 'Kampagnen und einzelne E-Mails.', metered: true },
-  { key: 'phone_minutes', group: 'phone', label: 'Anrufminuten', units: 'Minuten', hint: 'Angenommene Anrufe ohne KI, ein- und ausgehend.', metered: true },
-  { key: 'numbers', group: 'phone', label: 'Telefonnummern', units: 'Nummern', hint: 'Eigene Telefonnummern des Kunden, je Monat berechnet.', stock: true },
-  { key: 'contacts', group: 'team', label: 'Kontakte', units: 'Kontakte', hint: 'Gespeicherte Kontakte.', stock: true },
-  { key: 'users', group: 'team', label: 'Nutzer', units: 'Nutzer', hint: 'Logins des Kunden (Agentur-Admins zählen nicht).', stock: true },
+export const SERVICES_UI: { key: string; group: string; label: string; units: string; one: string; hint: string; stock?: boolean; metered?: boolean }[] = [
+  { key: 'ai_minutes', group: 'ai', label: 'KI-Anrufminuten', units: 'Minuten', one: 'Minute', hint: 'Jede Minute, die ein KI-Telefonagent am Telefon spricht.', metered: true },
+  { key: 'ai', group: 'ai', label: 'KI-Assistent & Texte', units: 'Anfragen', one: 'Anfrage', hint: 'Fragen an den KI-Assistenten, KI-Texte und Chat-Agenten auf Websites.', metered: true },
+  { key: 'sms', group: 'messages', label: 'SMS', units: 'SMS', one: 'SMS', hint: 'Gesendete SMS, auch aus Workflows und Kampagnen.', metered: true },
+  { key: 'emails', group: 'messages', label: 'E-Mails', units: 'E-Mails', one: 'E-Mail', hint: 'Kampagnen und einzelne E-Mails.', metered: true },
+  { key: 'phone_minutes', group: 'phone', label: 'Anrufminuten', units: 'Minuten', one: 'Minute', hint: 'Angenommene Anrufe ohne KI, ein- und ausgehend.', metered: true },
+  { key: 'numbers', group: 'phone', label: 'Telefonnummern', units: 'Nummern', one: 'Nummer', hint: 'Eigene Telefonnummern des Kunden, je Monat berechnet.', stock: true },
+  { key: 'contacts', group: 'team', label: 'Kontakte', units: 'Kontakte', one: 'Kontakt', hint: 'Gespeicherte Kontakte.', stock: true },
+  { key: 'users', group: 'team', label: 'Nutzer', units: 'Nutzer', one: 'Nutzer', hint: 'Logins des Kunden (Agentur-Admins zählen nicht).', stock: true },
 ];
 const GROUPS: [string, string, IconName][] = [
   ['ai', 'KI', 'ai'],
@@ -47,6 +47,8 @@ const marginOf = (price: number, cost: number) => (price > 0 ? (price - cost) / 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 /** A price per unit: cents with up to 4 decimals below 10 ct ($0.0415), else normal money. */
 export const unitMoney = (cents: number, currency?: string) => fmtMoney(cents, currency || currentCurrency(), { minimumFractionDigits: 2, maximumFractionDigits: cents < 10 ? 4 : 2 });
+/** A unit word inside a sentence: lower case outside German ("each extra email"), keeping abbreviations like SMS. */
+const inText = (w: string) => (getLocale() === 'de' || w === w.toUpperCase() ? w : w.toLowerCase());
 const num = (v: string | number | null | undefined) => Number(String(v ?? '').replace(',', '.'));
 
 type Mode = 'off' | 'limited' | 'unlimited';
@@ -161,7 +163,8 @@ export function PricingTab({ f, setF, settings }: { f: any; setF: (f: any) => vo
               goal: pct(goal),
               price: unitMoney(priceFor(cost(sample.key), goal)),
               keep: unitMoney(priceFor(cost(sample.key), goal) - cost(sample.key)),
-            })}
+            })}{' '}
+            {t('Alle Kosten sind Schätzwerte. Deine echten Preise trägst du unter SaaS → Einstellungen → Deine Kosten je Einheit ein.')}
           </p>
         )}
         {low.length > 0 && (
@@ -258,6 +261,13 @@ export function PricingTab({ f, setF, settings }: { f: any; setF: (f: any) => vo
                   </div>
                 )}
                 {priced(s.key) && (
+                  <div className="svc-money-lead muted small">
+                    {s.key === 'numbers'
+                      ? t('Jede weitere Nummer, pro Monat:')
+                      : t('Jede weitere {one} nach den {n} inklusive:', { one: inText(t(s.one)), n: String(f.limits[s.key] ?? 0) })}
+                  </div>
+                )}
+                {priced(s.key) && (
                   <div className="svc-money">
                     <span>
                       {t('Kostet dich')} <b>{unitMoney(c, f.currency)}</b>
@@ -283,6 +293,15 @@ export function PricingTab({ f, setF, settings }: { f: any; setF: (f: any) => vo
                         {t('Eigenen Preis festlegen')}
                       </button>
                     )}
+                  </div>
+                )}
+                {m === 'limited' && s.metered && c > 0 && num(f.limits[s.key]) > 0 && (
+                  <div className="muted small svc-included">
+                    {t('Die {n} inklusiven {units} kosten dich höchstens {total} im Monat – das deckt dein Tarifpreis.', {
+                      n: String(num(f.limits[s.key])),
+                      units: inText(t(s.units)),
+                      total: unitMoney(num(f.limits[s.key]) * c, f.currency),
+                    })}
                   </div>
                 )}
                 {isLow && (

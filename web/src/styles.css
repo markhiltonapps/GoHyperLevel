@@ -2515,3 +2515,5 @@ html.dragging iframe { pointer-events: none; }
 /* Agency → sub-accounts: the sites column stays short; "+ N more" opens a scrolling list */
 .site-list.open { max-height: 320px; overflow-y: auto; padding-right: 4px; }
 .site-list .btn.small { margin-top: 2px; padding-left: 0; }
+.svc-money-lead { margin: 10px 0 2px; }
+.svc-included { margin-top: 4px; }
