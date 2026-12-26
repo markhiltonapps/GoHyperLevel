@@ -133,4 +133,7 @@ export default {
   "Speicher der Bibliothek ist voll": "Library storage is full",
   "Datei ist größer als erlaubt": "File is larger than allowed",
   "Zeitüberschreitung": "Timed out",
+  "Link kopieren": "Copy link",
+  "Link kopiert": "Link copied",
+  "In Ordner verschieben …": "Move to folder …",
 } satisfies Catalog;

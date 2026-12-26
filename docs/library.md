@@ -27,7 +27,8 @@ above the list switch between *Alle Dateien* and a folder. Drag a file onto a fo
 *In Ordner verschieben* menu; Word, Excel, PowerPoint and PDF from Office go into folders too. Files uploaded while a folder
 is open land in it. Deleting a folder never deletes its files – they stay under *Alle Dateien*. The two buttons next to
 *Hochladen* switch between the list and **previews**: pictures and the first frame of videos as tiles, an icon for the rest
-(remembered in this browser).
+(remembered in this browser). Each preview tile shows only the picture, the name and one line (type · size · date); its
+actions – open, copy link, download, rename, move to folder, delete – sit behind the **⋯** next to that line.
 
 Safety: the link of a stored file shows images, audio, video, PDF and plain text in the browser. Web pages (HTML), SVG,
 scripts and every other type are only **downloaded**, never opened as a page inside NeatoOS – so a file cannot run code

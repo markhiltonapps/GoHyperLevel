@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { Download, ExternalLink, File as FileIcon, FileArchive, Folder as FolderIcon, FolderPlus, LayoutGrid, List as ListIcon, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Image as ImageIcon, LayoutTemplate, Package, Palette, Pencil, Plus, Presentation, Trash2, Upload } from 'lucide-react';
+import { Download, ExternalLink, File as FileIcon, FileArchive, Folder as FolderIcon, FolderInput, FolderPlus, LayoutGrid, Link2, MoreHorizontal, List as ListIcon, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Image as ImageIcon, LayoutTemplate, Package, Palette, Pencil, Plus, Presentation, Trash2, Upload } from 'lucide-react';
 import { ago, api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
@@ -7,6 +7,7 @@ import { Badge, Copy, Empty, Field, Input, Modal, PageHead, Spinner, Tabs, Texta
 import { Later, lazyPages } from '../lazy';
 import { postBytes, sizeLabel, type OfficeFileRow } from './office-kit';
 import { EmailGallery } from './EmailGallery';
+import { Menu } from './CollabKit';
 import { SnapshotTemplates } from './SnapshotTemplates';
 import './library.css';
 
@@ -207,6 +208,7 @@ function FilesTab() {
   const session = useSession();
   const canImport = session.user.role === 'admin' || !session.user.permissions || session.user.permissions.includes('settings');
   const [importing, setImporting] = useState(false);
+  const [moving, setMoving] = useState<Row | null>(null);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -338,10 +340,39 @@ function FilesTab() {
       </select>
     );
   const openRow = (r: Row) => (r.office ? () => navigate(`office/${r.office!.id}`) : undefined);
+  /** The actions of a preview tile, behind one "⋯" (the tile itself stays picture, name and size). */
+  const tileMenu = (r: Row) => (
+    <Menu
+      title={t('Aktionen')}
+      className="btn ghost small lib-tile-more"
+      trigger={<MoreHorizontal size={16} />}
+      items={[
+        { label: r.office ? t('Öffnen und bearbeiten') : t('Öffnen'), icon: <ExternalLink size={15} />, onClick: () => (r.office ? navigate(`office/${r.office.id}`) : window.open(r.lib!.url, '_blank', 'noopener')) },
+        { label: t('Link kopieren'), icon: <Link2 size={15} />, hidden: !r.lib, onClick: () => void navigator.clipboard?.writeText(r.lib!.url).then(() => toast(t('Link kopiert'))) },
+        { label: t('Herunterladen'), icon: <Download size={15} />, hidden: !r.lib, href: r.lib?.url },
+        { label: t('Umbenennen'), icon: <Pencil size={15} />, hidden: !r.lib, onClick: () => void rename(r.lib!) },
+        { label: t('In Ordner verschieben …'), icon: <FolderInput size={15} />, hidden: !fl.folders.length, onClick: () => setMoving(r) },
+        { sep: true, label: '' },
+        { label: t('Löschen'), icon: <Trash2 size={15} />, danger: true, onClick: () => void remove(r) },
+      ]}
+    />
+  );
   const l = lib.data;
   return (
     <div className={`drop-area${drop.over ? ' drop-over' : ''}`} {...drop.props} data-drop-hint={t('Loslassen zum Hochladen')} data-tour="library-files-drop">
       {importing && <ImportDialog onClose={() => (setImporting(false), reload())} />}
+      {moving && (
+        <Modal title={t('In Ordner verschieben')} onClose={() => setMoving(null)}>
+          <p className="muted" style={{ marginTop: 0 }}>{moving.name}</p>
+          <div className="lib-move-list">
+            {[{ id: '', name: t('Kein Ordner') }, ...fl.folders].map((f) => (
+              <button key={f.id || 'none'} type="button" className={`btn secondary${(fl.placement[moving.key] ?? '') === f.id ? ' on' : ''}`} onClick={() => (void moveTo([moving.key], f.id), setMoving(null))}>
+                <FolderIcon size={15} /> {f.name}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
       <div className="lib-bar">
         <input type="search" className="lib-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Dateien suchen …')} aria-label={t('Dateien suchen …')} />
         <div className="actions">
@@ -423,19 +454,11 @@ function FilesTab() {
                   {r.name}
                 </span>
                 {r.lib?.kind === 'audio' && <audio src={r.lib.url} controls preload="none" />}
-                <span className="muted small">
-                  {r.typeLabel} · {sizeLabel(r.size)}
-                </span>
-                <span className="lib-card-actions">
-                  {r.lib ? <Copy text={r.lib.url} label={t('Link')} /> : (
-                    <button type="button" className="btn ghost small" onClick={openRow(r)}>
-                      <ExternalLink size={14} /> {t('Öffnen')}
-                    </button>
-                  )}
-                  {moveSelect(r)}
-                  <button type="button" className="btn ghost small" onClick={() => void remove(r)} title={t('Löschen')} aria-label={t('Löschen')}>
-                    <Trash2 size={14} />
-                  </button>
+                <span className="lib-card-foot">
+                  <span className="muted small lib-card-meta">
+                    {r.typeLabel} · {sizeLabel(r.size)} · {ago(r.when)}
+                  </span>
+                  {tileMenu(r)}
                 </span>
               </figcaption>
             </figure>

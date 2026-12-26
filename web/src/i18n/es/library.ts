@@ -133,4 +133,7 @@ export default {
   "Speicher der Bibliothek ist voll": "El almacenamiento de la biblioteca está lleno",
   "Datei ist größer als erlaubt": "El archivo supera el tamaño permitido",
   "Zeitüberschreitung": "Tiempo de espera agotado",
+  "Link kopieren": "Copiar enlace",
+  "Link kopiert": "Enlace copiado",
+  "In Ordner verschieben …": "Mover a carpeta…",
 } satisfies Catalog;

@@ -79,3 +79,16 @@
 .lib-import-bar { height: 8px; border-radius: 4px; background: var(--line, #e5e7eb); overflow: hidden; }
 .lib-import-bar span { display: block; height: 100%; background: var(--accent, #2563eb); transition: width 0.4s ease; }
 .lib-import-errors { max-height: 180px; overflow: auto; font-size: 13px; padding-left: 18px; }
+
+/* Preview tiles: picture, name, one line of facts and a "⋯" for the actions */
+.lib-file-grid .lib-card figcaption { gap: 2px; padding: 8px 6px 6px 10px; }
+.lib-card-foot { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.lib-card-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-tile-more { padding: 2px 6px; min-height: 0; line-height: 1; }
+.lib-file-grid .ck-menu-wrap { flex: none; }
+.lib-file-grid .ck-menu { min-width: 200px; }
+.lib-move-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.lib-move-list .btn { justify-content: flex-start; }
+.lib-move-list .btn.on { border-color: var(--brand, #2563eb); }
+.lib-file-grid .lib-card { overflow: visible; }
+.lib-file-grid .lib-thumb { border-radius: 10px 10px 0 0; overflow: hidden; }
