@@ -348,6 +348,11 @@ export function TelephonySettings() {
           {tx('Account SID und Auth Token stehen in der Twilio-Konsole auf der Startseite (deutsche Nummern brauchen einen Adressnachweis).')}
           {d.uses_sms_credentials && (' ' + tx('Leer gelassen, nutzt die Telefonie die Twilio-Daten aus „E-Mail & SMS“.'))}
         </p>
+        {d.managed && (
+          <p className="small">
+            <Badge tone="green">{tx('Über deine Agentur')}</Badge> {tx('Nummern, Anrufe und SMS laufen über deine Agentur – du brauchst keinen eigenen Twilio-Zugang. Nummern kaufst du unter Telefon → Nummern. Eigenes Twilio-Konto? Trag es unten ein, dann wird es stattdessen genutzt.')}
+          </p>
+        )}
         <Field label="Account SID">
           <Input value={s.account_sid} onChange={(v) => set({ account_sid: v })} placeholder={d.uses_sms_credentials ? tx('aus den SMS-Einstellungen') : tx('AC…')} autoComplete="off" />
         </Field>

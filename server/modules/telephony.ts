@@ -28,6 +28,7 @@ import {
   type HoursMode,
 } from '../services/twilio.js';
 import { openSecret, sealSecret } from './mail-sync.js';
+import { agencyTwilio } from '../services/carrier.js';
 import type { Tool } from './mcp.js';
 
 /**
@@ -101,6 +102,8 @@ export interface Config {
   forward: string[];
   ownToken: boolean;
   smsFallback: boolean;
+  /** Runs on the agency's Twilio account (pass-through, services/carrier.ts): the sub-account has no login of its own. */
+  managed: boolean;
   ready: boolean;
   missing: string[];
 }
@@ -120,13 +123,31 @@ export function telephonyConfig(app: App, locationId: string): Config {
       token = '';
     }
   }
-  const accountSid = s.account_sid || (smsTwilio ? String(sms.accountSid) : '');
+  let accountSid = s.account_sid || (smsTwilio ? String(sms.accountSid) : '');
   let smsFallback = !s.account_sid && smsTwilio;
   if (!token && smsTwilio && accountSid === String(sms.accountSid) && sms.authToken) {
     token = String(sms.authToken);
     smsFallback = true;
   }
-  const numbers = s.numbers.length ? s.numbers : smsTwilio && E164.test(String(sms.from ?? '')) ? [String(sms.from)] : [];
+  // No login of its own: the agency's Twilio account, when the agency offers phone pass-through.
+  let managed = false;
+  if (!s.account_sid && !row?.auth_token && !(smsTwilio && sms.authToken)) {
+    const agency = agencyTwilio(app);
+    if (agency) {
+      accountSid = agency.accountSid;
+      token = agency.token;
+      smsFallback = false;
+      managed = true;
+    }
+  }
+  let numbers = s.numbers.length ? s.numbers : smsTwilio && E164.test(String(sms.from ?? '')) ? [String(sms.from)] : [];
+  // On the agency's account a sub-account only ever uses the numbers it bought here – never another client's.
+  if (managed) {
+    const own = new Set(
+      app.db.all<{ number: string }>(`SELECT number FROM phone_numbers WHERE location_id = ? AND status = 'active' AND managed = 1`, locationId).map((r) => r.number),
+    );
+    numbers = numbers.filter((n) => own.has(n));
+  }
   const forward = s.forward_to;
   const missing = [
     !accountSid && 'Account SID',
@@ -134,7 +155,7 @@ export function telephonyConfig(app: App, locationId: string): Config {
     !numbers.length && 'Twilio-Nummer',
     !forward.length && 'Weiterleitungsnummer (dein Handy)',
   ].filter(Boolean) as string[];
-  return { s, accountSid, token, numbers, forward, ownToken: !!row?.auth_token, smsFallback, ready: !missing.length, missing };
+  return { s, accountSid, token, numbers, forward, ownToken: !!row?.auth_token, smsFallback, managed, ready: !missing.length, missing };
 }
 
 const phoneList = (v: unknown, field: string): string[] => {
@@ -557,6 +578,7 @@ export const telephonyModule: Module = {
       return {
         ...cfg.s,
         auth_token: cfg.ownToken ? MASK : '',
+        managed: cfg.managed,
         auth_token_set: cfg.ownToken,
         uses_sms_credentials: cfg.smsFallback,
         effective_numbers: cfg.numbers,
@@ -596,6 +618,8 @@ export const telephonyModule: Module = {
     /** Twilio numbers of the account, to pick one and point its webhooks here. */
     router.get('/api/telephony/numbers', 'location', async (ctx) => {
       const cfg = telephonyConfig(app, ctx.locationId);
+      // The agency's account holds every client's numbers: a sub-account sees only its own (Phone numbers page).
+      if (cfg.managed) return [];
       const j = await twilioApi(cfg, 'GET', '/IncomingPhoneNumbers.json?PageSize=100');
       return (j.incoming_phone_numbers ?? []).map((n: any) => ({
         sid: n.sid,
@@ -609,6 +633,7 @@ export const telephonyModule: Module = {
     router.post('/api/telephony/numbers/:sid/connect', 'location', async (ctx) => {
       if (!NUMBER_SID.test(ctx.params.sid)) throw bad('Nummer unbekannt');
       const cfg = telephonyConfig(app, ctx.locationId);
+      if (cfg.managed) throw bad('Nummern kaufst du unter Telefon → Nummern – sie gehören dann diesem Sub-Account');
       const j = await twilioApi(cfg, 'POST', `/IncomingPhoneNumbers/${ctx.params.sid}.json`, [
         ['VoiceUrl', hook('voice', ctx.locationId)],
         ['VoiceMethod', 'POST'],

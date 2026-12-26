@@ -66,6 +66,7 @@ explanation together. With the keyboard, the hint shows when you Tab to an entry
 - ☆ next to an entry pins it to **Favorites** at the top.
 - **Simple mode** shows only the pages you use, with the rest under **More** ([Theming](theming.md)).
 - On a phone: tap **☰** (or **More** in the bottom bar) to open the same menu.
+- On a computer the menu text is a size larger than the page (15 px, bigger icons) so entries are easy to read and click. Too wide? Drag the menu's edge or switch to the narrow icon menu ([Theming](theming.md)).
 
 <a id="agency"></a>
 ## Agency: five groups instead of a row of tabs

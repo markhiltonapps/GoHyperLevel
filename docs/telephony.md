@@ -106,6 +106,8 @@ In the browser phone (and for every call in the call log):
 
 **Release** gives a number back to Twilio (after a confirmation) – it stops costing money and cannot be recovered. Numbers that were not bought here must be released in the Twilio console. Released numbers are listed for reference.
 
+**Numbers from your agency (no Twilio account needed):** if your agency offers phone service, *Phone → Settings* shows *Through your agency* and you can buy numbers right away under **Phone → Numbers → Buy number** – no Twilio login. The dialog shows your monthly price and how it's paid (your card on file or your prepaid balance); numbers included in your plan say so. Texts go out from your number and replies land in Conversations. Release a number to stop paying for it. For agencies: [Phone numbers, texts and email for your clients](saas.md#pass-through).
+
 ## Tracking numbers and dynamic number insertion
 
 Two ways to know which campaign made the phone ring:

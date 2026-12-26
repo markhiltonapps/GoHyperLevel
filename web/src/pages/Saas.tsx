@@ -661,6 +661,75 @@ function Accounts() {
 
 const HOOK_EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'invoice.paid', 'invoice.payment_failed'];
 
+/** The agency's own Twilio and Resend accounts, passed through to sub-accounts without their own (modules/carrier.ts). */
+function CarrierCard() {
+  const t = useT('agency');
+  const data = useLoad(() => api.get<any>('/api/agency/carrier'), []);
+  const [f, setF] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const [check, setCheck] = useState<any>(null);
+  if (!data.data) return null;
+  const d0 = data.data;
+  const v = f ?? { twilio_sid: d0.twilio_sid, twilio_token: '', resend_key: '', email_domain: d0.email_domain, phone_on: d0.phone_on, email_on: d0.email_on };
+  const set = (p: any) => setF({ ...v, ...p });
+  const save = async () => {
+    setBusy(true);
+    const body: any = { twilio_sid: v.twilio_sid, email_domain: v.email_domain, phone_on: v.phone_on, email_on: v.email_on };
+    if (v.twilio_token) body.twilio_token = v.twilio_token;
+    if (v.resend_key) body.resend_key = v.resend_key;
+    const r = await act(() => api.put('/api/agency/carrier', body), t('Gespeichert'));
+    setBusy(false);
+    if (r) {
+      setF(null);
+      void data.reload();
+    }
+  };
+  return (
+    <div className="card" style={{ maxWidth: 820 }} data-tour="saas-carrier">
+      <h2 style={{ marginTop: 0 }}>
+        <Icon name="phone" /> {t('Telefonnummern, SMS & E-Mail für deine Kunden')} {d0.phone_on && <Badge tone="green">{t('Telefon an')}</Badge>} {d0.email_on && <Badge tone="green">{t('E-Mail an')}</Badge>}
+      </h2>
+      <p className="muted" style={{ marginTop: 0 }}>
+        {t('Deine Kunden kaufen Nummern, schreiben SMS, telefonieren und senden E-Mails über deine eigenen Konten – ohne sie zu sehen. Nummern über den inklusiven des Tarifs kosten den Nummernpreis des Tarifs jeden Monat, auf ihre Karte oder aus dem Guthaben. Ein Kunde mit eigenem Twilio- oder E-Mail-Zugang nutzt weiter seinen eigenen.')}
+      </p>
+      <h3>{t('Twilio (Nummern, SMS, Anrufe)')}</h3>
+      <div className="grid2">
+        <Field label="Account SID">
+          <Input value={v.twilio_sid} onChange={(x) => set({ twilio_sid: x.trim() })} placeholder={t('AC…')} autoComplete="off" />
+        </Field>
+        <Field label="Auth Token" hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+          <Input type="password" value={v.twilio_token} onChange={(x) => set({ twilio_token: x.trim() })} placeholder={d0.twilio_token_set ? t('gespeichert – leer lassen zum Behalten') : ''} autoComplete="new-password" />
+        </Field>
+      </div>
+      <Check checked={!!v.phone_on} onChange={(x) => set({ phone_on: x })} label={t('Kunden ohne eigenen Twilio-Zugang nutzen mein Konto')} />
+      <h3>{t('Resend (E-Mail)')}</h3>
+      <div className="grid2">
+        <Field label={t('API-Schlüssel')} hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+          <Input type="password" value={v.resend_key} onChange={(x) => set({ resend_key: x.trim() })} placeholder={d0.resend_key_set ? t('gespeichert – leer lassen zum Behalten') : 're_…'} autoComplete="new-password" />
+        </Field>
+        <Field label={t('Absender-Domain')} hint={t('bei Resend bestätigt; Kunden senden als name@domain, Antworten gehen an ihre eigene Adresse')}>
+          <Input value={v.email_domain} onChange={(x) => set({ email_domain: x.trim() })} placeholder="mail.agency.com" />
+        </Field>
+      </div>
+      <Check checked={!!v.email_on} onChange={(x) => set({ email_on: x })} label={t('Kunden ohne eigenen E-Mail-Versand senden über meine Domain')} />
+      <div className="actions">
+        <button className="btn" disabled={busy} onClick={save}>
+          {t('Speichern')}
+        </button>
+        <button className="btn secondary" disabled={busy || (!d0.twilio_token_set && !d0.resend_key_set)} onClick={async () => setCheck(await act(() => api.post('/api/agency/carrier/test', {})))}>
+          {t('Verbindung testen')}
+        </button>
+        {d0.numbers > 0 && <span className="muted small">{t('{n} Nummern deiner Kunden laufen über dein Konto', { n: String(d0.numbers) })}</span>}
+      </div>
+      {check && (
+        <p className="small">
+          {t('Twilio:')} <Badge tone={check.twilio_ok ? 'green' : 'yellow'}>{t(check.twilio)}</Badge> {t('· Resend:')} <Badge tone={check.resend_ok ? 'green' : 'yellow'}>{t(check.resend)}</Badge>
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Settings({ data, onChange }: { data: any; onChange: (s: any) => void }) {
   const t = useT('agency');
   const snaps = useLoad(() => api.get<any[]>('/api/snapshots'), []);
@@ -737,6 +806,8 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
           </p>
         )}
       </div>
+
+      <CarrierCard />
 
       <div className="card" style={{ maxWidth: 820 }}>
         <h2 style={{ marginTop: 0 }}>{t('Anmeldeseite')}</h2>

@@ -114,6 +114,43 @@ Assistent-Werkzeuge: `ghl_saas_balances` und `ghl_saas_gift_balance` (Agentur), 
 
 Suchwörter: Guthaben, Prepaid, Credits, Wallet, aufladen, nachladen, Verbrauch, wie lange reicht mein Guthaben, Kontingent, Guthaben schenken.
 
+<a id="pass-through"></a>
+## Telefonnummern, SMS und E-Mail für deine Kunden (Durchreichen)
+
+Deine Kunden kaufen Telefonnummern, schreiben SMS, telefonieren und senden E-Mails **über deine eigenen Twilio- und Resend-Konten** – ohne sie je zu sehen und ohne eigene Konten anzulegen. Du bezahlst Twilio und Resend, deine Kunden bezahlen dich.
+
+**Wo du es findest:** Agentur → Kunden, Tarife & Vorlagen → SaaS → **Einstellungen** → Karte *Telefonnummern, SMS & E-Mail für deine Kunden*. Am Handy: untere Leiste → Mehr → Agentur → SaaS → Einstellungen.
+
+**Einrichten (5 Minuten):**
+
+1. **Twilio:** *Account SID* und *Auth Token* von der Startseite der Twilio-Konsole hier eintragen und **Kunden ohne eigenen Twilio-Zugang nutzen mein Konto** anhaken.
+2. **Resend:** bei Resend einen API-Schlüssel anlegen und eine Absender-Domain hinzufügen (z. B. `mail.deine-agentur.de`), die DNS-Einträge setzen, bis die Domain *verified* zeigt. Schlüssel und Domain hier eintragen und **Kunden ohne eigenen E-Mail-Versand senden über meine Domain** anhaken.
+3. **Speichern**, dann **Verbindung testen**: prüft, ob das Twilio-Konto antwortet und die Resend-Domain bestätigt ist. Es wird nichts gekauft oder gesendet.
+
+Schlüssel nur in NeatoOS eintragen – sie werden verschlüsselt gespeichert und nie wieder angezeigt.
+
+**Was deine Kunden sehen:**
+
+- **Telefon → Nummern → Nummer kaufen:** sie suchen eine Nummer und sehen *deinen* Preis, z. B. „Diese Nummer kostet 1,99 € im Monat, auf deine hinterlegte Karte“. Inklusive Nummern zeigen „in deinem Tarif enthalten“. Gekauft wird erst nach dem Bestätigungshaken.
+- **Telefon → Einstellungen:** ein grüner Hinweis *Über deine Agentur* – kein Twilio-Zugang nötig. Wer eigene Twilio-Daten einträgt, nutzt diese.
+- SMS gehen von der eigenen Nummer raus, Antworten landen im Posteingang (**Konversationen**). Anrufe, KI-Telefonagent und Anrufminuten laufen wie mit eigenem Konto.
+- E-Mails gehen als `kundenname@deine-domain` mit dem Firmennamen raus, **Antworten gehen an die eigene Adresse** des Kunden (Absender oder Antwortadresse unter Einstellungen → E-Mail & SMS).
+
+**Was eine Nummer kostet und wie abgerechnet wird:**
+
+- Der Tarif entscheidet: Die Zeile *Telefonnummern* im Tarif-Editor legt fest, wie viele Nummern **inklusive** sind und was **jede weitere Nummer im Monat** kostet (z. B. deine Kosten 1,15, Preis 1,99).
+- Weitere Nummern werden **beim Kauf und dann jeden Monat** abgerechnet: auf die **Karte** des Kunden (eine Zeile auf der nächsten Tarif-Rechnung in deinem Stripe) oder aus seinem **Guthaben**. Reicht das Guthaben nicht, wird der Kauf mit klarer Meldung abgelehnt.
+- Klappt eine Monatsabbuchung nicht, zeigt die Nummer *Zahlung offen*; alle sechs Stunden wird es erneut versucht. Nichts wird automatisch freigegeben – du entscheidest.
+- **Freigeben** (Telefon → Nummern → ⋯ → Freigeben) beendet die Kosten sofort.
+- Sub-Accounts ohne Tarif (deine eigenen) kaufen Nummern auf deinem Konto ohne Abrechnung.
+- SMS, E-Mails und Anrufminuten zählen wie bisher gegen Kontingente und Guthaben des Tarifs.
+
+**Datenschutz:** Jeder Kunde sieht nur seine eigenen Nummern. Die Nummernliste deines Twilio-Kontos und Twilios eigene Preise (deine Kosten) sehen Kunden nie.
+
+API: `GET/PUT /api/agency/carrier`, `POST /api/agency/carrier/test` (Agentur-Admins), `GET /api/telephony/registry` → `offer`. Eingehende SMS: `POST /hooks/twilio/sms-in/:location` (von Twilio signiert). Module `server/services/carrier.ts`, `server/modules/carrier.ts`.
+
+Suchbegriffe: Durchreichen, weiterberechnen, Telefonnummer für Kunden kaufen, Twilio für Sub-Accounts, Resend, Absender-Domain, Nummernpreis pro Monat.
+
 ## Zahlungsverzug, Pause, Kündigung
 
 | Stripe meldet | In der App |

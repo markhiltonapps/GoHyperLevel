@@ -112,6 +112,7 @@ import { voiceAiModule } from './voice-ai.js';
 import { browserPhoneModule } from './browser-phone.js';
 import { telephonyAudioModule } from './telephony-audio.js';
 import { telephonyNumbersModule } from './telephony-numbers.js';
+import { carrierModule } from './carrier.js';
 import { telephonyIvrModule } from './telephony-ivr.js';
 import { telephonyQueuesModule } from './telephony-queues.js';
 import { telephonyDniModule } from './telephony-dni.js';
@@ -435,6 +436,7 @@ export const MODULES: Module[] = [
   // Telefonie & Gesprächs-Intelligenz: audio files, numbers (buy, route, track), telephone menu, ring groups and queues.
   telephonyAudioModule,
   telephonyNumbersModule,
+  carrierModule,
   telephonyIvrModule,
   telephonyQueuesModule,
   telephonyDniModule,

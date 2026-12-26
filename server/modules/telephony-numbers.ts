@@ -20,6 +20,7 @@ import {
 } from '../services/twilio-numbers.js';
 import { E164, NUMBER_SID, dialTwiml } from '../services/twilio.js';
 import { recordNotice, telephonyConfig, twilioRequest, updateConfiguredNumbers, type CallRouteInput } from './telephony.js';
+import { blockedMessage, numberOffer, startNumberBilling } from './carrier.js';
 
 /**
  * Phone numbers of a sub-account: the registry (every number with its label, kind and where its calls go), buying and
@@ -61,6 +62,11 @@ export interface NumberRow {
   address_sid: string;
   bundle_sid: string;
   price: string;
+  /** Bought on the agency's Twilio account (pass-through, modules/carrier.ts) and billed monthly. */
+  managed: number;
+  monthly_cents: number;
+  paid_until: string | null;
+  charge_error: string;
   purchased_at: string | null;
   released_at: string | null;
   created_at: string;
@@ -90,6 +96,16 @@ export const telephonyNumbersModule: Module = {
         UNIQUE(location_id, number)
       );
       CREATE INDEX phone_numbers_pool ON phone_numbers(pool_id, status);
+      `,
+    ],
+    [
+      '002-pass-through',
+      `
+      ALTER TABLE phone_numbers ADD COLUMN managed INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE phone_numbers ADD COLUMN monthly_cents INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE phone_numbers ADD COLUMN paid_until TEXT;
+      ALTER TABLE phone_numbers ADD COLUMN charge_error TEXT NOT NULL DEFAULT '';
+      CREATE INDEX phone_numbers_due ON phone_numbers(managed, status, paid_until);
       `,
     ],
   ],
@@ -142,6 +158,10 @@ export const telephonyNumbersModule: Module = {
       campaign: r.campaign,
       status: r.status,
       managed: !!r.sid,
+      agency: !!r.managed,
+      monthly_cents: r.managed ? r.monthly_cents : 0,
+      paid_until: r.managed ? r.paid_until : null,
+      charge_error: r.managed ? r.charge_error : '',
       price: r.price,
       purchased_at: r.purchased_at,
       released_at: r.released_at,
@@ -162,6 +182,8 @@ export const telephonyNumbersModule: Module = {
         groups: db.all('SELECT id, name, kind FROM call_groups WHERE location_id = ? ORDER BY name', ctx.locationId),
         pools: db.all('SELECT id, name FROM dni_pools WHERE location_id = ? ORDER BY name', ctx.locationId),
         ready: telephonyConfig(app, ctx.locationId).ready,
+        // Pass-through: numbers come from the agency – what the next one costs and how it is paid.
+        offer: numberOffer(app, ctx.locationId),
       };
     });
 
@@ -248,6 +270,8 @@ export const telephonyNumbersModule: Module = {
     router.get('/api/telephony/numbers/pricing', 'location', async (ctx) => {
       const cfg = needTwilio(ctx.locationId);
       const country = asCountry(ctx.query.get('country'));
+      // On the agency's account Twilio's price is the agency's cost: the client sees its own price (registry offer).
+      if (cfg.managed) return { country, pricing: null };
       try {
         return { country, pricing: mapPricing(await twilioHostRequest(app, cfg, 'pricing', 'GET', `/v1/PhoneNumbers/Countries/${country}`)) };
       } catch {
@@ -286,6 +310,8 @@ export const telephonyNumbersModule: Module = {
       const number = String(b.phone_number ?? '').trim();
       if (!E164.test(number)) throw bad('Nummer ungültig (Format +49…)');
       const cfg = needTwilio(ctx.locationId);
+      const offer = cfg.managed ? numberOffer(app, ctx.locationId) : null;
+      if (offer?.blocked) throw new HttpError(402, blockedMessage(offer));
       const kind = (b.kind ?? 'main') as (typeof KINDS)[number];
       if (!KINDS.includes(kind)) throw bad('Art: Hauptnummer, Tracking-Nummer oder Pool');
       let poolId: string | null = null;
@@ -308,6 +334,8 @@ export const telephonyNumbersModule: Module = {
         ['VoiceMethod', 'POST'],
         ['StatusCallback', hook('voice-status', ctx.locationId)],
         ['StatusCallbackMethod', 'POST'],
+        // On the agency's account inbound texts come back to this sub-account's inbox (modules/carrier.ts).
+        ...(cfg.managed ? ([['SmsUrl', `${app.baseUrl()}/hooks/twilio/sms-in/${ctx.locationId}`], ['SmsMethod', 'POST']] as [string, string][]) : []),
         ...(addressSid ? [['AddressSid', addressSid] as [string, string]] : []),
         ...(bundleSid ? [['BundleSid', bundleSid] as [string, string]] : []),
       ];
@@ -339,7 +367,7 @@ export const telephonyNumbersModule: Module = {
         status: 'active',
         address_sid: addressSid,
         bundle_sid: bundleSid,
-        price: str(b.price, 'Preis', { max: 40 }),
+        price: cfg.managed ? '' : str(b.price, 'Preis', { max: 40 }),
         purchased_at: now(),
         released_at: null,
         route_kind: 'default',
@@ -348,6 +376,13 @@ export const telephonyNumbersModule: Module = {
       };
       if (existing) db.update('phone_numbers', existing.id, row, ctx.locationId);
       else db.insert('phone_numbers', { ...row, created_at: now() });
+      db.run('UPDATE phone_numbers SET managed = ? WHERE id = ?', cfg.managed ? 1 : 0, row.id);
+      if (cfg.managed) {
+        await startNumberBilling(app, row.id);
+        // Texts go out over the agency's account when the sub-account has no text provider of its own.
+        const sms = loc.settings.sms ?? {};
+        if (!sms.provider || sms.provider === 'log') db.run('UPDATE locations SET settings = ? WHERE id = ?', JSON.stringify({ ...loc.settings, sms: { ...sms, provider: 'agency' } }), loc.id);
+      }
       if (kind === 'main') updateConfiguredNumbers(app, ctx.locationId, (list) => [...list, bought]);
       app.events.emit(ctx.locationId, 'phone_number.bought', { number: bought, kind });
       return out(ctx.locationId, rowOf(ctx.locationId, row.id)!, new Map());
@@ -367,7 +402,7 @@ export const telephonyNumbersModule: Module = {
         // Already gone at Twilio: the registry follows.
         if (!twilioNotFound(e)) throw e;
       }
-      db.run(`UPDATE phone_numbers SET status = 'released', released_at = ?, pool_id = NULL, route_kind = 'default', route_id = '', updated_at = ? WHERE id = ?`, now(), now(), r.id);
+      db.run(`UPDATE phone_numbers SET status = 'released', released_at = ?, paid_until = NULL, charge_error = '', pool_id = NULL, route_kind = 'default', route_id = '', updated_at = ? WHERE id = ?`, now(), now(), r.id);
       updateConfiguredNumbers(app, ctx.locationId, (list) => list.filter((n) => n !== r.number));
       app.events.emit(ctx.locationId, 'phone_number.released', { number: r.number });
       return { ok: true };

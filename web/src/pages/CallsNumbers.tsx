@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
-import { api } from '../api';
+import { api, money } from '../api';
 import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, TagInput, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Item, Panel, openAuthed } from './CreatorKit';
 import { Tl, dur, phoneText, useCanSettings } from './CallsKit';
@@ -90,7 +90,7 @@ function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose:
 
 function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; onBought: () => void }) {
   const t = useT('calls');
-  const [q, setQ] = useState({ country: 'DE', type: 'local', area_code: '', contains: '' });
+  const [q, setQ] = useState({ country: reg.offer?.managed && reg.offer.currency === 'USD' ? 'US' : 'DE', type: 'local', area_code: '', contains: '' });
   const [res, setRes] = useState<any>(null);
   const [price, setPrice] = useState<any>(null);
   const [pick, setPick] = useState<any>(null);
@@ -130,11 +130,27 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
       onClose();
     }
   };
-  const monthly = price?.pricing?.prices?.[q.type];
+  const offer = reg.offer;
+  const agency = !!offer?.managed;
+  const monthly = agency ? null : price?.pricing?.prices?.[q.type];
+  const ourPrice = agency && offer.price_cents > 0 ? money(offer.price_cents, offer.currency) : '';
+  const payText = offer?.pay === 'card' ? t('auf deine hinterlegte Karte') : offer?.pay === 'balance' ? t('aus deinem Guthaben') : t('über deine Agentur');
   const needs = res?.rule;
   return (
     <Modal title={t('Nummer kaufen')} wide onClose={onClose}>
-      <p className="muted small">{t('Die Nummer wird über dein Twilio-Konto gekauft und kostet dort eine monatliche Gebühr. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.')}</p>
+      {agency ? (
+        <Callout tone={offer.blocked ? 'warn' : 'info'}>
+          {offer.blocked === 'balance'
+            ? t('Nicht genug Guthaben: eine weitere Nummer kostet {price} im Monat. Bitte unter Einstellungen → Abo & Rechnung Guthaben aufladen.', { price: ourPrice })
+            : offer.blocked === 'card'
+              ? t('Die Kartenzahlung ist gerade nicht verbunden – bitte bei deiner Agentur melden.')
+              : ourPrice
+              ? t('Diese Nummer kostet {price} im Monat, {pay}. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.', { price: ourPrice, pay: payText })
+              : t('Diese Nummer ist in deinem Tarif enthalten. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.')}
+        </Callout>
+      ) : (
+        <p className="muted small">{t('Die Nummer wird über dein Twilio-Konto gekauft und kostet dort eine monatliche Gebühr. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.')}</p>
+      )}
       <div className="cr-form-row">
         <Field label={t('Land')} hint={t('Zwei Buchstaben, z. B. DE, AT, CH')}>
           <Input value={q.country} onChange={(v) => setQ({ ...q, country: v.toUpperCase().slice(0, 2) })} maxLength={2} />
@@ -244,9 +260,13 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
               </Field>
             </div>
           )}
+          {agency ? (
+            <Check checked={f.confirm} onChange={(v) => set({ confirm: v })} label={ourPrice ? t('Ich kaufe {v0} für {price} im Monat.', { v0: phoneText(pick.phone_number), price: ourPrice }) : t('Ich nehme {v0} (im Tarif enthalten).', { v0: phoneText(pick.phone_number) })} />
+          ) : (
           <Check checked={f.confirm} onChange={(v) => set({ confirm: v })} label={t('Ich kaufe {v0} bei Twilio{v1}.', { v0: phoneText(pick.phone_number), v1: monthly ? (' ' + t('für {monthly} {currency} im Monat', { monthly: String(monthly), currency: String(price.pricing.currency) })) : (' ' + t('(monatliche Gebühr laut Twilio-Preisliste)')) })} />
+          )}
           <p>
-            <button className="btn" disabled={busy || !f.confirm || (f.kind === 'pool' && !f.pool_id)} onClick={buy} data-tour="number-buy">
+            <button className="btn" disabled={busy || !f.confirm || !!offer?.blocked || (f.kind === 'pool' && !f.pool_id)} onClick={buy} data-tour="number-buy">
               {t('Nummer kaufen')}
             </button>
           </p>
@@ -482,7 +502,7 @@ export function CallsNumbers() {
   };
   return (
     <Tl name="numbers">
-      {!r.ready && (
+      {!r.ready && !r.offer?.managed && (
         <Callout tone="warn">
           {t('Die Telefonie ist noch nicht eingerichtet. Trage zuerst Account SID und Auth Token ein (Einstellungen → Telefonie), dann kannst du Nummern kaufen und zuordnen.')}
         </Callout>
@@ -494,7 +514,7 @@ export function CallsNumbers() {
           wide
           tour="number-list"
           actions={
-            <button className="btn" onClick={() => setBuy(true)} disabled={!r.ready}>
+            <button className="btn" onClick={() => setBuy(true)} disabled={!r.ready && !r.offer?.managed}>
               <Icon name="plus" size={14} /> {t('Nummer kaufen')}
             </button>
           }
@@ -522,12 +542,19 @@ export function CallsNumbers() {
                     {n.route_kind === 'default' ? t('Normaler Ablauf') : `${r.route_kinds.find((k: any) => k.key === n.route_kind)?.label ?? n.route_kind}${n.route_label ? `: ${n.route_label}` : ''}`}
                     {n.kind === 'tracking' && (n.source || n.campaign) && (' ' + t('· Kampagne {v0}', { v0: [n.source, n.medium, n.campaign].filter(Boolean).join(' / ') }))}
                     {n.price && ` · ${n.price}`}
+                    {n.agency && (n.monthly_cents > 0 ? ` · ${t('{price} im Monat', { price: money(n.monthly_cents, r.offer?.currency) })}` : ` · ${t('im Tarif enthalten')}`)}
+                    {n.charge_error && (
+                      <>
+                        {' '}
+                        <Badge tone="red">{t('Zahlung offen: {v0}', { v0: t(n.charge_error) })}</Badge>
+                      </>
+                    )}
                   </div>
                 </Item>
               ))}
             </div>
           ) : (
-            <Empty>{t('Noch keine Nummer. Trage deine Twilio-Nummern in den Telefonie-Einstellungen ein oder kaufe hier eine.')}</Empty>
+            <Empty>{r.offer?.managed ? t('Noch keine Nummer. Kaufe oben mit „Nummer kaufen“ eine – ohne eigenen Twilio-Zugang.') : t('Noch keine Nummer. Trage deine Twilio-Nummern in den Telefonie-Einstellungen ein oder kaufe hier eine.')}</Empty>
           )}
           {r.released.length > 0 && (
             <p className="muted small" style={{ marginTop: 10 }}>

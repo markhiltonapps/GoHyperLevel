@@ -64,6 +64,8 @@ describe('app help ranking', () => {
     ['email me when a customer sends a wish or bug report', 'bug-reports', 'E-mail for every new wish, bug report and question'],
     ['where do I find the saas plans', 'saas', undefined],
     ['how do I top up my prepaid balance', 'saas', 'Prepaid balance: top-ups, monthly gift, automatic top-up'],
+    ['how can my clients buy phone numbers through my twilio account', 'saas', 'Phone numbers, texts and email for your clients (pass-through)'],
+    ['charge a client 1.99 a month for a phone number', 'saas', 'Phone numbers, texts and email for your clients (pass-through)'],
     ['how long will my balance last', 'saas', 'Prepaid balance: top-ups, monthly gift, automatic top-up'],
     ['set my profit margin on a plan', 'saas', 'Building a plan: step-by-step setup, profit goal and prices'],
     ['sell AI call minutes to my clients with a markup', 'saas', 'Building a plan: step-by-step setup, profit goal and prices'],

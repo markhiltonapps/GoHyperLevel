@@ -71,6 +71,7 @@ nombre y la explicación a la vez. Con el teclado, la pista aparece al llegar a 
 - ☆ junto a una entrada la fija en **Favoritos**, arriba.
 - El **modo sencillo** muestra solo las páginas que usas, y el resto en **Más** ([Theming](theming.md)).
 - En el móvil: toca **☰** (o **Más** en la barra inferior) para abrir el mismo menú.
+- En el ordenador el texto del menú es un tamaño más grande que la página (15 px, iconos más grandes) para leer y pulsar con facilidad. ¿Demasiado ancho? Arrastra el borde del menú o cambia al menú estrecho de iconos ([Apariencia](theming.md)).
 
 <a id="agency"></a>
 ## Agencia: cinco grupos en lugar de una fila de pestañas

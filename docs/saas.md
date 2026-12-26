@@ -114,6 +114,43 @@ Assistant tools: `ghl_saas_balances` and `ghl_saas_gift_balance` (agency), `ghl_
 
 Search words: prepaid balance, credits, wallet, top up, recharge, add funds, burn rate, how long will my balance last, usage, allowance, gift credit.
 
+<a id="pass-through"></a>
+## Phone numbers, texts and email for your clients (pass-through)
+
+Your clients can buy phone numbers, text, call and send email **through your own Twilio and Resend accounts** – without ever seeing them, and without making accounts of their own. You pay Twilio and Resend; your clients pay you.
+
+**Where to find it:** Agency → Clients, plans & templates → SaaS → **Settings** → card *Phone numbers, texts & email for your clients*. On a phone: bottom bar → More → Agency → SaaS → Settings.
+
+**Set it up (5 minutes):**
+
+1. **Twilio:** copy *Account SID* and *Auth Token* from the Twilio console home page and paste them here. Tick **Clients without their own Twilio login use my account**.
+2. **Resend:** create an API key at Resend and add a sending domain there (for example `mail.youragency.com`), then add the DNS records Resend shows until the domain says *verified*. Paste the key and the domain here and tick **Clients without their own email sending use my domain**.
+3. Click **Save**, then **Test connection**: it checks that the Twilio account answers and that the Resend domain is verified. Nothing is bought or sent.
+
+Paste keys only into NeatoOS – they are stored encrypted and never shown again.
+
+**What your clients see:**
+
+- **Phone → Numbers → Buy number:** they search for a number and see *your* price, for example “This number costs $1.99 a month, charged to your card on file”. Numbers included in their plan say “included in your plan”. Nothing is bought until they tick the confirmation box.
+- **Phone → Settings:** a green *Through your agency* note – no Twilio login needed. A client who enters their own Twilio login uses that instead.
+- Texts go out from their own number; replies land in their **Conversations** inbox. Calls, the AI phone agent and call minutes work as with their own account.
+- Email goes out as `their-name@your-domain` with their business name, and **replies go to their own address** (their sender or reply-to address in Settings → Email & SMS).
+
+**What a number costs and how it's charged:**
+
+- The plan decides. In the plan editor, the *Phone numbers* line sets how many numbers are **included** and the **price of each extra number per month** (for example your cost $1.15, price $1.99).
+- Extra numbers are charged **when bought and then every month**: on the client's **card** (a line on their next plan invoice in your Stripe) or from their **prepaid balance**. With too little balance, buying is refused with a clear message.
+- If a monthly charge fails, the number shows *Payment due* and the charge is retried every six hours. Nothing is released automatically – you decide.
+- **Release** a number (Phone → Numbers → ⋯ → Release) and it stops costing money from that moment.
+- Sub-accounts without a plan (your own) buy numbers on your account without a charge.
+- Texts, emails and call minutes are counted and billed by the plan's allowances and prepaid balance, as before ([Prepaid balance](#prepaid-balance-top-ups-monthly-gift-automatic-top-up)).
+
+**Privacy:** each client sees only its own numbers. The list of numbers on your Twilio account and Twilio's own prices (your cost) are never shown to clients.
+
+API: `GET/PUT /api/agency/carrier`, `POST /api/agency/carrier/test` (agency admins), `GET /api/telephony/registry` → `offer` (price of the next number). Inbound texts: `POST /hooks/twilio/sms-in/:location` (signed by Twilio). Modules `server/services/carrier.ts`, `server/modules/carrier.ts`.
+
+Search words: pass-through, rebilling, resell phone numbers, buy a phone number for a client, Twilio for sub-accounts, agency Twilio, Resend, white-label email, sending domain, phone number price per month, $1.99 a month, charge client for numbers.
+
 ## Late payment, pause, cancellation
 
 | Stripe reports | In the app |

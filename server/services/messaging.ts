@@ -50,7 +50,11 @@ export async function deliverEmail(loc: LocationRow, mail: OutMail): Promise<Del
   const cfg = loc.settings.email ?? { provider: 'log' };
   const extra = extraTransport<EmailTransport>(loc, 'emailTransports', cfg.provider);
   if (extra) return extra(loc, mail);
-  if (cfg.provider !== 'smtp') return { status: 'logged' };
+  // No sender of its own: the agency's e-mail pass-through (modules/carrier.ts) while the agency offers it.
+  if (cfg.provider !== 'smtp') {
+    const agency: EmailTransport | undefined = loc.app?.services.agencyEmailFallback?.(loc);
+    return agency ? agency(loc, mail) : { status: 'logged' };
+  }
   const transport = nodemailer.createTransport({
     host: cfg.host,
     port: Number(cfg.port) || 587,

@@ -203,9 +203,10 @@ table.t td.cell-clip { max-width: 220px; white-space: nowrap; overflow: hidden; 
   table.t td { padding: 6px 10px; }
   table.t th { padding: 7px 10px; }
   .side nav { padding: 2px 8px 12px; }
-  .side nav a { padding: 5px 9px; gap: 9px; font-size: 13px; }
-  .side nav a svg { width: 16px; height: 16px; }
-  .side nav .group { padding: 10px 10px 3px; font-size: 10.5px; }
+  /* the left menu reads a size larger than the page (like other CRMs): 15 px entries, 18 px icons, roomier rows */
+  .side nav a { padding: 7px 10px; gap: 11px; font-size: 15px; }
+  .side nav a svg { width: 18px; height: 18px; }
+  .side nav .group { padding: 12px 10px 4px; font-size: 11.5px; }
   .fx-enter { padding: 6px 10px; font-size: 12.5px; margin-bottom: 8px; }
   .kanban { gap: 10px; }
   .kcard { padding: 8px 9px; }
