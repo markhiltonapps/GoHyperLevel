@@ -107,3 +107,61 @@ describe('library folders', () => {
     expect((await t.api.put('/api/library-folders/place', { keys: [`l-${f.id}`], folder: 'nope' })).status).toBe(404);
   });
 });
+
+describe('library import from a file list', () => {
+  it('fetches every file into folders named after its path, skips what is already here, and is for settings people only', async () => {
+    t.api.clearCookie();
+    expect((await t.api.post('/api/auth/login', { email: 'chef@example.com', password: 'geheim123' })).status).toBe(200);
+    const fetched: string[] = [];
+    t.app.services.libraryImportFetch = async (url: string) => {
+      fetched.push(url);
+      if (url.includes('expired')) return { status: 403 };
+      return { status: 200, bytes: async () => Buffer.from(`bytes of ${url}`) };
+    };
+    const items = [
+      { path: 'Brand/logo.png', url: 'https://files.example.com/a?sig=1', size: 30 },
+      { path: '"Videos/Intro.mp4', url: 'https://files.example.com/b?sig=1', size: 30 },
+      { path: 'Assistant/0ad36624-b509-4459-9e56-ed37323eb024/notes.md', url: 'https://files.example.com/c?sig=1', size: 30 },
+      { path: 'Assistant/Task Outputs/reddit-trends--1a2b3c4d/2026-07-18_0700--9f8e7d6c/report.md', url: 'https://files.example.com/d?sig=1', size: 30 },
+      { path: 'Projects/Acme/Designs/Final/hero.jpg', url: 'https://files.example.com/e?sig=1', size: 30 },
+      { path: 'Contracts/old.md', url: 'https://files.example.com/expired', size: 30 },
+      { path: 'Brand/logo.png', url: 'https://files.example.com/a?sig=1', size: 30 },
+    ];
+    // plain http links and empty lists are refused
+    expect((await t.api.post('/api/library-files/import', { items: [{ path: 'x.png', url: 'http://files.example.com/x' }] })).status).toBe(400);
+    expect((await t.api.post('/api/library-files/import', { items: [] })).status).toBe(400);
+    const r = await t.api.post('/api/library-files/import', { items });
+    expect(r.status).toBe(200);
+    expect(r.data.job).toMatchObject({ running: true, total: 6 });
+    await t.app.services.libraryImportDone;
+    const job = (await t.api.get('/api/library-files/import')).data.job;
+    expect(job).toMatchObject({ running: false, total: 6, done: 6, imported: 5, failed: 1, skipped: 0 });
+    expect(job.errors).toEqual([{ path: 'Contracts/old.md', error: 'Download-Link abgelaufen' }]);
+
+    const files = (await t.api.get('/api/library-files')).data.files;
+    const fl = (await t.api.get('/api/library-folders')).data;
+    const folderOfName = (name: string) => fl.folders.find((f: any) => f.id === fl.placement[`l-${files.find((x: any) => x.name === name)?.id}`])?.name;
+    expect(folderOfName('logo.png')).toBe('Brand');
+    expect(folderOfName('Intro.mp4')).toBe('Videos');
+    expect(folderOfName('notes.md')).toBe('Assistant');
+    expect(folderOfName('report.md')).toBe('Assistant / Task Outputs');
+    expect(folderOfName('Designs – Final – hero.jpg')).toBe('Projects / Acme');
+    const logo = files.find((x: any) => x.name === 'logo.png');
+    expect(logo.mime).toBe('image/png');
+    expect(await (await fetch(t.base + pathOf(logo.url))).text()).toBe('bytes of https://files.example.com/a?sig=1');
+
+    // the same list again only fetches what failed before
+    fetched.length = 0;
+    await t.api.post('/api/library-files/import', { items });
+    await t.app.services.libraryImportDone;
+    expect((await t.api.get('/api/library-files/import')).data.job).toMatchObject({ imported: 0, skipped: 5, failed: 1 });
+    expect(fetched).toEqual(['https://files.example.com/expired']);
+
+    // a member without settings access may not import
+    t.api.clearCookie();
+    await t.api.post('/api/auth/login', { email: 'member@example.com', password: 'geheim123' });
+    expect((await t.api.post('/api/library-files/import', { items: items.slice(0, 1) })).status).toBe(403);
+    t.api.clearCookie();
+    await t.api.post('/api/auth/login', { email: 'chef@example.com', password: 'geheim123' });
+  });
+});

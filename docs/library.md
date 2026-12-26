@@ -50,6 +50,34 @@ image (PNG, JPG, GIF, WebP – no SVG) and are public links, so they work in e-m
 
 Everyone in the sub-account can see the brand kit; people with access to the settings can change it.
 
+<a id="import"></a>
+
+## Import a file list (move a whole library)
+
+Moving from another system with lots of files? **Library → Files → Import file list** (on a phone: bottom bar → More →
+Library → Files → Import file list) brings them all in at once, folders included. Only people with access to the
+settings see the button.
+
+1. Get a **file list**: a JSON file with one entry per file – its folder path and a download link. For a library from a
+   previous platform, ask us (or your agency) to make one; the links in it usually work for 12 hours.
+2. Open **Library → Files** in the sub-account the files belong to and click **Import file list**.
+3. Click **Choose list** and pick the JSON file. You see how many files and how much space they need.
+4. Click **Import … files**. A bar shows the progress; you can close the window and the import keeps running in the
+   background. Open the window again to see where it is.
+5. When it is done you see how many files were imported, how many were already here and which failed (with the reason).
+
+**Folders:** each file goes into a folder named after its path – the first two levels, e.g. `Social posts / Neddy cutouts`.
+Deeper levels go in front of the file name (`Designs – Final – hero.jpg`), and machine names such as long random ids are
+left out. Files without a path stay under *Alle Dateien*.
+
+**Run it again any time:** files that were imported before are skipped, so importing the same list twice never makes
+copies. If links expired halfway ("Download link expired"), get a fresh list and import it again – only the missing files
+are fetched.
+
+Limits: up to 5,000 files per list, the usual 100 MB per file and 5 GB per sub-account; links must start with `https://`.
+
+Search words: import files, move library, migrate documents, bring over files, bulk upload, transfer library.
+
 ## API
 
 - `GET /api/library-files` → `{ files: [{id, name, mime, kind, size, created_by_name, created_at, url}], used, quota, max_file }`
@@ -62,6 +90,9 @@ Everyone in the sub-account can see the brand kit; people with access to the set
 - `POST /api/library-folders` `{name}`, `PATCH /api/library-folders/:id` `{name}`, `DELETE /api/library-folders/:id` (files stay)
 - `PUT /api/library-folders/place` `{keys: [...], folder: <id> | ''}` – into a folder, or `''` out of every folder; keys
   of other sub-accounts or unknown files are skipped
+- `POST /api/library-files/import` `{items: [{path, url, size?}]}` (settings access) → `{job}`; runs in the background, one
+  list per sub-account at a time. `GET /api/library-files/import` → `{job: {running, total, done, imported, skipped, failed,
+  bytes, errors: [{path, error}]}}`. The list file the dialog reads is `{items: [...]}` or a bare array.
 
 - `GET /api/brand-kit` → `{ kit, can_edit }`
 - `PUT /api/brand-kit` with the fields above → `{ kit, can_edit }`; unknown fields are dropped, links must be `http(s)`,

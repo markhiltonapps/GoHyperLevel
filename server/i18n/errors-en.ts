@@ -4883,6 +4883,12 @@ export const ERRORS_EN: Record<string, string> = {
   "Die Datei ist leer.": "The file is empty.",
   "Dateiname fehlt.": "The file name is missing.",
   "Der Speicher der Bibliothek ist voll – lösche Dateien, die du nicht mehr brauchst.": "The library storage is full – delete files you no longer need.",
+  "Eine Dateiliste importieren darf nur, wer Zugriff auf die Einstellungen hat.": "Only people with access to Settings may import a file list.",
+  "Ein Import läuft schon – warte, bis er fertig ist.": "An import is already running – wait until it has finished.",
+  "Die Liste enthält keine Dateien.": "The list contains no files.",
+  "Höchstens {v0} Dateien pro Liste.": "At most {v0} files per list.",
+  "Jede Datei braucht einen https-Download-Link.": "Every file needs an https download link.",
+  "Die Dateien passen nicht in den Speicher der Bibliothek – lösche Dateien oder importiere eine kürzere Liste.": "The files do not fit into the library storage – delete files or import a shorter list.",
   "Umbenennen oder Löschen darf nur, wer die Datei hochgeladen hat, oder wer Zugriff auf die Einstellungen hat.": "Only the person who uploaded the file, or someone with access to the settings, may rename or delete it.",
   // Brand kit (modules/brand-kit.ts)
   'Das Brand-Kit ändern dürfen nur Personen mit Zugriff auf die Einstellungen.': 'Only people with access to the settings may change the brand kit.',

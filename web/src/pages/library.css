@@ -73,3 +73,9 @@
 .lib-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-card-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .lib-card[draggable='true'], .lib-table tr[draggable='true'] { cursor: grab; }
+
+/* Import a file list: progress */
+.lib-import { margin-top: 12px; }
+.lib-import-bar { height: 8px; border-radius: 4px; background: var(--line, #e5e7eb); overflow: hidden; }
+.lib-import-bar span { display: block; height: 100%; background: var(--accent, #2563eb); transition: width 0.4s ease; }
+.lib-import-errors { max-height: 180px; overflow: auto; font-size: 13px; padding-left: 18px; }

@@ -242,6 +242,12 @@ export const carrierModule: Module = {
         try {
           const r = await fetcher()('https://api.resend.com/domains', { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15_000) });
           const j: any = await r.json().catch(() => ({}));
+          // A key with "Sending access" only may not list domains – it still works for sending, which is all we need.
+          if (r.status === 401 && j.name === 'restricted_api_key') {
+            out.resend_ok = !!s.email_domain;
+            out.resend = s.email_domain ? 'Schlüssel gültig (nur Senden) – die Domain bitte bei Resend als bestätigt prüfen' : 'Schlüssel gültig – bitte noch die Absender-Domain eintragen';
+            throw null;
+          }
           if (!r.ok) throw new Error(j.message || `Resend ${r.status}`);
           const d = (j.data ?? []).find((x: any) => String(x.name ?? '').toLowerCase() === s.email_domain);
           if (!s.email_domain) out.resend = 'Schlüssel gültig – bitte noch die Absender-Domain eintragen';
@@ -251,7 +257,7 @@ export const carrierModule: Module = {
             out.resend = `${s.email_domain} bestätigt`;
           } else out.resend = `${s.email_domain}: ${d.status} – DNS-Einträge bei Resend prüfen`;
         } catch (e) {
-          out.resend = (e as Error).message;
+          if (e) out.resend = (e as Error).message;
         }
       } else out.resend = 'nicht eingetragen';
       if (out.twilio_ok || out.resend_ok) saveCarrierSettings(app, { ...s, checked_at: now() });

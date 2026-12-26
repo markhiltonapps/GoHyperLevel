@@ -880,4 +880,5 @@ export default {
   "· Resend:": "· Resend:",
   "nicht eingetragen": "sin configurar",
   "Schlüssel gültig – bitte noch die Absender-Domain eintragen": "La clave funciona; indica también el dominio de envío",
+  "Schlüssel gültig (nur Senden) – die Domain bitte bei Resend als bestätigt prüfen": "La clave funciona (solo envío): comprueba en Resend que el dominio está verificado",
 } satisfies Catalog;

@@ -1,9 +1,9 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Download, ExternalLink, File as FileIcon, FileArchive, Folder as FolderIcon, FolderPlus, LayoutGrid, List as ListIcon, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Image as ImageIcon, LayoutTemplate, Package, Palette, Pencil, Plus, Presentation, Trash2, Upload } from 'lucide-react';
 import { ago, api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { Badge, Copy, Empty, Field, Input, PageHead, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useFileDrop, useLoad } from '../ui';
+import { Badge, Copy, Empty, Field, Input, Modal, PageHead, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useFileDrop, useLoad } from '../ui';
 import { Later, lazyPages } from '../lazy';
 import { postBytes, sizeLabel, type OfficeFileRow } from './office-kit';
 import { EmailGallery } from './EmailGallery';
@@ -88,8 +88,125 @@ function iconFor(kind: string, ext: string) {
   return <FileIcon size={18} className="lib-ic" />;
 }
 
+type ImportJob = { running: boolean; total: number; done: number; imported: number; skipped: number; failed: number; bytes: number; errors: { path: string; error: string }[] };
+type ImportItem = { path: string; url: string; size?: number };
+
+/** Import a file list (JSON: path + download link per file) – e.g. a library moved from another platform. modules/library-files.ts. */
+function ImportDialog({ onClose }: { onClose: () => void }) {
+  const t = useT('library');
+  const [items, setItems] = useState<ImportItem[] | null>(null);
+  const [job, setJob] = useState<ImportJob | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pickerRef = useRef<HTMLInputElement>(null);
+  // An import that is already running (started earlier, or in another tab) shows its progress right away.
+  useEffect(() => {
+    let stop = false;
+    const tick = async () => {
+      const r = await api.get<{ job: ImportJob | null }>('/api/library-files/import').catch(() => null);
+      if (stop) return;
+      if (r?.job) setJob(r.job);
+      if (r?.job?.running) setTimeout(() => void tick(), 2000);
+    };
+    void tick();
+    return () => {
+      stop = true;
+    };
+  }, [busy]);
+  const read = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const list: ImportItem[] = (Array.isArray(j) ? j : j?.items ?? []).filter((x: any) => x && typeof x.path === 'string' && typeof x.url === 'string');
+      if (!list.length) throw new Error(t('In der Datei steht keine Datei mit Pfad und Download-Link.'));
+      setItems(list);
+      setJob(null);
+    } catch (e) {
+      toastError(e instanceof SyntaxError ? new Error(t('Das ist keine gültige Dateiliste (JSON).')) : e);
+    }
+  };
+  const start = async () => {
+    if (!items) return;
+    const r = await act(() => api.post<{ job: ImportJob }>('/api/library-files/import', { items }));
+    if (r) (setJob(r.job), setItems(null), setBusy((b) => !b));
+  };
+  const known: Record<string, string> = {
+    'Download-Link abgelaufen': t('Download-Link abgelaufen'),
+    'Dateiname fehlt': t('Dateiname fehlt'),
+    'Datei ist leer': t('Datei ist leer'),
+    'Speicher der Bibliothek ist voll': t('Speicher der Bibliothek ist voll'),
+    'Antwort zu groß': t('Datei ist größer als erlaubt'),
+    'Zeitüberschreitung': t('Zeitüberschreitung'),
+  };
+  const importError = (msg: string) => known[msg] ?? msg;
+  const total = items?.reduce((n, it) => n + (Number(it.size) || 0), 0) ?? 0;
+  const pct = job && job.total ? Math.round((job.done / job.total) * 100) : 0;
+  return (
+    <Modal
+      title={t('Dateiliste importieren')}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn secondary" onClick={onClose}>
+            {job?.running ? t('Im Hintergrund weiterlaufen lassen') : t('Schließen')}
+          </button>
+          {items && (
+            <button type="button" className="btn" onClick={() => void start()}>
+              <Download size={15} /> {t('{n} Dateien importieren', { n: items.length })}
+            </button>
+          )}
+        </>
+      }
+    >
+      <p className="muted" style={{ marginTop: 0 }}>
+        {t('Holt viele Dateien auf einmal in die Bibliothek – zum Beispiel deine Bibliothek aus einem früheren System. Die Liste (JSON) nennt pro Datei ihren Ordnerpfad und einen Download-Link; die Ordner werden hier angelegt. Dateien, die schon importiert wurden, werden übersprungen.')}
+      </p>
+      {!job?.running && (
+        <div style={{ margin: '12px 0' }}>
+          <button type="button" className="btn secondary" onClick={() => pickerRef.current?.click()}>
+            <Upload size={15} /> {t('Liste auswählen')}
+          </button>
+          <input ref={pickerRef} type="file" hidden accept=".json,application/json" onChange={(e) => void read(e.target.files?.[0])} aria-label={t('Liste auswählen')} />
+          {items && (
+            <span className="muted" style={{ marginLeft: 10 }}>
+              {t('{n} Dateien', { n: items.length })}
+              {total > 0 && ` · ${sizeLabel(total)}`}
+            </span>
+          )}
+        </div>
+      )}
+      {job && (
+        <div className="lib-import" aria-live="polite">
+          <div className="lib-import-bar">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          <p>
+            {job.running ? t('Importiert … {done} von {total}', { done: job.done, total: job.total }) : t('Fertig: {imported} importiert, {skipped} schon da, {failed} fehlgeschlagen', { imported: job.imported, skipped: job.skipped, failed: job.failed })}
+            {job.bytes > 0 && <span className="muted"> · {sizeLabel(job.bytes)}</span>}
+          </p>
+          {job.errors.length > 0 && (
+            <details>
+              <summary>{t('Fehlgeschlagen ({n})', { n: job.failed })}</summary>
+              <ul className="lib-import-errors">
+                {job.errors.map((e) => (
+                  <li key={e.path}>
+                    <code>{e.path}</code> – {importError(e.error)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {!job.running && job.failed > 0 && <p className="muted">{t('Abgelaufene Links? Hol dir eine neue Liste und importiere sie noch einmal – nur die fehlenden Dateien werden geladen.')}</p>}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 function FilesTab() {
   const t = useT('library');
+  const session = useSession();
+  const canImport = session.user.role === 'admin' || !session.user.permissions || session.user.permissions.includes('settings');
+  const [importing, setImporting] = useState(false);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -224,6 +341,7 @@ function FilesTab() {
   const l = lib.data;
   return (
     <div className={`drop-area${drop.over ? ' drop-over' : ''}`} {...drop.props} data-drop-hint={t('Loslassen zum Hochladen')} data-tour="library-files-drop">
+      {importing && <ImportDialog onClose={() => (setImporting(false), reload())} />}
       <div className="lib-bar">
         <input type="search" className="lib-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Dateien suchen …')} aria-label={t('Dateien suchen …')} />
         <div className="actions">
@@ -240,6 +358,11 @@ function FilesTab() {
             <Upload size={15} /> {busy || t('Hochladen')}
           </button>
           <input ref={input} type="file" hidden multiple onChange={(e) => void pick(e.target.files)} aria-label={t('Hochladen')} />
+          {canImport && (
+            <button type="button" className="btn secondary" onClick={() => setImporting(true)} data-tour="library-import">
+              <Package size={15} /> {t('Dateiliste importieren')}
+            </button>
+          )}
           <div className="seg lib-view" role="group" aria-label={t('Ansicht')}>
             <button type="button" className={`btn ghost small${view === 'list' ? ' on' : ''}`} aria-pressed={view === 'list'} onClick={() => setView('list')} title={t('Liste')} aria-label={t('Liste')}>
               <ListIcon size={15} />

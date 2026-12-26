@@ -31,7 +31,10 @@ const resend: any[] = [];
 const fakeResend = (async (input: any, init: any = {}) => {
   const url = String(input);
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json' } });
-  if (url === 'https://api.resend.com/domains') return json({ data: [{ name: 'mail.agency.test', status: 'verified' }] });
+  if (url === 'https://api.resend.com/domains')
+    return String(init.headers?.authorization).includes('re_sendonly')
+      ? json({ statusCode: 401, name: 'restricted_api_key', message: 'This API key is restricted to only send emails' }, 401)
+      : json({ data: [{ name: 'mail.agency.test', status: 'verified' }] });
   if (url === 'https://api.resend.com/emails') {
     resend.push({ auth: init.headers?.authorization, ...JSON.parse(String(init.body)) });
     return json({ id: `em_${resend.length}` });
@@ -78,6 +81,12 @@ describe('agency phone and e-mail accounts', () => {
     expect(stored).not.toContain(RESEND_KEY);
     const test = (await t.api.post('/api/agency/carrier/test', {})).data;
     expect(test).toMatchObject({ twilio_ok: true, resend_ok: true });
+    // a key with "Sending access" only may not list domains – it still counts as working
+    await t.api.put('/api/agency/carrier', { resend_key: 're_sendonly_1234567890' });
+    const restricted = (await t.api.post('/api/agency/carrier/test', {})).data;
+    expect(restricted).toMatchObject({ resend_ok: true });
+    expect(restricted.resend).toMatch(/nur Senden/);
+    await t.api.put('/api/agency/carrier', { resend_key: RESEND_KEY });
   });
 
   it('a client without its own Twilio login runs on the agency account – without seeing it or other clients’ numbers', async () => {

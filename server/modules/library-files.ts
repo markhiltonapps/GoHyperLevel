@@ -5,6 +5,7 @@ import { HttpError, bad, notFound, type Ctx } from '../core/http.js';
 import { grants } from '../core/permissions.js';
 import { id as newId, now, token } from '../core/util.js';
 import { bytesOf } from './office.js';
+import { safeFetch } from '../services/net.js';
 
 /**
  * Library → Files: a file store that takes any type (audio, video, HTML, ZIP, old Office formats …) per sub-account.
@@ -91,6 +92,17 @@ export const libraryFilesModule: Module = {
         location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         item_key TEXT NOT NULL, folder_id TEXT NOT NULL REFERENCES library_folders(id) ON DELETE CASCADE,
         PRIMARY KEY (location_id, item_key)
+      );
+      `,
+    ],
+    [
+      // "Import a file list": which source path became which file, so running the same list again skips what is already here.
+      '003-import-map',
+      `
+      CREATE TABLE library_import_map (
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        source_path TEXT NOT NULL, file_id TEXT NOT NULL, created_at TEXT NOT NULL,
+        PRIMARY KEY (location_id, source_path)
       );
       `,
     ],
@@ -246,6 +258,109 @@ export const libraryFilesModule: Module = {
         }
       });
       return { moved: keys.length, ...listFolders(ctx.locationId) };
+    });
+
+    // --- import a file list ----------------------------------------------------------------------------------------------
+    // Moving a whole library from another system: the person uploads a file list (JSON: path + download link per file,
+    // e.g. from a previous platform's library export) and the server fetches the files one by one into this store, each
+    // into a folder named after its path. Download links are short-lived signed links, so nothing else is needed; private
+    // addresses are refused (safeFetch). Runs in the background, one list per sub-account at a time. docs/library.md#import.
+    type ImportItem = { path: string; url: string; size: number };
+    type ImportJob = { running: boolean; total: number; done: number; imported: number; skipped: number; failed: number; bytes: number; errors: { path: string; error: string }[]; started_at: string; finished_at: string | null };
+    const jobs = new Map<string, ImportJob>();
+    const IMPORT_MAX = 5000;
+    const UUIDISH = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{16,}|.*--[0-9a-f]{6,}|\d{4}-\d{2}-\d{2}[_T].*)$/i;
+    const segClean = (seg: string) => seg.replace(/[\u0000-\u001f\u007f"]/g, '').trim();
+    /** Path → folder (first two meaningful levels, joined with " / ") and display name (deeper levels go before the name). */
+    const placeOf = (path: string) => {
+      const parts = path.split('/').map(segClean).filter(Boolean);
+      const name = parts.pop() ?? '';
+      const keep = parts.filter((p, i) => i === 0 || !UUIDISH.test(p));
+      const folder = keep.slice(0, 2).join(' / ').slice(0, 80);
+      const deeper = keep.slice(2);
+      return { folder, name: cleanName(deeper.length ? `${deeper.join(' – ')} – ${name}` : name) };
+    };
+    const mayImport = (ctx: Ctx) => !!ctx.user && (ctx.user.role === 'admin' || ctx.user.permissions === null || grants(ctx.user.permissions, 'settings'));
+    const folderFor = (locId: string, name: string, cache: Map<string, string>) => {
+      if (!name) return '';
+      const hit = cache.get(name.toLowerCase());
+      if (hit !== undefined) return hit;
+      let f = db.get<{ id: string }>('SELECT id FROM library_folders WHERE location_id = ? AND name = ? COLLATE NOCASE', locId, name)?.id ?? '';
+      if (!f && (db.get<{ n: number }>('SELECT COUNT(*) AS n FROM library_folders WHERE location_id = ?', locId)?.n ?? 0) < FOLDER_MAX) {
+        f = newId();
+        db.insert('library_folders', { id: f, location_id: locId, name, created_at: now() });
+      }
+      cache.set(name.toLowerCase(), f);
+      return f;
+    };
+    const fetchFile = (url: string): Promise<{ status: number; bytes?(): Promise<Buffer> }> =>
+      (app.services.libraryImportFetch as ((u: string) => Promise<{ status: number; bytes?(): Promise<Buffer> }>) | undefined)?.(url) ?? safeFetch(url, { timeoutMs: 120_000, maxBytes: libraryMaxFile() });
+
+    const runImport = async (locId: string, user: { id: string | null; name: string }, items: ImportItem[], job: ImportJob) => {
+      const cache = new Map<string, string>();
+      for (const it of items) {
+        try {
+          if (db.get('SELECT 1 FROM library_import_map WHERE location_id = ? AND source_path = ?', locId, it.path)) {
+            job.skipped++;
+            continue;
+          }
+          const { folder, name } = placeOf(it.path);
+          if (!name) throw new Error('Dateiname fehlt');
+          const r = await fetchFile(it.url);
+          if (r.status < 200 || r.status >= 300 || !r.bytes) throw new Error(r.status === 403 || r.status === 410 ? 'Download-Link abgelaufen' : `HTTP ${r.status}`);
+          const buf = await r.bytes();
+          if (!buf.length) throw new Error('Datei ist leer');
+          if (used(locId) + buf.length > libraryQuota()) throw new Error('Speicher der Bibliothek ist voll');
+          mkdirSync(dir, { recursive: true });
+          const ext = extOf(name);
+          const file = `${newId(24)}${ext ? `.${ext}` : ''}`;
+          writeFileSync(join(dir, file), buf);
+          const row: Row = { id: newId(), location_id: locId, name, mime: mimeOf(name), size: buf.length, file, token: token(18), created_by: user.id, created_by_name: user.name, created_at: now() };
+          db.tx(() => {
+            db.insert('library_files', row);
+            db.insert('library_import_map', { location_id: locId, source_path: it.path, file_id: row.id, created_at: now() });
+            const f = folderFor(locId, folder, cache);
+            if (f) db.run('INSERT INTO library_placement (location_id, item_key, folder_id) VALUES (?, ?, ?) ON CONFLICT(location_id, item_key) DO UPDATE SET folder_id = excluded.folder_id', locId, `l-${row.id}`, f);
+          });
+          job.imported++;
+          job.bytes += buf.length;
+        } catch (e) {
+          job.failed++;
+          if (job.errors.length < 50) job.errors.push({ path: it.path, error: e instanceof Error ? e.message : String(e) });
+        } finally {
+          job.done++;
+        }
+      }
+      job.running = false;
+      job.finished_at = now();
+    };
+
+    router.get('/api/library-files/import', 'location', (ctx) => ({ job: jobs.get(ctx.locationId) ?? null }));
+
+    router.post('/api/library-files/import', 'location', (ctx) => {
+      if (!mayImport(ctx)) throw new HttpError(403, 'Eine Dateiliste importieren darf nur, wer Zugriff auf die Einstellungen hat.');
+      if (jobs.get(ctx.locationId)?.running) throw new HttpError(409, 'Ein Import läuft schon – warte, bis er fertig ist.');
+      const raw = Array.isArray(ctx.body?.items) ? ctx.body.items : null;
+      if (!raw || !raw.length) throw bad('Die Liste enthält keine Dateien.');
+      if (raw.length > IMPORT_MAX) throw bad(`Höchstens ${IMPORT_MAX} Dateien pro Liste.`);
+      const seen = new Set<string>();
+      const items: ImportItem[] = [];
+      for (const it of raw) {
+        const path = String(it?.path ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/^\/+/, '').trim().slice(0, 1000);
+        const url = String(it?.url ?? '').trim();
+        if (!path || seen.has(path)) continue;
+        if (!/^https:\/\//i.test(url)) throw bad('Jede Datei braucht einen https-Download-Link.');
+        seen.add(path);
+        items.push({ path, url, size: Math.max(0, Number(it?.size) || 0) });
+      }
+      const fresh = items.filter((it) => !db.get('SELECT 1 FROM library_import_map WHERE location_id = ? AND source_path = ?', ctx.locationId, it.path));
+      const need = fresh.reduce((n, it) => n + it.size, 0);
+      if (used(ctx.locationId) + need > libraryQuota()) throw new HttpError(413, 'Die Dateien passen nicht in den Speicher der Bibliothek – lösche Dateien oder importiere eine kürzere Liste.');
+      const job: ImportJob = { running: true, total: items.length, done: 0, imported: 0, skipped: 0, failed: 0, bytes: 0, errors: [], started_at: now(), finished_at: null };
+      jobs.set(ctx.locationId, job);
+      const done = runImport(ctx.locationId, { id: ctx.user?.id ?? null, name: ctx.user?.name ?? '' }, items, job);
+      app.services.libraryImportDone = done; // tests wait on it
+      return { job };
     });
 
     router.get('/library-files/:token/:name', 'public', (ctx) => {

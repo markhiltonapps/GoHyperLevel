@@ -4843,6 +4843,12 @@ export const ERRORS_ES: Record<string, string> = {
   "Die Datei ist leer.": "El archivo está vacío.",
   "Dateiname fehlt.": "Falta el nombre del archivo.",
   "Der Speicher der Bibliothek ist voll – lösche Dateien, die du nicht mehr brauchst.": "El almacenamiento de la biblioteca está lleno: borra los archivos que ya no necesites.",
+  "Eine Dateiliste importieren darf nur, wer Zugriff auf die Einstellungen hat.": "Solo quien tiene acceso a Ajustes puede importar una lista de archivos.",
+  "Ein Import läuft schon – warte, bis er fertig ist.": "Ya hay una importación en curso; espera a que termine.",
+  "Die Liste enthält keine Dateien.": "La lista no contiene archivos.",
+  "Höchstens {v0} Dateien pro Liste.": "Como máximo {v0} archivos por lista.",
+  "Jede Datei braucht einen https-Download-Link.": "Cada archivo necesita un enlace de descarga https.",
+  "Die Dateien passen nicht in den Speicher der Bibliothek – lösche Dateien oder importiere eine kürzere Liste.": "Los archivos no caben en el almacenamiento de la biblioteca: elimina archivos o importa una lista más corta.",
   "Umbenennen oder Löschen darf nur, wer die Datei hochgeladen hat, oder wer Zugriff auf die Einstellungen hat.": "Solo quien subió el archivo, o alguien con acceso a los ajustes, puede cambiarle el nombre o borrarlo.",
   // Brand kit (modules/brand-kit.ts)
   'Das Brand-Kit ändern dürfen nur Personen mit Zugriff auf die Einstellungen.': 'Solo las personas con acceso a los ajustes pueden cambiar el kit de marca.',
