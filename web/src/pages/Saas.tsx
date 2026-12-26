@@ -763,7 +763,7 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
           </p>
         )}
         <Field label={t('Secret Key')} hint={t('Stripe-Dashboard → Entwickler → API-Schlüssel (zum Ausprobieren sk_test_…)')}>
-          <Input type="password" value={keys.secret_key} onChange={(v) => setKeys({ ...keys, secret_key: v.trim() })} placeholder={data.key_set ? t('gespeichert ({key_hint}) – leer lassen zum Behalten', { key_hint: String(data.key_hint) }) : t('sk_live_… oder sk_test_…')} autoComplete="off" />
+          <Input type="password" value={keys.secret_key} onChange={(v) => setKeys({ ...keys, secret_key: v.trim() })} placeholder={data.key_set ? t('gespeichert ({key_hint}) – leer lassen zum Behalten', { key_hint: String(data.key_hint) }) : t('sk_live_… oder sk_test_…')} autoComplete="new-password" />
         </Field>
         <h3>Webhook {data.webhook_set ? <Badge tone="green">{t('eingerichtet')}</Badge> : <Badge tone="yellow">{t('fehlt')}</Badge>}</h3>
         <MoreFields id="saas-webhook" label={t('Webhook einrichten')} values={[data.key_set && !data.webhook_set]}>
@@ -784,7 +784,7 @@ function Settings({ data, onChange }: { data: any; onChange: (s: any) => void })
           <li>{t('Signing Secret (whsec_…) hier eintragen')}</li>
         </ol>
         <Field label={t('Webhook Signing Secret')}>
-          <Input type="password" value={keys.webhook_secret} onChange={(v) => setKeys({ ...keys, webhook_secret: v.trim() })} placeholder={data.webhook_set ? t('gespeichert – leer lassen zum Behalten') : 'whsec_…'} autoComplete="off" />
+          <Input type="password" value={keys.webhook_secret} onChange={(v) => setKeys({ ...keys, webhook_secret: v.trim() })} placeholder={data.webhook_set ? t('gespeichert – leer lassen zum Behalten') : 'whsec_…'} autoComplete="new-password" />
         </Field>
         </MoreFields>
         <div className="actions">
