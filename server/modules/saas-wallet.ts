@@ -123,10 +123,12 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_saas_gift_balance',
     title: 'Guthaben schenken',
-    description: 'SaaS: schreibt einem Sub-Account Guthaben gut (amount in Währungseinheiten, z. B. 25 = 25 $; 1 bis 1000), kostenlos für den Kunden, mit optionaler Notiz.',
+    description: 'SaaS: schreibt einem Sub-Account Guthaben gut (amount in Währungseinheiten, z. B. 25 = 25 $; 1 bis 1000), kostenlos für den Kunden, mit optionaler Notiz. Nur nach ausdrücklicher Bestätigung von Betrag und Sub-Account durch den Nutzer aufrufen.',
     inputSchema: { type: 'object', properties: { location_id: { type: 'string' }, amount: { type: 'number' }, note: { type: 'string' } }, required: ['location_id', 'amount'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     agencyOnly: true,
+    // Money for a customer: the assistant asks before it runs (tests/agent-coverage.test.ts).
+    klassFor: () => 'sensitive',
     run: (call, a) => call.api('POST', `/api/saas/locations/${encodeURIComponent(a.location_id)}/wallet/gift`, { body: { amount_cents: Math.round(Number(a.amount) * 100), note: a.note } }),
   },
   {

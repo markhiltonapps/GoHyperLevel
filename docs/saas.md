@@ -110,7 +110,7 @@ When the balance is empty, texts, emails and AI beyond the allowance stop with a
 
 Not yet: low-balance emails, AI image/video and WhatsApp metering, and monthly card charges for extra phone numbers (the price is shown; charging comes with the phone-number pass-through).
 
-Assistant tools: `ghl_saas_balances` and `ghl_saas_gift_balance` (agency), `ghl_my_billing` (in the sub-account: “How much balance do I have left?”). API: `GET /api/saas/account/billing`, `POST /api/saas/account/wallet/topup`, `POST /api/saas/account/wallet/confirm`, `PUT /api/saas/account/wallet/auto`, `POST /api/saas/locations/:id/wallet/gift` (agency). Modules `server/services/saas-pricing.ts`, `server/modules/saas-wallet.ts`.
+Assistant tools: `ghl_saas_balances` and `ghl_saas_gift_balance` (agency; the assistant always asks you to confirm the amount and the sub-account before it gifts balance), `ghl_my_billing` (in the sub-account: “How much balance do I have left?”). API: `GET /api/saas/account/billing`, `POST /api/saas/account/wallet/topup`, `POST /api/saas/account/wallet/confirm`, `PUT /api/saas/account/wallet/auto`, `POST /api/saas/locations/:id/wallet/gift` (agency). Modules `server/services/saas-pricing.ts`, `server/modules/saas-wallet.ts`.
 
 Search words: prepaid balance, credits, wallet, top up, recharge, add funds, burn rate, how long will my balance last, usage, allowance, gift credit.
 

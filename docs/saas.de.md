@@ -110,7 +110,7 @@ Ist das Guthaben leer, stoppen SMS, E-Mails und KI über dem Kontingent mit eine
 
 Noch nicht: E-Mails bei knappem Guthaben, Abrechnung von KI-Bildern/-Videos und WhatsApp sowie monatliche Kartenbelastung für zusätzliche Telefonnummern (der Preis wird angezeigt; die Abbuchung kommt mit der Weiterberechnung der Telefonnummern).
 
-Assistent-Werkzeuge: `ghl_saas_balances` und `ghl_saas_gift_balance` (Agentur), `ghl_my_billing` (im Sub-Account: „Wie viel Guthaben habe ich noch?“). API: `GET /api/saas/account/billing`, `POST /api/saas/account/wallet/topup`, `POST /api/saas/account/wallet/confirm`, `PUT /api/saas/account/wallet/auto`, `POST /api/saas/locations/:id/wallet/gift` (Agentur). Module `server/services/saas-pricing.ts`, `server/modules/saas-wallet.ts`.
+Assistent-Werkzeuge: `ghl_saas_balances` und `ghl_saas_gift_balance` (Agentur; der Assistent fragt vor dem Gutschreiben immer nach, ob Betrag und Sub-Account stimmen), `ghl_my_billing` (im Sub-Account: „Wie viel Guthaben habe ich noch?“). API: `GET /api/saas/account/billing`, `POST /api/saas/account/wallet/topup`, `POST /api/saas/account/wallet/confirm`, `PUT /api/saas/account/wallet/auto`, `POST /api/saas/locations/:id/wallet/gift` (Agentur). Module `server/services/saas-pricing.ts`, `server/modules/saas-wallet.ts`.
 
 Suchwörter: Guthaben, Prepaid, Credits, Wallet, aufladen, nachladen, Verbrauch, wie lange reicht mein Guthaben, Kontingent, Guthaben schenken.
 
