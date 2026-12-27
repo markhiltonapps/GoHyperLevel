@@ -269,3 +269,22 @@ describe('Browser-Telefon', () => {
     expect(requests[0].body.get('Status')).toBe('completed');
   });
 });
+
+describe('browser phone instead of a forwarding mobile', () => {
+  it('makes the mobile optional: calls are ready, and ring-my-mobile-first explains the browser phone', async () => {
+    expect((await t.api.get('/api/phone/status')).data).toMatchObject({ enabled: true, ready: true });
+    await t.api.put('/api/telephony/settings', { forward_to: '' });
+    const st = (await t.api.get('/api/calls/status')).data;
+    expect(st).toMatchObject({ ready: true, missing: [] });
+    const c = (await t.api.post('/api/contacts', { first_name: 'Ana', phone: '+15125550142' })).data;
+    const r = await t.api.post('/api/calls', { contact_id: c.id });
+    expect(r.status).toBe(400);
+    expect(r.data.error).toContain('Browser-Telefon');
+    // switched off again, the mobile is required as before
+    await t.api.put('/api/phone/settings', { enabled: false });
+    expect((await t.api.get('/api/calls/status')).data.missing).toEqual(['Weiterleitungsnummer (dein Handy)']);
+    await t.api.put('/api/phone/settings', { enabled: true });
+    await t.api.put('/api/telephony/settings', { forward_to: MOBILE });
+    expect((await t.api.get('/api/calls/status')).data).toMatchObject({ ready: true });
+  });
+});

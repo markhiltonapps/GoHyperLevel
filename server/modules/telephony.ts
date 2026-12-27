@@ -106,6 +106,8 @@ export interface Config {
   managed: boolean;
   ready: boolean;
   missing: string[];
+  /** No forwarding number, but the browser phone is set up: calls run on the computer (modules/browser-phone.ts). */
+  browser?: boolean;
 }
 
 /** Settings plus credentials; account SID, token and number fall back to the Twilio SMS settings. */
@@ -149,13 +151,15 @@ export function telephonyConfig(app: App, locationId: string): Config {
     numbers = numbers.filter((n) => own.has(n));
   }
   const forward = s.forward_to;
+  // With the browser phone set up, calls run on the computer: the forwarding mobile is optional (docs/telephony.md).
+  const browser = !forward.length && !!app.services.browserPhoneSetUp?.(locationId);
   const missing = [
     !accountSid && 'Account SID',
     !token && 'Auth Token',
     !numbers.length && 'Twilio-Nummer',
-    !forward.length && 'Weiterleitungsnummer (dein Handy)',
+    !forward.length && !browser && 'Weiterleitungsnummer (dein Handy)',
   ].filter(Boolean) as string[];
-  return { s, accountSid, token, numbers, forward, ownToken: !!row?.auth_token, smsFallback, managed, ready: !missing.length, missing };
+  return { s, accountSid, token, numbers, forward, ownToken: !!row?.auth_token, smsFallback, managed, ready: !missing.length, missing, browser };
 }
 
 const phoneList = (v: unknown, field: string): string[] => {
@@ -649,6 +653,7 @@ export const telephonyModule: Module = {
     router.post('/api/telephony/test-call', 'location', async (ctx) => {
       const cfg = telephonyConfig(app, ctx.locationId);
       if (!cfg.ready) throw bad(`Es fehlt noch: ${cfg.missing.join(', ')}`);
+      if (!cfg.forward.length) throw bad('Ohne Weiterleitungsnummer laufen Anrufe über das Browser-Telefon – bitte dort anrufen (oder unter Einstellungen → Telefonie eine Weiterleitungsnummer eintragen).');
       const loc = app.location(ctx.locationId)!;
       const j = await twilioApi(cfg, 'POST', '/Calls.json', [
         ['To', cfg.forward[0]],
@@ -711,6 +716,7 @@ export const telephonyModule: Module = {
     router.post('/api/calls', 'location', async (ctx) => {
       const cfg = telephonyConfig(app, ctx.locationId);
       if (!cfg.ready) throw bad(`Telefonie ist noch nicht eingerichtet – es fehlt: ${cfg.missing.join(', ')} (Einstellungen → Telefonie)`);
+      if (!cfg.forward.length) throw bad('Ohne Weiterleitungsnummer laufen Anrufe über das Browser-Telefon – bitte dort anrufen (oder unter Einstellungen → Telefonie eine Weiterleitungsnummer eintragen).');
       const contact = getContact(app, ctx.locationId, str(ctx.body.contact_id, 'Kontakt', { required: true }));
       if (!contact) throw notFound('Kontakt nicht gefunden');
       const to = normalizePhone(contact.phone);

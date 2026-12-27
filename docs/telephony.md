@@ -29,6 +29,18 @@ Everything works per sub-account with the sub-account's own Twilio credentials, 
 
 ## Set up
 
+### Call from your computer (like a Teams or web call)
+
+You can make and take calls right on your computer with a headset (or the computer's own microphone and speakers). There is no desk phone and no app to install, and your mobile is not ringing at all. The person you call sees your company number (the one you bought), and you can dial **any** number, not only contacts.
+
+1. Open **Settings → Telephony** (on a phone: bottom bar → **More** → **Settings** → **Telephony**). Account SID, Auth Token and your number must be filled in.
+2. Scroll to **Browser phone** and click **Set up automatically at Twilio**. It creates the two Twilio keys it needs for you.
+3. Tick **Switch on the browser phone** and click **Save**.
+4. When the browser asks to use the microphone, click **Allow**.
+5. Leave **Forward to (your mobile)** empty if you only want to call from the computer – it is optional once the browser phone is set up.
+
+**Make a call:** go to **Calls** and click **Dial**, type any number and press call; or open a contact and click **Call**. During the call you can mute, hold, use the keypad and pick your headset. **Incoming calls** to your number ring in the browser of everyone on your team who is online; if nobody answers they go to voicemail. Add a forwarding mobile as well if calls should also ring your phone when you are away from the computer.
+
 1. **Twilio** as described in [self-hosting](self-hosting.md#telephony-twilio) (*Einstellungen → Telefonie*: Account SID, Auth Token, numbers). Numbers bought inside the app get their webhooks set automatically; for numbers bought elsewhere use *Verbinden* in the same settings page.
 2. **Browser phone** (optional, [docs](self-hosting.md#browser-phone-twilio-voice-sdk)): needed to ring people in groups and to hand a call to a colleague's browser. People who are offline, away or on another call are skipped.
 3. **A public `https://` address** (`PGHL_BASE_URL`): Twilio calls `/hooks/twilio/…`, every webhook is signed and checked.
@@ -77,9 +89,9 @@ Every call you make from inside the app is logged on the customer's record (thei
 **Call a customer from their record:**
 
 1. Open **Contacts** and tap the customer (on a phone: **Contacts** in the bottom bar).
-2. Tap **Call** next to their phone number. With the browser phone switched on, the call runs in the browser or phone app; otherwise your own phone rings first and is then connected to the customer.
+2. Tap **Call** next to their phone number. With the browser phone switched on, the call runs on your computer (see [Call from your computer](#call-from-your-computer-like-a-teams-or-web-call)); otherwise your own phone rings first and is then connected to the customer.
 
-   **Call is greyed out?** The line next to it says what is missing: *Add a phone number (Edit) to call* means the contact has no number yet; *Set up calls: …* means calls have nowhere to ring yet. Click it to go to **Settings → Telephony** and enter your mobile under **Forward to (your mobile)**, or switch on the browser phone. (With no phone number bought at all, there is no Call button.)
+   **Call is greyed out?** The line next to it says what is missing: *Add a phone number (Edit) to call* means the contact has no number yet; *Set up calls: …* means calls have nowhere to ring yet. Click it to go to **Settings → Telephony** and switch on the browser phone (or enter your mobile under **Forward to (your mobile)**). (With no phone number bought at all, there is no Call button.)
 3. While you talk, type notes into the call window if you like: they are saved with the call and on the contact.
 
 **What lands on the contact's timeline:** who called, when, incoming or outgoing and how long (for example *Outgoing call (04:05)*), missed calls and voicemails, your call notes, hand-overs – and, with the switch below, the **call summary** with the next step.

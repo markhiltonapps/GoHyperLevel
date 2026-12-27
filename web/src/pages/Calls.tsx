@@ -86,7 +86,7 @@ export function CallButton({ contactId, phone, label, onStarted }: { contactId: 
           <Icon name="phone" size={14} /> {label ?? tx('Anrufen')}
         </button>
         <span className="muted small">
-          {noPhone ? tx('Telefonnummer eintragen (Bearbeiten), dann anrufen.') : canSettings ? <Link to="settings/telephony">{tx('Anrufe einrichten: {missing}', { missing: (st.missing ?? []).join(', ') })}</Link> : tx('Anrufe sind noch nicht eingerichtet – bitte die Agentur fragen.')}
+          {noPhone ? tx('Telefonnummer eintragen (Bearbeiten), dann anrufen.') : canSettings ? <Link to="settings/telephony">{(st.missing ?? []).length === 1 && /mobile|Handy|móvil/i.test(st.missing![0]) ? tx('Anrufe einrichten: Browser-Telefon einschalten (oder Handy-Weiterleitung)') : tx('Anrufe einrichten: {missing}', { missing: (st.missing ?? []).join(', ') })}</Link> : tx('Anrufe sind noch nicht eingerichtet – bitte die Agentur fragen.')}
         </span>
       </span>
     );
@@ -438,7 +438,7 @@ export function TelephonySettings() {
           <Icon name="callIn" size={18} /> {tx('Eingehende Anrufe')}
         </h2>
         <div className="grid2">
-          <Field label={tx('Weiterleiten an (dein Handy)')} hint={tx('Mehrere Nummern klingeln gleichzeitig.')}>
+          <Field label={tx('Weiterleiten an (dein Handy)')} hint={tx('Optional: leer lassen, wenn du nur über das Browser-Telefon am Computer telefonierst. Mehrere Nummern klingeln gleichzeitig.')}>
             <Input value={s.forward_to} onChange={(v) => set({ forward_to: v })} placeholder={tx('z. B. +49151…')} />
           </Field>
           <Field label={tx('Klingeldauer (Sekunden)')} hint={tx('Kürzer als deine Handy-Mailbox, sonst nimmt die ab.')}>

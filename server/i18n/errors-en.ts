@@ -9,6 +9,7 @@ import { makeTranslator } from './translate.js';
  */
 export const ERRORS_EN: Record<string, string> = {
   // AI readiness notices
+  "Ohne Weiterleitungsnummer laufen Anrufe über das Browser-Telefon – bitte dort anrufen (oder unter Einstellungen → Telefonie eine Weiterleitungsnummer eintragen).": "Without a forwarding number, calls run on the browser phone – please call from there (or add a forwarding number under Settings → Telephony).",
   "Die KI wird pro Sub-Account freigeschaltet: Einstellungen → KI-Assistent einschalten und unter „KI-Anbieter“ eine Verbindung hinterlegen (Anthropic, OpenAI oder jeder OpenAI-kompatible Dienst wie OpenRouter) – oder die Agentur hinterlegt eine Verbindung für alle.": "AI is enabled per sub-account: switch on Settings → AI assistant and add a connection under “AI providers” (Anthropic, OpenAI or any OpenAI-compatible service such as OpenRouter), or the agency adds a connection for everyone.",
   "Der KI-Assistent ist aus.": "The AI assistant is off.",
   "Die KI ist nicht eingerichtet.": "AI is not set up.",

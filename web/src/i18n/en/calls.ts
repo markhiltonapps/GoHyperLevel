@@ -651,7 +651,6 @@ export default {
   'Call status changes (POST)': 'Call status changes (POST)',
   'Eingehende Anrufe': 'Incoming calls',
   'Weiterleiten an (dein Handy)': 'Forward to (your mobile)',
-  'Mehrere Nummern klingeln gleichzeitig.': 'Several numbers ring at the same time.',
   'Kürzer als deine Handy-Mailbox, sonst nimmt die ab.': 'Shorter than your mobile’s voicemail, otherwise that picks up.',
   'Erreichbarkeit': 'Availability',
   'Zu Geschäftszeiten weiterleiten, sonst Voicemail': 'Forward during business hours, otherwise voicemail',
@@ -1041,4 +1040,6 @@ export default {
   "Anrufe einrichten: {missing}": "Set up calls: {missing}",
   "Anrufe sind noch nicht eingerichtet – bitte die Agentur fragen.": "Calls aren't set up yet – please ask your agency.",
   "z. B. +49151…": "e.g. +15125550123",
+  "Optional: leer lassen, wenn du nur über das Browser-Telefon am Computer telefonierst. Mehrere Nummern klingeln gleichzeitig.": "Optional: leave empty if you only call from the browser phone on your computer. Several numbers ring at the same time.",
+  "Anrufe einrichten: Browser-Telefon einschalten (oder Handy-Weiterleitung)": "Set up calls: turn on the browser phone (or forward to your mobile)",
 } satisfies Catalog;

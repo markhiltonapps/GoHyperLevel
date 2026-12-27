@@ -80,6 +80,12 @@ export const browserPhoneModule: Module = {
     app.services.cspExtra = { ...csp, connect: [...(csp.connect ?? []), ...TWILIO_CSP_CONNECT] };
 
     // --- settings -----------------------------------------------------------------
+    /** Switched on with its own Twilio keys entered: calls run in the browser, so a forwarding mobile is optional (modules/telephony.ts). */
+    app.services.browserPhoneSetUp = (locId: string): boolean => {
+      const row = parseJson(db.get('SELECT * FROM phone_settings WHERE location_id = ?', locId), ['data']);
+      const s: PhoneSettings = { ...DEFAULTS, ...(row?.data ?? {}) };
+      return !!(s.enabled && s.api_key_sid && row?.api_secret && s.twiml_app_sid);
+    };
     const config = (locId: string) => {
       const row = parseJson(db.get('SELECT * FROM phone_settings WHERE location_id = ?', locId), ['data']);
       const s: PhoneSettings = { ...DEFAULTS, ...(row?.data ?? {}) };

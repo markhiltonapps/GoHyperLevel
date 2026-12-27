@@ -651,7 +651,6 @@ export default {
   'Call status changes (POST)': 'Cambia el estado de la llamada (POST)',
   'Eingehende Anrufe': 'Llamadas entrantes',
   'Weiterleiten an (dein Handy)': 'Desviar a (tu móvil)',
-  'Mehrere Nummern klingeln gleichzeitig.': 'Varios números suenan a la vez.',
   'Kürzer als deine Handy-Mailbox, sonst nimmt die ab.': 'Más corto que el buzón de voz de tu móvil; si no, contesta este.',
   'Erreichbarkeit': 'Disponibilidad',
   'Zu Geschäftszeiten weiterleiten, sonst Voicemail': 'Desviar en horario laboral; fuera de horario, buzón de voz',
@@ -1041,4 +1040,6 @@ export default {
   "Anrufe einrichten: {missing}": "Configurar llamadas: {missing}",
   "Anrufe sind noch nicht eingerichtet – bitte die Agentur fragen.": "Las llamadas aún no están configuradas: pregunta a tu agencia.",
   "z. B. +49151…": "p. ej. +34612345678",
+  "Optional: leer lassen, wenn du nur über das Browser-Telefon am Computer telefonierst. Mehrere Nummern klingeln gleichzeitig.": "Opcional: déjalo vacío si solo llamas desde el teléfono del navegador en tu ordenador. Varios números suenan a la vez.",
+  "Anrufe einrichten: Browser-Telefon einschalten (oder Handy-Weiterleitung)": "Configurar llamadas: activa el teléfono del navegador (o reenvía a tu móvil)",
 } satisfies Catalog;
