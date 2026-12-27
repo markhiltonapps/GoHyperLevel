@@ -370,7 +370,7 @@ export const academyModule: Module = {
     router.get('/api/help/search', 'user', (ctx) => {
       const q = String(ctx.query.get('q') ?? '').slice(0, 200);
       const words = helpWords(q);
-      if (!words.length) return { q, results: [] };
+      if (!words.length) return { results: [] };
       const parts = helpGuides(ctx).flatMap(({ c, guides }) => guides.flatMap((g) => guideParts(g.name, g.title, g.markdown).map((p) => ({ ...p, category: c.id }))));
       const ranked = rankHelp(parts, words).sort((a, b) => b.score - a.score);
       const seen = new Set<string>();
@@ -382,7 +382,7 @@ export const academyModule: Module = {
         results.push({ guide: r.doc, title: r.title, section: r.top ? null : r.heading, category: r.category, snippet: snippet(r.text, words) });
         if (results.length >= 12) break;
       }
-      return { q, results };
+      return { results };
     });
 
     router.post('/api/academy/sandbox', 'admin', async (ctx) => {
