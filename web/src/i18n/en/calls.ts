@@ -1048,4 +1048,7 @@ export default {
   'Wird eingerichtet …': 'Setting up …',
   'Anrufe vom Computer einrichten': 'Set up calling from this computer',
   'Von Hand einrichten (nur für Fachleute)': 'Set up by hand (advanced)',
+  'Der Anruf wurde sofort beendet. Prüfe die Nummer – am sichersten mit Ländervorwahl, z. B. +1 832 555 0123.': 'The call ended right away. Check the number – safest with the country code, e.g. +1 832 555 0123.',
+  'Anruf: {error}': 'Call: {error}',
+  'Fehler': 'Error',
 } satisfies Catalog;

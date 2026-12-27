@@ -229,7 +229,9 @@ function track(call: Call, info: Omit<ActiveCall, 'muted'>) {
   call.on('cancel', end);
   call.on('reject', end);
   call.on('error', (e: any) => {
-    toastError(`Anruf: ${e?.message ?? 'Fehler'}`);
+    const tx = tr('calls');
+    // 31005 = the call was ended on Twilio's side right away – nearly always a number it cannot dial.
+    toastError(e?.code === 31005 ? tx('Der Anruf wurde sofort beendet. Prüfe die Nummer – am sichersten mit Ländervorwahl, z. B. +1 832 555 0123.') : tx('Anruf: {error}', { error: e?.message ?? tx('Fehler') }));
     end();
   });
 }
@@ -411,6 +413,23 @@ export function BrowserPhone() {
   useEffect(() => {
     void startPhone();
     return () => stopPhone();
+  }, []);
+  // A phone number link anywhere in the app (contact card, conversations, tables) calls from the computer while the browser phone
+  // is ready – instead of the browser's own "tel:" handling (Chrome's "send to your Android phone" dialog). Off or not ready: the
+  // link behaves as before. Ctrl/Cmd/Shift-click keeps the browser's handling.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href^="tel:"]') as HTMLAnchorElement | null;
+      if (!a || !device || state.status !== 'ready') return;
+      const number = decodeURIComponent(a.getAttribute('href')!.slice(4)).trim();
+      if (!number) return;
+      e.preventDefault();
+      const onContact = /\/contacts\/([A-Za-z0-9_-]+)/.exec(window.location.pathname)?.[1];
+      void phoneDial(number, onContact ? { contactId: onContact } : {});
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
   }, []);
   useEffect(() => {
     const on = p.status === 'ready' || p.status === 'error';

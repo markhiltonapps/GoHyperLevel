@@ -1,7 +1,7 @@
 import type { LocationRow, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
-import { id, normalizePhone, now } from '../core/util.js';
+import { id, normalizeDialed, now } from '../core/util.js';
 import { dataLang, localizeData } from '../i18n/data.js';
 import { STATUS_TEXTS } from '../i18n/data/status.js';
 import {
@@ -346,9 +346,10 @@ export const browserPhoneModule: Module = {
         return resumeTwiml(holdRoom(pc.call_id), `${hook('phone-dial', loc.id)}?call=${pc.call_id}`);
       }
 
-      const to = normalizePhone(String(p.To ?? ''));
-      if (!E164.test(to)) return hangup('Diese Nummer ist ungültig.');
       const tel = c.tel;
+      // Typed as people dial at home: 832 524 4391 with a US number is +18325244391 (core/util.ts normalizeDialed).
+      const to = normalizeDialed(String(p.To ?? ''), tel.numbers[0] ?? '');
+      if (!E164.test(to)) return hangup('Diese Nummer ist ungültig.');
       if (tel.numbers.includes(to)) return hangup('Das ist eine eigene Nummer.');
       let contactId: string | null = null;
       if (p.contactId) contactId = getContact(app, loc.id, p.contactId)?.id ?? null;

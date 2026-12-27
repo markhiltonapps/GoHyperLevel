@@ -134,6 +134,33 @@ export function normalizePhone(p: unknown, defaultCc = '+49'): string {
   return s.replace(/^\+(49|43|41)0+(?=\d)/, '+$1');
 }
 
+/** Country calling codes of one or two digits (everything else has three) – enough to read the country of an E.164 number. */
+const SHORT_CC = new Set(['1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '39', '40', '41', '43', '44', '45', '46', '47', '48', '49', '51', '52', '53', '54', '55', '56', '57', '58', '60', '61', '62', '63', '64', '65', '66', '81', '82', '84', '86', '90', '91', '92', '93', '94', '95', '98']);
+/** '+13465858400' → '+1', '+4930123456' → '+49'. */
+export function callingCode(e164: string): string {
+  const d = e164.replace(/^\+/, '');
+  for (const n of [1, 2]) if (SHORT_CC.has(d.slice(0, n))) return '+' + d.slice(0, n);
+  return d.length >= 3 ? '+' + d.slice(0, 3) : '';
+}
+
+/**
+ * A number typed into the dialer, read the way people dial in the country of the calling number (`own`, the sub-account's
+ * Twilio number): with a US/Canadian number, 8325244391 and 1 832 524 4391 mean +18325244391 and 011… dials abroad; elsewhere a
+ * leading 0 is that country's trunk prefix. Numbers with + or 00 stay as they are. Without `own` it behaves like normalizePhone.
+ */
+export function normalizeDialed(p: unknown, own = ''): string {
+  if (typeof p !== 'string' || !p.trim()) return '';
+  const raw = p.trim();
+  const cc = own ? callingCode(own) : '';
+  if (cc === '+1' && !/^\s*(\+|00)/.test(raw)) {
+    const d = raw.replace(/\D/g, '');
+    if (d.startsWith('011')) return normalizePhone('+' + d.slice(3));
+    if (d.length === 10) return '+1' + d;
+    if (d.length === 11 && d.startsWith('1')) return '+' + d;
+  }
+  return cc && cc !== '+1' ? normalizePhone(raw, cc) : normalizePhone(raw);
+}
+
 export function uniq<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }

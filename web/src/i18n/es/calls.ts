@@ -1048,4 +1048,7 @@ export default {
   'Wird eingerichtet …': 'Configurando…',
   'Anrufe vom Computer einrichten': 'Configurar llamadas desde esta computadora',
   'Von Hand einrichten (nur für Fachleute)': 'Configurar a mano (avanzado)',
+  'Der Anruf wurde sofort beendet. Prüfe die Nummer – am sichersten mit Ländervorwahl, z. B. +1 832 555 0123.': 'La llamada terminó de inmediato. Revisa el número; lo más seguro es con el código de país, p. ej. +1 832 555 0123.',
+  'Anruf: {error}': 'Llamada: {error}',
+  'Fehler': 'Error',
 } satisfies Catalog;

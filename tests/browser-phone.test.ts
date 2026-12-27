@@ -6,6 +6,7 @@ import { startTestApp } from './helpers.js';
 import { twilioSignature } from '../server/services/twilio.js';
 import { holdTwiml, identityFor, outgoingTwiml, parseIdentity, voiceAccessToken } from '../server/services/browser-phone.js';
 import { contentSecurityPolicy } from '../server/core/app.js';
+import { callingCode, normalizeDialed } from '../server/core/util.js';
 import { requiredPermission } from '../server/core/permissions.js';
 import type { AppEvent } from '../server/core/events.js';
 
@@ -95,6 +96,22 @@ describe('browser phone building blocks', () => {
       '<Dial callerId="+4930123456" timeout="30" answerOnBridge="true" action="https://x/d" method="POST"><Number statusCallback="https://x/l" statusCallbackEvent="answered completed" statusCallbackMethod="POST">+491701234567</Number></Dial>',
     );
     expect(holdTwiml('hold-1', 'https://x/h')).toContain('<Conference startConferenceOnEnter="false" endConferenceOnExit="true" beep="false">hold-1</Conference>');
+  });
+
+  it('reads a typed number the way people dial in the country of the own number', () => {
+    const US = '+13465858400';
+    expect(callingCode(US)).toBe('+1');
+    expect(callingCode('+4930123456')).toBe('+49');
+    expect(callingCode('+353861234567')).toBe('+353');
+    expect(normalizeDialed('8325244391', US)).toBe('+18325244391');
+    expect(normalizeDialed('(832) 524-4391', US)).toBe('+18325244391');
+    expect(normalizeDialed('1 832 524 4391', US)).toBe('+18325244391');
+    expect(normalizeDialed('+1 832 524 4391', US)).toBe('+18325244391');
+    expect(normalizeDialed('011 49 30 123456', US)).toBe('+4930123456');
+    expect(normalizeDialed('0151 12345678', TWILIO_NUMBER)).toBe('+4915112345678');
+    expect(normalizeDialed('0044 20 7946 0000', TWILIO_NUMBER)).toBe('+442079460000');
+    expect(normalizeDialed('020 7946 0000', '+442079460001')).toBe('+442079460000');
+    expect(normalizeDialed('', US)).toBe('');
   });
 
   it('adds only plain https/wss origins to the CSP', () => {
