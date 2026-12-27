@@ -14,7 +14,7 @@ no build step: an update is a deploy.
 | **Push** | Web Push from the installed app (iOS/iPadOS 16.4+), an explicit **Mitteilungen aktivieren** button, a tap on a notification opens the right page | `web/src/pages/PushSettings.tsx`, `web/public/sw.js`, `server/modules/push.ts` |
 | **Badge** | The number of unread messages on the app icon (Badging API) – set by the app and by every push message | `web/src/ios/badge.ts`, `server/modules/pwa-ios.ts` (`GET /api/app-badge`) |
 | **Phone layout** | Under 600 px: a bottom bar (Start, Nachrichten, Kontakte, Aufgaben, Mehr), one pane at a time, keyboard-aware | `web/src/ios/TabBar.tsx`, `web/src/ios/ios.css` |
-| **iPad / unfolded layout** | From 600 px: the sidebar as a rail; from 720 px: list + record side by side (inbox, contacts, tasks; contacts only while a contact is open – otherwise the full table), deals open as a drawer | `web/src/ios/MasterDetail.tsx`, `web/src/ios/ios.css` |
+| **iPad / unfolded layout** | From 600 px: the sidebar as a rail; from 720 px: list + record side by side (inbox, contacts, tasks; contacts only while a contact is open – otherwise the full table; next to an open record the list's filters wrap onto a second line, so every filter and the **Columns** button stays visible), deals open as a drawer | `web/src/ios/MasterDetail.tsx`, `web/src/ios/ios.css` |
 | **Keyboard, pen, pointer** | ⌘K, ⌘N, ⌘/ (hold ⌘ for the overview), Esc; Apple Pencil writes into every field (Scribble); hover states with a pointer, no sticky hover after a tap | `web/src/ios/IosLayer.tsx`, `web/src/ios/shortcuts.ts` |
 
 Everything is built from the existing parts (service worker, Web Push, manifest, white-label branding); it needs no new service, no

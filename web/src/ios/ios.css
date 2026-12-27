@@ -241,10 +241,11 @@ table.t tr.click.on td { background: var(--brand-soft); }
   .md-list table.t th:nth-child(n+3), .md-list table.t td:nth-child(n+3) { display: none; }
   .md-list .md-sub { display: block; }
   .md-list .table-wrap { overflow: visible; }
-  /* the filters are one row to scroll, not a column of selects */
-  .md-list > .row:not(.card) { flex-wrap: nowrap; overflow-x: auto; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .md-list > .row:not(.card) > * { flex: none; }
-  .md-list > .row:not(.card) > .grow { flex: 1 0 200px; }
+  /* the filters wrap onto a second line rather than running past the edge (every one stays visible and clickable) */
+  .md-list > .row:not(.card) { flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .md-list > .row:not(.card) > * { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+  .md-list > .row:not(.card) > .grow { flex: 1 1 100%; }
+  .md-list > .row:not(.card) > .btn, .md-list > .row:not(.card) > label { flex: 0 0 auto; }
   .md-detail > .page-head { margin-top: 0; }
   .btn.md-back { display: none; }
   .md-list .task-row { flex-wrap: wrap; row-gap: 0; }
