@@ -60,7 +60,8 @@ describe('outbound AI calls', () => {
     expect(carl.reason).toMatch(/Einwilligung/);
     const dora = (await t.api.post('/api/voice-ai/outbound', { contact_id: contacts.dora, goal: 'remind' })).data;
     expect(dora).toMatchObject({ status: 'blocked', reason: expect.stringContaining('Nicht stören') });
-    expect(twilio).toHaveLength(0);
+    // No call was placed (connecting Twilio may create a browser-phone key – that is not a call).
+    expect(twilio.filter((x) => x.url.endsWith('/Calls.json'))).toHaveLength(0);
   });
 
   let first = '';
