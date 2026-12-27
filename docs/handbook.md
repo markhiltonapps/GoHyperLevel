@@ -490,7 +490,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Instalments: customers pay in instalments** (8 steps, about 5 min.) – Attach an instalment plan to a product, offer it on the buy page and see how far each customer has paid.
 - **Dunning: failed payments and overdue invoices** (14 steps, about 8 min.) – Catch failed subscription payments, chase overdue invoices and let customers manage their own subscriptions.
 - **SEPA: direct debit without a payment provider** (12 steps, about 7 min.) – Collect mandates, collect open invoices by direct debit, record returned debits and create credit transfer files for suppliers.
-- **Quotes: from deal to signature** (11 steps, about 8 min.) – Line items on the deal, a quote with options and a deposit, online signature and invoice.
+- **Quotes: from deal to signature** (12 steps, about 8 min.) – Line items on the deal, a quote with options and a deposit, online signature and invoice.
 - **Accounting: Lexware Office & sevDesk** (6 steps, about 4 min.) – Finalised invoices go to Lexware Office or sevDesk by themselves, incoming payments come back – and won deals go to Google Ads if you want.
 
 ### Reputation

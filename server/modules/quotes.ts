@@ -4,8 +4,11 @@ import { messagePage } from '../core/page.js';
 import { now } from '../core/util.js';
 import { SYSTEM, convertEstimate, mustInvoice } from '../services/invoice-flow.js';
 import { denyUnless, permits, resolve, scopeClause } from '../services/record-access.js';
-import { acceptQuote, createQuote, declineQuote, duplicateQuote, expireQuotes, getQuote, invoicePaid, markViewed, quoteByToken, quoteOut, quoteStats, sendQuote, updateQuote, voidQuote, type QuoteRow } from '../services/quote-engine.js';
-import { totalsHtml, quoteHtml } from '../services/quote-page.js';
+import { acceptQuote, quoteUrl, createQuote, declineQuote, duplicateQuote, expireQuotes, getQuote, invoicePaid, markViewed, quoteByToken, quoteOut, quoteStats, sendQuote, updateQuote, voidQuote, type QuoteRow } from '../services/quote-engine.js';
+import { tileValues, totalsHtml, quoteHtml } from '../services/quote-page.js';
+import { quotePdf } from '../services/quote-pdf.js';
+import { publicEn } from '../i18n/public-en.js';
+import { installContentLang } from '../i18n/content-lang.js';
 import { QUOTE_STATUSES, QUOTE_STATUS_LABEL, resolveSelection, quoteTotals } from '../services/quote-model.js';
 import { LineError } from '../services/sales-lines.js';
 import { registerTriggers, type TriggerMeta } from '../services/wfx-kit.js';
@@ -74,7 +77,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_quote_send',
     title: 'Angebot senden',
-    description: 'Vergibt die Angebotsnummer und schickt dem Kontakt den Link zur Angebotsseite per E-Mail (deliver=false: nur freigeben und den Link zurückgeben, z. B. zum Teilen im Chat). Der Kunde wählt, nimmt an und unterschreibt dort selbst.',
+    description: 'Vergibt die Angebotsnummer und schickt dem Kontakt den Link zur Angebotsseite per E-Mail (deliver=false: nur freigeben und den Link zurückgeben, z. B. zum Teilen im Chat). Die Antwort enthält url (Angebotsseite) und pdf_url (das Angebot als PDF für eine eigene E-Mail). Der Kunde wählt, nimmt an und unterschreibt dort selbst.',
     inputSchema: { type: 'object', properties: { ...LOC, quote_id: { type: 'string' }, deliver: { type: 'boolean' }, subject: { type: 'string' }, body: { type: 'string' } }, required: ['quote_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     run: (call, a) => call.api('POST', `/api/quotes/${encodeURIComponent(a.quote_id)}/send`, { location: a.location_id, body: { deliver: a.deliver, subject: a.subject, body: a.body } }),
@@ -100,6 +103,13 @@ const TRIGGERS: TriggerMeta[] = (
   sample: { quote: { id: 'q1', number: 'AN-1001', title: 'Webseite', status: 'sent', deal_id: 'd1', currency: 'EUR', total_cents: 595000, valid_until: '2026-12-01' } },
   keywords: 'angebot quote offerte unterschrift vertrieb',
 }));
+
+const pdfOut = (out: { pdf: Buffer; filename: string }, download: boolean) => ({
+  __raw: true as const,
+  status: 200,
+  headers: { 'content-type': 'application/pdf', 'content-disposition': `${download ? 'attachment' : 'inline'}; filename="${out.filename}"`, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' },
+  body: out.pdf,
+});
 
 export const quotesModule: Module = {
   name: 'quotes',
@@ -207,6 +217,16 @@ export const quotesModule: Module = {
     });
 
     router.get('/api/quotes/:id', 'location', (ctx) => quoteOut(app, must(ctx)));
+    /** The customer page as the team sees it: a draft in preview (nothing can be signed), a sent quote as it is – not counted as a view. */
+    router.get('/api/quotes/:id/page', 'location', (ctx) => {
+      const q = must(ctx);
+      return { __raw: true, status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' }, body: ((h: string) => (installContentLang() === 'en' ? publicEn(h) : h))(quoteHtml(app, q, { preview: q.status === 'draft' })) };
+    });
+    /** The quote as a PDF (letterhead in the brand of the sub-account) – drafts too, to attach to an email of one's own. */
+    router.get('/api/quotes/:id/pdf', 'location', (ctx) => {
+      const q = must(ctx);
+      return pdfOut(quotePdf(app, q, q.status === 'draft' ? {} : { url: quoteUrl(app, q) }), ctx.query.get('download') === '1');
+    });
 
     router.patch('/api/quotes/:id', 'location', (ctx) => quoteOut(app, asHttp(() => updateQuote(app, ctx.locationId, must(ctx), ctx.body ?? {}))));
 
@@ -277,11 +297,18 @@ export const quotesModule: Module = {
       return { __raw: true, status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' }, body: quoteHtml(app, getQuote(app, q.location_id, q.id)!) };
     });
 
+    router.get('/q/:token/pdf', 'public', (ctx) => {
+      const q = quoteByToken(app, ctx.params.token);
+      if (!q || q.status === 'draft') return html(messagePage('Nicht gefunden', 'Dieses Angebot gibt es nicht.'), 404);
+      if (throttled(ctx.ip, 60)) return html(messagePage('Bitte kurz warten', 'Zu viele Aufrufe – bitte in einer Minute noch einmal.'), 429);
+      return pdfOut(quotePdf(app, getQuote(app, q.location_id, q.id)!, { url: quoteUrl(app, q) }), ctx.query.get('download') === '1');
+    });
+
     router.post('/api/public/quotes/:token/preview', 'public', (ctx) => {
       const q = open(ctx.params.token);
       if (throttled(ctx.ip, 240)) throw new HttpError(429, 'Zu viele Anfragen');
       const sel = asHttp(() => resolveSelection(q.doc, ctx.body ?? {}));
-      return { html: totalsHtml(q, sel) };
+      return { html: totalsHtml(q, sel), ...tileValues(q, sel) };
     });
 
     router.post('/api/public/quotes/:token/accept', 'public', async (ctx) => {

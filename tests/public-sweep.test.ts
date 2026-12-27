@@ -226,6 +226,9 @@ describe('mails and public pages', () => {
     const html = await (await t.api.raw(`/q/${tok}`)).text();
     expect(html).toContain('.q-tbl .n{overflow-wrap:anywhere;hyphens:auto}');
     expect(html).toMatch(/\.q-card h1\{[^}]*overflow-wrap:anywhere/);
+    // the title and the position cards (a short list shows cards, a long one the table)
+    expect(html).toMatch(/\.q-hero h1\{[^}]*overflow-wrap:anywhere/);
+    expect(html).toMatch(/\.qi h3\{[^}]*overflow-wrap:anywhere/);
   });
 });
 

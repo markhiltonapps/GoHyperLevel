@@ -62,7 +62,20 @@ A deal can have **positions** (product from *Produkte* or free text, quantity, u
 - **Bei Annahme fällig:** nothing, a **deposit** (percent or fixed net amount, per tax rate so the VAT stays right) or the **full amount**; optionally the deal is set to **won** on acceptance.
 - **Senden** allocates the quote number (the estimate number sequence of [invoicing.md](invoicing.md)), mails the personal link and moves the deal on the timeline. While the mail is on its way a second *Senden* of the same quote (double click, a colleague) is refused with 409 instead of mailing the customer twice; sending again afterwards works.
 
-The customer opens `/q/<token>` – a single clean page (also on a phone; on an English install entirely in English, with US dates such as *Dec 27, 2026* and "Deposit" for the amount due) with the variants, optional ticks, totals by tax rate, terms, validity and what is due. They **accept with their name and a signature drawn on the page** (mouse or finger), or decline with a reason. Acceptance:
+### Preview, PDF and link (see your quote before it goes out)
+
+The quote page and the PDF are dressed in **your brand**: the logo and colours of *Einstellungen → Brand-Kit* (darkest colour for the header band, the others as accents), the name, phone, website and address of the sub-account. Without a brand kit a calm default (dark grey, teal, orange, yellow) is used – upload a logo and pick colours there to make it yours.
+
+**Step by step – preview a quote, download the PDF, copy the link:**
+
+1. Open the quote: *Vertrieb → Angebote* and click it (phone: bottom bar → *More* → *Vertrieb* → *Angebote*), or open it from the deal.
+2. Click **Vorschau** (Preview) under the status line. A draft is saved first, then the customer page opens in a window – exactly as the customer will see it, marked *Preview only – not sent*. Nothing can be signed there and nothing is sent. Switch **Computer / Handy** (Desktop / Phone) to see it at phone width.
+3. Click **PDF** (or *Download PDF* in the preview) to download the quote as a letterhead document (logo, colour stripe, *Prepared for* and *Project* boxes, the positions as a table, total and amount due on acceptance, terms and signature lines; US Letter on English installs, A4 otherwise). Attach it to an email from your own mail program if you don't want to send from the app.
+4. To share the link yourself: *Speichern & senden…*, turn **Per E-Mail senden** (Send by email) off and click *Freigeben* (Release). The quote gets its number, no email goes out, and the **link is copied** – paste it into your own email, a chat or a text. On a sent quote **Link kopieren** (Copy link) and *Kundenseite öffnen* sit next to Preview and PDF.
+
+The customer can also download the PDF themselves from the quote page (*Download PDF*), and after signing from the thank-you page. Opening the preview does not count as the customer having *viewed* the quote.
+
+The customer opens `/q/<token>` – a single page in your brand (header with logo and contact details, a colour stripe, three boxes with total, amount due and valid-until date, the positions as cards with a checklist from their description lines – a table from five positions on –, a total bar and the deposit box; also on a phone; on an English install entirely in English, with US dates such as *Dec 27, 2026* and "Deposit" for the amount due) with the variants, optional ticks, totals by tax rate, terms, validity and what is due. They **accept with their name and a signature drawn on the page** (mouse or finger), or decline with a reason. Acceptance:
 
 1. stores the **signed contract** (the same record and checksum as *Verträge*, see `contracts.ts`; signature image, name, time, IP address and browser);
 2. creates a numbered **estimate** (`accepted`) with exactly the chosen lines;
@@ -209,7 +222,7 @@ A contract (*Umsatz → Verträge*) can be signed by **several people with roles
 |---|---|
 | Sequences | `GET/POST /api/sequences`, `GET/PATCH /api/sequences/:id`, `POST …/:id/enroll`, `GET …/:id/enrollments`, `POST …/:id/preview`, `GET /api/sequence-enrollments?contact_id=`, `POST /api/sequence-enrollments/:id/stop`, `GET/PUT /api/sequence-settings` |
 | Positions | `GET/PUT /api/opportunities/:id/lines` |
-| Quotes | `GET /api/quotes[?deal_id=&status=]`, `GET /api/quotes/stats`, `POST /api/quotes`, `GET/PATCH /api/quotes/:id`, `POST …/:id/preview\|send\|void\|duplicate\|invoice`; public: `GET /q/:token`, `POST /api/public/quotes/:token/preview\|accept\|decline` |
+| Quotes | `GET /api/quotes[?deal_id=&status=]`, `GET /api/quotes/stats`, `POST /api/quotes`, `GET/PATCH /api/quotes/:id`, `POST …/:id/preview\|send\|void\|duplicate\|invoice`, `GET …/:id/page` (team preview, HTML), `GET …/:id/pdf[?download=1]`; public: `GET /q/:token`, `GET /q/:token/pdf`, `POST /api/public/quotes/:token/preview\|accept\|decline` |
 | Approval | `GET/PUT /api/quote-approvals/settings` (`{enabled, min_net_cents, max_discount_percent, approver_role: admin\|leitung\|finance\|team_lead, team_id?, self_approve}`; PUT signed in with the settings area), `GET /api/quote-approvals?status=pending`, `GET /api/quote-approvals/quotes/:quoteId`, `POST …/quotes/:quoteId/request` `{comment?}`, `POST /api/quote-approvals/:id/approve\|reject\|withdraw` `{comment}` |
 | Duplicates | `GET /api/contact-duplicates[?min=high]`, `GET …/for?contact_id=`, `GET …/preview?keep_id=&from_id=`, `POST …/merge\|ignore\|unignore` |
 | Quotas | `GET/PUT /api/quotas`, `POST /api/quotas/copy`, `GET /api/leaderboard`, `GET/PUT /api/quota-settings` |
@@ -241,7 +254,7 @@ Everything plugs in through the registries as modules of its own; `server/module
 |---|---|---|
 | Record access | `modules/record-access.ts` | `services/record-access.ts` |
 | Positions | `modules/deal-lines.ts` | `services/sales-lines.ts`, `services/deal-lines.ts` |
-| Quotes | `modules/quotes.ts` | `services/quote-model.ts`, `quote-engine.ts`, `quote-page.ts` |
+| Quotes | `modules/quotes.ts` | `services/quote-model.ts`, `quote-engine.ts`, `quote-page.ts`, `quote-brand.ts` (colours, logo), `quote-pdf.ts` (letterhead PDF) |
 | Sequences | `modules/sequences.ts` | `services/sequence-model.ts`, `sequence-engine.ts` |
 | Duplicates | `modules/contact-duplicates.ts` | `services/contact-dedupe.ts`, `contact-merge.ts` |
 | Quotas | `modules/quotas.ts` | `services/quotas.ts` |
@@ -252,5 +265,5 @@ Everything plugs in through the registries as modules of its own; `server/module
 
 - **Router wrappers.** `core/http.ts` has a `wrappers` hook: functions that wrap every handler of the router. The record-access module installs one that checks the record named by the path or the query, shapes the response and refuses the few routes that would leak. New routes that return the five record types need an entry in `RECORD_ROUTES`/`CHILD_ROUTES` (or a scoped list through `scopeClause()`); `tests/record-access-leaks.test.ts` fails when a listed route answers with a record the person may not see.
 - **Hooks for other modules:** `app.services.recordAccess.resolve(ctx)`, `app.services.attachCallSummary`, `app.services.sequenceSend` (replace the real send in tests), `contracts.ts` exports `createSignedContract` for any module that needs a signed record.
-- **Tests:** `tests/sequences-model.test.ts`, `sequences.test.ts`, `sales-lines.test.ts`, `quotes-model.test.ts`, `quotes.test.ts`, `contact-dedupe.test.ts`, `contact-duplicates.test.ts`, `quotas.test.ts`, `meeting-notes.test.ts`, `record-access.test.ts`, `record-access-leaks.test.ts`; isolation seeds for every new table in `tests/security-fixtures.ts`.
+- **Tests:** `tests/sequences-model.test.ts`, `sequences.test.ts`, `sales-lines.test.ts`, `quotes-model.test.ts`, `quotes.test.ts`, `quote-preview-pdf.test.ts`, `contact-dedupe.test.ts`, `contact-duplicates.test.ts`, `quotas.test.ts`, `meeting-notes.test.ts`, `record-access.test.ts`, `record-access-leaks.test.ts`; isolation seeds for every new table in `tests/security-fixtures.ts`.
 - **UI:** `web/src/pages/Sales*.tsx` (lazy chunk, `sales.css`), `ContactSales.tsx` (contact page), `SalesDeal.tsx` (deal drawer); Akademie tours in `web/src/tour/content/sales.ts`.

@@ -490,7 +490,7 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 - **Pago a plazos: los clientes pagan en cuotas** (8 pasos, unos 5 min.) – Añade un plan de cuotas a un producto, ofrécelo en la página de compra y consulta cuánto ha pagado cada cliente.
 - **Gestión de cobros: pagos fallidos y facturas vencidas** (14 pasos, unos 8 min.) – Recupera los pagos fallidos de suscripciones, reclama las facturas vencidas y deja que los clientes gestionen su suscripción por sí mismos.
 - **SEPA: domiciliación sin proveedor de pagos** (12 pasos, unos 7 min.) – Obtén mandatos, cobra facturas abiertas por domiciliación, registra devoluciones y genera archivos de transferencia para proveedores.
-- **Presupuestos: de la oportunidad a la firma** (11 pasos, unos 8 min.) – Líneas en la oportunidad, un presupuesto con opciones y anticipo, firma en línea y factura.
+- **Presupuestos: de la oportunidad a la firma** (12 pasos, unos 8 min.) – Líneas en la oportunidad, un presupuesto con opciones y anticipo, firma en línea y factura.
 - **Contabilidad: Lexware Office y sevDesk** (6 pasos, unos 4 min.) – Las facturas cerradas van solas a Lexware Office o sevDesk, los cobros vuelven, y las oportunidades ganadas, si quieres, se envían a Google Ads.
 
 ### Reputación

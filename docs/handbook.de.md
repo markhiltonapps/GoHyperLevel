@@ -490,7 +490,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Ratenzahlung: Kunden zahlen in Raten** (8 Schritte, ca. 5 Min.) – Einen Ratenplan an ein Produkt hängen, auf der Kaufseite anbieten und sehen, wer wie weit gezahlt hat.
 - **Mahnwesen: Zahlungsausfälle und überfällige Rechnungen** (14 Schritte, ca. 8 Min.) – Fehlgeschlagene Abo-Zahlungen auffangen, überfällige Rechnungen nachfassen und Kunden ihr Abo selbst verwalten lassen.
 - **SEPA: Lastschrift ohne Zahlungsanbieter** (12 Schritte, ca. 7 Min.) – Mandate einholen, offene Rechnungen per Lastschrift einziehen, Rücklastschriften erfassen und Überweisungsdateien für Lieferanten erzeugen.
-- **Angebote: vom Deal bis zur Unterschrift** (11 Schritte, ca. 8 Min.) – Positionen am Deal, ein Angebot mit Optionen und Anzahlung, Online-Unterschrift und Rechnung.
+- **Angebote: vom Deal bis zur Unterschrift** (12 Schritte, ca. 8 Min.) – Positionen am Deal, ein Angebot mit Optionen und Anzahlung, Online-Unterschrift und Rechnung.
 - **Buchhaltung: Lexware Office & sevDesk** (6 Schritte, ca. 4 Min.) – Festgeschriebene Rechnungen gehen von selbst an Lexware Office oder sevDesk, Zahlungseingänge kommen zurück – und gewonnene Deals auf Wunsch an Google Ads.
 
 ### Reputation

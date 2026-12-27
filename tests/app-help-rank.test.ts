@@ -58,6 +58,8 @@ describe('app help ranking', () => {
     ['is there a ready made quote calculator or coupon wheel app I can put on my website', 'ai-studio', 'Library'],
     ['where do the leads from my app builder app go', 'ai-studio', 'Collecting leads from App Builder apps'],
     ['how do I register for 10DLC', 'ten-dlc', undefined],
+    ['how do I preview a quote before sending it', 'sales', 'Preview, PDF and link (see your quote before it goes out)'],
+    ['download a quote as PDF to attach to my own email', 'sales', 'Preview, PDF and link (see your quote before it goes out)'],
     ['approve google review replies for my customers', 'reputation', undefined],
     ['auto post replies to 5 star google reviews', 'reputation', undefined],
     ['customer consent to reply to google reviews', 'reputation', undefined],

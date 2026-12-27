@@ -7,6 +7,12 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 ## [Unreleased]
 
 ### Added
+- **Quotes look like your brand, with a preview and a PDF:** the customer quote page now has a header with your logo and
+  contact details, a colour stripe, boxes for total / due on acceptance / valid until, the positions as cards with a checklist,
+  a total bar and a deposit box – in the logo and colours of your brand kit. In the quote editor, **Preview** shows the page
+  (desktop or phone width) before anything is sent, **PDF** downloads a letterhead PDF to attach to your own email, and
+  releasing a quote without email copies its link. Customers can download the PDF from the quote page. REST:
+  `GET /api/quotes/:id/page`, `GET /api/quotes/:id/pdf`, `GET /q/:token/pdf`, `pdf_url` on quotes (also in `ghl_quote_send`).
 - **Better email from the contact page:** an **Email** button next to the contact's name; the email box sits at the top of the
   Messages tab (history below, newest first); a formatting bar (bold, italic, underline, lists, links, clear); each person's own
   signature per sub-account; attachments (up to 10 files, 8 MB) by picker or drag and drop, kept with the message and downloadable

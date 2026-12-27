@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api, d, name } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
+import { api, currentLocation, d, name } from '../api';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { Choice, LinesEditor, Section, StatusBadge, eur, fromCents, fromDraft, sumNet, toCents, toDraft, type LineDraft } from './SalesKit';
 import { Later, lazyPages } from '../lazy';
 import { SortableGrid } from '../sortable/Sortable';
-import { intlLocale, useT } from '../i18n';
+import { getLocale, intlLocale, useT } from '../i18n';
 
 // Internal approval (docs/sales.md#internal-approval): its own chunk, shown only where a rule or a request exists.
 const { QuoteApprovalPanel, QuoteApprovalInbox } = lazyPages(() => import('./QuoteApproval'), 'QuoteApprovalPanel', 'QuoteApprovalInbox');
@@ -64,6 +64,10 @@ function SendDialog({ quote, onClose, onSent }: { quote: any; onClose: () => voi
   const [body, setBody] = useState('');
   const go = async () => {
     const r = await act(() => api.post(`/api/quotes/${quote.id}/send`, { deliver, subject, body }), deliver ? tx('Angebot gesendet') : tx('Angebot freigegeben'));
+    if (r && !deliver && (r as any).url) {
+      // released without email: the link is what the user passes on, so it is already on the clipboard
+      if (await navigator.clipboard?.writeText((r as any).url).then(() => true, () => false)) toast(tx('Link kopiert – füge ihn in deine eigene E-Mail ein'));
+    }
     if (r) onSent();
   };
   return (
@@ -73,7 +77,7 @@ function SendDialog({ quote, onClose, onSent }: { quote: any; onClose: () => voi
         {quote.contact?.email ? ` (${quote.contact.email})` : ''}{tx('. Der Kunde bekommt einen Link zur Angebotsseite, wählt dort und unterschreibt. Mit dem Senden bekommt das Angebot seine Nummer – danach lässt es sich nicht mehr ändern (nur eine neue Version anlegen).')}
       </p>
       <Check checked={deliver} onChange={setDeliver} label={tx('Per E-Mail senden')} />
-      {!deliver && <p className="muted small">{tx('Das Angebot wird nur freigegeben – den Link gibst du selbst weiter (Chat, Telefon, eigene Mail).')}</p>}
+      {!deliver && <p className="muted small">{tx('Das Angebot wird nur freigegeben – den Link gibst du selbst weiter (Chat, Telefon, eigene Mail).')} {tx('Der Link landet nach dem Freigeben in deiner Zwischenablage.')}</p>}
       {deliver && (
         <>
           <Field label={tx('Betreff (optional)')}>
@@ -94,6 +98,7 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
   const products = useLoad(() => api.get<any[]>('/api/products'), []);
   const [f, setF] = useState<any>();
   const [send, setSend] = useState(false);
+  const [preview, setPreview] = useState(false);
   const data = q.data;
   useEffect(() => {
     if (!data) return;
@@ -129,6 +134,10 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
   };
   const refresh = () => (q.reload(), onChanged());
   const link = data.url as string;
+  // a draft is saved first, so preview and PDF show what is on screen
+  const fresh = async () => (draft ? !!(await save(true)) : true);
+  const openPreview = async () => (await fresh()) && setPreview(true);
+  const pdf = async () => (await fresh()) && downloadQuotePdf(id, String(data.number ?? ''));
   const setOpt = (i: number, patch: Partial<OptionDraft>) => setF({ ...f, options: f.options.map((o: OptionDraft, j: number) => (j === i ? { ...o, ...patch } : o)) });
   return (
     <Modal
@@ -184,9 +193,17 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
         <QuoteApprovalPanel quoteId={id} version={data.updated_at} />
       </Later>
       {data.note && <p className="note-box warn">{data.note}</p>}
-      {!draft && (
-        <div className="quote-links">
-          <Copy text={link} label={tx('Link kopieren')} />
+      <div className="quote-links" data-tour="quote-preview">
+        <button type="button" className="btn small secondary" onClick={openPreview}>
+          {tx('Vorschau')}
+        </button>
+        <button type="button" className="btn small secondary" onClick={pdf}>
+          {tx('PDF')}
+        </button>
+        {draft && <span className="muted small">{tx('Link zum Kopieren gibt es nach dem Senden – oder „Speichern & senden…“ ohne E-Mail.')}</span>}
+        {!draft && (
+          <>
+            <Copy text={link} label={tx('Link kopieren')} />
           <a className="btn secondary" href={link} target="_blank" rel="noreferrer">
             {tx('Kundenseite öffnen')}
           </a>
@@ -195,8 +212,9 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
           {data.invoice && <a className="btn secondary" href={`/app/invoices/${data.invoice.id}`}>{data.invoice_kind === 'partial' ? tx('Anzahlungsrechnung') : tx('Rechnung')} {data.invoice.number || tx('(Entwurf)')} · {data.invoice.status}</a>}
           {data.final_invoice && <a className="btn secondary" href={`/app/invoices/${data.final_invoice.id}`}>{tx('Schlussrechnung (Entwurf)')}</a>}
           {data.paid_at && <Badge tone="green">{tx('Bezahlt')}</Badge>}
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       <fieldset disabled={!draft} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         <div className="grid2">
@@ -278,6 +296,66 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
       <Totals t={data.totals} currency={cur} />
       {draft && <p className="muted small" style={{ textAlign: 'right' }}>{tx('Die Summen rechnet der Server beim Speichern (Rundung wie auf der Rechnung).')}</p>}
       {send && <SendDialog quote={data} onClose={() => setSend(false)} onSent={() => (setSend(false), refresh())} />}
+      {preview && <QuotePreview quote={data} onClose={() => setPreview(false)} onPdf={pdf} />}
+    </Modal>
+  );
+}
+
+/** The quote as a PDF file (letterhead in the brand of the sub-account), downloaded with the session. */
+async function downloadQuotePdf(id: string, number: string) {
+  try {
+    const r = await fetch(`/api/quotes/${id}/pdf?download=1`, { headers: { 'x-pghl': '1', 'x-pghl-lang': getLocale(), 'x-location-id': currentLocation() } });
+    if (!r.ok) throw new Error(((await r.json().catch(() => null)) as any)?.error ?? String(r.status));
+    const file = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') ?? '')?.[1] ?? `quote-${number || id}.pdf`;
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (e) {
+    toastError(e);
+  }
+}
+
+/** What the customer will see – the saved version, on a computer or a phone width. Nothing is sent from here. */
+function QuotePreview({ quote, onClose, onPdf }: { quote: any; onClose: () => void; onPdf: () => void }) {
+  const tx = useT('sales');
+  const [phone, setPhone] = useState(false);
+  const src = `/api/quotes/${quote.id}/page?locationId=${encodeURIComponent(currentLocation())}&v=${encodeURIComponent(String(quote.updated_at ?? ''))}`;
+  return (
+    <Modal
+      title={tx('Vorschau: {title}', { title: String(quote.title ?? '') })}
+      wide
+      className="sales-modal quote-preview"
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn secondary" onClick={onPdf}>
+            {tx('PDF herunterladen')}
+          </button>
+          <button className="btn" onClick={onClose}>
+            {tx('Schließen')}
+          </button>
+        </>
+      }
+    >
+      <div className="quote-preview-bar">
+        {quote.status === 'draft' ? <span className="note-box warn">{tx('Nur Vorschau – nicht gesendet. Der Kunde sieht das Angebot erst, wenn du auf Senden klickst.')}</span> : <span className="muted">{tx('So sieht der Kunde das Angebot (dieser Aufruf zählt nicht als „angesehen“).')}</span>}
+        <div className="seg" role="group" aria-label={tx('Ansicht')}>
+          <button type="button" className={phone ? '' : 'on'} aria-pressed={!phone} onClick={() => setPhone(false)}>
+            {tx('Computer')}
+          </button>
+          <button type="button" className={phone ? 'on' : ''} aria-pressed={phone} onClick={() => setPhone(true)}>
+            {tx('Handy')}
+          </button>
+        </div>
+      </div>
+      <div className={`quote-preview-frame${phone ? ' phone' : ''}`}>
+        <iframe title={tx('Vorschau der Kundenseite')} src={src} />
+      </div>
     </Modal>
   );
 }

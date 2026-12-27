@@ -244,6 +244,8 @@ export function quoteOut(app: App, q: QuoteRow, sel?: Selection | null) {
   return {
     ...rest,
     url: quoteUrl(app, q),
+    // the customer's PDF once the quote is out; the team downloads any version (drafts too) from /api/quotes/:id/pdf
+    pdf_url: q.status === 'draft' ? null : `${quoteUrl(app, q)}/pdf`,
     status_label: QUOTE_STATUS_LABEL[q.status],
     expired: q.status === 'expired' || (OPEN_STATUSES.includes(q.status) && isExpired(q.valid_until, todayOf(app, q.location_id))),
     deal: deal ? { id: q.deal_id, name: deal.name, status: deal.status, value: deal.value } : null,
