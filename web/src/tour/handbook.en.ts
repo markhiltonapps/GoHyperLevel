@@ -1073,6 +1073,8 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Alle Daten auf einen Blick. Mit **Bearbeiten** änderst du sie; eigene Felder stehen darunter.': 'All the data at a glance. With **Edit** you change it; custom fields are below.',
   'Tags steuern Kampagnen, Workflows und Kurszugänge. Ein neuer Tag wird sofort gespeichert.': 'Tags control campaigns, workflows and course access. A new tag is saved immediately.',
   'Gib z. B. „Interessent“ ein und drücke Enter.': 'Type e.g. “Prospect” and press Enter.',
+  'E-Mail schreiben': 'Write an email',
+  'Oben beim Namen: **E-Mail** öffnet das E-Mail-Feld im Reiter Nachrichten. Fett, kursiv, Listen und Links über die Leiste, deine Signatur mit einem Häkchen, Dateien über **Datei anhängen** oder per Ziehen. Alles wird beim Kontakt gespeichert.': 'Next to the name: **Email** opens the email box in the Messages tab. Bold, italic, lists and links from the bar, your signature with one tick, files with **Attach file** or by dragging them in. Everything is saved on the contact.',
   'Aktionen': 'Actions',
   'Anrufen, eine Bewertung anfragen oder direkt eine Rechnung schreiben – alles vom Kontakt aus.': 'Call, request a review or write an invoice straight away – all from the contact.',
   'Verlauf & Nachrichten': 'History & messages',

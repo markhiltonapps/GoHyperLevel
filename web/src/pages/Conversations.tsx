@@ -10,6 +10,7 @@ import { AiComposerAddon, AiPanel, isBotMessage } from './AiAssistant';
 import { ChannelFilter, ChannelIcon, MessageMedia, useMetaComposer } from './MetaInbox';
 import { CallButton, CallInfo } from './Calls';
 import { messageText } from './EmailBuilder';
+import { MessageFiles } from './EmailCompose';
 import { MailEngagement } from './MailEngagement';
 import { TicketFromConversation } from './Tickets';
 import { SpamButton } from './InboxSpam';
@@ -102,6 +103,7 @@ export function Conversations({ initial }: { initial?: string }) {
       )}
       {messageText(m.body)}
       <MessageMedia m={m} />
+      <MessageFiles m={m} />
       {m.comment && <Slot name="inbox.message" message={m} onChanged={() => (thread.reload(), list.reload())} />}
       <MailMessageExtras m={m} contact={thread.data.contact} onChanged={() => (thread.reload(), list.reload())} />
       {m.channel === 'call' && <CallInfo m={m} />}

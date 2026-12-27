@@ -384,10 +384,26 @@ export const TOOLS: Tool[] = [
   {
     name: 'ghl_send_message',
     title: 'Nachricht senden',
-    description: 'Sendet eine E-Mail oder SMS an einen Kontakt (echter Versand über den eingerichteten Anbieter). whatsapp/messenger/instagram: freier Text nur innerhalb von 24 h nach der letzten Nachricht des Kontakts (WhatsApp-Vorlagen: ghl_send_whatsapp). telegram/discord: nur an Kontakte, die dort schon geschrieben haben; push: Browser-Benachrichtigung (subject = Titel).',
-    inputSchema: obj({ ...LOC, contact_id: { type: 'string' }, channel: { type: 'string', enum: ['email', 'sms', 'whatsapp', 'messenger', 'instagram'] }, subject: { type: 'string' }, body: { type: 'string' } }, ['location_id', 'contact_id', 'channel', 'body']),
+    description: 'Sendet eine E-Mail oder SMS an einen Kontakt (echter Versand über den eingerichteten Anbieter). whatsapp/messenger/instagram: freier Text nur innerhalb von 24 h nach der letzten Nachricht des Kontakts (WhatsApp-Vorlagen: ghl_send_whatsapp). telegram/discord: nur an Kontakte, die dort schon geschrieben haben; push: Browser-Benachrichtigung (subject = Titel). Nur E-Mail: html=true für formatierten Text (b, i, u, Listen, Links), signature=true setzt die Signatur der angemeldeten Person darunter, attachments: Dateien als Base64 (höchstens 10, zusammen 8 MB; werden bei der Nachricht gespeichert).',
+    inputSchema: obj(
+      {
+        ...LOC,
+        contact_id: { type: 'string' },
+        channel: { type: 'string', enum: ['email', 'sms', 'whatsapp', 'messenger', 'instagram'] },
+        subject: { type: 'string' },
+        body: { type: 'string' },
+        html: { type: 'boolean', description: 'Nur E-Mail: body ist HTML (b, i, u, ul/ol, a)' },
+        signature: { type: 'boolean', description: 'Nur E-Mail: eigene Signatur anfügen' },
+        attachments: { type: 'array', items: { type: 'object', properties: { filename: { type: 'string' }, content_base64: { type: 'string' }, content_type: { type: 'string' } }, required: ['filename', 'content_base64'] }, description: 'Nur E-Mail: Anhänge (zusammen höchstens 8 MB)' },
+      },
+      ['location_id', 'contact_id', 'channel', 'body'],
+    ),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
-    run: (call, a) => call.api('POST', '/api/messages', { location: a.location_id, body: { contact_id: a.contact_id, channel: a.channel, subject: a.subject, body: a.body } }),
+    run: (call, a) =>
+      call.api('POST', '/api/messages', {
+        location: a.location_id,
+        body: { contact_id: a.contact_id, channel: a.channel, subject: a.subject, body: a.body, ...(a.html ? { isHtml: true } : {}), ...(a.signature ? { signature: true } : {}), ...(a.attachments ? { attachments: a.attachments } : {}) },
+      }),
   },
   {
     name: 'ghl_dashboard',

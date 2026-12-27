@@ -66,6 +66,8 @@ describe('app help ranking', () => {
     ['customer leaves remove agency manager access google business profile', 'reputation', undefined],
     ['how do I send an email to a contact', 'team-inbox', 'Send an email (or text) to a contact from the contact page'],
     ['email a client so it is logged on the contact', 'team-inbox', 'Send an email (or text) to a contact from the contact page'],
+    ['how do I add an attachment to an email to a contact', 'team-inbox', undefined],
+    ['set up my email signature', 'team-inbox', undefined],
     ['my text messages to US numbers are not delivered', 'ten-dlc', undefined],
     ['A2P registration for texting', 'ten-dlc', undefined],
     ['how much does the texting registration cost', 'ten-dlc', 'Fees: what the texting registration costs (price)'],

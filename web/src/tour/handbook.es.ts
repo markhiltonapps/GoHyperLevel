@@ -1072,6 +1072,8 @@ export const HANDBOOK_ES: Record<string, string> = {
   'Alle Daten auf einen Blick. Mit **Bearbeiten** änderst du sie; eigene Felder stehen darunter.': 'Todos los datos de un vistazo. Con **Editar** los cambias; los campos personalizados están debajo.',
   'Tags steuern Kampagnen, Workflows und Kurszugänge. Ein neuer Tag wird sofort gespeichert.': 'Las etiquetas controlan campañas, automatizaciones y accesos a cursos. Una etiqueta nueva se guarda al instante.',
   'Gib z. B. „Interessent“ ein und drücke Enter.': 'Escribe, por ejemplo, “Interesado” y pulsa Enter.',
+  'E-Mail schreiben': 'Escribir un correo',
+  'Oben beim Namen: **E-Mail** öffnet das E-Mail-Feld im Reiter Nachrichten. Fett, kursiv, Listen und Links über die Leiste, deine Signatur mit einem Häkchen, Dateien über **Datei anhängen** oder per Ziehen. Alles wird beim Kontakt gespeichert.': 'Junto al nombre: **Correo** abre el campo de correo en la pestaña Mensajes. Negrita, cursiva, listas y enlaces desde la barra, tu firma con una casilla, archivos con **Adjuntar archivo** o arrastrándolos. Todo se guarda en el contacto.',
   'Aktionen': 'Acciones',
   'Anrufen, eine Bewertung anfragen oder direkt eine Rechnung schreiben – alles vom Kontakt aus.': 'Llamar, pedir una reseña o escribir una factura directamente: todo desde el contacto.',
   'Verlauf & Nachrichten': 'Historial y mensajes',

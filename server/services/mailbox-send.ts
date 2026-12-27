@@ -64,7 +64,8 @@ export interface Attachment {
   content: Buffer;
 }
 
-function attachmentsOf(v: unknown): Attachment[] {
+/** Files sent as base64 ({filename, content_base64, content_type}); at most 10, together 8 MB. Also used by the contact composer (POST /api/messages). */
+export function attachmentsOf(v: unknown): Attachment[] {
   if (v === undefined || v === null || v === '') return [];
   if (!Array.isArray(v)) throw bad('Anhänge als Liste angeben');
   if (v.length > MAX_ATTACHMENTS) throw bad(`Höchstens ${MAX_ATTACHMENTS} Anhänge`);
@@ -265,7 +266,7 @@ export async function sendMail(app: App, mb: MailboxRow, actor: Actor, input: Ma
 }
 
 /** Plain send for workflows and the sub-account's own composer (provider "Verbundenes Postfach"): no conversation record here – the caller keeps it. */
-export async function sendRaw(app: App, mb: MailboxRow, mail: { to: string; subject: string; html: string; text: string; replyTo?: string }): Promise<{ providerId: string }> {
+export async function sendRaw(app: App, mb: MailboxRow, mail: { to: string; subject: string; html: string; text: string; replyTo?: string; attachments?: { filename: string; content: string; contentType: string; encoding?: 'base64' }[] }): Promise<{ providerId: string }> {
   needSend(mb);
   const to = addresses(mail.to, 'An');
   if (!to.length) throw bad('Empfänger fehlt');
@@ -278,7 +279,8 @@ export async function sendRaw(app: App, mb: MailboxRow, mail: { to: string; subj
     subject: mail.subject,
     text: mail.text,
     html: mail.html,
-    attachments: [],
+    // Files from the contact composer (base64) or a calendar invite (text).
+    attachments: (mail.attachments ?? []).map((a) => ({ filename: a.filename, contentType: a.contentType, content: Buffer.from(a.content, a.encoding === 'base64' ? 'base64' : 'utf8') })),
     messageId: mb.provider === 'google' ? newMessageId(own(mb)) : undefined,
   });
   return { providerId: ref.internetId ? `<${ref.internetId}>` : ref.id };

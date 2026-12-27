@@ -428,7 +428,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Calls & browser phone** (7 steps, about 4 min.) – Call list, missed calls, voicemails, calling back and phoning straight from the browser.
 - **Calendars & online booking** (9 steps, about 6 min.) – See appointments, create calendars with a booking page, set availability and reminders.
 - **Calendar sync with Google & Outlook** (7 steps, about 4 min.) – Connect your own Google or Outlook calendar so nothing gets double-booked.
-- **Managing contacts** (13 steps, about 7 min.) – Search, filter, create, add tags, read the history, import and export.
+- **Managing contacts** (14 steps, about 7 min.) – Search, filter, create, add tags, read the history, import and export.
 - **Pipeline & deals** (10 steps, about 5 min.) – Drag deals as cards through the stages, keep values up to date, mark them won/lost.
 - **Tasks** (7 steps, about 3 min.) – Create to-dos, give them a due date, tick them off – on the contact too.
 - **Power dialler: working through call lists** (7 steps, about 6 min.) – Turn smart lists or tags into a call list, call contact after contact, record the outcome, arrange call-backs – while consent, “Do not disturb” and calling hours are respected automatically.

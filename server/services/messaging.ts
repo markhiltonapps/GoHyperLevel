@@ -130,6 +130,8 @@ export interface SendInput {
   isHtml?: boolean;
   /** text/plain part (the email builder renders one from the design); otherwise derived from the body. */
   text?: string;
+  /** What the conversation shows for this message (the plain text of a formatted e-mail); default: the body. */
+  record?: string;
   userId?: string;
   source?: string;
   /** Campaigns and workflows respect DND; a person writing by hand can override it. */
@@ -181,7 +183,7 @@ export async function sendToContact(app: App, locationId: string, input: SendInp
     channel: input.channel,
     direction: 'out',
     subject: input.subject ?? '',
-    body: input.body,
+    body: input.record ?? input.body,
     status: 'queued',
     error: '',
     source: input.source ?? 'manuell',

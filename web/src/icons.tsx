@@ -231,6 +231,11 @@ import {
   Check,
   type LucideIcon,
   type LucideProps,
+  ListOrdered,
+  Bold,
+  Italic,
+  Underline,
+  RemoveFormatting,
 } from 'lucide-react';
 
 /**
@@ -401,6 +406,11 @@ export const ICONS = {
   kb: LibraryBig,
   merge: Merge,
   list: List,
+  listOl: ListOrdered,
+  bold: Bold,
+  italic: Italic,
+  underline: Underline,
+  clearFormat: RemoveFormatting,
   kanban: Kanban,
   survey: ClipboardCheck,
   health: HeartPulse,

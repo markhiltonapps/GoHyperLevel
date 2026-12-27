@@ -6,6 +6,10 @@ import { getContact } from '../services/contacts.js';
 import { deliverEmail, deliverSms, receiveMessage, sendToContact } from '../services/messaging.js';
 import { sealSettings } from '../core/secrets.js';
 import { firstSeen, inboundMessageId } from '../services/channel-kit.js';
+import { attachmentsOf } from '../services/mailbox-send.js';
+import { htmlToText } from '../services/email-render.js';
+import { SIGNATURE_MAX, attachmentsBlocked, cleanComposerHtml, composerText, getSignature, setSignature, withFiles, withSignatureHtml } from '../services/email-compose.js';
+import { id as newId, now } from '../core/util.js';
 
 export const conversationsModule: Module = {
   name: 'conversations',
@@ -28,6 +32,24 @@ export const conversationsModule: Module = {
         user_id TEXT, created_at TEXT NOT NULL
       );
       CREATE INDEX messages_conv ON messages(conversation_id, created_at);
+      `,
+    ],
+    [
+      '002-compose-files-signatures',
+      `
+      -- Files sent from the contact composer: kept with the message, the bytes in the database (backups and deleting the contact take them along).
+      CREATE TABLE message_attachments (
+        id TEXT PRIMARY KEY, message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, data BLOB NOT NULL, created_at TEXT NOT NULL
+      );
+      CREATE INDEX message_attachments_msg ON message_attachments(message_id);
+      -- Each person's e-mail signature per sub-account (HTML from the editor, cleaned).
+      CREATE TABLE email_signatures (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        html TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, location_id)
+      );
       `,
     ],
   ],
@@ -71,7 +93,7 @@ export const conversationsModule: Module = {
       // Opening a conversation marks it read – for people. An API key or an assistant over MCP reading it must not hide new messages from the team.
       if (!ctx.viaApiKey) db.run('UPDATE conversations SET unread = 0 WHERE id = ?', v.id);
       // messageRows: modules add per-message info (mailbox mail: folder, labels, attachments).
-      const messages = ((app.services.messageRows ?? []) as ((ctx: Ctx, conversationId: string, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, v.id, r), db.all('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at', v.id));
+      const messages = ((app.services.messageRows ?? []) as ((ctx: Ctx, conversationId: string, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, v.id, r), withFiles(app, db.all<any>('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at', v.id)));
       return { conversation: v, contact: getContact(app, ctx.locationId, v.contact_id), messages };
     });
     router.patch('/api/conversations/:id', 'location', (ctx) => {
@@ -83,7 +105,7 @@ export const conversationsModule: Module = {
     });
 
     router.get('/api/contacts/:id/messages', 'location', (ctx) =>
-      db.all('SELECT * FROM messages WHERE contact_id = ? AND location_id = ? ORDER BY created_at', ctx.params.id, ctx.locationId),
+      withFiles(app, db.all<any>('SELECT * FROM messages WHERE contact_id = ? AND location_id = ? ORDER BY created_at', ctx.params.id, ctx.locationId)),
     );
 
     router.post('/api/messages', 'location', async (ctx) => {
@@ -93,16 +115,66 @@ export const conversationsModule: Module = {
       const channel = ctx.body.channel === 'sms' ? 'sms' : ctx.body.channel === 'chat' ? 'chat' : 'email';
       const contactId = str(ctx.body.contact_id, 'Kontakt', { required: true });
       if (!getContact(app, ctx.locationId, contactId)) throw notFound('Kontakt nicht gefunden');
-      const body = str(ctx.body.body, 'Nachricht', { required: true, max: 100_000 });
-      return sendToContact(app, ctx.locationId, {
+      let body = str(ctx.body.body, 'Nachricht', { required: true, max: 200_000 });
+      const email = channel === 'email';
+      // Formatted e-mail from the editor: only a short list of tags goes out (no scripts, styles or handlers).
+      const isHtml = email && !!ctx.body.isHtml;
+      if (isHtml) {
+        body = cleanComposerHtml(body);
+        if (!htmlToText(body).trim()) throw bad('Nachricht: Text fehlt');
+      }
+      const files = email ? attachmentsOf(ctx.body.attachments) : [];
+      if (files.length) {
+        const blocked = attachmentsBlocked(app.location(ctx.locationId)!);
+        if (blocked) throw bad(blocked);
+      }
+      // signature: true puts the writer's own signature (this sub-account) under the e-mail.
+      if (email && ctx.body.signature === true && ctx.user?.id) body = withSignatureHtml(body, getSignature(app, ctx.locationId, ctx.user.id), isHtml);
+      const sent: any = await sendToContact(app, ctx.locationId, {
         contactId,
         channel,
         subject: str(ctx.body.subject, 'Betreff', { max: 300 }),
         body,
-        isHtml: !!ctx.body.isHtml,
+        isHtml,
+        ...(isHtml ? { record: composerText(body).slice(0, 100_000) } : {}),
+        ...(files.length ? { attachments: files.map((f) => ({ filename: f.filename, contentType: f.contentType, content: f.content.toString('base64'), encoding: 'base64' as const })) } : {}),
         userId: ctx.user?.id,
         ignoreDnd: !!ctx.body.ignoreDnd,
       });
+      if (!files.length || !sent?.id) return sent;
+      // Kept with the message, also when sending failed: the conversation shows what was meant to go out.
+      const at = now();
+      for (const f of files) db.insert('message_attachments', { id: newId(), message_id: sent.id, location_id: ctx.locationId, name: f.filename, mime: f.contentType, size: f.content.length, data: f.content, created_at: at });
+      return withFiles(app, [sent])[0];
+    });
+
+    /** A file sent with a message – always as a download (nosniff, sandbox), never shown inline. */
+    router.get('/api/messages/:id/attachments/:fileId', 'location', (ctx) => {
+      const f = db.get<{ name: string; data: Buffer }>('SELECT name, data FROM message_attachments WHERE id = ? AND message_id = ? AND location_id = ?', ctx.params.fileId, ctx.params.id, ctx.locationId);
+      if (!f) throw notFound('Datei nicht gefunden');
+      const ascii = f.name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+      return {
+        __raw: true,
+        status: 200,
+        headers: {
+          'content-type': 'application/octet-stream',
+          'content-disposition': `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+          'x-content-type-options': 'nosniff',
+          'content-security-policy': "default-src 'none'; sandbox",
+          'cache-control': 'private, no-store',
+        },
+        body: Buffer.from(f.data),
+      };
+    });
+
+    /** The signed-in person's e-mail signature in this sub-account (the composer's "Signatur" box). */
+    router.get('/api/email-signature', 'location', (ctx) => {
+      if (!ctx.user?.id) throw bad('Nur für angemeldete Personen');
+      return { html: getSignature(app, ctx.locationId, ctx.user.id), max: SIGNATURE_MAX };
+    });
+    router.put('/api/email-signature', 'location', (ctx) => {
+      if (!ctx.user?.id) throw bad('Nur für angemeldete Personen');
+      return { html: setSignature(app, ctx.locationId, ctx.user.id, str(ctx.body.html, 'Signatur', { max: 50_000 })) };
     });
 
     /** Checks the configured provider by sending a real message to the given address/number. */

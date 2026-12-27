@@ -312,6 +312,26 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .bubble .meta { font-size: 11px; opacity: .75; margin-top: 4px; }
 .bubble.out .meta { opacity: 1; } /* white on the accent: faded it fell below 4.5:1 */
 .composer { border-top: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+/* e-mail composer (EmailCompose.tsx): formatting bar, editor, signature preview, attachments, drop area */
+.composer.drop-over { outline: 2px dashed var(--brand); outline-offset: -4px; border-radius: 10px; }
+.rich-editor { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.rich-toolbar { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.rich-toolbar .rich-tool { flex: 0 0 auto; }
+.rich-toolbar .rich-tool { padding: 4px 6px; min-width: 0; line-height: 1; }
+.rich-sep { width: 1px; align-self: stretch; margin: 3px 4px; background: var(--line); }
+.rich-link { padding: 6px; border-bottom: 1px solid var(--line); }
+.rich-link input { flex: 1; min-width: 160px; }
+.rich-body { position: relative; padding: 8px 10px; outline: none; overflow-wrap: anywhere; max-height: 360px; overflow-y: auto; cursor: text; }
+.rich-body.empty::before { content: attr(data-placeholder); position: absolute; left: 10px; right: 10px; top: 8px; text-align: left; color: var(--muted); pointer-events: none; }
+.rich-body { text-align: left; }
+.rich-body ul, .rich-body ol { margin: 4px 0; padding-left: 24px; }
+.rich-body a, .email-sig-preview a { text-decoration: underline; }
+.rich-body p { margin: 0 0 6px; }
+.email-sig-preview { padding: 0 10px; overflow-wrap: anywhere; }
+.msg-files { display: flex; flex-wrap: wrap; gap: 6px; }
+.msg-files .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.msg-files .chip .btn { padding: 0 6px; min-width: 0; }
+.bubble.out .msg-files .muted { color: rgba(255,255,255,.8); }
 @media (max-width: 860px) { .inbox { grid-template-columns: 1fr; height: auto; } .inbox .list { max-height: 260px; } }
 
 /* builders */

@@ -166,6 +166,7 @@ export const CRM_TOURS: Tour[] = [
       { title: 'Die Kontaktkarte', target: 'contact-card', text: 'Alle Daten auf einen Blick. Mit **Bearbeiten** änderst du sie; eigene Felder stehen darunter.' },
       { title: 'Tags', target: 'contact-tags', text: 'Tags steuern Kampagnen, Workflows und Kurszugänge. Ein neuer Tag wird sofort gespeichert.', do: 'Gib z. B. „Interessent“ ein und drücke Enter.' },
       { title: 'Aktionen', target: 'contact-actions', text: 'Anrufen, eine Bewertung anfragen oder direkt eine Rechnung schreiben – alles vom Kontakt aus.' },
+      { title: 'E-Mail schreiben', target: 'contact-write-email', text: 'Oben beim Namen: **E-Mail** öffnet das E-Mail-Feld im Reiter Nachrichten. Fett, kursiv, Listen und Links über die Leiste, deine Signatur mit einem Häkchen, Dateien über **Datei anhängen** oder per Ziehen. Alles wird beim Kontakt gespeichert.' },
       { title: 'Verlauf & Nachrichten', target: 'contact-timeline', text: 'Reiter für Aktivität, Nachrichten, Notizen und Aufgaben. Im Reiter Nachrichten schreibst du E-Mail, SMS oder WhatsApp direkt an den Kontakt. Unter Aktivität klickst du auf einen Anruf: Aufnahme, Zusammenfassung, Aufgaben und die Mitschrift – wer was gesagt hat.' },
       { title: 'Import & Export', route: 'contacts', target: 'contacts-import', text: 'CSV-Dateien (auch Exporte aus GoHighLevel) importierst du hier. „Export“ lädt die aktuelle Ansicht als CSV.' },
     ],

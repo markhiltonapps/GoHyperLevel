@@ -8,13 +8,20 @@ Existing conversations are adopted on first start: what was read and quiet for a
 
 ## Send an email (or text) to a contact from the contact page
 
-So an email to a client or contact is **sent from the app and logged in the contact's history** (search words: email a client, log an email, email history on the contact):
+So an email to a client or contact is **sent from the app and logged in the contact's history** (search words: email a client, log an email, email history on the contact, email signature, attach a file, attachment, bold text, formatting):
 
 1. Open the contact (**Contacts** → click the name; phone: bottom bar → **Contacts** → the name).
-2. Click the contact's **email address** under *Contact details* – or open the **Messages** tab and scroll to the bottom.
-3. The message box opens on **Email**: type a **Subject** and your message, then click **Send**. For a text message pick **SMS** instead.
+2. Click the blue **Email** button at the top, next to the contact's name – or click the contact's **email address** under *Contact details*, or open the **Messages** tab. The email box is at the top of that tab; no scrolling needed.
+3. Type a **Subject** and your message, then click **Send**. For a text message pick **SMS** instead.
 
-The email appears in the contact's **Messages** tab (and in **Conversations**) with its status – sent, delivered, opened if tracking is on, or failed with the reason. Replies land in the same conversation.
+The email appears in the contact's **Messages** tab (and in **Conversations**) with its status – sent, delivered, opened if tracking is on, or failed with the reason. The history under the email box starts with the newest message. Replies land in the same conversation.
+
+### Formatting, signature and attachments
+
+- **Formatting:** the bar above the message has **bold**, *italic*, underline, a bulleted list, a numbered list, **insert link** (a web address or an email address) and **clear formatting**. Ctrl+B, Ctrl+I and Ctrl+U work too (Mac: Cmd). Pasted text comes in plain, without fonts or colours.
+- **Signature:** click **Create signature** under the message (later **Edit signature**), write your name, company, phone or website – formatting and links work here too – and click **Save**. With **Add signature** ticked it goes under every email you write to a contact. The signature is yours, per sub-account; each team member has their own. Save it empty to delete it.
+- **Attachments:** click **Attach file**, or drag files onto the email box. Up to 10 files, 8 MB together. Each file shows as a chip with its size; the **×** removes it. After sending, the files are listed under the email in the contact's history – click one to download it.
+- Attachments do not go out through Amazon SES or Mailgun here: the app says so instead of sending without them. SMTP, Resend, Postmark, Brevo, the agency's email and a connected Gmail or Outlook mailbox all carry them.
 
 - Clicking the email address no longer opens your computer's mail program. Want that anyway? **Ctrl-click** (Mac: **Cmd-click**) the address. Mail written there is only saved here when that mailbox is connected (see below).
 - **Which address it comes from:** the sub-account's email sender under **Settings → Email & SMS → Provider**. To send from your own Gmail or Outlook address, connect your mailbox ([mailbox sync](mailbox-sync.md)) and choose **Connected mailbox (Gmail / Outlook)** there.

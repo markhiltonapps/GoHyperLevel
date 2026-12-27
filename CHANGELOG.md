@@ -7,6 +7,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 ## [Unreleased]
 
 ### Added
+- **Better email from the contact page:** an **Email** button next to the contact's name; the email box sits at the top of the
+  Messages tab (history below, newest first); a formatting bar (bold, italic, underline, lists, links, clear); each person's own
+  signature per sub-account; attachments (up to 10 files, 8 MB) by picker or drag and drop, kept with the message and downloadable
+  from the history. Clicking a contact's email address writes the email in the app (Ctrl/Cmd-click opens the mail program).
+  REST (`isHtml`, `signature`, `attachments`, `/api/email-signature`) and the `ghl_send_message` MCP tool know the same options.
 - **Google review management for agencies:** reply mode per sub-account (Off, Draft only, Approve first, Auto-post 4–5★),
   one approval queue for all customers under *Agency → Review replies*, owner consent records, healthcare mode, pause per
   customer and pause all, a disconnect button, a 30-day report preview, and a setup checklist with the redirect URI to copy.

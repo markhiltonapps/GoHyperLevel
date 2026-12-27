@@ -212,7 +212,7 @@ deja en paz hasta que se vuelva a conectar.
 <a id="sending-and-drafts"></a>
 ## Envío y borradores
 
-Para escribir un correo a una persona desde su ficha de contacto, haz clic en su dirección de correo (o abre la pestaña **Mensajes** y baja hasta el final): elige **Email**, escribe el **Asunto** y el mensaje y pulsa **Enviar**. El correo se envía desde la app y queda guardado en la pestaña **Mensajes** del contacto. Con **Ctrl-clic** (Mac: **Cmd-clic**) se abre tu programa de correo, como antes. Detalles: [Send an email to a contact](team-inbox.md#send-an-email-or-text-to-a-contact-from-the-contact-page).
+Para escribir un correo a una persona desde su ficha de contacto, pulsa el botón **Correo** junto a su nombre (o haz clic en su dirección de correo, o abre la pestaña **Mensajes**: el campo de correo está arriba): escribe el **Asunto** y el mensaje y pulsa **Enviar**. La barra ofrece negrita, cursiva, subrayado, listas y enlaces; **Crear firma** guarda tu propia firma y **Añadir firma** la pone debajo; **Adjuntar archivo** (o arrastrar) añade hasta 10 archivos, 8 MB en total, que quedan en el historial del contacto para descargarlos. El correo se envía desde la app y queda guardado en la pestaña **Mensajes** del contacto. Con **Ctrl-clic** (Mac: **Cmd-clic**) se abre tu programa de correo, como antes. Detalles: [Send an email to a contact](team-inbox.md#send-an-email-or-text-to-a-contact-from-the-contact-page).
 
 Desde una conversación: **Responder por el buzón** (selector de buzón, Para/Cc/Cco, asunto, texto, adjuntos, firma, *Enviar
 más tarde*, *Guardar como borrador*). La respuesta

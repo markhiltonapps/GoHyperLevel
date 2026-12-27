@@ -37,6 +37,7 @@ import {
   useRoute,
 } from "../ui";
 import { messageText } from "./EmailBuilder";
+import { MessageFiles, RichEditor, SignatureDialog, editorIsEmpty, fileSize, readFiles, textToEditorHtml, useSignature, type OutFile } from "./EmailCompose";
 import { useIntent } from "../onboarding/plan";
 import { MailEngagement } from "./MailEngagement";
 import { PluginPanels } from "../werkstatt/PluginFrame";
@@ -916,11 +917,27 @@ export function Composer({
   const ext = extra?.find((x) => x.key === channel);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  // E-mail: formatted text, attachments and the writer's own signature (EmailCompose.tsx).
+  const isEmail = channel === "email" && !ext;
+  const [html, setHtml] = useState("");
+  const [files, setFiles] = useState<OutFile[]>([]);
+  const [drag, setDrag] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const sig = useSignature();
+  const [sigOn, setSigOn] = useState<boolean | null>(null);
+  const [sigEdit, setSigEdit] = useState(false);
+  const sigHtml = sig.data?.html ?? "";
+  const useSig = !!sigHtml && (sigOn ?? true);
+  const addFiles = async (list: FileList | File[] | null) => {
+    if (list?.length) setFiles(await readFiles(list, files, t));
+  };
+  // Templates and AI drafts are plain text, unless a template already holds HTML.
+  const fillEmail = (text: string) => setHtml(/<[a-z][\s\S]*>/i.test(text) ? text : textToEditorHtml(text));
   // A new draft fills the composer only when nothing of one's own is typed, else it is offered (useDraftFill). A WhatsApp draft
   // in the open WhatsApp tab is the panel's business; with another module's tab open its text is unknown, so it only offers.
   const fill = useDraftFill(
     draftOk && !(ext && draft!.channel === channel) ? draft : undefined,
-    ext ? " " : body,
+    ext ? " " : isEmail ? (editorIsEmpty(html) ? "" : " ") : body,
     (d) => {
       setChannel(d.channel);
       if (d.channel === "sms") setBody(d.body);
@@ -943,7 +960,16 @@ export function Composer({
         contact_id: contact.id,
         channel,
         subject,
-        body,
+        ...(isEmail
+          ? {
+              body: html,
+              isHtml: true,
+              signature: useSig,
+              ...(files.length
+                ? { attachments: files.map((f) => ({ filename: f.name, content_type: f.type, content_base64: f.content_base64 })) }
+                : {}),
+            }
+          : { body }),
         ignoreDnd:
           contact.dnd && channel !== "chat"
             ? await confirmDialog(
@@ -965,12 +991,33 @@ export function Composer({
         if (draft && draft.channel === channel) await finishDraft(draft.id);
       }
       setBody("");
+      setHtml("");
+      setFiles([]);
       setSubject("");
       onSent();
     }
   };
+  const typed = isEmail ? html : body;
   return (
-    <div className="composer" data-tour="composer" ref={box}>
+    <div
+      className={`composer${drag ? " drop-over" : ""}`}
+      data-tour="composer"
+      ref={box}
+      onDragOver={(e) => {
+        if (!isEmail || !e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setDrag(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);
+      }}
+      onDrop={(e) => {
+        if (!isEmail || !e.dataTransfer.files.length) return;
+        e.preventDefault();
+        setDrag(false);
+        void addFiles(e.dataTransfer.files);
+      }}
+    >
       {draft && (
         <DraftNote draft={draft} available={draftOk} onDiscarded={onSent} />
       )}
@@ -996,7 +1043,8 @@ export function Composer({
                 const hit = tpl.find((x) => x.id === v);
                 if (hit) {
                   setSubject(hit.subject);
-                  setBody(hit.body);
+                  if (channel === "email") fillEmail(hit.body);
+                  else setBody(hit.body);
                 }
               }}
             />
@@ -1005,7 +1053,7 @@ export function Composer({
         {!ext &&
           addon?.({
             channel,
-            setDraft: (b, s) => (setBody(b), s && setSubject(s)),
+            setDraft: (b, s) => (channel === "email" ? fillEmail(b) : setBody(b), s && setSubject(s)),
           })}
       </div>
       {channel === "email" && (
@@ -1017,18 +1065,87 @@ export function Composer({
         />
       )}
       {ext?.render(onSent, draft?.channel === channel ? draft : undefined)}
-      {!ext && (
+      {isEmail && (
+        <>
+          <RichEditor
+            value={html}
+            onChange={setHtml}
+            label={t("Nachricht")}
+            placeholder={t("Nachricht an {to}", { to: contact.email || t("(keine E-Mail)") })}
+            tour="email-editor"
+          />
+          {useSig && (
+            <div className="email-sig-preview muted small" aria-label={t("Signatur")}>
+              --
+              <br />
+              {/* the server keeps only plain formatting tags in a signature (email-compose.ts cleanComposerHtml) */}
+              <span dangerouslySetInnerHTML={{ __html: sigHtml }} />
+            </div>
+          )}
+          {files.length > 0 && (
+            <div className="msg-files" aria-label={t("Anhänge")}>
+              {files.map((f, i) => (
+                <span key={`${f.name}-${i}`} className="chip">
+                  <Icon name="file" size={13} /> {f.name} <span className="muted">({fileSize(f.size)})</span>
+                  <button
+                    type="button"
+                    className="btn small ghost"
+                    aria-label={t("„{name}“ entfernen", { name: f.name })}
+                    title={t("Entfernen")}
+                    onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="row email-extras" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <input
+              ref={fileInput}
+              type="file"
+              multiple
+              hidden
+              onChange={(e) => {
+                void addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button type="button" className="btn small secondary" data-tour="email-attach" onClick={() => fileInput.current?.click()}>
+              <Icon name="file" size={14} /> {t("Datei anhängen")}
+            </button>
+            {sigHtml ? (
+              <label className="check" data-tour="email-signature">
+                <input type="checkbox" checked={useSig} onChange={(e) => setSigOn(e.target.checked)} /> {t("Signatur anfügen")}
+              </label>
+            ) : null}
+            <button type="button" className="btn small ghost" onClick={() => setSigEdit(true)} data-tour={sigHtml ? undefined : "email-signature"}>
+              {sigHtml ? t("Signatur bearbeiten") : t("Signatur anlegen")}
+            </button>
+            <small className="muted">{t("Dateien auch hierher ziehen")}</small>
+          </div>
+          {sigEdit && (
+            <SignatureDialog
+              initial={sigHtml}
+              onClose={() => setSigEdit(false)}
+              onSaved={(h) => {
+                setSigEdit(false);
+                setSigOn(null);
+                sig.reload();
+                if (!h) setSigOn(false);
+              }}
+            />
+          )}
+        </>
+      )}
+      {!ext && !isEmail && (
         <Textarea
           value={body}
           onChange={setBody}
           placeholder={
             channel === "chat"
               ? t("Antwort im Website-Chat")
-              : channel === "email"
-                ? t("Nachricht an {to}", {
-                    to: contact.email || t("(keine E-Mail)"),
-                  })
-                : t("SMS an {to}", { to: contact.phone || t("(keine Nummer)") })
+              : t("SMS an {to}", { to: contact.phone || t("(keine Nummer)") })
           }
           aria-label={t("Nachricht")}
           rows={4}
@@ -1046,13 +1163,17 @@ export function Composer({
                   chars: body.length,
                   sms: Math.max(1, Math.ceil(body.length / 160)),
                 })
-              : body.includes("{{")
+              : typed.includes("{{")
                 ? t(
                     "Platzhalter wie {{contact.first_name}} gehen hier nicht – nur in Workflows/Kampagnen.",
                   )
                 : null}
           </small>
-          <button className="btn" disabled={!body || busy} onClick={send}>
+          <button
+            className="btn"
+            disabled={(isEmail ? editorIsEmpty(html) : !body) || busy}
+            onClick={send}
+          >
             {t("Senden")}
           </button>
         </div>
@@ -1198,6 +1319,18 @@ export function ContactDetail({ id }: { id: string }) {
         <Link to="contacts" className="btn secondary">
           ← {t("Kontakte")}
         </Link>
+        <button
+          className="btn"
+          data-tour="contact-write-email"
+          disabled={!c.email}
+          title={c.email ? t("E-Mail an {to} schreiben – wird beim Kontakt gespeichert", { to: c.email }) : t("Der Kontakt hat keine E-Mail-Adresse")}
+          onClick={() => {
+            setTab("messages");
+            setMailAsk((n) => n + 1);
+          }}
+        >
+          <Icon name="email" size={15} /> {t("E-Mail")}
+        </button>
         <CanvasPin kind="contact" id={id} name={c.name} />
         <a
           className="btn secondary"
@@ -1528,6 +1661,22 @@ export function ContactDetail({ id }: { id: string }) {
               )}
               {tab === "messages" && (
                 <>
+                  {/* the composer first: writing never needs scrolling past the history; the history below starts with the newest message */}
+                  {meta.ready && (
+                    <Composer
+                      key={c.id}
+                      contact={c}
+                      onSent={() => (msgs.reload(), reload())}
+                      templates={templates.data}
+                      extra={meta.extra}
+                      initial={mailAsk ? "email" : meta.initial}
+                      focusEmail={mailAsk}
+                      addon={(a) => <AiComposerAddon contactId={c.id} {...a} />}
+                    />
+                  )}
+                  <div className="muted small" style={{ marginTop: 12 }}>
+                    {t("Verlauf (neueste zuerst)")}
+                  </div>
                   <div
                     style={{
                       display: "flex",
@@ -1537,8 +1686,9 @@ export function ContactDetail({ id }: { id: string }) {
                       overflowY: "auto",
                       padding: "8px 0",
                     }}
+                    aria-label={t("Verlauf (neueste zuerst)")}
                   >
-                    {(msgs.data ?? []).map((m) => (
+                    {[...(msgs.data ?? [])].reverse().map((m) => (
                       <div
                         key={m.id}
                         className={`bubble ${m.direction}${m.channel === "call" ? ` call ${m.status}` : ""}`}
@@ -1551,6 +1701,7 @@ export function ContactDetail({ id }: { id: string }) {
                         )}
                         {messageText(m.body)}
                         <MessageMedia m={m} />
+                        <MessageFiles m={m} />
                         {m.channel === "call" && <CallInfo m={m} />}
                         <div className="meta">
                           <Icon name={channelIcon(m.channel)} size={12} />{" "}
@@ -1564,18 +1715,6 @@ export function ContactDetail({ id }: { id: string }) {
                       <p className="muted">{t("Noch keine Nachrichten.")}</p>
                     )}
                   </div>
-                  {meta.ready && (
-                    <Composer
-                      key={c.id}
-                      contact={c}
-                      onSent={() => (msgs.reload(), reload())}
-                      templates={templates.data}
-                      extra={meta.extra}
-                      initial={mailAsk ? "email" : meta.initial}
-                      focusEmail={mailAsk}
-                      addon={(a) => <AiComposerAddon contactId={c.id} {...a} />}
-                    />
-                  )}
                 </>
               )}
               {tab === "notes" && (

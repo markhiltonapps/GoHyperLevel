@@ -428,7 +428,7 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 - **Llamadas y teléfono en el navegador** (7 pasos, unos 4 min.) – Lista de llamadas, llamadas perdidas, mensajes de voz, devolver llamadas y telefonear directamente desde el navegador.
 - **Calendarios y reservas en línea** (9 pasos, unos 6 min.) – Consulta las citas, crea calendarios con página de reservas, y configura la disponibilidad y los recordatorios.
 - **Sincronización del calendario con Google y Outlook** (7 pasos, unos 4 min.) – Conecta tu propio calendario de Google u Outlook para que nada se reserve dos veces.
-- **Gestionar contactos** (13 pasos, unos 7 min.) – Buscar, filtrar, crear, asignar etiquetas, leer el historial, importar y exportar.
+- **Gestionar contactos** (14 pasos, unos 7 min.) – Buscar, filtrar, crear, asignar etiquetas, leer el historial, importar y exportar.
 - **Pipeline y oportunidades** (10 pasos, unos 5 min.) – Arrastra las oportunidades como tarjetas por las etapas, mantén los valores al día y márcalas como ganadas o perdidas.
 - **Tareas** (7 pasos, unos 3 min.) – Crea tareas pendientes, ponles fecha límite y márcalas como hechas, también desde el contacto.
 - **Power dialer: recorrer listas de llamadas** (7 pasos, unos 6 min.) – Convierte listas inteligentes o etiquetas en una lista de llamadas, llama contacto tras contacto, registra el resultado, acuerda devoluciones de llamada, y respeta automáticamente el consentimiento, “No molestar” y los horarios de llamada.

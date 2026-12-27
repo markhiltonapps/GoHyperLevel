@@ -428,7 +428,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Anrufe & Browser-Telefon** (7 Schritte, ca. 4 Min.) – Anrufliste, verpasste Anrufe, Voicemails, Zurückrufen und Telefonieren direkt im Browser.
 - **Kalender & Online-Buchung** (9 Schritte, ca. 6 Min.) – Termine sehen, Kalender mit Buchungsseite anlegen, Verfügbarkeit und Erinnerungen einstellen.
 - **Kalender-Sync mit Google & Outlook** (7 Schritte, ca. 4 Min.) – Den eigenen Google- oder Outlook-Kalender verbinden, damit nichts doppelt gebucht wird.
-- **Kontakte verwalten** (13 Schritte, ca. 7 Min.) – Suchen, filtern, anlegen, Tags vergeben, Verlauf lesen, importieren und exportieren.
+- **Kontakte verwalten** (14 Schritte, ca. 7 Min.) – Suchen, filtern, anlegen, Tags vergeben, Verlauf lesen, importieren und exportieren.
 - **Pipeline & Deals** (10 Schritte, ca. 5 Min.) – Deals als Karten durch die Stufen ziehen, Werte pflegen, gewonnen/verloren markieren.
 - **Aufgaben** (7 Schritte, ca. 3 Min.) – To-dos anlegen, mit Fälligkeit versehen, abhaken – auch am Kontakt.
 - **Power-Dialer: Anruflisten abarbeiten** (7 Schritte, ca. 6 Min.) – Aus Smart Lists oder Tags eine Anrufliste machen, Kontakt für Kontakt anrufen, das Ergebnis festhalten, Rückrufe vereinbaren – und dabei Einwilligung, „Nicht stören“ und Anrufzeiten automatisch einhalten.
