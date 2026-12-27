@@ -23,6 +23,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 - **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
 
 ### Fixed
+- **Long forms:** a form can now have up to 250 fields (was 100), and a form with more is refused with a clear message
+  instead of silently losing the fields past the limit.
 - **Quote page in English:** on English installs the customer's quote page no longer mixes in German ("Für", "vom",
   "Einzelpreis", "Anzahlung", "Unterschrift", the half-translated signature sentence) and shows US dates.
 

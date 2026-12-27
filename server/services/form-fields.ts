@@ -80,7 +80,8 @@ export interface FormSettings {
 }
 
 export const SHOW_OPS = [...RULE_OPS];
-const MAX_FIELDS = 100;
+/** Long intake forms (patient, onboarding) can have well over 100 questions. More than this is refused, never cut. */
+export const MAX_FIELDS = 250;
 export const isChoice = (t: string) => ['select', 'radio', 'checkbox', 'picture_choice', 'ranking'].includes(t);
 const cleanUrl = (v: unknown) => {
   const s = String(v ?? '').trim();
@@ -105,7 +106,8 @@ export function cleanRule(r: any, what: string): Rule | null {
 /** The editor's field list → fields the platform understands. Throws a German message for the first thing that cannot work. */
 export function cleanFields(input: unknown, ctx: CleanContext = {}): FormField[] {
   if (!Array.isArray(input)) throw bad('Felder fehlen');
-  const fields: FormField[] = input.slice(0, MAX_FIELDS).map((f: any, i) => {
+  if (input.length > MAX_FIELDS) throw bad(`Ein Formular kann höchstens ${MAX_FIELDS} Felder haben – teile es in zwei Formulare auf`);
+  const fields: FormField[] = input.map((f: any, i) => {
     const type: FieldType = (FIELD_TYPES as readonly string[]).includes(f?.type) ? f.type : 'text';
     const out: FormField = {
       id: String(f?.id || `f${i + 1}`).replace(/[^\w-]/g, '_').slice(0, 40),

@@ -341,6 +341,7 @@ export const ERRORS_EN: Record<string, string> = {
   "Ergebnis „{v0}“: Art unbekannt": "Outcome “{v0}”: unknown type",
   "Basiszinssatz: zwischen −2 und 20 Prozent": "Base rate: between −2 and 20 per cent",
   "Modus: off, approval oder auto": "Mode: off, approval or auto",
+  "Ein Formular kann höchstens 250 Felder haben – teile es in zwei Formulare auf": "A form can have at most 250 fields – split it into two forms",
   "Felder fehlen": "Fields are missing",
   "Zwei Felder haben dieselbe ID „{v0}“": "Two fields have the same ID “{v0}”",
   "Variablen: Liste erwartet": "Variables: a list expected",

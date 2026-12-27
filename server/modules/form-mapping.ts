@@ -5,7 +5,7 @@ import { now } from '../core/util.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { CUSTOM_OBJECT_RE, STANDARD_PROPS, companyDomain, validateProps, ValueError, type PropertyDef } from '../services/objects.js';
 import { cleanCloseDate, cleanCurrency, createOpportunity, getPipeline, updateOpportunity } from '../services/opportunities.js';
-import type { FormField } from '../services/form-fields.js';
+import { MAX_FIELDS, type FormField } from '../services/form-fields.js';
 import { createCompany, findCompanyByDomain, findCompanyByName, getCompany, updateCompany } from './companies.js';
 import { createRecord, getRecord, objectType, updateRecord } from './custom-objects.js';
 import type { AssociationsService } from './associations.js';
@@ -106,7 +106,7 @@ export function cleanMapping(app: App, loc: string, input: any, fields: FormFiel
   };
   const byId = new Map(fields.map((f) => [f.id, f]));
   const out: FormMapping = { fields: {} };
-  const entries = Object.entries(input.fields && typeof input.fields === 'object' ? input.fields : {}).slice(0, 100);
+  const entries = Object.entries(input.fields && typeof input.fields === 'object' ? input.fields : {}).slice(0, MAX_FIELDS); // one entry per form field at most
   for (const [fid, raw] of entries) {
     const m = raw as any;
     if (!m || !m.target) continue;

@@ -242,7 +242,7 @@ API `GET /api/wordpress-plugin` (download path, shortcodes), `GET /api/wordpress
 - **Who the contact is.** A form never changes the e-mail address or phone number already stored on a contact: an empty one is filled,
   a different number on a contact found by its e-mail address is noted on the timeline as an *unverified alternative*, and a known number
   with another e-mail address creates a new contact that the duplicate check pairs with the old one ([sales.md](sales.md#duplicate-assistant)).
-- Up to 100 fields, 20 jump rules per field, 20 variables, 20 results; formulas up to 300 characters.
+- Up to 250 fields (long intake or patient forms fit; a form with more is refused with a clear message, never cut short), 20 jump rules per field, 20 variables, 20 results; formulas up to 300 characters.
 - Jumps only go forward; one payment field per form.
 - Fonts are system stacks only (no web fonts – privacy and speed).
 - A form with a payment field cannot confirm a payment by itself: it depends on the Stripe webhook of the product purchase being set up (*Einstellungen → Stripe*).
