@@ -557,6 +557,7 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 - **Resumen de la agencia** (7 pasos, unos 5 min., agencia) – Todos los proyectos con cifras clave y estado del sitio web, además de contactos, oportunidades, tareas y documentos de todos los proyectos.
 - **Clientes y snapshots** (5 pasos, unos 4 min., agencia) – Clientes nuevos en segundos: una subcuenta a partir de un paquete inicial, acceso para el cliente, marca propia.
 - **Modo SaaS** (5 pasos, unos 5 min., agencia) – Vende subcuentas como suscripción: planes, página de registro, límites, pagos con el Stripe de la agencia.
+- **Responder reseñas** (6 pasos, unos 3 min., agencia) – Aprueba, edita u omite las respuestas a las reseñas de Google de tus clientes en un solo lugar, pausa todo y revisa la configuración.
 - **Operación en la nube** (12 pasos, unos 7 min., agencia) – Opera la versión alojada: cifras clave, clientes, precios, uso razonable, impagos, Stripe y textos legales.
 - **Marca blanca y dominios** (7 pasos, unos 5 min., agencia) – Nombre, logo, color y dominio de la app propios, y dominios para los sitios web de los clientes.
 - **Inicio de sesión: SSO, passkeys y reglas** (7 pasos, unos 6 min., agencia) – Cómo inician sesión el equipo y los clientes: Google, Microsoft, GitHub, Apple, SSO propio, passkeys, enlace por correo, con reglas para cuentas nuevas y 2FA.

@@ -30,7 +30,7 @@ Pages marked **(DE)** are only available in German for now – translations are 
 ## CRM, sales & teamwork
 
 - [Sales](sales.md) · [Companies, custom objects & lead scoring](objects.md) · [Custom values](custom-values.md) · [Projects & time tracking](projects.md)
-- [Team inbox](team-inbox.md) · [Team calendars](team-calendars.md) · [Booking rules](booking.md) · [A2UI appointment picker](a2ui.md) · [Telephony](telephony.md) · [Texting registration (10DLC)](ten-dlc.md) · [Reputation](reputation.md)
+- [Team inbox](team-inbox.md) · [Team calendars](team-calendars.md) · [Booking rules](booking.md) · [A2UI appointment picker](a2ui.md) · [Telephony](telephony.md) · [Texting registration (10DLC)](ten-dlc.md) · [Reputation](reputation.md) · [Google review replies for agencies, step by step](reputation.md#step-by-step-set-up-google-review-replies-and-take-on-your-first-customer)
 - [Team chat](team-chat.md) · [Live collaboration](collaboration.md) · [Wiki](wiki.md) · [Canvas](canvas.md) · [Living Boards](living-boards.md) · [Office](office.md) · [Library & brand kit](library.md) · [XR](xr.md)
 - [Undo, history & trash](undo.md)
 - [Finding your way: top bar, Tools menu, left menu and Agency groups](navigation.md) · [Español](navigation.es.md)

@@ -557,6 +557,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Agentur-Überblick** (7 Schritte, ca. 5 Min., Agentur) – Alle Projekte mit Kennzahlen und Website-Status, projektübergreifende Kontakte, Deals, Aufgaben und Dokumente.
 - **Kunden & Snapshots** (5 Schritte, ca. 4 Min., Agentur) – Neue Kunden in Sekunden: Sub-Account aus einem Startpaket, Kunden-Login, eigenes Branding.
 - **SaaS-Modus** (5 Schritte, ca. 5 Min., Agentur) – Sub-Accounts als Abo verkaufen: Tarife, Anmeldeseite, Limits, Zahlungen über den Agentur-Stripe.
+- **Bewertungen beantworten** (6 Schritte, ca. 3 Min., Agentur) – Google-Bewertungen deiner Kunden an einer Stelle freigeben, bearbeiten oder überspringen, alles pausieren und die Einrichtung prüfen.
 - **Cloud-Betrieb** (12 Schritte, ca. 7 Min., Agentur) – Gehostete Version betreiben: Kennzahlen, Kunden, Preise, Fair Use, Zahlungsausfall, Stripe und Rechtstexte.
 - **White-Label & Domains** (7 Schritte, ca. 5 Min., Agentur) – Eigener Name, Logo, Farbe und App-Domain – und Domains für Kunden-Websites.
 - **Anmeldung: SSO, Passkeys & Regeln** (7 Schritte, ca. 6 Min., Agentur) – Wie sich Team und Kunden anmelden: Google, Microsoft, GitHub, Apple, eigener SSO-Anbieter, Passkeys, E-Mail-Link – mit Regeln für neue Konten und 2FA.

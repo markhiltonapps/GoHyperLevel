@@ -62,6 +62,8 @@ describe('app help ranking', () => {
     ['auto post replies to 5 star google reviews', 'reputation', undefined],
     ['customer consent to reply to google reviews', 'reputation', undefined],
     ['google has not approved api access for reviews', 'reputation', undefined],
+    ['how do I set up google review replies for a new customer step by step', 'reputation', 'Step by step: set up Google review replies and take on your first customer'],
+    ['customer leaves remove agency manager access google business profile', 'reputation', undefined],
     ['my text messages to US numbers are not delivered', 'ten-dlc', undefined],
     ['A2P registration for texting', 'ten-dlc', undefined],
     ['how much does the texting registration cost', 'ten-dlc', 'Fees: what the texting registration costs (price)'],

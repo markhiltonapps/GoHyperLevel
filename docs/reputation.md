@@ -78,6 +78,47 @@ The embeddable widget (`/r/widget/<sub-account>`, *Bewertungen → Bewertungs-Wi
 - **Agency → Review replies** (*Agentur → Bewertungen beantworten*; phone: bottom bar → **More** → **Agency** → **Review replies**): the **approval queue** of all customers, the **setup checklist** and the **pause all** switch. Only agency admins see it.
 - **Settings → Reviews → Review management** in a sub-account (phone: bottom bar → **More** → **Settings** → **Reviews**): the customer's reply mode, consent, pause, report preview, log and **Disconnect Google**. A customer login sees only its own sub-account here – never another customer's reviews.
 
+### Step by step: set up Google review replies and take on your first customer
+
+**Part 1 – once for your agency (in Google, about 30 minutes plus Google's waiting time)**
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com/) and create a project for your agency (or pick your existing one).
+2. Go to **APIs & Services → Library** and turn on these three: **My Business Account Management API**, **My Business Business Information API** and **Google My Business API**.
+3. Go to **OAuth consent screen**: type *External*, your agency name, a support e-mail and your domain. Add the scope `…/auth/business.manage`. Then click **Publish app** so it is *In production* – while it stays in *Testing*, only listed test users can connect and every sign-in expires after 7 days.
+4. Go to **Credentials → Create credentials → OAuth client ID**, type *Web application*. Under **Authorised redirect URIs** paste the address shown in NeatoOS under **Agency → Review replies → Setup** (use the **Copy** button – it must match exactly).
+5. Copy the **client ID** and **client secret** into NeatoOS under **Agency → Integrations → Google & Microsoft**. Never send them to anyone by e-mail or chat.
+6. **Apply for API access** with Google's [Business Profile API access form](https://developers.google.com/my-business/content/prereqs). Google wants a Business Profile that has been verified and active for **more than 60 days**, a **website**, and an e-mail address that is an **owner or manager** of that profile. Approval usually takes a few days. Until then NeatoOS shows *Google has not approved API access yet (quota 0)*; approved means 300 requests per minute. When Google's approval e-mail arrives, tick **Google's approval e-mail has arrived** in the setup checklist.
+7. Put a clearly visible **notice for customers** on your agency website, as Google requires from agencies ([Google's rules](https://support.google.com/business/answer/7163406)), and paste its link into the checklist under **Notice for customers on your website** → **Save**.
+
+Details on the Google app (also used for calendar and mailbox sync): [Create the Google app](self-hosting.md#create-the-google-app).
+
+**Part 2 – for every new customer**
+
+1. **Tell the customer in writing** what you will do (reply to their Google reviews, how, and that they can stop it at any time).
+2. **The customer adds your agency as a manager** of their profile – they stay the owner. In Google: open the Business Profile → **⋮ → Business Profile settings → People and access → Add** → your agency's Google account → role **Manager**.
+3. In NeatoOS, switch to the customer's sub-account → **Settings → Reviews → Google Business Profile → Connect with Google**. Sign in with the Google account that manages the profile, then **Choose location**.
+4. **Consent** (*Settings → Reviews → Review management → Owner's consent*): best, the owner ticks **I agree** in their own login. If you already have it in writing (contract or signed form), enter the owner's name, e-mail and where the document is, and tick *I have this consent in writing*. Tick **Also allow automatic replies to 4–5 star reviews** only if the owner agreed to that too.
+5. Choose the **Reply mode** (agency admins only). Start with **Approve first**; switch to **Auto-post 4–5★** later if the owner wants it. For doctors, dentists, therapists and clinics also tick **Healthcare mode**.
+6. Check under **Agency → Review replies → Setup → Customers** that the customer shows **connected**, consent **yes** and the right mode.
+
+**Part 3 – every day (a few minutes)**
+
+1. Open **Agency → Review replies → Waiting for approval** (phone: bottom bar → **More** → **Agency** → **Review replies**). New reviews are grouped by customer.
+2. Read the review and the draft. Click **Approve** to post it on Google, **Edit** to change the text first, or **Skip** to leave it unanswered. **View on Google** opens the review.
+3. 1–3★ reviews always land here with a calm draft – read them carefully before approving.
+
+**Part 4 – when something goes wrong**
+
+- **"Google has not approved API access yet (quota 0)"**: step 6 of Part 1 is still open; wait for Google's approval.
+- **"Sign-in expired, reconnect"**: in the customer's sub-account, **Settings → Reviews → Google Business Profile → Reconnect**. Nothing is posted until then.
+- **"Automatic replies stopped after a Google error"**: NeatoOS stopped that customer and e-mailed you. Look at the **Log**, fix the cause, then click **Resume** (agency admins only).
+- **Something feels wrong for every customer**: **Agency → Review replies → Pause all**. Approving by hand keeps working; **Resume all** turns automatic replies back on.
+
+**Part 5 – when a customer leaves**
+
+1. In the customer's sub-account: **Settings → Reviews → Review management → Disconnect Google**, type *DISCONNECT*. All jobs stop at once and the stored Google sign-in and reviews are deleted.
+2. The screen then shows the owner's last step: remove your agency under **⋮ → Business Profile settings → People and access**. Google expects agencies to release a profile within **7 business days** of a request.
+
 ### Reply modes
 
 Set by the agency per sub-account:

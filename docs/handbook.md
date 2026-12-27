@@ -557,6 +557,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Agency overview** (7 steps, about 5 min., agency) – All projects with key figures and website status, cross-project contacts, deals, tasks and documents.
 - **Clients & snapshots** (5 steps, about 4 min., agency) – New clients in seconds: a sub-account from a starter pack, client login, your own branding.
 - **SaaS mode** (5 steps, about 5 min., agency) – Sell sub-accounts as a subscription: plans, sign-up page, limits, payments via the agency's Stripe.
+- **Review replies** (6 steps, about 3 min., agency) – Approve, edit or skip your customers' Google review replies in one place, pause everything and check the setup.
 - **Cloud operations** (12 steps, about 7 min., agency) – Running the hosted version: key figures, customers, prices, fair use, failed payments, Stripe and legal texts.
 - **White label & domains** (7 steps, about 5 min., agency) – Your own name, logo, color and app domain – and domains for client websites.
 - **Sign-in: SSO, passkeys & rules** (7 steps, about 6 min., agency) – How the team and clients sign in: Google, Microsoft, GitHub, Apple, your own SSO provider, passkeys, e-mail link – with rules for new accounts and 2FA.

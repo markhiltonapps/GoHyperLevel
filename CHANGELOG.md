@@ -6,6 +6,17 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ## [Unreleased]
 
+### Added
+- **Google review management for agencies:** reply mode per sub-account (Off, Draft only, Approve first, Auto-post 4–5★),
+  one approval queue for all customers under *Agency → Review replies*, owner consent records, healthcare mode, pause per
+  customer and pause all, a disconnect button, a 30-day report preview, and a setup checklist with the redirect URI to copy.
+  Auto-posting re-checks the stars on Google, never posts 1–3★ or twice, posts one reply at a time and stops with an alert
+  on Google errors. Existing sub-accounts keep their behaviour; nothing auto-posts by itself. Step-by-step guide:
+  [docs/reputation.md](docs/reputation.md#step-by-step-set-up-google-review-replies-and-take-on-your-first-customer).
+
+### Changed
+- **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
+
 ## [1.0.79] – 2026-12-15
 
 ### Changed
