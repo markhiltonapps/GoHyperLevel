@@ -16,10 +16,18 @@ export const CTA_LABEL: Record<CtaType, string> = { LEARN_MORE: 'Mehr erfahren',
 export const isAccountName = (s: unknown) => typeof s === 'string' && /^accounts\/[0-9]{1,30}$/.test(s);
 export const isLocationName = (s: unknown) => typeof s === 'string' && /^locations\/[0-9]{1,30}$/.test(s);
 
+/**
+ * no_access: the Business Profile APIs are not approved/enabled for the cloud project (403, or quota 0 → 429);
+ * rate_limit: too many requests; auth: the sign-in was refused; unclear: no answer (network, timeout) – the request may
+ * or may not have reached Google; other: anything else.
+ */
+export type BusinessErrorKind = 'no_access' | 'rate_limit' | 'auth' | 'unclear' | 'other';
+
 export class BusinessError extends Error {
   constructor(
     message: string,
     public status: number,
+    public kind: BusinessErrorKind = status === 0 ? 'unclear' : 'other',
   ) {
     super(message);
   }
@@ -113,10 +121,16 @@ export function businessApi(fetcher: typeof fetch, token: TokenFn) {
       if (r.ok || allow.includes(r.status)) return { status: r.status, json: j };
       const msg = String(j?.error?.message ?? `Fehler ${r.status}`);
       if (r.status === 403 && /has not been used|disabled|not been enabled|PERMISSION_DENIED/i.test(`${msg} ${j?.error?.status ?? ''}`))
-        throw new BusinessError(`Google Unternehmensprofil: kein API-Zugriff (${msg.slice(0, 160)}) – die Business Profile APIs müssen für das Cloud-Projekt freigeschaltet sein`, 403);
-      throw new BusinessError(`Google Unternehmensprofil: ${msg.slice(0, 300)}`, r.status);
+        throw new BusinessError(`Google Unternehmensprofil: kein API-Zugriff (${msg.slice(0, 160)}) – die Business Profile APIs müssen für das Cloud-Projekt freigeschaltet sein`, 403, 'no_access');
+      if (r.status === 429) {
+        // Quota 0 per minute = Google has not approved the project's API access yet (developers.google.com/my-business/content/prereqs).
+        if (/per minute|Requests per|quota metric/i.test(msg)) throw new BusinessError('Google hat den API-Zugriff für die Business Profile APIs noch nicht freigegeben (Kontingent 0) oder das Kontingent ist erschöpft', 429, 'no_access');
+        throw new BusinessError('Google: zu viele Anfragen – bitte später noch einmal', 429, 'rate_limit');
+      }
+      if (r.status === 401 || r.status === 403) throw new BusinessError(`Google Unternehmensprofil: ${msg.slice(0, 300)}`, r.status, 'auth');
+      throw new BusinessError(`Google Unternehmensprofil: ${msg.slice(0, 300)}`, r.status, r.status >= 500 ? 'unclear' : 'other');
     }
-    throw new BusinessError('Google Unternehmensprofil: Anmeldung abgelehnt', 401);
+    throw new BusinessError('Google Unternehmensprofil: Anmeldung abgelehnt', 401, 'auth');
   }
   const path = (account: string, location: string) => {
     if (!isAccountName(account) || !isLocationName(location)) throw new BusinessError('Unternehmensprofil: Standort nicht gewählt', 400);
@@ -170,6 +184,11 @@ export function businessApi(fetcher: typeof fetch, token: TokenFn) {
         if (!page || reviews.length >= max) break;
       }
       return { reviews: reviews.slice(0, max), averageRating, totalReviewCount };
+    },
+    /** One review as Google has it now (rating and reply) – checked right before an automatic reply (modules/review-manager.ts). */
+    async getReview(account: string, location: string, reviewId: string): Promise<GbpReview | null> {
+      const { status, json } = await req(`${path(account, location)}/reviews/${encodeURIComponent(reviewId)}`, {}, [404]);
+      return status === 404 ? null : normalizeReview(json);
     },
     async reply(account: string, location: string, reviewId: string, comment: string): Promise<{ comment: string; updated_at: string | null }> {
       const { json } = await req(`${path(account, location)}/reviews/${encodeURIComponent(reviewId)}/reply`, { method: 'PUT', body: { comment } });

@@ -495,8 +495,8 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 
 ### Reputation
 
-- **Collecting reviews** (7 steps, about 4 min.) – Send review requests: 4–5★ go to Google, criticism stays internal – plus a widget for the website.
-- **Google Business Profile** (5 steps, about 4 min.) – Connect the profile: all reviews, reply directly, publish Google posts.
+- **Collecting reviews** (7 steps, about 4 min.) – Send review requests: everyone gets the same Google link, private feedback is optional – plus a widget for the website.
+- **Google Business Profile** (6 steps, about 4 min.) – Connect the profile: all reviews, reply directly, publish Google posts.
 
 ### Service & support
 

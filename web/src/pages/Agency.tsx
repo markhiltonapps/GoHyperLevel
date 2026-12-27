@@ -37,6 +37,7 @@ import { MoreFields } from '../areas/fields';
 import { DEFAULT_CLIENT_PERMS, PermissionPicker } from './PermissionPicker';
 import { useT } from '../i18n';
 const { AgencyFeedback } = lazyPages(() => import('./FeedbackAdmin'), 'AgencyFeedback');
+const { AgencyReviews } = lazyPages(() => import('./ReviewManagement'), 'AgencyReviews');
 const { SystemHealth } = lazyPages(() => import('./SystemHealth'), 'SystemHealth');
 const { UmzugAssistent } = lazyPages(() => import('./UmzugAssistent'), 'UmzugAssistent');
 
@@ -692,6 +693,7 @@ export function Agency({ tab = 'projects' }: { tab?: string }) {
           ['docs', tx('Dokumente')],
           ['clients', tx('Sub-Accounts')],
           ['saas', tx('SaaS')],
+          ['reviews', tx('Bewertungen beantworten')],
           ...(cloud ? ([['cloud', tx('Cloud')]] as [string, string][]) : []),
           ['snapshots', tx('Snapshots')],
           ['umzug', tx('Umzug')],
@@ -724,6 +726,7 @@ export function Agency({ tab = 'projects' }: { tab?: string }) {
         </>
       )}
       {tab === 'saas' && <SaasAdmin />}
+      {tab === 'reviews' && <AgencyReviews />}
       {tab === 'cloud' && cloud && <CloudConsole />}
       {tab === 'snapshots' && <Snapshots />}
       {tab === 'umzug' && <UmzugAssistent embedded />}

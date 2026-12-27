@@ -99,7 +99,7 @@ export default {
   'Google: Unternehmensprofil → „Nach Rezensionen fragen“ → Link kopieren': 'Google: Perfil de empresa → “Pedir reseñas” → copiar el enlace',
   Bewertungslink: 'Enlace de reseñas',
   'QR-Code zum Bewertungslink': 'Código QR del enlace de reseñas',
-  'Ab wie vielen Sternen weiterleiten?': '¿Desde cuántas estrellas redirigir?',
+  'Jeder bekommt denselben öffentlichen Link, egal wie viele Sterne er vergibt. Private Rückmeldung ist auf der Seite nur eine zusätzliche Möglichkeit.': 'Todos reciben el mismo enlace público, sea cual sea su valoración. La opinión privada en la página es solo una opción adicional.',
   Betreff: 'Asunto',
   'Wie war es bei {{location.name}}?': '¿Qué tal fue en {{location.name}}?',
   'Nachricht ({{review.url}} = Bewertungslink)': 'Mensaje ({{review.url}} = enlace de reseñas)',

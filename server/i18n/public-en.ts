@@ -2720,6 +2720,11 @@ export const PUBLIC_EN: Record<string, string> = {
   "📊 Umfrage · ": "📊 Poll · ",
   "🔒 Dieser Kanal ist für dich noch gesperrt.": "🔒 This channel is still locked for you.",
   "🔒 Wird mit Level ": "🔒 Unlocks at level ",
+  "Bewertung auf Google schreiben": "Write a review on Google",
+  "Lieber erst uns direkt etwas sagen? Das geht hier – unabhängig davon, ob du auch öffentlich bewertest.": "Would you rather tell us something directly first? You can do that here, whether or not you also leave a public review.",
+  "Wir freuen uns über jede ehrliche Bewertung – positiv wie kritisch.": "We welcome every honest review, positive or critical.",
+  "Private Rückmeldung (optional): tippe auf die Sterne.": "Private feedback (optional): tap the stars.",
+  "Was möchtest du uns sagen? (optional)": "What would you like to tell us? (optional)",
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

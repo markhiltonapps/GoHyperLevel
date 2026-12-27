@@ -8,6 +8,31 @@ import { makeTranslator } from './translate.js';
  * without an entry stays German.
  */
 export const ERRORS_ES: Record<string, string> = {
+  // Google review management (modules/review-manager.ts)
+  "Nur die Agentur kann das ändern": "Solo la agencia puede cambiar esto",
+  "Für diesen Kunden liegt keine Zustimmung zum Antworten vor (Einstellungen → Bewertungen → Zustimmung)": "No hay consentimiento registrado de este cliente para publicar respuestas (Ajustes → Reseñas → Consentimiento)",
+  "Gesundheitsmodus: Die Antwort darf das nicht erwähnen: {v0}": "Modo salud: la respuesta no puede mencionar: {v0}",
+  "Die Rezension gibt es bei Google nicht mehr": "Esta reseña ya no existe en Google",
+  "Diese Rezension hat bei Google schon eine Antwort – nichts doppelt veröffentlicht": "Esta reseña ya tiene una respuesta en Google, así que no se publicó nada dos veces",
+  "Google hat die Antwort nicht bestätigt – vor einem neuen Versuch wird bei Google nachgesehen": "Google no confirmó la respuesta. Se comprobará en Google antes de cualquier nuevo intento",
+  "Antwortmodus: {v0}": "Modo de respuesta: {v0}",
+  "Der größte Abstand muss mindestens so groß sein wie der kleinste": "El intervalo más largo debe ser al menos igual al más corto",
+  "Automatisches Veröffentlichen braucht zuerst die ausdrückliche Erlaubnis des Inhabers (Zustimmung)": "La publicación automática necesita primero el permiso expreso del propietario (consentimiento)",
+  "Im Gesundheitsmodus wird jede Antwort vorher freigegeben – automatisches Veröffentlichen ist dort aus": "En el modo salud cada respuesta se aprueba antes, así que la publicación automática está desactivada",
+  "Bitte die Zustimmung ausdrücklich bestätigen": "Confirma el consentimiento de forma expresa",
+  "E-Mail der zustimmenden Person ist ungültig": "El correo de la persona que da el consentimiento no es válido",
+  "Bitte angeben, wo die schriftliche Zustimmung liegt (z. B. „Vertrag vom 3. 12., Abschnitt 4“)": "Indica dónde está el consentimiento por escrito (p. ej., “Contrato del 3 de dic., sección 4”)",
+  "Es gibt noch keinen Antworttext – erst einen Entwurf schreiben": "Todavía no hay texto de respuesta. Escribe primero un borrador",
+  "Bitte das Trennen ausdrücklich bestätigen": "Confirma la desconexión de forma expresa",
+  "Google hat den API-Zugriff für die Business Profile APIs noch nicht freigegeben (Kontingent 0) oder das Kontingent ist erschöpft": "Google aún no ha aprobado el acceso a las API de Perfil de Empresa (cuota 0) o la cuota se ha agotado",
+  "Google: zu viele Anfragen – bitte später noch einmal": "Google: demasiadas solicitudes. Inténtalo más tarde",
+  "Name der zustimmenden Person": "Nombre de la persona que da el consentimiento",
+  "E-Mail der zustimmenden Person": "Correo de la persona que da el consentimiento",
+  "Antwort": "Respuesta",
+  "Link zum Hinweis": "Enlace al aviso",
+  "Kleinster Abstand (Minuten)": "Intervalo más corto (minutos)",
+  "Größter Abstand (Minuten)": "Intervalo más largo (minutos)",
+  "Höchstens pro Durchlauf": "Máximo por tanda",
   // AI readiness notices
   "Ohne Weiterleitungsnummer laufen Anrufe über das Browser-Telefon – bitte dort anrufen (oder unter Einstellungen → Telefonie eine Weiterleitungsnummer eintragen).": "Sin número de reenvío, las llamadas van por el teléfono del navegador: llama desde ahí (o añade un número de reenvío en Ajustes → Telefonía).",
   "Die KI wird pro Sub-Account freigeschaltet: Einstellungen → KI-Assistent einschalten und unter „KI-Anbieter“ eine Verbindung hinterlegen (Anthropic, OpenAI oder jeder OpenAI-kompatible Dienst wie OpenRouter) – oder die Agentur hinterlegt eine Verbindung für alle.": "La IA se activa por subcuenta: activa Configuración → Asistente de IA y registra una conexión en «Proveedores de IA» (Anthropic, OpenAI o cualquier servicio compatible con OpenAI, como OpenRouter), o la agencia registra una conexión para todos.",

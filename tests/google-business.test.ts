@@ -125,6 +125,8 @@ describe('Google Business Profile', () => {
   });
 
   it('replies, edits and deletes the reply', async () => {
+    // Agency staff post only with the owner's consent on record (modules/review-manager.ts).
+    await t.api.post('/api/google-reviews/consent', { agree: true, name: 'Olga Owner', email: 'owner@example.com', note: 'Vertrag vom 1. 12.' });
     expect((await t.api.post(`/api/google-reviews/${annaId}/reply`, { comment: '' })).status).toBe(400);
     let r = await t.api.post(`/api/google-reviews/${annaId}/reply`, { comment: 'Danke, Anna!' });
     expect(r.data).toMatchObject({ reply_text: 'Danke, Anna!', reply_at: '2026-10-04T10:00:00.000Z' });

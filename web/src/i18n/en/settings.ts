@@ -99,7 +99,7 @@ export default {
   'Google: Unternehmensprofil → „Nach Rezensionen fragen“ → Link kopieren': 'Google: Business Profile → “Ask for reviews” → copy the link',
   Bewertungslink: 'Review link',
   'QR-Code zum Bewertungslink': 'QR code for the review link',
-  'Ab wie vielen Sternen weiterleiten?': 'Forward from how many stars?',
+  'Jeder bekommt denselben öffentlichen Link, egal wie viele Sterne er vergibt. Private Rückmeldung ist auf der Seite nur eine zusätzliche Möglichkeit.': 'Everyone gets the same public link, whatever rating they give. Private feedback on the page is only an extra option.',
   Betreff: 'Subject',
   'Wie war es bei {{location.name}}?': 'How was it at {{location.name}}?',
   'Nachricht ({{review.url}} = Bewertungslink)': 'Message ({{review.url}} = review link)',

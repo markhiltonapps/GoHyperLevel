@@ -18,6 +18,7 @@ import { BrowserPhoneSettings } from './Phone';
 import { VoiceAiSettings } from './VoiceAi';
 import { GoogleReviewSettings } from './GoogleReviews';
 import { GoogleBusinessSettings } from './GoogleBusiness';
+import { ReviewManagementPanel } from './ReviewManagement';
 import { CalendarConnections } from './OAuthConnect';
 import { SignInMethods } from './SignInMethods';
 import { ProfileCard } from './ProfileCard';
@@ -293,9 +294,7 @@ function ReviewSettings() {
           <QrButton url={s.public_url} title={t('Bewertungslink')} label={t('QR-Code zum Bewertungslink')} />
         </p>
       )}
-      <Field label={t('Ab wie vielen Sternen weiterleiten?')}>
-        <Select value={String(s.threshold ?? 4)} onChange={(v) => setS({ ...s, threshold: Number(v) })} options={['3', '4', '5']} />
-      </Field>
+      <p className="muted" style={{ marginTop: -4 }}>{t('Jeder bekommt denselben öffentlichen Link, egal wie viele Sterne er vergibt. Private Rückmeldung ist auf der Seite nur eine zusätzliche Möglichkeit.')}</p>
       <MoreFields id="settings-reviews" label={t('Text der Anfrage')} values={[s.subject, s.message]}>
         <Field label={t('Betreff')}>
           <Input value={s.subject} onChange={(v) => setS({ ...s, subject: v })} placeholder={t('Wie war es bei {{location.name}}?')} />
@@ -989,6 +988,7 @@ export function Settings({ tab: rawTab = 'company' }: { tab?: string }) {
         <>
           <ReviewSettings />
           <GoogleBusinessSettings />
+          <ReviewManagementPanel />
           <GoogleReviewSettings />
         </>
       )}

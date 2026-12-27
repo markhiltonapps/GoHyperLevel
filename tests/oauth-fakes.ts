@@ -41,6 +41,10 @@ export function createFake() {
     reviews: [] as any[],
     posts: [] as any[],
     gbpDenied: false,
+    /** Next reply PUTs fail with this status (429 rate limit, 500 …), or 'lost' = Google saves the reply but the answer never arrives. */
+    replyFail: [] as (number | 'lost')[],
+    /** Quota 0 (API access not approved yet): every Business Profile call answers 429. */
+    gbpNoQuota: false,
   };
   const ms = {
     codes: new Map<string, { challenge: string; scope: string; redirect: string }>(),
@@ -152,6 +156,8 @@ export function createFake() {
     }
     // --- Business Profile ---
     if (g.gbpDenied) return json({ error: { code: 403, status: 'PERMISSION_DENIED', message: 'My Business Account Management API has not been used in project 123 before or it is disabled.' } }, 403);
+    if (g.gbpNoQuota && /mybusiness/.test(url.host))
+      return json({ error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: "Quota exceeded for quota metric 'Requests' and limit 'Requests per minute' of service 'mybusinessbusinessinformation.googleapis.com'." } }, 429);
     if (url.host === 'mybusinessaccountmanagement.googleapis.com' && p === '/v1/accounts') return json({ accounts: [{ name: 'accounts/111', accountName: 'Malerei Muster', type: 'PERSONAL' }] });
     if (url.host === 'mybusinessbusinessinformation.googleapis.com' && p === '/v1/accounts/111/locations')
       return json({
@@ -162,12 +168,20 @@ export function createFake() {
       });
     if (url.host === 'mybusiness.googleapis.com') {
       if (p === '/v4/accounts/111/locations/222/reviews' && method === 'GET') return json({ reviews: g.reviews, averageRating: 4.333, totalReviewCount: g.reviews.length });
+      const one = p.match(/^\/v4\/accounts\/111\/locations\/222\/reviews\/([^/]+)$/);
+      if (one && method === 'GET') {
+        const r = g.reviews.find((x) => x.reviewId === decodeURIComponent(one[1]));
+        return r ? json(r) : json({ error: { code: 404, message: 'Not found' } }, 404);
+      }
       m = p.match(/^\/v4\/accounts\/111\/locations\/222\/reviews\/([^/]+)\/reply$/);
       if (m) {
         const r = g.reviews.find((x) => x.reviewId === decodeURIComponent(m![1]));
         if (!r) return json({ error: { code: 404, message: 'Not found' } }, 404);
         if (method === 'PUT') {
+          const fail = g.replyFail.shift();
+          if (typeof fail === 'number') return json({ error: { code: fail, status: fail === 429 ? 'RESOURCE_EXHAUSTED' : 'INTERNAL', message: fail === 429 ? 'Quota exceeded' : 'Backend error' } }, fail);
           r.reviewReply = { comment: body.comment, updateTime: '2026-10-04T10:00:00Z' };
+          if (fail === 'lost') throw new TypeError('fetch failed: socket hang up');
           return json(r.reviewReply);
         }
         if (method === 'DELETE') {

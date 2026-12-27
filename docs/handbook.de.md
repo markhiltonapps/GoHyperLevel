@@ -495,8 +495,8 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 ### Reputation
 
-- **Bewertungen sammeln** (7 Schritte, ca. 4 Min.) – Bewertungsanfragen senden: 4–5★ gehen zu Google, Kritik bleibt intern – plus Widget für die Website.
-- **Google-Unternehmensprofil** (5 Schritte, ca. 4 Min.) – Profil verbinden: alle Rezensionen, direkt antworten, Google-Beiträge veröffentlichen.
+- **Bewertungen sammeln** (7 Schritte, ca. 4 Min.) – Bewertungsanfragen senden: alle bekommen denselben Google-Link, private Rückmeldung ist optional – plus Widget für die Website.
+- **Google-Unternehmensprofil** (6 Schritte, ca. 4 Min.) – Profil verbinden: alle Rezensionen, direkt antworten, Google-Beiträge veröffentlichen.
 
 ### Service & Support
 

@@ -235,9 +235,13 @@ export const googleBusinessModule: Module = {
       if (!m || m[1] !== c.settings.account || m[2] !== c.settings.location) throw new HttpError(409, 'Diese Bewertung stammt nicht aus dem verbundenen Unternehmensprofil – bitte erst „Jetzt abrufen“');
       return { r, c, reviewId: m[3] };
     };
+    // For modules/review-manager.ts: the connection, the API and the Google review id of a stored review.
+    app.services.googleBusiness = { target: reviewFor, api: apiOf, ready };
     router.post('/api/google-reviews/:id/reply', 'location', async (ctx) => {
       const comment = str(ctx.body.comment, 'Antwort', { required: true, max: 4096 });
       const { r, c, reviewId } = reviewFor(ctx.locationId, ctx.params.id);
+      // Consent (agency staff), healthcare wording, pause – modules/review-manager.ts.
+      app.services.reviewManager?.checkManualPost(ctx, r, comment);
       let res;
       try {
         res = await apiOf(c).reply(c.settings.account, c.settings.location, reviewId, comment);
@@ -246,6 +250,7 @@ export const googleBusinessModule: Module = {
       }
       // The posted reply replaces the draft (KI-Antwort vorschlagen).
       db.run(`UPDATE google_reviews SET reply_text = ?, reply_at = ?, reply_draft = '', reply_draft_at = NULL, reply_draft_source = '', updated_at = ? WHERE id = ?`, res.comment, res.updated_at ?? now(), now(), r.id);
+      app.services.reviewManager?.afterManualPost(ctx, r, res.comment);
       return db.get('SELECT * FROM google_reviews WHERE id = ?', r.id);
     });
     router.delete('/api/google-reviews/:id/reply', 'location', async (ctx) => {

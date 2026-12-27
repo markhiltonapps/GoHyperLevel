@@ -8,6 +8,31 @@ import { makeTranslator } from './translate.js';
  * the server's bad(), notFound(), HttpError and field-name calls; a message without an entry stays German.
  */
 export const ERRORS_EN: Record<string, string> = {
+  // Google review management (modules/review-manager.ts)
+  "Nur die Agentur kann das ändern": "Only the agency can change this",
+  "Für diesen Kunden liegt keine Zustimmung zum Antworten vor (Einstellungen → Bewertungen → Zustimmung)": "There is no consent on record from this customer to post replies (Settings → Reviews → Consent)",
+  "Gesundheitsmodus: Die Antwort darf das nicht erwähnen: {v0}": "Healthcare mode: the reply must not mention: {v0}",
+  "Die Rezension gibt es bei Google nicht mehr": "This review no longer exists on Google",
+  "Diese Rezension hat bei Google schon eine Antwort – nichts doppelt veröffentlicht": "This review already has a reply on Google, so nothing was posted twice",
+  "Google hat die Antwort nicht bestätigt – vor einem neuen Versuch wird bei Google nachgesehen": "Google did not confirm the reply. Google will be checked before any new attempt",
+  "Antwortmodus: {v0}": "Reply mode: {v0}",
+  "Der größte Abstand muss mindestens so groß sein wie der kleinste": "The longest gap must be at least as long as the shortest",
+  "Automatisches Veröffentlichen braucht zuerst die ausdrückliche Erlaubnis des Inhabers (Zustimmung)": "Auto-posting first needs the owner's express permission (consent)",
+  "Im Gesundheitsmodus wird jede Antwort vorher freigegeben – automatisches Veröffentlichen ist dort aus": "In healthcare mode every reply is approved first, so auto-posting is off",
+  "Bitte die Zustimmung ausdrücklich bestätigen": "Please confirm the consent explicitly",
+  "E-Mail der zustimmenden Person ist ungültig": "The e-mail of the person giving consent is invalid",
+  "Bitte angeben, wo die schriftliche Zustimmung liegt (z. B. „Vertrag vom 3. 12., Abschnitt 4“)": "Please say where the written consent is kept (e.g. “Contract of 3 Dec, section 4”)",
+  "Es gibt noch keinen Antworttext – erst einen Entwurf schreiben": "There is no reply text yet. Write a draft first",
+  "Bitte das Trennen ausdrücklich bestätigen": "Please confirm the disconnection explicitly",
+  "Google hat den API-Zugriff für die Business Profile APIs noch nicht freigegeben (Kontingent 0) oder das Kontingent ist erschöpft": "Google has not approved API access for the Business Profile APIs yet (quota 0), or the quota is used up",
+  "Google: zu viele Anfragen – bitte später noch einmal": "Google: too many requests. Please try again later",
+  "Name der zustimmenden Person": "Name of the person giving consent",
+  "E-Mail der zustimmenden Person": "E-mail of the person giving consent",
+  "Antwort": "Reply",
+  "Link zum Hinweis": "Link to the notice",
+  "Kleinster Abstand (Minuten)": "Shortest gap (minutes)",
+  "Größter Abstand (Minuten)": "Longest gap (minutes)",
+  "Höchstens pro Durchlauf": "Maximum per run",
   // AI readiness notices
   "Ohne Weiterleitungsnummer laufen Anrufe über das Browser-Telefon – bitte dort anrufen (oder unter Einstellungen → Telefonie eine Weiterleitungsnummer eintragen).": "Without a forwarding number, calls run on the browser phone – please call from there (or add a forwarding number under Settings → Telephony).",
   "Die KI wird pro Sub-Account freigeschaltet: Einstellungen → KI-Assistent einschalten und unter „KI-Anbieter“ eine Verbindung hinterlegen (Anthropic, OpenAI oder jeder OpenAI-kompatible Dienst wie OpenRouter) – oder die Agentur hinterlegt eine Verbindung für alle.": "AI is enabled per sub-account: switch on Settings → AI assistant and add a connection under “AI providers” (Anthropic, OpenAI or any OpenAI-compatible service such as OpenRouter), or the agency adds a connection for everyone.",

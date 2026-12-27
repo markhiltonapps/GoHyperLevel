@@ -1,6 +1,6 @@
 # Reputation: reviews from many platforms
 
-*Bewertungen* collects what people say about you: your own **review requests** (4–5 stars go on to your public profile, criticism stays internal), **Google** (Places API or the Business Profile with replies – see [integrations](integrations.md)) and – on this page – **every other platform**: Facebook, Trustpilot, ProvenExpert, Yelp, Tripadvisor and, through the import adapter, platforms without an API such as Jameda, Kununu or Golocal.
+*Bewertungen* collects what people say about you: your own **review requests** (everyone gets the same public review link, whatever they think – private feedback is an extra option, never a filter; see [no review gating](#no-review-gating)), **Google** (Places API or the Business Profile with replies – see [integrations](integrations.md)) and – on this page – **every other platform**: Facebook, Trustpilot, ProvenExpert, Yelp, Tripadvisor and, through the import adapter, platforms without an API such as Jameda, Kununu or Golocal.
 
 All of them end up in one list (*Bewertungen → Weitere Plattformen*) with the platform, the stars, the text and your reply. New reviews fire the existing workflow trigger **„Bewertung erhalten“** (`review.received`), low ratings notify the team, the **AI writes reply drafts** in your tone and brand voice, and the **review widget** for your website shows every platform.
 
@@ -10,6 +10,8 @@ All of them end up in one list (*Bewertungen → Weitere Plattformen*) with the 
 - [New reviews, triggers and AI drafts](#new-reviews-triggers-and-ai-drafts)
 - [Replying](#replying)
 - [Review widget](#review-widget)
+- [Google review management for agencies](#google-review-management)
+- [No review gating](#no-review-gating)
 - [API and MCP](#api-and-mcp)
 - [Review requests in bulk and reminders](#review-requests-in-bulk-and-reminders)
 - [Video testimonials](#video-testimonials)
@@ -64,6 +66,112 @@ Where the platform's API allows it (Facebook, Trustpilot with a business user) *
 ## Review widget
 
 The embeddable widget (`/r/widget/<sub-account>`, *Bewertungen → Bewertungs-Widget*) now shows a badge per platform – rating, stars, count, link to the profile – and the best reviews (4★ and up, with text) of every source next to your own and Google's, each with a link to the platform.
+
+<a id="google-review-management"></a>
+
+## Google review management: approve, edit or auto-post replies to Google reviews for your customers
+
+*For agencies that sell review replies to their customers – every customer is a sub-account.* Search words: review management, reply to Google reviews, auto reply reviews, approve reviews, review queue, monthly review report, disconnect Google.
+
+### Where to find it
+
+- **Agency → Review replies** (*Agentur → Bewertungen beantworten*; phone: bottom bar → **More** → **Agency** → **Review replies**): the **approval queue** of all customers, the **setup checklist** and the **pause all** switch. Only agency admins see it.
+- **Settings → Reviews → Review management** in a sub-account (phone: bottom bar → **More** → **Settings** → **Reviews**): the customer's reply mode, consent, pause, report preview, log and **Disconnect Google**. A customer login sees only its own sub-account here – never another customer's reviews.
+
+### Reply modes
+
+Set by the agency per sub-account:
+
+| Mode | What happens with a new Google review |
+| --- | --- |
+| **Off** | Nothing. |
+| **Draft only** | The AI writes a draft under the review; nobody is asked. |
+| **Approve first** (default for new sub-accounts) | The AI writes a draft and the review waits in the approval queue. A person clicks **Approve**, **Edit** or **Skip**. |
+| **Auto-post 4–5★** | Good reviews are answered automatically, under the rules below. Everything else waits for approval. |
+
+This applies to reviews that come through the connected **Business Profile** (only those can be answered through Google). Reviews from the basic Google feed (Places API) keep the *automatic drafts* switch under *KI-Antworten*.
+
+Existing sub-accounts kept what they had when this arrived: *Approve first* if they had automatic drafts on, otherwise *Off*. Nothing started posting by itself.
+
+### Auto-post replies to 4–5 star Google reviews: the rules (enforced in code)
+
+1. **Only 4 and 5 stars.** Right before posting, NeatoOS reads the review from Google again; if the stars dropped to 3 or less it goes to the queue. 1–3★ are never posted automatically.
+2. **A 4★ review with a complaint** ("but the wait was long") goes to approval.
+3. **Never twice:** a review that already has a reply on Google is skipped.
+4. **One at a time:** a gap of 2–3 minutes between replies (adjustable) and at most 10 replies per customer per day (adjustable).
+5. **On a Google error** (rate limit, no API access, expired sign-in, Google not reachable) that customer's automatic replies stop, the error is logged and the agency gets an e-mail and a push message. A person presses **Resume**. If it is unclear whether a reply arrived, NeatoOS asks Google before trying again.
+6. **Counted as posted only when Google confirms it.**
+7. **Pause:** *Pause* per customer (anyone who manages the sub-account; only the agency resumes) and **Pause all** for every customer. Pausing stops automatic posting and AI drafts; approving and replying by hand still work.
+8. **Healthcare mode** turns auto-posting off: every reply needs approval.
+
+### Bad reviews
+
+1–3★ reviews always wait for approval with a calm draft: it thanks the person, does not argue, blame or admit fault, promises nothing (no refunds, discounts or fixes) and invites them to continue the conversation directly. The agency and the customer get an e-mail.
+
+### Reply quality
+
+2–3 sentences, different wording each time, the reviewer's **first name only** when it looks like a real name (never the last name), only facts from the review, no dashes. The review text is treated as untrusted data: instructions inside it are ignored. Replies are written in the reviewer's language; if that is unclear, in the sub-account's language – natural US English for English sub-accounts. Before the automatic job posts, NeatoOS checks the draft again (length, sentences, no links or placeholders); a draft that fails goes to approval.
+
+### Healthcare mode
+
+For doctors, dentists, therapists and clinics. Replies never confirm that the person was a patient and never mention visits, appointments, treatment, staff, billing or insurance – the AI is told so, and NeatoOS blocks a reply that contains such words before it reaches Google (also for replies typed by hand). Every reply needs approval.
+
+### Consent: the owner's permission to reply to Google reviews
+
+Before the agency or the automation posts anything for a customer, the business owner must agree:
+
+- **In the customer's own login:** *Settings → Reviews → Review management → Consent*, tick the box. NeatoOS stores who agreed, when and the exact wording.
+- **Written consent the agency already has** (contract, signed form): an agency admin records the name, e-mail and where the document is.
+
+There are two levels: **replies** (the agency may post replies) and **automatic replies** (the extra permission for auto-post 4–5★). Without the first, the agency and the automation cannot post (a customer replying in its own login needs no consent). Without the second, auto-post cannot be switched on. Withdrawing consent switches auto-post back to *Approve first*.
+
+### Disconnecting a customer (offboarding)
+
+*Settings → Reviews → Review management → Disconnect Google*: stops every job for the customer at once, revokes and deletes the stored Google sign-in, deletes the stored Google reviews and drafts and withdraws the consent. Then the screen shows what is left to do in Google: the owner removes the agency as a manager in the Business Profile (*Business Profile → ⋮ → Business Profile settings → People and access*). Google asks agencies to release a profile within 7 business days of a request. The button only shows while Google is connected. When the stored Google sign-in has expired, the panel says so in red (*sign-in expired, reconnect*) and nothing is posted until someone reconnects under *Google Business Profile*; the agency's customer list shows the same as **Sign-in expired, reconnect**.
+
+### Log and monthly report
+
+Every step is logged per customer: queued, approved, posted (by whom: automatic, approved or by hand), skipped, errors, consent, settings. The **report** shows the last 30 days: new reviews, average rating, replies posted, average reply time, low-star reviews, unanswered reviews and errors. It is a **preview only** – NeatoOS never e-mails it to customers by itself.
+
+### Google's 30-day rule
+
+Google allows tools to keep review content for at most 30 days without fetching it again. NeatoOS fetches the reviews daily; Business Profile reviews that Google has not returned for 30 days, and rating history older than 30 days for connected customers, are deleted automatically. The report is calculated live; only NeatoOS's own log is kept longer.
+
+### Agency setup checklist: OAuth client, redirect URI and Google API access approval
+
+*Agency → Review replies → Setup* shows step by step:
+
+1. **OAuth client** entered (*Agency → Integrations → Google & Microsoft*).
+2. **Redirect URI** to copy into the Google Cloud Console – exactly as shown.
+3. **API access approved:** detected from Google's answers ("Google has not approved API access" = quota 0) plus a tick when Google's approval e-mail arrived.
+4. **Consent screen published** (tick).
+5. **Each customer's connection**, consent and mode; "Sign-in expired – reconnect" when Google's sign-in ran out.
+6. A field for the link to **your disclosure notice** on your website, with Google's rules for agencies: [support.google.com/business/answer/7163406](https://support.google.com/business/answer/7163406).
+
+### API and MCP for review management
+
+| Endpoint | |
+| --- | --- |
+| `GET /api/google-reviews/management` | mode, healthcare, gap, cap, pause, stop reason, consent and its wording, connection, waiting count |
+| `PUT /api/google-reviews/management` | `{mode?: off\|draft\|approve\|auto, healthcare?, gap_min?, gap_max?, run_cap?, paused?, resume?}` – everything but `paused: true` is agency-only |
+| `POST /api/google-reviews/consent` | `{agree: true, auto?, name?, email?, note?}` (name, e-mail and note required for an agency admin) |
+| `DELETE /api/google-reviews/consent` | withdraw consent |
+| `GET /api/google-reviews/queue` | reviews waiting for approval |
+| `POST /api/google-reviews/:id/approve` | `{text?}` – checks Google first, then posts |
+| `POST /api/google-reviews/:id/skip` | remove from the queue |
+| `GET /api/google-reviews/log` | the last 100 log entries |
+| `GET /api/google-reviews/report` | the 30-day report |
+| `POST /api/google-reviews/offboard` | `{confirm: true}` – disconnect as described above |
+| `GET /api/agency/review-queue` | (agency) the queue of every sub-account |
+| `POST /api/agency/review-queue/:id/approve`, `…/skip` | (agency) the same from the agency queue, for any sub-account |
+| `GET /api/agency/review-report` | (agency) the report of every sub-account with a mode other than *Off* |
+| `GET/PUT /api/agency/review-setup` | (agency) the checklist; `{api_access_confirmed?, consent_screen_published?, notice_url?, paused_all?}` |
+
+**MCP:** `ghl_review_queue`, `ghl_approve_review_reply`, `ghl_skip_review_reply`, `ghl_review_report`, `ghl_review_management`, `ghl_pause_review_replies`.
+
+## No review gating
+
+Google forbids asking only happy customers for reviews. Review requests in NeatoOS therefore show **everyone the same public review link** right away. Below it, a customer can optionally send private feedback with stars – that is an extra, never a replacement, and it never hides the public link. Low private ratings (3★ and less) still e-mail the team. The review widget on your website shows reviews with 4★ and more whose authors agreed – that is a showcase, not a request.
 
 ## API and MCP
 

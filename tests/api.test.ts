@@ -287,13 +287,17 @@ describe('payments', () => {
 });
 
 describe('reputation', () => {
-  it('routes happy reviews to the public profile', async () => {
+  it('shows everyone the same public review link (no review gating)', async () => {
     await t.api.patch('/api/location', { settings: { reviews: { public_url: 'https://g.page/r/test', threshold: 4 } } });
     const c = (await t.api.post('/api/contacts', { email: 'rev@x.de' })).data;
     const req = (await t.api.post('/api/reviews/request', { contact_id: c.id })).data;
-    expect((await t.api.get(`/r/${req.token}`)).data).toContain('★'.length ? '☆' : '');
+    const page = (await t.api.get(`/r/${req.token}`)).data;
+    // The public link comes first, before any stars – for every customer.
+    expect(page.indexOf('href="https://g.page/r/test"')).toBeGreaterThan(-1);
+    expect(page.indexOf('href="https://g.page/r/test"')).toBeLessThan(page.indexOf('id="stars"'));
     const r = await t.api.post(`/api/public/reviews/${req.token}`, { rating: 5, comment: 'Super!', public: true });
-    expect(r.data.redirect).toBe('https://g.page/r/test');
+    expect(r.data.public_url).toBe('https://g.page/r/test');
+    expect(r.data.redirect).toBeUndefined();
     expect((await t.api.post(`/api/public/reviews/${req.token}`, { rating: 1 })).status).toBe(409);
     const widget = await t.api.get(`/r/widget/${t.api.location}`);
     expect(widget.data).toContain('Super!');

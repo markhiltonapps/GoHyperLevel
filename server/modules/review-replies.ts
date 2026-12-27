@@ -5,6 +5,7 @@ import { withDefaults as aiDefaults } from '../services/ai-context.js';
 import { MAX_REPLY, TONES, brandVoice, cleanReplySettings, finishReply, pickTone, replySystem, replyUser, withReplyDefaults, type ReplySettings } from '../services/review-replies.js';
 import { GOOGLE_REVIEW_TRIGGER } from './google-reviews.js';
 import type { Tool } from './mcp.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * "KI-Antwort vorschlagen" for Google reviews: the KI-Assistent (app.services.aiRun – counts on the monthly limit and is logged)
@@ -58,7 +59,13 @@ export const reviewRepliesModule: Module = {
     const { db, router } = app;
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
 
-    const settingsOf = (loc: string): ReplySettings => withReplyDefaults(db.get('SELECT * FROM review_reply_settings WHERE location_id = ?', loc));
+    const settingsOf = (loc: string): ReplySettings => withReplyDefaults(db.get('SELECT * FROM review_reply_settings WHERE location_id = ?', loc), contentLang(app, loc));
+    /** Openings of the sub-account's last replies – the AI is asked not to repeat them. */
+    const recentOpenings = (loc: string) =>
+      db
+        .all<{ reply_text: string }>(`SELECT reply_text FROM google_reviews WHERE location_id = ? AND reply_text != '' ORDER BY COALESCE(reply_at, updated_at) DESC LIMIT 5`, loc)
+        .map((r) => r.reply_text.split(/[.!?\n]/)[0].trim())
+        .filter(Boolean);
     const aiProblem = (loc: string): string | null => (app.services.aiReady?.(loc) as string | null | undefined) ?? (app.services.aiRun ? null : 'Der KI-Assistent ist nicht verfügbar.');
     const reviewOf = (loc: string, rid: string) => {
       const r = db.get('SELECT * FROM google_reviews WHERE id = ? AND location_id = ?', rid, loc);
@@ -88,11 +95,23 @@ export const reviewRepliesModule: Module = {
       const s = settingsOf(loc);
       const tone = pickTone(o.tone, s.tone);
       const l = app.location(loc)!;
+      const lang = contentLang(app, loc);
       const r = await app.services.aiRun({
         locationId: loc,
         purpose: PURPOSE,
-        system: replySystem({ locationName: l.name, tone, formality: s.formality, voice: voiceOf(loc), instructions: s.instructions, contact: { phone: l.phone, email: l.email }, platform: review.platform }),
-        user: replyUser({ author: review.author, rating: review.rating ?? 0, text: review.text, language: review.language, published_at: review.published_at }, o.instruction ?? ''),
+        system: replySystem({
+          locationName: l.name,
+          tone,
+          formality: s.formality,
+          voice: voiceOf(loc),
+          instructions: s.instructions,
+          contact: { phone: l.phone, email: l.email },
+          platform: review.platform,
+          lang,
+          healthcare: !!app.services.reviewManager?.settingsOf(loc).healthcare,
+          recent: recentOpenings(loc),
+        }),
+        user: replyUser({ author: review.author, rating: review.rating ?? 0, text: review.text, language: review.language, published_at: review.published_at }, o.instruction ?? '', lang),
         maxTokens: 700,
         timeoutMs: 60_000,
         userId: o.userId ?? null,
@@ -102,14 +121,13 @@ export const reviewRepliesModule: Module = {
       return { text, tone, model: String(r.model ?? '') };
     }
     // Other review sources (modules/review-sources.ts) share tone, brand voice, budget and the auto-draft switch.
-    app.services.reviewReplies = { suggest, autoDraft: (loc: string) => settingsOf(loc).auto_draft && !aiProblem(loc) };
-
     /** One suggestion for a Google review, stored as its draft. */
     async function draftFor(loc: string, review: any, o: { tone?: unknown; instruction?: string; source: 'ai' | 'auto'; userId?: string | null }) {
       const out = await suggest(loc, review, o);
       db.run('UPDATE google_reviews SET reply_draft = ?, reply_draft_at = ?, reply_draft_source = ?, updated_at = ? WHERE id = ? AND location_id = ?', out.text, now(), o.source, now(), review.id, loc);
       return out;
     }
+    app.services.reviewReplies = { suggest, draftFor, aiProblem, autoDraft: (loc: string) => settingsOf(loc).auto_draft && !aiProblem(loc) };
 
     // --- settings -----------------------------------------------------------------------------
     const settingsOut = (loc: string) => ({ ...settingsOf(loc), tones: Object.entries(TONES).map(([id, t]) => ({ id, label: t.label, hint: t.hint })), ai_problem: aiProblem(loc) });
@@ -153,6 +171,9 @@ export const reviewRepliesModule: Module = {
 
     // --- optional auto-draft for new reviews (a draft only – never posted) -----------------------------
     app.events.on(GOOGLE_REVIEW_TRIGGER, async (e) => {
+      // Business Profile reviews (they can be answered through Google) follow the sub-account's reply mode in
+      // modules/review-manager.ts; the switch here stays for reviews from the Places API.
+      if (app.services.reviewManager?.manages(e.locationId, String(e.data.reviewId ?? ''))) return;
       if (!settingsOf(e.locationId).auto_draft) return;
       const rid = String(e.data.reviewId ?? '');
       const review = rid ? db.get('SELECT * FROM google_reviews WHERE id = ? AND location_id = ?', rid, e.locationId) : undefined;

@@ -268,6 +268,8 @@ describe('posting the reply (Business Profile connected)', () => {
     const sug = await t.api.post(`/api/google-reviews/${id}/suggest-reply`, {});
     expect(sug.status).toBe(200);
     expect(fake.reqs.filter((r) => /\/reply$/.test(r.url))).toHaveLength(0);
+    // Agency staff post only with the owner's consent on record (modules/review-manager.ts).
+    await t.api.post('/api/google-reviews/consent', { agree: true, name: 'Olga Owner', email: 'owner@example.com', note: 'Vertrag vom 1. 12.' });
     const sent = 'Hallo Hanna, danke für die netten Worte – von Hand angepasst.';
     const posted = await t.api.post(`/api/google-reviews/${id}/reply`, { comment: sent });
     expect(posted.data).toMatchObject({ reply_text: sent, reply_draft: '', reply_draft_source: '' });

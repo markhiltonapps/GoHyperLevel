@@ -75,7 +75,7 @@ export const AGENCY_ESSENTIAL = ['projects', 'clients', 'saas', 'cloud', 'snapsh
 
 export const AGENCY_GROUPS: readonly TabGroup[] = [
   { id: 'overview', tabs: ['projects', 'contacts', 'deals', 'tasks', 'docs'] },
-  { id: 'clients', tabs: ['clients', 'saas', 'cloud', 'snapshots', 'umzug'] },
+  { id: 'clients', tabs: ['clients', 'saas', 'reviews', 'cloud', 'snapshots', 'umzug'] },
   { id: 'brand', tabs: ['domains', 'branding', 'login'] },
   { id: 'connect', tabs: ['integrations', 'partner-links', 'api', 'mcp-servers', 'ai-tools', 'ai-providers'] },
   { id: 'system', tabs: ['feedback', 'audit', 'system'] },
@@ -89,6 +89,7 @@ export const AGENCY_KEYWORDS: Readonly<Record<string, string>> = {
   docs: 'Dokumente Artefakte docs', // i18n-ignore (search keywords matched against typed text)
   clients: 'Kunden Sub-Account anlegen Branding clients', // i18n-ignore (search keywords matched against typed text)
   saas: 'SaaS Tarife Abo Preise Rebilling plans',
+  reviews: 'Bewertungen beantworten Google Antworten Freigabe Zustimmung review replies approve', // i18n-ignore (search keywords matched against typed text)
   cloud: 'Cloud Konsole', // i18n-ignore (search keywords matched against typed text)
   snapshots: 'Snapshots Vorlagen Startpaket templates', // i18n-ignore (search keywords matched against typed text)
   umzug: 'Umzug Migration GoHighLevel', // i18n-ignore (search keywords matched against typed text)

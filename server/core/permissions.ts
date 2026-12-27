@@ -239,6 +239,10 @@ const ROUTES: [prefix: string, perm: Permission, readableByAll?: boolean][] = [
   ['/api/google-reviews/reply-settings', 'settings', true],
   ['/api/google-reviews/settings', 'settings'],
   ['/api/google-reviews/business', 'settings'],
+  // Review management (docs/reputation.md#review-management): reply mode, consent and offboarding are settings; queue, report and log are review work.
+  ['/api/google-reviews/management', 'settings', true],
+  ['/api/google-reviews/consent', 'settings', true],
+  ['/api/google-reviews/offboard', 'settings'],
   ['/api/google-reviews', 'reviews'],
   // Sichtbarkeit (rank grid, website check): marketing work next to the reviews it builds on.
   ['/api/visibility', 'reviews'],

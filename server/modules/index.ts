@@ -65,6 +65,7 @@ import { mkGalleryModule } from './mk-gallery.js';
 import { mkAbandonedModule } from './mk-abandoned.js';
 import { qrModule } from './qr.js';
 import { reviewRepliesModule } from './review-replies.js';
+import { reviewManagerModule } from './review-manager.js';
 import { reviewSourcesModule } from './review-sources.js';
 import { gapsSitesModules } from './gaps-sites.js';
 import { socialCommentsModule } from './social-comments.js';
@@ -748,6 +749,8 @@ export const MODULES: Module[] = [
   qrModule,
   // KI-Antwort vorschlagen for Google reviews (tone, brand voice, drafts, optional auto-draft – never posts).
   reviewRepliesModule,
+  // Google review management for agencies: reply modes, owner consent, approval queue, careful auto-posting, offboarding, report.
+  reviewManagerModule,
   // Booking polish: several reminders by e-mail and SMS, follow-up and no-show messages (limits and date-specific hours are in calendars.ts).
   bookingExtrasModule,
   // Workflow error handling: error notices (bell, e-mail), "Bei Fehler: anderen Workflow starten", repeat a stopped run from the failed step.

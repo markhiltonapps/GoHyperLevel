@@ -104,7 +104,7 @@ export function storeGoogleReviews(app: App, locationId: string, list: ReviewInp
     const reply = r.reply_text !== undefined ? { reply_text: r.reply_text, reply_at: r.reply_at ?? null } : {};
     if (cur) {
       // Reviewers can edit their review – keep the latest version, but don't announce it again.
-      db.run('UPDATE google_reviews SET rating = ?, text = ?, relative_time = ?, link = ?, author_photo = ?, updated_at = ? WHERE id = ?', r.rating, r.text, r.relative_time, r.link, r.author_photo, now(), cur.id);
+      db.run('UPDATE google_reviews SET rating = ?, text = ?, relative_time = ?, link = ?, author_photo = ?, fetched_at = ?, updated_at = ? WHERE id = ?', r.rating, r.text, r.relative_time, r.link, r.author_photo, now(), now(), cur.id);
       if (r.reply_text !== undefined) db.run('UPDATE google_reviews SET reply_text = ?, reply_at = ? WHERE id = ?', r.reply_text, r.reply_at ?? null, cur.id);
       continue;
     }
@@ -125,13 +125,15 @@ export function storeGoogleReviews(app: App, locationId: string, list: ReviewInp
       contact_id: matchContact(app, locationId, r.author),
       notified: 0,
       first_seen_at: now(),
+      fetched_at: now(),
       updated_at: now(),
       ...reply,
     };
     db.insert('google_reviews', row);
     created++;
     // Reviews that existed before the place was connected are history, not news.
-    const old = meta.quiet_before && (!r.published_at || r.published_at < meta.quiet_before);
+    // A review older than 30 days is never news – also not one fetched again after the 30-day clean-up.
+    const old = (meta.quiet_before && (!r.published_at || r.published_at < meta.quiet_before)) || (!!r.published_at && Date.parse(r.published_at) < Date.now() - 30 * 864e5);
     if (!old && (!firstSync || (r.published_at && r.published_at >= connectedAt))) fresh.push(row);
   }
   const rating = meta.rating ?? place?.rating ?? null;
@@ -161,6 +163,7 @@ export function storeGoogleReviews(app: App, locationId: string, list: ReviewInp
     if (r.rating <= LOW_RATING) {
       db.run('UPDATE google_reviews SET notified = 1 WHERE id = ?', r.id);
       void notifyTeam(app, locationId, `Neue Google-Bewertung: ${r.rating}★ von ${r.author}`, `${r.author} hat ${r.rating} von 5 Sternen gegeben:\n\n${r.text || '(ohne Text)'}\n\nAuf Google antworten: ${r.link}\nAlle Bewertungen: ${app.baseUrl()}/app/reviews`);
+      app.services.reviewManager?.lowStar(locationId, r);
     }
     app.events.emit(locationId, GOOGLE_REVIEW_TRIGGER, { contactId: r.contact_id ?? undefined, reviewId: r.id, rating: r.rating, author: r.author, text: r.text, link: r.link, low: r.rating <= LOW_RATING, source: 'google' });
   }
@@ -265,6 +268,8 @@ export const googleReviewsModule: Module = {
     ['002-replies', `ALTER TABLE google_reviews ADD COLUMN reply_text TEXT NOT NULL DEFAULT ''; ALTER TABLE google_reviews ADD COLUMN reply_at TEXT;`],
     // A reply written but not yet posted (KI-Antwort vorschlagen, modules/review-replies.ts): source ai | auto | edited.
     ['003-reply-drafts', `ALTER TABLE google_reviews ADD COLUMN reply_draft TEXT NOT NULL DEFAULT ''; ALTER TABLE google_reviews ADD COLUMN reply_draft_at TEXT; ALTER TABLE google_reviews ADD COLUMN reply_draft_source TEXT NOT NULL DEFAULT '';`],
+    // When Google last handed us the review: Business Profile content is kept at most 30 days without a refresh (modules/review-manager.ts).
+    ['004-fetched', `ALTER TABLE google_reviews ADD COLUMN fetched_at TEXT;`],
   ],
   register(app) {
     const { db, router } = app;

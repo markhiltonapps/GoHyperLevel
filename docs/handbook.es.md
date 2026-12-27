@@ -495,8 +495,8 @@ Además de la guía completa, cada área tiene una guía breve (5–15 pasos). L
 
 ### Reputación
 
-- **Recopilar reseñas** (7 pasos, unos 4 min.) – Envía solicitudes de reseña: las de 4–5★ van a Google, las críticas quedan en privado – y un widget para el sitio web.
-- **Perfil de empresa de Google** (5 pasos, unos 4 min.) – Conecta el perfil: todas las reseñas, responde directamente y publica novedades en Google.
+- **Recopilar reseñas** (7 pasos, unos 4 min.) – Enviar solicitudes de reseña: todos reciben el mismo enlace de Google, la opinión privada es opcional, y un widget para la web.
+- **Perfil de empresa de Google** (6 pasos, unos 4 min.) – Conecta el perfil: todas las reseñas, responde directamente y publica novedades en Google.
 
 ### Servicio y soporte
 

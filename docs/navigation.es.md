@@ -82,7 +82,7 @@ clic en un grupo y luego en una de sus páginas, debajo:
 | Grupo | Páginas |
 |---|---|
 | **En todos los proyectos** | Proyectos, Contactos, Oportunidades, Tareas, Documentos: listas de todas las subcuentas |
-| **Clientes, planes y plantillas** | Subcuentas (clientes), Planes SaaS, Cloud (si está activo), Snapshots, Migración |
+| **Clientes, planes y plantillas** | Subcuentas (clientes), Planes SaaS, Responder reseñas (cola de aprobación y configuración de las respuestas en Google, ver [reputation](reputation.md#google-review-management)), Cloud (si está activo), Snapshots, Migración |
 | **Marca e inicio de sesión** | Dominios, White-label, Inicio de sesión |
 | **Integraciones, API e IA** | Integraciones, Enlaces de socios, API, Servidores MCP, Herramientas de IA, Proveedores de IA |
 | **Avisos, registro y sistema** | Errores y deseos, Registro (auditoría), Sistema |

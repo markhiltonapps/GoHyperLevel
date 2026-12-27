@@ -62,11 +62,19 @@ export const reputationModule: Module = {
       if (!r) return html(messagePage('Nicht gefunden', 'Dieser Link ist nicht gültig.'), 404);
       const loc = app.location(r.location_id)!;
       if (r.rating) return html(messagePage('Danke!', 'Deine Bewertung ist schon bei uns angekommen.'));
+      // Everyone gets the same public review link, whatever they think of the visit (Google bans selectively asking happy
+      // customers: support.google.com/contributionpolicy/answer/7400114). Private feedback is an extra, never a replacement.
+      const pub = /^https?:\/\//.test(loc.settings.reviews?.public_url ?? '') ? String(loc.settings.reviews.public_url) : '';
+      const publicBlock = pub
+        ? `<p><a class="btn" id="rv-public" href="${escapeHtml(pub)}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;border-radius:10px;text-decoration:none">Bewertung auf Google schreiben</a></p>
+        <p class="muted" style="margin-top:18px">Lieber erst uns direkt etwas sagen? Das geht hier – unabhängig davon, ob du auch öffentlich bewertest.</p>`
+        : '';
       const body = `<div class="wrap" style="max-width:560px"><div class="card" style="text-align:center">
-        <h1>Wie war es bei ${escapeHtml(loc.name)}?</h1><p class="muted" id="rv-hint">Tippe auf die Sterne.</p>${noscriptNotice('eine Bewertung abzugeben')}
+        <h1>Wie war es bei ${escapeHtml(loc.name)}?</h1>${pub ? '<p class="muted">Wir freuen uns über jede ehrliche Bewertung – positiv wie kritisch.</p>' : ''}${publicBlock}
+        <p class="muted" id="rv-hint">${pub ? 'Private Rückmeldung (optional): tippe auf die Sterne.' : 'Tippe auf die Sterne.'}</p>${noscriptNotice('eine Bewertung abzugeben')}
         <div id="stars" role="group" aria-labelledby="rv-hint" style="user-select:none">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="rv-star" data-n="${n}" aria-pressed="false" aria-label="${n} von 5 Sternen">☆</button>`).join('')}</div>
         <style>.rv-star{background:none;color:inherit;border:0;border-radius:8px;padding:0 2px;font-size:44px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}.rv-star:focus-visible{outline:2px solid var(--brand);outline-offset:2px}</style>
-        <form id="f" hidden style="text-align:left"><label for="rv-comment">Was können wir besser machen? (optional)</label><textarea id="rv-comment" name="comment"></textarea>
+        <form id="f" hidden style="text-align:left"><label for="rv-comment">Was möchtest du uns sagen? (optional)</label><textarea id="rv-comment" name="comment"></textarea>
         <label class="check"><input type="checkbox" name="public" value="1"> Meine Bewertung darf auf der Webseite gezeigt werden</label>
         <p><button type="submit">Absenden</button></p><p class="error" id="rv-err" role="alert"></p></form><div id="done" class="ok" hidden></div></div></div>
         <script>
@@ -76,8 +84,7 @@ export const reputationModule: Module = {
           const r = await fetch('/api/public/reviews/${escapeHtml(r.token)}', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rating, comment: fd.get('comment'), public: !!fd.get('public') }) }).catch(() => null);
           const j = r ? await r.json().catch(() => ({})) : {};
           if (!r || !r.ok) { err.textContent = j.error || 'Das hat nicht geklappt – bitte versuch es noch einmal.'; return; }
-          if (j.redirect) { location.href = j.redirect; return; }
-          e.target.hidden = true; document.getElementById('stars').hidden = true; const d = document.getElementById('done'); d.hidden = false; d.textContent = 'Vielen Dank für dein Feedback!'; };
+          e.target.hidden = true; document.getElementById('stars').hidden = true; document.getElementById('rv-hint').hidden = true; const d = document.getElementById('done'); d.hidden = false; d.textContent = 'Vielen Dank für dein Feedback!'; };
         </script>`;
       return html(publicPage({ title: `Bewertung – ${loc.name}`, body }));
     });
@@ -93,11 +100,11 @@ export const reputationModule: Module = {
       const settings = loc.settings.reviews ?? {};
       if (r.contact_id) logActivity(app, r.location_id, r.contact_id, 'review.received', `Bewertung: ${'★'.repeat(rating)}${comment ? ` – ${comment.slice(0, 80)}` : ''}`);
       const c = r.contact_id ? getContact(app, r.location_id, r.contact_id) : undefined;
-      if (rating < Number(settings.threshold ?? 4)) void notifyTeam(app, r.location_id, `Kritisches Feedback (${rating}★)`, `${contactName(c)}: ${comment || '(kein Kommentar)'}`);
+      if (rating <= 3) void notifyTeam(app, r.location_id, `Kritisches Feedback (${rating}★)`, `${contactName(c)}: ${comment || '(kein Kommentar)'}`);
       app.events.emit(r.location_id, 'review.received', { contactId: r.contact_id, rating, comment });
-      // Happy customers go on to the public profile (Google, Trustpilot…), the rest stays internal.
-      const redirect = rating >= Number(settings.threshold ?? 4) && /^https?:\/\//.test(settings.public_url ?? '') ? settings.public_url : undefined;
-      return { ok: true, redirect };
+      // The same public link for every rating (no review gating) – the page shows it to everyone from the start.
+      const public_url = /^https?:\/\//.test(settings.public_url ?? '') ? settings.public_url : undefined;
+      return { ok: true, public_url };
     });
     router.get('/r/widget/:loc', 'public', (ctx) => {
       const loc = app.location(ctx.params.loc);

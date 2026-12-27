@@ -881,4 +881,5 @@ export default {
   "nicht eingetragen": "not entered",
   "Schlüssel gültig – bitte noch die Absender-Domain eintragen": "Key works – please enter the sending domain too",
   "Schlüssel gültig (nur Senden) – die Domain bitte bei Resend als bestätigt prüfen": "Key works (sending only) – please check at Resend that the domain is verified",
+  'Bewertungen beantworten': 'Review replies',
 } satisfies Catalog;

@@ -177,6 +177,21 @@ export const oauthConnectModule: Module = {
       business: (locationId: string) => parseJson(db.get(`SELECT * FROM oauth_connections WHERE purpose = 'business' AND provider = 'google' AND location_id = ?`, locationId), ['settings', 'state']) as OAuthConnection | undefined,
       setSettings: (cid: string, settings: Record<string, any>) => db.run('UPDATE oauth_connections SET settings = ?, updated_at = ? WHERE id = ?', JSON.stringify(settings), now(), cid),
       setState: (cid: string, state: Record<string, any>) => db.run('UPDATE oauth_connections SET state = ? WHERE id = ?', JSON.stringify(state), cid),
+      /** The redirect addresses to enter in the provider's console (one per app origin). */
+      redirectUris: (p: Provider) => origins(app).map((o) => redirectUriFor(o, p)),
+      /** Revokes the connection's grant at the provider where possible and deletes the stored tokens (offboarding, modules/review-manager.ts). */
+      revokeAndDelete: async (cid: string): Promise<{ revoked: boolean }> => {
+        const c = get(cid);
+        if (!c) return { revoked: false };
+        const cfg = clientConfig(app, c.provider);
+        let revoked = false;
+        if (cfg) {
+          const tok = c.refresh_token ? openSecret(app, c.refresh_token) : c.access_token ? openSecret(app, c.access_token) : '';
+          revoked = await revokeToken(fetcher(), c.provider, cfg, tok).catch(() => false);
+        }
+        db.run('DELETE FROM oauth_connections WHERE id = ?', c.id);
+        return { revoked };
+      },
     };
 
     // --- agency: OAuth apps ---------------------------------------------------------

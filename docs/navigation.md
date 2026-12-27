@@ -77,7 +77,7 @@ one of its pages below it:
 | Group | Pages |
 |---|---|
 | **Across all projects** | Projects, Contacts, Deals, Tasks, Documents – lists over every sub-account |
-| **Clients, plans & templates** | Sub-accounts (clients), SaaS plans, Cloud (when on), Snapshots, Switch over |
+| **Clients, plans & templates** | Sub-accounts (clients), SaaS plans, Review replies (Google review approval queue and setup, see [reputation](reputation.md#google-review-management)), Cloud (when on), Snapshots, Switch over |
 | **Brand & sign-in** | Domains, White label, Sign-in |
 | **Integrations, API & AI** | Integrations, Partner links, API, MCP servers, AI tools, AI providers |
 | **Reports, log & system** | Bug reports & wishes, Log (audit), System |
