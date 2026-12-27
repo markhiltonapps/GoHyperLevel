@@ -97,13 +97,19 @@ describe('agency phone and e-mail accounts', () => {
     expect((await asClient(() => t.api.post(`/api/telephony/numbers/PN${'9'.repeat(32)}/connect`, {}))).status).toBe(400);
     const reg = (await asClient(() => t.api.get('/api/telephony/registry'))).data;
     expect(reg.offer).toMatchObject({ managed: true, price_cents: 0, included: 1, used: 0, pay: 'balance', blocked: '' });
+    // The agency account's addresses and bundles (its own, other clients') are never listed for a client.
+    const before = twilio.length;
+    const regu = (await asClient(() => t.api.get('/api/telephony/regulatory?country=US&type=local'))).data;
+    expect(regu).toMatchObject({ managed: true, addresses: [], bundles: [], ready: true });
+    expect(twilio.slice(before).some((x) => x.path.startsWith('/Addresses'))).toBe(false);
   });
 
   it('the included number is free; the next one costs the plan price every month from the balance', async () => {
-    const first = await asClient(() => t.api.post('/api/telephony/numbers/buy', { phone_number: '+15125550101', confirm: true, type: 'local' }));
+    const first = await asClient(() => t.api.post('/api/telephony/numbers/buy', { phone_number: '+15125550101', confirm: true, type: 'local', address_sid: `AD${'7'.repeat(32)}` }));
     expect(first.status, JSON.stringify(first.data)).toBe(200);
     expect(first.data).toMatchObject({ agency: true, monthly_cents: 0 });
     const buy = twilio.find((x) => x.path === '/IncomingPhoneNumbers.json' && x.method === 'POST')!;
+    expect(buy.body.get('AddressSid')).toBeNull();
     expect(buy.body.get('SmsUrl')).toBe(`http://localhost/hooks/twilio/sms-in/${client}`);
     // Texts now go out over the agency account.
     expect(t.app.location(client)!.settings.sms.provider).toBe('agency');

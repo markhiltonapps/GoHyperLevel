@@ -288,6 +288,8 @@ export const telephonyNumbersModule: Module = {
       const problems: string[] = [];
       let addresses: ReturnType<typeof mapAddresses> = [];
       let bundles: ReturnType<typeof mapBundles> = [];
+      // On the agency's account the addresses and bundles belong to the agency and its other clients: never listed here.
+      if (cfg.managed) return { country, type, rule, addresses, bundles, console: CONSOLE, ready: !rule?.address && !rule?.bundle, problems, managed: true };
       try {
         addresses = mapAddresses(await twilioRequest(app, cfg, 'GET', `/Addresses.json?${new URLSearchParams({ IsoCountry: country, PageSize: '50' })}`));
       } catch (e) {
@@ -319,8 +321,9 @@ export const telephonyNumbersModule: Module = {
         poolId = str(b.pool_id, 'Pool', { required: true, max: 40 });
         if (!db.get('SELECT 1 FROM dni_pools WHERE id = ? AND location_id = ?', poolId, ctx.locationId)) throw bad('Pool nicht gefunden');
       }
-      const addressSid = str(b.address_sid, 'Adresse', { max: 40 });
-      const bundleSid = str(b.bundle_sid, 'Bundle', { max: 40 });
+      // A client on the agency's account never attaches one of the agency's addresses or bundles.
+      const addressSid = cfg.managed ? '' : str(b.address_sid, 'Adresse', { max: 40 });
+      const bundleSid = cfg.managed ? '' : str(b.bundle_sid, 'Bundle', { max: 40 });
       if (addressSid && !ADDRESS_SID.test(addressSid)) throw bad('Adress-SID ungültig (beginnt mit AD)');
       if (bundleSid && !BUNDLE_SID.test(bundleSid)) throw bad('Bundle-SID ungültig (beginnt mit BU)');
       const existing = rowOf2(ctx.locationId, number);

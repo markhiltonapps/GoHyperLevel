@@ -179,7 +179,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
                     <span className="tl-num">{phoneText(n.phone_number)}</span> <span className="muted small">{[n.locality, n.region].filter(Boolean).join(', ')}</span>
                   </span>
                   <span className="cr-line">
-                    {n.capabilities.voice && <Badge tone="green">{t('Sprache')}</Badge>}
+                    {n.capabilities.voice && <Badge tone="green">{t('Anrufe')}</Badge>}
                     {n.capabilities.sms && <Badge>SMS</Badge>}
                     {n.beta && <Badge tone="yellow">{t('Beta')}</Badge>}
                     {monthly && <span className="small">{monthly} {price.pricing.currency}{t('/Monat')}</span>}
@@ -195,7 +195,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
       {pick && (
         <div style={{ marginTop: 8 }}>
           <h4 style={{ margin: '4px 0 8px' }}>
-            {phoneText(pick.phone_number)} einrichten
+            {t('{number} einrichten', { number: phoneText(pick.phone_number) })}
           </h4>
           {!regu ? (
             <Spinner />
@@ -211,7 +211,8 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
                   <Select value={f.bundle_sid} onChange={(v) => set({ bundle_sid: v })} placeholder={t('— keins —')} options={regu.bundles.map((b: any) => [b.sid, `${b.name || b.sid} – ${b.approved ? t('genehmigt') : b.status}`])} />
                 </Field>
               )}
-              {regu.rule && !regu.ready && (
+              {regu.managed && regu.rule && !regu.ready && <Callout tone="warn">{t('Nummern in diesem Land brauchen eine geprüfte Adresse oder Unterlagen. Bitte frag deine Agentur.')}</Callout>}
+              {!regu.managed && regu.rule && !regu.ready && (
                 <Callout tone="warn">
                   <p>{t('Dafür fehlt noch etwas in Twilio:')}</p>
                   <ul>

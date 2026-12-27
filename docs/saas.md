@@ -132,6 +132,7 @@ Paste keys only into NeatoOS – they are stored encrypted and never shown again
 **What your clients see:**
 
 - **Phone → Numbers → Buy number:** they search for a number and see *your* price, for example “This number costs $1.99 a month, charged to your card on file”. Numbers included in their plan say “included in your plan”. Nothing is bought until they tick the confirmation box.
+- **No address needed for US numbers:** the buy window shows no address list for them. Your Twilio account's addresses and documents (yours and other clients') are never shown to a client. Countries that require a verified address or documents (many in Europe) can't be bought this way yet – the window says to ask the agency.
 - **Phone → Settings:** a green *Through your agency* note – no Twilio login needed. A client who enters their own Twilio login uses that instead.
 - Texts go out from their own number; replies land in their **Conversations** inbox. Calls, the AI phone agent and call minutes work as with their own account.
 - Email goes out as `their-name@your-domain` with their business name, and **replies go to their own address** (their sender or reply-to address in Settings → Email & SMS).

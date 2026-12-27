@@ -1034,4 +1034,6 @@ export default {
   "Über deine Agentur": "A través de tu agencia",
   "Nummern, Anrufe und SMS laufen über deine Agentur – du brauchst keinen eigenen Twilio-Zugang. Nummern kaufst du unter Telefon → Nummern. Eigenes Twilio-Konto? Trag es unten ein, dann wird es stattdessen genutzt.": "Los números, las llamadas y los SMS funcionan a través de tu agencia; no necesitas acceso propio a Twilio. Compra números en Teléfono → Números. ¿Tienes tu propia cuenta de Twilio? Indícala abajo y se usará en su lugar.",
   "Noch keine Nummer. Kaufe oben mit „Nummer kaufen“ eine – ohne eigenen Twilio-Zugang.": "Aún no hay ningún número. Compra uno arriba con «Comprar número», sin necesidad de acceso propio a Twilio.",
+  "{number} einrichten": "Configurar {number}",
+  "Nummern in diesem Land brauchen eine geprüfte Adresse oder Unterlagen. Bitte frag deine Agentur.": "Los números de este país necesitan una dirección verificada o documentos. Pregunta a tu agencia.",
 } satisfies Catalog;
