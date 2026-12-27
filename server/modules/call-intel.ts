@@ -16,16 +16,18 @@ import {
   parseAnalysis,
   questionCount,
   sentimentOf,
+  speechTurns,
   splitChannels,
   talkStats,
   wavChunks,
+  wavSlice,
   wordCount,
   type ActionItem,
   type Analysis,
 } from '../services/call-intel.js';
 import { sniff } from '../services/genmedia/media.js';
 import { contactName, getContact, logActivity } from '../services/contacts.js';
-import { MAX_STT_BYTES, asHttp, transcribe } from '../services/voice-engine.js';
+import { MAX_STT_BYTES, asHttp, hasVoiceConnection, transcribe } from '../services/voice-engine.js';
 import { registerTriggers, type TriggerMeta } from '../services/wfx-kit.js';
 import { PURPOSES } from './ai-assistant.js';
 import type { Tool } from './mcp.js';
@@ -64,11 +66,13 @@ export interface IntelSettings {
   timeline: boolean;
   /** Twilio's first channel is the other side's, the second ours – flip it when your recordings are the other way round. */
   channel_swap: boolean;
+  /** Someone chose auto_calls; until then an English sub-account analyses every recorded call (telephony.ts recording_set). */
+  auto_set?: boolean;
 }
 
 export const DEFAULT_INTEL: IntelSettings = {
   auto_calls: false,
-  min_seconds: 30,
+  min_seconds: 10,
   auto_tasks: false,
   ai: true,
   language: 'de',
@@ -80,6 +84,14 @@ export const DEFAULT_INTEL: IntelSettings = {
   timeline: true,
   channel_swap: false,
 };
+
+/** One line of a transcript: who (agent/customer) and what; times (ms from the start) when the call was split into turns. */
+export interface Utterance {
+  speaker: string;
+  text: string;
+  start_ms?: number;
+  end_ms?: number;
+}
 
 interface IntelRow {
   id: string;
@@ -99,7 +111,7 @@ interface IntelRow {
   duration_s: number;
   separated: number;
   transcript: string;
-  utterances: { speaker: string; text: string }[];
+  utterances: Utterance[];
   summary: string;
   next_step: string;
   action_items: ActionItem[];
@@ -201,10 +213,21 @@ export const callIntelModule: Module = {
 
     // --- settings -------------------------------------------------------------------------------------------------------
     // the call language follows the sub-account's content language (English install → English) until it is chosen
-    const settingsOf = (locationId: string): IntelSettings => ({ ...DEFAULT_INTEL, language: contentLang(app, locationId), ...(parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data ?? {}) });
+    const settingsOf = (locationId: string): IntelSettings => {
+      const lang = contentLang(app, locationId);
+      const stored: Partial<IntelSettings> = parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data ?? {};
+      const s: IntelSettings = { ...DEFAULT_INTEL, language: lang, ...stored };
+      // "Transcribe and summarize my calls" is on by default on an English sub-account (telephony.ts records with the notice).
+      if (!stored.auto_set && lang === 'en') {
+        s.auto_calls = true;
+        s.timeline = true;
+      }
+      return s;
+    };
     const cleanSettings = (b: any, cur: IntelSettings, locationId: string): IntelSettings => {
       const s: IntelSettings = { ...cur };
       for (const k of ['auto_calls', 'auto_tasks', 'ai', 'timeline', 'channel_swap'] as const) if (b[k] !== undefined) s[k] = !!b[k];
+      if (b.auto_calls !== undefined) s.auto_set = true;
       if (b.min_seconds !== undefined) s.min_seconds = Math.min(Math.max(Math.round(num(b.min_seconds, 30)), 5), 3600);
       if (b.retention_days !== undefined) s.retention_days = Math.min(Math.max(Math.round(num(b.retention_days, 0)), 0), 3650);
       if (b.language !== undefined) {
@@ -229,7 +252,7 @@ export const callIntelModule: Module = {
     router.get('/api/call-intel/settings', 'location', (ctx) => {
       const s = settingsOf(ctx.locationId);
       const stt = app.services.aiConnections?.list?.(ctx.locationId, 'stt');
-      return { settings: s, ai_problem: aiProblem(ctx.locationId), stt_ready: Array.isArray(stt) ? stt.length > 0 : false, stt_connections: Array.isArray(stt) ? stt.map((c: any) => ({ id: c.id, label: c.label, provider: c.provider })) : [], scorecards: db.all('SELECT id, name FROM call_scorecards WHERE location_id = ? ORDER BY name', ctx.locationId), fillers: FILLERS };
+      return { settings: s, ai_problem: aiProblem(ctx.locationId), stt_ready: (Array.isArray(stt) && stt.length > 0) || hasVoiceConnection(app, ctx.locationId, 'stt'), stt_connections: Array.isArray(stt) ? stt.map((c: any) => ({ id: c.id, label: c.label, provider: c.provider })) : [], scorecards: db.all('SELECT id, name FROM call_scorecards WHERE location_id = ? ORDER BY name', ctx.locationId), fillers: FILLERS };
     });
     router.put('/api/call-intel/settings', 'location', (ctx) => {
       const next = cleanSettings(ctx.body ?? {}, settingsOf(ctx.locationId), ctx.locationId);
@@ -322,7 +345,7 @@ export const callIntelModule: Module = {
 
     interface Heard {
       text: string;
-      utterances: { speaker: string; text: string }[];
+      utterances: Utterance[];
       separated: boolean;
       talk: ReturnType<typeof talkStats> | null;
       roles: ['agent' | 'customer', 'agent' | 'customer'] | null;
@@ -330,14 +353,57 @@ export const callIntelModule: Module = {
       seconds: number;
     }
 
-    /** Audio → text. Stereo WAV: each side on its own (speakers exact, talk time from the audio); anything else: one transcript. */
+    /** Who is who in a transcript line: the employee's and the contact's names, else plain words in the call's language. */
+    const speakerNames = (r: IntelRow, language: string): Record<string, string> => {
+      const en = !language.startsWith('de') && !language.startsWith('es');
+      const es = language.startsWith('es');
+      const user = r.user_id ? db.get<{ name: string }>('SELECT name FROM users WHERE id = ?', r.user_id)?.name : '';
+      const c = r.contact_id ? getContact(app, r.location_id, r.contact_id) : null;
+      const cname = c ? contactName(c) : '';
+      return {
+        agent: user || (en ? 'Team' : es ? 'Equipo' : 'Mitarbeiter'),
+        customer: cname && !/^\+?\d[\d\s]*$/.test(cname) ? cname : en ? 'Caller' : es ? 'Cliente' : 'Kunde',
+      };
+    };
+    /** The role words in the text the analysis reads (the prompt explains them); people see names (speakerNames) instead. */
+    const roleLabel = (sp: string) => (sp === 'customer' ? 'Kunde' : 'Mitarbeiter');
+    /** Turns transcribed one by one at most this many (more: one transcript per side, as before – keeps cost and time down). */
+    const MAX_TURNS = 120;
+
+    /**
+     * Audio → text. Stereo WAV: the two sides are told apart exactly – turn by turn in time order when the call has a sensible
+     * number of turns (a conversation with times), else each side as one block; anything else: one transcript.
+     */
     async function hear(locationId: string, r: IntelRow, audio: Buffer, direction: string, s: IntelSettings): Promise<Heard> {
       const common = { locationId, language: r.language || s.language, vocabulary: s.glossary || undefined, connectionId: s.stt_connection_id || null };
       const wav = sniff(audio, 'audio/') === 'audio/wav' ? splitChannels(audio) : null;
       if (wav && wav.pcm.length === 2) {
         const roles = channelRoles(direction, s.channel_swap);
-        const texts: string[] = [];
+        const talk = talkStats(wav.pcm, wav.rate);
+        const turns = speechTurns(wav.pcm, wav.rate);
         let provider = '';
+        if (turns.length && turns.length <= MAX_TURNS) {
+          const texts: string[] = new Array(turns.length).fill('');
+          // A few turns at a time: a five-minute call has dozens of them.
+          let next = 0;
+          let failed = false;
+          const worker = async () => {
+            while (next < turns.length && !failed) {
+              const i = next++;
+              const t = turns[i];
+              const res = await transcribe(app, { ...common, audio: wavSlice(wav.pcm[t.channel], wav.rate, t.start_ms, t.end_ms), hint: 'audio/wav' }).catch((e) => {
+                failed = true; // the other workers stop instead of spending more requests
+                throw e;
+              });
+              provider = res.provider;
+              texts[i] = res.text.trim();
+            }
+          };
+          await Promise.all([worker(), worker(), worker(), worker()]);
+          const utterances: Utterance[] = turns.map((t, i) => ({ speaker: roles[t.channel] as string, text: texts[i], start_ms: t.start_ms, end_ms: t.end_ms })).filter((u) => u.text);
+          return { text: utterances.map((u) => `${roleLabel(u.speaker)}: ${u.text}`).join('\n'), utterances, separated: true, talk, roles, provider, seconds: Math.round(talk.total_ms / 1000) };
+        }
+        const texts: string[] = [];
         for (const pcm of wav.pcm) {
           const parts: string[] = [];
           for (const chunk of wavChunks(pcm, wav.rate)) {
@@ -347,11 +413,9 @@ export const callIntelModule: Module = {
           }
           texts.push(parts.join(' ').trim());
         }
-        const utterances: { speaker: string; text: string }[] = roles.map((role, i) => ({ speaker: role as string, text: texts[i] })).filter((u) => u.text);
-        const label = (sp: string) => (sp === 'customer' ? 'Kunde' : 'Mitarbeiter');
-        const talk = talkStats(wav.pcm, wav.rate);
+        const utterances: Utterance[] = roles.map((role, i) => ({ speaker: role as string, text: texts[i] })).filter((u) => u.text);
         const ordered = ['customer', 'agent'].flatMap((sp) => utterances.filter((u) => u.speaker === sp));
-        return { text: ordered.map((u) => `${label(u.speaker)}: ${u.text}`).join('\n'), utterances, separated: true, talk, roles, provider, seconds: Math.round(talk.total_ms / 1000) };
+        return { text: ordered.map((u) => `${roleLabel(u.speaker)}: ${u.text}`).join('\n'), utterances, separated: true, talk, roles, provider, seconds: Math.round(talk.total_ms / 1000) };
       }
       if (audio.length > MAX_STT_BYTES) throw new HttpError(413, `Die Aufnahme ist größer als ${Math.round(MAX_STT_BYTES / 1024 / 1024)} MB – bitte in kleinere Teile aufteilen oder als WAV hochladen`);
       const t = await transcribe(app, { ...common, audio, hint: sniff(audio, 'audio/') });
@@ -399,7 +463,7 @@ export const callIntelModule: Module = {
     }
 
     /** Summary, action items, topics and sentiment from the AI assistant; on failure the counted metrics and the word-list sentiment stay. */
-    async function analyse(r: IntelRow, s: IntelSettings, transcript: string, separated: boolean): Promise<{ analysis: Analysis | null; error: string }> {
+    async function analyse(r: IntelRow, s: IntelSettings, transcript: string, separated: boolean, ordered = false): Promise<{ analysis: Analysis | null; error: string }> {
       if (!s.ai) return { analysis: null, error: '' };
       const problem = aiProblem(r.location_id);
       if (problem || !app.services.aiRun) return { analysis: null, error: problem || 'KI-Assistent fehlt' };
@@ -409,7 +473,7 @@ export const callIntelModule: Module = {
         const res = await app.services.aiRun({
           locationId: r.location_id,
           purpose: 'call_intel',
-          user: analysisPrompt({ transcript, separated, today: new Intl.DateTimeFormat(fmtLocale(), { timeZone: loc.timezone, weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()) + ` (${ymdInTz(new Date(), loc.timezone)})`, contact: contactBlock(contact), kind: r.source === 'call' ? 'call' : 'meeting', language: r.language || s.language }),
+          user: analysisPrompt({ transcript, separated, ordered, today: new Intl.DateTimeFormat(fmtLocale(), { timeZone: loc.timezone, weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()) + ` (${ymdInTz(new Date(), loc.timezone)})`, contact: contactBlock(contact), kind: r.source === 'call' ? 'call' : 'meeting', language: r.language || s.language }),
           schema: ANALYSIS_SCHEMA,
           maxTokens: 3000,
           contactId: r.contact_id,
@@ -502,7 +566,7 @@ export const callIntelModule: Module = {
         setRow(r.id, { status: 'analyzing' });
         const language = r.language || s.language;
         const metrics = measure(text, utterances, heard, s, language);
-        const { analysis, error } = await analyse(r, s, text, separated);
+        const { analysis, error } = await analyse(r, s, text, separated, utterances.some((u) => u.start_ms !== undefined));
         const customerText = utterances.filter((u) => u.speaker === 'customer').map((u) => u.text).join(' ');
         const local = sentimentOf(separated && customerText ? customerText : text);
         setRow(r.id, {
@@ -618,9 +682,22 @@ export const callIntelModule: Module = {
     /** For the picker next to a conversation: the active scorecards (everybody who may open the analyses may pre-score). */
     router.get('/api/call-intel/scorecards', 'location', (ctx) => db.all('SELECT id, name, description FROM call_scorecards WHERE location_id = ? AND active = 1 ORDER BY name', ctx.locationId));
 
+    /**
+     * The analysis of a call (`?full=1`: with the transcript) plus what the contact's call card needs: the call itself, whether
+     * a recording can be played, who is who in the transcript, and whether a new one would be transcribed by itself.
+     */
     router.get('/api/call-intel/by-call/:callId', 'location', (ctx) => {
       const r = parseJson(db.get<any>('SELECT * FROM call_intel WHERE call_id = ? AND location_id = ?', ctx.params.callId, ctx.locationId), JSON_COLS) as IntelRow | undefined;
-      return r ? out(r) : { id: null };
+      const call = db.get<any>('SELECT id, direction, duration, recording_sid, recording_duration, user_id, started_at FROM calls WHERE id = ? AND location_id = ?', ctx.params.callId, ctx.locationId);
+      const s = settingsOf(ctx.locationId);
+      const extra = {
+        call: call ? { id: call.id, direction: call.direction, duration: call.duration ?? 0, recording: !!call.recording_sid, started_at: call.started_at } : null,
+        auto: s.auto_calls,
+        min_seconds: s.min_seconds,
+        speakers: r ? speakerNames(r, r.language || s.language) : null,
+        agent_is_me: !!ctx.user && !!(r?.user_id ?? call?.user_id) && (r?.user_id ?? call?.user_id) === ctx.user.id,
+      };
+      return r ? { ...out(r, ctx.query.get('full') === '1'), ...extra } : { id: null, ...extra };
     });
 
     // Raw audio for the upload (up to the size the speech provider takes).

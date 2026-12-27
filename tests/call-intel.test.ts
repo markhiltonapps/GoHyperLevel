@@ -18,6 +18,7 @@ import {
   questionCount,
   scoreTotal,
   sentimentOf,
+  speechTurns,
   splitChannels,
   talkStats,
   wavChunks,
@@ -155,6 +156,21 @@ describe('who spoke when (pure)', () => {
     // Interruptions: both speak for a second.
     const talkOver = talkStats(splitChannels(stereo([[[0.2, 2.2]], [[1.2, 3.2]]]))!.pcm, RATE);
     expect(Math.abs(talkOver.overlap_ms - 1000)).toBeLessThanOrEqual(120);
+  });
+
+  it('cuts a two-sided call into turns in the order they were spoken', () => {
+    const ch = splitChannels(CALL_WAV)!;
+    const turns = speechTurns(ch.pcm, ch.rate);
+    // caller 0.2–2.2, agent 2.3–3.5, caller 3.6–4.1, agent 4.2–6.2: the agent's pause was filled by the caller, so it is two turns
+    expect(turns.map((x) => x.channel)).toEqual([0, 1, 0, 1]);
+    // start times with a quarter second of padding (not before 0)
+    turns.forEach((x, i) => expect(Math.abs(x.start_ms - Math.max(0, [200, 2300, 3600, 4200][i] - 250))).toBeLessThanOrEqual(60));
+    // A pause of the same side stays one turn; a cough under the other speaker (< 0.4 s) is dropped.
+    const one = splitChannels(stereo([[[0.2, 1.5], [2, 3]], [[1.6, 1.8]]]))!;
+    expect(speechTurns(one.pcm, one.rate).map((x) => x.channel)).toEqual([0]);
+    // A long monologue is cut so the speech provider gets short pieces.
+    const long = splitChannels(stereo([[[0, 10]], []]))!;
+    expect(speechTurns(long.pcm, long.rate, { maxMs: 4000 })).toHaveLength(3);
   });
 
   it('cuts a long channel into files the speech provider takes', () => {
@@ -296,7 +312,8 @@ describe('analysing conversations', () => {
   });
 
   it('transcribes both sides of a two-channel recording, measures them and analyses the conversation', async () => {
-    stt.push('Guten Tag, ich möchte ein Angebot für zwanzig Lizenzen. Das ist leider zu teuer, ein echtes Problem.', 'Gerne, wir schicken das Angebot bis Freitag. Äh, sozusagen sofort. Haben Sie noch Fragen? Ähm, ja?');
+    // Four turns in time order: caller, agent, caller, agent – each transcribed on its own.
+    stt.push('Guten Tag, ich möchte ein Angebot für zwanzig Lizenzen.', 'Gerne, wir schicken das Angebot bis Freitag.', 'Das ist leider zu teuer, ein echtes Problem.', 'Äh, sozusagen sofort. Haben Sie noch Fragen? Ähm, ja?');
     expect((await settings({ auto_calls: true, glossary: 'NeatoOS, Lizenzen', fillers: ['sofort'] })).status).toBe(200);
     // The call (inbound) comes from the contact's number so the summary lands on their timeline.
     const call = await recordedCall(52, '+491709000001');
@@ -305,11 +322,18 @@ describe('analysing conversations', () => {
     expect(r).toMatchObject({ status: 'done', source: 'call', separated: 1, contact_id: contactId, title: 'Angebot für 20 Lizenzen' });
     // Stereo: the recording came as WAV with two channels.
     expect(twilioRequests.some((u) => u.endsWith(`/Recordings/${recSid(52)}.wav?RequestedChannels=2`))).toBe(true);
-    expect(sttCalls).toBe(2);
+    expect(sttCalls).toBe(4);
     const detail = (await t.api.get(`/api/call-intel/${r.id}`)).data;
-    // Inbound: the first channel is the caller.
-    expect(detail.utterances.map((u: any) => u.speaker)).toEqual(['customer', 'agent']);
-    expect(detail.transcript).toBe(`Kunde: Guten Tag, ich möchte ein Angebot für zwanzig Lizenzen. Das ist leider zu teuer, ein echtes Problem.\nMitarbeiter: Gerne, wir schicken das Angebot bis Freitag. Äh, sozusagen sofort. Haben Sie noch Fragen? Ähm, ja?`);
+    // Inbound: the first channel is the caller; the turns come in the order they were spoken, with their start times.
+    expect(detail.utterances.map((u: any) => u.speaker)).toEqual(['customer', 'agent', 'customer', 'agent']);
+    expect(detail.utterances.map((u: any) => Math.round(u.start_ms / 100) / 10)).toEqual([0, 2.1, 3.4, 4]);
+    expect(detail.transcript).toBe(
+      'Kunde: Guten Tag, ich möchte ein Angebot für zwanzig Lizenzen.\nMitarbeiter: Gerne, wir schicken das Angebot bis Freitag.\nKunde: Das ist leider zu teuer, ein echtes Problem.\nMitarbeiter: Äh, sozusagen sofort. Haben Sie noch Fragen? Ähm, ja?',
+    );
+    // The contact's call card: names instead of roles, the call and its recording.
+    const card = (await t.api.get(`/api/call-intel/by-call/${call.id}?full=1`)).data;
+    expect(card.speakers.customer).toMatch(/^Karla/);
+    expect(card).toMatchObject({ call: { id: call.id, direction: 'in', recording: true }, auto: true, utterances: detail.utterances });
     expect(detail.metrics.talk.agent_pct).toBeGreaterThanOrEqual(54);
     expect(detail.metrics.talk.agent_pct).toBeLessThanOrEqual(58);
     expect(detail.metrics.talk.agent_pct + detail.metrics.talk.customer_pct).toBe(100);
@@ -368,7 +392,7 @@ describe('analysing conversations', () => {
     const short = await recordedCall(53, '+4917090002');
     expect(intelOf(short.id)).toBeUndefined(); // 61 s < 120 s
     await settings({ min_seconds: 30 });
-    stt.push('Kunde sagt etwas.', 'Mitarbeiter sagt etwas.');
+    stt.push('Kunde sagt etwas.', 'Mitarbeiter sagt etwas.', '', '');
     const call = await recordedCall(54, '+4917090003');
     const r = intelOf(call.id)!;
     const items = JSON.parse(r.action_items);
@@ -380,7 +404,7 @@ describe('analysing conversations', () => {
 
   it('keeps the metrics and the word-list sentiment when the AI is down, and can be repeated', async () => {
     claudeMode = 'down';
-    stt.push('Das war super, vielen Dank, ich bin zufrieden und begeistert. Angebot Angebot Preis Preis.', 'Gerne.');
+    stt.push('Das war super, vielen Dank, ich bin zufrieden und begeistert. Angebot Angebot Preis Preis.', 'Gerne.', '', '');
     const call = await recordedCall(55, '+4917090004');
     const r = intelOf(call.id)!;
     expect(r.status).toBe('done');
@@ -394,7 +418,7 @@ describe('analysing conversations', () => {
     await idle();
     expect(intelOf(call.id)!.ai_error).toContain('Ungültige KI-Antwort');
     claudeMode = 'ok';
-    stt.push('Das war super.', 'Gerne.');
+    stt.push('Das war super.', 'Gerne.', '', '');
     await t.api.post(`/api/call-intel/${r.id}/retry`);
     await idle();
     expect(intelOf(call.id)).toMatchObject({ status: 'done', ai_error: '', summary: ANALYSIS.summary });
@@ -408,7 +432,7 @@ describe('analysing conversations', () => {
     expect(r.error.length).toBeGreaterThan(5);
     expect((await t.api.get('/api/call-intel/stats?days=7')).data.failed).toBe(1);
     sttFail = false;
-    stt.push('Kunde.', 'Mitarbeiter.');
+    stt.push('Kunde.', 'Mitarbeiter.', '', '');
     expect((await t.api.post(`/api/call-intel/${r.id}/retry`)).status).toBe(200);
     await idle();
     expect(intelOf(call.id)!.status).toBe('done');
@@ -418,7 +442,7 @@ describe('analysing conversations', () => {
     await settings({ auto_calls: false });
     const call = await recordedCall(57, '+4917090006');
     expect(intelOf(call.id)).toBeUndefined();
-    stt.push('Kunde.', 'Mitarbeiter.');
+    stt.push('Kunde.', 'Mitarbeiter.', '', '');
     const r = await t.api.post(`/api/call-intel/calls/${call.id}/analyze`);
     expect(r.status).toBe(200);
     await idle();
@@ -563,7 +587,7 @@ describe('analysing conversations', () => {
 
     it('scores automatically with the default scorecard, and reports averages per criterion and per person', async () => {
       await settings({ default_scorecard_id: cardId, auto_calls: true });
-      stt.push('Kunde.', 'Mitarbeiter.');
+      stt.push('Kunde.', 'Mitarbeiter.', '', '');
       const call = await recordedCall(59, '+4917090008');
       const r = intelOf(call.id)!;
       // The pre-score runs after the analysis, in the background.
@@ -583,5 +607,24 @@ describe('analysing conversations', () => {
       expect((await t.api.get('/api/call-intel/settings')).data.settings.default_scorecard_id).toBe('');
       void adminId;
     });
+  });
+
+  it('transcribes and summarizes by default on an English sub-account, until someone switches it off', async () => {
+    await t.api.patch('/api/location', { settings: { content_language: 'en' } });
+    try {
+      // nothing chosen yet: on (recording with the notice, analysis, summary on the timeline)
+      t.app.db.run("UPDATE telephony_settings SET data = json_remove(data, '$.recording_set') WHERE location_id = ?", loc);
+      const tel = (await t.api.get('/api/telephony/settings')).data;
+      expect(tel).toMatchObject({ record_outbound: true, record_inbound: true, record_announce: true });
+      t.app.db.run('DELETE FROM call_intel_settings WHERE location_id = ?', loc);
+      expect((await t.api.get('/api/call-intel/settings')).data.settings).toMatchObject({ auto_calls: true, timeline: true, language: 'en' });
+      // switched off on purpose: stays off
+      expect((await t.api.put('/api/telephony/settings', { record_outbound: false, record_inbound: false })).status).toBe(200);
+      expect((await t.api.get('/api/telephony/settings')).data).toMatchObject({ record_outbound: false, record_inbound: false });
+      expect((await t.api.put('/api/call-intel/settings', { auto_calls: false })).status).toBe(200);
+      expect((await t.api.get('/api/call-intel/settings')).data.settings.auto_calls).toBe(false);
+    } finally {
+      await t.api.patch('/api/location', { settings: { content_language: 'de' } });
+    }
   });
 });

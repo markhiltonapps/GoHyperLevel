@@ -97,6 +97,8 @@ describe('app help ranking', () => {
     ['call a customer from the contact', 'telephony', 'Call log on the contact'],
     ['call from my computer like a teams call', 'telephony', 'Call from your computer (like a web or video call)'],
     ['make phone calls from my pc with a headset', 'telephony', 'Call from your computer (like a web or video call)'],
+    ['where do i see the transcript of my call', 'telephony', 'Phone call transcripts and summaries (who said what)'],
+    ['who said what on the phone call summary', 'telephony', 'Phone call transcripts and summaries (who said what)'],
   ])('"%s" finds %s', (q, doc, heading) => {
     const hit = top(q);
     expect(hit.doc).toBe(doc);

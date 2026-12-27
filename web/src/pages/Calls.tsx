@@ -502,9 +502,9 @@ export function TelephonySettings() {
                 setSummaries(v);
                 set(v ? { record_outbound: true, record_inbound: true, record_announce: true } : { record_outbound: false, record_inbound: false });
               }}
-              label={tx('Jeden Anruf mit KI-Zusammenfassung beim Kontakt festhalten')}
+              label={<b>{tx('Anrufe transkribieren und zusammenfassen')}</b>}
             />
-            <p className="muted small">{tx('Anrufe aus der App und angenommene Anrufe werden aufgezeichnet (mit Ansage), danach transkribiert und zusammengefasst; Zusammenfassung, nächster Schritt und Aufgaben landen in der Chronik des Kontakts. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat, und deine Notizen.')}</p>
+            <p className="muted small">{tx('Vor dem Gespräch kommt ein kurzer Hinweis („Dieses Gespräch wird aufgezeichnet“). Etwa eine Minute nach dem Auflegen stehen Mitschrift (wer was gesagt hat), Zusammenfassung, nächster Schritt und Aufgaben beim Kontakt unter Aktivität – einfach auf den Anruf klicken. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat.')}</p>
             {!intel.data.stt_ready && <p className="small"><b>{tx('Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), eine Verbindung mit „Transkription“ (z. B. Google Gemini).')}</b></p>}
           </Callout>
         )}

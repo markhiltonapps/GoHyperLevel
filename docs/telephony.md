@@ -98,9 +98,27 @@ Every call you make from inside the app is logged on the customer's record (thei
    **Call is greyed out?** The line next to it says what is missing: *Add a phone number (Edit) to call* means the contact has no number yet; *Set up calls: …* means calls have nowhere to ring yet. Click it to go to **Settings → Telephony** and click **Set up calling from this computer** (or enter your mobile under **Forward to (your mobile)**). (With no phone number bought at all, there is no Call button.)
 3. While you talk, type notes into the call window if you like: they are saved with the call and on the contact.
 
-**What lands on the contact's timeline:** who called, when, incoming or outgoing and how long (for example *Outgoing call (04:05)*), missed calls and voicemails, your call notes, hand-overs – and, with the switch below, the **call summary** with the next step.
+**What lands on the contact's timeline:** who called, when, incoming or outgoing and how long (for example *Outgoing call (04:05)*), missed calls and voicemails, your call notes, hand-overs – and, for recorded calls, the **transcript and summary** (see below).
 
-**Turn on AI summaries (one switch):** *Settings → Telephony → Recording* → **Log every call with an AI summary on the contact**, then *Save*. That records calls from the app and answered incoming calls (callers hear a short recording notice first), transcribes them with your speech-to-text connection and writes *Call summary: … Next step: …* on the contact. Action items can become tasks in *Calls → Conversations*. Needs once: a speech-to-text provider under *Settings → AI providers (BYOK)* (Google Gemini is the cheapest). Without recording, the timeline still shows the call itself and your notes, but no summary – the AI can only summarize what was recorded. Recording laws differ by state and country: in "all-party consent" places everyone must agree, which the notice covers for most uses – check yours.
+### Phone call transcripts and summaries (who said what)
+
+**See who said what after a call (transcript, call summary, call notes, call recording):**
+
+1. Open **Contacts** and the customer (on a phone: **Contacts** in the bottom bar).
+2. Under **Activity**, click the call (*Outgoing call (4:12)*). It opens right there:
+   - the **recording** to play back,
+   - the **summary** and the **next step**,
+   - **to-dos** from the conversation – tick them off or click **Add as task** to put one into *Tasks*,
+   - the **transcript – who said what**: the conversation turn by turn with times, *You · 0:02* on the right, the customer *· 0:06* on the left.
+3. A green **Summary ready** label on the call means it is done. Right after you hang up it shows **Transcribing …** – the transcript usually takes about a minute; the call card refreshes by itself. When you hang up in the browser phone, a short message says the same.
+
+**Turn it on or off (one switch):** *Settings → Telephony → Recording* → **Transcribe and summarize my calls**, then *Save*. On an English (US) sub-account it is **on by default**: calls from the app and answered incoming calls are recorded after a short notice (*"This call is recorded for quality purposes…"*), then transcribed and summarized. Nothing else to set up – speech recognition uses the AI connection of the sub-account or the agency (Google Gemini is the cheapest); only if there is none at all, the switch says so and points to *Settings → AI providers (BYOK)*. Switch it off and calls are no longer recorded; the timeline then only shows who called, when and for how long.
+
+**A call without a transcript?** Open it: *This call was not recorded, so there is no transcript* means recording was off at the time (calls made before switching it on stay without one). *Recorded but not transcribed yet* has a **Transcribe now** button. If it says *That did not work*, click **Try again** (for example after adding a speech provider).
+
+**Recording notice and the law:** some US states (for example California) and many countries require everyone on the call to know it is recorded. Keep the notice on; that covers most uses – check your state.
+
+The full analysis (mood, talk time, filler words, scorecards) is one click further: **Open the full analysis** at the bottom of the call card, or *Calls → Conversations*.
 
 The summary is written in the sub-account's language (an English install summarizes in English). On an English sub-account the whole timeline reads in English – not only calls but every entry NeatoOS writes (*Emails imported*, *Contact created (Mailbox …)*, tags, appointments, payments …) – and so does the contact's **Source** (*Mailbox Sales* instead of *Postfach Sales*). Entries already stored are shown in English too; nothing needs re-importing. Names you typed yourself (a tag, a form) stay as you wrote them. Calls of the [AI phone agent](self-hosting.md#ai-phone-agent) are logged with their own summary (*AI call: …*) without this switch.
 
@@ -183,12 +201,12 @@ at the copies; lists and scorecards stay behind) and edits and deletes are in th
 
 *Anrufe → Gespräche.* Analyses of **recorded calls** (*Anrufliste → ✨*, or automatically) and **uploaded meeting recordings** or pasted **transcripts** (Teams, Zoom, Meet):
 
-1. **Transcript.** Recorded calls have two audio channels; each side is transcribed separately, so the transcript is labelled *Mitarbeiter* / *Gegenüber* (an uploaded single-channel recording or a pasted transcript has no speaker separation). Long recordings are cut into pieces for the speech provider.
+1. **Transcript.** Recorded calls have two audio channels, one per side, so speakers are never mixed up: the call is cut into turns (who spoke when), each turn is transcribed and the transcript reads as a conversation with names and times (*You · 0:02*, *Dana Lee · 0:06*; the customer's name comes from the contact). Very long calls with more than 120 turns are transcribed per side instead. An uploaded single-channel recording or a pasted transcript has no speaker separation.
 2. **Counted, no AI needed:** talk-time ratio and longest monologue (measured on the audio), number of turns, words, questions, filler words per 100 words (built-in list plus your own), speech rate, keywords and a word-list sentiment.
 3. **AI analysis** (the AI assistant, purpose *Gesprächsanalyse*; limits and logs as everywhere): title, summary, next step, **action items** (who, by when), topics, objections and sentiment. If the AI is unavailable, the counted part stays and *Erneut versuchen* repeats the analysis.
 4. **Effects:** the summary is written to the **contact's timeline** (and the call log), action items become **tasks** with one click (or automatically for your own side), the trigger *Gespräch ausgewertet* fires, and other modules can read the summaries (`app.services.callSummaries`).
 
-**Privacy by default.** The analysis of every recorded call is **off**: it sends audio to the speech provider you chose. Switch it on under *Einstellungen* (*Jedes aufgezeichnete Gespräch automatisch auswerten*) only when the recording is lawful and the provider is in your privacy notice and processing agreement. Uploading a recording requires the checkbox that **everybody was informed and agreed**. Uploaded audio is deleted after the transcript exists; the analyses follow your retention setting (*Aufbewahrung in Tagen*); an erased contact (GDPR) takes its analyses and audio with it.
+**Privacy.** The analysis sends audio to the speech provider you chose. On an English (US) sub-account it is on by default together with the recording notice (*Transcribe and summarize my calls*); elsewhere it is **off** until you switch it on under *Einstellungen* (*Jedes aufgezeichnete Gespräch automatisch auswerten*) – only when the recording is lawful and the provider is in your privacy notice and processing agreement. Uploading a recording requires the checkbox that **everybody was informed and agreed**. Uploaded audio is deleted after the transcript exists; the analyses follow your retention setting (*Aufbewahrung in Tagen*); an erased contact (GDPR) takes its analyses and audio with it.
 
 Per person the page shows calls, talk share, filler words and scorecard average – for coaching, not for ranking. Works councils and data protection rules for employee evaluation are yours to check.
 
@@ -245,7 +263,7 @@ The webhooks created here are `ivr`, `ivr-dial`, `group-dial`, `group-wait`, `ph
 - A queue and a hand-over run on webhooks: they need the public address and a reachable server; a restart drops nothing (state lives in the database and the signed URLs).
 - **Warm transfer** is "announced": the colleague answers a screening prompt and then joins the caller in a hold room; it is not a three-way conference with the person handing over.
 - A call that rings a person's *browser* needs that person's browser phone open; otherwise only numbers ring and the flow continues with the overflow.
-- Speaker separation needs a recording with a channel per party (calls recorded through the app have it). Uploads and pasted transcripts are analysed as one text; the transcript of a call is the two sides one after the other, not interleaved by time.
+- Speaker separation needs a recording with a channel per party (calls recorded through the app have it). Uploads and pasted transcripts are analysed as one text; the transcript of a call is interleaved by time, turn by turn (calls with more than 120 turns: the two sides one after the other).
 - Dynamic number insertion replaces text of the page and `tel:` links; a number inside an image or a PDF cannot be swapped (use `data-pghl-phone` on text elements).
 - Buying and releasing numbers costs or saves money at Twilio; prices shown are Twilio's list prices and may differ from your invoice.
 - Predictive dialling and answering-machine detection are not included: a person dials and decides.

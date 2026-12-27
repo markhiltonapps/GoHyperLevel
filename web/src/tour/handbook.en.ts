@@ -1076,7 +1076,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Aktionen': 'Actions',
   'Anrufen, eine Bewertung anfragen oder direkt eine Rechnung schreiben – alles vom Kontakt aus.': 'Call, request a review or write an invoice straight away – all from the contact.',
   'Verlauf & Nachrichten': 'History & messages',
-  'Reiter für Aktivität, Nachrichten, Notizen und Aufgaben. Im Reiter Nachrichten schreibst du E-Mail, SMS oder WhatsApp direkt an den Kontakt.': 'Tabs for activity, messages, notes and tasks. In the Messages tab you write email, SMS or WhatsApp directly to the contact.',
+  'Reiter für Aktivität, Nachrichten, Notizen und Aufgaben. Im Reiter Nachrichten schreibst du E-Mail, SMS oder WhatsApp direkt an den Kontakt. Unter Aktivität klickst du auf einen Anruf: Aufnahme, Zusammenfassung, Aufgaben und die Mitschrift – wer was gesagt hat.': 'Tabs for activity, messages, notes and tasks. In the Messages tab you write email, SMS or WhatsApp directly to the contact. Under Activity, click a call: recording, summary, to-dos and the transcript – who said what.',
   'Import & Export': 'Import & export',
   'CSV-Dateien (auch Exporte aus GoHighLevel) importierst du hier. „Export“ lädt die aktuelle Ansicht als CSV.': 'You import CSV files here (including exports from GoHighLevel). “Export” downloads the current view as CSV.',
   'Kontakte suchen und nach Tags filtern': 'Search contacts and filter by tags',

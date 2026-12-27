@@ -253,7 +253,7 @@ export const browserPhoneModule: Module = {
       await autoSetup(ctx.locationId);
       const c = config(ctx.locationId);
       const p = ctx.user ? presenceOf(ctx.locationId, ctx.user.id) : undefined;
-      return shown(ctx, { enabled: c.s.enabled, ready: c.ready, missing: c.missing, incoming: c.s.incoming, available: p ? !!p.available : true, number: c.tel.numbers[0] ?? '' });
+      return shown(ctx, { enabled: c.s.enabled, ready: c.ready, missing: c.missing, incoming: c.s.incoming, available: p ? !!p.available : true, number: c.tel.numbers[0] ?? '', record: !!c.tel.s.record_outbound });
     });
     router.get('/api/phone/token', 'location', (ctx) => {
       const user = requireUser(ctx);

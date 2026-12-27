@@ -5,6 +5,7 @@ import { render } from '../core/template.js';
 import { id, normalizePhone, now, uniq } from '../core/util.js';
 import { dataLang, localizeData } from '../i18n/data.js';
 import { STATUS_TEXTS } from '../i18n/data/status.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { contactName, getContact, logActivity, upsertContact } from '../services/contacts.js';
 import { getOrCreateConversation, notifyTeam } from '../services/messaging.js';
 import {
@@ -59,6 +60,11 @@ export interface TelephonySettings {
   /** Tell every party that the call is recorded (German law: all parties must know) – played before the connection. */
   record_announce: boolean;
   record_announce_text: string;
+  /**
+   * Someone chose whether calls are recorded. Until then an English sub-account records with the notice, so every call gets its
+   * transcript and summary on the contact ("Transcribe and summarize my calls", docs/telephony.md#phone-call-transcripts-and-summaries-who-said-what).
+   */
+  recording_set?: boolean;
   /** Delete recordings (at Twilio too) after this many days; 0 = keep. */
   retention_recordings_days: number;
   retention_voicemail_days: number;
@@ -115,6 +121,12 @@ export function telephonyConfig(app: App, locationId: string): Config {
   const row = parseJson(app.db.get('SELECT * FROM telephony_settings WHERE location_id = ?', locationId), ['data']);
   const s: TelephonySettings = { ...DEFAULTS, ...(row?.data ?? {}) };
   s.hours = { ...DEFAULT_HOURS, ...(s.hours ?? {}) };
+  // Transcribe and summarize by default where the law allows a recording notice to do (US): German law wants every party's consent.
+  if (!s.recording_set && contentLang(app, locationId) === 'en') {
+    s.record_inbound = true;
+    s.record_outbound = true;
+    s.record_announce = true;
+  }
   const sms = app.location(locationId)?.settings.sms ?? {};
   const smsTwilio = sms.provider === 'twilio' && !!sms.accountSid;
   let token = '';
@@ -201,6 +213,7 @@ function cleanSettings(b: any, cur: TelephonySettings): TelephonySettings {
   if (b.max_length !== undefined) s.max_length = clamp(b.max_length, 10, 600, 120);
   for (const k of ['voicemail', 'transcribe', 'record_inbound', 'record_outbound', 'notify_missed', 'notify_voicemail', 'record_announce'] as const) if (b[k] !== undefined) s[k] = !!b[k];
   if (b.record_announce_text !== undefined) s.record_announce_text = str(b.record_announce_text, 'Aufzeichnungs-Hinweis', { max: 500 });
+  if (b.record_inbound !== undefined || b.record_outbound !== undefined) s.recording_set = true;
   if (b.retention_recordings_days !== undefined) s.retention_recordings_days = clamp(b.retention_recordings_days, 0, 3650, 0);
   if (b.retention_voicemail_days !== undefined) s.retention_voicemail_days = clamp(b.retention_voicemail_days, 0, 3650, 0);
   return s;
@@ -310,7 +323,7 @@ export function finalizeCall(app: App, call: CallRow, status: string, patch: { d
     const cfg = telephonyConfig(app, c.location_id);
     if (cfg.s.notify_missed && c.status === 'missed') void notifyTeam(app, c.location_id, `Verpasster Anruf: ${who}`, `${who} (${c.from_number || 'Nummer unterdrückt'}) hat angerufen.\n\n${app.baseUrl()}/app/calls`);
   } else if (c.answered) {
-    if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.completed', `${c.direction === 'in' ? 'Eingehender' : 'Ausgehender'} Anruf (${mmss(c.duration)})`);
+    if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.completed', `${c.direction === 'in' ? 'Eingehender' : 'Ausgehender'} Anruf (${mmss(c.duration)})`, { callId: c.id });
     app.events.emit(c.location_id, 'call.completed', eventData(c));
   } else if (c.contact_id) {
     logActivity(app, c.location_id, c.contact_id, 'call.failed', describe(c, who).body);

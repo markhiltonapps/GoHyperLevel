@@ -1075,7 +1075,7 @@ export const HANDBOOK_ES: Record<string, string> = {
   'Aktionen': 'Acciones',
   'Anrufen, eine Bewertung anfragen oder direkt eine Rechnung schreiben – alles vom Kontakt aus.': 'Llamar, pedir una reseña o escribir una factura directamente: todo desde el contacto.',
   'Verlauf & Nachrichten': 'Historial y mensajes',
-  'Reiter für Aktivität, Nachrichten, Notizen und Aufgaben. Im Reiter Nachrichten schreibst du E-Mail, SMS oder WhatsApp direkt an den Kontakt.': 'Pestañas para actividad, mensajes, notas y tareas. En la pestaña Mensajes escribes correo, SMS o WhatsApp directamente al contacto.',
+  'Reiter für Aktivität, Nachrichten, Notizen und Aufgaben. Im Reiter Nachrichten schreibst du E-Mail, SMS oder WhatsApp direkt an den Kontakt. Unter Aktivität klickst du auf einen Anruf: Aufnahme, Zusammenfassung, Aufgaben und die Mitschrift – wer was gesagt hat.': 'Pestañas para actividad, mensajes, notas y tareas. En la pestaña Mensajes escribes correo, SMS o WhatsApp directamente al contacto. En Actividad, haz clic en una llamada: grabación, resumen, tareas y la transcripción, quién dijo qué.',
   'Import & Export': 'Importar y exportar',
   'CSV-Dateien (auch Exporte aus GoHighLevel) importierst du hier. „Export“ lädt die aktuelle Ansicht als CSV.': 'Aquí importas archivos CSV (también exportaciones de GoHighLevel). “Exportar” descarga la vista actual como CSV.',
   'Kontakte suchen und nach Tags filtern': 'Buscar contactos y filtrar por etiquetas',
