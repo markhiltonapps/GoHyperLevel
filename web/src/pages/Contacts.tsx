@@ -885,6 +885,7 @@ export function Composer({
   extra,
   initial,
   draft,
+  focusEmail,
 }: {
   contact: any;
   onSent: () => void;
@@ -897,8 +898,11 @@ export function Composer({
   extra?: ExtraChannel[];
   initial?: string;
   draft?: ComposerDraft;
+  /** Counts clicks on the contact's e-mail address: each one opens the e-mail tab, scrolls here and puts the cursor in the subject. */
+  focusEmail?: number;
 }) {
   const t = useT("contacts");
+  const box = useRef<HTMLDivElement>(null);
   // An SMS/WhatsApp draft (agent, MCP) opens in its channel when that channel is offered here (MsgDrafts.tsx).
   const draftOk =
     !!draft &&
@@ -923,6 +927,14 @@ export function Composer({
     },
   );
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!focusEmail) return;
+    setChannel("email");
+    const el = box.current;
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // after the e-mail tab rendered its subject field
+    setTimeout(() => el?.querySelector<HTMLInputElement>("input")?.focus(), 50);
+  }, [focusEmail]);
   const tpl = (templates ?? []).filter((x) => x.channel === channel);
   const send = async () => {
     setBusy(true);
@@ -958,7 +970,7 @@ export function Composer({
     }
   };
   return (
-    <div className="composer" data-tour="composer">
+    <div className="composer" data-tour="composer" ref={box}>
       {draft && (
         <DraftNote draft={draft} available={draftOk} onDiscarded={onSent} />
       )}
@@ -1145,6 +1157,7 @@ export function ContactDetail({ id }: { id: string }) {
   const templates = useLoad(() => api.get<any[]>("/api/templates"), []);
   const tags = useTags();
   const [tab, setTab] = useState("activity");
+  const [mailAsk, setMailAsk] = useState(0);
   const [task, setTask] = useState({ title: "", due_at: "" });
   const [wf, setWf] = useState("");
   const [edit, setEdit] = useState<any>(null);
@@ -1336,7 +1349,20 @@ export function ContactDetail({ id }: { id: string }) {
                     <div className="muted small">{t(l)}</div>
                     <div>
                       {k === "email" ? (
-                        <a href={`mailto:${c[k]}`}>{c[k]}</a>
+                        // A plain click writes the e-mail in the app (sent and saved under Messages); Ctrl/Cmd-click still opens the mail program.
+                        <a
+                          href={`mailto:${c[k]}`}
+                          title={t("E-Mail in der App schreiben – wird beim Kontakt unter Nachrichten gespeichert")}
+                          data-tour="contact-email-link"
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            setTab("messages");
+                            setMailAsk((n) => n + 1);
+                          }}
+                        >
+                          {c[k]}
+                        </a>
                       ) : k === "phone" ? (
                         <a href={`tel:${c[k]}`}>{c[k]}</a>
                       ) : (
@@ -1469,7 +1495,10 @@ export function ContactDetail({ id }: { id: string }) {
                   ["consent", t("Einwilligung")],
                 ]}
                 value={tab}
-                onChange={setTab}
+                onChange={(v) => {
+                  setTab(v);
+                  if (v !== "messages") setMailAsk(0);
+                }}
               />
             </div>
             <div style={{ padding: "0 14px 14px" }}>
@@ -1542,7 +1571,8 @@ export function ContactDetail({ id }: { id: string }) {
                       onSent={() => (msgs.reload(), reload())}
                       templates={templates.data}
                       extra={meta.extra}
-                      initial={meta.initial}
+                      initial={mailAsk ? "email" : meta.initial}
+                      focusEmail={mailAsk}
                       addon={(a) => <AiComposerAddon contactId={c.id} {...a} />}
                     />
                   )}

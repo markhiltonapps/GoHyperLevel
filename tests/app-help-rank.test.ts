@@ -64,6 +64,8 @@ describe('app help ranking', () => {
     ['google has not approved api access for reviews', 'reputation', undefined],
     ['how do I set up google review replies for a new customer step by step', 'reputation', 'Step by step: set up Google review replies and take on your first customer'],
     ['customer leaves remove agency manager access google business profile', 'reputation', undefined],
+    ['how do I send an email to a contact', 'team-inbox', 'Send an email (or text) to a contact from the contact page'],
+    ['email a client so it is logged on the contact', 'team-inbox', 'Send an email (or text) to a contact from the contact page'],
     ['my text messages to US numbers are not delivered', 'ten-dlc', undefined],
     ['A2P registration for texting', 'ten-dlc', undefined],
     ['how much does the texting registration cost', 'ten-dlc', 'Fees: what the texting registration costs (price)'],

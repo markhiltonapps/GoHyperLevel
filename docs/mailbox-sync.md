@@ -196,6 +196,8 @@ or expired grant stops the mailbox and shows **neu verbinden**; the background j
 
 ## Sending and drafts
 
+To email one person from their contact page (click the email address, or the **Messages** tab), see [Send an email to a contact](team-inbox.md#send-an-email-or-text-to-a-contact-from-the-contact-page).
+
 From a conversation: **Per Postfach antworten** (mailbox picker, To/Cc/Bcc, subject, text, attachments, signature, *Später
 senden*, *Als Entwurf speichern*). The answer
 

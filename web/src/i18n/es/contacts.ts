@@ -215,4 +215,5 @@ export default {
   '1 Monat': '1 mes',
   'Warum? (optional)': '¿Por qué? (opcional)',
   'Notiz zur Wiedervorlage': 'Nota del seguimiento',
+  'E-Mail in der App schreiben – wird beim Kontakt unter Nachrichten gespeichert': 'Escribir el correo en la app: se guarda en el contacto, en Mensajes',
 } satisfies Catalog;

@@ -6,6 +6,21 @@ Nothing needs credentials. Notifications use what is already set up: push and th
 
 Existing conversations are adopted on first start: what was read and quiet for a week counts as done, everything else is open and unassigned. Nothing is lost and nobody is notified.
 
+## Send an email (or text) to a contact from the contact page
+
+So an email to a client or contact is **sent from the app and logged in the contact's history** (search words: email a client, log an email, email history on the contact):
+
+1. Open the contact (**Contacts** → click the name; phone: bottom bar → **Contacts** → the name).
+2. Click the contact's **email address** under *Contact details* – or open the **Messages** tab and scroll to the bottom.
+3. The message box opens on **Email**: type a **Subject** and your message, then click **Send**. For a text message pick **SMS** instead.
+
+The email appears in the contact's **Messages** tab (and in **Conversations**) with its status – sent, delivered, opened if tracking is on, or failed with the reason. Replies land in the same conversation.
+
+- Clicking the email address no longer opens your computer's mail program. Want that anyway? **Ctrl-click** (Mac: **Cmd-click**) the address. Mail written there is only saved here when that mailbox is connected (see below).
+- **Which address it comes from:** the sub-account's email sender under **Settings → Email & SMS → Provider**. To send from your own Gmail or Outlook address, connect your mailbox ([mailbox sync](mailbox-sync.md)) and choose **Connected mailbox (Gmail / Outlook)** there.
+- **"Saved (no sending provider set up)"** means nothing was sent: the provider is set to *Only save (test, nothing is sent)*. Set up a sender first ([email sending](channels.md#email-providers)).
+- **Email from Gmail or Outlook directly** is saved on the contact too, once that mailbox is connected: sent mail is matched to the contact by email address.
+
 ## Views and the list
 
 The rail on the left of the list shows how many conversations wait in each view:

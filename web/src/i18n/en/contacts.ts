@@ -215,4 +215,5 @@ export default {
   '1 Monat': '1 month',
   'Warum? (optional)': 'Why? (optional)',
   'Notiz zur Wiedervorlage': 'Follow-up note',
+  'E-Mail in der App schreiben – wird beim Kontakt unter Nachrichten gespeichert': 'Write the email in the app – it is saved on the contact under Messages',
 } satisfies Catalog;
