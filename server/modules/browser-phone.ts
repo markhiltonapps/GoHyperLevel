@@ -38,8 +38,12 @@ export interface PhoneSettings {
   twiml_app_sid: string;
   incoming: PhoneMode;
   edge: string;
+  /** Switched off by a person: the automatic setup leaves it off (autoSetup below). */
+  off_by_user?: boolean;
 }
 const DEFAULTS: PhoneSettings = { enabled: false, api_key_sid: '', twiml_app_sid: '', incoming: 'parallel', edge: 'roaming' };
+/** After a failed automatic setup, the next try waits this long (a wrong token must not hit Twilio on every page view). */
+const AUTO_RETRY_MS = 60 * 60_000;
 const MASK = '••••••';
 /** A browser counts as available this long after its last presence ping. */
 const PRESENCE_MS = 90_000;
@@ -125,6 +129,7 @@ export const browserPhoneModule: Module = {
         api_secret_set: c.secretSet,
         ready: c.ready,
         missing: c.missing,
+        number: c.tel.numbers[0] ?? '',
         modes: PHONE_MODES,
         edges: EDGES,
         webhooks: { voice: hook('phone-out', locId), status: hook('voice-status', locId) },
@@ -133,12 +138,18 @@ export const browserPhoneModule: Module = {
     /** What is still missing, in the web app's language (server/i18n/data/status.ts). */
     const shown = <T>(ctx: Ctx, body: T): T => localizeData(body, dataLang(ctx.req), STATUS_TEXTS, ['missing']);
 
-    router.get('/api/phone/settings', 'location', (ctx) => shown(ctx, settingsOut(ctx.locationId)));
+    router.get('/api/phone/settings', 'location', async (ctx) => {
+      await autoSetup(ctx.locationId);
+      return shown(ctx, settingsOut(ctx.locationId));
+    });
     router.put('/api/phone/settings', 'location', (ctx) => {
       const b = ctx.body ?? {};
       const cur = config(ctx.locationId);
       const s: PhoneSettings = { ...cur.s };
-      if (b.enabled !== undefined) s.enabled = b.enabled === true;
+      if (b.enabled !== undefined) {
+        s.enabled = b.enabled === true;
+        s.off_by_user = !s.enabled;
+      }
       if (b.api_key_sid !== undefined) {
         const v = str(b.api_key_sid, 'API Key SID', { max: 64 });
         if (v && !API_KEY_SID.test(v)) throw bad('API Key SID: beginnt mit SK und hat 34 Zeichen');
@@ -169,9 +180,9 @@ export const browserPhoneModule: Module = {
     });
 
     /** Creates what's missing at Twilio with the account's credentials: an API key and a TwiML app pointing here. */
-    router.post('/api/phone/setup', 'location', async (ctx) => {
-      const c = config(ctx.locationId);
-      const loc = app.location(ctx.locationId)!;
+    const setup = async (locId: string, enable: boolean) => {
+      const c = config(locId);
+      const loc = app.location(locId)!;
       if (!c.tel.accountSid || !c.tel.token) throw bad('Erst Account SID und Auth Token der Telefonie eintragen');
       const s = { ...c.s };
       let secret: string | undefined;
@@ -193,9 +204,44 @@ export const browserPhoneModule: Module = {
         if (!APP_SID.test(a.sid ?? '')) throw new HttpError(502, 'Twilio hat keine TwiML-App angelegt');
         s.twiml_app_sid = a.sid;
       }
+      if (enable) {
+        s.enabled = true;
+        s.off_by_user = false;
+      }
       saveSettings(loc.id, s, secret);
-      return shown(ctx, settingsOut(loc.id));
+    };
+    router.post('/api/phone/setup', 'location', async (ctx) => {
+      await setup(ctx.locationId, ctx.body?.enable === true);
+      return shown(ctx, settingsOut(ctx.locationId));
     });
+
+    /**
+     * Buy a number and start calling (docs/telephony.md#call-from-your-computer-like-a-teams-or-web-call): once the sub-account has
+     * Twilio access and a number, the browser phone sets itself up and switches on – unless a person switched it off. Runs after a
+     * number is bought or the telephony settings are saved, and when the app asks for the phone status (sub-accounts set up before
+     * this existed). Never throws; a failure waits AUTO_RETRY_MS before the next try.
+     */
+    const autoTried = new Map<string, number>();
+    const autoRunning = new Set<string>();
+    const autoSetup = async (locId: string): Promise<boolean> => {
+      if (autoRunning.has(locId) || Date.now() - (autoTried.get(locId) ?? 0) < AUTO_RETRY_MS) return false;
+      const c = config(locId);
+      if (c.ready || c.s.off_by_user || !c.tel.accountSid || !c.tel.token || !c.tel.numbers.length) return false;
+      if (!/^https:\/\//.test(app.baseUrl()) && !app.services.twilioFetch) return false; // Twilio cannot reach a local address
+      autoRunning.add(locId);
+      try {
+        await setup(locId, true);
+        autoTried.delete(locId);
+        return true;
+      } catch (e) {
+        autoTried.set(locId, Date.now());
+        console.error('[browser-phone] automatic setup', locId, (e as Error).message);
+        return false;
+      } finally {
+        autoRunning.delete(locId);
+      }
+    };
+    app.services.browserPhoneAuto = autoSetup;
 
     // --- per user: status, token, presence ---------------------------------------------------
     const requireUser = (ctx: Ctx) => {
@@ -203,7 +249,8 @@ export const browserPhoneModule: Module = {
       return ctx.user;
     };
     const presenceOf = (locId: string, userId: string) => db.get('SELECT available, seen_at FROM phone_presence WHERE location_id = ? AND user_id = ?', locId, userId);
-    router.get('/api/phone/status', 'location', (ctx) => {
+    router.get('/api/phone/status', 'location', async (ctx) => {
+      await autoSetup(ctx.locationId);
       const c = config(ctx.locationId);
       const p = ctx.user ? presenceOf(ctx.locationId, ctx.user.id) : undefined;
       return shown(ctx, { enabled: c.s.enabled, ready: c.ready, missing: c.missing, incoming: c.s.incoming, available: p ? !!p.available : true, number: c.tel.numbers[0] ?? '' });

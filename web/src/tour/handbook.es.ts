@@ -3206,7 +3206,7 @@ export const HANDBOOK_ES: Record<string, string> = {
   'Wohin Anrufe weitergeleitet werden (dein Handy), wie lange es klingelt und zu welchen Zeiten du erreichbar bist.': 'Adónde se desvían las llamadas (tu móvil), cuánto tiempo suena y en qué horarios estás disponible.',
   'Ansage & Voicemail': 'Mensaje de bienvenida y buzón de voz',
   'Was Anrufer hören, wenn niemand abnimmt – und ob Voicemails aufgenommen und transkribiert werden.': 'Lo que oyen quienes llaman cuando nadie contesta, y si los mensajes de voz se graban y transcriben.',
-  'Mit API-Key, Secret und TwiML-App telefonierst du direkt im Browser. Eingehende Anrufe klingeln dann im Browser und/oder auf dem Handy.': 'Con la clave de API, el secreto y la app TwiML llamas directamente desde el navegador. Las llamadas entrantes suenan entonces en el navegador, en tu móvil o en ambos.',
+  'Hier telefonierst du am Computer mit Headset oder Mikrofon – zu jeder Nummer, dein Handy klingelt nicht. Mit einer Nummer richtet sich das von selbst ein; sonst genügt ein Klick auf „Anrufe vom Computer einrichten“. Eingehende Anrufe klingeln im Browser und/oder auf dem Handy.': 'Aquí llamas desde tu computadora con auriculares o micrófono, a cualquier número, sin que suene tu móvil. Con un número se configura solo; si no, basta un clic en “Configurar llamadas desde esta computadora”. Las llamadas entrantes suenan en el navegador, en tu móvil o en ambos.',
   'Darunter: der KI-Telefonagent – eigene Tour „KI-Telefonagent“.': 'Más abajo: el agente telefónico de IA, con su propio tour “Agente telefónico de IA”.',
   'Twilio-Zugang und Nummer eintragen': 'Introducir el acceso a Twilio y el número',
   'Weiterleitung aufs Handy und Erreichbarkeit': 'El desvío al móvil y la disponibilidad',

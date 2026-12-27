@@ -3207,7 +3207,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Wohin Anrufe weitergeleitet werden (dein Handy), wie lange es klingelt und zu welchen Zeiten du erreichbar bist.': 'Where calls are forwarded (your phone), how long it rings and at which times you are available.',
   'Ansage & Voicemail': 'Greeting & voicemail',
   'Was Anrufer hören, wenn niemand abnimmt – und ob Voicemails aufgenommen und transkribiert werden.': 'What callers hear when nobody answers – and whether voicemails are recorded and transcribed.',
-  'Mit API-Key, Secret und TwiML-App telefonierst du direkt im Browser. Eingehende Anrufe klingeln dann im Browser und/oder auf dem Handy.': 'With API key, secret and TwiML app you phone directly in the browser. Incoming calls then ring in the browser and/or on your phone.',
+  'Hier telefonierst du am Computer mit Headset oder Mikrofon – zu jeder Nummer, dein Handy klingelt nicht. Mit einer Nummer richtet sich das von selbst ein; sonst genügt ein Klick auf „Anrufe vom Computer einrichten“. Eingehende Anrufe klingeln im Browser und/oder auf dem Handy.': 'Here you call from your computer with a headset or microphone – to any number, and your mobile doesn\'t ring. With a number it sets itself up; otherwise one click on “Set up calling from this computer” does it. Incoming calls ring in the browser and/or on your phone.',
   'Darunter: der KI-Telefonagent – eigene Tour „KI-Telefonagent“.': 'Below that: the AI phone agent – its own tour “AI phone agent”.',
   'Twilio-Zugang und Nummer eintragen': 'Enter Twilio access and number',
   'Weiterleitung aufs Handy und Erreichbarkeit': 'Forwarding to your phone and availability',

@@ -5,7 +5,6 @@ import { api } from '../api';
 import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, toast, toastError, useLoad } from '../ui';
 import { CallTools, TransferModal } from './PhoneTools';
 import { Slot } from '../slots';
-import { MoreFields } from '../areas/fields';
 import { tr, useT } from '../i18n';
 
 /**
@@ -680,58 +679,44 @@ export function BrowserPhoneSettings() {
       void restartPhone();
     }
   };
+  const setUp = async (enable: boolean) => {
+    setBusy(true);
+    const r = await act(() => api.post('/api/phone/setup', { enable }), enable ? tx('Fertig – du kannst jetzt am Computer telefonieren') : tx('Bei Twilio eingerichtet'));
+    setBusy(false);
+    if (r) {
+      data.setData(r);
+      void restartPhone();
+    }
+  };
+  const working = d.enabled && d.ready;
   return (
     <div className="card" style={{ marginTop: 14 }} data-tour="tel-browser">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>
-          <Icon name="headset" size={18} /> {tx('Browser-Telefon')}
+          <Icon name="headset" size={18} /> {tx('Am Computer telefonieren')}
         </h2>
         {!d.enabled ? <Badge>{tx('aus')}</Badge> : d.ready ? <Badge tone="green">{tx('Bereit')}</Badge> : <Badge tone="yellow">{tx('Es fehlt:')} {d.missing.join(', ')}</Badge>}
       </div>
-      <p className="muted small">
-        {tx('Telefonieren direkt im Browser über Twilio (Headset empfohlen); eingehende Anrufe klingeln bei allen, die erreichbar sind. Braucht HTTPS und Mikrofon-Freigabe.')}
-      </p>
+      {working ? (
+        <p className="bp-ready">
+          <Icon name="check" size={16} />{' '}
+          <span>
+            {d.number
+              ? tx('Alles eingerichtet: Du telefonierst am Computer mit Headset oder Mikrofon – wie bei einem Videoanruf. Wer angerufen wird, sieht {number}. Zum Anrufen: Anrufe → Wählen, oder Anrufen bei einem Kontakt.', { number: d.number })
+              : tx('Alles eingerichtet: Du telefonierst am Computer mit Headset oder Mikrofon – wie bei einem Videoanruf. Zum Anrufen: Anrufe → Wählen, oder Anrufen bei einem Kontakt.')}
+          </span>
+        </p>
+      ) : (
+        <>
+          <p className="muted small">{tx('Telefoniere direkt am Computer mit Headset oder Mikrofon – wie bei einem Videoanruf, zu jeder Nummer. Dein Handy klingelt dabei nicht. Ein Klick richtet alles ein.')}</p>
+          <p>
+            <button className="btn" disabled={busy} onClick={() => setUp(true)}>
+              <Icon name="headset" size={16} /> {busy ? tx('Wird eingerichtet …') : tx('Anrufe vom Computer einrichten')}
+            </button>
+          </p>
+        </>
+      )}
       <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label={tx('Browser-Telefon einschalten')} />
-      <MoreFields id="tel-browser-manual" label={tx('Von Hand einrichten')} values={[s.api_key_sid, s.twiml_app_sid]}>
-      <div className="grid2">
-        <Field label={tx('API Key SID')} hint={tx('Twilio-Konsole → Account → API keys & tokens → Create API key (Standard).')}>
-          <Input value={s.api_key_sid} onChange={(v) => set({ api_key_sid: v })} placeholder={tx('SK…')} autoComplete="off" />
-        </Field>
-        <Field label={tx('API Key Secret')} hint={tx('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
-          <Input type="password" value={s.api_secret} onChange={(v) => set({ api_secret: v })} autoComplete="new-password" />
-        </Field>
-        <Field label={tx('TwiML App SID')} hint={tx('Twilio → Voice → TwiML Apps; Voice-URL siehe unten.')}>
-          <Input value={s.twiml_app_sid} onChange={(v) => set({ twiml_app_sid: v })} placeholder={tx('AP…')} autoComplete="off" />
-        </Field>
-        <Field label={tx('Twilio-Standort')}>
-          <Select value={s.edge} onChange={(v) => set({ edge: v })} options={d.edges.map((e: string) => [e, EDGE_LABEL[e] ? tx(EDGE_LABEL[e]) : e])} />
-        </Field>
-      </div>
-      <Field label={tx('TwiML App → Voice Request URL (POST)')}>
-        <CodeBox text={d.webhooks.voice} />
-      </Field>
-      <Field label={tx('TwiML App → Status Callback URL (POST, optional)')}>
-        <CodeBox text={d.webhooks.status} />
-      </Field>
-      </MoreFields>
-      <div className="actions" style={{ margin: '2px 0 12px' }}>
-        <button
-          className="btn small secondary"
-          disabled={busy}
-          title={tx('Legt API-Key und TwiML-App mit Account SID und Auth Token an (bzw. trägt die Adressen bei der vorhandenen App ein)')}
-          onClick={async () => {
-            setBusy(true);
-            const r = await act(() => api.post('/api/phone/setup'), tx('Bei Twilio eingerichtet'));
-            setBusy(false);
-            if (r) {
-              data.setData(r);
-              void restartPhone();
-            }
-          }}
-        >
-          <Icon name="refresh" size={14} /> {tx('Bei Twilio automatisch einrichten')}
-        </button>
-      </div>
       <Field label={tx('Eingehende Anrufe')}>
         <Select value={s.incoming} onChange={(v) => set({ incoming: v })} options={INCOMING.map(([k, l]): [string, string] => [k, tx(l)])} />
       </Field>
@@ -740,6 +725,37 @@ export function BrowserPhoneSettings() {
           {tx('Speichern')}
         </button>
       </p>
+      <details className="more-fields bp-manual">
+        <summary>{tx('Von Hand einrichten (nur für Fachleute)')}</summary>
+        <div className="grid2">
+          <Field label={tx('API Key SID')} hint={tx('Twilio-Konsole → Account → API keys & tokens → Create API key (Standard).')}>
+            <Input value={s.api_key_sid} onChange={(v) => set({ api_key_sid: v })} placeholder={tx('SK…')} autoComplete="off" />
+          </Field>
+          <Field label={tx('API Key Secret')} hint={tx('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+            <Input type="password" value={s.api_secret} onChange={(v) => set({ api_secret: v })} autoComplete="new-password" />
+          </Field>
+          <Field label={tx('TwiML App SID')} hint={tx('Twilio → Voice → TwiML Apps; Voice-URL siehe unten.')}>
+            <Input value={s.twiml_app_sid} onChange={(v) => set({ twiml_app_sid: v })} placeholder={tx('AP…')} autoComplete="off" />
+          </Field>
+          <Field label={tx('Twilio-Standort')}>
+            <Select value={s.edge} onChange={(v) => set({ edge: v })} options={d.edges.map((e: string) => [e, EDGE_LABEL[e] ? tx(EDGE_LABEL[e]) : e])} />
+          </Field>
+        </div>
+        <Field label={tx('TwiML App → Voice Request URL (POST)')}>
+          <CodeBox text={d.webhooks.voice} />
+        </Field>
+        <Field label={tx('TwiML App → Status Callback URL (POST, optional)')}>
+          <CodeBox text={d.webhooks.status} />
+        </Field>
+        <button
+          className="btn small secondary"
+          disabled={busy}
+          title={tx('Legt API-Key und TwiML-App mit Account SID und Auth Token an (bzw. trägt die Adressen bei der vorhandenen App ein)')}
+          onClick={() => setUp(false)}
+        >
+          <Icon name="refresh" size={14} /> {tx('Bei Twilio automatisch einrichten')}
+        </button>
+      </details>
     </div>
   );
 }

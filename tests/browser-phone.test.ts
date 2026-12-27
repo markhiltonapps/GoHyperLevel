@@ -58,6 +58,9 @@ beforeAll(async () => {
   loc = t.api.location;
   t.app.services.twilioFetch = fakeTwilio;
   t.app.events.on('*', (e) => void events.push(e));
+  // These tests set the browser phone up by hand: switched off on purpose first, so the automatic setup leaves it alone
+  // (the automatic path has its own test at the end).
+  await t.api.put('/api/phone/settings', { enabled: false });
   await t.api.put('/api/telephony/settings', { account_sid: SID, auth_token: TOKEN, numbers: TWILIO_NUMBER, forward_to: MOBILE, hours_mode: 'always' });
 });
 afterAll(async () => {
@@ -286,5 +289,29 @@ describe('browser phone instead of a forwarding mobile', () => {
     await t.api.put('/api/phone/settings', { enabled: true });
     await t.api.put('/api/telephony/settings', { forward_to: MOBILE });
     expect((await t.api.get('/api/calls/status')).data).toMatchObject({ ready: true });
+  });
+});
+
+describe('buy a number and start calling', () => {
+  it('sets the browser phone up and switches it on by itself once Twilio access and a number are there', async () => {
+    t.app.db.run('DELETE FROM phone_settings WHERE location_id = ?', loc);
+    requests.length = 0;
+    const st = (await t.api.get('/api/phone/status')).data;
+    expect(st).toMatchObject({ enabled: true, ready: true, number: TWILIO_NUMBER });
+    expect(requests.map((x) => x.path)).toEqual(['/Keys.json', '/Applications.json']);
+    expect(requests[1].body.get('VoiceUrl')).toBe(`http://localhost/hooks/twilio/phone-out/${loc}`);
+    // Ready now: the next look at the status asks Twilio for nothing.
+    requests.length = 0;
+    expect((await t.api.get('/api/calls/status')).data.ready).toBe(true);
+    expect(requests).toEqual([]);
+  });
+
+  it('leaves a browser phone off that a person switched off', async () => {
+    await t.api.put('/api/phone/settings', { enabled: false });
+    t.app.db.run("UPDATE phone_settings SET data = json_set(data, '$.api_key_sid', '') WHERE location_id = ?", loc);
+    requests.length = 0;
+    expect((await t.api.get('/api/phone/status')).data).toMatchObject({ enabled: false });
+    expect(requests).toEqual([]);
+    await t.api.put('/api/phone/settings', { enabled: true, api_key_sid: KEY_SID });
   });
 });

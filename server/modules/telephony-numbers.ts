@@ -388,6 +388,8 @@ export const telephonyNumbersModule: Module = {
       }
       if (kind === 'main') updateConfiguredNumbers(app, ctx.locationId, (list) => [...list, bought]);
       app.events.emit(ctx.locationId, 'phone_number.bought', { number: bought, kind });
+      // Buy a number and start calling: the browser phone sets itself up (modules/browser-phone.ts autoSetup).
+      await app.services.browserPhoneAuto?.(ctx.locationId);
       return out(ctx.locationId, rowOf(ctx.locationId, row.id)!, new Map());
     });
     const rowOf2 = (locationId: string, number: string) => db.get<NumberRow>('SELECT * FROM phone_numbers WHERE location_id = ? AND number = ?', locationId, number);

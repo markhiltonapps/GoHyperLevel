@@ -177,7 +177,7 @@ export const SETTINGS_TOURS: Tour[] = [
       { title: 'Twilio-Zugang', route: 'settings/telephony', target: 'tel-twilio', text: 'Account SID, Auth Token und deine Twilio-Nummer. Der Token wird verschlüsselt gespeichert und nie wieder angezeigt. Darunter stehen die Webhook-Adressen für die Twilio-Konsole.' },
       { title: 'Eingehende Anrufe', target: 'tel-incoming', text: 'Wohin Anrufe weitergeleitet werden (dein Handy), wie lange es klingelt und zu welchen Zeiten du erreichbar bist.' },
       { title: 'Ansage & Voicemail', target: 'tel-voicemail', text: 'Was Anrufer hören, wenn niemand abnimmt – und ob Voicemails aufgenommen und transkribiert werden.' },
-      { title: 'Browser-Telefon', target: 'tel-browser', text: 'Mit API-Key, Secret und TwiML-App telefonierst du direkt im Browser. Eingehende Anrufe klingeln dann im Browser und/oder auf dem Handy.' },
+      { title: 'Browser-Telefon', target: 'tel-browser', text: 'Hier telefonierst du am Computer mit Headset oder Mikrofon – zu jeder Nummer, dein Handy klingelt nicht. Mit einer Nummer richtet sich das von selbst ein; sonst genügt ein Klick auf „Anrufe vom Computer einrichten“. Eingehende Anrufe klingeln im Browser und/oder auf dem Handy.' },
       { title: 'KI-Telefonagent', target: 'voice-ai', text: 'Darunter: der KI-Telefonagent – eigene Tour „KI-Telefonagent“.' },
     ],
   },

@@ -603,7 +603,7 @@ export const telephonyModule: Module = {
     };
 
     router.get('/api/telephony/settings', 'location', (ctx) => shown(ctx, settingsOut(ctx.locationId)));
-    router.put('/api/telephony/settings', 'location', (ctx) => {
+    router.put('/api/telephony/settings', 'location', async (ctx) => {
       const b = ctx.body ?? {};
       const cur = telephonyConfig(app, ctx.locationId);
       const s = cleanSettings(b, cur.s);
@@ -617,6 +617,8 @@ export const telephonyModule: Module = {
         token = t;
       }
       saveSettings(ctx.locationId, s, token);
+      // With Twilio access and a number in place, calling from the computer switches on by itself (modules/browser-phone.ts).
+      await app.services.browserPhoneAuto?.(ctx.locationId);
       return shown(ctx, settingsOut(ctx.locationId));
     });
     /** Twilio numbers of the account, to pick one and point its webhooks here. */
@@ -667,7 +669,8 @@ export const telephonyModule: Module = {
     const SELECT = `SELECT c.*, k.first_name, k.last_name, k.phone AS contact_phone FROM calls c LEFT JOIN contacts k ON k.id = c.contact_id`;
     const findCall = (locationId: string, key: string) => db.get<CallRow>(`${SELECT} WHERE c.location_id = ? AND (c.id = ? OR c.sid = ?)`, locationId, key, key);
 
-    router.get('/api/calls/status', 'location', (ctx) => {
+    router.get('/api/calls/status', 'location', async (ctx) => {
+      await app.services.browserPhoneAuto?.(ctx.locationId);
       const cfg = telephonyConfig(app, ctx.locationId);
       return shown(ctx, { ready: cfg.ready, missing: cfg.missing, numbers: cfg.numbers, record_outbound: cfg.s.record_outbound });
     });

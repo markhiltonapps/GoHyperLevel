@@ -288,11 +288,13 @@ Every Twilio webhook is checked with `X-Twilio-Signature` (HMAC-SHA1 over the fu
 
 **Settings → Telephony → Browser phone** (per sub-account, requires the Twilio telephony above). With it the team makes calls right in the app over WebRTC – a headset is recommended, the app has to run over **HTTPS** (or `localhost`) and the browser asks for the microphone on the first call.
 
+**Normally nothing to do:** once a sub-account has its Account SID, Auth Token and a number (and the app runs on a public `https://` address), the app creates the API key and TwiML app at Twilio by itself and switches the browser phone on – after a number is bought, when the telephony settings are saved, or the next time someone opens the app. It never overrides a browser phone a person switched off, and after a failed try it waits an hour before the next one. The panel is called **Calls from your computer**; the steps below are the by-hand route under *Set up by hand (advanced)*.
+
 1. **API key:** Twilio console → *Account → API keys & tokens → Create API key* (type *Standard*). Enter the **API Key SID** (`SK…`) and **Secret**. The secret is stored encrypted (AES-256-GCM with the key from `data/secret`) and never shown again; the app signs short-lived access tokens with it (1 hour, JWT with a *VoiceGrant*, identity per user and sub-account).
 2. **TwiML app:** Twilio → *Voice → TwiML Apps → Create*: *Voice Request URL* = `https://<domain>/hooks/twilio/phone-out/<locationId>` (POST), optionally *Status Callback URL* = `/hooks/twilio/voice-status/<locationId>`. Enter the **TwiML App SID** (`AP…`). One app per sub-account.
-3. Easier: **Set up at Twilio automatically** creates a missing API key and TwiML app with the Account SID and Auth Token (or enters the addresses on the existing app).
+3. Easier: **Set up calling from this computer** (or **Set up automatically at Twilio** in the by-hand section) creates a missing API key and TwiML app with the Account SID and Auth Token (or enters the addresses on the existing app).
 4. **Incoming calls:** *browser and mobile at once*, *browser only* (the mobile only rings when nobody is reachable in the browser) or *mobile only* (browser outgoing only). Only change the **Twilio location** (edge) when needed – *Automatic* takes the nearest.
-5. Tick **Turn on browser phone** and save.
+5. Tick **Switch on the browser phone** and save.
 
 How it works:
 

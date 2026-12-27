@@ -95,8 +95,8 @@ describe('app help ranking', () => {
     ['plan a video call with a customer next week', 'team-chat', 'Schedule a meeting'],
     ['log calls on the contact', 'telephony', 'Call log on the contact'],
     ['call a customer from the contact', 'telephony', 'Call log on the contact'],
-    ['call from my computer like a teams call', 'telephony', 'Call from your computer (like a Teams or web call)'],
-    ['make phone calls from my pc with a headset', 'telephony', 'Call from your computer (like a Teams or web call)'],
+    ['call from my computer like a teams call', 'telephony', 'Call from your computer (like a web or video call)'],
+    ['make phone calls from my pc with a headset', 'telephony', 'Call from your computer (like a web or video call)'],
   ])('"%s" finds %s', (q, doc, heading) => {
     const hit = top(q);
     expect(hit.doc).toBe(doc);

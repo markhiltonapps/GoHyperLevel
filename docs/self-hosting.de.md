@@ -285,9 +285,11 @@ Alle Twilio-Webhooks werden mit `X-Twilio-Signature` (HMAC-SHA1 über die volle 
 
 **Einstellungen → Telefonie → Browser-Telefon** (je Sub-Account, setzt die Twilio-Telefonie oben voraus). Damit telefoniert das Team direkt in der App über WebRTC – Headset empfohlen, die App muss per **HTTPS** laufen (oder `localhost`) und der Browser fragt beim ersten Anruf nach dem Mikrofon.
 
+**Normalerweise nichts zu tun:** Sobald ein Sub-Account Account SID, Auth Token und eine Nummer hat (und die App unter einer öffentlichen `https://`-Adresse läuft), legt die App API-Schlüssel und TwiML-App bei Twilio selbst an und schaltet das Browser-Telefon ein – nach dem Kauf einer Nummer, beim Speichern der Telefonie-Einstellungen oder beim nächsten Öffnen der App. Ein Browser-Telefon, das jemand ausgeschaltet hat, bleibt aus; nach einem Fehlversuch wartet die App eine Stunde bis zum nächsten. Der Bereich heißt **Am Computer telefonieren**; die Schritte unten sind der Weg von Hand unter *Von Hand einrichten (nur für Fachleute)*.
+
 1. **API-Schlüssel:** Twilio-Konsole → *Account → API keys & tokens → Create API key* (Typ *Standard*). **API Key SID** (`SK…`) und **Secret** eintragen. Das Secret wird verschlüsselt gespeichert (AES-256-GCM mit dem Schlüssel aus `data/secret`) und nie wieder angezeigt; die App signiert damit kurzlebige Access Tokens (1 Stunde, JWT mit *VoiceGrant*, Identität je Nutzer und Sub-Account).
 2. **TwiML App:** Twilio → *Voice → TwiML Apps → Create*: *Voice Request URL* = `https://<domain>/hooks/twilio/phone-out/<locationId>` (POST), optional *Status Callback URL* = `/hooks/twilio/voice-status/<locationId>`. Die **TwiML App SID** (`AP…`) eintragen. Je Sub-Account eine eigene App.
-3. Bequemer: **Bei Twilio automatisch einrichten** legt fehlenden API-Schlüssel und TwiML-App mit Account SID und Auth Token an (bzw. trägt die Adressen bei der vorhandenen App ein).
+3. Bequemer: **Anrufe vom Computer einrichten** (oder **Bei Twilio automatisch einrichten** im Bereich von Hand) legt fehlenden API-Schlüssel und TwiML-App mit Account SID und Auth Token an (bzw. trägt die Adressen bei der vorhandenen App ein).
 4. **Eingehende Anrufe:** *Browser und Handy gleichzeitig*, *nur im Browser* (das Handy klingelt nur, wenn niemand im Browser erreichbar ist) oder *nur Handy* (Browser nur ausgehend). **Twilio-Standort** (Edge) nur ändern, wenn nötig – *Automatisch* nimmt den nächsten.
 5. Haken **Browser-Telefon einschalten**, speichern.
 
