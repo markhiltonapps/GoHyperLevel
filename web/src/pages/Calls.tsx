@@ -67,14 +67,30 @@ export const resetCallStatus = () => statusCache.clear();
 
 /**
  * Call button: with the browser phone on, the call runs in the browser; otherwise click-to-call
- * (your phone rings first, then Twilio connects the contact). Hidden until telephony is set up.
+ * (your phone rings first, then Twilio connects the contact). Hidden until a number exists; greyed out with a hint while something is missing.
  */
 export function CallButton({ contactId, phone, label, onStarted }: { contactId: string; phone?: string; label?: string; onStarted?: () => void }) {
   const tx = useT('calls');
   const st = useCallStatus();
   const browser = usePhone().status === 'ready';
   const [busy, setBusy] = useState(false);
-  if ((!st?.ready && !browser) || !phone) return null;
+  const session = useSession();
+  // Not set up at all (no number): no button. Set up but something missing: a greyed-out button that says what.
+  if (!st || (!st.ready && !browser && !st.numbers?.length)) return null;
+  if ((!st.ready && !browser) || !phone) {
+    const noPhone = !phone;
+    const canSettings = !!session && (session.user.role === 'admin' || !session.user.permissions || session.user.permissions.includes('settings'));
+    return (
+      <span className="call-btn-off">
+        <button className="btn small secondary" disabled title={noPhone ? tx('Dieser Kontakt hat keine Telefonnummer.') : tx('Es fehlt:') + ' ' + (st.missing ?? []).join(', ')}>
+          <Icon name="phone" size={14} /> {label ?? tx('Anrufen')}
+        </button>
+        <span className="muted small">
+          {noPhone ? tx('Telefonnummer eintragen (Bearbeiten), dann anrufen.') : canSettings ? <Link to="settings/telephony">{tx('Anrufe einrichten: {missing}', { missing: (st.missing ?? []).join(', ') })}</Link> : tx('Anrufe sind noch nicht eingerichtet – bitte die Agentur fragen.')}
+        </span>
+      </span>
+    );
+  }
   return (
     <button
       className="btn small secondary"
@@ -423,7 +439,7 @@ export function TelephonySettings() {
         </h2>
         <div className="grid2">
           <Field label={tx('Weiterleiten an (dein Handy)')} hint={tx('Mehrere Nummern klingeln gleichzeitig.')}>
-            <Input value={s.forward_to} onChange={(v) => set({ forward_to: v })} placeholder="+49151…" />
+            <Input value={s.forward_to} onChange={(v) => set({ forward_to: v })} placeholder={tx('z. B. +49151…')} />
           </Field>
           <Field label={tx('Klingeldauer (Sekunden)')} hint={tx('Kürzer als deine Handy-Mailbox, sonst nimmt die ab.')}>
             <Input type="number" value={s.ring_timeout} onChange={(v) => set({ ring_timeout: Number(v) })} min={5} max={60} />

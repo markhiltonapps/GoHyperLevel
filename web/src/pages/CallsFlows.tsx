@@ -361,7 +361,7 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
             <Input value={n.say} onChange={(v) => set({ say: v })} maxLength={500} />
           </Field>
           <Field label={tx('Nummern')} hint={tx('Mehrere mit Komma trennen – alle klingeln gleichzeitig. Format +49…')}>
-            <Input value={(n.numbers ?? []).join(', ')} onChange={(v) => set({ numbers: splitList(v) })} placeholder="+49151…" />
+            <Input value={(n.numbers ?? []).join(', ')} onChange={(v) => set({ numbers: splitList(v) })} placeholder={tx('z. B. +49151…')} />
           </Field>
           <Field label={tx('Personen (Browser-Telefon)')}>
             <div className="cr-lines">

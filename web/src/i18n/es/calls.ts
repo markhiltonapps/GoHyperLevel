@@ -1036,4 +1036,9 @@ export default {
   "Noch keine Nummer. Kaufe oben mit „Nummer kaufen“ eine – ohne eigenen Twilio-Zugang.": "Aún no hay ningún número. Compra uno arriba con «Comprar número», sin necesidad de acceso propio a Twilio.",
   "{number} einrichten": "Configurar {number}",
   "Nummern in diesem Land brauchen eine geprüfte Adresse oder Unterlagen. Bitte frag deine Agentur.": "Los números de este país necesitan una dirección verificada o documentos. Pregunta a tu agencia.",
+  "Dieser Kontakt hat keine Telefonnummer.": "Este contacto no tiene número de teléfono.",
+  "Telefonnummer eintragen (Bearbeiten), dann anrufen.": "Añade un número de teléfono (Editar) para llamar.",
+  "Anrufe einrichten: {missing}": "Configurar llamadas: {missing}",
+  "Anrufe sind noch nicht eingerichtet – bitte die Agentur fragen.": "Las llamadas aún no están configuradas: pregunta a tu agencia.",
+  "z. B. +49151…": "p. ej. +34612345678",
 } satisfies Catalog;

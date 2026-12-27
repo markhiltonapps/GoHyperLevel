@@ -1,4 +1,4 @@
-import { activityEn } from '../i18n/activity-en.js';
+import { activityEn, sourceEn } from '../i18n/activity-en.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { Readable } from 'node:stream';
 import type { App, Module } from '../core/app.js';
@@ -28,6 +28,12 @@ import { contactScopeClause, maskRow, resolve, scopeClause } from '../services/r
 export function timelineLang<T extends { summary?: string }>(app: App, locationId: string, rows: T[]): T[] {
   if (contentLang(app, locationId) !== 'en') return rows;
   return rows.map((r) => (typeof r.summary === 'string' ? { ...r, summary: activityEn(r.summary) } : r));
+}
+
+/** Contact sources ("Postfach Sales" …) in the sub-account's language, like the timeline. */
+export function sourceLang<T extends { source?: string | null }>(app: App, locationId: string, rows: T[]): T[] {
+  if (contentLang(app, locationId) !== 'en') return rows;
+  return rows.map((r) => (typeof r.source === 'string' && r.source ? { ...r, source: sourceEn(r.source) } : r));
 }
 
 export const contactsModule: Module = {
@@ -99,7 +105,10 @@ export const contactsModule: Module = {
       };
     };
 
-    router.get('/api/contacts', 'location', (ctx) => findContacts(app, ctx.locationId, listFilter(ctx)));
+    router.get('/api/contacts', 'location', (ctx) => {
+      const r = findContacts(app, ctx.locationId, listFilter(ctx));
+      return { ...r, contacts: sourceLang(app, ctx.locationId, r.contacts as { source?: string | null }[]) };
+    });
 
     router.post('/api/contacts', 'location', (ctx) => {
       const b = ctx.body;
@@ -197,7 +206,7 @@ export const contactsModule: Module = {
       const c = getContact(app, ctx.locationId, ctx.params.id);
       if (!c) throw notFound('Kontakt nicht gefunden');
       return {
-        ...c,
+        ...sourceLang(app, ctx.locationId, [c])[0],
         name: contactName(c),
         notes: db.all('SELECT n.*, u.name AS user_name FROM notes n LEFT JOIN users u ON u.id = n.user_id WHERE n.contact_id = ? ORDER BY n.created_at DESC', c.id),
         tasks: db.all('SELECT * FROM tasks WHERE contact_id = ? ORDER BY done, due_at', c.id),

@@ -129,7 +129,7 @@ export function VoiceAiSettings() {
       {s.transfer && (
         <div className="voice-indent">
           <Field label={t('Weiterverbinden an')} hint={t('Leer = wie oben eingestellt{v0} plus erreichbare Browser-Telefone. Nimmt niemand ab, nimmt der Agent eine Nachricht auf.', { v0: d.forward?.length ? ` (${d.forward.join(', ')})` : '' })}>
-            <Input value={s.transfer_number} onChange={(v) => set({ transfer_number: v })} placeholder="+49151…" />
+            <Input value={s.transfer_number} onChange={(v) => set({ transfer_number: v })} placeholder={t('z. B. +49151…')} />
           </Field>
         </div>
       )}

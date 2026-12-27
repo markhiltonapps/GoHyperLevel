@@ -78,13 +78,15 @@ Every call you make from inside the app is logged on the customer's record (thei
 
 1. Open **Contacts** and tap the customer (on a phone: **Contacts** in the bottom bar).
 2. Tap **Call** next to their phone number. With the browser phone switched on, the call runs in the browser or phone app; otherwise your own phone rings first and is then connected to the customer.
+
+   **Call is greyed out?** The line next to it says what is missing: *Add a phone number (Edit) to call* means the contact has no number yet; *Set up calls: …* means calls have nowhere to ring yet. Click it to go to **Settings → Telephony** and enter your mobile under **Forward to (your mobile)**, or switch on the browser phone. (With no phone number bought at all, there is no Call button.)
 3. While you talk, type notes into the call window if you like: they are saved with the call and on the contact.
 
 **What lands on the contact's timeline:** who called, when, incoming or outgoing and how long (for example *Outgoing call (04:05)*), missed calls and voicemails, your call notes, hand-overs – and, with the switch below, the **call summary** with the next step.
 
 **Turn on AI summaries (one switch):** *Settings → Telephony → Recording* → **Log every call with an AI summary on the contact**, then *Save*. That records calls from the app and answered incoming calls (callers hear a short recording notice first), transcribes them with your speech-to-text connection and writes *Call summary: … Next step: …* on the contact. Action items can become tasks in *Calls → Conversations*. Needs once: a speech-to-text provider under *Settings → AI providers (BYOK)* (Google Gemini is the cheapest). Without recording, the timeline still shows the call itself and your notes, but no summary – the AI can only summarize what was recorded. Recording laws differ by state and country: in "all-party consent" places everyone must agree, which the notice covers for most uses – check yours.
 
-The summary is written in the sub-account's language (an English install summarizes in English). Calls of the [AI phone agent](self-hosting.md#ai-phone-agent) are logged with their own summary (*AI call: …*) without this switch.
+The summary is written in the sub-account's language (an English install summarizes in English). On an English sub-account the whole timeline reads in English – not only calls but every entry NeatoOS writes (*Emails imported*, *Contact created (Mailbox …)*, tags, appointments, payments …) – and so does the contact's **Source** (*Mailbox Sales* instead of *Postfach Sales*). Entries already stored are shown in English too; nothing needs re-importing. Names you typed yourself (a tag, a form) stay as you wrote them. Calls of the [AI phone agent](self-hosting.md#ai-phone-agent) are logged with their own summary (*AI call: …*) without this switch.
 
 ## During a call: notes and hand-over
 

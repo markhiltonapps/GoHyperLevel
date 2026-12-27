@@ -109,3 +109,7 @@
 .tdlc-summary li.ok::before { content: '✓'; color: var(--green); }
 .tdlc-summary li.bad::before { content: '✕'; color: var(--red); }
 .tdlc-summary li.warn::before { content: '!'; color: var(--yellow); }
+
+/* Call button that is set up but missing something: greyed out, with what to do next */
+.call-btn-off { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.call-btn-off .btn[disabled] { opacity: .55; cursor: not-allowed; }

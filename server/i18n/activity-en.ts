@@ -1,7 +1,11 @@
+import { makeTranslator } from './translate.js';
+
 /**
  * English wording of contact timeline entries on an English sub-account (docs/telephony.md#call-log-on-the-contact).
- * The entries are stored as the server writes them (German); the contact and company timelines show them through this
- * table. Call entries first – they are what a sales team reads most; an unknown entry stays as written.
+ * The entries are stored as the server writes them (German); the contact and company timelines show them
+ * through these tables. Call entries first (RULES, they also cover call summaries with a German next step), then every other
+ * entry the server writes (TEXTS: the German text in the code, `{v0}`, `{v1}` … for the values in it). The contact's source
+ * ("Postfach …", "Kalender: …") goes through TEXTS too. An unknown entry stays as written.
  */
 const rec = (r?: string) => (r ? ' (recorded)' : '');
 const RULES: [RegExp, string | ((...m: string[]) => string)][] = [
@@ -23,10 +27,282 @@ const RULES: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^KI-Anruf: /, 'AI call: '],
 ];
 
-/** A timeline entry in English (only the parts this table knows). */
+/** Every other timeline entry the server writes (logActivity calls), and contact sources. */
+const TEXTS: Record<string, string> = {
+  // values that appear inside other entries
+  'E-Mail': 'Email',
+  'Chat-Antwort': 'Chat reply',
+  'Telefon': 'Phone',
+  'eingehend': 'incoming',
+  'ausgehend': 'outgoing',
+  'sofort': 'immediately',
+  'zum Laufzeitende': 'at the end of the term',
+  'Eingehender': 'Incoming',
+  'Ausgehender': 'Outgoing',
+  'Gerät': 'device',
+  'Geräte': 'devices',
+  // contact sources
+  'Postfach {v0}': 'Mailbox {v0}',
+  'Postfach': 'Mailbox',
+  'Kalender: {v0}': 'Calendar: {v0}',
+  '{v0}-Import': '{v0} import',
+  'Kurse': 'Courses',
+  'Terminbestätigung': 'Appointment confirmation',
+  'manuell': 'manual',
+  'Vertrag': 'Contract',
+  'KI-Assistent': 'AI assistant',
+  'Quelle': 'Source',
+
+  // contacts, tags, notes
+  'Kontakt angelegt ({v0})': 'Contact created ({v0})',
+  'Kontakt angelegt': 'Contact created',
+  'E-Mails importiert': 'Emails imported',
+  'Notiz hinzugefügt': 'Note added',
+  'Tag „{v0}“ hinzugefügt': 'Tag “{v0}” added',
+  'Tag „{v0}“ entfernt': 'Tag “{v0}” removed',
+  '„{v0}“ zusammengeführt': '“{v0}” merged',
+  'Zugewiesen an {v0}': 'Assigned to {v0}',
+  'Abweichende {v0} aus „{v1}“ nicht übernommen (unbestätigt): {v2}': 'Different {v0} from “{v1}” not taken over (unconfirmed): {v2}',
+  'Vom E-Mail-Versand abgemeldet': 'Unsubscribed from emails',
+  'Über die Einstellungsseite von allem abgemeldet': 'Unsubscribed from everything on the preferences page',
+  'Nicht stören {v0}: {v1}': 'Do not disturb {v0}: {v1}',
+  '„Nicht stören“: {v0}': '“Do not disturb”: {v0}',
+  '„Nicht stören“ nach Hard Bounce': '“Do not disturb” after a hard bounce',
+  'Nicht stören aufgehoben (neue Einwilligung der Person)': 'Do not disturb lifted (new consent from the person)',
+  'Sperre aufgehoben (ohne Nachweis, Status „unbekannt“)': 'Block lifted (no proof, status “unknown”)',
+  'Als {v0} markiert und blockiert': 'Marked as {v0} and blocked',
+  'Blockierung aufgehoben': 'Unblocked',
+  'Workflow „{v0}“ gestartet': 'Workflow “{v0}” started',
+  'In Sequenz „{v0}“ aufgenommen': 'Added to sequence “{v0}”',
+  'Sequenz „{v0}“: Aufgabe „{v1}“': 'Sequence “{v0}”: task “{v1}”',
+  'Sequenz „{v0}“: {v1}': 'Sequence “{v0}”: {v1}',
+  'Trigger-Link „{v0}“ geklickt': 'Trigger link “{v0}” clicked',
+  'Formular „{v0}“ ausgefüllt': 'Form “{v0}” filled in',
+  'Lead aus {v0}{v1}': 'Lead from {v0}{v1}',
+  'Lead aus Google-Lead-Formular{v0}': 'Lead from a Google lead form{v0}',
+  'Gleiche Telefonnummer wie ein bestehender Kontakt mit anderer E-Mail-Adresse – nicht zusammengeführt (öffentliche Eingabe). Ist es dieselbe Person, in den Dubletten zusammenführen.':
+    'Same phone number as an existing contact with a different email address – not merged (public entry). If it is the same person, merge them under duplicates.',
+
+  // messages and channels
+  'E-Mail gesendet{v0}': 'Email sent{v0}',
+  'SMS gesendet{v0}': 'SMS sent{v0}',
+  'Chat-Antwort gesendet{v0}': 'Chat reply sent{v0}',
+  '{v0} empfangen': '{v0} received',
+  '{v0} nicht zugestellt{v1}': '{v0} not delivered{v1}',
+  '{v0}-Nachricht gesendet': '{v0} message sent',
+  '{v0}-Nachricht gesendet{v1}': '{v0} message sent{v1}',
+  '{v0}-Nachricht empfangen': '{v0} message received',
+  '{v0}-Nachricht nicht zugestellt{v1}': '{v0} message not delivered{v1}',
+  '{v0} als Spam gemeldet – „Nicht stören“ an': '{v0} reported as spam – “Do not disturb” on',
+  'Beim {v0}-Anbieter abgemeldet – „Nicht stören“ an': 'Unsubscribed at the {v0} provider – “Do not disturb” on',
+  'E-Mail über Postfach gesendet: {v0}': 'Email sent from the mailbox: {v0}',
+  'E-Mail geöffnet': 'Email opened',
+  'Link geklickt: {v0}': 'Link clicked: {v0}',
+  'Chat-Nachricht': 'Chat message',
+  'Kontakt hat den Telegram-Bot blockiert': 'Contact blocked the Telegram bot',
+  'Push gesendet ({v0} {v1})': 'Push sent ({v0} {v1})',
+  'Öffentlich auf {v0} geantwortet': 'Replied publicly on {v0}',
+  '{v0}-Kommentar „{v1}“ traf {v2}{v3}': '{v0} comment “{v1}” matched {v2}{v3}',
+
+  // calls (the common ones are in RULES above)
+  '{v0} Anruf ({v1})': '{v0} call ({v1})',
+  'Anruf von {v0}': 'Call from {v0}',
+  'Anruf an {v0}': 'Call to {v0}',
+  'Anruf von {v0} · aufgezeichnet': 'Call from {v0} · recorded',
+  'Anruf an {v0} · aufgezeichnet': 'Call to {v0} · recorded',
+  'Verpasster Anruf von {v0}': 'Missed call from {v0}',
+  'Verpasster Anruf von {v0} (außerhalb der Geschäftszeiten)': 'Missed call from {v0} (outside business hours)',
+  'Voicemail von {v0}': 'Voicemail from {v0}',
+  'unbekannter Nummer': 'unknown number',
+  'Anruf {v0} an {v1}{v2}': 'Call {v0} to {v1}{v2}',
+  'Nachricht auf der Mailbox hinterlassen („{v0}“)': 'Left a voicemail message (“{v0}”)',
+  'Power-Dialer: {v0}{v1}': 'Power dialer: {v0}{v1}',
+  'KI-Anruf ({v0}): {v1}{v2}': 'AI call ({v0}): {v1}{v2}',
+  'KI-Anruf gestartet ({v0}) von {v1}': 'AI call started ({v0}) by {v1}',
+  'KI-Anruf nicht gestartet: {v0}': 'AI call not started: {v0}',
+  'KI-Telefonagent hat den Anruf angenommen': 'The AI phone agent answered the call',
+  'KI-Telefonagent ruft an – Kontakt hat abgenommen': 'The AI phone agent is calling – the contact answered',
+
+  // AI assistant
+  'KI-Assistent hat an das Team übergeben: {v0}': 'The AI assistant handed over to the team: {v0}',
+  'KI-Assistent hat im Website-Chat einen Termin gebucht: {v0}': 'The AI assistant booked an appointment in the website chat: {v0}',
+  'KI-Assistent hat Kaufinteresse erkannt: {v0}': 'The AI assistant noticed buying interest: {v0}',
+  'KI-Assistent hat Kontaktdaten ergänzt: {v0}': 'The AI assistant added contact details: {v0}',
+  '{v0} hat einen Termin gebucht: {v1}': '{v0} booked an appointment: {v1}',
+  'GitHub-Issue für Codex angelegt: {v0}#{v1} {v2}': 'GitHub issue for Codex created: {v0}#{v1} {v2}',
+
+  // appointments
+  'Termin gebucht: {v0}': 'Appointment booked: {v0}',
+  'Termin: {v0}': 'Appointment: {v0}',
+  'Termin verschoben': 'Appointment rescheduled',
+  'Termin verschoben: {v0}': 'Appointment rescheduled: {v0}',
+  'Termin verschoben auf {v0}': 'Appointment moved to {v0}',
+  'Termin abgesagt{v0}': 'Appointment cancelled{v0}',
+  'Termin vom Kontakt abgesagt': 'Appointment cancelled by the contact',
+  'Termin in {v0} gelöscht – abgesagt': 'Appointment deleted in {v0} – cancelled',
+  'Termin in {v0} verschoben: {v1}': 'Appointment moved in {v0}: {v1}',
+  'Termin über die Termin-Auswahl im Website-Chat gebucht: {v0}': 'Appointment booked with the time picker in the website chat: {v0}',
+  'Terminserie gebucht: {v0}, ab {v1}': 'Recurring appointments booked: {v0}, from {v1}',
+  'Terminserie geändert: {v0} um {v1}': 'Recurring appointments changed: {v0} at {v1}',
+  'Terminserie abgesagt ({v0} Termine){v1}': 'Recurring appointments cancelled ({v0} appointments){v1}',
+  'Buchung vom Kontakt abgesagt': 'Booking cancelled by the contact',
+
+  // deals, quotes, contracts
+  'Opportunity „{v0}“ in {v1} / {v2}': 'Opportunity “{v0}” in {v1} / {v2}',
+  '„{v0}“ → {v1}': '“{v0}” → {v1}',
+  '„{v0}“ ist jetzt {v1}{v2}': '“{v0}” is now {v1}{v2}',
+  '„{v0}“: {v1} Position{v2}, Wert {v3} (netto)': '“{v0}”: {v1} line item{v2}, value {v3} (net)',
+  '„{v0}“: Positionen entfernt': '“{v0}”: line items removed',
+  'Angebot „{v0}“ für „{v1}“ angelegt': 'Quote “{v0}” created for “{v1}”',
+  'Angebot „{v0}“: Version {v1} angelegt': 'Quote “{v0}”: version {v1} created',
+  'Angebot {v0} „{v1}“ {v2} ({v3})': 'Quote {v0} “{v1}” {v2} ({v3})',
+  'Angebot {v0} abgelehnt{v1}': 'Quote {v0} declined{v1}',
+  'Angebot {v0} angenommen': 'Quote {v0} accepted',
+  'Angebot {v0} angenommen und unterschrieben ({v1})': 'Quote {v0} accepted and signed ({v1})',
+  'Angebot {v0} geöffnet': 'Quote {v0} opened',
+  'Angebot {v0} ist abgelaufen': 'Quote {v0} has expired',
+  'Angebot {v0} zurückgezogen': 'Quote {v0} withdrawn',
+  '{v0} zu Angebot {v1} bezahlt': '{v0} paid for quote {v1}',
+  'Die Rechnung zu Angebot {v0} liegt als Entwurf bereit, wurde aber nicht gesendet: {v1}': 'The invoice for quote {v0} is ready as a draft but was not sent: {v1}',
+  'Die Rechnung zu Angebot {v0} konnte nicht angelegt werden: {v1}': 'The invoice for quote {v0} could not be created: {v1}',
+  'Vertrag „{v0}“ gesendet': 'Contract “{v0}” sent',
+  'Vertrag „{v0}“ geöffnet': 'Contract “{v0}” opened',
+  'Vertrag „{v0}“ unterschrieben': 'Contract “{v0}” signed',
+  'Vertrag „{v0}“ abgelehnt': 'Contract “{v0}” declined',
+  'Vertrag „{v0}“ zum Unterschreiben gesendet{v1}': 'Contract “{v0}” sent for signature{v1}',
+  'Vertrag „{v0}“ an {v1} Unterzeichner gesendet': 'Contract “{v0}” sent to {v1} signers',
+  'Vertrag „{v0}“ geöffnet von {v1}{v2}': 'Contract “{v0}” opened by {v1}{v2}',
+  'Vertrag „{v0}“: {v1}{v2} hat unterschrieben': 'Contract “{v0}”: {v1}{v2} signed',
+  'Vertrag „{v0}“ abgelehnt von {v1}{v2}': 'Contract “{v0}” declined by {v1}{v2}',
+  'Vertrag „{v0}“ von allen unterschrieben': 'Contract “{v0}” signed by everyone',
+
+  // invoices, payments, subscriptions
+  'Rechnung {v0} bezahlt ({v1}){v2}': 'Invoice {v0} paid ({v1}){v2}',
+  'Teilzahlung auf Rechnung {v0}': 'Part payment on invoice {v0}',
+  'Rechnung {v0} storniert (Stornorechnung {v1})': 'Invoice {v0} cancelled (credit note {v1})',
+  'Rechnung {v0} vollständig gutgeschrieben – geschlossen': 'Invoice {v0} fully credited – closed',
+  '{v0} {v1} festgeschrieben ({v2})': '{v0} {v1} finalized ({v2})',
+  '{v0} zu Rechnung {v1} gesendet (Forderung {v2}, fällig bis {v3})': '{v0} sent for invoice {v1} (amount due {v2}, due by {v3})',
+  '{v0} – Rechnung {v1} ist wieder offen': '{v0} – invoice {v1} is open again',
+  'Zahlung für Rechnung {v0} fehlgeschlagen (Stripe)': 'Payment for invoice {v0} failed (Stripe)',
+  'Zahlung für „{v0}“ fehlgeschlagen ({v1}) – Mahnwesen gestartet': 'Payment for “{v0}” failed ({v1}) – dunning started',
+  'Zahlung für „{v0}“ ist eingegangen{v1}': 'Payment for “{v0}” received{v1}',
+  'Zugang pausiert (Zahlung für „{v0}“ fehlgeschlagen){v1}': 'Access paused (payment for “{v0}” failed){v1}',
+  'Abo-Zahlung fehlgeschlagen ({v0})': 'Subscription payment failed ({v0})',
+  'Stripe-Abo beendet': 'Stripe subscription ended',
+  'Stripe-Erstattung über {v0}': 'Stripe refund of {v0}',
+  'Gekauft: {v0} ({v1}) über {v2}': 'Bought: {v0} ({v1}) via {v2}',
+  'Gekauft (Order-Bump): {v0} ({v1})': 'Bought (order bump): {v0} ({v1})',
+  'Formular-Bestellung bezahlt: {v0}': 'Form order paid: {v0}',
+  'Bei der Bestellung bestätigt: {v0}': 'Confirmed when ordering: {v0}',
+  'Checkout abgebrochen: {v0}': 'Checkout abandoned: {v0}',
+  'Warenkorb im Online-Shop abgebrochen{v0}': 'Cart abandoned in the online store{v0}',
+  'Bestellung {v0} bezahlt ({v1}, {v2})': 'Order {v0} paid ({v1}, {v2})',
+  'Bestellung {v0} versendet{v1}': 'Order {v0} shipped{v1}',
+  'Bestellung {v0}: {v1} erstattet': 'Order {v0}: {v1} refunded',
+  'Ratenzahlung abgeschlossen: {v0} ({v1})': 'Payment plan completed: {v0} ({v1})',
+  'Ratenzahlung {v0}: {v1}/{v2} Raten bezahlt, {v3} offen': 'Payment plan {v0}: {v1}/{v2} instalments paid, {v3} open',
+  'Zugang {v0} ({v1}){v2}': 'Access {v0} ({v1}){v2}',
+  'Abo über die Abo-Verwaltung pausiert': 'Subscription paused in the subscription portal',
+  'Abo über die Abo-Verwaltung fortgesetzt': 'Subscription resumed in the subscription portal',
+  'Abo über die Abo-Verwaltung gekündigt ({v0})': 'Subscription cancelled in the subscription portal ({v0})',
+  'Kündigung über die Abo-Verwaltung zurückgenommen': 'Cancellation withdrawn in the subscription portal',
+  'Tarif über die Abo-Verwaltung gewechselt zu „{v0}“': 'Plan changed to “{v0}” in the subscription portal',
+  'Zahlungsmethode über die Abo-Verwaltung aktualisiert': 'Payment method updated in the subscription portal',
+  'Gutschein {v0} über {v1}': 'Gift card {v0} for {v1}',
+  'Gutschein {v0} an {v1} geschickt': 'Gift card {v0} sent to {v1}',
+  'Einmal-Rabattcode {v0} für „{v1}“ erstellt': 'One-time discount code {v0} created for “{v1}”',
+  '{v0}{v1} Treuepunkte – {v2}': '{v0}{v1} loyalty points – {v2}',
+  'SEPA-Lastschrift über {v0} eingereicht ({v1}, fällig {v2})': 'SEPA direct debit of {v0} submitted ({v1}, due {v2})',
+  'SEPA-Mandat {v0} erfasst ({v1}, {v2})': 'SEPA mandate {v0} recorded ({v1}, {v2})',
+  'SEPA-Mandat {v0} online erteilt ({v1})': 'SEPA mandate {v0} given online ({v1})',
+  'SEPA-Mandat {v0} {v1}{v2}': 'SEPA mandate {v0} {v1}{v2}',
+  'Online-SEPA-Mandat {v0} angefordert': 'Online SEPA mandate {v0} requested',
+
+  // consent
+  'Einwilligung erteilt: {v0} · {v1} – {v2}': 'Consent given: {v0} · {v1} – {v2}',
+  'Einwilligung widerrufen: {v0} · {v1} – {v2}': 'Consent withdrawn: {v0} · {v1} – {v2}',
+  'Einwilligung angefragt (Double-Opt-in): {v0} · {v1} – {v2}': 'Consent requested (double opt-in): {v0} · {v1} – {v2}',
+  'Einwilligung bestätigt (Double-Opt-in): {v0} · {v1}': 'Consent confirmed (double opt-in): {v0} · {v1}',
+  'Erinnerung an die Bestätigung gesendet ({v0} · {v1})': 'Reminder to confirm sent ({v0} · {v1})',
+  'Bestätigung abgelaufen ({v0} · {v1}) – keine Werbung ohne neue Einwilligung': 'Confirmation expired ({v0} · {v1}) – no marketing without new consent',
+  'Einwilligung aus {v0} übernommen: {v1}{v2}': 'Consent taken over from {v0}: {v1}{v2}',
+
+  // reviews, surveys, tickets
+  'Bewertung: {v0}{v1}': 'Review: {v0}{v1}',
+  'Google-Bewertung: {v0}{v1}': 'Google review: {v0}{v1}',
+  '{v0}-Bewertung: {v1}{v2}': '{v0} review: {v1}{v2}',
+  'NPS „{v0}“: {v1}/10': 'NPS “{v0}”: {v1}/10',
+  'Zufriedenheit zu Ticket #{v0}: {v1}/5': 'Satisfaction for ticket #{v0}: {v1}/5',
+  'Ticket #{v0} „{v1}“ angelegt': 'Ticket #{v0} “{v1}” created',
+  'Ticket #{v0} geschlossen': 'Ticket #{v0} closed',
+  'Ticket #{v0} gelöst': 'Ticket #{v0} resolved',
+  '{v0} Ticket(s) für „{v1}“{v2}': '{v0} ticket(s) for “{v1}”{v2}',
+
+  // portal, courses, community, webinars
+  'Im Mitgliederbereich angemeldet': 'Signed in to the member area',
+  'Login-Link für den Mitgliederbereich gesendet': 'Member area sign-in link sent',
+  'Datei im Kundenportal freigegeben': 'File shared in the client portal',
+  'Datei im Kundenportal geöffnet: {v0}': 'File opened in the client portal: {v0}',
+  'Datei im Kundenportal hochgeladen: {v0}': 'File uploaded in the client portal: {v0}',
+  'Kurs „{v0}“ begonnen': 'Course “{v0}” started',
+  'Kurs „{v0}“ abgeschlossen': 'Course “{v0}” completed',
+  'Kurs „{v0}“ mit {v1} Sternen bewertet': 'Course “{v0}” rated {v1} stars',
+  'Kurszugang „{v0}“ {v1} ({v2})': 'Course access “{v0}” {v1} ({v2})',
+  'Kurszugang „{v0}“ entzogen{v1}': 'Course access “{v0}” removed{v1}',
+  'Lektion „{v0}“ abgeschlossen ({v1}, {v2} %)': 'Lesson “{v0}” completed ({v1}, {v2} %)',
+  'Lernpfad „{v0}“ freigeschaltet ({v1})': 'Learning path “{v0}” unlocked ({v1})',
+  'Lernpfad „{v0}“ abgeschlossen': 'Learning path “{v0}” completed',
+  'Kommentar in „{v0}“ ({v1})': 'Comment in “{v0}” ({v1})',
+  'Quiz „{v0}“ bestanden ({v1} %, Versuch {v2})': 'Quiz “{v0}” passed ({v1} %, attempt {v2})',
+  'Quiz „{v0}“ nicht bestanden ({v1} %, Versuch {v2})': 'Quiz “{v0}” not passed ({v1} %, attempt {v2})',
+  'Quiz „{v0}“ abgegeben – wartet auf Prüfung': 'Quiz “{v0}” submitted – waiting for review',
+  'Aufgabe „{v0}“ abgegeben ({v1}, Abgabe {v2})': 'Assignment “{v0}” handed in ({v1}, submission {v2})',
+  'Aufgabe „{v0}“: {v1}': 'Assignment “{v0}”: {v1}',
+  'Zertifikat {v0} für „{v1}“ ausgestellt': 'Certificate {v0} issued for “{v1}”',
+  'Zertifikat {v0} widerrufen': 'Certificate {v0} revoked',
+  'Community-Gruppe „{v0}“ beigetreten': 'Joined community group “{v0}”',
+  'Beitritt zu „{v0}“ angefragt (Stufe {v1})': 'Asked to join “{v0}” (level {v1})',
+  'In die Community „{v0}“ übernommen (Import, Mitglied seit {v1})': 'Added to the community “{v0}” (import, member since {v1})',
+  'Willkommen in „{v0}“ ({v1})': 'Welcome to “{v0}” ({v1})',
+  'Community-Beitrag „{v0}“ in „{v1}“': 'Community post “{v0}” in “{v1}”',
+  'Community „{v0}“: {v1} erreicht': 'Community “{v0}”: reached {v1}',
+  '{v0} in „{v1}“ gemeldet': '{v0} reported in “{v1}”',
+  'Aus Community-Gruppe „{v0}“ ausgeschlossen{v1}': 'Removed from community group “{v0}”{v1}',
+  'Sperre in Community-Gruppe „{v0}“ aufgehoben': 'Ban lifted in community group “{v0}”',
+  'Abzeichen „{v0}“ erhalten ({v1})': 'Badge “{v0}” earned ({v1})',
+  'Challenge „{v0}“ gestartet': 'Challenge “{v0}” started',
+  'Challenge „{v0}“ geschafft': 'Challenge “{v0}” completed',
+  'Check-in „{v0}“ ({v1}/{v2})': 'Check-in “{v0}” ({v1}/{v2})',
+  'Live-Call „{v0}“ besucht': 'Attended live call “{v0}”',
+  'Nachricht an {v0} geschrieben': 'Wrote a message to {v0}',
+  'Nachricht an das Community-Team: {v0}': 'Message to the community team: {v0}',
+  'Eine Nachricht an das Team gemeldet': 'Reported a message to the team',
+  'Wegen einer gemeldeten Nachricht gesperrt': 'Blocked because of a reported message',
+  'Für Webinar „{v0}“ angemeldet ({v1})': 'Registered for webinar “{v0}” ({v1})',
+  'Webinar-Anmeldung „{v0}“ abgesagt ({v1})': 'Webinar registration “{v0}” cancelled ({v1})',
+  'Frage im Webinar „{v0}“: {v1}': 'Question in webinar “{v0}”: {v1}',
+  'Umfrage im Webinar „{v0}“: {v1} → {v2}': 'Poll in webinar “{v0}”: {v1} → {v2}',
+
+  // affiliates, A/B tests, other
+  'Affiliate freigeschaltet': 'Affiliate approved',
+  'Affiliate im Programm „{v0}“ (Code {v1}, {v2})': 'Affiliate in the program “{v0}” (code {v1}, {v2})',
+  'Geworben von Affiliate {v0} ({v1})': 'Referred by affiliate {v0} ({v1})',
+  'Eigenempfehlung von Affiliate {v0} nicht gezählt': 'Self-referral by affiliate {v0} not counted',
+  'Provision {v0} für {v1}': 'Commission {v0} for {v1}',
+  'A/B-Test „{v0}“: Variante {v1} ({v2}) – {v3}': 'A/B test “{v0}”: variant {v1} ({v2}) – {v3}',
+  'Cloud: {v0} – {v1}, {v2}{v3}': 'Cloud: {v0} – {v1}, {v2}{v3}',
+};
+
+const translate = makeTranslator(TEXTS);
+
+/** A timeline entry in English (only the parts these tables know). */
 export function activityEn(summary: string): string {
-  if (!summary || !/[äöüß]|Anruf|Voicemail|Gespräch|Notiz|KI-/.test(summary)) return summary;
+  if (!summary) return summary;
   let out = summary;
   for (const [re, en] of RULES) out = out.replace(re, en as any);
-  return out;
+  return out !== summary ? out : translate(summary);
 }
+
+/** A contact's source ("Postfach Sales", "Kalender: Beratung", "manuell") in English. */
+export const sourceEn = (source: string): string => (source ? translate(source) : source);
