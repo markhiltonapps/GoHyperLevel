@@ -1546,6 +1546,8 @@ export const PUBLIC_EN: Record<string, string> = {
   "Ich bin einverstanden, dass meine Angaben zur Terminvereinbarung gespeichert werden.": "I agree that my details will be stored for scheduling the appointment.",
   "Ich erteile dieses SEPA-Lastschriftmandat. Ich bin berechtigt, über das Konto zu verfügen, und meine Angaben stimmen.": "I grant this SEPA direct debit mandate. I am authorized to use the account, and my details are correct.",
   "Ich habe ": "I have read ",
+  "Einzelpreis": "Unit price",
+  "Unterschrift ": "Signature ",
   "Ich habe Ihren Termin eingetragen: ": "I’ve booked your appointment: ",
   "Ich habe das Angebot gelesen und nehme es mit meiner elektronischen Unterschrift verbindlich an.": "I have read the quote and accept it as binding with my electronic signature.",
   "Ich habe den Vertrag gelesen und stimme ihm mit meiner elektronischen Unterschrift zu.": "I have read the contract and agree to it with my electronic signature.",
@@ -2732,7 +2734,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const isLong = (s: string) => s.trim().length >= 14 && /\s/.test(s.trim());
 const pairs: [string, string][] = [];
 for (const [de, en] of Object.entries(PUBLIC_EN).sort((a, b) => b[0].length - a[0].length)) {
-  const variants: [string, string][] = isLong(de) ? [[de, en]] : [[`>${de}<`, `>${en}<`], [`"${de}"`, `"${en}"`], [`'${de}'`, `'${en}'`], [`> ${de}<`, `> ${en}<`]];
+  // A long text right at the start of an element also gets the `>` form, so it beats a short phrase that starts it
+  // ("Ich habe " must not win over "Ich habe das Angebot gelesen …"): at the same position the longer match wins.
+  const variants: [string, string][] = isLong(de) ? [[de, en], [`>${de}`, `>${en}`]] : [[`>${de}<`, `>${en}<`], [`"${de}"`, `"${en}"`], [`'${de}'`, `'${en}'`], [`> ${de}<`, `> ${en}<`]];
   // A short text next to a value ("Aktualisiert am 20.12.2026", "Geteilt aus NeatoOS"): at the start of an element's text when
   // it ends with a space, at its end when it starts with one – never in the middle of other words.
   if (!isLong(de) && de.trim().length >= 4) {

@@ -22,6 +22,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 ### Changed
 - **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
 
+### Fixed
+- **Quote page in English:** on English installs the customer's quote page no longer mixes in German ("Für", "vom",
+  "Einzelpreis", "Anzahlung", "Unterschrift", the half-translated signature sentence) and shows US dates.
+
 ## [1.0.79] – 2026-12-15
 
 ### Changed

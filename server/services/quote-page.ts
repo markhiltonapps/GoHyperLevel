@@ -10,6 +10,12 @@ import { dueOnAccept, type QuoteRow } from './quote-engine.js';
 import { isExpired, quoteTotals, resolveSelection, type QuoteItem, type Selection } from './quote-model.js';
 import { discountText, lineAmounts } from './sales-lines.js';
 import { ymdInTz } from '../core/time.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
+
+/** English install: the customer page shows US dates (Dec 27, 2026) and English words for the values the server inserts. */
+const en = () => fmtLocale() === 'en-US';
+const day = (iso: string | null | undefined) => (en() && iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : deYmd(iso as string));
+const depositLabel = (label: string) => (en() ? label.replace(/^Anzahlung/, 'Deposit').replace(/(\d),(\d)/, '$1.$2') : label);
 
 /**
  * The page a customer gets: the offer on one screen – positions, alternative options to choose from, optional positions to tick, a
@@ -100,7 +106,7 @@ export function totalsHtml(q: QuoteRow, sel: Selection): string {
   let due = '';
   try {
     const d = dueOnAccept(q, t);
-    if (d) due = `<div class="q-due"><b>${d.kind === 'full' ? 'Mit der Annahme zahlbar' : `Bei Annahme fällig: ${e(d.label)}`}</b> – ${money(d.total_cents)}<br><span class="muted">Sie erhalten die Rechnung sofort per E-Mail und können gleich online bezahlen.</span></div>`;
+    if (d) due = `<div class="q-due"><b>${d.kind === 'full' ? 'Mit der Annahme zahlbar' : `Bei Annahme fällig: ${e(depositLabel(d.label))}`}</b> – ${money(d.total_cents)}<br><span class="muted">Sie erhalten die Rechnung sofort per E-Mail und können gleich online bezahlen.</span></div>`;
   } catch {
     /* a deposit that does not fit this choice is caught when the quote is edited */
   }
@@ -115,7 +121,7 @@ function seller(app: App, q: QuoteRow) {
 
 function frame(app: App, q: QuoteRow, inner: string, head = ''): string {
   const { loc, logo } = seller(app, q);
-  const body = `<div class="q"><div class="q-head"><div>${logo}</div><div class="q-meta"><strong>Angebot ${e(q.number)}</strong>${q.sent_at ? `vom ${e(deYmd(q.sent_at))}<br>` : ''}${q.valid_until ? `gültig bis ${e(deYmd(q.valid_until))}` : ''}</div></div>${inner}<div class="q-foot">${e(loc.name)}${loc.address ? ` · ${e(loc.address)}` : ''}${loc.email ? ` · <a href="mailto:${e(loc.email)}">${e(loc.email)}</a>` : ''}</div></div>`;
+  const body = `<div class="q"><div class="q-head"><div>${logo}</div><div class="q-meta"><strong>Angebot ${e(q.number)}</strong>${q.sent_at ? `${en() ? 'dated' : 'vom'} ${e(day(q.sent_at))}<br>` : ''}${q.valid_until ? `gültig bis ${e(day(q.valid_until))}` : ''}</div></div>${inner}<div class="q-foot">${e(loc.name)}${loc.address ? ` · ${e(loc.address)}` : ''}${loc.email ? ` · <a href="mailto:${e(loc.email)}">${e(loc.email)}</a>` : ''}</div></div>`;
   return publicPage({ title: `Angebot ${q.number} – ${loc.name}`, body, head: `<style>${CSS}</style><meta name="robots" content="noindex">`, color: loc.settings?.branding?.color || undefined });
 }
 
@@ -144,7 +150,7 @@ function acceptedPage(app: App, q: QuoteRow): string {
   return frame(
     app,
     q,
-    `<div class="q-card q-ok"><h2>Vielen Dank – das Angebot ist angenommen</h2><p class="q-text">Sie haben „${e(q.title)}“ am ${e(deYmd(q.accepted_at))} unterschrieben (${e(q.signer_name)}). Wir melden uns bei Ihnen.${q.accepted_total_cents ? ` Auftragswert: <b>${money(q.accepted_total_cents)}</b>.` : ''}</p>${links.length ? `<div class="q-actions">${links.join('')}</div>` : ''}</div>${parts.join('')}`,
+    `<div class="q-card q-ok"><h2>Vielen Dank – das Angebot ist angenommen</h2><p class="q-text">Sie haben „${e(q.title)}“ am ${e(day(q.accepted_at))} unterschrieben (${e(q.signer_name)}). Wir melden uns bei Ihnen.${q.accepted_total_cents ? ` Auftragswert: <b>${money(q.accepted_total_cents)}</b>.` : ''}</p>${links.length ? `<div class="q-actions">${links.join('')}</div>` : ''}</div>${parts.join('')}`,
   );
 }
 
@@ -155,7 +161,7 @@ export function quoteHtml(app: App, q: QuoteRow): string {
   if (q.status === 'declined') return frame(app, q, notice('Angebot abgelehnt', 'Sie haben dieses Angebot abgelehnt. Wenn Sie es sich anders überlegen, melden Sie sich gern bei uns.'));
   if (q.status === 'void') return frame(app, q, notice('Angebot zurückgezogen', `Dieses Angebot wurde zurückgezogen${q.note ? ` (${q.note})` : ''}. Bitte melden Sie sich bei uns – wir senden Ihnen gern ein aktuelles.`, 'bad'));
   const today = ymdInTz(new Date(), loc.timezone || 'Europe/Berlin');
-  if (q.status === 'expired' || isExpired(q.valid_until, today)) return frame(app, q, notice('Angebot abgelaufen', `Dieses Angebot war bis ${deYmd(q.valid_until)} gültig. Melden Sie sich bei uns – wir verlängern es gern oder machen ein neues.`, 'bad'));
+  if (q.status === 'expired' || isExpired(q.valid_until, today)) return frame(app, q, notice('Angebot abgelaufen', `Dieses Angebot war bis ${day(q.valid_until)} gültig. Melden Sie sich bei uns – wir verlängern es gern oder machen ein neues.`, 'bad'));
 
   const sel = resolveSelection(q.doc);
   const contact = getContact(app, q.location_id, q.contact_id);
@@ -176,8 +182,8 @@ export function quoteHtml(app: App, q: QuoteRow): string {
   const body = `
 <div class="q-card">
   <h1>${e(q.title)}</h1>
-  <p class="muted" style="margin:0 0 12px">Für ${e(contactName(contact))}</p>
-  ${q.valid_until ? `<span class="q-badge warn">Gültig bis ${e(deYmd(q.valid_until))}</span>` : ''}
+  <p class="muted" style="margin:0 0 12px">${en() ? 'For' : 'Für'} ${e(contactName(contact))}</p>
+  ${q.valid_until ? `<span class="q-badge warn">Gültig bis ${e(day(q.valid_until))}</span>` : ''}
   ${q.intro.trim() ? `<div class="q-text" style="margin-top:14px">${contractHtml(q.intro)}</div>` : ''}
 </div>
 ${options}

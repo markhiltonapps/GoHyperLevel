@@ -62,7 +62,7 @@ A deal can have **positions** (product from *Produkte* or free text, quantity, u
 - **Bei Annahme fällig:** nothing, a **deposit** (percent or fixed net amount, per tax rate so the VAT stays right) or the **full amount**; optionally the deal is set to **won** on acceptance.
 - **Senden** allocates the quote number (the estimate number sequence of [invoicing.md](invoicing.md)), mails the personal link and moves the deal on the timeline. While the mail is on its way a second *Senden* of the same quote (double click, a colleague) is refused with 409 instead of mailing the customer twice; sending again afterwards works.
 
-The customer opens `/q/<token>` – a single clean page (also on a phone) with the variants, optional ticks, totals by tax rate, terms, validity and what is due. They **accept with their name and a signature drawn on the page** (mouse or finger), or decline with a reason. Acceptance:
+The customer opens `/q/<token>` – a single clean page (also on a phone; on an English install entirely in English, with US dates such as *Dec 27, 2026* and "Deposit" for the amount due) with the variants, optional ticks, totals by tax rate, terms, validity and what is due. They **accept with their name and a signature drawn on the page** (mouse or finger), or decline with a reason. Acceptance:
 
 1. stores the **signed contract** (the same record and checksum as *Verträge*, see `contracts.ts`; signature image, name, time, IP address and browser);
 2. creates a numbered **estimate** (`accepted`) with exactly the chosen lines;

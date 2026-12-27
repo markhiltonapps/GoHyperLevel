@@ -53,6 +53,15 @@ describe('visitor pages of an English install', () => {
     expect((await api.json()).error).toBe('Not signed in');
   });
 
+  it('translates a whole sentence even when a short phrase starts it (quote page signature line)', () => {
+    const html = '<html lang="de"><label><span>Ich habe das Angebot gelesen und nehme es mit meiner elektronischen Unterschrift verbindlich an.</span></label><th>Einzelpreis</th><label>Unterschrift <span>x</span></label></html>';
+    const out = publicEn(html);
+    expect(out).toContain('<span>I have read the quote and accept it as binding with my electronic signature.</span>');
+    expect(out).toContain('<th>Unit price</th>');
+    expect(out).toContain('<label>Signature <span>');
+    expect(out).not.toMatch(/gelesen|Einzelpreis|Unterschrift/);
+  });
+
   it('swaps short words only as whole texts and never breaks quotes in scripts', () => {
     expect(Object.keys(PUBLIC_EN).length).toBeGreaterThan(500);
     for (const en of Object.values(PUBLIC_EN)) expect(en).not.toMatch(/[äöüß„]/);
