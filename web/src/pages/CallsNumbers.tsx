@@ -117,7 +117,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
       setRegu(r);
       // The only fitting address / approved bundle is preselected.
       const bundles = r.bundles.filter((b: any) => b.approved);
-      setF((x) => ({ ...x, address_sid: r.addresses.length === 1 ? r.addresses[0].sid : x.address_sid, bundle_sid: bundles.length === 1 ? bundles[0].sid : x.bundle_sid }));
+      setF((x) => ({ ...x, address_sid: r.rule?.address && r.addresses.length === 1 ? r.addresses[0].sid : x.address_sid, bundle_sid: r.rule?.bundle && bundles.length === 1 ? bundles[0].sid : x.bundle_sid }));
     }
   };
   const buy = async () => {
@@ -201,12 +201,12 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
             <Spinner />
           ) : (
             <>
-              {(regu.rule?.address || regu.addresses.length > 0) && (
+              {regu.rule?.address && (
                 <Field label={t('Adresse')} hint={regu.rule?.address && !regu.addresses.length ? t('In diesem Twilio-Konto gibt es noch keine Adresse für dieses Land.') : t('Die Adresse, die Twilio für diese Nummer nachweist.')}>
                   <Select value={f.address_sid} onChange={(v) => set({ address_sid: v })} placeholder={t('— keine —')} options={regu.addresses.map((a: any) => [a.sid, `${a.name || a.street}, ${a.postal_code} ${a.city}${a.verified ? '' : ' ' + t('(nicht bestätigt)')}`])} />
                 </Field>
               )}
-              {(regu.rule?.bundle || regu.bundles.length > 0) && (
+              {regu.rule?.bundle && (
                 <Field label={t('Regulatory Bundle')} hint={regu.bundles.some((b: any) => b.approved) ? t('Nur genehmigte Bundles können Nummern kaufen.') : t('Es gibt noch kein genehmigtes Bundle – die Prüfung durch Twilio dauert meist einige Werktage.')}>
                   <Select value={f.bundle_sid} onChange={(v) => set({ bundle_sid: v })} placeholder={t('— keins —')} options={regu.bundles.map((b: any) => [b.sid, `${b.name || b.sid} – ${b.approved ? t('genehmigt') : b.status}`])} />
                 </Field>
