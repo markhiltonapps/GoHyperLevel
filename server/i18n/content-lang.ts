@@ -40,6 +40,12 @@ export function contentLang(app: App, locationId?: string | null, req?: Incoming
 export const inLang = (lang: ContentLang, de: string, en: string) => (lang === 'en' ? en : de);
 
 /**
+ * A stored text that is still the German default nobody changed reads in English when the content language is English (calendar
+ * confirmation texts saved before the install was switched, for example). A text someone wrote stays exactly as written.
+ */
+export const storedDefault = (lang: ContentLang, text: string, de: string, en: string) => (lang === 'en' && text === de ? en : text);
+
+/**
  * Swaps the fixed German parts of a page the code built (labels, buttons, messages – each with the quotes or tags around it, so
  * people's own texts are never touched) for their English versions. Used for the pages and scripts visitors see.
  */

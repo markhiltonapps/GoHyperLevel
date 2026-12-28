@@ -9,6 +9,7 @@ import { getSettings as mkSettings } from '../services/mk-settings.js';
 import { bookInvoicePayment, registerPayPurpose, type PaySession } from '../services/pay-registry.js';
 import type { SnapshotPart } from '../services/snapshots.js';
 import { catalog, settingsOf, storeKey } from '../services/store-catalog.js';
+import { contentLang, inLang } from '../i18n/content-lang.js';
 import { CARRIERS, COUNTRY_NAMES, FULFILMENT, FULFILMENT_LABELS, ORDER_STATUS_LABELS, cleanSettings, trackingUrl, type Fulfilment } from '../services/store-model.js';
 import { registerTriggers, type TriggerMeta } from '../services/wfx-kit.js';
 import { ABANDONED_TAG } from './mk-abandoned.js';
@@ -314,23 +315,37 @@ export const storeModule: Module = {
     });
 
     // --- paying: the purpose of the payment registry ---------------------------------------------------------------------------------
-    const lineText = (o: any) => [...o.items.map((l: any) => `${l.qty} × ${plain(l.name)}${l.variant ? ` (${plain(l.variant)})` : ''} – ${money(l.total_cents, o.currency)}`), o.shipping?.name ? `Versand: ${plain(o.shipping.name)} – ${money(o.shipping_cents, o.currency)}` : '', `Gesamt: ${money(o.total_cents, o.currency)}${o.gift_cents ? ` (davon ${money(o.gift_cents, o.currency)} mit Gutschein)` : ''}`].filter(Boolean).join('\n');
+    // The order lines of a mail, in the sub-account's content language (the customer reads them; the team notice uses the same).
+    const lineText = (o: any) => {
+      const L = contentLang(app, o.location_id);
+      return [...o.items.map((l: any) => `${l.qty} × ${plain(l.name)}${l.variant ? ` (${plain(l.variant)})` : ''} – ${money(l.total_cents, o.currency)}`), o.shipping?.name ? `${inLang(L, 'Versand', 'Shipping')}: ${plain(o.shipping.name)} – ${money(o.shipping_cents, o.currency)}` : '', `${inLang(L, 'Gesamt', 'Total')}: ${money(o.total_cents, o.currency)}${o.gift_cents ? inLang(L, ` (davon ${money(o.gift_cents, o.currency)} mit Gutschein)`, ` (${money(o.gift_cents, o.currency)} of it with a gift card)`) : ''}`].filter(Boolean).join('\n');
+    };
     const addressText = (o: any) => [plain(o.name), plain(o.address?.company), plain(o.address?.street), `${plain(o.address?.postal_code)} ${plain(o.address?.city)}`.trim(), COUNTRY_NAMES[o.address?.country] ?? plain(o.address?.country)].filter(Boolean).join('\n');
 
     async function confirmationMail(o: any) {
       if (!o.contact_id || !o.invoice_id) return;
       const inv = parseJson(db.get('SELECT * FROM invoices WHERE id = ?', o.invoice_id), ['items']);
       if (!inv) return;
-      await sendInvoice(app, o.location_id, inv, {
-        subject: `Deine Bestellung ${o.number} – vielen Dank!`,
-        body: `Hallo {{contact.first_name|}},\n\nvielen Dank für deine Bestellung ${o.number} bei {{location.name}}. Die Zahlung ist eingegangen.\n\n${lineText(o)}\n${o.shipping?.name ? `\nLieferadresse:\n${addressText(o)}\n` : ''}\nDeine Rechnung: {{invoice.url}}\nBestellstatus: ${orderUrl(app, o)}\n\nViele Grüße\n{{location.name}}`,
-      });
+      const en = contentLang(app, o.location_id) === 'en';
+      await sendInvoice(app, o.location_id, inv, en
+        ? {
+            subject: `Your order ${o.number} – thank you!`,
+            body: `Hi {{contact.first_name|there}},\n\nthank you for your order ${o.number} at {{location.name}}. We have received your payment.\n\n${lineText(o)}\n${o.shipping?.name ? `\nShipping address:\n${addressText(o)}\n` : ''}\nYour invoice: {{invoice.url}}\nOrder status: ${orderUrl(app, o)}\n\nBest regards,\n{{location.name}}`,
+          }
+        : {
+            subject: `Deine Bestellung ${o.number} – vielen Dank!`,
+            body: `Hallo {{contact.first_name|}},\n\nvielen Dank für deine Bestellung ${o.number} bei {{location.name}}. Die Zahlung ist eingegangen.\n\n${lineText(o)}\n${o.shipping?.name ? `\nLieferadresse:\n${addressText(o)}\n` : ''}\nDeine Rechnung: {{invoice.url}}\nBestellstatus: ${orderUrl(app, o)}\n\nViele Grüße\n{{location.name}}`,
+          });
     }
     async function shippedMail(o: any) {
       const carrier = CARRIERS.find(([k]) => k === o.carrier)?.[1] ?? '';
       const c = getContact(app, o.location_id, o.contact_id);
-      const body = `Hallo ${plain(c?.first_name ?? '')},\n\ndeine Bestellung ${o.number} ist unterwegs.${carrier || o.tracking_number ? `\n${carrier ? `Versand mit ${carrier}` : 'Sendungsnummer'}${o.tracking_number ? `${carrier ? ', Sendungsnummer' : ''}: ${o.tracking_number}` : ''}` : ''}${o.tracking_url ? `\nSendung verfolgen: ${o.tracking_url}` : ''}\n\nBestellstatus: ${orderUrl(app, o)}\n\nViele Grüße\n${app.location(o.location_id)?.name ?? ''}`;
-      return sendToContact(app, o.location_id, { contactId: o.contact_id, channel: 'email', subject: `Deine Bestellung ${o.number} ist unterwegs`, body, source: 'Online-Shop', purpose: 'transactional', ignoreDnd: true });
+      const en = contentLang(app, o.location_id) === 'en';
+      const shop = app.location(o.location_id)?.name ?? '';
+      const body = en
+        ? `Hi ${plain(c?.first_name ?? '') || 'there'},\n\nyour order ${o.number} is on its way.${carrier || o.tracking_number ? `\n${carrier ? `Shipped with ${carrier}` : 'Tracking number'}${o.tracking_number ? `${carrier ? ', tracking number' : ''}: ${o.tracking_number}` : ''}` : ''}${o.tracking_url ? `\nTrack your package: ${o.tracking_url}` : ''}\n\nOrder status: ${orderUrl(app, o)}\n\nBest regards,\n${shop}`
+        : `Hallo ${plain(c?.first_name ?? '')},\n\ndeine Bestellung ${o.number} ist unterwegs.${carrier || o.tracking_number ? `\n${carrier ? `Versand mit ${carrier}` : 'Sendungsnummer'}${o.tracking_number ? `${carrier ? ', Sendungsnummer' : ''}: ${o.tracking_number}` : ''}` : ''}${o.tracking_url ? `\nSendung verfolgen: ${o.tracking_url}` : ''}\n\nBestellstatus: ${orderUrl(app, o)}\n\nViele Grüße\n${shop}`;
+      return sendToContact(app, o.location_id, { contactId: o.contact_id, channel: 'email', subject: en ? `Your order ${o.number} is on its way` : `Deine Bestellung ${o.number} ist unterwegs`, body, source: 'Online-Shop', purpose: 'transactional', ignoreDnd: true });
     }
 
     /**

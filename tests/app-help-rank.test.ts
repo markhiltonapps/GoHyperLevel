@@ -64,6 +64,7 @@ describe('app help ranking', () => {
     ['does the customer get a signing certificate when they sign a quote', 'sales', 'Signed PDF and certificate of completion (proof of the e-signature)'],
     ['how do I make a contact list for everyone in Texas', 'sales', 'Smart Lists'],
     ['how do I stop a follow-up workflow when the customer replies', 'workflow-actions', 'Stop when the contact replies'],
+  ['appointment confirmation email in English', 'booking', 'Confirmation and reminder e-mails in English'],
     ['how do I make a UTM link for a Facebook post', 'email-marketing', 'Trigger links with UTM parameters (link builder)'],
     ['approve google review replies for my customers', 'reputation', undefined],
     ['auto post replies to 5 star google reviews', 'reputation', undefined],

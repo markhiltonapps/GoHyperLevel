@@ -343,6 +343,37 @@ describe('funnels', () => {
   });
 });
 
+describe('appointment emails in the content language', () => {
+  it('an English sub-account sends the confirmation in English, also for a calendar saved with the German default texts', async () => {
+    const week = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, [['00:00', '23:59']]]));
+    // made while the sub-account was still German: the German defaults are stored
+    const old = (await t.api.post('/api/calendars', { name: 'Old calendar', duration: 30, min_notice: 0, availability: week, settings: { reminder_hours: 0 } })).data;
+    expect(old.settings.confirmation_subject).toBe('Termin bestätigt: {{calendar.name}}');
+    await t.api.patch('/api/location', { settings: { content_language: 'en' } });
+    try {
+      // the editor now shows the English texts, a new calendar stores them
+      const listed = (await t.api.get('/api/calendars')).data.find((c: any) => c.id === old.id);
+      expect(listed.settings.confirmation_subject).toBe('Appointment confirmed: {{calendar.name}}');
+      const fresh = (await t.api.post('/api/calendars', { name: 'New calendar', duration: 30, min_notice: 0, availability: week, settings: { reminder_hours: 0, confirmation_subject: 'Booked: {{calendar.name}}' } })).data;
+      expect(fresh.settings.confirmation_subject).toBe('Booked: {{calendar.name}}'); // own text wins
+      expect(fresh.settings.reminder_subject).toBe('Reminder: {{calendar.name}} on {{appointment.start_text}}');
+      const slots = (await t.api.get(`/api/public/calendars/${old.slug}/slots?days=2`)).data;
+      const start = slots.days.flatMap((d: any) => d.slots)[0];
+      const book = await t.api.post(`/api/public/calendars/${old.slug}/book`, { start, first_name: 'Robin', email: 'robin@example.test' });
+      expect(book.status).toBe(200);
+      await flush();
+      const appt = (await t.api.get('/api/appointments')).data.find((a: any) => a.calendar_id === old.id);
+      const msg = (await t.api.get(`/api/contacts/${appt.contact_id}/messages`)).data[0];
+      expect(msg.subject).toBe('Appointment confirmed: Old calendar');
+      expect(msg.body).toContain('Hi Robin,');
+      expect(msg.body).toContain('Manage or cancel your appointment:');
+      expect(msg.body).not.toMatch(/Hallo|Termin/);
+    } finally {
+      await t.api.patch('/api/location', { settings: { content_language: 'de' } });
+    }
+  });
+});
+
 describe('forms in the content language', () => {
   it('a new form without texts gets its button, thank-you text and starter fields in the sub-account language', async () => {
     const de = (await t.api.post('/api/forms', { name: 'Standard' })).data;

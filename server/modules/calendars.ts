@@ -10,6 +10,7 @@ import { notifyTeam, sendToContact } from '../services/messaging.js';
 import { createOpportunity } from '../services/opportunities.js';
 import { limitBlocks, normalizeBookingSettings, todayOf, windowsFor } from '../services/booking-rules.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { contentLang, storedDefault } from '../i18n/content-lang.js';
 
 export type Availability = Partial<Record<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun', [string, string][]>>;
 
@@ -56,6 +57,25 @@ export const DEFAULT_SETTINGS = {
   ask_phone: true,
   ask_notes: true,
 };
+
+/** The customer texts of DEFAULT_SETTINGS in English: new calendars of an English sub-account get these, and a stored German
+ *  default nobody changed is sent and shown in English (content-lang.ts storedDefault). */
+export const DEFAULT_TEXTS_EN = {
+  confirmation_subject: 'Appointment confirmed: {{calendar.name}}',
+  confirmation_body:
+    'Hi {{contact.first_name|there}},\n\nyour appointment “{{calendar.name}}” on {{appointment.start_text}} is confirmed.\n{{calendar.meeting_location}}\n\nManage or cancel your appointment: {{appointment.manage_url}}\n\nSee you soon!\n{{location.name}}',
+  reminder_subject: 'Reminder: {{calendar.name}} on {{appointment.start_text}}',
+  reminder_body: 'Hi {{contact.first_name|there}},\n\njust a quick reminder of your appointment on {{appointment.start_text}}.\n{{calendar.meeting_location}}\n\nCancel or reschedule: {{appointment.manage_url}}',
+};
+type CalText = keyof typeof DEFAULT_TEXTS_EN;
+/** The calendar's settings with its customer texts in the sub-account's content language (unchanged German defaults → English). */
+export function calTexts<S extends Record<string, any>>(app: App, locationId: string, s: S): S {
+  const lang = contentLang(app, locationId);
+  if (lang !== 'en' || !s) return s;
+  const out: Record<string, any> = { ...s };
+  for (const k of Object.keys(DEFAULT_TEXTS_EN) as CalText[]) out[k] = storedDefault(lang, String(s[k] ?? DEFAULT_SETTINGS[k]), DEFAULT_SETTINGS[k], DEFAULT_TEXTS_EN[k]);
+  return out as S;
+}
 
 /** Free start times on a day (YYYY-MM-DD in the calendar's zone), as ISO instants. Pure, for tests. */
 export function computeSlots(
@@ -195,11 +215,12 @@ export function beginBooking(app: App, cal: CalendarRow, input: BookInput) {
     const row = app.db.get('SELECT * FROM appointments WHERE id = ?', appt.id) ?? appt;
     const vars = { contact: contactVars(getContact(app, cal.location_id, contact.id)), ...apptVars(app, row, cal) };
     if (cal.settings.confirmation_email) {
+      const t = calTexts(app, cal.location_id, cal.settings);
       void sendToContact(app, cal.location_id, {
         contactId: contact.id,
         channel: 'email',
-        subject: render(cal.settings.confirmation_subject, vars),
-        body: render(cal.settings.confirmation_body, vars),
+        subject: render(t.confirmation_subject, vars),
+        body: render(t.confirmation_body, vars),
         source: 'Terminbestätigung',
         ignoreDnd: true,
       });
@@ -369,6 +390,8 @@ export const calendarsModule: Module = {
     const { db, router } = app;
     const getCal = (locationId: string, cid: string) =>
       parseJson(db.get<CalendarRow>('SELECT * FROM calendars WHERE id = ? AND location_id = ?', cid, locationId), ['availability', 'settings']);
+    // What the editor shows: the customer texts in the content language (an unchanged German default reads in English).
+    const shown = (c: any) => (c ? { ...c, settings: calTexts(app, c.location_id, c.settings), url: `${app.baseUrl()}/book/${c.slug}` } : c);
 
     const uniqueSlug = (base: string, except?: string) => {
       let slug = slugify(base);
@@ -377,7 +400,7 @@ export const calendarsModule: Module = {
     };
 
     router.get('/api/calendars', 'location', (ctx) =>
-      parseRows(db.all('SELECT * FROM calendars WHERE location_id = ? ORDER BY name', ctx.locationId), ['availability', 'settings']).map((c) => ({ ...c, url: `${app.baseUrl()}/book/${c.slug}` })),
+      parseRows(db.all('SELECT * FROM calendars WHERE location_id = ? ORDER BY name', ctx.locationId), ['availability', 'settings']).map(shown),
     );
     router.post('/api/calendars', 'location', (ctx) => {
       const b = ctx.body;
@@ -399,11 +422,11 @@ export const calendarsModule: Module = {
         timezone: tz,
         color: /^#[0-9a-f]{6}$/i.test(b.color ?? '') ? b.color : '#2563eb',
         active: 1,
-        settings: normalizeBookingSettings({ ...DEFAULT_SETTINGS, ...(b.settings ?? {}) }, {}, todayOf({ timezone: tz })),
+        settings: normalizeBookingSettings({ ...DEFAULT_SETTINGS, ...(contentLang(app, ctx.locationId) === 'en' ? DEFAULT_TEXTS_EN : {}), ...(b.settings ?? {}) }, {}, todayOf({ timezone: tz })),
         created_at: now(),
       };
       db.insert('calendars', row);
-      return { ...row, url: `${app.baseUrl()}/book/${row.slug}` };
+      return shown(row);
     });
     router.patch('/api/calendars/:id', 'location', (ctx) => {
       const cal = getCal(ctx.locationId, ctx.params.id);
@@ -423,8 +446,7 @@ export const calendarsModule: Module = {
       if (b.active !== undefined) patch.active = b.active ? 1 : 0;
       if (b.settings) patch.settings = normalizeBookingSettings({ ...cal.settings, ...b.settings }, cal.settings, todayOf({ timezone: patch.timezone ?? cal.timezone }));
       db.update('calendars', cal.id, patch);
-      const out = getCal(ctx.locationId, cal.id)!;
-      return { ...out, url: `${app.baseUrl()}/book/${out.slug}` };
+      return shown(getCal(ctx.locationId, cal.id));
     });
     router.delete('/api/calendars/:id', 'location', (ctx) => {
       db.run('DELETE FROM calendars WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
@@ -620,8 +642,8 @@ export const calendarsModule: Module = {
         await sendToContact(app, a.location_id, {
           contactId: a.contact_id,
           channel: 'email',
-          subject: render(cal.settings.reminder_subject || DEFAULT_SETTINGS.reminder_subject, vars),
-          body: render(cal.settings.reminder_body || DEFAULT_SETTINGS.reminder_body, vars),
+          subject: render(calTexts(app, a.location_id, cal.settings).reminder_subject || DEFAULT_SETTINGS.reminder_subject, vars),
+          body: render(calTexts(app, a.location_id, cal.settings).reminder_body || DEFAULT_SETTINGS.reminder_body, vars),
           source: 'Terminerinnerung',
           ignoreDnd: true,
         });

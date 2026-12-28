@@ -12,6 +12,7 @@ import { getCourse } from '../services/courses.js';
 import { sendToContact } from '../services/messaging.js';
 import { registerActions, registerTriggers, requireText, text as fill } from '../services/wfx-kit.js';
 import type { Tool } from './mcp.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Certificates for courses: a template per course (logo, colours, wording, signature image), the PDF built on the server
@@ -264,7 +265,11 @@ export const quizCertificatesModule: Module = {
       auditLog(app, o.ctx, loc, 'certificate.issue', `Zertifikat ${number} für ${row.recipient_name} (${course.title}, ${o.source})`, cid, o.ctx ? undefined : (o.by ?? 'System'));
       app.events.emit(loc, 'certificate.issued', { contactId: contact.id, certificateId: cid, courseId: course.id, course: { id: course.id, title: course.title }, certificate: { id: cid, number, ...urls({ id: cid }) }, percent: o.score ?? null, source: o.source });
       if (config.send_email && contact.email) {
-        void sendToContact(app, loc, { contactId: contact.id, channel: 'email', subject: `Dein Zertifikat für „${course.title}“`, body: `Hallo ${contact.first_name || ''},\n\nglückwunsch! Dein Zertifikat für „${course.title}“ ist fertig.\n\nPDF: ${urls({ id: cid }).pdf_url}\nPrüfseite (zum Teilen): ${urls({ id: cid }).url}\n\n${app.location(loc)?.name ?? ''}`, source: 'Kurse', ignoreDnd: true }).catch(() => undefined);
+        const mail =
+          contentLang(app, loc) === 'en'
+            ? { subject: `Your certificate for “${course.title}”`, body: `Hi ${contact.first_name || 'there'},\n\ncongratulations! Your certificate for “${course.title}” is ready.\n\nPDF: ${urls({ id: cid }).pdf_url}\nVerification page (to share): ${urls({ id: cid }).url}\n\n${app.location(loc)?.name ?? ''}` }
+            : { subject: `Dein Zertifikat für „${course.title}“`, body: `Hallo ${contact.first_name || ''},\n\nglückwunsch! Dein Zertifikat für „${course.title}“ ist fertig.\n\nPDF: ${urls({ id: cid }).pdf_url}\nPrüfseite (zum Teilen): ${urls({ id: cid }).url}\n\n${app.location(loc)?.name ?? ''}` };
+        void sendToContact(app, loc, { contactId: contact.id, channel: 'email', ...mail, source: 'Kurse', ignoreDnd: true }).catch(() => undefined);
       }
       return { certificate: cert, created: true };
     }
@@ -332,7 +337,11 @@ export const quizCertificatesModule: Module = {
     router.post('/api/certificates/:id/resend', 'location', async (ctx) => {
       const c = certOf(ctx.locationId, ctx.params.id);
       if (!c || c.revoked_at) throw notFound('Zertifikat nicht gefunden');
-      const m = await sendToContact(app, c.location_id, { contactId: c.contact_id, channel: 'email', subject: `Dein Zertifikat für „${c.course_title}“`, body: `Hallo,\n\nhier noch einmal dein Zertifikat für „${c.course_title}“:\nPDF: ${urls(c).pdf_url}\nPrüfseite: ${urls(c).url}\n\n${app.location(c.location_id)?.name ?? ''}`, source: 'Kurse', ignoreDnd: true, userId: ctx.user?.id });
+      const mail =
+        contentLang(app, c.location_id) === 'en'
+          ? { subject: `Your certificate for “${c.course_title}”`, body: `Hi,\n\nhere is your certificate for “${c.course_title}” again:\nPDF: ${urls(c).pdf_url}\nVerification page: ${urls(c).url}\n\n${app.location(c.location_id)?.name ?? ''}` }
+          : { subject: `Dein Zertifikat für „${c.course_title}“`, body: `Hallo,\n\nhier noch einmal dein Zertifikat für „${c.course_title}“:\nPDF: ${urls(c).pdf_url}\nPrüfseite: ${urls(c).url}\n\n${app.location(c.location_id)?.name ?? ''}` };
+      const m = await sendToContact(app, c.location_id, { contactId: c.contact_id, channel: 'email', ...mail, source: 'Kurse', ignoreDnd: true, userId: ctx.user?.id });
       if (m.status === 'failed') throw bad(String(m.error));
       return { ok: true };
     });

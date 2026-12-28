@@ -9,6 +9,7 @@ import { deliverEmail, notifyTeam, sendToContact } from '../services/messaging.j
 import { registerTriggers, type TriggerMeta } from '../services/wfx-kit.js';
 import { contractHtml, isSignatureImage } from './contracts.js';
 import type { Tool } from './mcp.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Several signers with roles and a signing order for a contract (HighLevel/PandaDoc parity, docs/sales.md#several-signers).
@@ -339,9 +340,12 @@ export const contractSignersModule: Module = {
       void notifyTeam(app, c.location_id, `Vertrag unterschrieben: ${c.title}`, `Alle ${list.length} Unterzeichner haben „${c.title}“ unterschrieben: ${names}.\n\n${contractUrl(c)}`);
       const loc = app.location(c.location_id)!;
       for (const s of list) {
-        const text = `Hallo ${s.signed_name || s.name},\n\n„${c.title}“ ist jetzt von allen unterschrieben. Hier kannst du den Vertrag mit allen Unterschriften ansehen und als PDF speichern:\n${signerUrl(s)}\n\nViele Grüße\n${loc.name}`;
+        const en = contentLang(app, c.location_id) === 'en';
+        const text = en
+          ? `Hi ${s.signed_name || s.name},\n\n“${c.title}” has now been signed by everyone. You can view the contract with all signatures and save it as a PDF here:\n${signerUrl(s)}\n\nBest regards,\n${loc.name}`
+          : `Hallo ${s.signed_name || s.name},\n\n„${c.title}“ ist jetzt von allen unterschrieben. Hier kannst du den Vertrag mit allen Unterschriften ansehen und als PDF speichern:\n${signerUrl(s)}\n\nViele Grüße\n${loc.name}`;
         try {
-          await deliverEmail(loc, { to: s.email, subject: `Deine Kopie: ${c.title}`, text, html: textToHtml(text) });
+          await deliverEmail(loc, { to: s.email, subject: en ? `Your copy: ${c.title}` : `Deine Kopie: ${c.title}`, text, html: textToHtml(text) });
         } catch (e) {
           console.error('[contract-signers] copy', (e as Error).message);
         }

@@ -1,4 +1,5 @@
 /** Timezone helpers built on Intl, so no date library is needed. */
+import { fmtLocale } from '../i18n/fmt-locale.js';
 
 /** Intl.DateTimeFormat is expensive to construct (tens of µs) – one instance per locale + options. */
 const formats = new Map<string, Intl.DateTimeFormat>();
@@ -74,8 +75,9 @@ export function localDayStart(tz: string, at: Date = new Date(), offsetDays = 0)
   return zonedToUtc(addDaysYmd(ymdInTz(at, tz), offsetDays), '00:00', tz).toISOString();
 }
 
+/** A date and time for people to read (emails, messages): US English on an English install, German otherwise. */
 export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFormatOptions = {}): string {
-  return format('de-DE', {
+  return format(fmtLocale(), {
     timeZone: tz,
     weekday: 'short',
     day: '2-digit',

@@ -55,6 +55,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- **Customer e-mails in English on English sub-accounts:** appointment confirmations and reminders (also for calendars saved
+  with the German default texts – your own texts stay), the rescheduled-appointment e-mail, guest invitations, store order and
+  shipping e-mails, signed-contract copies, certificates, quiz results and the portal and affiliate login links were German.
+  Dates in e-mails read the US way on an English install.
+
 - **Invoice PDF in English on English installs:** labels, payment terms, dates (Dec 20, 2026), amounts ($1,234.56), units,
   page numbers, the draft watermark, the paid/cancelled stamp and the file name (`Invoice-….pdf`) were German.
 

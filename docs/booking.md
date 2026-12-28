@@ -7,6 +7,16 @@ Everything in the first sections is set in **Kalender → a calendar → Verfüg
 
 Already there before: duration, interval, **buffer** (minutes around every appointment), **minimum notice** (`min_notice`, hours) and how far ahead people may book (`max_days`).
 
+## Confirmation and reminder e-mails in English
+
+On an English sub-account (*Settings → Company → Language of new content*, or the whole install with `PGHL_CONTENT_LANGUAGE=en`)
+the appointment e-mails go out in English: a new calendar starts with English texts ("Appointment confirmed: …", "Reminder: …"),
+and a calendar saved earlier with the untouched German texts sends and shows the English ones by itself. Texts you wrote yourself
+stay exactly as written. The date reads the US way ("Mon, 01/05/2026, 02:00 PM"). The same goes for the e-mail when staff move an
+appointment ("Appointment rescheduled"), the guest invitation with the calendar file, store order and shipping e-mails, the copy of a
+signed contract, course certificates, quiz results and the login links of the customer portal and the affiliate area. Search words:
+booking confirmation in English, appointment email German, reminder email language.
+
 ## Limits per day and week
 
 `limit_day` and `limit_week` (0 = unlimited, at most 500). Once the day's – or the Monday-to-Sunday week's – limit is reached, the whole day disappears from the offer on the booking page, the staff form, the phone agent and workflow bookings alike. Cancelled appointments and blocked times do not count. Staff can still book by hand with *force*; the public page cannot. Counting is per calendar and in the calendar's time zone.

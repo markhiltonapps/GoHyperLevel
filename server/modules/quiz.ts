@@ -8,6 +8,7 @@ import { getCourse, portalUrl } from '../services/courses.js';
 import { sendToContact } from '../services/messaging.js';
 import { registerTriggers } from '../services/wfx-kit.js';
 import type { Tool } from './mcp.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Quizzes as a lesson type: single/multiple choice, true/false and short text (auto-graded against accepted answers or sent to
@@ -387,8 +388,15 @@ export const quizModule: Module = {
       void sendToContact(app, a.location_id, {
         contactId: a.contact_id,
         channel: 'email',
-        subject: `Dein Quiz „${quiz.title}“ wurde ausgewertet`,
-        body: `Hallo ${getContact(app, a.location_id, a.contact_id)?.first_name || ''},\n\ndeine Antworten zu „${quiz.title}“ wurden geprüft: ${result.percent} % – ${passed ? 'bestanden, glückwunsch!' : `leider noch nicht bestanden (nötig: ${quiz.pass_percent} %).`}${comment ? `\n\nAnmerkung der Kursleitung:\n${comment}` : ''}\n\nZur Lektion: ${portalUrl(app, a.location_id)}/c/${encodeURIComponent(slug)}/${encodeURIComponent(quiz.lesson_id)}\n\n${app.location(a.location_id)?.name ?? ''}`,
+        ...(contentLang(app, a.location_id) === 'en'
+          ? {
+              subject: `Your quiz “${quiz.title}” has been graded`,
+              body: `Hi ${getContact(app, a.location_id, a.contact_id)?.first_name || 'there'},\n\nyour answers to “${quiz.title}” have been reviewed: ${result.percent}% – ${passed ? 'passed, congratulations!' : `not passed yet (needed: ${quiz.pass_percent}%).`}${comment ? `\n\nNote from the instructor:\n${comment}` : ''}\n\nGo to the lesson: ${portalUrl(app, a.location_id)}/c/${encodeURIComponent(slug)}/${encodeURIComponent(quiz.lesson_id)}\n\n${app.location(a.location_id)?.name ?? ''}`,
+            }
+          : {
+              subject: `Dein Quiz „${quiz.title}“ wurde ausgewertet`,
+              body: `Hallo ${getContact(app, a.location_id, a.contact_id)?.first_name || ''},\n\ndeine Antworten zu „${quiz.title}“ wurden geprüft: ${result.percent} % – ${passed ? 'bestanden, glückwunsch!' : `leider noch nicht bestanden (nötig: ${quiz.pass_percent} %).`}${comment ? `\n\nAnmerkung der Kursleitung:\n${comment}` : ''}\n\nZur Lektion: ${portalUrl(app, a.location_id)}/c/${encodeURIComponent(slug)}/${encodeURIComponent(quiz.lesson_id)}\n\n${app.location(a.location_id)?.name ?? ''}`,
+            }),
         source: 'Kurse',
         ignoreDnd: true,
       }).catch(() => undefined);

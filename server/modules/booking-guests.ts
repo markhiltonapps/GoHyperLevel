@@ -5,6 +5,7 @@ import { formatInTz } from '../core/time.js';
 import { id, normalizeEmail, now } from '../core/util.js';
 import { icsFeed } from '../services/ical.js';
 import { deliverEmail } from '../services/messaging.js';
+import { installContentLang } from '../i18n/content-lang.js';
 
 /**
  * Guests per booking (HighLevel parity, docs/team-calendars.md#guests): a calendar with `guests_max` lets the visitor add e-mail
@@ -44,6 +45,14 @@ function invitation(loc: LocationRow, r: Due) {
     place ||= JSON.parse(r.cal_settings || '{}').meeting_location || '';
   } catch {
     /* plain */
+  }
+  // The sub-account's content language, else the installation's (content-lang.ts – same order, without the request).
+  const own = loc.settings?.content_language;
+  if (own === 'en' || (own !== 'de' && installContentLang() === 'en')) {
+    const at = formatInTz(r.start_at, r.timezone || loc.timezone);
+    const textEn = `Hi,\n\nyou are invited to an appointment with ${loc.name}:\n\n${r.calendar_name}\n${at}${place ? `\nPlace/link: ${place}` : ''}\n\nThe calendar file is attached so you can add it to your calendar. If you weren’t expecting this appointment, you can simply ignore this email.\n\nBest regards,\n${loc.name}`;
+    const icsEn = icsFeed(r.calendar_name, [{ id: r.id, start_at: r.start_at, end_at: r.end_at, title: `${r.calendar_name} (${loc.name})`, description: place ? `Place/link: ${place}` : undefined }]);
+    return { to: r.email, subject: `Invitation: ${r.calendar_name} on ${at}`, text: textEn, html: textToHtml(textEn), attachments: [{ filename: 'appointment.ics', content: icsEn, contentType: 'text/calendar; charset=utf-8' }] };
   }
   const when = `${formatInTz(r.start_at, r.timezone || loc.timezone)} Uhr`;
   const text = `Hallo,\n\ndu bist zu einem Termin bei ${loc.name} eingeladen:\n\n${r.calendar_name}\n${when}${place ? `\nOrt/Link: ${place}` : ''}\n\nDie Kalenderdatei zum Eintragen hängt an. Wenn du diesen Termin nicht erwartest, kannst du diese E-Mail einfach ignorieren.\n\nViele Grüße\n${loc.name}`;

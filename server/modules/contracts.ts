@@ -6,6 +6,7 @@ import { formatInTz } from '../core/time.js';
 import { id, now, sha256, token } from '../core/util.js';
 import { contactVars, getContact, logActivity } from '../services/contacts.js';
 import { notifyTeam, sendToContact } from '../services/messaging.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Contracts with electronic signature: write (or start from a template), send a link, the client
@@ -307,8 +308,9 @@ export const contractsModule: Module = {
         void sendToContact(app, c.location_id, {
           contactId: contact.id,
           channel: 'email',
-          subject: `Deine Kopie: ${c.title}`,
-          body: `Hallo ${name},\n\ndanke für deine Unterschrift. Hier kannst du den unterschriebenen Vertrag jederzeit ansehen und als PDF speichern:\n${publicUrl(app, c)}`,
+          ...(contentLang(app, c.location_id) === 'en'
+            ? { subject: `Your copy: ${c.title}`, body: `Hi ${name},\n\nthank you for signing. You can view the signed contract and save it as a PDF here at any time:\n${publicUrl(app, c)}` }
+            : { subject: `Deine Kopie: ${c.title}`, body: `Hallo ${name},\n\ndanke für deine Unterschrift. Hier kannst du den unterschriebenen Vertrag jederzeit ansehen und als PDF speichern:\n${publicUrl(app, c)}` }),
           source: 'Vertrag',
           ignoreDnd: true,
         });

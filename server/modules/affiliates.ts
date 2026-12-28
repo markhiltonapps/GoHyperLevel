@@ -12,6 +12,7 @@ import { getContact, logActivity, upsertContact } from '../services/contacts.js'
 import { deliverEmail, type OutMail } from '../services/messaging.js';
 import type { Tool } from './mcp.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Affiliate manager (like GHL's): programs per sub-account (percent or fixed commission, first
@@ -699,6 +700,16 @@ export const affiliatesModule: Module = {
       const raw = token(32);
       db.insert('affiliate_login_tokens', { token_hash: sha256(raw), affiliate_id: a.id, created_at: now(), expires_at: new Date(Date.now() + LINK_TTL_MS).toISOString() });
       const link = `${portalUrl(p)}/auth?token=${encodeURIComponent(raw)}`;
+      if (contentLang(app, p.location_id) === 'en') {
+        const hi = a.name ? `Hi ${a.name}` : 'Hi';
+        const r = await mailer(b.loc, {
+          to: a.email,
+          subject: `Your login for the affiliate program “${p.name}”`,
+          text: `${hi},\n\nhere is your login link for the affiliate program “${p.name}”:\n${link}\n\nThe link is valid for 30 minutes and works only once.\n\n${b.name}`,
+          html: `<p>${escapeHtml(hi)},</p><p>use this link to sign in to the partner area “${escapeHtml(p.name)}”:</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:${b.color};color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Sign in now</a></p><p style="color:#64748b;font-size:13px">The link is valid for 30 minutes and works only once.</p>`,
+        });
+        return { status: r.status, link };
+      }
       const hello = a.name ? `Hallo ${a.name}` : 'Hallo';
       const r = await mailer(b.loc, {
         to: a.email,

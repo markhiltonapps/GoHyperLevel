@@ -10,6 +10,7 @@ import { courseOutline, flatLessons, computeProgress, completedLessonIds, dripOr
 import { cssUrl, embedHtml, renderMarkdown, stripMarkdown, excerptOf, videoEmbed } from '../services/markdown.js';
 import { deliverEmail, type OutMail } from '../services/messaging.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * The member portal (/portal/<sub-account id or slug>): passwordless login by email link, the
@@ -298,6 +299,20 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       const raw = token(32);
       db.insert('member_login_tokens', { token_hash: sha256(raw), location_id: locationId, contact_id: contactId, email: contact.email, created_at: now(), expires_at: new Date(Date.now() + LINK_TTL_MS).toISOString(), ip, next });
       const link = `${portalUrl(app, locationId)}/auth?token=${encodeURIComponent(raw)}`;
+      if (contentLang(app, locationId) === 'en') {
+        const hi = contact.first_name ? `Hi ${contact.first_name}` : 'Hi';
+        const textEn = `${hi},\n\nhere is your login link for “${p.title}”:\n${link}\n\nThe link is valid for 30 minutes and works only once. If you didn’t request it, you can ignore this email.\n\n${p.name}`;
+        const htmlEn = `<!doctype html><html lang="en"><body style="margin:0;background:#f6f7fb;font-family:Arial,sans-serif;color:#0f172a">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px">
+<h2 style="margin:0 0 12px;font-size:20px">${escapeHtml(p.title)}</h2>
+<p style="margin:0 0 20px;line-height:1.5">Hi${contact.first_name ? ` ${escapeHtml(contact.first_name)}` : ''}, use this button to sign in:</p>
+<p style="margin:0 0 22px"><a href="${escapeHtml(link)}" style="display:inline-block;background:${p.color};color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Sign in now</a></p>
+<p style="margin:0;font-size:13px;color:#64748b;line-height:1.5">The link is valid for 30 minutes and works only once. If you didn’t request it, just ignore this email.</p>
+</div><p style="font-size:12px;color:#94a3b8;text-align:center">${escapeHtml(p.name)}</p></div></body></html>`;
+        const r = await mailer(p.loc, { to: contact.email, subject: `Your login link for ${p.title}`, text: textEn, html: htmlEn });
+        logActivity(app, locationId, contactId, 'portal.login_link', 'Login-Link für den Mitgliederbereich gesendet');
+        return { status: r.status, link };
+      }
       const hello = contact.first_name ? `Hallo ${contact.first_name}` : 'Hallo';
       const text = `${hello},\n\nhier ist dein Login-Link für „${p.title}“:\n${link}\n\nDer Link gilt 30 Minuten und funktioniert genau einmal. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\n${p.name}`;
       const htmlMail = `<!doctype html><html><body style="margin:0;background:#f6f7fb;font-family:Arial,sans-serif;color:#0f172a">
