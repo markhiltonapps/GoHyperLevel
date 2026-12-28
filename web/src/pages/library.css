@@ -17,8 +17,15 @@
 .lib-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .lib-choice { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; color: inherit; font: inherit; }
 .lib-choice:hover { border-color: var(--brand); }
-.lib-brand-grid { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; min-width: 0; }
-.lib-brand-grid > .card { margin: 0; }
+.lib-brand-grid { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 14px; min-width: 0; }
+.lib-brand-grid > .card { margin: 0; min-width: 0; }
+/* nothing inside a card may push past its edge: three logos side by side, two font fields, buttons that wrap */
+.lib-brand-grid .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lib-brand-grid .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lib-brand-grid .grid2 > *, .lib-brand-grid .grid3 > * { min-width: 0; }
+.lib-brand-grid .actions { flex-wrap: wrap; gap: 6px; }
+.lib-brand-grid input, .lib-brand-grid textarea, .lib-brand-grid select { min-width: 0; max-width: 100%; }
+@media (max-width: 520px) { .lib-brand-grid .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lib-brand-grid .grid2 { grid-template-columns: 1fr; } }
 .lib-brand-grid .card h3 { margin: 0 0 10px; font-size: 15px; }
 .lib-logo { height: 72px; border: 1px dashed var(--line, #d1d5db); border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 6px; background: #fff; }
 .lib-logo.dark { background: #111827; }

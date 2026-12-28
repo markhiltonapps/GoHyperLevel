@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Library → Brand kit: tidier layout.** The cards are wider (three per row on a laptop) and nothing spills over:
+  the three logo boxes, their buttons and the font fields stay inside their card at every screen size.
 - **Dashboard: AI agent card stays short.** It lists only agents that had chats in the period (at most 8) plus one line
   counting the rest – sub-accounts with hundreds of website agents no longer get a very long card.
 - **Contacts: board view.** *Contacts → Board* shows contacts in columns by a dropdown field (e.g. lead stage), by
