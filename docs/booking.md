@@ -110,9 +110,17 @@ subset like the recurring tasks (`FREQ=DAILY|WEEKLY|MONTHLY`, `INTERVAL`, `BYDAY
   following* or *all* sends one e-mail and one `appointment.status_changed` event (with `series: {id, scope, count}`).
 - **Conflicts.** Creating a series checks every date up to the horizon; with overlaps the answer is 409 with the dates and
   reasons, `force: true` creates it anyway. Dates written later by the tick are not checked again.
-- **Google/Outlook.** The two-way sync ([Google & Microsoft](self-hosting.md#connect-google--microsoft-oauth)) has no series support: every appointment of a
-  series is written as a **single event** (moving one over there moves only that appointment – it becomes an exception here).
-  The private `.ics` feed lists them as single events as well.
+- **Google Calendar and Outlook: one repeating event.** With the two-way sync ([Google & Microsoft](self-hosting.md#connect-google--microsoft-oauth))
+  a series shows up in Google Calendar or Outlook as **one repeating event** ("weekly on Wednesday, 6 times"), not as a pile of
+  separate events – also its dates beyond the 90 days written here. A date moved, renamed or cancelled here ("only this") becomes
+  an exception of that event over there (moved, or deleted); renaming the whole series changes the repeating event once. A new
+  time, length or rhythm for the series ends the repeating event the day before the next date and starts a new one from there,
+  so past dates stay as they were. Over there: moving or deleting **one date** moves or cancels that appointment here (it becomes
+  an exception); deleting the **whole series** cancels its coming appointments here. Change the time of the whole series in
+  NeatoOS, not over there – a series changed as a whole in Google/Outlook is sent again as it is here.
+  Two cases stay **single events**: series that were already sent as single events before this update (nothing in your calendar
+  is moved around), and monthly series on the 29th–31st (Google and Outlook would skip the shorter months, NeatoOS uses their last
+  day). The private `.ics` feed lists series appointments as single events.
 
 API: `POST /api/appointment-series/preview` `{calendar_id, start, duration?, recurrence}` → `{rrule, description, occurrences,
 conflicts}`, `POST /api/appointment-series` `{calendar_id, start, duration?, recurrence, contact_id | contact | blocked, title?,

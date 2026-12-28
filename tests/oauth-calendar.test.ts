@@ -4,7 +4,7 @@ import { G_CLIENT, MS_CLIENT, createFake } from './oauth-fakes.js';
 import type { AppEvent } from '../server/core/events.js';
 import { addDaysYmd, weekdayKey, ymdInTz, zonedToUtc } from '../server/core/time.js';
 import { authorizeUrl, idTokenClaims, missingScopes, pkceChallenge, pkcePair, scopesFor, signState, verifyState } from '../server/services/oauth.js';
-import { fromGoogleEvent, fromGraphEvent, googleEventId, graphTransactionId, parseGraphDate, toGoogleEvent, toGraphEvent } from '../server/services/calendar-providers.js';
+import { canRepeat, fromGoogleEvent, fromGraphEvent, googleEventId, googleRrule, graphRecurrence, graphTransactionId, parseGraphDate, toGoogleEvent, toGraphEvent } from '../server/services/calendar-providers.js';
 import { appointmentHash, backoffMs } from '../server/modules/calendar-connect.js';
 import { openSecret } from '../server/modules/mail-sync.js';
 
@@ -71,6 +71,20 @@ describe('OAuth helpers', () => {
     expect(parseGraphDate({ dateTime: '2026-10-07T14:00:00.0000000', timeZone: 'Europe/Berlin' })).toBe('2026-10-07T12:00:00.000Z');
     expect(fromGraphEvent({ id: 'e1', '@removed': { reason: 'deleted' } })).toMatchObject({ id: 'e1', cancelled: true });
     expect(fromGraphEvent({ id: 'e2', start: { dateTime: '2026-10-07T12:00:00.0000000', timeZone: 'UTC' }, end: { dateTime: '2026-10-07T12:30:00.0000000', timeZone: 'UTC' }, '@odata.etag': 'W/"5"', lastModifiedDateTime: '2026-10-04T08:00:00Z' })).toMatchObject({ start: '2026-10-07T12:00:00.000Z', etag: 'W/"5"', cancelled: false });
+  });
+
+  it('turns a series rule into a Google RRULE and a Graph recurrence', () => {
+    const weekly = { freq: 'weekly', interval: 2, weekdays: [1, 4], end: { type: 'date', date: '2027-03-30' } } as any;
+    // UNTIL is the exact start of the last date in UTC – 20:00 in Chicago is already the next day in UTC.
+    expect(googleRrule(weekly, '20:00', 'America/Chicago')).toBe('RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH;UNTIL=20270331T010000Z;WKST=MO');
+    expect(googleRrule({ freq: 'monthly', interval: 1, day_of_month: 15, end: { type: 'count', count: 4 } } as any, '09:00', 'Europe/Berlin')).toBe('RRULE:FREQ=MONTHLY;BYMONTHDAY=15;COUNT=4;WKST=MO');
+    expect(graphRecurrence(weekly, '2027-01-04', 'America/Chicago')).toEqual({
+      pattern: { type: 'weekly', interval: 2, firstDayOfWeek: 'monday', daysOfWeek: ['monday', 'thursday'] },
+      range: { type: 'endDate', startDate: '2027-01-04', endDate: '2027-03-30', recurrenceTimeZone: 'America/Chicago' },
+    });
+    expect(graphRecurrence({ freq: 'daily', interval: 1, end: { type: 'never' } } as any, '2027-01-04', 'UTC').range).toEqual({ type: 'noEnd', startDate: '2027-01-04', recurrenceTimeZone: 'UTC' });
+    expect(canRepeat({ freq: 'monthly', interval: 1, day_of_month: 28, end: { type: 'never' } } as any)).toBe(true);
+    expect(canRepeat({ freq: 'monthly', interval: 1, day_of_month: 31, end: { type: 'never' } } as any)).toBe(false);
   });
 
   it('retries with growing backoff and hashes only what is synced', () => {
@@ -371,6 +385,123 @@ describe('two-way sync with Google Calendar', () => {
     expect(mapOf(a.id).external_event_id).toMatch(/^pghl/);
   });
 
+  describe('a repeating series goes over as ONE repeating event', () => {
+    let sid = '';
+    let master = '';
+    const wed = () => addDaysYmd(day, 1);
+    const rowsOf = (id: string) => t.app.db.all<any>('SELECT * FROM appointments WHERE series_id = ? ORDER BY start_at', id);
+    const writes = (from: number) => fake.reqs.slice(from).filter((x) => /googleapis\.com\/calendar\/v3\/calendars\/.*\/events/.test(x.url) && x.method !== 'GET');
+
+    it('creates one repeating event and links every appointment to its date', async () => {
+      const r = await t.api.post('/api/appointment-series', { calendar_id: cal.id, contact: { email: 'serie@kunde.de', first_name: 'Serie' }, start: at('08:00', wed()), recurrence: 'FREQ=WEEKLY;COUNT=6', force: true });
+      expect(r.status, JSON.stringify(r.data)).toBe(200);
+      sid = r.data.series.id;
+      const n = fake.reqs.length;
+      const res = await sync(c.id);
+      expect(res.result).toMatchObject({ created: 1, errors: [] });
+      const posts = writes(n).filter((x) => x.method === 'POST');
+      expect(posts, JSON.stringify(posts.map((x) => [x.body.summary, x.body.start, x.body.recurrence]))).toHaveLength(1);
+      expect(posts[0].body).toMatchObject({ recurrence: ['RRULE:FREQ=WEEKLY;BYDAY=WE;COUNT=6;WKST=MO'], start: { dateTime: `${wed()}T08:00:00`, timeZone: 'Europe/Berlin' }, end: { dateTime: `${wed()}T08:30:00`, timeZone: 'Europe/Berlin' }, extendedProperties: { private: { pghl_series: sid } } });
+      master = posts[0].body.id;
+      const rows = rowsOf(sid);
+      expect(rows).toHaveLength(6);
+      for (const a of rows) {
+        const m = mapOf(a.id);
+        expect(m).toMatchObject({ etag: `inst:${master}`, deleted: 0, external_calendar_id: 'owner@example.com' });
+        expect(m.external_event_id).toBe(`${master}_${a.start_at.replace(/\.\d{3}Z$/, 'Z').replace(/[-:]/g, '')}`);
+      }
+      // Nothing more to write next round.
+      const n2 = fake.reqs.length;
+      await sync(c.id);
+      expect(writes(n2)).toEqual([]);
+    });
+
+    it('writes a date moved or renamed here as an exception and deletes a cancelled date', async () => {
+      const [, second, third] = rowsOf(sid);
+      expect((await t.api.patch(`/api/appointment-series/${sid}`, { scope: 'single', appointment_id: second.id, start_time: '09:00' })).status).toBe(200);
+      expect((await t.api.post(`/api/appointment-series/${sid}/cancel`, { scope: 'single', appointment_id: third.id, notify: false })).status).toBe(200);
+      const n = fake.reqs.length;
+      const res = await sync(c.id);
+      expect(res.result).toMatchObject({ updated: 1, deleted: 1, created: 0, errors: [] });
+      const w = writes(n);
+      expect(w.map((x) => `${x.method} ${decodeURIComponent(new URL(x.url).pathname.split('/').pop()!)}`).sort()).toEqual([`DELETE ${mapOf(third.id).external_event_id}`, `PATCH ${mapOf(second.id).external_event_id}`].sort());
+      expect(w.find((x) => x.method === 'PATCH')!.body.start).toEqual({ dateTime: at('09:00', addDaysYmd(wed(), 7)) });
+      expect(mapOf(third.id).deleted).toBe(1);
+      // The rest of the dates were not touched.
+      expect(w).toHaveLength(2);
+    });
+
+    it('renames the whole series with one change to the repeating event', async () => {
+      expect((await t.api.patch(`/api/appointment-series/${sid}`, { scope: 'all', title: 'Coaching', notify: false })).status).toBe(200);
+      const n = fake.reqs.length;
+      await sync(c.id);
+      const w = writes(n);
+      const onMaster = w.filter((x) => x.url.includes(`/events/${master}?`));
+      expect(onMaster).toHaveLength(1);
+      expect(onMaster[0].body).toMatchObject({ summary: 'Coaching' });
+      // Only the moved date (an exception of its own) needs its own write.
+      expect(w.length).toBeLessThanOrEqual(2);
+    });
+
+    it('pulls a date moved in Google back as an exception', async () => {
+      const fifth = rowsOf(sid)[4];
+      const ext = mapOf(fifth.id).external_event_id;
+      fake.googleMove(ext, at('10:00', fifth.occurrence_date), at('10:30', fifth.occurrence_date));
+      const res = await sync(c.id);
+      expect(res.result.pulled).toBe(1);
+      const a = t.app.db.get<any>('SELECT * FROM appointments WHERE id = ?', fifth.id)!;
+      expect([a.start_at, a.series_exception]).toEqual([at('10:00', fifth.occurrence_date), 1]);
+      expect(mapOf(fifth.id).etag).toBe(`inst:${master}`);
+      const n = fake.reqs.length;
+      await sync(c.id);
+      expect(writes(n)).toEqual([]);
+    });
+
+    it('a new time for all ends the old event and starts a new one; the dates are linked again', async () => {
+      expect((await t.api.patch(`/api/appointment-series/${sid}`, { scope: 'all', start_time: '08:30', notify: false })).status).toBe(200);
+      const n = fake.reqs.length;
+      const res = await sync(c.id);
+      expect(res.result.errors).toEqual([]);
+      const w = writes(n);
+      const post = w.find((x) => x.method === 'POST')!;
+      expect(post.body.start.dateTime).toBe(`${wed()}T08:30:00`);
+      // The first date is still ahead: the old event goes completely.
+      expect(fake.g.events.get(master).status).toBe('cancelled');
+      const next = post.body.id;
+      expect(next).not.toBe(master);
+      const active = rowsOf(sid).filter((a) => a.status !== 'cancelled');
+      expect(active.every((a) => mapOf(a.id).etag === `inst:${next}`)).toBe(true);
+      master = next;
+    });
+
+    it('cancels the coming appointments when the whole series is deleted in Google', async () => {
+      fake.googleDeleteSeries(master);
+      await sync(c.id);
+      const rows = rowsOf(sid);
+      expect(rows.every((a) => a.status === 'cancelled')).toBe(true);
+      expect(mapOf(`series:${sid}`).deleted).toBe(1);
+      // … and nothing is created again.
+      const n = fake.reqs.length;
+      await sync(c.id);
+      expect(writes(n)).toEqual([]);
+    });
+
+    it('keeps a monthly series on the 31st as single events (Google would skip shorter months)', async () => {
+      const first = (() => {
+        let d = addDaysYmd(day, 1);
+        while (d.slice(8, 10) !== '31') d = addDaysYmd(d, 1);
+        return d;
+      })();
+      const r = await t.api.post('/api/appointment-series', { calendar_id: cal.id, contact: { email: 'monat@kunde.de', first_name: 'Monat' }, start: at('07:00', first), recurrence: 'FREQ=MONTHLY;COUNT=3', force: true });
+      expect(r.status, JSON.stringify(r.data)).toBe(200);
+      const n = fake.reqs.length;
+      await sync(c.id);
+      const posts = writes(n).filter((x) => x.method === 'POST');
+      expect(posts.length).toBeGreaterThanOrEqual(2);
+      expect(posts.every((x) => !x.body.recurrence)).toBe(true);
+    });
+  });
+
   it('asks to reconnect when Google revoked the grant', async () => {
     fake.g.failRefresh = true;
     t.app.db.run('UPDATE oauth_connections SET expires_at = ? WHERE id = ?', new Date(Date.now() - 1000).toISOString(), c.id);
@@ -433,6 +564,33 @@ describe('two-way sync with Outlook (Microsoft Graph)', () => {
     fake.graphDelete(ext);
     await sync(c.id);
     expect(t.app.db.get('SELECT status FROM appointments WHERE id = ?', a.id)!.status).toBe('cancelled');
+  });
+
+  it('sends a repeating series to Outlook as one recurring event with its dates linked', async () => {
+    const thu = addDaysYmd(day, 2);
+    const r = await t.api.post('/api/appointment-series', { calendar_id: cal2.id, contact: { email: 'reihe@kunde.de', first_name: 'Reihe' }, start: at('08:00', thu), recurrence: { freq: 'weekly', end: { type: 'count', count: 3 } }, force: true });
+    expect(r.status, JSON.stringify(r.data)).toBe(200);
+    const sid = r.data.series.id;
+    const res = await sync(c.id);
+    expect(res.result).toMatchObject({ created: 1, errors: [] });
+    const post = calls(/\/me\/calendars\/AQMkCAL1\/events$/, 'POST').pop()!;
+    expect(post.body).toMatchObject({
+      start: { dateTime: `${thu}T08:00:00`, timeZone: 'Europe/Berlin' },
+      recurrence: { pattern: { type: 'weekly', interval: 1, daysOfWeek: ['thursday'], firstDayOfWeek: 'monday' }, range: { type: 'numbered', numberOfOccurrences: 3, startDate: thu, recurrenceTimeZone: 'Europe/Berlin' } },
+    });
+    const rows = t.app.db.all<any>('SELECT * FROM appointments WHERE series_id = ? ORDER BY start_at', sid);
+    expect(rows).toHaveLength(3);
+    const ids = rows.map((a) => mapOf(a.id).external_event_id);
+    expect(ids.every((x) => /_OCC_\d{8}$/.test(x))).toBe(true);
+    // Cancelled here: that date is deleted in Outlook.
+    await t.api.post(`/api/appointment-series/${sid}/cancel`, { scope: 'single', appointment_id: rows[1].id, notify: false });
+    await sync(c.id);
+    expect(calls(/\/me\/events\//, 'DELETE').pop()!.url).toContain(encodeURIComponent(ids[1]));
+    // Deleted in Outlook: cancelled here.
+    fake.graphDelete(ids[2]);
+    await sync(c.id);
+    expect(t.app.db.get('SELECT status FROM appointments WHERE id = ?', rows[2].id)!.status).toBe('cancelled');
+    expect(t.app.db.get('SELECT status FROM appointments WHERE id = ?', rows[0].id)!.status).toBe('confirmed');
   });
 
   it('stores the rotated refresh token', async () => {

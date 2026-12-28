@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { zonedToUtc } from '../server/core/time.js';
 
 /**
  * In-memory stand-ins for Google (OAuth, Calendar, Business Profile) and Microsoft (Entra ID,
@@ -19,6 +20,73 @@ export interface Req {
   headers: Record<string, string>;
   body: any;
 }
+
+// --- repeating events: a small expander for what the sync sends (daily / weekly / monthly) --------
+const DAY_MS = 86_400_000;
+const dnum = (d: string) => Math.round(Date.parse(`${d}T00:00:00Z`) / DAY_MS);
+const dstr = (n: number) => new Date(n * DAY_MS).toISOString().slice(0, 10);
+const CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const GDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+export interface Rep {
+  freq: 'daily' | 'weekly' | 'monthly';
+  interval: number;
+  days?: number[];
+  dom?: number;
+  count?: number;
+  /** Last allowed start (UTC ms) or last allowed local date. */
+  untilMs?: number;
+  untilDay?: string;
+}
+/** Local dates of a repeating event from `first` on (at most 800 days). */
+export function expand(r: Rep, first: string, time: string, tz: string): string[] {
+  const out: string[] = [];
+  const f = dnum(first);
+  const monday = f - ((new Date(f * DAY_MS).getUTCDay() + 6) % 7);
+  for (let n = f; n < f + 800; n++) {
+    const d = dstr(n);
+    const wd = new Date(n * DAY_MS).getUTCDay();
+    let ok = false;
+    if (r.freq === 'daily') ok = (n - f) % r.interval === 0;
+    if (r.freq === 'weekly') ok = Math.floor((n - monday) / 7) % r.interval === 0 && (r.days?.length ? r.days : [new Date(f * DAY_MS).getUTCDay()]).includes(wd);
+    if (r.freq === 'monthly') {
+      const months = (+d.slice(0, 4) - +first.slice(0, 4)) * 12 + (+d.slice(5, 7) - +first.slice(5, 7));
+      ok = months % r.interval === 0 && +d.slice(8, 10) === (r.dom ?? +first.slice(8, 10));
+    }
+    if (!ok) continue;
+    if (r.untilDay && d > r.untilDay) break;
+    if (r.untilMs !== undefined && zonedToUtc(d, time, tz).getTime() > r.untilMs) break;
+    out.push(d);
+    if (r.count && out.length >= r.count) break;
+  }
+  return out;
+}
+export function parseGoogleRrule(line: string): Rep {
+  const p = Object.fromEntries(line.replace(/^RRULE:/, '').split(';').map((x) => x.split('=')));
+  const until = p.UNTIL ? Date.parse(p.UNTIL.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z')) : undefined;
+  return { freq: p.FREQ.toLowerCase(), interval: Number(p.INTERVAL ?? 1), days: p.BYDAY ? p.BYDAY.split(',').map((c: string) => CODES.indexOf(c)) : undefined, dom: p.BYMONTHDAY ? Number(p.BYMONTHDAY) : undefined, count: p.COUNT ? Number(p.COUNT) : undefined, untilMs: until };
+}
+export function parseGraphRecurrence(rec: any): Rep {
+  const pt = rec.pattern;
+  const rg = rec.range;
+  return {
+    freq: pt.type === 'absoluteMonthly' ? 'monthly' : pt.type,
+    interval: Number(pt.interval ?? 1),
+    days: pt.daysOfWeek?.map((d: string) => GDAYS.indexOf(d)),
+    dom: pt.dayOfMonth,
+    count: rg.type === 'numbered' ? rg.numberOfOccurrences : undefined,
+    untilDay: rg.type === 'endDate' ? rg.endDate : undefined,
+  };
+}
+const basic = (iso: string) => iso.replace(/\.\d{3}Z$/, 'Z').replace(/[-:]/g, '');
+/** 2027-01-05T10:00:00+01:00 – how Google returns a time in the event's zone. */
+function withOffset(day: string, hm: string, tz: string): string {
+  const utc = zonedToUtc(day, hm, tz).getTime();
+  const off = Math.round((Date.parse(`${day}T${hm}:00Z`) - utc) / 60_000);
+  const sign = off < 0 ? '-' : '+';
+  const a = Math.abs(off);
+  return `${day}T${hm}:00${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+}
+const graphUtc = (iso: string) => ({ dateTime: `${iso.replace(/\.\d{3}Z$/, '').replace(/Z$/, '')}.0000000`, timeZone: 'UTC' });
 
 export function createFake() {
   const reqs: Req[] = [];
@@ -58,6 +126,8 @@ export function createFake() {
     events: new Map<string, any>(),
     changed: new Set<string>(),
     removed: new Set<string>(),
+    /** Deleted dates of repeating events. */
+    gone: new Set<string>(),
   };
 
   /** What the provider's consent screen would do: hand back a code for this authorize URL. */
@@ -73,12 +143,12 @@ export function createFake() {
 
   /** Someone moves an event in Google Calendar. */
   function googleMove(eventId: string, start: string, end: string, updatedOffsetMs = 0) {
-    const e = g.events.get(eventId)!;
+    const e = g.events.get(eventId) ?? googleException(eventId);
     Object.assign(e, { start: { dateTime: start }, end: { dateTime: end }, updated: new Date(Date.now() + updatedOffsetMs).toISOString(), etag: `"g${++n}"` });
     g.changed.add(eventId);
   }
   function googleDelete(eventId: string) {
-    const e = g.events.get(eventId)!;
+    const e = g.events.get(eventId) ?? googleException(eventId);
     Object.assign(e, { status: 'cancelled', updated: new Date().toISOString(), etag: `"g${++n}"` });
     g.changed.add(eventId);
   }
@@ -90,6 +160,35 @@ export function createFake() {
   function graphDelete(eventId: string) {
     ms.events.delete(eventId);
     ms.removed.add(eventId);
+    if (eventId.includes('_OCC_')) ms.gone.add(eventId);
+  }
+
+  /** The dates of a repeating Google event (exceptions from `g.events`, the rest virtual). */
+  function googleInstances(master: any): any[] {
+    const tz = master.start.timeZone;
+    const [day, hm] = [master.start.dateTime.slice(0, 10), master.start.dateTime.slice(11, 16)];
+    const dur = Date.parse(master.end.dateTime) - Date.parse(master.start.dateTime);
+    return expand(parseGoogleRrule(master.recurrence[0]), day, hm, tz).map((d) => {
+      const orig = zonedToUtc(d, hm, tz).toISOString();
+      const id = `${master.id}_${basic(orig)}`;
+      return (
+        g.events.get(id) ?? { kind: 'calendar#event', id, recurringEventId: master.id, originalStartTime: { dateTime: orig }, start: { dateTime: orig }, end: { dateTime: new Date(Date.parse(orig) + dur).toISOString() }, status: 'confirmed', etag: master.etag, updated: master.updated, summary: master.summary }
+      );
+    });
+  }
+  /** Writing to one date of a repeating event makes it an exception of its own. */
+  function googleException(id: string): any {
+    const masterId = id.split('_')[0];
+    const master = g.events.get(masterId);
+    if (!master?.recurrence || master.status === 'cancelled') return undefined;
+    const inst = googleInstances(master).find((i) => i.id === id);
+    if (!inst) return undefined;
+    g.events.set(id, inst);
+    return inst;
+  }
+  /** Someone deletes a repeating event (all its dates) in Google Calendar. */
+  function googleDeleteSeries(eventId: string) {
+    googleDelete(eventId);
   }
 
   async function google(url: URL, method: string, headers: Record<string, string>, body: any): Promise<Response> {
@@ -124,7 +223,16 @@ export function createFake() {
     let m = p.match(/^\/calendar\/v3\/calendars\/([^/]+)\/events$/);
     if (m && method === 'POST') {
       if (g.events.has(body.id)) return json({ error: { code: 409, message: 'The requested identifier already exists.' } }, 409);
-      const e = gEvent({ ...body, calendarId: decodeURIComponent(m[1]), status: 'confirmed', etag: `"g${++n}"`, updated: new Date().toISOString() });
+      const extra: any = {};
+      if (body.recurrence) {
+        // A repeating event: Google answers with the times in the event's zone.
+        const tz = body.start.timeZone;
+        const [day, hm] = [body.start.dateTime.slice(0, 10), body.start.dateTime.slice(11, 16)];
+        const [eday, ehm] = [body.end.dateTime.slice(0, 10), body.end.dateTime.slice(11, 16)];
+        extra.start = { dateTime: withOffset(day, hm, tz), timeZone: tz };
+        extra.end = { dateTime: withOffset(eday, ehm, tz), timeZone: tz };
+      }
+      const e = gEvent({ ...body, ...extra, calendarId: decodeURIComponent(m[1]), status: 'confirmed', etag: `"g${++n}"`, updated: new Date().toISOString() });
       g.events.set(body.id, e);
       g.changed.add(body.id);
       return json(e);
@@ -136,9 +244,18 @@ export function createFake() {
       g.changed.clear();
       return json({ items, nextSyncToken: `sync-${++n}` });
     }
+    m = p.match(/^\/calendar\/v3\/calendars\/([^/]+)\/events\/([^/]+)\/instances$/);
+    if (m && method === 'GET') {
+      const master = g.events.get(decodeURIComponent(m[2]));
+      if (!master?.recurrence || master.status === 'cancelled') return json({ error: { code: 410, message: 'Resource has been deleted' } }, 410);
+      const from = Date.parse(url.searchParams.get('timeMin')!);
+      const to = Date.parse(url.searchParams.get('timeMax')!);
+      const items = googleInstances(master).filter((i) => Date.parse(i.originalStartTime.dateTime) >= from && Date.parse(i.originalStartTime.dateTime) < to);
+      return json({ items: items.slice(0, Number(url.searchParams.get('maxResults') ?? 2500)) });
+    }
     m = p.match(/^\/calendar\/v3\/calendars\/([^/]+)\/events\/([^/]+)$/);
     if (m) {
-      const e = g.events.get(decodeURIComponent(m[2]));
+      const e = g.events.get(decodeURIComponent(m[2])) ?? googleException(decodeURIComponent(m[2]));
       if (method === 'GET') return e ? json(e) : json({ error: { code: 404, message: 'Not Found' } }, 404);
       if (method === 'DELETE') {
         if (!e || e.status === 'cancelled') return json({ error: { code: 410, message: 'Resource has been deleted' } }, 410);
@@ -203,6 +320,26 @@ export function createFake() {
     return json({ error: { code: 404, message: `fake google: ${method} ${url.href}` } }, 404);
   }
 
+  /** The dates of a repeating Graph event (exceptions from `ms.events`, deleted ones left out). */
+  function graphInstances(master: any): any[] {
+    const { time, tz, dur } = master._local;
+    return expand(parseGraphRecurrence(master.recurrence), master.recurrence.range.startDate, time, tz).flatMap((d) => {
+      const id = `${master.id}_OCC_${d.replace(/-/g, '')}`;
+      if (ms.gone.has(id)) return [];
+      const orig = zonedToUtc(d, time, tz).toISOString();
+      return [ms.events.get(id) ?? { id, type: 'occurrence', seriesMasterId: master.id, originalStart: orig, start: graphUtc(orig), end: graphUtc(new Date(Date.parse(orig) + dur).toISOString()), '@odata.etag': master['@odata.etag'], lastModifiedDateTime: master.lastModifiedDateTime }];
+    });
+  }
+  function graphException(id: string): any {
+    const master = ms.events.get(id.split('_OCC_')[0]);
+    if (!master?.recurrence) return undefined;
+    const inst = graphInstances(master).find((i) => i.id === id);
+    if (!inst) return undefined;
+    inst.type = 'exception';
+    ms.events.set(id, inst);
+    return inst;
+  }
+
   async function microsoft(url: URL, method: string, headers: Record<string, string>, body: any): Promise<Response> {
     if (url.href === 'https://login.microsoftonline.com/common/oauth2/v2.0/token') {
       if (body.client_id !== MS_CLIENT.client_id || body.client_secret !== MS_CLIENT.client_secret) return json({ error: 'invalid_client' }, 401);
@@ -230,10 +367,30 @@ export function createFake() {
       const token = url.searchParams.get('$deltatoken');
       const value = token
         ? [...[...ms.changed].map((id) => ms.events.get(id)).filter(Boolean), ...[...ms.removed].map((id) => ({ id, '@removed': { reason: 'deleted' } }))]
-        : [...ms.events.values()];
+        : [...ms.events.values()].filter((e) => e.type !== 'seriesMaster');
       ms.changed.clear();
       ms.removed.clear();
       return json({ value, '@odata.deltaLink': `https://graph.microsoft.com/v1.0/me/calendars/${m[1]}/calendarView/delta?$deltatoken=d${++n}` });
+    }
+    m = p.match(/^\/v1\.0\/me\/calendars\/([^/]+)\/events$/);
+    if (m && method === 'POST' && body.recurrence) {
+      const existing = [...ms.events.values()].find((e) => e.transactionId === body.transactionId);
+      if (existing) return json(existing, 201);
+      const id = `AAMkSR${++n}`;
+      const tz = body.start.timeZone;
+      const s0 = zonedToUtc(body.start.dateTime.slice(0, 10), body.start.dateTime.slice(11, 16), tz).toISOString();
+      const e0 = zonedToUtc(body.end.dateTime.slice(0, 10), body.end.dateTime.slice(11, 16), tz).toISOString();
+      const e = { ...body, id, type: 'seriesMaster', _local: { time: body.start.dateTime.slice(11, 16), tz, dur: Date.parse(e0) - Date.parse(s0) }, start: graphUtc(s0), end: graphUtc(e0), '@odata.etag': `W/"m${++n}"`, lastModifiedDateTime: new Date().toISOString(), calendarId: m[1] };
+      ms.events.set(id, e);
+      return json(e, 201);
+    }
+    m = p.match(/^\/v1\.0\/me\/events\/([^/]+)\/instances$/);
+    if (m && method === 'GET') {
+      const master = ms.events.get(decodeURIComponent(m[1]));
+      if (!master?.recurrence) return json({ error: { code: 'ErrorItemNotFound', message: 'The specified object was not found in the store.' } }, 404);
+      const from = Date.parse(url.searchParams.get('startDateTime')!);
+      const to = Date.parse(url.searchParams.get('endDateTime')!);
+      return json({ value: graphInstances(master).filter((i) => Date.parse(i.originalStart) >= from && Date.parse(i.originalStart) < to) });
     }
     m = p.match(/^\/v1\.0\/me\/calendars\/([^/]+)\/events$/);
     if (m && method === 'POST') {
@@ -247,7 +404,7 @@ export function createFake() {
     }
     m = p.match(/^\/v1\.0\/me\/events\/([^/]+)$/);
     if (m) {
-      const e = ms.events.get(decodeURIComponent(m[1]));
+      const e = ms.events.get(decodeURIComponent(m[1])) ?? graphException(decodeURIComponent(m[1]));
       if (!e) return json({ error: { code: 'ErrorItemNotFound', message: 'The specified object was not found in the store.' } }, 404);
       if (method === 'GET') return json(e);
       if (method === 'DELETE') {
@@ -256,7 +413,7 @@ export function createFake() {
       }
       if (method === 'PATCH') {
         if (headers['if-match'] && headers['if-match'] !== e['@odata.etag']) return json({ error: { code: 'ErrorIrresolvableConflict', message: 'Conflict' } }, 412);
-        Object.assign(e, body, { start: { dateTime: `${body.start.dateTime}.0000000`, timeZone: 'UTC' }, end: { dateTime: `${body.end.dateTime}.0000000`, timeZone: 'UTC' }, '@odata.etag': `W/"m${++n}"`, lastModifiedDateTime: new Date().toISOString() });
+        Object.assign(e, body, body.start ? { start: { dateTime: `${body.start.dateTime}.0000000`, timeZone: 'UTC' }, end: { dateTime: `${body.end.dateTime}.0000000`, timeZone: 'UTC' } } : {}, { '@odata.etag': `W/"m${++n}"`, lastModifiedDateTime: new Date().toISOString() });
         ms.changed.add(e.id);
         return json(e);
       }
@@ -276,5 +433,5 @@ export function createFake() {
     throw new Error(`unexpected request to ${url.href}`);
   }) as unknown as typeof globalThis.fetch;
 
-  return { fetch, reqs, g, ms, authorize, googleMove, googleDelete, graphMove, graphDelete };
+  return { fetch, reqs, g, ms, authorize, googleMove, googleDelete, googleDeleteSeries, graphMove, graphDelete, googleInstances, graphInstances };
 }

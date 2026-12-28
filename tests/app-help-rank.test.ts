@@ -33,6 +33,7 @@ describe('app help ranking', () => {
     ['turn off this call is being recorded announcement', 'telephony', 'Phone call transcripts and summaries (who said what)'],
     ['move the phone keypad out of the way', 'telephony', 'Move the phone panel and the round phone button'],
     ['the phone button covers my save button', 'telephony', 'Move the phone panel and the round phone button'],
+    ['repeating appointments in google calendar', 'booking', 'Recurring appointments'],
     ['how do I record a meeting', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['record video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['transcript of the video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],

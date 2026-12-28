@@ -8,6 +8,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Repeating appointments show up as one repeating event in Google Calendar and Outlook.** A weekly series is now one
+  "every Wednesday" event over there instead of a separate event per date; a date moved, renamed or cancelled here becomes an
+  exception of it, and deleting one date (or the whole series) over there cancels it here. Series already sent as single
+  events stay that way; monthly series on the 29th–31st also stay single events.
 - **Drag the round phone button.** The round phone button can be dragged anywhere too (it no longer has to cover a Save
   button); a click still opens the phone, right next to it. Double-click it to send it back to its corner.
 - **Quotes on a deal: the whole line opens the quote.** In a deal's Quotes list, clicking the name, status or amount opens the
