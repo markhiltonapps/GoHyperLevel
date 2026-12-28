@@ -30,6 +30,7 @@ import {
 import { STATE_TTL_MS, authorizeUrl, exchangeCode, idTokenClaims, pkcePair, revokeToken, signState, verifyState, type Purpose, type StatePayload } from '../services/oauth.js';
 import { canManageLocation, clientConfig } from './oauth-connect.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { locationCurrency } from '../core/currency.js';
 
 /**
  * Connections of the ads manager: per sub-account Meta (Facebook Login → long-lived token, ad account, Page, pixel)
@@ -96,7 +97,7 @@ export const adsConnectModule: Module = {
         needs_selection: hasToken && !ready && (platform === 'meta' ? !!meta.token && !meta.adAccountId : !!g.refreshToken && !g.customerId && !!(g.developerToken && g.clientId)),
         via: conn ? (c.connected_via === 'oauth' ? 'oauth' : 'manual') : null,
         can_manage: ready ? canManage(platform, conn) : false,
-        account: platform === 'meta' ? (meta.adAccountId ? { id: meta.adAccountId, name: c.ad_account_name ?? '', currency: c.currency ?? 'EUR' } : null) : g.customerId ? { id: g.customerId, name: c.customer_name ?? '', currency: c.currency ?? 'EUR' } : null,
+        account: platform === 'meta' ? (meta.adAccountId ? { id: meta.adAccountId, name: c.ad_account_name ?? '', currency: c.currency || locationCurrency(app.db, locationId) } : null) : g.customerId ? { id: g.customerId, name: c.customer_name ?? '', currency: c.currency || locationCurrency(app.db, locationId) } : null,
         page: platform === 'meta' && meta.pageId ? { id: meta.pageId, name: c.page_name ?? '' } : null,
         pixel_id: platform === 'meta' ? meta.pixelId : undefined,
         login_customer_id: platform === 'google' ? g.loginCustomerId : undefined,
@@ -126,7 +127,7 @@ export const adsConnectModule: Module = {
         `INSERT INTO ads_settings (location_id, max_daily_budget_cents, updated_at) VALUES (?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET max_daily_budget_cents = excluded.max_daily_budget_cents, updated_at = excluded.updated_at`,
         ctx.locationId, v, now(),
       );
-      audit(app, ctx, 'ads.settings.limit', `Tageslimit für Anzeigen auf ${(v / 100).toLocaleString(fmtLocale(), { style: 'currency', currency: 'EUR' })} gesetzt`, { locationId: ctx.locationId });
+      audit(app, ctx, 'ads.settings.limit', `Tageslimit für Anzeigen auf ${(v / 100).toLocaleString(fmtLocale(), { style: 'currency', currency: locationCurrency(app.db, ctx.locationId) })} gesetzt`, { locationId: ctx.locationId });
       return { max_daily_budget_cents: v };
     });
 

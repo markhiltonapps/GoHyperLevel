@@ -184,7 +184,7 @@ function Campaigns() {
                         <td>
                           <StatusBadge status={r.status} />
                         </td>
-                        <td className="num">{r.budget_cents ? `${money(r.budget_cents, r.currency)}${r.budget_type === 'lifetime' ? ' ges.' : (' ' + t('/ Tag'))}` : '–'}</td>
+                        <td className="num">{r.budget_cents ? `${money(r.budget_cents, r.currency)}${r.budget_type === 'lifetime' ? ' ' + t('insgesamt') : (' ' + t('/ Tag'))}` : '–'}</td>
                         <td className="num">{m ? money(m.spend_cents, m.currency) : '–'}</td>
                         <td className="num">{m ? int(m.clicks) : '–'}</td>
                         <td className="num">{m ? pct(m.ctr) : '–'}</td>
@@ -322,7 +322,7 @@ function BudgetDialog({ row, onClose, onDone }: { row: Row; onClose: () => void;
   const t = useT('ads');
   const [v, setV] = useState(fromCents(row.budget_cents));
   const cents = toCents(v);
-  const unit = row.budget_type === 'lifetime' ? 'insgesamt' : 'pro Tag';
+  const unit = row.budget_type === 'lifetime' ? t('insgesamt') : t('pro Tag');
   return (
     <AdsModal
       title={t('Budget ändern')}
@@ -338,7 +338,7 @@ function BudgetDialog({ row, onClose, onDone }: { row: Row; onClose: () => void;
         </>
       }
     >
-      <Field label={t('Neues Budget ({unit}, €)', { unit })} hint={row.budget_cents ? t('Bisher: {v0} {unit}', { v0: money(row.budget_cents, row.currency), unit }) : t('Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken')}>
+      <Field label={t('Neues Budget ({unit}, {currency})', { unit, currency: row.currency })} hint={row.budget_cents ? t('Bisher: {v0} {unit}', { v0: money(row.budget_cents, row.currency), unit }) : t('Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken')}>
         <Input inputMode="decimal" value={v} onChange={setV} autoFocus />
       </Field>
       {cents > 0 && row.budget_cents && cents !== row.budget_cents && (

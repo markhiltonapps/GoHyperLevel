@@ -1,5 +1,6 @@
 import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, type Ctx } from '../core/http.js';
+import { locationCurrency } from '../core/currency.js';
 import { addDaysYmd, ymdInTz } from '../core/time.js';
 import { id, now } from '../core/util.js';
 import { cleanSpec, type AdSpec } from '../services/ads-manager.js';
@@ -86,7 +87,7 @@ export const adsCampaignsModule: Module = {
         status: 'draft',
         spec: JSON.stringify(spec),
         remote: '{}',
-        currency: String(conn?.config.currency || 'EUR'),
+        currency: String(conn?.config.currency || locationCurrency(db, ctx.locationId)),
         created_by: ctx.user?.id ?? null,
         created_via: ctx.via ?? '',
         created_at: now(),
@@ -106,8 +107,8 @@ export const adsCampaignsModule: Module = {
       const gc = googleCreds(app, g);
       return {
         connected: { meta: connected(app, 'meta', m), google: connected(app, 'google', g) },
-        meta: { account: mc.adAccountId ? { id: mc.adAccountId, name: m?.config.ad_account_name ?? '', currency: m?.config.currency ?? 'EUR' } : null, page: mc.pageId ? { id: mc.pageId, name: m?.config.page_name ?? '' } : null, pixel_id: mc.pixelId, can_manage: canManage('meta', m) },
-        google: { account: gc.customerId ? { id: gc.customerId, name: g?.config.customer_name ?? '', currency: g?.config.currency ?? 'EUR' } : null, can_manage: canManage('google', g) },
+        meta: { account: mc.adAccountId ? { id: mc.adAccountId, name: m?.config.ad_account_name ?? '', currency: m?.config.currency || locationCurrency(db, ctx.locationId) } : null, page: mc.pageId ? { id: mc.pageId, name: m?.config.page_name ?? '' } : null, pixel_id: mc.pixelId, can_manage: canManage('meta', m) },
+        google: { account: gc.customerId ? { id: gc.customerId, name: g?.config.customer_name ?? '', currency: g?.config.currency || locationCurrency(db, ctx.locationId) } : null, can_manage: canManage('google', g) },
         max_daily_budget_cents: maxDailyBudget(app, ctx.locationId),
       };
     });
@@ -212,6 +213,8 @@ export const adsCampaignsModule: Module = {
       const metrics = new Map<string, any>((report.rows as any[]).map((r) => [`${r.platform}:${r.campaign_id}`, r]));
       const remotes = db.all('SELECT * FROM ads_remote WHERE location_id = ?', locationId);
       const byRemote = new Map(remotes.map((r) => [`${r.platform}:${r.campaign_id}`, r]));
+      // A campaign without numbers yet is in its ad account's currency (Meta/Google report it), else the sub-account's.
+      const accountCurrency = (p: Platform) => String(loadConnection(app, locationId, p)?.config.currency || locationCurrency(db, locationId));
       const rows: any[] = [];
       const seen = new Set<string>();
       for (const l of db.all('SELECT * FROM ads_campaigns WHERE location_id = ? ORDER BY updated_at DESC', locationId)) {
@@ -243,7 +246,7 @@ export const adsCampaignsModule: Module = {
         if (seen.has(key)) continue;
         seen.add(key);
         const m = metrics.get(key);
-        rows.push({ key, id: null, remote_id: r.campaign_id, platform: r.platform, name: r.name, kind: null, goal: r.objective, status: r.status, managed: false, budget_cents: r.budget_cents, budget_type: r.budget_type, currency: m?.currency ?? 'EUR', last_error: null, updated_at: r.updated_at, metrics: m ? metricsOf(m) : null });
+        rows.push({ key, id: null, remote_id: r.campaign_id, platform: r.platform, name: r.name, kind: null, goal: r.objective, status: r.status, managed: false, budget_cents: r.budget_cents, budget_type: r.budget_type, currency: m?.currency ?? accountCurrency(r.platform), last_error: null, updated_at: r.updated_at, metrics: m ? metricsOf(m) : null });
       }
       // Campaigns with numbers but gone from the ad account (deleted there).
       for (const [key, m] of metrics) {

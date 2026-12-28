@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- **Ads → Campaigns:** campaigns that come from the ad account show its currency (for example $) instead of €, the budget
+  dialog shows the account's currency and English units, and the help page explains the list you see after connecting.
 - **Ads → Connections:** the status shows *connected* instead of German *verbunden*, the daily limit label shows the
   account's currency instead of €, and the Meta card and agency box link to a new step-by-step Meta setup guide. The
   ads help page uses the English screen names throughout.

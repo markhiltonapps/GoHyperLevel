@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { App } from '../core/app.js';
+import { locationCurrency } from '../core/currency.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
@@ -324,7 +325,9 @@ export async function refreshRemote(app: App, locationId: string, platform: Plat
 
 // --- status & budget -----------------------------------------------------------------------------------------------
 
-const eur = (cents: number, cur = 'EUR') => (cents / 100).toLocaleString(fmtLocale(), { style: 'currency', currency: cur });
+/** The ad account's currency (Meta/Google report it), else the sub-account's – the daily limit is in it too. */
+const accountCurrency = (app: App, locationId: string, platform: Platform) => String(loadConnection(app, locationId, platform)?.config.currency || locationCurrency(app.db, locationId));
+const eur = (cents: number, cur: string) => (cents / 100).toLocaleString(fmtLocale(), { style: 'currency', currency: cur });
 
 function managed(app: App, locationId: string, platform: Platform): Connection {
   const conn = loadConnection(app, locationId, platform);
@@ -380,7 +383,7 @@ export async function applyBudget(app: App, ctx: Ctx | undefined, o: { locationI
   const cents = Math.round(o.amountCents);
   if (!(cents > 0)) throw bad('Budget muss größer als 0 sein');
   const max = maxDailyBudget(app, o.locationId);
-  if ((o.type ?? 'daily') === 'daily' && cents > max) throw bad(`Das Tagesbudget liegt über dem Limit dieses Sub-Accounts (${eur(max)})`);
+  if ((o.type ?? 'daily') === 'daily' && cents > max) throw bad(`Das Tagesbudget liegt über dem Limit dieses Sub-Accounts (${eur(max, accountCurrency(app, o.locationId, o.platform))})`);
   const conn = managed(app, o.locationId, o.platform);
   const local = localOf(app, o.locationId, o.platform, remoteId);
   const name = nameOf(app, o.locationId, o.platform, remoteId);
@@ -392,7 +395,7 @@ export async function applyBudget(app: App, ctx: Ctx | undefined, o: { locationI
       const api = meta.metaApi(fetcherOf(app), c.version, c.token);
       const t = await meta.budgetTarget(api, remoteId);
       if (o.type && o.type !== t.type) throw bad(`Meta erlaubt keinen Wechsel zwischen Tages- und Gesamtbudget – diese Kampagne hat ein ${t.type === 'daily' ? 'Tages' : 'Gesamt'}budget`);
-      if (t.type === 'lifetime' && cents > max * 30) throw bad(`Das Gesamtbudget liegt über dem Limit dieses Sub-Accounts (${eur(max * 30)})`);
+      if (t.type === 'lifetime' && cents > max * 30) throw bad(`Das Gesamtbudget liegt über dem Limit dieses Sub-Accounts (${eur(max * 30, accountCurrency(app, o.locationId, o.platform))})`);
       const div = currencyDivisor(currency);
       from = Math.round((t.amount / div) * 100);
       await meta.setBudget(api, t, Math.round((cents / 100) * div));
@@ -441,7 +444,7 @@ function describe(app: App, a: SpendAction): string {
   const name = nameOf(app, a.locationId, a.platform, a.remoteId);
   const row = app.db.get<{ budget_cents: number | null; budget_type: string | null }>('SELECT budget_cents, budget_type FROM ads_remote WHERE location_id = ? AND platform = ? AND campaign_id = ?', a.locationId, a.platform, a.remoteId);
   const local = localOf(app, a.locationId, a.platform, a.remoteId);
-  const cur = String(loadConnection(app, a.locationId, a.platform)?.config.currency || 'EUR');
+  const cur = accountCurrency(app, a.locationId, a.platform);
   const cents = row?.budget_cents ?? local?.spec.budget?.amount_cents ?? null;
   const type = row?.budget_type ?? local?.spec.budget?.type ?? null;
   const where = PLATFORM_LABEL[a.platform];
@@ -467,7 +470,7 @@ async function execute(app: App, ctx: Ctx | undefined, a: SpendAction, actor?: s
 export async function spend(app: App, ctx: Ctx, a: SpendAction, confirm: boolean): Promise<SpendResult> {
   checkRemoteId(a.remoteId);
   if (a.action === 'budget' && !(Number(a.amountCents) > 0)) throw bad('Budget fehlt');
-  if (a.action === 'budget' && (a.type ?? 'daily') === 'daily' && Number(a.amountCents) > maxDailyBudget(app, a.locationId)) throw bad(`Das Tagesbudget liegt über dem Limit dieses Sub-Accounts (${eur(maxDailyBudget(app, a.locationId))})`);
+  if (a.action === 'budget' && (a.type ?? 'daily') === 'daily' && Number(a.amountCents) > maxDailyBudget(app, a.locationId)) throw bad(`Das Tagesbudget liegt über dem Limit dieses Sub-Accounts (${eur(maxDailyBudget(app, a.locationId), accountCurrency(app, a.locationId, a.platform))})`);
   // Fail early (not connected / read-only) instead of leaving an approval nobody can execute.
   managed(app, a.locationId, a.platform);
   const summary = describe(app, a);

@@ -37,6 +37,7 @@ describe('app help ranking', () => {
     ['connect a second linkedin account', 'social-planner', 'Channels through Composio'],
     ['how do i delete a duplicate linkedin channel', 'social-planner', 'Remove a channel'],
     ['how do i set up meta ads', 'ads-manager', 'Set up Meta ads: the Meta app and its App Secret'],
+    ['why do my old campaigns show up in ads', 'ads-manager', 'After connecting: your existing campaigns appear'],
     ['where do i find the meta app secret', 'ads-manager', 'Set up Meta ads: the Meta app and its App Secret'],
     ['youtube connected but not showing in social planner', 'social-planner', 'Channels through Composio'],
     ['connect social accounts without a developer app', 'social-planner', 'Channels through Post for Me'],

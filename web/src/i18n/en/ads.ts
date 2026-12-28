@@ -426,7 +426,6 @@ export default {
   'Geld ausgegeben': 'money will be spent',
   '– bis zu {budget}. Du kannst die Kampagne jederzeit pausieren.': '– up to {budget}. You can pause the campaign at any time.',
   'Budget ändern': 'Change budget',
-  'Neues Budget ({unit}, €)': 'New budget ({unit}, €)',
   'Bisher: {v0} {unit}': 'Before: {v0} {unit}',
   'Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken': 'Previous budget unknown – please press “Refresh”',
   'Mehr Ausgaben': 'Higher spend',
@@ -574,4 +573,5 @@ export default {
   "Höchstes Tagesbudget ({currency})": "Highest daily budget ({currency})",
   "Schritt-für-Schritt-Anleitung": "Step-by-step guide",
   "Neu hier? Die Anleitung zeigt jeden Klick bei Meta – App öffnen, Weiterleitungs-URI eintragen, App-ID und App-Secret kopieren (etwa 10 Minuten).": "New to this? The guide shows every click at Meta – open the app, add the redirect URI, copy the App ID and App Secret (about 10 minutes).",
+  'Neues Budget ({unit}, {currency})': "New budget ({unit}, {currency})",
 } satisfies Catalog;

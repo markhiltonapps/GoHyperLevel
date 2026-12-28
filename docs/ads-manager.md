@@ -142,6 +142,20 @@ In development mode Meta only delivers leads for people with a role in the app; 
 
 ## Manage campaigns
 
+### After connecting: your existing campaigns appear
+
+Right after you connect Meta (or Google), **Ads → Campaigns** fills with every campaign that already exists in that ad account – also old ones you made in Meta Ads Manager or with a boost button. They are marked *from the ad account*. Nothing was created, copied or started: NeatoOS only reads them, and **Paused** means they are paused at Meta too and cost nothing.
+
+What you can do with them:
+- **Leave them paused** – nothing happens and nothing is charged.
+- **Activate** – starts the campaign at Meta with the budget shown (per day), so money is spent from then on. NeatoOS shows what it will cost and asks you to confirm first.
+- **Budget** – change the daily budget; it changes at Meta as well. A new budget can't go above your **Daily limit** (**Ads → Connections**).
+- Edit ads, images, targeting or delete old campaigns in Meta Ads Manager itself – NeatoOS doesn't change those for campaigns it didn't create.
+
+To start fresh, click **+ New campaign**: the wizard builds the campaign as a paused draft, you check the review and only then publish and activate it. Its leads land in your contacts, so **Leads in the CRM**, **Cost per lead** and **ROAS** fill in. The numbers at the top cover the chosen period (**7 days**, **30 days** …); all dashes mean no spend in that period.
+
+Search words: old campaigns showing up, campaigns from the ad account, why are my campaigns paused, what does activate do, start a new ad campaign.
+
 **Ads → Campaigns** lists campaigns created in NeatoOS and, after a periodic refresh, the ones created at Meta/Google directly (read-only metrics, status and budget changes work for them as well, referenced as `meta:<id>` / `google:<id>`). Columns: status, budget, spend, clicks, CTR, leads on the platform, **leads in the CRM** (attribution), cost per lead, revenue and ROAS for the chosen period – the same numbers as the ads report.
 
 - **Pause / resume.** Pause is immediate. Resume asks for confirmation (see above).

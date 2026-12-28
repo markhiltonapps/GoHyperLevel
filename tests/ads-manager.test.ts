@@ -488,6 +488,10 @@ describe('status and budget: spending needs a person', () => {
     expect(refreshed.data.meta).toBeGreaterThan(1);
     const row = (await t.api.get('/api/ads/campaigns')).data.campaigns.find((x: any) => x.remote_id === '700001');
     expect(row).toMatchObject({ managed: false, status: 'active', name: 'Alte Kampagne', budget_cents: 1000, id: null });
+    expect(row.currency).toBe('EUR'); // no numbers yet: the ad account's currency
+    t.app.db.run(`UPDATE ads_accounts SET config = json_set(config, '$.currency', 'USD') WHERE platform = 'meta'`);
+    expect((await t.api.get('/api/ads/campaigns')).data.campaigns.find((x: any) => x.remote_id === '700001').currency).toBe('USD');
+    t.app.db.run(`UPDATE ads_accounts SET config = json_set(config, '$.currency', 'EUR') WHERE platform = 'meta'`);
     expect((await t.api.post('/api/ads/campaigns/meta:700001/status', { status: 'paused' })).data.status).toBe('done');
     expect(fake.f.remoteCampaigns.find((x) => x.id === '700001')!.status).toBe('PAUSED');
     expect((await t.api.post('/api/ads/campaigns/meta:700001/status', { status: 'active' })).status).toBe(409);
