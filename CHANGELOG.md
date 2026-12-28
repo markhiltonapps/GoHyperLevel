@@ -8,6 +8,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **UTM link builder:** *Campaigns → Trigger links* now has UTM fields with quick picks (Facebook, Instagram, Google Ads,
+  newsletter, SMS, QR/print) and shows the finished link to copy; the short link carries the same parameters, so
+  *Attribution → Report* shows which post or mailing brought leads and revenue. API `utm` on trigger links; MCP
+  `ghl_list_trigger_links`, `ghl_create_trigger_link`.
+
 - **Cloudflare account preset for the assistant's MCP servers:** *Cloudflare (your account)* connects Workers, KV, R2, D1 and
   Hyperdrive with one click (OAuth, no app of your own). The MCP server presets now show in English and Spanish.
 

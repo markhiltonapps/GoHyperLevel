@@ -100,6 +100,22 @@ describe('email tracking and trigger links', () => {
     const stats = (await t.api.get('/api/trigger-links')).data[0];
     expect(stats).toMatchObject({ clicks: 2, unique_contacts: 1 });
   });
+
+  it('trigger links with UTM parameters: built, shown, changed and kept through the redirect', async () => {
+    const l = (await t.api.post('/api/trigger-links', { name: 'Fruehjahr FB', url: 'https://example.com/angebot?ref=a1&utm_source=alt', utm: { source: 'facebook', medium: 'social', campaign: 'fruehjahr', term: '' } })).data;
+    const u = new URL(l.url);
+    expect(Object.fromEntries(u.searchParams)).toEqual({ ref: 'a1', utm_source: 'facebook', utm_medium: 'social', utm_campaign: 'fruehjahr' });
+    expect(l.utm).toEqual({ source: 'facebook', medium: 'social', campaign: 'fruehjahr' });
+    const r = await t.api.raw(`/l/${l.slug}`, { redirect: 'manual' });
+    expect(r.headers.get('location')).toBe(l.url);
+    // Change one value, drop another; the rest stays.
+    const p = (await t.api.patch(`/api/trigger-links/${l.id}`, { utm: { campaign: 'sommer', medium: '' } })).data;
+    expect(p.utm).toEqual({ source: 'facebook', campaign: 'sommer' });
+    expect(new URL(p.url).searchParams.get('ref')).toBe('a1');
+    expect((await t.api.post('/api/trigger-links', { name: 'X', url: 'https://example.com', utm: 'facebook' })).status).toBe(400);
+    expect((await t.api.post('/api/trigger-links', { name: 'X', url: 'https://example.com', utm: { campaign: 'x'.repeat(250) } })).data.utm.campaign).toHaveLength(200);
+    await t.api.del(`/api/trigger-links/${l.id}`);
+  });
 });
 
 describe('calendar sync (iCal)', () => {

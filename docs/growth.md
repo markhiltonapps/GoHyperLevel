@@ -42,6 +42,8 @@ In **Contacts** there are (as soon as data exists) filters for source and campai
 - **Meta Ads** (ad → *URL parameters*): `utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}`
 - **Google Ads** (account → *Tracking template*): `{lpurl}?utm_source=google&utm_medium=cpc&utm_campaign={campaignid}` – auto-tagging (`gclid`) can stay on in addition.
 
+For posts, newsletters, SMS and print, build the link under **Campaigns → Trigger links → UTM parameters** ([email-marketing.md](email-marketing.md#trigger-links-with-utm-parameters-link-builder)).
+
 For the ad reports, `utm_campaign` must match the **campaign name** or the **campaign ID** (case doesn't matter).
 
 ### Embedding other websites

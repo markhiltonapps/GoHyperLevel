@@ -249,6 +249,38 @@ export const OPS_TOOLS: Tool[] = [
       return { id: c?.id, name: c?.name, channel: c?.channel, status: c?.status, link: `campaigns/${c?.id}` };
     },
   },
+  // --- trigger links with UTM -------------------------------------------------------------------------------------------------
+  {
+    name: 'ghl_list_trigger_links',
+    title: 'Trigger-Links auflisten',
+    description: 'Kurzlinks (Kampagnen → Trigger-Links) mit Ziel-URL, UTM-Parametern, Tags bei Klick und Klickzahlen.',
+    inputSchema: obj({}),
+    annotations: RO,
+    run: async (call, a) =>
+      list(await call.api('GET', '/api/trigger-links', { location: a.location_id }))
+        .slice(0, 100)
+        .map((l) => ({ id: l.id, name: l.name, short_url: l.short_url, url: l.url, utm: l.utm, tags: l.tags, clicks: l.clicks, unique_contacts: l.unique_contacts })),
+  },
+  {
+    name: 'ghl_create_trigger_link',
+    title: 'Trigger-Link mit UTM anlegen',
+    description:
+      'Legt einen Kurzlink an, der auf url weiterleitet – mit UTM-Parametern (utm = {source, medium, campaign, term, content}, z. B. {"source":"facebook","medium":"social","campaign":"fruehjahr"}) und Tags, die ein Klick vergibt. Liefert den Kurzlink (short_url) zum Teilen.',
+    inputSchema: obj(
+      {
+        name: { type: 'string' },
+        url: { type: 'string', description: 'Ziel-URL mit http(s)://' },
+        utm: { type: 'object', properties: { source: { type: 'string' }, medium: { type: 'string' }, campaign: { type: 'string' }, term: { type: 'string' }, content: { type: 'string' } }, additionalProperties: false },
+        tags: { type: 'array', items: { type: 'string' } },
+      },
+      ['name', 'url'],
+    ),
+    annotations: W,
+    run: async (call, a) => {
+      const l = await call.api('POST', '/api/trigger-links', { location: a.location_id, body: pick(a, ['name', 'url', 'utm', 'tags']) });
+      return { id: l?.id, name: l?.name, short_url: l?.short_url, url: l?.url, utm: l?.utm, tags: l?.tags, link: 'campaigns/links' };
+    },
+  },
   // --- workflows -----------------------------------------------------------------------------------------------------------
   {
     name: 'ghl_list_workflows',

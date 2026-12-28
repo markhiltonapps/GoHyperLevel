@@ -130,7 +130,7 @@ Everyday areas at a glance:
 | Deals | `ghl_list_opportunities`, `ghl_list_pipelines`, `ghl_deal_lines` | `ghl_create_opportunity`, `ghl_update_opportunity` (stage, won/lost) |
 | Inbox | `ghl_list_conversations`, `ghl_get_conversation`, `ghl_list_drafts` | `ghl_draft_email`, `ghl_draft_message`, `ghl_ai_suggest_reply`, `ghl_send_message`* |
 | Invoices & quotes | `ghl_list_invoices`, `ghl_quote_list` | `ghl_create_invoice`, `ghl_quote_create`, `ghl_invoice_finalise`, `ghl_quote_send`* |
-| Campaigns | `ghl_list_campaigns` | `ghl_create_campaign` (draft) |
+| Campaigns | `ghl_list_campaigns`, `ghl_list_trigger_links` | `ghl_create_campaign` (draft), `ghl_create_trigger_link` (short link with UTM) |
 | Automations | `ghl_list_workflows`, `ghl_workflow_catalog` | `ghl_workflow_enroll`*, `ghl_workflow_set_status` (activate*) |
 | Forms & surveys | `ghl_list_forms` (with a `mapping` count per form), `ghl_form_mapping` (where a form's fields write besides the contact – read only), `ghl_form_submissions`, `ghl_survey_results` | through `ghl_api` |
 | Reviews & social | `ghl_list_reviews`, `ghl_google_reviews`, `ghl_list_social_posts` | `ghl_suggest_review_reply` (draft), `ghl_create_social_post` (draft) |

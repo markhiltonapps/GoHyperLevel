@@ -48,6 +48,8 @@ En **Contactos** hay (en cuanto existen datos) filtros por fuente y campaña, a 
 - **Meta Ads** (anuncio → *Parámetros de URL*): `utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}`
 - **Google Ads** (cuenta → *Plantilla de seguimiento*): `{lpurl}?utm_source=google&utm_medium=cpc&utm_campaign={campaignid}` – el etiquetado automático (`gclid`) puede seguir activado además.
 
+Para publicaciones, boletines, SMS e impresos, crea el enlace en **Campañas → Trigger-Links → Parámetros UTM** ([email-marketing.es.md](email-marketing.es.md#trigger-links-with-utm-parameters-link-builder)).
+
 Para los informes de anuncios, `utm_campaign` debe coincidir con el **nombre de la campaña** o con el **ID de la campaña** (da igual mayúsculas o minúsculas).
 
 <a id="embedding-other-websites"></a>

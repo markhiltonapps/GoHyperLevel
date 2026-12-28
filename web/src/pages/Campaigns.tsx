@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt, name } from '../api';
-import { act, Badge, Check, confirmDialog, Empty, Field, Input, Link, MergeHint, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Empty, Field, Input, Link, MergeHint, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, TagInput, Textarea, toast, useLoad } from '../ui';
 import { useTags } from '../tags';
 import { EmailDesignField, designPlainText } from './EmailBuilder';
 import { MailBanner, mailWarning } from './UmzugMailBanner';
@@ -166,41 +166,138 @@ function Engagement({ id }: { id: string }) {
   );
 }
 
+const UTM_KEYS = ['source', 'medium', 'campaign', 'term', 'content'] as const;
+type Utm = Partial<Record<(typeof UTM_KEYS)[number], string>>;
+// German labels (message ids of the campaigns catalog)
+const UTM_LABEL: Record<(typeof UTM_KEYS)[number], [string, string]> = {
+  source: ['Quelle', 'z. B. facebook'],
+  medium: ['Medium', 'z. B. social'],
+  campaign: ['Kampagne', 'z. B. fruehjahr-aktion'],
+  term: ['Begriff', 'Suchwort (optional)'],
+  content: ['Inhalt', 'Anzeige/Variante (optional)'],
+};
+/** Quick picks: the values the attribution report groups by. */
+const UTM_PRESETS: [string, Utm][] = [
+  ['Facebook', { source: 'facebook', medium: 'social' }],
+  ['Instagram', { source: 'instagram', medium: 'social' }],
+  ['Google Ads', { source: 'google', medium: 'cpc' }],
+  ['Newsletter', { source: 'newsletter', medium: 'email' }],
+  ['SMS', { source: 'sms', medium: 'sms' }],
+  ['QR-Code / Druck', { source: 'print', medium: 'qr' }],
+];
+
+/** The link with the UTM parameters set (as the server does it); undefined while the address is not valid. */
+export function utmUrl(url: string, utm: Utm): string | undefined {
+  try {
+    const u = new URL(url.trim());
+    if (!/^https?:$/.test(u.protocol)) return undefined;
+    for (const k of UTM_KEYS) {
+      const v = (utm[k] ?? '').trim();
+      if (v) u.searchParams.set(`utm_${k}`, v);
+      else u.searchParams.delete(`utm_${k}`);
+    }
+    return u.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+function UtmFields({ value, onChange }: { value: Utm; onChange: (v: Utm) => void }) {
+  const t = useT('campaigns');
+  return (
+    <div className="utm-fields">
+      <div className="row wrap" style={{ gap: 6, marginBottom: 8 }}>
+        <span className="muted small">{t('Schnellwahl:')}</span>
+        {UTM_PRESETS.map(([label, p]) => (
+          <button key={label} type="button" className="btn small ghost" onClick={() => onChange({ ...value, ...p })}>
+            {t(label)}
+          </button>
+        ))}
+      </div>
+      <div className="row wrap" style={{ gap: 8 }}>
+        {UTM_KEYS.map((k) => (
+          <div key={k} className="grow" style={{ minWidth: 140 }}>
+            <Field label={t('{label} (utm_{key})', { label: t(UTM_LABEL[k][0]), key: k })}>
+              <Input value={value[k] ?? ''} onChange={(v) => onChange({ ...value, [k]: v })} placeholder={t(UTM_LABEL[k][1])} />
+            </Field>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function TriggerLinks() {
   const t = useT('campaigns');
   const list = useLoad(() => api.get<any[]>('/api/trigger-links'), []);
   const tags = useTags();
-  const [f, setF] = useState<any>({ name: '', url: '', tags: [] });
+  const blank = { name: '', url: '', tags: [] as string[], utm: {} as Utm };
+  const [f, setF] = useState(blank);
+  const [utmOpen, setUtmOpen] = useState(false);
+  const hasUtm = UTM_KEYS.some((k) => (f.utm[k] ?? '').trim());
+  const built = f.url ? utmUrl(f.url, f.utm) : undefined;
   return (
     <>
       <p className="muted">
         {t('Kurzlinks, die bei Klick Tags vergeben und Workflows starten (Auslöser „Trigger-Link geklickt“).')}
       </p>
-      <div className="card row" style={{ alignItems: 'flex-end' }}>
-        <div className="grow">
-          <Field label="Name">
-            <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder={t('Webinar-Anmeldung')} />
-          </Field>
+      <div className="card">
+        <div className="row" style={{ alignItems: 'flex-end' }}>
+          <div className="grow">
+            <Field label="Name">
+              <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder={t('Webinar-Anmeldung')} />
+            </Field>
+          </div>
+          <div className="grow">
+            <Field label={t('Ziel-URL')}>
+              <Input value={f.url} onChange={(v) => setF({ ...f, url: v })} placeholder="https://…" />
+            </Field>
+          </div>
+          <div className="grow">
+            <Field label={t('Tags bei Klick')}>
+              <TagInput value={f.tags} onChange={(v) => setF({ ...f, tags: v })} suggestions={tags} />
+            </Field>
+          </div>
+          <button
+            className="btn"
+            style={{ marginBottom: 12 }}
+            disabled={!f.name || !f.url}
+            onClick={() => act(() => api.post('/api/trigger-links', hasUtm ? f : { name: f.name, url: f.url, tags: f.tags }), t('Link angelegt')).then((r) => r && (setF(blank), setUtmOpen(false), list.reload()))}
+          >
+            {t('Anlegen')}
+          </button>
         </div>
-        <div className="grow">
-          <Field label={t('Ziel-URL')}>
-            <Input value={f.url} onChange={(v) => setF({ ...f, url: v })} placeholder="https://…" />
-          </Field>
-        </div>
-        <div className="grow">
-          <Field label={t('Tags bei Klick')}>
-            <TagInput value={f.tags} onChange={(v) => setF({ ...f, tags: v })} suggestions={tags} />
-          </Field>
-        </div>
-        <button className="btn" style={{ marginBottom: 12 }} disabled={!f.name || !f.url} onClick={() => act(() => api.post('/api/trigger-links', f), t('Link angelegt')).then(() => (setF({ name: '', url: '', tags: [] }), list.reload()))}>
-          {t('Anlegen')}
+        <button type="button" className="btn small ghost" data-testid="utm-toggle" aria-expanded={utmOpen} onClick={() => setUtmOpen(!utmOpen)}>
+          {utmOpen ? '▾' : '▸'} {t('UTM-Parameter (Auswertung nach Quelle)')}
+          {hasUtm && !utmOpen ? ` · ${UTM_KEYS.filter((k) => f.utm[k]).map((k) => f.utm[k]).join(' / ')}` : ''}
         </button>
+        {utmOpen && (
+          <div style={{ marginTop: 10 }}>
+            <p className="muted small">{t('UTM-Parameter hängen sich an die Ziel-URL. Formulare und Buchungsseiten merken sie sich, unter Attribution → Bericht siehst du dann, welche Kampagne Kontakte und Umsatz gebracht hat.')}</p>
+            <UtmFields value={f.utm} onChange={(utm) => setF({ ...f, utm })} />
+            {f.url && (
+              <div style={{ marginTop: 8 }}>
+                <div className="muted small">{built ? t('Fertiger Link (auch ohne Kurzlink nutzbar):') : t('Die Ziel-URL muss mit http(s):// beginnen.')}</div>
+                {built && <CodeBox text={built} />}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {(list.data ?? []).map((l) => (
         <div key={l.id} className="card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <div>
               <strong>{l.name}</strong> → <span className="muted small">{l.url}</span>
+              {l.utm && Object.keys(l.utm).length > 0 && (
+                <div className="small" style={{ marginTop: 4 }}>
+                  {UTM_KEYS.filter((k) => l.utm[k]).map((k) => (
+                    <Badge key={k} tone="blue">
+                      {t(UTM_LABEL[k][0])}: {l.utm[k]}
+                    </Badge>
+                  ))}
+                </div>
+              )}
               <div className="small">
                 <TagChips tags={l.tags} />
               </div>

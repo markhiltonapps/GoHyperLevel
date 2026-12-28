@@ -154,6 +154,21 @@ In every e-mail, SMS, workflow message and document with placeholders, you can t
 - On websites there is the same with the parameters of the link: `{{#if url.quelle == "facebook"}}…{{/if}}` ([sites.md](sites.md#seo--access)).
 - Technically: `services/template-conditions.ts` (parser, pure, linear: a hand-written tag scanner instead of a regex with backtracking, so a crafted template can't block the server), hooked in through `templatePass` in `core/template.ts` by `modules/template-conditions.ts`; tests in `tests/gaps-sites-marketing.test.ts` and `tests/sec-w10b-template.test.ts`.
 
+## Trigger links with UTM parameters (link builder)
+
+A UTM link tells you which post, ad or mailing brought someone in. Where: **Campaigns → Trigger links**; phone: bottom bar → *More* → *Campaigns* → *Trigger links*.
+
+1. Enter a **Name** and the **Destination URL** (your page, form or booking page).
+2. Open **UTM parameters (track by source)**. Pick a quick choice (*Facebook*, *Instagram*, *Google Ads*, *Newsletter*, *SMS*, *QR code / print*) or type **Source**, **Medium**, **Campaign** and, if you like, **Term** and **Content**.
+3. The **finished link** appears below the fields with a copy button – you can use it as it is (e.g. in an ad's URL field).
+4. Click **Create** for a short link (`/l/…`) that carries the same parameters, adds tags on click and can start workflows. The list shows each link's UTM values as badges; the QR button makes a printable code.
+
+People who arrive through the link and fill in a form or book an appointment keep the UTM values on their contact; **Attribution → Report** then groups leads, deals and revenue by source and campaign ([growth.md](growth.md#report)). Values you set replace UTM parameters already in the destination URL; other parameters stay.
+
+Search words: UTM link builder, tracking link, campaign link, utm_source, link for Facebook post, which ad worked.
+
+API: `POST /api/trigger-links` and `PATCH /api/trigger-links/:id` take `utm: {source, medium, campaign, term, content}` (an empty value removes that parameter); every link comes back with `utm`. MCP: `ghl_list_trigger_links`, `ghl_create_trigger_link`.
+
 ## REST API and MCP
 
 | Endpoint | Purpose |

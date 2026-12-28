@@ -23,6 +23,33 @@ export function personalSig(app: App, contactId: string, slug: string) {
   return sha256(`${app.config.secret}:link:${contactId}:${slug}`).slice(0, 16);
 }
 
+/** The UTM parameters a trigger link can set (utm_source …); `{source: 'facebook'}` → `utm_source=facebook`. */
+export const UTM_KEYS = ['source', 'medium', 'campaign', 'term', 'content'] as const;
+
+/** Sets the given UTM parameters on a link (they replace ones already there; an empty value removes it). Other parameters stay. */
+export function setUtm(url: string, utm: unknown): string {
+  if (!utm || typeof utm !== 'object' || Array.isArray(utm)) return url;
+  const u = new URL(url);
+  for (const k of UTM_KEYS) {
+    const v = (utm as Record<string, unknown>)[k];
+    if (v === undefined) continue;
+    const val = String(v ?? '').trim().slice(0, 200);
+    if (val) u.searchParams.set(`utm_${k}`, val);
+    else u.searchParams.delete(`utm_${k}`);
+  }
+  return u.toString();
+}
+
+/** The UTM parameters a link carries, `{source, medium, …}` (only the ones that are there). */
+export function utmOf(url: string): Record<string, string> {
+  try {
+    const u = new URL(url);
+    return Object.fromEntries(UTM_KEYS.flatMap((k) => (u.searchParams.get(`utm_${k}`) ? [[k, u.searchParams.get(`utm_${k}`)!]] : [])));
+  } catch {
+    return {};
+  }
+}
+
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const trackingModule: Module = {
@@ -177,11 +204,23 @@ export const trackingModule: Module = {
     });
 
     // --- trigger links admin -------------------------------------------------------------
-    const out = (l: any) => ({ ...l, short_url: `${app.baseUrl()}/l/${l.slug}` });
+    const out = (l: any) => ({ ...l, short_url: `${app.baseUrl()}/l/${l.slug}`, utm: utmOf(l.url) });
+    const withUtmOf = (url: string, utm: unknown) => {
+      if (utm !== undefined && (utm === null || typeof utm !== 'object' || Array.isArray(utm))) throw bad('UTM muss ein Objekt sein ({source, medium, campaign, term, content})');
+      let r: string;
+      try {
+        r = setUtm(url, utm);
+      } catch {
+        throw bad('Ziel-URL ist keine gültige Adresse');
+      }
+      if (r.length > 2000) throw bad('Ziel-URL mit UTM-Parametern ist zu lang (höchstens 2000 Zeichen)');
+      return r;
+    };
     router.get('/api/trigger-links', 'location', (ctx) => parseRows(db.all('SELECT * FROM trigger_links WHERE location_id = ? ORDER BY created_at DESC', ctx.locationId), ['tags']).map(out));
     router.post('/api/trigger-links', 'location', (ctx) => {
-      const url = str(ctx.body.url, 'Ziel-URL', { required: true, max: 2000 });
+      let url = str(ctx.body.url, 'Ziel-URL', { required: true, max: 2000 });
       if (!/^https?:\/\//.test(url)) throw bad('Ziel-URL muss mit http(s):// beginnen');
+      url = withUtmOf(url, ctx.body.utm);
       const name = str(ctx.body.name, 'Name', { required: true, max: 120 });
       let slug = slugify(ctx.body.slug || name);
       for (let i = 2; db.get('SELECT id FROM trigger_links WHERE slug = ?', slug); i++) slug = `${slugify(ctx.body.slug || name)}-${i}`;
@@ -194,7 +233,12 @@ export const trackingModule: Module = {
       if (ctx.body.name !== undefined) patch.name = str(ctx.body.name, 'Name', { required: true });
       if (ctx.body.url !== undefined) {
         if (!/^https?:\/\//.test(ctx.body.url)) throw bad('Ziel-URL muss mit http(s):// beginnen');
-        patch.url = String(ctx.body.url);
+        patch.url = String(ctx.body.url).slice(0, 2000);
+      }
+      if (ctx.body.utm !== undefined) {
+        const cur = patch.url ?? (db.get('SELECT url FROM trigger_links WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId) as any)?.url;
+        if (!cur) throw notFound();
+        patch.url = withUtmOf(cur, ctx.body.utm);
       }
       if (Array.isArray(ctx.body.tags)) patch.tags = ctx.body.tags.map(String);
       if (!db.update('trigger_links', ctx.params.id, patch, ctx.locationId)) throw notFound();

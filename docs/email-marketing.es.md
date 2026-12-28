@@ -162,6 +162,22 @@ En cada correo, SMS, mensaje de workflow y documento con marcadores de posición
 - Técnicamente: `services/template-conditions.ts` (analizador, puro, lineal: un escáner de etiquetas escrito a mano en lugar de una expresión regular con retroceso, de modo que una plantilla manipulada no pueda bloquear el servidor), conectado mediante `templatePass` en `core/template.ts` por `modules/template-conditions.ts`; pruebas en `tests/gaps-sites-marketing.test.ts` y `tests/sec-w10b-template.test.ts`.
 
 <a id="rest-api-and-mcp"></a>
+<a id="trigger-links-with-utm-parameters-link-builder"></a>
+## Enlaces trigger con parámetros UTM (generador de enlaces)
+
+Un enlace UTM te dice qué publicación, anuncio o envío trajo a alguien. Dónde: **Campañas → Trigger-Links**; en el móvil: barra inferior → *Más* → *Campañas* → *Trigger-Links*.
+
+1. Escribe un **Nombre** y la **URL de destino** (tu página, formulario o página de reserva).
+2. Abre **Parámetros UTM (medir por fuente)**. Elige una opción rápida (*Facebook*, *Instagram*, *Google Ads*, *Boletín*, *SMS*, *Código QR / impreso*) o escribe **Fuente**, **Medio**, **Campaña** y, si quieres, **Término** y **Contenido**.
+3. El **enlace final** aparece debajo de los campos con un botón para copiarlo: puedes usarlo tal cual (p. ej. en el campo URL de un anuncio).
+4. Pulsa **Crear** para obtener un enlace corto (`/l/…`) con los mismos parámetros, que añade etiquetas al hacer clic y puede iniciar workflows. La lista muestra los valores UTM de cada enlace; el botón QR genera un código para imprimir.
+
+Quien llega por el enlace y rellena un formulario o reserva una cita conserva los valores UTM en su contacto; **Atribución → Informe** agrupa después leads, oportunidades e ingresos por fuente y campaña ([growth.es.md](growth.es.md#report)). Los valores que pongas sustituyen a los parámetros UTM que ya tenga la URL de destino; los demás parámetros se mantienen.
+
+Palabras de búsqueda: generador de enlaces UTM, enlace de seguimiento, enlace de campaña, utm_source, enlace para publicación de Facebook, qué anuncio funcionó.
+
+API: `POST /api/trigger-links` y `PATCH /api/trigger-links/:id` aceptan `utm: {source, medium, campaign, term, content}` (un valor vacío quita ese parámetro); cada enlace se devuelve con `utm`. MCP: `ghl_list_trigger_links`, `ghl_create_trigger_link`.
+
 ## API REST y MCP
 
 | Endpoint | Finalidad |
