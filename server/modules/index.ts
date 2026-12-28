@@ -75,6 +75,7 @@ import { tenDlcModule } from './ten-dlc.js';
 import { bookingExtrasModule } from './booking-extras.js';
 import { workflowErrorsModule } from './workflow-errors.js';
 import { workflowPauseModule } from './workflow-pause.js';
+import { workflowReplyStopModule } from './workflow-reply-stop.js';
 import { workflowValidateModule } from './workflow-validate.js';
 import { workflowClipboardModule } from './workflow-clipboard.js';
 import { workflowCanvasModule } from './workflow-canvas.js';
@@ -758,6 +759,7 @@ export const MODULES: Module[] = [
   // Workflow builder: pause single steps (the engine skips them with a log line), validation of required step settings,
   // copy and paste of steps between workflows, the visual canvas's layout (docs/workflow-actions.md).
   workflowPauseModule,
+  workflowReplyStopModule,
   workflowValidateModule,
   workflowClipboardModule,
   workflowCanvasModule,

@@ -749,4 +749,8 @@ export default {
   'Angebot: Genehmigung entschieden': 'Quote: approval decided',
   'SEPA-Mandat erteilt': 'SEPA mandate signed',
   'SEPA-Lastschrift zurückgegeben': 'SEPA direct debit returned',
+  "Stoppen, wenn der Kontakt antwortet": "Stop when the contact replies",
+  "Antwortet ein Kontakt per E-Mail, SMS, WhatsApp, Chat oder Direktnachricht, endet der Workflow für ihn – keine weiteren Nachfass-Nachrichten. Anrufe zählen nicht.": "When a contact replies by email, SMS, WhatsApp, chat or direct message, the workflow ends for them – no more follow-ups. Calls don't count.",
+  "Gestoppt": "Stopped",
+  "Der Kontakt hat geantwortet ({channel}) – der Workflow endet hier.": "The contact replied ({channel}) – the workflow ends here.",
 } satisfies Catalog;

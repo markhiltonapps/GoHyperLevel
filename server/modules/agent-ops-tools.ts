@@ -290,7 +290,7 @@ export const OPS_TOOLS: Tool[] = [
     annotations: RO,
     run: async (call, a) => {
       const rows = list(await call.api('GET', '/api/workflows', { location: a.location_id })).filter((w) => !a.status || w.status === a.status);
-      return rows.slice(0, 100).map((w) => ({ id: w.id, name: w.name, status: w.status, trigger: w.trigger?.type ?? w.trigger, steps: Array.isArray(w.steps) ? w.steps.length : undefined, enrolled: w.enrolled, active_runs: w.active_runs, link: `workflows/${w.id}` }));
+      return rows.slice(0, 100).map((w) => ({ id: w.id, name: w.name, status: w.status, stop_on_reply: w.settings?.stop_on_reply ? true : undefined, trigger: w.trigger?.type ?? w.trigger, steps: Array.isArray(w.steps) ? w.steps.length : undefined, enrolled: w.enrolled, active_runs: w.active_runs, link: `workflows/${w.id}` }));
     },
   },
   {
@@ -312,6 +312,22 @@ export const OPS_TOOLS: Tool[] = [
     run: async (call, a) => {
       const w = await call.api('PATCH', `/api/workflows/${enc(a.workflow_id)}`, { location: a.location_id, body: { status: a.status } });
       return { id: w?.id, name: w?.name, status: w?.status };
+    },
+  },
+  {
+    name: 'ghl_workflow_settings',
+    title: 'Automation-Einstellungen ändern',
+    description:
+      'Ändert die Einstellungen eines Workflows: stop_on_reply (true = endet für einen Kontakt, sobald er antwortet – E-Mail, SMS, WhatsApp, Chat; kein Anruf), allow_reentry (Kontakte dürfen mehrfach durchlaufen), stop_on_error (bei Fehler anhalten). Nur angegebene Werte ändern sich.',
+    inputSchema: obj({ workflow_id: { type: 'string' }, stop_on_reply: { type: 'boolean' }, allow_reentry: { type: 'boolean' }, stop_on_error: { type: 'boolean' } }, ['workflow_id']),
+    annotations: { ...W, idempotentHint: true },
+    run: async (call, a) => {
+      const settings = pick(a, ['stop_on_reply', 'allow_reentry', 'stop_on_error']);
+      const w = Object.keys(settings).length
+        ? await call.api('PATCH', `/api/workflows/${enc(a.workflow_id)}`, { location: a.location_id, body: { settings } })
+        : await call.api('GET', `/api/workflows/${enc(a.workflow_id)}`, { location: a.location_id });
+      const st = w?.settings ?? {};
+      return { id: w?.id, name: w?.name, status: w?.status, settings: { stop_on_reply: !!st.stop_on_reply, allow_reentry: !!st.allow_reentry, stop_on_error: !!st.stop_on_error } };
     },
   },
   // --- forms, surveys, reviews ---------------------------------------------------------------------------------------------

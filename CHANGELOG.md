@@ -8,6 +8,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Workflows: stop when the contact replies.** A switch under the workflow's *Settings* ends a contact's run as soon as
+  they answer by e-mail, SMS, WhatsApp, chat or DM (calls don't count), so follow-ups stop by themselves. Off by default.
+  API `settings.stop_on_reply`, MCP `ghl_workflow_settings`.
+
 - **UTM link builder:** *Campaigns → Trigger links* now has UTM fields with quick picks (Facebook, Instagram, Google Ads,
   newsletter, SMS, QR/print) and shows the finished link to copy; the short link carries the same parameters, so
   *Attribution → Report* shows which post or mailing brought leads and revenue. API `utm` on trigger links; MCP

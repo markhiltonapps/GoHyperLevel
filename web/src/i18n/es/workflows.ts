@@ -749,4 +749,8 @@ export default {
   'Angebot: Genehmigung entschieden': 'Presupuesto: aprobación resuelta',
   'SEPA-Mandat erteilt': 'Mandato SEPA firmado',
   'SEPA-Lastschrift zurückgegeben': 'Domiciliación SEPA devuelta',
+  "Stoppen, wenn der Kontakt antwortet": "Detener cuando el contacto responda",
+  "Antwortet ein Kontakt per E-Mail, SMS, WhatsApp, Chat oder Direktnachricht, endet der Workflow für ihn – keine weiteren Nachfass-Nachrichten. Anrufe zählen nicht.": "Si un contacto responde por correo, SMS, WhatsApp, chat o mensaje directo, el workflow termina para él: no más seguimientos. Las llamadas no cuentan.",
+  "Gestoppt": "Detenido",
+  "Der Kontakt hat geantwortet ({channel}) – der Workflow endet hier.": "El contacto ha respondido ({channel}): el workflow termina aquí.",
 } satisfies Catalog;

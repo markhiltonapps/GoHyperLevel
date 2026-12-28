@@ -115,6 +115,22 @@ goes on with the next step. A paused container (*Wenn/Sonst*, *Split-Test*, *Sch
 paused step continues after it. Test runs show the skipped steps the same way (badge *übersprungen (pausiert)*). Paused steps
 are drawn dashed and are not [validated](#validation).
 
+## Stop when the contact replies
+
+For follow-up workflows (a series of mails or texts with waits in between): open the workflow → tab **Einstellungen** (Settings) and
+tick **Stop when the contact replies** (`settings.stop_on_reply`). Phone: bottom bar → *More* → *Automations* → the workflow →
+*Settings*.
+
+As soon as a contact answers by e-mail, SMS, WhatsApp, chat or a social direct message, their active or waiting runs of this
+workflow end: status *stopped*, and the run log gets the line *Stopped – the contact replied (channel)*. No more follow-ups go out.
+A phone call does not count as a reply. A run the reply itself started (a workflow with the trigger *Message received*) goes on.
+Off by default, so existing workflows behave as before.
+
+Search words: stop follow-up when they reply, exit workflow on reply, unenroll on reply, stop sequence when customer answers.
+
+API: `PATCH /api/workflows/:id` `{settings: {stop_on_reply: true}}`. MCP: `ghl_workflow_settings` (also `allow_reentry`,
+`stop_on_error`); `ghl_list_workflows` shows `stop_on_reply`.
+
 ## Split test winner
 
 The step *Split-Test* has the option **Gewinner automatisch übernehmen**. While the workflow is active, the server checks it every ten minutes: once every path has at least 100 contacts, the paths together reached at least 10 goals, and the path with the best goal rate is ahead of every other path with statistical significance (two-proportion z-test, p < 0.05), that path gets 100 % and the others 0 %. The decision is stored on the step (`auto_winner_result`: path, goal rate, p, time) and taken only once; contacts already in a path stay there ("Immer derselbe Pfad"). Without goals in the paths there is nothing to compare – put a *Ziel* step into each path.
@@ -463,7 +479,7 @@ calendars, workflows, products, groups, courses, links and templates that do not
 | `POST /api/public/forms/:id/partial` | Public beacon of the form-abandoned trigger (stores only while such a workflow is active) |
 
 All routes belong to the permission area **Automationen** (`workflows`), are scoped to the sub-account of the session or API key
-and end up in the audit log like every other write. MCP tools: `ghl_workflow_catalog`, `ghl_workflow_test_run`,
+and end up in the audit log like every other write. MCP tools: `ghl_workflow_catalog`, `ghl_workflow_settings`, `ghl_workflow_test_run`,
 `ghl_workflow_export`, `ghl_workflow_import`, `ghl_emit_event`. There are no mobile-app endpoints for this feature – workflows are edited on a
 desktop screen.
 

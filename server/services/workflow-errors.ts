@@ -43,6 +43,7 @@ export function cleanErrorSettings(app: App, locationId: string, next: Record<st
   }
   if ('error_bell' in next) out.error_bell = bool(next.error_bell);
   if ('error_email' in next) out.error_email = bool(next.error_email);
+  if ('stop_on_reply' in next) out.stop_on_reply = bool(next.stop_on_reply);
   return out;
 }
 

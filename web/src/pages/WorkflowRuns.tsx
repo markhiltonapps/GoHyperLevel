@@ -39,7 +39,9 @@ export function LogList({ log, steps, info }: { log: any[]; steps: ToolStep[]; i
   return (
     <ol className="wt-log" data-tour="wf-run-log">
       {log.map((l, i) => {
-        const [icon, label] = info(l.type);
+        // the contact replied and the workflow has "Stop when the contact replies" on (modules/workflow-reply-stop.ts)
+        const replyStop = l.type === 'reply_stop';
+        const [icon, label] = replyStop ? (['stop', t('Gestoppt')] as [IconName, string]) : info(l.type);
         const step = byId.get(l.step);
         const skipped = l.dry && String(l.result ?? '').startsWith('Trockenlauf: nicht');
         // a paused step (modules/workflow-pause.ts) the engine skipped – in real runs and test runs
@@ -61,7 +63,7 @@ export function LogList({ log, steps, info }: { log: any[]; steps: ToolStep[]; i
                 {l.at ? dt(l.at) : ''}
               </span>
             </div>
-            <p className={`wt-log-result${l.error ? ' bad' : ''}`}>{l.error ?? String(l.result ?? '')}</p>
+            <p className={`wt-log-result${l.error ? ' bad' : ''}`}>{replyStop ? t('Der Kontakt hat geantwortet ({channel}) – der Workflow endet hier.', { channel: l.channel ?? '–' }) : (l.error ?? String(l.result ?? ''))}</p>
             {(has(l.input) || has(l.output) || has(l.set)) && (
               <details>
                 <summary>{t('Eingaben und Ausgaben')}</summary>

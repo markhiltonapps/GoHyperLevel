@@ -1064,6 +1064,10 @@ export function WorkflowEditor({ id }: { id: string }) {
           </Field>
           <Check checked={!!w.settings?.allow_reentry} onChange={(v) => update({ settings: { ...w.settings, allow_reentry: v } })} label={t('Kontakte dürfen den Workflow mehrfach durchlaufen')} />
           <Check checked={!!w.settings?.stop_on_error} onChange={(v) => update({ settings: { ...w.settings, stop_on_error: v } })} label={t('Bei Fehler anhalten (sonst nächster Schritt)')} />
+          <Check checked={!!w.settings?.stop_on_reply} onChange={(v) => update({ settings: { ...w.settings, stop_on_reply: v } })} label={t('Stoppen, wenn der Kontakt antwortet')} />
+          <p className="muted small" style={{ margin: '-4px 0 10px 26px' }}>
+            {t('Antwortet ein Kontakt per E-Mail, SMS, WhatsApp, Chat oder Direktnachricht, endet der Workflow für ihn – keine weiteren Nachfass-Nachrichten. Anrufe zählen nicht.')}
+          </p>
           <MoreFields id="wf-settings" label={t('Fehlerbehandlung')} values={[w.settings?.on_error_workflow_id, w.settings?.error_bell, w.settings?.error_email]}>
             <ErrorSettings w={w} update={update} />
           </MoreFields>

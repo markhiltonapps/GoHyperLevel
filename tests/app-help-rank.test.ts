@@ -63,6 +63,7 @@ describe('app help ranking', () => {
     ['how do I show monthly fees as price cards on a quote', 'sales', 'Preview, PDF and link (see your quote before it goes out)'],
     ['does the customer get a signing certificate when they sign a quote', 'sales', 'Signed PDF and certificate of completion (proof of the e-signature)'],
     ['how do I make a contact list for everyone in Texas', 'sales', 'Smart Lists'],
+    ['how do I stop a follow-up workflow when the customer replies', 'workflow-actions', 'Stop when the contact replies'],
     ['how do I make a UTM link for a Facebook post', 'email-marketing', 'Trigger links with UTM parameters (link builder)'],
     ['approve google review replies for my customers', 'reputation', undefined],
     ['auto post replies to 5 star google reviews', 'reputation', undefined],
