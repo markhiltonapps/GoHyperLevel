@@ -2,7 +2,7 @@
 
 In the United States, mobile carriers only deliver text messages (SMS) from regular local numbers (10-digit long codes, "10DLC") when the business and the purpose of its messages are registered. This is also called **A2P 10DLC registration**, **carrier registration**, **SMS registration** or **text message registration**. Without it, texts to US phones are blocked or filtered (Twilio error 30034 "unregistered number"). Numbers in other countries do not need this.
 
-NeatoOS walks you through it per sub-account: you fill in one form, the app checks it for the mistakes that get registrations rejected most often, suggests ready-made campaign texts, and sends everything to Twilio with the sub-account's own Twilio account. **Nothing is sent and no fee is charged until you confirm it.**
+NeatoOS walks you through it per sub-account: you fill in one form, the app checks it for the mistakes that get registrations rejected most often, suggests ready-made campaign texts, and sends everything to Twilio: with the sub-account's own Twilio account, or – for a sub-account that has no Twilio login of its own and uses the agency's phone service ([pass-through](saas.md#pass-through)) – with the agency's Twilio account. **Nothing is sent and no fee is charged until you confirm it.**
 
 - [Where to find it](#where-to-find-it)
 - [Before you start](#before-you-start)
@@ -23,7 +23,7 @@ You need access to the area **Settings** (agency admins always have it). Each su
 
 ## Before you start
 
-1. **Twilio is connected** for the sub-account (*Settings → Telephony*: Account SID and Auth Token) and it has at least one **US local number** (*Calls → Numbers*). Toll-free numbers (800, 833, 844, 855, 866, 877, 888) are not 10DLC; they need Twilio's separate *toll-free verification* in the Twilio Console.
+1. **Twilio is connected** for the sub-account – either its own login (*Settings → Telephony*: Account SID and Auth Token) or through the agency (*Settings → Telephony* shows *Through your agency*, see [pass-through](saas.md#pass-through)) – and it has at least one **US local number** (*Calls → Numbers*). Toll-free numbers (800, 833, 844, 855, 866, 877, 888) are not 10DLC; they need Twilio's separate *toll-free verification* in the Twilio Console.
 2. The business has a **US tax ID (EIN)** or a Canadian Business Number. Sole proprietors without an EIN register as a *Sole Proprietor* brand in the Twilio Console instead.
 3. The business has a **working website** with a **privacy policy** and **terms** on the same domain. The privacy policy must say that mobile numbers are not shared or sold.
 4. Customers **agree to receive texts** somewhere, for example a checkbox on a form ("I agree to receive text messages from …"). The registration describes exactly how.
@@ -73,11 +73,11 @@ To register your customers' businesses directly from NeatoOS, Twilio treats your
 1. In the Twilio Console, create your agency's **Primary Customer Profile** (*Trust Hub → Customer Profiles*, type *ISV Reseller or Partner*) and wait until Twilio approves it.
 2. In NeatoOS, open **Calls → Texting registration (10DLC)** in any sub-account. Agency admins see **Agency: Twilio partner profile**: enter the **Primary Customer Profile SID** (starts with BU) and an **email of the agency** for Twilio's status updates (not the customer's), and click **Save**.
 
-The setting applies to all sub-accounts. Each sub-account still uses its own Twilio credentials, so the fees land on its own Twilio account.
+The setting applies to all sub-accounts. A sub-account with its own Twilio login registers on its own Twilio account, so the fees land on its own Twilio bill. A sub-account that runs through the agency ([pass-through](saas.md#pass-through)) registers on the **agency's** Twilio account, so its brand, vetting and monthly campaign fees land on the **agency's** Twilio bill – NeatoOS does not charge them on to the client; settle that with your client yourself (for example in the plan price).
 
 ## Fees: what the texting registration costs (price)
 
-How much does it cost? Twilio charges for 10DLC: a one-time **brand registration** fee (more with secondary vetting), a one-time **campaign vetting** fee and a **monthly campaign** fee, plus carrier fees per message. The amounts change from time to time; Twilio lists the current ones in [What pricing and fees are associated with the A2P 10DLC service?](https://help.twilio.com/articles/1260803965530). NeatoOS asks for your confirmation before each step that costs money.
+How much does it cost? Twilio charges for 10DLC to the Twilio account the registration runs on – the sub-account's own, or the agency's for sub-accounts that run through the agency ([pass-through](saas.md#pass-through)): a one-time **brand registration** fee (more with secondary vetting), a one-time **campaign vetting** fee and a **monthly campaign** fee, plus carrier fees per message. The amounts change from time to time; Twilio lists the current ones in [What pricing and fees are associated with the A2P 10DLC service?](https://help.twilio.com/articles/1260803965530). NeatoOS asks for your confirmation before each step that costs money.
 
 ## When something goes wrong
 
