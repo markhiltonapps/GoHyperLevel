@@ -30,6 +30,8 @@ describe('app help ranking', () => {
     ['schedule the assistant every monday', 'agent', 'Scheduled jobs'],
     ['connect instagram messages', 'meta-channels', undefined],
     ['schedule a meeting', 'team-chat', 'Schedule a meeting'],
+    ['turn off this call is being recorded announcement', 'telephony', 'Phone call transcripts and summaries (who said what)'],
+    ['move the phone keypad out of the way', 'telephony', 'Call from your computer (like a web or video call)'],
     ['how do I record a meeting', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['record video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['transcript of the video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],

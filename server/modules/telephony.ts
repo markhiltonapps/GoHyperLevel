@@ -122,11 +122,14 @@ export function telephonyConfig(app: App, locationId: string): Config {
   const s: TelephonySettings = { ...DEFAULTS, ...(row?.data ?? {}) };
   s.hours = { ...DEFAULT_HOURS, ...(s.hours ?? {}) };
   // Transcribe and summarize by default where the law allows a recording notice to do (US): German law wants every party's consent.
-  if (!s.recording_set && contentLang(app, locationId) === 'en') {
+  const lang = contentLang(app, locationId);
+  if (!s.recording_set && lang === 'en') {
     s.record_inbound = true;
     s.record_outbound = true;
-    s.record_announce = true;
   }
+  // The "this call is being recorded" notice is off unless someone switches it on (Settings → Telephony → Recording) –
+  // except in German, where recording without every party's consent is a crime (§ 201 StGB): there it stays on by default.
+  if (row?.data?.record_announce === undefined) s.record_announce = lang === 'de';
   const sms = app.location(locationId)?.settings.sms ?? {};
   const smsTwilio = sms.provider === 'twilio' && !!sms.accountSid;
   let token = '';

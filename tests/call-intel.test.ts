@@ -612,10 +612,13 @@ describe('analysing conversations', () => {
   it('transcribes and summarizes by default on an English sub-account, until someone switches it off', async () => {
     await t.api.patch('/api/location', { settings: { content_language: 'en' } });
     try {
-      // nothing chosen yet: on (recording with the notice, analysis, summary on the timeline)
-      t.app.db.run("UPDATE telephony_settings SET data = json_remove(data, '$.recording_set') WHERE location_id = ?", loc);
+      // nothing chosen yet: on (recording, analysis, summary on the timeline) – without the "this call is recorded" notice
+      t.app.db.run("UPDATE telephony_settings SET data = json_remove(data, '$.recording_set', '$.record_announce') WHERE location_id = ?", loc);
       const tel = (await t.api.get('/api/telephony/settings')).data;
-      expect(tel).toMatchObject({ record_outbound: true, record_inbound: true, record_announce: true });
+      expect(tel).toMatchObject({ record_outbound: true, record_inbound: true, record_announce: false });
+      // the notice switched on on purpose stays on
+      expect((await t.api.put('/api/telephony/settings', { record_announce: true })).status).toBe(200);
+      expect((await t.api.get('/api/telephony/settings')).data.record_announce).toBe(true);
       t.app.db.run('DELETE FROM call_intel_settings WHERE location_id = ?', loc);
       expect((await t.api.get('/api/call-intel/settings')).data.settings).toMatchObject({ auto_calls: true, timeline: true, language: 'en' });
       // switched off on purpose: stays off

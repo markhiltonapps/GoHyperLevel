@@ -500,11 +500,11 @@ export function TelephonySettings() {
               checked={summaries ?? (s.record_outbound && s.record_inbound && intel.data.settings.auto_calls && intel.data.settings.timeline)}
               onChange={(v) => {
                 setSummaries(v);
-                set(v ? { record_outbound: true, record_inbound: true, record_announce: true } : { record_outbound: false, record_inbound: false });
+                set(v ? { record_outbound: true, record_inbound: true } : { record_outbound: false, record_inbound: false });
               }}
               label={<b>{tx('Anrufe transkribieren und zusammenfassen')}</b>}
             />
-            <p className="muted small">{tx('Vor dem Gespräch kommt ein kurzer Hinweis („Dieses Gespräch wird aufgezeichnet“). Etwa eine Minute nach dem Auflegen stehen Mitschrift (wer was gesagt hat), Zusammenfassung, nächster Schritt und Aufgaben beim Kontakt unter Aktivität – einfach auf den Anruf klicken. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat.')}</p>
+            <p className="muted small">{tx('Etwa eine Minute nach dem Auflegen stehen Mitschrift (wer was gesagt hat), Zusammenfassung, nächster Schritt und Aufgaben beim Kontakt unter Aktivität – einfach auf den Anruf klicken. Ohne Aufzeichnung steht dort nur, wer wann wie lange telefoniert hat. Eine Ansage „Dieses Gespräch wird aufgezeichnet“ lässt sich unten einschalten.')}</p>
             {!intel.data.stt_ready && <p className="small"><b>{tx('Dafür fehlt noch eine Spracherkennung: Einstellungen → KI-Anbieter (BYOK), eine Verbindung mit „Transkription“ (z. B. Google Gemini).')}</b></p>}
           </Callout>
         )}
@@ -512,7 +512,7 @@ export function TelephonySettings() {
         <Check checked={s.record_inbound} onChange={(v) => set({ record_inbound: v })} label={tx('Angenommene eingehende Anrufe aufzeichnen')} />
         {(s.record_inbound || s.record_outbound) && (
           <div data-tour="tel-notice">
-            <Check checked={s.record_announce} onChange={(v) => set({ record_announce: v })} label={tx('Vor der Aufzeichnung ansagen, dass das Gespräch aufgezeichnet wird (empfohlen)')} />
+            <Check checked={s.record_announce} onChange={(v) => set({ record_announce: v })} label={tx('Vor der Aufzeichnung ansagen, dass das Gespräch aufgezeichnet wird')} />
             {s.record_announce ? (
               <Field label={tx('Wortlaut des Hinweises')} hint={tx('Wird allen Beteiligten vorgelesen, bevor verbunden wird – bei eingehenden Anrufen dem Anrufer, bei ausgehenden der angerufenen Person. Leer: die Standardansage.')}>
                 <Textarea value={s.record_announce_text} onChange={(v) => set({ record_announce_text: v })} rows={3} maxLength={500} placeholder={d.default_record_notice} />

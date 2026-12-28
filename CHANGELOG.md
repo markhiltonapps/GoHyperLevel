@@ -8,6 +8,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **No "this call is being recorded" announcement unless you want one.** Calls on English sub-accounts are still recorded and
+  summarized, but callers no longer hear the announcement by default. Switch it on under Settings → Telephony → Recording.
+  An announcement you switched on or off yourself stays that way; German sub-accounts keep it on by default.
+- **Drag the phone panel.** Drag the phone panel by its title bar to anywhere on the screen (mouse or finger); it stays there,
+  and a double-click on the title bar puts it back in its corner.
 - **Phone keypad works on phones.** On a phone's browser the keypad, the number box, **Call** and *Available for incoming calls*
   in the phone panel didn't react to taps: the invisible area for pop-up notices lay over the panel. It no longer catches taps.
 - **Library → Brand kit: tidier layout.** The cards are wider (three per row on a laptop) and nothing spills over:

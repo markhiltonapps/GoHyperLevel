@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Call, Device } from '@twilio/voice-sdk';
 import { Icon } from '../icons';
 import { api } from '../api';
@@ -496,6 +496,58 @@ function IncomingPopup({ inc }: { inc: Incoming }) {
   );
 }
 
+/** Where the phone panel was dragged to (top-left corner in px), kept per browser; empty = the corner above the phone button. */
+type PanelPos = { x: number; y: number } | null;
+function savedPos(): PanelPos {
+  try {
+    const p = JSON.parse(store.get('pos') || 'null');
+    return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null;
+  } catch {
+    return null;
+  }
+}
+/** Keeps at least the title bar on screen, also after the window got smaller. */
+function clampPos(p: { x: number; y: number }, w: number, h: number) {
+  return { x: Math.min(Math.max(p.x, 0), Math.max(0, window.innerWidth - Math.min(w, window.innerWidth))), y: Math.min(Math.max(p.y, 0), Math.max(0, window.innerHeight - Math.min(h, 48))) };
+}
+
+/** Drag the panel by its title bar (mouse or finger); double-click the title bar to put it back in its corner. */
+function useDraggablePanel() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<PanelPos>(savedPos);
+  const drag = useRef<{ dx: number; dy: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    const onResize = () => setPos((p) => (p && ref.current ? clampPos(p, ref.current.offsetWidth, ref.current.offsetHeight) : p));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 || (e.target as Element).closest('button, a, input, select, textarea') || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    e.preventDefault();
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (d) setPos(clampPos({ x: e.clientX - d.dx, y: e.clientY - d.dy }, d.w, d.h));
+  };
+  const onPointerUp = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    setPos((p) => {
+      if (p) store.set('pos', JSON.stringify({ x: Math.round(p.x), y: Math.round(p.y) }));
+      return p;
+    });
+  };
+  const reset = () => {
+    setPos(null);
+    store.set('pos', '');
+  };
+  const style: React.CSSProperties | undefined = pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(pos.y) + 12}px)` } : undefined;
+  return { ref, style, moved: !!pos, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick: reset } };
+}
+
 function PhonePanel() {
   const tx = useT('calls');
   const p = usePhone();
@@ -510,10 +562,11 @@ function PhonePanel() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [devices, transfer]);
+  const dragger = useDraggablePanel();
   const status = p.status === 'error' ? p.error : !p.incomingAllowed ? tx('Nur ausgehend') : p.registered ? tx('Erreichbar') : p.available ? tx('Verbindet…') : tx('Nicht erreichbar');
   return (
-    <div className="phone-panel" role="dialog" aria-label={tx('Telefon')}>
-      <div className="phone-head">
+    <div ref={dragger.ref} className={`phone-panel${dragger.moved ? ' moved' : ''}`} style={dragger.style} role="dialog" aria-label={tx('Telefon')}>
+      <div className="phone-head" title={tx('Zum Verschieben ziehen – Doppelklick setzt es zurück')} {...dragger.handle}>
         <strong>{tx('Telefon')}</strong>
         <span className={`phone-state ${p.registered ? 'on' : ''}`}>{status}</span>
         <button className="icon-btn" onClick={() => setDevices(true)} aria-label={tx('Audiogeräte')} title={tx('Mikrofon & Lautsprecher')}>
