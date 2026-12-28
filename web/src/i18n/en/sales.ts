@@ -463,4 +463,6 @@ export default {
   "Anzahlung {p} %": "Deposit {p}%",
   "Beschreibung (optional) – jede Zeile wird beim Kunden ein Punkt der Liste": "Description (optional) – each line becomes a checklist point for the customer",
   "Angesehen": "Viewed",
+  "Unterschriebenes PDF": "Signed PDF",
+  "Mit der gezeichneten Unterschrift und dem Unterschriftsnachweis auf der letzten Seite": "With the drawn signature and the certificate of completion on the last page",
 } satisfies Catalog;

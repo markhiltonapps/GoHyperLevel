@@ -12,6 +12,7 @@ import { ymdInTz } from '../core/time.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
 import { logoIsWide } from './quote-pdf.js';
 import { OVERVIEW_CSS, overviewHtml } from './quote-overview.js';
+import { dayIn } from './quote-pdf.js';
 import { inkOn, quoteBrand, textTone, type QuoteBrand } from './quote-brand.js';
 
 /** English install: the customer page shows US dates (Dec 27, 2026) and English words for the values the server inserts. */
@@ -226,12 +227,12 @@ function acceptedPage(app: App, q: QuoteRow): string {
   }
   const links = [
     contract ? `<a class="btn q-btn2" href="/s/${e(contract.public_token)}">Unterschriebene Kopie</a>` : '',
-    `<a class="btn q-btn2" href="/q/${e(q.public_token)}/pdf">Angebot als PDF</a>`,
+    `<a class="btn q-btn2" href="/q/${e(q.public_token)}/pdf">Unterschriebenes PDF mit Nachweis</a>`,
   ].filter(Boolean);
   return frame(
     app,
     q,
-    `<div class="q-card q-ok"><h2>Vielen Dank – das Angebot ist angenommen</h2><p class="q-text">Sie haben „${e(q.title)}“ am ${e(day(q.accepted_at))} unterschrieben (${e(q.signer_name)}). Wir melden uns bei Ihnen.${q.accepted_total_cents ? ` Auftragswert: <b>${money(q.accepted_total_cents)}</b>.` : ''}</p>${links.length ? `<div class="q-actions">${links.join('')}</div>` : ''}</div>${parts.join('')}`,
+    `<div class="q-card q-ok"><h2>Vielen Dank – das Angebot ist angenommen</h2><p class="q-text">Sie haben „${e(q.title)}“ am ${e(dayIn(q.accepted_at, app.location(q.location_id)?.timezone, en()))} unterschrieben (${e(q.signer_name)}). Wir melden uns bei Ihnen.${q.accepted_total_cents ? ` Auftragswert: <b>${money(q.accepted_total_cents)}</b>.` : ''}</p>${links.length ? `<div class="q-actions">${links.join('')}</div>` : ''}</div>${parts.join('')}`,
   );
 }
 

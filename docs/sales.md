@@ -95,6 +95,20 @@ The customer opens `/q/<token>` – a single page in your brand (header with log
 3. creates the **deposit invoice** (partial) or the **full invoice**, finalised and mailed, with the **Stripe payment link** on its invoice page when Stripe is connected ([stripe.md](stripe.md)) – "payment on signature";
 4. later, **Schlussrechnung** (button on the quote) is the final invoice that deducts the deposit – via the existing estimate → invoice flow.
 
+### Signed PDF and certificate of completion (proof of the e-signature)
+
+When the customer signs, NeatoOS makes a **signed PDF** of the quote – much like the completed document from an e-signature service:
+
+- **The drawn signature sits on the signature line**, with the signer's name and *Signed electronically* plus the date and time (in the sub-account's time zone, e.g. *Dec 27, 2026, 06:46:36 PM CST*).
+- **The last page is a certificate of completion** (*Certificate of completion*): the quote number, title, option chosen and accepted amount; a record ID; the signer's name, email and signature; the history (created, sent, opened, signed – each with date, time and time zone, signing also in UTC); the IP address and the device and browser it was signed from; the consent box the signer ticked; and the **SHA-256 fingerprint** of the signed text, with the link to the online copy that shows the same fingerprint (if the two differ, the text was changed after signing).
+
+**Where to get it:**
+
+1. **Your customer** receives it by email right after signing (*Thank you – your signed quote …*), attached as `Quote-<number>-signed.pdf`; the deposit or full invoice comes in its own email. The thank-you page also has **Signed PDF with certificate**. (If your email sender can't carry attachments – Amazon SES, Mailgun – the email has the link instead.) The customer needs an email address on the contact for these emails.
+2. **You**: open the quote (*Vertrieb → Angebote*, phone: bottom bar → *More* → *Vertrieb* → *Angebote*) and click **Signed PDF** (the PDF button of a signed quote). The signed record also stays under *Verträge*.
+
+On an English install all customer emails of the quote are in English when you leave subject and message empty: the quote email (*Your quote … from …*), the deposit or invoice email and the thank-you email. Search words: signing certificate, certificate of completion, signed copy, audit trail, e-signature proof, DocuSign.
+
 When the invoice is paid the quote shows **paid**. All of it is idempotent: pressing *Annehmen* twice, or a replayed request, creates nothing twice. After sending, only the validity can change (extending it re-opens an expired quote); for anything else *duplicate* starts a new revision, and *void* withdraws a quote.
 
 ## Internal approval

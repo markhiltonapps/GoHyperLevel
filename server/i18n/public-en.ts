@@ -753,6 +753,7 @@ export const PUBLIC_EN: Record<string, string> = {
   "Angebot ": "Quote ",
   "Angebot ablehnen – möchten Sie uns einen Grund nennen? (optional)": "Decline quote – would you like to tell us why? (optional)",
   "Angebot als PDF": "Quote as PDF",
+  "Unterschriebenes PDF mit Nachweis": "Signed PDF with certificate",
   "Angebot annehmen": "Accept quote",
   "Angeheftet": "Pinned",
   "Angelegt vom ": "Created by the ",

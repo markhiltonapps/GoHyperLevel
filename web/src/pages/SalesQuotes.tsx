@@ -197,8 +197,8 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
         <button type="button" className="btn small secondary" onClick={openPreview}>
           {tx('Vorschau')}
         </button>
-        <button type="button" className="btn small secondary" onClick={pdf}>
-          {tx('PDF')}
+        <button type="button" className="btn small secondary" onClick={pdf} title={data.contract_id ? tx('Mit der gezeichneten Unterschrift und dem Unterschriftsnachweis auf der letzten Seite') : undefined}>
+          {data.contract_id ? tx('Unterschriebenes PDF') : tx('PDF')}
         </button>
         {draft && <span className="muted small">{tx('Link zum Kopieren gibt es nach dem Senden – oder „Speichern & senden…“ ohne E-Mail.')}</span>}
         {!draft && (

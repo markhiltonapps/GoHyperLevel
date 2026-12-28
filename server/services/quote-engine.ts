@@ -16,6 +16,8 @@ import { OPEN_STATUSES, QUOTE_STATUS_LABEL, DEFAULT_VALID_DAYS, cleanQuoteDoc, i
 import { getOpportunity, updateOpportunity } from './opportunities.js';
 import { LineError, NO_DEPOSIT, cleanDeposit, depositLines, type DepositSpec, type SalesTotals } from './sales-lines.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { contentLang } from '../i18n/content-lang.js';
+import { attachmentsBlocked } from './email-compose.js';
 
 /**
  * Quotes at work: building one from a deal, sending it, the customer opening, choosing and signing it on its own page, what follows
@@ -322,12 +324,21 @@ async function sendQuoteNow(app: App, loc: string, q0: QuoteRow, o: SendOpts): P
   const totals = quoteTotals(q.doc, selection, q.tax_mode);
   let message: { status: string; error?: string | null } | undefined;
   if (deliver) {
-    const vars = { contact: contactVars(contact), location, quote: { number: q.number, title: q.title, url, total: centsToMoney(totals.total_cents, q.currency), valid_until: (patch.valid_until ?? q.valid_until ?? '').split('-').reverse().join('.') } };
+    const en = contentLang(app, loc) === 'en';
+    const until = patch.valid_until ?? q.valid_until ?? '';
+    const shownUntil = en && until ? new Date(`${until}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : until.split('-').reverse().join('.');
+    const vars = { contact: contactVars(contact), location, quote: { number: q.number, title: q.title, url, total: centsToMoney(totals.total_cents, q.currency), valid_until: shownUntil } };
     const m = await sendToContact(app, loc, {
       contactId: contact.id,
       channel,
-      subject: render(String(o.subject ?? '').trim() || 'Ihr Angebot {{quote.number}} von {{location.name}}', vars),
-      body: render(String(o.body ?? '').trim() || 'Hallo {{contact.first_name|}},\n\nvielen Dank für Ihr Interesse. Hier ist unser Angebot „{{quote.title}}“ – Sie können es online ansehen, eine Variante wählen und direkt annehmen:\n{{quote.url}}\n\nGültig bis {{quote.valid_until}}.\n\nViele Grüße\n{{location.name}}', vars),
+      subject: render(String(o.subject ?? '').trim() || (en ? 'Your quote {{quote.number}} from {{location.name}}' : 'Ihr Angebot {{quote.number}} von {{location.name}}'), vars),
+      body: render(
+        String(o.body ?? '').trim() ||
+          (en
+            ? 'Hi {{contact.first_name|}},\n\nthank you for your interest. Here is our quote "{{quote.title}}" – you can view it online, choose an option and accept it right there:\n{{quote.url}}\n\nValid until {{quote.valid_until}}.\n\nBest regards,\n{{location.name}}'
+            : 'Hallo {{contact.first_name|}},\n\nvielen Dank für Ihr Interesse. Hier ist unser Angebot „{{quote.title}}“ – Sie können es online ansehen, eine Variante wählen und direkt annehmen:\n{{quote.url}}\n\nGültig bis {{quote.valid_until}}.\n\nViele Grüße\n{{location.name}}'),
+        vars,
+      ),
       userId: o.userId,
       source: 'Angebot',
       ignoreDnd: true,
@@ -491,7 +502,8 @@ export async function acceptQuote(app: App, tok: string, input: AcceptInput): Pr
       }
       let sent = false;
       try {
-        const out = await sendInvoice(app, loc, { id: inv.id }, { actor, subject: `${due.kind === 'full' ? 'Rechnung' : 'Anzahlungsrechnung'} zu Ihrem Angebot ${q.number}` });
+        const subject = contentLang(app, loc) === 'en' ? `${due.kind === 'full' ? 'Invoice' : 'Deposit invoice'} for your quote ${q.number}` : `${due.kind === 'full' ? 'Rechnung' : 'Anzahlungsrechnung'} zu Ihrem Angebot ${q.number}`;
+        const out = await sendInvoice(app, loc, { id: inv.id }, { actor, subject });
         inv = out;
         sent = true;
       } catch (e) {
@@ -510,11 +522,34 @@ export async function acceptQuote(app: App, tok: string, input: AcceptInput): Pr
   }
   cur = getQuote(app, loc, q.id)!;
   void notifyTeam(app, loc, `Angebot angenommen: ${q.number}`, `${name} hat „${q.title}“ angenommen und unterschrieben (${centsToMoney(totals.total_cents, q.currency)}).${problem ? `\n\nAchtung: ${problem}` : ''}\n\n${quoteUrl(app, q)}`);
-  // A short confirmation with the signed copy; the invoice mail (if any) came separately.
-  if (contact?.email && !result?.sent) {
-    void sendToContact(app, loc, { contactId: contact.id, channel: 'email', subject: `Danke – Ihr Angebot ${q.number} ist angenommen`, body: `Hallo ${contact.first_name || ''},\n\nvielen Dank für Ihren Auftrag. Ihre unterschriebene Kopie finden Sie hier:\n${done.contract.url}\n\nViele Grüße\n${location.name}`, source: 'Angebot', ignoreDnd: true });
-  }
+  // A short confirmation with the signed copy as a PDF (drawn signature and certificate page); the invoice mail (if any) comes separately.
+  if (contact?.email) void sendSignedCopy(app, loc, cur, contact, done.contract.url, !!result?.sent);
   return { quote: cur, invoice: result };
+}
+
+/** The thank-you mail after signing, with the signed PDF attached where the sender can carry files (otherwise the link alone). */
+async function sendSignedCopy(app: App, loc: string, q: QuoteRow, contact: { id: string; first_name?: string | null }, link: string, invoiceSent: boolean): Promise<void> {
+  const location = app.location(loc)!;
+  const en = contentLang(app, loc) === 'en';
+  let attachments: { filename: string; content: string; contentType: string; encoding: 'base64' }[] = [];
+  if (!attachmentsBlocked(location)) {
+    try {
+      const { quotePdf } = await import('./quote-pdf.js');
+      const out = quotePdf(app, q);
+      attachments = [{ filename: out.filename, content: out.pdf.toString('base64'), contentType: 'application/pdf', encoding: 'base64' }];
+    } catch {
+      /* the link below still carries the signed copy */
+    }
+  }
+  const first = contact.first_name || '';
+  const body = en
+    ? `Hi ${first},\n\nthank you for your order. ${attachments.length ? 'Your signed copy of quote ' + q.number + ' is attached, with the signature certificate on the last page.' : 'Your signed copy of quote ' + q.number + ' is ready.'}${invoiceSent ? ' The invoice for the amount due comes in a separate email.' : ''}\n\nYou can also view the signed copy online:\n${link}\n\nBest regards,\n${location.name}`
+    : `Hallo ${first},\n\nvielen Dank für Ihren Auftrag. ${attachments.length ? `Ihre unterschriebene Kopie von Angebot ${q.number} hängt an – mit dem Unterschriftsnachweis auf der letzten Seite.` : `Ihre unterschriebene Kopie von Angebot ${q.number} liegt bereit.`}${invoiceSent ? ' Die Rechnung über den fälligen Betrag kommt in einer eigenen E-Mail.' : ''}\n\nDie unterschriebene Kopie finden Sie auch hier:\n${link}\n\nViele Grüße\n${location.name}`;
+  try {
+    await sendToContact(app, loc, { contactId: contact.id, channel: 'email', subject: en ? `Thank you – your signed quote ${q.number}` : `Danke – Ihr Angebot ${q.number} ist angenommen`, body, source: 'Angebot', ignoreDnd: true, ...(attachments.length ? { attachments } : {}) });
+  } catch {
+    /* the team was told about the acceptance already; a failed thank-you mail shows in the conversation */
+  }
 }
 
 // --- time and payments ----------------------------------------------------------------------------------------------------------------------

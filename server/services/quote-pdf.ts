@@ -23,15 +23,126 @@ import { discountText, lineAmounts } from './sales-lines.js';
 
 const LETTER = { w: 816, h: 1056 };
 
+const CERT_DE = {
+  signedEl: 'Elektronisch unterschrieben',
+  certTitle: 'UNTERSCHRIFTSNACHWEIS',
+  certLead: 'Dieser Nachweis gehört zum oben stehenden Angebot. Er hält fest, wer es wann und von wo elektronisch unterschrieben hat.',
+  certDoc: 'Dokument',
+  certQuote: 'Angebot',
+  certValue: 'Auftragswert',
+  certOption: 'Gewählte Variante',
+  certRecord: 'Nachweis-Nr.',
+  certSigner: 'Unterzeichner',
+  certName: 'Name',
+  certEmail: 'E-Mail',
+  certSignature: 'Unterschrift',
+  certHistory: 'Verlauf',
+  certCreated: 'Erstellt',
+  certSent: 'Gesendet',
+  certViewed: 'Geöffnet',
+  certSigned: 'Unterschrieben',
+  certFrom: 'Unterschrieben von',
+  certIp: 'IP-Adresse',
+  certDevice: 'Gerät / Browser',
+  certConsent: 'Zustimmung',
+  certConsentText: 'Vor dem Unterschreiben hat der Unterzeichner angehakt: „Ich habe das Angebot gelesen und nehme es mit meiner elektronischen Unterschrift verbindlich an.“',
+  certCheck: 'Prüfsumme',
+  certHash: 'SHA-256 des unterschriebenen Textes',
+  certVerify: 'Die Online-Kopie zeigt dieselbe Prüfsumme. Weicht sie ab, wurde der Text nach dem Unterschreiben verändert:',
+  certBy: 'Erstellt von',
+  signedFile: 'unterschrieben',
+};
+const CERT_EN: typeof CERT_DE = {
+  signedEl: 'Signed electronically',
+  certTitle: 'CERTIFICATE OF COMPLETION',
+  certLead: 'This certificate belongs to the quote above. It records who signed it electronically, when, and from where.',
+  certDoc: 'Document',
+  certQuote: 'Quote',
+  certValue: 'Accepted amount',
+  certOption: 'Option chosen',
+  certRecord: 'Record ID',
+  certSigner: 'Signer',
+  certName: 'Name',
+  certEmail: 'Email',
+  certSignature: 'Signature',
+  certHistory: 'History',
+  certCreated: 'Created',
+  certSent: 'Sent',
+  certViewed: 'Opened',
+  certSigned: 'Signed',
+  certFrom: 'Signed from',
+  certIp: 'IP address',
+  certDevice: 'Device / browser',
+  certConsent: 'Consent',
+  certConsentText: 'Before signing, the signer ticked: "I have read the quote and accept it as binding with my electronic signature."',
+  certCheck: 'Fingerprint',
+  certHash: 'SHA-256 of the signed text',
+  certVerify: 'The online copy shows the same fingerprint. If it differs, the text was changed after signing:',
+  certBy: 'Issued by',
+  signedFile: 'signed',
+};
+
 const TXT = {
-  de: { title: 'ANGEBOT', no: 'Angebots-Nr.', date: 'Datum', valid: 'Gültig bis', draft: 'Entwurf', for: 'Erstellt für', project: 'Projekt', overview: 'Überblick', desc: 'Beschreibung', qty: 'Menge', unit: 'Einzelpreis', amount: 'Betrag', optional: 'optional', variant: 'Variante', recommended: 'empfohlen', subtotal: 'Zwischensumme', discount: 'Rabatte', tax: 'USt.', total: 'Gesamt', due: 'Bei Annahme fällig', dueFull: 'Mit der Annahme zahlbar', terms: 'Bedingungen', accepted: 'Angenommen von (Unterschrift, Datum)', page: 'Seite', online: 'Online ansehen und unterschreiben:', signedBy: 'Angenommen am', deposit: 'Anzahlung' },
-  en: { title: 'QUOTE', no: 'Quote no.', date: 'Date', valid: 'Valid until', draft: 'Draft', for: 'Prepared for', project: 'Project', overview: 'Overview', desc: 'Description', qty: 'Qty', unit: 'Unit price', amount: 'Amount', optional: 'optional', variant: 'Option', recommended: 'recommended', subtotal: 'Subtotal', discount: 'Discounts', tax: 'Tax', total: 'Total', due: 'Due on acceptance', dueFull: 'Payable on acceptance', terms: 'Terms', accepted: 'Accepted by (signature & date)', page: 'Page', online: 'View and sign online:', signedBy: 'Accepted on', deposit: 'Deposit' },
+  de: { title: 'ANGEBOT', no: 'Angebots-Nr.', date: 'Datum', valid: 'Gültig bis', draft: 'Entwurf', for: 'Erstellt für', project: 'Projekt', overview: 'Überblick', desc: 'Beschreibung', qty: 'Menge', unit: 'Einzelpreis', amount: 'Betrag', optional: 'optional', variant: 'Variante', recommended: 'empfohlen', subtotal: 'Zwischensumme', discount: 'Rabatte', tax: 'USt.', total: 'Gesamt', due: 'Bei Annahme fällig', dueFull: 'Mit der Annahme zahlbar', terms: 'Bedingungen', accepted: 'Angenommen von (Unterschrift, Datum)', page: 'Seite', online: 'Online ansehen und unterschreiben:', signedBy: 'Angenommen am', deposit: 'Anzahlung', ...CERT_DE },
+  en: { title: 'QUOTE', no: 'Quote no.', date: 'Date', valid: 'Valid until', draft: 'Draft', for: 'Prepared for', project: 'Project', overview: 'Overview', desc: 'Description', qty: 'Qty', unit: 'Unit price', amount: 'Amount', optional: 'optional', variant: 'Option', recommended: 'recommended', subtotal: 'Subtotal', discount: 'Discounts', tax: 'Tax', total: 'Total', due: 'Due on acceptance', dueFull: 'Payable on acceptance', terms: 'Terms', accepted: 'Accepted by (signature & date)', page: 'Page', online: 'View and sign online:', signedBy: 'Accepted on', deposit: 'Deposit', ...CERT_EN },
 };
 
 const INK = '#1f1a17';
 const MUTED = '#6b625c';
 const LINE = '#e6e0d6';
 const PLATE = '#f3f1ec';
+
+/** The signed record of an accepted quote (contracts table), for the signature line and the certificate. */
+interface SignedRecord {
+  id: string;
+  public_token: string;
+  signer_name: string | null;
+  signer_email: string | null;
+  signer_ip: string | null;
+  signer_ua: string | null;
+  signature: string | null;
+  content_hash: string | null;
+  signed_at: string | null;
+}
+
+/** "Chrome 131 on Windows" from a user agent; '' when nothing is recognised. */
+export function deviceOf(ua: string): string {
+  const u = String(ua ?? '');
+  const os = /iPhone|iPad/.test(u) ? (/iPad/.test(u) ? 'iPad' : 'iPhone') : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X|Macintosh/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '';
+  const m = /(Edg|OPR|Firefox|CriOS|FxiOS|Chrome|Version)\/(\d+)/.exec(u);
+  const names: Record<string, string> = { Edg: 'Edge', OPR: 'Opera', Firefox: 'Firefox', CriOS: 'Chrome', FxiOS: 'Firefox', Chrome: 'Chrome', Version: 'Safari' };
+  const br = m ? `${names[m[1]]} ${m[2]}` : '';
+  return [br, os].filter(Boolean).join(os && br ? (fmtLocale() === 'en-US' ? ' on ' : ' unter ') : '');
+}
+
+/** A moment in the sub-account's time zone with the zone, e.g. "Dec 28, 2026, 3:14:05 PM CST". */
+export function momentIn(iso: string | null | undefined, tz: string, en: boolean): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleString(en ? 'en-US' : 'de-DE', { timeZone: tz, year: 'numeric', month: en ? 'short' : '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+  } catch {
+    return d.toISOString();
+  }
+}
+
+/** The calendar day of a moment in the sub-account's time zone (a signature at 6 pm in Texas is not "tomorrow"). */
+export function dayIn(iso: string | null | undefined, tz: string | undefined, en: boolean): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleDateString(en ? 'en-US' : 'de-DE', { timeZone: tz || (en ? 'America/Chicago' : 'Europe/Berlin'), year: 'numeric', month: en ? 'short' : '2-digit', day: '2-digit' });
+  } catch {
+    return String(iso).slice(0, 10);
+  }
+}
+
+const sigImage = (dataUrl: string | null | undefined): PdfImage | null => {
+  const m = /^data:image\/(?:png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl ?? ''));
+  return m ? pdfImageOf(Buffer.from(m[1], 'base64')) : null;
+};
 
 const t = (s: unknown) => latin(String(s ?? '')).replace(/[  ]/g, ' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 
@@ -139,7 +250,7 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
   p.text(X, y + 4, L.title, 34, { bold: true, color: INK });
   const meta: [string, string][] = [
     [L.no, q.number || L.draft],
-    [L.date, day(q.sent_at || (q as any).created_at || new Date().toISOString(), en)],
+    [L.date, dayIn(q.sent_at || (q as any).created_at || new Date().toISOString(), app.location(q.location_id)?.timezone, en)],
     ...(q.valid_until ? ([[L.valid, day(q.valid_until, en)]] as [string, string][]) : []),
   ];
   meta.forEach(([k, v], i) => {
@@ -373,8 +484,9 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
   const colUnit = R - 110;
   const colQty = showUnit ? R - 210 : R - 110;
   const descW = colQty - X - 50;
-  const tableHead = () => {
-    room(60);
+  /** The header goes to the next page together with the first row, never alone at the bottom. */
+  const tableHead = (firstRow = 34) => {
+    room(26 + firstRow);
     p.rect(X, y, CW, 26, { fill: b.dark });
     p.text(X + 10, y + 8, t(L.desc.toUpperCase()), 8.5, { bold: true, color: '#ffffff' });
     p.text(colQty, y + 8, t(L.qty.toUpperCase()), 8.5, { bold: true, color: '#ffffff', anchor: 'end' });
@@ -383,15 +495,18 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
     y += 26;
   };
   let zebra = 0;
-  const row = (it: QuoteItem) => {
-    const a = lineAmounts(it);
+  const measure = (it: QuoteItem) => {
     const name = layoutText(t(it.name + (it.optional ? ` (${L.optional})` : '')), 11, { maxWidth: descW, bold: true, lineHeight: 1.3 });
     const desc = it.description ? layoutText(t(it.description.replace(/\n+/g, ' · ')), 9.5, { maxWidth: descW, lineHeight: 1.4 }) : null;
     const off = discountText(it, (c) => centsToMoney(c, q.currency));
-    const h = 12 + name.height + (desc ? desc.height + 3 : 0) + (off ? 13 : 0) + 10;
+    return { name, desc, off, h: 12 + name.height + (desc ? desc.height + 3 : 0) + (off ? 13 : 0) + 10 };
+  };
+  const row = (it: QuoteItem) => {
+    const a = lineAmounts(it);
+    const { name, desc, off, h } = measure(it);
     if (y + h > BOTTOM) {
       newPage();
-      tableHead();
+      tableHead(h);
     }
     if (zebra++ % 2 === 1) p.rect(X, y, CW, h, { fill: '#faf8f3' });
     let ry = y + 12;
@@ -409,7 +524,8 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
     y += h;
     p.line(X, y, R, y, { stroke: LINE, sw: 0.8 });
   };
-  tableHead();
+  const firstItem = q.doc.items[0] ?? q.doc.options.find((op) => op.items.length)?.items[0];
+  tableHead(firstItem ? measure(firstItem).h : 34);
   q.doc.items.forEach(row);
   const many = q.doc.options.length > 1;
   for (const op of q.doc.options) {
@@ -455,7 +571,7 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
     y += 22;
   }
   if (q.status === 'accepted' && q.accepted_at) {
-    p.text(sx + 12, y, t(`${L.signedBy} ${day(q.accepted_at, en)} – ${q.signer_name}`), 9.5, { color: '#15803d', bold: true });
+    p.text(sx + 12, y, t(`${L.signedBy} ${dayIn(q.accepted_at, app.location(q.location_id)?.timezone, en)} – ${q.signer_name}`), 9.5, { color: '#15803d', bold: true });
     y += 18;
   }
   y += 14;
@@ -512,19 +628,92 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
     y += 10;
   }
 
-  // --- signature lines and link ----------------------------------------------------------------------------------------------
-  room(80);
-  y += 30;
+  // --- signature lines and link (an accepted quote carries the drawn signature and a certificate page) ------------------------
+  const rec = q.status === 'accepted' && q.contract_id
+    ? app.db.get<SignedRecord>('SELECT id, public_token, signer_name, signer_email, signer_ip, signer_ua, signature, content_hash, signed_at FROM contracts WHERE id = ? AND location_id = ?', q.contract_id, q.location_id)
+    : undefined;
+  const tz = app.location(q.location_id)?.timezone || (en ? 'America/Chicago' : 'Europe/Berlin');
+  const sig = rec ? sigImage(rec.signature) : null;
+  if (sig) images.set('signature', sig);
+  room(rec ? 120 : 80);
+  y += rec ? 70 : 30;
   const half = (CW - 28) / 2;
+  if (sig) {
+    // the drawn signature sits on the line, scaled into a box of the line's width and 60 pt height
+    const k = Math.min((half - 10) / sig.w, 60 / sig.h, 1.5);
+    p.image(X + 4, y - sig.h * k - 2, sig.w * k, sig.h * k, 'signature', 'contain');
+  }
   p.line(X, y, X + half, y, { stroke: INK, sw: 1 });
   p.line(X + half + 28, y, R, y, { stroke: INK, sw: 1 });
-  p.text(X, y + 6, t(L.accepted), 9, { color: MUTED });
+  if (rec) {
+    p.text(X, y + 6, t(rec.signer_name || q.signer_name), 9.5, { bold: true, color: INK });
+    p.text(X, y + 19, t(`${L.signedEl} · ${momentIn(rec.signed_at || q.accepted_at, tz, en)}`), 8.5, { color: MUTED });
+  } else p.text(X, y + 6, t(L.accepted), 9, { color: MUTED });
   p.text(X + half + 28, y + 6, t(b.name), 9, { color: MUTED });
-  y += 30;
-  if (o.url) {
+  y += rec ? 40 : 30;
+  if (o.url && !rec) {
     room(20);
     const f = fitLine(t(`${L.online} ${o.url}`), 9, CW, { min: 7 });
     p.text(X, y, f.text, f.size, { color: ta });
+  }
+
+  // --- certificate of completion ------------------------------------------------------------------------------------------------
+  if (rec) {
+    newPage();
+    p.rect(0, 0, W, 8, { fill: b.a });
+    p.text(X, y, t(L.certTitle), 20, { bold: true, color: INK });
+    y += 30;
+    y += p.para(X, y, t(L.certLead), CW, 10, { color: MUTED, gap: 4 }) + 14;
+    const LW = 150;
+    const section = (title: string) => {
+      room(40);
+      y += 6;
+      p.text(X, y, t(title.toUpperCase()), 8.5, { bold: true, color: ta });
+      y += 14;
+      p.line(X, y, R, y, { stroke: LINE, sw: 0.8 });
+      y += 8;
+    };
+    const row = (k: string, v: string, o2: { mono?: boolean; size?: number } = {}) => {
+      if (!v) return;
+      const size = o2.size ?? 10;
+      const lay = layoutText(t(v), size, { maxWidth: CW - LW, lineHeight: 1.35, font: o2.mono ? 'mono' : 'sans' });
+      room(lay.height + 6);
+      p.text(X, y, t(k), 9.5, { color: MUTED });
+      lay.lines.forEach((ln, i) => p.text(X + LW, y + i * lay.lineHeight, ln, size, { color: INK, font: o2.mono ? 'mono' : 'sans' }));
+      y += Math.max(lay.height, 13) + 6;
+    };
+    const opt = q.doc.options.length > 1 ? q.doc.options.find((x) => x.id === (q.selection?.option_id ?? sel.option_id)) : undefined;
+    section(L.certDoc);
+    row(L.certQuote, [q.number, q.title].filter(Boolean).join(' – '));
+    if (opt) row(L.certOption, opt.name);
+    if (q.accepted_total_cents != null) row(L.certValue, money(q.accepted_total_cents));
+    row(L.certRecord, rec.id, { mono: true, size: 9.5 });
+    section(L.certSigner);
+    row(L.certName, rec.signer_name || q.signer_name || '');
+    row(L.certEmail, rec.signer_email || '');
+    if (sig) {
+      const k = Math.min(220 / sig.w, 70 / sig.h, 1.5);
+      const h = sig.h * k + 16;
+      room(h + 6);
+      p.text(X, y, t(L.certSignature), 9.5, { color: MUTED });
+      p.rect(X + LW, y - 4, sig.w * k + 20, h, { fill: '#fbfaf7', stroke: LINE, sw: 0.8 });
+      p.image(X + LW + 10, y + 4, sig.w * k, sig.h * k, 'signature', 'contain');
+      y += h + 8;
+    }
+    section(L.certHistory);
+    row(L.certCreated, momentIn(q.created_at, tz, en));
+    row(L.certSent, momentIn(q.sent_at, tz, en));
+    row(L.certViewed, momentIn(q.viewed_at, tz, en));
+    row(L.certSigned, `${momentIn(rec.signed_at || q.accepted_at, tz, en)}  (${String(rec.signed_at || q.accepted_at || '').replace('T', ' ').slice(0, 19)} UTC)`);
+    section(L.certFrom);
+    row(L.certIp, rec.signer_ip || '');
+    row(L.certDevice, [deviceOf(rec.signer_ua || ''), rec.signer_ua || ''].filter(Boolean).join('\n'), { size: 8.5 });
+    row(L.certConsent, L.certConsentText, { size: 9.5 });
+    section(L.certCheck);
+    row(L.certHash, rec.content_hash || '', { mono: true, size: 8.5 });
+    row('', `${L.certVerify}\n${app.baseUrl()}/s/${rec.public_token}`, { size: 8.5 });
+    section(L.certBy);
+    row('', [b.name, b.website, b.email].filter(Boolean).join(' · '), { size: 9.5 });
   }
 
   // --- page footers -------------------------------------------------------------------------------------------------------------
@@ -535,6 +724,6 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
   });
 
   const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-  const filename = `${en ? 'Quote' : 'Angebot'}-${safe(q.number || q.title || 'draft').slice(0, 60) || 'draft'}.pdf`;
+  const filename = `${en ? 'Quote' : 'Angebot'}-${safe(q.number || q.title || 'draft').slice(0, 60) || 'draft'}${rec ? `-${L.signedFile}` : ''}.pdf`;
   return { pdf: pdfOf(pages, { images, title: `${en ? 'Quote' : 'Angebot'} ${q.number || q.title}` }), filename };
 }

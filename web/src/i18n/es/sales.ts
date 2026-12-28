@@ -463,4 +463,6 @@ export default {
   "Anzahlung {p} %": "Anticipo {p} %",
   "Beschreibung (optional) – jede Zeile wird beim Kunden ein Punkt der Liste": "Descripción (opcional) – cada línea será un punto de la lista para el cliente",
   "Angesehen": "Visto",
+  "Unterschriebenes PDF": "PDF firmado",
+  "Mit der gezeichneten Unterschrift und dem Unterschriftsnachweis auf der letzten Seite": "Con la firma dibujada y el certificado de firma en la última página",
 } satisfies Catalog;

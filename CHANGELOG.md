@@ -13,6 +13,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
   (desktop or phone width) before anything is sent, **PDF** downloads a letterhead PDF to attach to your own email, and
   releasing a quote without email copies its link. Customers can download the PDF from the quote page. REST:
   `GET /api/quotes/:id/page`, `GET /api/quotes/:id/pdf`, `GET /q/:token/pdf`, `pdf_url` on quotes (also in `ghl_quote_send`).
+- **Signed quotes come with a certificate:** once the customer signs, the quote PDF shows the drawn signature on the
+  signature line (name, "Signed electronically", date and time with time zone) and ends with a certificate of completion
+  (signer, email, history of created/sent/opened/signed, IP address, device and browser, consent, SHA-256 fingerprint with
+  the link to verify it). The customer gets it attached to a thank-you email right after signing and from the thank-you
+  page; in the quote it is the **Signed PDF** button.
 - **Quote overview laid out for the customer:** monthly fees written as `Label: price, details` points show as price cards,
   `A · B · C` as fact chips, `Label: about 200 …; about 20 …` as number tiles, `Name – text.` lists as a two-column list and
   `step → step` as numbered steps – on the quote page and in the PDF. Terms show their `Label:` as small headings.
@@ -32,6 +37,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 - **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
 
 ### Fixed
+- **Quote emails in English on English installs:** the quote email, the deposit/invoice email and the thank-you email
+  after signing no longer go out in German when subject and message are left empty. Invoice emails in general use the
+  sub-account's content language for their default text. Dates on the signed quote follow the sub-account's time zone.
 - **Quote editor on narrow screens:** the payment choice buttons no longer cover their text, the discount picker shows its
   value, a position's description is a full-width box (each line becomes a checklist point), and the status badge and the
   amount due on acceptance ("Deposit", "incl. tax") appear in English.

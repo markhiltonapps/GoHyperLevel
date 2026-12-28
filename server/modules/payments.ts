@@ -1,4 +1,5 @@
 import { defaultCurrency } from '../core/currency.js';
+import { contentLang } from '../i18n/content-lang.js';
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { cached } from '../core/cache.js';
@@ -397,9 +398,19 @@ async function sendInvoiceNow(app: App, locationId: string, inv0: Inv, opts: Sen
   // A credit note is stored with negative amounts; the mail says "deine Gutschrift … über 11,90 €", not "über -11,90 €".
   const shown = inv.kind === 'credit_note' ? Math.abs(inv.total_cents) : inv.total_cents;
   const vars = { contact: contactVars(c), location: loc, invoice: { ...stripSnapshot(inv), number: inv.number, url, pdf_url: `${url}/pdf`, doc, total: centsToMoney(shown, inv.currency) } };
-  const subject = render(opts.subject || `${doc} {{invoice.number}} von {{location.name}}`, vars);
-  const attachNote = channel === 'email' && opts.attach_pdf !== false && cfg.attach_pdf !== false ? '\n(PDF im Anhang)' : '';
-  const body = render(opts.body || `Hallo {{contact.first_name|}},\n\nanbei ${isQuote ? 'unser Angebot' : inv.kind === 'credit_note' ? 'deine Gutschrift' : 'deine Rechnung'} {{invoice.number}} über {{invoice.total}}:${attachNote}\n{{invoice.url}}\n\nViele Grüße\n{{location.name}}`, vars);
+  // the default texts follow the sub-account's content language (an English install writes English mail)
+  const en = contentLang(app, locationId) === 'en';
+  const docEn = isQuote ? 'Estimate' : inv.kind === 'credit_note' ? 'Credit note' : inv.inv_type === 'partial' ? 'Deposit invoice' : inv.inv_type === 'final' ? 'Final invoice' : 'Invoice';
+  const subject = render(opts.subject || (en ? `${docEn} {{invoice.number}} from {{location.name}}` : `${doc} {{invoice.number}} von {{location.name}}`), vars);
+  const withPdf = channel === 'email' && opts.attach_pdf !== false && cfg.attach_pdf !== false;
+  const attachNote = withPdf ? (en ? '\n(PDF attached)' : '\n(PDF im Anhang)') : '';
+  const body = render(
+    opts.body ||
+      (en
+        ? `Hi {{contact.first_name|}},\n\nhere is ${isQuote ? 'our estimate' : inv.kind === 'credit_note' ? 'your credit note' : `your ${docEn.toLowerCase()}`} {{invoice.number}} for {{invoice.total}}:${attachNote}\n{{invoice.url}}\n\nBest regards,\n{{location.name}}`
+        : `Hallo {{contact.first_name|}},\n\nanbei ${isQuote ? 'unser Angebot' : inv.kind === 'credit_note' ? 'deine Gutschrift' : 'deine Rechnung'} {{invoice.number}} über {{invoice.total}}:${attachNote}\n{{invoice.url}}\n\nViele Grüße\n{{location.name}}`),
+    vars,
+  );
   const attachments: { filename: string; content: string; contentType: string; encoding?: 'base64' }[] = [];
   if (channel === 'email' && opts.attach_pdf !== false && cfg.attach_pdf !== false) {
     // a module may hand the hybrid e-invoice PDF (ZUGFeRD) instead – it archives that copy itself
