@@ -23,7 +23,7 @@ const addDay = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z
 const fmtDay = (ymd: string) => fmtDate(`${ymd}T00:00:00Z`, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 /** `today` and the days of `data` are the sub-account's local dates (from the server), not the browser's UTC date. */
-function LeadsChart({ data, days, today }: { data: { day: string; n: number }[]; days: number; today: string }) {
+function LeadsChart({ data, days, today, label }: { data: { day: string; n: number }[]; days: number; today: string; label?: string }) {
   const t = useT('dashboard');
   const map = new Map(data.map((d) => [d.day, d.n]));
   const series = Array.from({ length: days }, (_, i) => {
@@ -33,7 +33,7 @@ function LeadsChart({ data, days, today }: { data: { day: string; n: number }[];
   const max = Math.max(1, ...series.map((s) => s.n));
   const w = 100 / series.length;
   return (
-    <svg viewBox="0 0 100 40" preserveAspectRatio="none" style={{ width: '100%', height: 140 }} role="img" aria-label={t('Neue Kontakte pro Tag')}>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" style={{ width: '100%', height: 140 }} role="img" aria-label={label ?? t('Neue Kontakte pro Tag')}>
       {series.map((s, i) => (
         <rect key={s.day} x={i * w + w * 0.15} width={w * 0.7} y={40 - (s.n / max) * 38} height={(s.n / max) * 38} rx={0.6} fill="var(--brand)">
           <title>
@@ -42,6 +42,59 @@ function LeadsChart({ data, days, today }: { data: { day: string; n: number }[];
         </rect>
       ))}
     </svg>
+  );
+}
+
+type AgentRow = { id: string; name: string; kind: 'chat' | 'phone'; conversations: number; leads: number; bookings: number; handoffs: number; deals: number };
+type AiData = { agents: AgentRow[]; totals: Omit<AgentRow, 'id' | 'name' | 'kind'>; perDay: { day: string; n: number }[] };
+
+/** "KI-Agenten: Leistung" (docs/ai-assistant.md#ai-agent-performance): what each chat agent, the main assistant and the phone AI did in the period. */
+function AiAgentsCard({ ai, days, today }: { ai: AiData; days: number; today: string }) {
+  const t = useT('dashboard');
+  const label = (a: AgentRow) => a.name || (a.kind === 'phone' ? t('KI-Telefonagent') : t('Haupt-Assistent'));
+  // agents with conversations first; the rest (set up, no chats yet) keep their order below
+  const rows = [...ai.agents].sort((a, b) => b.conversations - a.conversations);
+  const max = Math.max(1, ...rows.map((a) => a.conversations));
+  const figures: [string, number][] = [
+    [t('Gespräche'), ai.totals.conversations],
+    [t('Leads'), ai.totals.leads],
+    [t('Gebucht'), ai.totals.bookings],
+    [t('Übergeben'), ai.totals.handoffs],
+  ];
+  return (
+    <>
+      <h2>{t('KI-Agenten: Leistung')}</h2>
+      <div className="row" style={{ gap: 18, flexWrap: 'wrap', marginBottom: 6 }}>
+        {figures.map(([k, v]) => (
+          <div key={k}>
+            <div style={{ fontSize: 22, fontWeight: 600 }}>{v}</div>
+            <div className="muted small">{k}</div>
+          </div>
+        ))}
+      </div>
+      {ai.totals.conversations ? (
+        <>
+          <LeadsChart data={ai.perDay} days={days} today={today} label={t('KI-Gespräche pro Tag')} />
+          {rows.map((a) => (
+            <div key={a.id} style={{ marginBottom: 8 }}>
+              <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+                <span>{label(a)}</span>
+                <span className="muted small">
+                  {t('{n} Gespräche', { n: a.conversations })} · {t('{leads} Leads · {booked} gebucht · {handoffs} übergeben', { leads: a.leads, booked: a.bookings, handoffs: a.handoffs })}
+                </span>
+              </div>
+              <div className="bar">
+                <div style={{ width: `${(a.conversations / max) * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </>
+      ) : (
+        <p className="muted">
+          {t('Noch keine Gespräche mit KI im Zeitraum.')} <Link to="ai-agents">{t('KI-Agent einrichten')}</Link>
+        </p>
+      )}
+    </>
   );
 }
 
@@ -158,6 +211,12 @@ export function Dashboard() {
             </div>
           );
         });
+      case 'ai':
+        return data.ai ? (
+          <div className="card tile-link" key={k} data-tour="dashboard-ai" {...tileLink('ai-agents')}>
+            <AiAgentsCard ai={data.ai} days={Number(days) > 90 ? 90 : Number(days)} today={data.today} />
+          </div>
+        ) : null;
       case 'sources':
         return (
           <div className="card tile-link" key={k} data-tour="dashboard-sources" {...tileLink(visible('attribution') ? 'attribution' : 'contacts')}>

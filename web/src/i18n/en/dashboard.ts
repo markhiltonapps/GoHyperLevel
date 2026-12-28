@@ -41,6 +41,19 @@ export default {
   'Anstehende Termine': 'Upcoming appointments',
   'Zum Kalender': 'Go to the calendar',
   'Mehr anzeigen': 'Show more',
+  // AI agent performance card
+  'KI-Agenten: Leistung': 'AI agent performance',
+  Gespräche: 'Conversations',
+  Leads: 'Leads',
+  Gebucht: 'Booked',
+  Übergeben: 'Handed over',
+  'KI-Gespräche pro Tag': 'AI conversations per day',
+  'Haupt-Assistent': 'Main assistant',
+  'KI-Telefonagent': 'Phone AI agent',
+  '{n} Gespräche': '{n} conversations',
+  '{leads} Leads · {booked} gebucht · {handoffs} übergeben': '{leads} leads · {booked} booked · {handoffs} handed over',
+  'Noch keine Gespräche mit KI im Zeitraum.': 'No AI conversations in this period yet.',
+  'KI-Agent einrichten': 'Set up an AI agent',
   // accessibility: names of controls without a visible label
   Zeitraum: 'Period',
 } satisfies Catalog;

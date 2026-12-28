@@ -1,7 +1,8 @@
 import { defaultCurrency } from '../core/currency.js';
 import type { Module } from '../core/app.js';
-import { num } from '../core/http.js';
+import { HttpError, num } from '../core/http.js';
 import { ymdInTz } from '../core/time.js';
+import { aiPerformance } from '../services/ai-performance.js';
 import { paidRevenueSql } from '../services/invoice-model.js';
 import { overdue } from '../services/mobile.js';
 import { maskRow, resolve, scopeClause, type Resolved } from '../services/record-access.js';
@@ -17,6 +18,14 @@ export const dashboardModule: Module = {
       // A person with a limited view (record-access rules) gets the numbers of their own records – kept apart per person.
       const access = resolve(app, ctx);
       return db.memo(`dashboard:${ctx.locationId}:${days}${access ? `:${access.userId}` : ''}`, 15_000, () => dashboard(ctx.locationId, days, access));
+    });
+
+    // AI agent performance on its own (REST/MCP, docs/ai-assistant.md#ai-agent-performance): per agent conversations, leads, bookings, hand-overs.
+    // Only counts across all conversations – a person with a limited view (record-access rules) gets 403, as on the dashboard card.
+    router.get('/api/dashboard/ai-agents', 'location', (ctx) => {
+      const days = Math.min(Math.max(num(ctx.query.get('days'), 30), 1), 365);
+      if (resolve(app, ctx)) throw new HttpError(403, 'Nur mit Zugriff auf alle Datensätze');
+      return db.memo(`dashboard-ai:${ctx.locationId}:${days}`, 15_000, () => ({ days, ...aiPerformance(app, ctx.locationId, new Date(Date.now() - days * 864e5).toISOString()) }));
     });
 
     /** Total and new contacts in one pass over the sub-account's index range. */
@@ -114,6 +123,8 @@ export const dashboardModule: Module = {
         pipelines,
         leadsPerDay,
         sources,
+        // what the AI agents did (null for a limited view: the counts span every conversation)
+        ai: access ? null : aiPerformance(app, loc, since),
       };
     };
 

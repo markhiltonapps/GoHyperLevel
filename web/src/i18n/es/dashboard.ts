@@ -41,6 +41,19 @@ export default {
   'Anstehende Termine': 'Citas próximas',
   'Zum Kalender': 'Ir al calendario',
   'Mehr anzeigen': 'Mostrar más',
+  // AI agent performance card
+  'KI-Agenten: Leistung': 'Rendimiento de los agentes de IA',
+  Gespräche: 'Conversaciones',
+  Leads: 'Leads',
+  Gebucht: 'Reservadas',
+  Übergeben: 'Transferidas',
+  'KI-Gespräche pro Tag': 'Conversaciones de IA por día',
+  'Haupt-Assistent': 'Asistente principal',
+  'KI-Telefonagent': 'Agente telefónico de IA',
+  '{n} Gespräche': '{n} conversaciones',
+  '{leads} Leads · {booked} gebucht · {handoffs} übergeben': '{leads} leads · {booked} reservadas · {handoffs} transferidas',
+  'Noch keine Gespräche mit KI im Zeitraum.': 'Aún no hay conversaciones con IA en este período.',
+  'KI-Agent einrichten': 'Configurar un agente de IA',
   // accessibility: names of controls without a visible label
   Zeitraum: 'Período',
 } satisfies Catalog;

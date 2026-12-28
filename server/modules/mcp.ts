@@ -426,6 +426,15 @@ export const TOOLS: Tool[] = [
     run: (call, a) => call.api('GET', `/api/dashboard${q({ days: a.days })}`, { location: a.location_id }),
   },
   {
+    name: 'ghl_ai_agent_performance',
+    title: 'KI-Agenten: Leistung',
+    description:
+      'Was jeder KI-Agent im Zeitraum geleistet hat: Gespräche/Anrufe, Leads (E-Mail oder Telefon hinterlassen), gebuchte Termine, Übergaben ans Team und angelegte Deals – je Chat-Agent, Haupt-Assistent (id "main") und KI-Telefonagent (id "phone"), plus Summen und Gespräche pro Tag.',
+    inputSchema: obj({ ...LOC, days: { type: 'integer', description: 'Zeitraum in Tagen, Standard 30' } }, ['location_id']),
+    annotations: RO,
+    run: (call, a) => call.api('GET', `/api/dashboard/ai-agents${q({ days: a.days })}`, { location: a.location_id }),
+  },
+  {
     name: 'ghl_list_social_posts',
     title: 'Social-Posts',
     description: 'Geplante und veröffentlichte Social-Media-Posts (über Postiz) im Zeitraum (ISO from/to, Standard −7 bis +35 Tage).',

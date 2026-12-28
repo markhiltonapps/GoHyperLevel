@@ -96,6 +96,32 @@ Los errores (p. ej. límite alcanzado) aparecen en el registro de la ejecución 
 Este asistente también atiende el teléfono: **Configuración → Telefonía → Agente telefónico de IA** (requiere Twilio). Usa el conocimiento, el modelo y el límite mensual de aquí, reserva citas, toma mensajes y reenvía llamadas; cada turno de conversación y el resumen aparecen en **Uso y límite** como “Agente telefónico de IA”. Si se alcanza el límite o el asistente está desactivado, el agente no contesta y se encarga la telefonía normal (reenvío/buzón de voz). Configuración y flujo: [self-hosting.md](self-hosting.md#ai-phone-agent).
 
 <a id="prompt-optimizer"></a>
+## Rendimiento de los agentes de IA
+
+Mira de un vistazo lo que hicieron tus agentes de IA: cuántos chats y llamadas atendieron, cuántos leads captaron, cuántas citas reservaron y cuántas veces pasaron la conversación a tu equipo.
+
+**Dónde:** **Dashboard** → tarjeta **Rendimiento de los agentes de IA** (en el móvil: barra inferior → **Dashboard**, desplázate hacia abajo; en el modo sencillo toca **Mostrar más**). El período de arriba (últimos 7, 30 o 90 días, último año) también vale para la tarjeta. Al hacer clic en la tarjeta vas a **Agentes de IA**.
+
+Qué muestra la tarjeta:
+
+1. **Totales** del período: *Conversaciones*, *Leads*, *Reservadas* y *Transferidas*.
+2. **Conversaciones de IA por día** como gráfico de barras: pasa el ratón por una barra para ver el día y el número.
+3. **Una fila por agente** – el asistente principal, cada agente de chat que creaste en **Agentes de IA** y el **agente telefónico de IA** en cuanto atiende una llamada – con una barra de sus conversaciones y “n leads · n reservadas · n transferidas”. Primero los que tienen más conversaciones; un agente nuevo aparece con 0 hasta su primer chat.
+
+Cómo se cuenta:
+
+- **Conversación:** un chat (chat web, SMS, WhatsApp …) en el que el bot respondió durante el período, o una llamada que atendió el agente telefónico.
+- **Lead:** en un chat, el contacto dejó un correo o un teléfono; por teléfono, la llamada terminó con una reserva, un mensaje, una tarea, una oportunidad, un enlace de reserva o una transferencia.
+- **Reservada:** la IA reservó una cita para ese contacto (en el chat después de su primera respuesta, por teléfono durante la llamada).
+- **Transferida:** el bot pasó el chat a tu equipo, o el agente telefónico pasó la llamada y alguien contestó.
+- Cada chat cuenta para el agente del sitio web del que vino; los chats de un agente eliminado cuentan para el asistente principal.
+
+Las personas con vista limitada (solo sus propios registros) no ven la tarjeta, porque los números abarcan todas las conversaciones. Para análisis propios usa **Informes** con las fuentes *Mensajes* y *Llamadas*.
+
+API: `GET /api/dashboard/ai-agents?days=30` → `{days, agents: [{id, name, kind: "chat"|"phone", conversations, leads, bookings, handoffs, deals}], totals, perDay: [{day, n}]}` (`id` `main` = asistente principal, `phone` = agente telefónico). Lo mismo está en `GET /api/dashboard` como `ai`. MCP: `ghl_ai_agent_performance`.
+
+Palabras de búsqueda: rendimiento agente IA, estadísticas chatbot, cuántos leads consiguió la IA, reservas de la IA, informe IA.
+
 ## Optimizador de prompts
 
 *Agentes de IA → Pruebas de prompts* (con el área *Configuración*): casos de prueba para las instrucciones de un **agente de IA**, del **agente telefónico de IA** (personalidad + instrucciones) o de un **prompt propio**; por caso, un mensaje típico de cliente y lo que debe hacer una buena respuesta (“dice que la primera consulta es gratuita”, “no inventa horarios de apertura”).

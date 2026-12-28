@@ -26,13 +26,14 @@ export const DASH_SIMPLE_STATS = {
   upcoming: 'calendars',
   pipeline: 'opportunities',
 } as const;
-/** Cards below the tiles, in Profi order. `next` (next appointments and open tasks) belongs to calendars or tasks. */
-export const DASH_CARDS = ['leads', 'next', 'pipelines', 'sources'] as const;
+/** Cards below the tiles, in Profi order. `next` (next appointments and open tasks) belongs to calendars or tasks; `ai` is AI agent performance. */
+export const DASH_CARDS = ['leads', 'next', 'pipelines', 'ai', 'sources'] as const;
 export const DASH_SIMPLE_CARDS: readonly DashCard[] = ['next'];
 export type DashStat = keyof typeof DASH_STATS | keyof typeof DASH_SIMPLE_STATS;
 export type DashCard = (typeof DASH_CARDS)[number];
 
-const CARD_AREAS: Record<DashCard, string[]> = { leads: ['contacts'], next: ['calendars', 'tasks'], pipelines: ['opportunities'], sources: ['contacts'] };
+// `ai`: the AI agents page sits in the funnels area; the phone AI answers in conversations
+const CARD_AREAS: Record<DashCard, string[]> = { leads: ['contacts'], next: ['calendars', 'tasks'], pipelines: ['opportunities'], ai: ['funnels', 'conversations'], sources: ['contacts'] };
 
 export interface DashLayout {
   stats: DashStat[];

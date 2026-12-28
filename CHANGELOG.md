@@ -8,6 +8,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Dashboard: AI agent performance.** A new card shows, for the chosen period, how many chats and calls each AI agent
+  handled (main assistant, every chat agent and the phone AI agent), how many leads it captured, how many appointments it
+  booked and how often it handed over to the team, plus AI conversations per day. API `GET /api/dashboard/ai-agents`
+  (also `ai` in `GET /api/dashboard`), MCP `ghl_ai_agent_performance`.
+
 - **Workflows: stop when the contact replies.** A switch under the workflow's *Settings* ends a contact's run as soon as
   they answer by e-mail, SMS, WhatsApp, chat or DM (calls don't count), so follow-ups stop by themselves. Off by default.
   API `settings.stop_on_reply`, MCP `ghl_workflow_settings`.

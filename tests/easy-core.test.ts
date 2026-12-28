@@ -21,7 +21,7 @@ describe('Einfach-Modus: dashboard', () => {
   it('Profi keeps every tile and card of the visible areas, nothing folded', () => {
     const l = dashboardLayout(false, all);
     expect(l.stats).toEqual(['contacts', 'pipeline', 'won', 'booked', 'forms', 'messages', 'revenue', 'reviews']);
-    expect(l.cards).toEqual(['leads', 'next', 'pipelines', 'sources']);
+    expect(l.cards).toEqual(['leads', 'next', 'pipelines', 'ai', 'sources']);
     expect(l.moreStats).toEqual([]);
     expect(l.moreCards).toEqual([]);
     expect(l.widgetsInMore).toBe(false);
@@ -33,7 +33,7 @@ describe('Einfach-Modus: dashboard', () => {
     expect(l.cards).toEqual(['next']);
     expect(l.moreStats).toEqual(['contacts', 'won', 'booked', 'forms', 'messages', 'revenue', 'reviews']);
     expect(l.moreStats).not.toContain('pipeline');
-    expect(l.moreCards).toEqual(['leads', 'pipelines', 'sources']);
+    expect(l.moreCards).toEqual(['leads', 'pipelines', 'ai', 'sources']);
     expect(l.widgetsInMore).toBe(true);
     expect(l.stats.length).toBeLessThanOrEqual(5);
   });

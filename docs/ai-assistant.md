@@ -106,6 +106,32 @@ Errors (e.g. limit reached) appear in the log of the workflow run.
 
 This assistant answers on the phone too: **Settings → Telephony → AI phone agent** (Twilio required). It uses knowledge, model and monthly limit from here, books appointments, takes messages and forwards calls; every conversation turn and the summary appear under **Usage & limit** as “AI phone agent”. If the limit is reached or the assistant is off, the agent doesn't pick up and normal telephony (forwarding/voicemail) takes over. Setup and flow: [self-hosting.md](self-hosting.md#ai-phone-agent).
 
+## AI agent performance
+
+See at a glance what your AI agents did – how many chats and calls they handled, how many leads they captured, how many appointments they booked and how often they handed over to your team.
+
+**Where:** **Dashboard** → card **AI agent performance** (on a phone: bottom bar → **Dashboard**, scroll down; in simple mode tap **Show more**). The period at the top (last 7, 30 or 90 days, last year) applies to the card too. Click the card to go to **AI agents**.
+
+What the card shows:
+
+1. **Totals** for the period: *Conversations*, *Leads*, *Booked* and *Handed over*.
+2. **AI conversations per day** as a bar chart – hover over a bar for the day and the number.
+3. **One row per agent** – the main assistant, every chat agent you created under **AI agents**, and the **Phone AI agent** once it has taken a call – with a bar for its conversations and “n leads · n booked · n handed over”. Agents with the most conversations come first; a new agent shows with 0 until its first chat.
+
+How it counts:
+
+- **Conversation:** a chat (website chat, SMS, WhatsApp …) in which the bot answered during the period, or a call the phone agent took.
+- **Lead:** in a chat, the contact left an e-mail address or phone number; on the phone, the call ended with a booking, a message, a task, an opportunity, a booking link or a transfer.
+- **Booked:** the AI booked an appointment for that contact (in the chat after its first answer, on the phone during the call).
+- **Handed over:** the chat bot passed the chat to your team, or the phone agent put the caller through and someone answered.
+- Each chat counts for the agent of the website it came from; chats of a deleted agent count for the main assistant.
+
+People with a limited view (only their own records) don't see the card, because the numbers cover every conversation. For your own analyses (more measures, other periods, on a custom dashboard) use **Reports** with the sources *Messages* and *Calls*.
+
+API: `GET /api/dashboard/ai-agents?days=30` → `{days, agents: [{id, name, kind: "chat"|"phone", conversations, leads, bookings, handoffs, deals}], totals, perDay: [{day, n}]}` (`id` `main` = the main assistant, `phone` = the phone agent; `name` is empty for both). The same data is in `GET /api/dashboard` as `ai`. MCP: `ghl_ai_agent_performance`. Code: `server/services/ai-performance.ts`.
+
+Search words: AI agent performance, chatbot statistics, how many leads did the AI get, AI bookings, AI report, AI agent results, bot hand-over rate.
+
 ## Prompt optimizer
 
 *AI agents → Prompt tests* (with the *Settings* area): test cases for the instructions of an **AI agent**, the **AI phone agent** (persona + instructions) or a **custom prompt** – per case a typical customer message and what a good answer has to do (“says that the first consultation is free”, “doesn't invent opening hours”).
@@ -116,6 +142,8 @@ This assistant answers on the phone too: **Settings → Telephony → AI phone a
 - Only AI agents you can also see under *AI assistants*: nobody else sees a colleague's private agent (and tests on it) – not even an admin; a sub-account API key sees only the shared agents.
 
 ## MCP
+
+Tool `ghl_ai_agent_performance` (`days`, with an agency key `location_id`): what each AI agent did in the period – see [AI agent performance](#ai-agent-performance).
 
 Tool `ghl_ai_suggest_reply` (`conversation_id` or `contact_id`, optionally `channel`, `instruction`, with an agency key `location_id`): returns `{text, subject, channel}` – sends nothing and counts toward the monthly limit.
 
