@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- **Social Planner:** a channel whose platform hasn't named the profile yet (for example YouTube over its daily API
+  quota) no longer disappears after connecting – it shows with a warning and appears properly once the platform answers.
 - **Ads → Connections:** *Connect with Meta* and *Connect with Google* no longer sit there silently when the agency
   setup is missing – they say what's missing and jump to the agency box.
 

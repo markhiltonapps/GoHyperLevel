@@ -133,6 +133,11 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
             {s.channels.map((c: any) => (
               <span key={c.id} className="social-chip">
                 <ChannelAvatar c={c} /> {c.name} <span className="muted small">{t(c.label)}{c.via === 'composio' ? VIA_COMPOSIO : c.via === 'postforme' ? VIA_POSTFORME : ''}</span>
+                {c.problem && (
+                  <span className="small" style={{ color: 'var(--yellow)' }} title={c.problem === 'quota' ? t('Die Plattform hat ihr Tageskontingent für Anfragen erreicht. Der Kanal erscheint von selbst, sobald sie wieder antwortet (meist nach Mitternacht US-Westküstenzeit).') : t('Angemeldet, aber die Plattform hat noch nicht gesagt, welches Profil es ist. Später neu laden oder den Kanal entfernen und neu verbinden.')}>
+                    ⚠ {c.problem === 'quota' ? t('Tageslimit der Plattform erreicht – erscheint später') : t('noch nicht bereit')}
+                  </span>
+                )}
                 {OWN_VIA.has(c.via) && (
                   <button type="button" className="social-chip-x" onClick={() => void removeChannel(c)} title={t('Kanal entfernen')} aria-label={t('{name} entfernen', { name: c.name })}>
                     ×
@@ -404,7 +409,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
     >
       <Field label={t('Kanäle')}>
         <div className="social-pick">
-          {channels.map((c) => {
+          {channels.filter((c) => !c.problem).map((c) => {
             const ok = canUse(c);
             const on = ok && sel.includes(c.id);
             const needsVideo = !ok && !c.disabled && c.video && !video;

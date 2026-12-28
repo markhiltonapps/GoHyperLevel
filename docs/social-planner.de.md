@@ -41,6 +41,7 @@ Gut zu wissen:
 - **Threads auf X:** ein mehrteiliger Post (von der KI oder einem Workflow) geht als Thread zu X – jeder Teil antwortet auf den vorigen. Die anderen Composio-Plattformen nehmen nur einzelne Posts.
 - Ein fehlgeschlagener Post steht auf **Fehler**, mit dem Grund der Plattform. Öffnen und **Jetzt veröffentlichen** klicken schickt ihn noch einmal (z. B. nachdem die App unter *Apps → Composio* neu verbunden wurde). Eine überlastete Plattform wird automatisch bis zu dreimal neu versucht.
 - Geplante Posts lassen sich im Planner löschen. Schon veröffentlichte Posts löscht man auf der Plattform selbst; **Ansehen** führt dorthin.
+- **Verbunden, aber der Kanal fehlt (oder zeigt „⚠ Tageslimit der Plattform erreicht“)?** Die Anmeldung hat geklappt, aber die Plattform hat noch nicht gesagt, welches Profil es ist. Bei YouTube heißt das meist: Das tägliche API-Kontingent der gemeinsamen Composio-Google-App ist aufgebraucht (YouTube antwortet *quotaExceeded*). Es geht nichts verloren: Der Kanal erscheint von selbst, sobald YouTube wieder antwortet, meist nach Mitternacht US-Westküstenzeit. Bis dahin kann man nicht darauf posten. Nicht erneut verbinden – das legt nur eine weitere Anmeldung an. Für ein eigenes Kontingent YouTube über [Post for Me](#kanäle-über-post-for-me) verbinden oder Composio eine eigene Google-App geben (Composio → Auth configs → YouTube → eigener OAuth-Client mit YouTube Data API v3).
 - Statistiken gibt es für Kanäle über Composio noch nicht.
 - Jeder Sub-Account verbindet seine eigenen Konten.
 

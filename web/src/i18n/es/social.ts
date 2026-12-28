@@ -101,4 +101,8 @@ export default {
   "Kanal entfernt": "Canal eliminado",
   "Kanal entfernen": "Quitar canal",
   "{name} entfernen": "Quitar {name}",
+  "Die Plattform hat ihr Tageskontingent für Anfragen erreicht. Der Kanal erscheint von selbst, sobald sie wieder antwortet (meist nach Mitternacht US-Westküstenzeit).": "La plataforma agotó su cupo diario de solicitudes. El canal aparecerá solo cuando vuelva a responder (normalmente después de medianoche, hora del Pacífico de EE. UU.).",
+  "Angemeldet, aber die Plattform hat noch nicht gesagt, welches Profil es ist. Später neu laden oder den Kanal entfernen und neu verbinden.": "Sesión iniciada, pero la plataforma aún no ha dicho qué perfil es. Recarga más tarde, o quita el canal y vuelve a conectarlo.",
+  "Tageslimit der Plattform erreicht – erscheint später": "Límite diario de la plataforma alcanzado: aparecerá más tarde",
+  "noch nicht bereit": "aún no está listo",
 } satisfies Catalog;

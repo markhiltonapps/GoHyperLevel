@@ -34,6 +34,8 @@ export interface ComposioChannel {
   limit: number | null;
   label: string;
   via: 'composio';
+  /** Signed in, but the platform did not say which profile or page it is yet: `quota` = its daily API allowance is used up. */
+  problem?: 'quota' | 'unavailable';
 }
 
 export interface ComposioPostInput {
@@ -144,10 +146,14 @@ export const socialComposioModule: Module = {
     };
     const ctxFor = (loc: string, conn: Connection): DriverCtx => ({ exec: exec(loc, conn), file: fileFor(loc, conn.toolkit) });
 
+    // Lookups that failed lately, per connection: shown on the channel, and not retried on every page load.
+    const failures = new Map<string, { at: number; quota: boolean }>();
     const targetsOf = async (loc: string, conn: Connection, fresh: boolean): Promise<SocialTarget[]> => {
       const stored = db.all('SELECT * FROM social_composio_targets WHERE connection_id = ? ORDER BY name', conn.id);
       const old = !stored.length || stored.some((t) => Date.parse(t.refreshed_at) < Date.now() - TARGET_TTL_MS);
-      if (conn.status === 'active' && (fresh || old)) {
+      const failed = failures.get(conn.id);
+      const backoff = !!failed && Date.now() - failed.at < 10 * 60_000;
+      if (conn.status === 'active' && (fresh || (old && !backoff))) {
         try {
           const found = (await SOCIAL_DRIVERS[conn.toolkit].targets(exec(loc, conn))).slice(0, 50);
           db.run('DELETE FROM social_composio_targets WHERE connection_id = ?', conn.id);
@@ -162,10 +168,13 @@ export const socialComposioModule: Module = {
               t.kind ?? '',
               now(),
             );
+          failures.delete(conn.id);
           return found;
         } catch (e) {
           // Keep what we knew; the channel shows up again once the app answers.
-          console.warn(`[social-composio] ${conn.toolkit}: targets: ${(e as Error).message}`);
+          const msg = (e as Error).message;
+          failures.set(conn.id, { at: Date.now(), quota: /quota|rate.?limit|too many requests/i.test(msg) });
+          console.warn(`[social-composio] ${conn.toolkit}: targets: ${msg.replace(/\s+/g, ' ').slice(0, 300)}`);
         }
       }
       return stored.map((t) => ({
@@ -197,7 +206,15 @@ export const socialComposioModule: Module = {
       const seen = new Set<string>();
       for (const conn of socialConnections(loc)) {
         const d = SOCIAL_DRIVERS[conn.toolkit];
-        for (const t of await targetsOf(loc, conn, fresh)) {
+        const found = await targetsOf(loc, conn, fresh);
+        if (!found.length) {
+          // Signed in, but the platform has not named the profile yet: show it with the reason instead of hiding it.
+          if (seen.has(`${conn.toolkit}:-`)) continue;
+          seen.add(`${conn.toolkit}:-`);
+          out.push({ ...channelOut(conn, d, { id: '-', name: '' }), disabled: true, supported: false, video: false, problem: failures.get(conn.id)?.quota ? 'quota' : 'unavailable' });
+          continue;
+        }
+        for (const t of found) {
           const key = `${conn.toolkit}:${t.id}`;
           if (seen.has(key)) continue;
           seen.add(key);
@@ -312,11 +329,17 @@ export const socialComposioModule: Module = {
       const conn = ref && conns.find((c) => c.id === ref.connectionId);
       if (!ref || !conn) return null;
       // This sign-in and every other sign-in of the same toolkit that reaches the same profile or page.
-      const twins = db.all('SELECT DISTINCT connection_id FROM social_composio_targets WHERE location_id = ? AND target_id = ?', loc, ref.targetId).map((r: any) => r.connection_id as string);
+      // A channel still waiting for its profile (`-`) stands for every sign-in of that platform without one.
+      const twins =
+        ref.targetId === '-'
+          ? conns.filter((c) => !db.get('SELECT 1 FROM social_composio_targets WHERE connection_id = ?', c.id)).map((c) => c.id)
+          : db.all('SELECT DISTINCT connection_id FROM social_composio_targets WHERE location_id = ? AND target_id = ?', loc, ref.targetId).map((r: any) => r.connection_id as string);
       const gone = conns.filter((c) => c.id === conn.id || (c.toolkit === conn.toolkit && twins.includes(c.id)));
       const names = new Set<string>();
       for (const c of gone) {
-        for (const t of db.all('SELECT name FROM social_composio_targets WHERE connection_id = ?', c.id)) names.add(t.name || c.toolkit_name || c.toolkit);
+        const rows = db.all('SELECT name FROM social_composio_targets WHERE connection_id = ?', c.id);
+        if (!rows.length) names.add(c.toolkit_name || SOCIAL_DRIVERS[c.toolkit]?.label || c.toolkit);
+        for (const t of rows) names.add(t.name || c.toolkit_name || c.toolkit);
         await composio()!.disconnect(loc, c.id);
         db.run('DELETE FROM social_composio_targets WHERE connection_id = ?', c.id);
         db.run(`DELETE FROM social_composio_posts WHERE connection_id = ? AND location_id = ? AND state IN ('QUEUE', 'DRAFT')`, c.id, loc);

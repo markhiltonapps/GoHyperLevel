@@ -19,6 +19,7 @@ function fakeComposio() {
   const stored: { key: string; type: string; size: number }[] = [];
   const s = {
     refuse: '',
+    quota: '',
     tiktokLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
     result: (slug: string, body: any): any => {
       const a = body?.arguments ?? {};
@@ -95,6 +96,7 @@ function fakeComposio() {
     if (method === 'POST' && (m = path.match(/^\/tools\/execute\/(\w+)$/))) {
       executed.push({ slug: m[1], body });
       if (s.refuse && m[1] === s.refuse) return json({ successful: false, data: {}, error: 'Page token expired', log_id: 'l' });
+      if (s.quota && m[1] === s.quota) return json({ successful: false, data: {}, error: '{"error": {"code": 403, "errors": [{"domain": "youtube.quota", "reason": "quotaExceeded"}]}}', log_id: 'l' });
       try {
         return json({ successful: true, data: s.result(m[1], body), error: null, log_id: 'l' });
       } catch (e) {
@@ -334,5 +336,27 @@ describe('Social Planner through Composio', () => {
     // An unknown channel is not found; a Postiz channel is removed in Postiz.
     expect((await t.api.del('/api/social/channels/cx%3Anope%3Ax')).status).toBe(404);
     expect((await t.api.del('/api/social/channels/abc123')).status).toBe(400);
+  });
+  it('a sign-in whose platform is over its daily quota shows with a warning, cannot be posted to and can be removed', async () => {
+    fake.s.quota = 'YOUTUBE_LIST_CHANNELS';
+    try {
+      await connect('youtube');
+      const yt = (await chans()).filter((c) => c.identifier === 'youtube');
+      const waiting = yt.find((c) => c.problem);
+      expect(waiting).toMatchObject({ problem: 'quota', disabled: true, name: expect.stringMatching(/^youtube$/i) });
+      expect(yt.some((c) => c.name === 'Bäckerei TV' && !c.problem)).toBe(true);
+      const tries = fake.executed.filter((x) => x.slug === 'YOUTUBE_LIST_CHANNELS').length;
+      // Ordinary page loads don't ask again right away.
+      await t.api.get('/api/social');
+      expect(fake.executed.filter((x) => x.slug === 'YOUTUBE_LIST_CHANNELS').length).toBe(tries);
+      expect((await t.api.post('/api/social/posts', { integration_ids: [waiting.id], content: 'Hallo', type: 'now', library_video_id: 'x' })).status).toBe(400);
+      const r = await t.api.del(`/api/social/channels/${encodeURIComponent(waiting.id)}`);
+      expect(r.status, JSON.stringify(r.data)).toBe(200);
+      expect(r.data.removed).toEqual(['Youtube']);
+      const after = (await chans()).filter((c) => c.identifier === 'youtube');
+      expect(after.map((c) => c.name)).toEqual(['Bäckerei TV']);
+    } finally {
+      fake.s.quota = '';
+    }
   });
 });

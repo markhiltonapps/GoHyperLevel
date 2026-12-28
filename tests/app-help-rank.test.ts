@@ -36,6 +36,7 @@ describe('app help ranking', () => {
     ['repeating appointments in google calendar', 'booking', 'Recurring appointments'],
     ['connect a second linkedin account', 'social-planner', 'Channels through Composio'],
     ['how do i delete a duplicate linkedin channel', 'social-planner', 'Remove a channel'],
+    ['youtube connected but not showing in social planner', 'social-planner', 'Channels through Composio'],
     ['connect social accounts without a developer app', 'social-planner', 'Channels through Post for Me'],
     ['post for me redirect url', 'social-planner', 'Channels through Post for Me'],
     ['post a video to tiktok', 'social-planner', 'Channels through Composio'],

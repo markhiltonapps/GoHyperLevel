@@ -101,4 +101,8 @@ export default {
   "Kanal entfernt": "Channel removed",
   "Kanal entfernen": "Remove channel",
   "{name} entfernen": "Remove {name}",
+  "Die Plattform hat ihr Tageskontingent für Anfragen erreicht. Der Kanal erscheint von selbst, sobald sie wieder antwortet (meist nach Mitternacht US-Westküstenzeit).": "The platform has used up its daily request allowance. The channel appears by itself once it answers again (usually after midnight US Pacific time).",
+  "Angemeldet, aber die Plattform hat noch nicht gesagt, welches Profil es ist. Später neu laden oder den Kanal entfernen und neu verbinden.": "Signed in, but the platform hasn't said which profile it is yet. Reload later, or remove the channel and connect it again.",
+  "Tageslimit der Plattform erreicht – erscheint später": "Platform's daily limit reached – will appear later",
+  "noch nicht bereit": "not ready yet",
 } satisfies Catalog;
