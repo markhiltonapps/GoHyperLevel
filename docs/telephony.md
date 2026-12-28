@@ -39,6 +39,8 @@ You can make and take calls right on your computer with a headset (or the comput
 2. The first time, the browser asks to use the microphone: click **Allow**.
 3. Type any number and press call – the way you dial at home works: with a US number, `832 524 4391` or `1 832 524 4391` both call +1 832 524 4391 (`011…` for abroad); with a number in another country a leading `0` is that country's own prefix. Numbers with `+` always work. During the call you can mute, hold, use the keypad and pick your headset.
 
+**On your phone's browser** the round phone button sits at the bottom right, above the bottom bar: tap it to open the keypad, tap the number keys (or type), then **Call**. The **Available for incoming calls** box at the bottom of the keypad switches ringing in this browser on or off. *Keys didn't react to taps?* That was a bug, fixed in December 2026 – reload the page once.
+
 **Click a phone number** anywhere in NeatoOS (on a contact, in a conversation) and it calls from the computer too – no "send to your phone" pop-up from the browser. *The call ended right away?* The number could not be dialed: check it, ideally with the country code (+1…).
 
 **Check it or switch it on by hand:** **Settings → Telephony** (on a phone: bottom bar → **More** → **Settings** → **Telephony**) → **Calls from your computer**. A green line says *All set* and which number people see. If it still says *off*, click **Set up calling from this computer** – one click, it does the rest. Untick **Switch on the browser phone** and **Save** to turn it off; it then stays off until you switch it on again. The fields under *Set up by hand (advanced)* are only for experts who want to use their own Twilio keys.

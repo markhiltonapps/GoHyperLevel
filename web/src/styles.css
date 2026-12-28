@@ -274,7 +274,9 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .modal-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
 
 /* toasts */
-.toasts { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 100; }
+.toasts { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
+/* the notice area itself never catches taps – only the notices in it do (it can stretch over the phone panel on a phone) */
+.toasts > * { pointer-events: auto; }
 .toast { background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 380px; }
 .toast.err { background: var(--red-fill); }
 /* "A new version is available – Reload" (lazy.tsx UpdatePrompt): bottom middle, above the phone's bottom bar */

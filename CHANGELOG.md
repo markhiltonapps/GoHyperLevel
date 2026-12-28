@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Phone keypad works on phones.** On a phone's browser the keypad, the number box, **Call** and *Available for incoming calls*
+  in the phone panel didn't react to taps: the invisible area for pop-up notices lay over the panel. It no longer catches taps.
 - **Library → Brand kit: tidier layout.** The cards are wider (three per row on a laptop) and nothing spills over:
   the three logo boxes, their buttons and the font fields stay inside their card at every screen size.
 - **Dashboard: AI agent card stays short.** It lists only agents that had chats in the period (at most 8) plus one line
