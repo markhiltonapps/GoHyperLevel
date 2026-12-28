@@ -105,7 +105,9 @@ Trigger **Checkout abandoned (abandoned cart)** (`checkout.abandoned`) and the w
 
 ## Template gallery
 
-**Campaigns → Template gallery**: 60 ready-made, responsive German templates in 13 categories – Newsletter, Offer & discount, Welcome, Event & invitation, Webinar, Course & training, Invoice & payment, Holidays & seasons, B2B & sales, Coach & consulting, Trades & services, E-commerce, Feedback & reactivation.
+**Campaigns → Template gallery**: 60 ready-made, responsive templates in 13 categories – Newsletter, Offer & discount, Welcome, Event & invitation, Webinar, Course & training, Invoice & payment, Holidays & seasons, B2B & sales, Coach & consulting, Trades & services, E-commerce, Feedback & reactivation. On the phone: bottom bar → **More** → **Campaigns** → **Template gallery**.
+
+**In English or German:** the templates come in the sub-account's content language (*Settings → Company → Content language*, or `PGHL_CONTENT_LANGUAGE` for the whole installation; without either, the language of the web app). In English everything is English – the e-mail itself, subject, preview text, coupon codes (*FALL20*), prices in dollars, the unsubscribe link and the name of the campaign or template you make from it; the preview uses English sample data. Templates you already copied stay as they are. The abandoned-cart series (below) follows the same setting.
 
 - **Search** across name, description and keywords (umlaut-tolerant: “gruesse” finds “Grüße”); the numbers on the categories belong to the search.
 - A click opens the **preview** (computer and smartphone, with sample data). *Create a new campaign with it* or *Save as your own template* (appears under *Templates*). In the campaign draft, *Choose from the gallery* takes the template into the current campaign (optionally with the template's subject).

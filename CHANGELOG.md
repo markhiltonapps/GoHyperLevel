@@ -8,6 +8,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Campaign template gallery in English.** All 60 templates (newsletters, offers, welcome, events, webinars, courses,
+  invoices, holidays, B2B, coaching, trades, e-commerce, feedback) now come out in English when the sub-account writes
+  English – the e-mail, subject, preview text, coupon codes, dollar prices, unsubscribe link and the name of what you
+  make from it. The abandoned-cart series too. German stays as it was.
 - **Social Planner: connect social accounts with one sign-in (Post for Me).** Add one Post for Me key under Agency →
   Integrations, and every client connects Facebook pages, Instagram, LinkedIn, X, Threads, TikTok, YouTube and Bluesky
   by just signing in at the platform – no developer apps, several accounts per platform. Post for Me schedules and

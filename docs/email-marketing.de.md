@@ -105,7 +105,9 @@ Auslöser **Checkout abgebrochen (Warenkorbabbruch)** (`checkout.abandoned`) und
 
 ## Vorlagengalerie
 
-**Kampagnen → Vorlagengalerie**: 60 fertige, responsive deutsche Vorlagen in 13 Kategorien – Newsletter, Angebot & Rabatt, Willkommen, Event & Einladung, Webinar, Kurs & Training, Rechnung & Zahlung, Feiertage & Saison, B2B & Vertrieb, Coach & Beratung, Handwerk & Dienstleistung, E-Commerce, Feedback & Reaktivierung.
+**Kampagnen → Vorlagengalerie**: 60 fertige, responsive deutsche Vorlagen in 13 Kategorien – Newsletter, Angebot & Rabatt, Willkommen, Event & Einladung, Webinar, Kurs & Training, Rechnung & Zahlung, Feiertage & Saison, B2B & Vertrieb, Coach & Beratung, Handwerk & Dienstleistung, E-Commerce, Feedback & Reaktivierung. Am Handy: untere Leiste → **Mehr** → **Kampagnen** → **Vorlagengalerie**.
+
+**Deutsch oder Englisch:** Die Vorlagen kommen in der Inhaltssprache des Sub-Accounts (*Einstellungen → Unternehmen → Inhaltssprache*, oder `PGHL_CONTENT_LANGUAGE` für die ganze Installation; ohne beides die Sprache der Web-App). Auf Englisch ist alles englisch – die E-Mail selbst, Betreff, Vorschautext, Gutscheincodes (*FALL20*), Preise in Dollar, der Abmeldelink und der Name der Kampagne oder Vorlage, die daraus entsteht; die Vorschau nutzt englische Beispieldaten. Schon kopierte Vorlagen bleiben, wie sie sind. Die Warenkorbabbruch-Serie folgt derselben Einstellung.
 
 - **Suche** über Name, Beschreibung und Stichwörter (mit Umlaut-Toleranz: „gruesse“ findet „Grüße“); die Zahlen an den Kategorien gehören zur Suche.
 - Ein Klick öffnet die **Vorschau** (Computer und Smartphone, mit Beispieldaten). *Neue Kampagne damit anlegen* oder *Als eigene Vorlage speichern* (erscheint unter *Vorlagen*). Im Kampagnen-Entwurf übernimmt *Aus der Galerie wählen* die Vorlage in die aktuelle Kampagne (optional mit dem Betreff der Vorlage).

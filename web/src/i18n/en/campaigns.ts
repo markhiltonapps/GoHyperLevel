@@ -462,8 +462,8 @@ export default {
   'Neue Kampagne damit anlegen': 'Create a new campaign with it',
   'Als eigene Vorlage speichern': 'Save as your own template',
   '← Zurück zur Galerie': '← Back to the gallery',
-  '{n} fertige deutsche Vorlagen': '{n} ready-made German templates',
-  'Fertige deutsche Vorlagen': 'Ready-made German templates',
+  '{n} fertige deutsche Vorlagen': '{n} ready-made templates',
+  'Fertige deutsche Vorlagen': 'Ready-made templates',
   'für Newsletter, Angebote, Events, Rechnungen und mehr – alle auch auf dem Smartphone gut lesbar. Vorlage anklicken, ansehen, übernehmen und im Designer anpassen.':
     'for newsletters, offers, events, invoices and more – all easy to read on a phone too. Click a template, look at it, apply it and adjust it in the designer.',
   'Suchen, z. B. Rabatt, Webinar, Mahnung, Ostern …': 'Search, e.g. Rabatt, Webinar, Mahnung, Ostern …',

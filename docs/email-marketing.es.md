@@ -109,7 +109,9 @@ Disparador **Pago abandonado (carrito abandonado)** (`checkout.abandoned`) y la 
 <a id="template-gallery"></a>
 ## Galería de plantillas
 
-**Campañas → Galería de plantillas**: 60 plantillas alemanas listas para usar y responsivas en 13 categorías: Newsletter, Oferta y descuento, Bienvenida, Evento e invitación, Webinar, Curso y formación, Factura y pago, Festivos y temporadas, B2B y ventas, Coach y consultoría, Oficios y servicios, E-commerce, Opiniones y reactivación.
+**Campañas → Galería de plantillas**: 60 plantillas listas para usar y responsivas en 13 categorías: Newsletter, Oferta y descuento, Bienvenida, Evento e invitación, Webinar, Curso y formación, Factura y pago, Festivos y temporadas, B2B y ventas, Coach y consultoría, Oficios y servicios, E-commerce, Opiniones y reactivación. En el móvil: barra inferior → **Más** → **Campañas** → **Galería de plantillas**.
+
+**En inglés o alemán:** las plantillas salen en el idioma de contenido de la subcuenta (*Ajustes → Empresa → Idioma de contenido*, o `PGHL_CONTENT_LANGUAGE` para toda la instalación; sin ninguno, el idioma de la app web). En inglés todo sale en inglés: el correo, el asunto, el texto de vista previa, los códigos de cupón (*FALL20*), los precios en dólares, el enlace para darse de baja y el nombre de la campaña o plantilla que crees con ella; la vista previa usa datos de ejemplo en inglés. Las plantillas que ya copiaste no cambian. La serie de carrito abandonado sigue el mismo ajuste.
 
 - **Búsqueda** por nombre, descripción y palabras clave (tolerante con las diéresis: «gruesse» encuentra «Grüße»); los números de las categorías pertenecen a la búsqueda.
 - Un clic abre la **vista previa** (ordenador y smartphone, con datos de ejemplo). *Crear una campaña nueva con ella* o *Guardar como plantilla propia* (aparece en *Plantillas*). En el borrador de la campaña, *Elegir de la galería* lleva la plantilla a la campaña actual (opcionalmente con el asunto de la plantilla).

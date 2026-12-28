@@ -462,8 +462,8 @@ export default {
   'Neue Kampagne damit anlegen': 'Crear una campaña nueva con ella',
   'Als eigene Vorlage speichern': 'Guardar como plantilla propia',
   '← Zurück zur Galerie': '← Volver a la galería',
-  '{n} fertige deutsche Vorlagen': '{n} plantillas alemanas listas para usar',
-  'Fertige deutsche Vorlagen': 'Plantillas alemanas listas para usar',
+  '{n} fertige deutsche Vorlagen': '{n} plantillas listas para usar',
+  'Fertige deutsche Vorlagen': 'Plantillas listas para usar',
   'für Newsletter, Angebote, Events, Rechnungen und mehr – alle auch auf dem Smartphone gut lesbar. Vorlage anklicken, ansehen, übernehmen und im Designer anpassen.':
     'para boletines, ofertas, eventos, facturas y más; todas se leen bien también en el móvil. Haz clic en una plantilla, míratela, aplícala y ajústala en el diseñador.',
   'Suchen, z. B. Rabatt, Webinar, Mahnung, Ostern …': 'Buscar, p. ej. Rabatt, Webinar, Mahnung, Ostern …',

@@ -4,6 +4,14 @@ import { ANGEBOT, NEWSLETTER, WILLKOMMEN } from './mk-gallery-a.js';
 import { EVENT, FEIERTAGE, KURS, RECHNUNG, WEBINAR } from './mk-gallery-b.js';
 import { B2B, COACH, ECOMMERCE, FEEDBACK, HANDWERK } from './mk-gallery-c.js';
 import type { CategoryKey, GalleryTemplate } from './mk-gallery-kit.js';
+import { EMAIL_CONTENT_EN } from '../i18n/data/templates-email-content.js';
+
+/** The language a template is built in: German (as written) or English. */
+export type GalleryLang = 'de' | 'en';
+/** The translator for `build()`: every German text of the templates to its English version (unknown texts stay). */
+export const galleryTr = (lang: GalleryLang | null | undefined): ((s: string) => string) | null => (lang === 'en' ? (s) => EMAIL_CONTENT_EN[s] ?? s : null);
+/** A template's own text (subject, preheader) in a language. */
+export const galleryText = (s: string, lang: GalleryLang | null | undefined): string => galleryTr(lang)?.(s) ?? s;
 
 /**
  * The template gallery: finished, responsive German e-mail designs in the email builder's own format (so every block can be
@@ -81,15 +89,22 @@ export interface TemplateMeta {
 export const metaOf = (t: GalleryTemplate): TemplateMeta => ({ key: t.key, name: t.name, category: t.category, category_label: categoryLabel(t.category), description: t.description, subject: t.subject, preheader: t.preheader, formal: t.formal, service: t.service, theme: t.theme });
 
 /** Merge fields for previews: a sample contact, the company, and the data a workflow trigger would bring. */
-export const sampleVars = (location: { name?: string; address?: string } = {}) => ({
+export const sampleVars = (location: { name?: string; address?: string } = {}, lang: GalleryLang = 'de') =>
+  lang === 'en'
+    ? {
+        contact: { first_name: 'Alex', last_name: 'Sample', name: 'Alex Sample', full_name: 'Alex Sample', email: 'alex@example.com', company: 'Example Inc.' },
+        location: { name: location.name || 'Example Co.', address: location.address || '123 Main Street, Springfield' },
+        event: { product_name: 'Online course', recovery_url: 'https://example.com/buy/online-course', invoice: { number: 'INV-2026-1001' } },
+      }
+    : {
   contact: { first_name: 'Max', last_name: 'Mustermann', name: 'Max Mustermann', full_name: 'Max Mustermann', email: 'max@example.com', company: 'Musterfirma GmbH' },
   location: { name: location.name || 'Muster GmbH', address: location.address || 'Musterstraße 1, 12345 Musterstadt' },
   event: { product_name: 'Online-Kurs', recovery_url: 'https://example.com/buy/online-kurs', invoice: { number: 'RE-2026-1001' } },
-});
+      };
 
 /** The finished HTML and text of a template with sample data (for the preview, never sent). */
-export function preview(design: EmailDesign, location?: { name?: string; address?: string }, title = ''): { html: string; text: string } {
-  const vars = sampleVars(location);
+export function preview(design: EmailDesign, location?: { name?: string; address?: string }, title = '', lang: GalleryLang = 'de'): { html: string; text: string } {
+  const vars = sampleVars(location, lang);
   return { html: render(renderEmailHtml(design, { title }), vars, { escape: true }), text: render(renderEmailText(design), vars) };
 }
 
@@ -97,10 +112,10 @@ export function preview(design: EmailDesign, location?: { name?: string; address
  * The steps of the recipe "Warenkorbabbruch-Serie": three e-mails (the designs of the E-Commerce templates), waiting times, and a goal
  * after each wait that ends the series as soon as the contact bought the product (the purchase takes the tag away).
  */
-export function ABANDONED_STEPS(): { type: string; [k: string]: unknown }[] {
+export function ABANDONED_STEPS(lang: GalleryLang = 'de'): { type: string; [k: string]: unknown }[] {
   const mail = (key: string) => {
     const t = templateByKey(key)!;
-    return { type: 'send_email', subject: t.subject, design: t.build() };
+    return { type: 'send_email', subject: galleryText(t.subject, lang), design: t.build(galleryTr(lang)) };
   };
   const bought = { type: 'goal', conditions: [{ field: 'tag', op: 'not_has', value: 'warenkorbabbruch' }] };
   return [mail('shop-warenkorb-1'), { type: 'wait', amount: 2, unit: 'days' }, bought, mail('shop-warenkorb-2'), { type: 'wait', amount: 3, unit: 'days' }, { ...bought }, mail('shop-warenkorb-3'), { type: 'remove_tag', tags: ['warenkorbabbruch'] }];

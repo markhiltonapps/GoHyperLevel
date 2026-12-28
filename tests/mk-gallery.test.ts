@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp } from './helpers.js';
 import { designIssues, normalizeDesign, renderEmailHtml, renderEmailText, type EmailDesign } from '../server/services/email-render.js';
-import { CATEGORIES, TEMPLATES, preview, searchTemplates, templateByKey, ABANDONED_STEPS } from '../server/services/mk-gallery.js';
+import { CATEGORIES, TEMPLATES, galleryText, galleryTr, preview, searchTemplates, templateByKey, ABANDONED_STEPS } from '../server/services/mk-gallery.js';
+import { EMAIL_CONTENT_EN } from '../server/i18n/data/templates-email-content.js';
 import { mcpClient } from './mk-fixtures.js';
 
 /** WCAG contrast ratio of two #rrggbb / #rgb colours. */
@@ -303,5 +304,59 @@ describe('Warenkorbabbruch recipe', () => {
     expect(wf.steps[2].conditions).toEqual([{ field: 'tag', op: 'not_has', value: 'warenkorbabbruch' }]);
     expect(ABANDONED_STEPS()).toHaveLength(8);
     expect(templateByKey('shop-warenkorb-1')).toBeTruthy();
+  });
+});
+
+describe('template gallery in English (content language en)', () => {
+  /** Every text a template passes through the kit, plus subject and preheader. */
+  const textsOf = (tp: (typeof TEMPLATES)[number]) => {
+    const seen: string[] = [tp.subject, tp.preheader];
+    tp.build((s) => (seen.push(s), s));
+    return seen.filter((s) => /\p{L}/u.test(s.replace(/\{\{[^}]*\}\}/g, '').replace(/https?:\S+/g, '')));
+  };
+
+  it('has an English version of every text of all sixty templates, keeping merge fields and links', () => {
+    const missing: string[] = [];
+    for (const tp of TEMPLATES) for (const s of textsOf(tp)) if (!EMAIL_CONTENT_EN[s]) missing.push(`${tp.key}: ${s}`);
+    expect(missing).toEqual([]);
+    for (const [de, en] of Object.entries(EMAIL_CONTENT_EN)) {
+      expect((en.match(/\{\{[a-z_.]+/g) ?? []).sort(), de).toEqual((de.match(/\{\{[a-z_.]+/g) ?? []).sort());
+      expect((en.match(/https?:\/\/[^\s)\]]+/g) ?? []).sort(), de).toEqual((de.match(/https?:\/\/[^\s)\]]+/g) ?? []).sort());
+      expect(en, de).not.toMatch(/[äöüß„]|\|du\}\}|\|Sie\}\}/);
+    }
+  });
+
+  it('builds every template in English: no German left in the finished mail, still a valid campaign design', () => {
+    for (const tp of TEMPLATES) {
+      const design = tp.build(galleryTr('en'));
+      const html = renderEmailHtml(design);
+      expect(html, tp.key).not.toMatch(/[äöüßÄÖÜ„]|Abmelden|Dein Code|Hallo /);
+      expect(designIssues(normalizeDesign(design)).filter((i) => i.level === 'error'), tp.key).toEqual([]);
+      expect(galleryText(tp.subject, 'en'), tp.key).not.toMatch(/[äöüß]|\b(und|für|dein|Ihre?)\b/);
+      expect(design.settings.preheader, tp.key).toBe(galleryText(tp.preheader, 'en'));
+    }
+    // German stays the default
+    expect(renderEmailHtml(templateByKey('angebot-rabatt')!.build())).toContain('HERBST20');
+  });
+
+  it('the routes hand out English designs, subjects and names when the sub-account writes English', async () => {
+    await t.api.patch('/api/location', { settings: { content_language: 'en' } });
+    try {
+      const one = (await t.api.get('/api/email-gallery/angebot-rabatt')).data;
+      expect(one.html).toContain('FALL20');
+      expect(one.html).not.toContain('HERBST20');
+      expect(one.html).toContain('Alex');
+      expect(one.subject).toBe(galleryText(templateByKey('angebot-rabatt')!.subject, 'en'));
+      const list = (await t.api.get('/api/email-gallery')).data;
+      expect(list.templates.find((x: any) => x.key === 'newsletter-klassisch')).toMatchObject({ subject: EMAIL_CONTENT_EN['Neuigkeiten von {{location.name}}'] });
+      const made = (await t.api.post('/api/email-gallery/newsletter-klassisch/use', { target: 'template' })).data;
+      expect(made.template.name).toBe('Classic newsletter (Newsletter)');
+      expect(made.template.subject).toBe(EMAIL_CONTENT_EN['Neuigkeiten von {{location.name}}']);
+      const wf = (await t.api.post('/api/workflows', { recipe: 'abandoned_checkout' })).data;
+      expect(wf.steps[0].subject).toBe(galleryText(templateByKey('shop-warenkorb-1')!.subject, 'en'));
+      expect(JSON.stringify(wf.steps[0].design)).not.toMatch(/[äöüß]/);
+    } finally {
+      await t.api.patch('/api/location', { settings: { content_language: 'de' } });
+    }
   });
 });

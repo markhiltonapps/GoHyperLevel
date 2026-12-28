@@ -7,6 +7,7 @@ import { deliveryIdOf, firstSeen } from '../services/channel-kit.js';
 import { hasIdentity } from '../services/inbound-webhooks.js';
 import { designFields } from '../services/email-design.js';
 import { cleanErrorSettings } from '../services/workflow-errors.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { TRIGGERS, branchKeys, installWorkflowEngine, processRun, startWorkflow, walk, type Step } from '../services/workflow-engine.js';
 
 const STEP_TYPES = [
@@ -45,7 +46,8 @@ export function cleanSteps(input: unknown, depth = 0): Step[] {
   });
 }
 
-type Recipe = { name: string; trigger: any; steps: Omit<Step, 'id'>[]; settings?: Record<string, unknown> };
+/** `stepsIn`: steps whose e-mails come out in the sub-account's content language (the abandoned-cart series, for example). */
+type Recipe = { name: string; trigger: any; steps: Omit<Step, 'id'>[]; stepsIn?: (lang: 'de' | 'en') => Omit<Step, 'id'>[]; settings?: Record<string, unknown> };
 const RECIPES: Record<string, Recipe> = {
   new_lead: {
     name: 'Neuer Lead: Willkommen + Follow-up',
@@ -158,7 +160,7 @@ export const workflowsModule: Module = {
         name: str(ctx.body.name, 'Name') || recipe?.name || 'Neuer Workflow',
         status: 'draft',
         trigger,
-        steps: cleanSteps(recipe?.steps ?? ctx.body.steps ?? []),
+        steps: cleanSteps((recipe?.stepsIn ? recipe.stepsIn(contentLang(app, ctx.locationId, ctx.req)) : recipe?.steps) ?? ctx.body.steps ?? []),
         settings: cleanErrorSettings(app, ctx.locationId, { allow_reentry: false, stop_on_error: false, ...(recipe?.settings ?? {}), ...(ctx.body.settings ?? {}) }),
         webhook_key: token(16),
         created_at: now(),

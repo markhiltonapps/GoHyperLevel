@@ -40,6 +40,7 @@ export const mkAbandonedModule: Module = {
         trigger: { type: 'checkout.abandoned', config: {} },
         settings: { allow_reentry: true },
         steps: ABANDONED_STEPS(),
+        stepsIn: (lang: 'de' | 'en') => ABANDONED_STEPS(lang),
       },
     };
 
