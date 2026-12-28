@@ -3,6 +3,9 @@ import { api, money } from '../api';
 import { Badge, Check, CodeBox, Field, Input, Link, Select, Spinner, act, confirmDialog, toast, toastError, useLoad } from '../ui';
 import { useSession } from '../session';
 import { fromCents, toCents } from './AdsKit';
+import { currentCurrency } from '../currency';
+
+const GUIDE_META = 'help/ads-manager#set-up-meta-ads-the-meta-app-and-its-app-secret';
 import { intlLocale, useT } from '../i18n';
 
 /** Connect clicked before the agency set up its apps: jump to the agency box (admins) or say who has to do it. */
@@ -55,7 +58,7 @@ const expires = (iso: string | null, t: (s: string, v?: Record<string, string>) 
 
 function StatusLine({ c }: { c: any }) {
   const t = useT('ads');
-  return c.connected ? <Badge tone={c.last_error ? 'red' : 'green'}>{c.last_error ? t('Fehler') : 'verbunden'}</Badge> : c.needs_selection ? <Badge tone="yellow">{t('Konto wählen')}</Badge> : <Badge>{t('nicht verbunden')}</Badge>;
+  return c.connected ? <Badge tone={c.last_error ? 'red' : 'green'}>{c.last_error ? t('Fehler') : t('verbunden')}</Badge> : c.needs_selection ? <Badge tone="yellow">{t('Konto wählen')}</Badge> : <Badge>{t('nicht verbunden')}</Badge>;
 }
 
 function MetaCard({ c, reload }: { c: any; reload: () => void }) {
@@ -101,7 +104,11 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
       ) : (
         <p className="muted">
           {t('Melde dich mit deinem Facebook-Login an – NeatoOS legt Kampagnen in deinem Werbekonto an (pausiert) und liest die Zahlen. Das Passwort sieht NeatoOS nie.')}
-          {!c.agency.ready && <strong> {t('Die Agentur muss zuerst die Meta-App hinterlegen (unten, „Agentur“).')}</strong>}
+          {!c.agency.ready && (
+            <>
+              <strong> {t('Die Agentur muss zuerst die Meta-App hinterlegen (unten, „Agentur“).')}</strong> <Link to={GUIDE_META}>{t('Schritt-für-Schritt-Anleitung')}</Link>
+            </>
+          )}
         </p>
       )}
       <Check checked={leadAds} onChange={setLeadAds} label={t('Auch Lead-Formulare (Lead Ads): Sofortformulare anlegen und Leads als Kontakte holen')} />
@@ -268,7 +275,7 @@ function LimitCard({ cents, reload }: { cents: number; reload: () => void }) {
       <p className="muted small">{t('Kein Budget darf höher sein – gilt für neue Kampagnen und Budgetänderungen, auch durch den KI-Agenten. Schützt vor Tippfehlern.')}</p>
       <div className="row" style={{ alignItems: 'flex-end', gap: 10 }}>
         <div style={{ width: 180 }}>
-          <Field label={t('Höchstes Tagesbudget (€)')} hint={t('Aktuell {v0}', { v0: money(cents) })}>
+          <Field label={t('Höchstes Tagesbudget ({currency})', { currency: currentCurrency() })} hint={t('Aktuell {v0}', { v0: money(cents) })}>
             <Input inputMode="decimal" value={v} onChange={setV} />
           </Field>
         </div>
@@ -299,6 +306,9 @@ function AgencyCard() {
       <h2>{t('Agentur: Zugänge für alle Sub-Accounts')}</h2>
       <p className="muted small">{t('Einmal einrichten, dann verbindet jeder Sub-Account nur noch per Login. Geheimnisse werden verschlüsselt gespeichert und nie angezeigt.')}</p>
       <h3>{t('Meta-App')}</h3>
+      <p className="small">
+        {t('Neu hier? Die Anleitung zeigt jeden Klick bei Meta – App öffnen, Weiterleitungs-URI eintragen, App-ID und App-Secret kopieren (etwa 10 Minuten).')} <Link to={GUIDE_META}>{t('Schritt-für-Schritt-Anleitung')}</Link>
+      </p>
       <div className="grid2">
         <Field label={t('App-ID')} hint={t('developers.facebook.com → Deine App → Einstellungen → Allgemein')}>
           <Input value={f['meta.app_id'] ?? data.meta.app_id} onChange={(v) => set('meta.app_id', v)} />

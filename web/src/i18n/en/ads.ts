@@ -350,7 +350,6 @@ export default {
   'Dieses Login hat keinen Zugriff auf ein Werbekonto (oder der Developer-Token darf nur Testkonten lesen).': 'This login has no access to an ad account (or the developer token may only read test accounts).',
   'Tageslimit': 'Daily limit',
   'Kein Budget darf höher sein – gilt für neue Kampagnen und Budgetänderungen, auch durch den KI-Agenten. Schützt vor Tippfehlern.': 'No budget may be higher – applies to new campaigns and budget changes, including by the AI agent. Protects against typos.',
-  'Höchstes Tagesbudget (€)': 'Highest daily budget (€)',
   'Aktuell {v0}': 'Currently {v0}',
   'Agentur: Zugänge für alle Sub-Accounts': 'Agency: access for all sub-accounts',
   'Einmal einrichten, dann verbindet jeder Sub-Account nur noch per Login. Geheimnisse werden verschlüsselt gespeichert und nie angezeigt.': 'Set up once, then each sub-account only connects by logging in. Secrets are stored encrypted and never shown.',
@@ -571,4 +570,8 @@ export default {
   "Zuerst unter Agentur → Integrationen die Google-App (OAuth-Client) eintragen.": "First add the Google app (OAuth client) under Agency → Integrations.",
   "Google Ads ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, Google-App und Developer-Token zu hinterlegen.": "Google Ads isn't set up for this office yet – ask your agency or an admin to add the Google app and developer token.",
   "und": "and",
+  "verbunden": "connected",
+  "Höchstes Tagesbudget ({currency})": "Highest daily budget ({currency})",
+  "Schritt-für-Schritt-Anleitung": "Step-by-step guide",
+  "Neu hier? Die Anleitung zeigt jeden Klick bei Meta – App öffnen, Weiterleitungs-URI eintragen, App-ID und App-Secret kopieren (etwa 10 Minuten).": "New to this? The guide shows every click at Meta – open the app, add the redirect URI, copy the App ID and App Secret (about 10 minutes).",
 } satisfies Catalog;

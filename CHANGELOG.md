@@ -8,6 +8,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- **Ads → Connections:** the status shows *connected* instead of German *verbunden*, the daily limit label shows the
+  account's currency instead of €, and the Meta card and agency box link to a new step-by-step Meta setup guide. The
+  ads help page uses the English screen names throughout.
 - **Social Planner:** a channel whose platform hasn't named the profile yet (for example YouTube over its daily API
   quota) no longer disappears after connecting – it shows with a warning and appears properly once the platform answers.
 - **Ads → Connections:** *Connect with Meta* and *Connect with Google* no longer sit there silently when the agency

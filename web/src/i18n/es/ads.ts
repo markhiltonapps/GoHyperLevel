@@ -350,7 +350,6 @@ export default {
   'Dieses Login hat keinen Zugriff auf ein Werbekonto (oder der Developer-Token darf nur Testkonten lesen).': 'Este inicio de sesión no tiene acceso a ninguna cuenta publicitaria (o el token de desarrollador solo puede leer cuentas de prueba).',
   'Tageslimit': 'Límite diario',
   'Kein Budget darf höher sein – gilt für neue Kampagnen und Budgetänderungen, auch durch den KI-Agenten. Schützt vor Tippfehlern.': 'Ningún presupuesto puede superarlo: se aplica a campañas nuevas y a cambios de presupuesto, también los del agente de IA. Protege contra errores de tecleo.',
-  'Höchstes Tagesbudget (€)': 'Presupuesto diario máximo (€)',
   'Aktuell {v0}': 'Actualmente {v0}',
   'Agentur: Zugänge für alle Sub-Accounts': 'Agencia: accesos para todas las subcuentas',
   'Einmal einrichten, dann verbindet jeder Sub-Account nur noch per Login. Geheimnisse werden verschlüsselt gespeichert und nie angezeigt.': 'Se configura una vez y después cada subcuenta solo se conecta iniciando sesión. Los secretos se guardan cifrados y nunca se muestran.',
@@ -571,4 +570,8 @@ export default {
   "Zuerst unter Agentur → Integrationen die Google-App (OAuth-Client) eintragen.": "Primero añade la app de Google (cliente OAuth) en Agencia → Integraciones.",
   "Google Ads ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, Google-App und Developer-Token zu hinterlegen.": "Google Ads aún no está configurado en esta oficina: pide a tu agencia o a un administrador que añada la app de Google y el token de desarrollador.",
   "und": "y",
+  "verbunden": "conectado",
+  "Höchstes Tagesbudget ({currency})": "Presupuesto diario máximo ({currency})",
+  "Schritt-für-Schritt-Anleitung": "Guía paso a paso",
+  "Neu hier? Die Anleitung zeigt jeden Klick bei Meta – App öffnen, Weiterleitungs-URI eintragen, App-ID und App-Secret kopieren (etwa 10 Minuten).": "¿Primera vez? La guía muestra cada clic en Meta: abrir la app, añadir la URI de redirección, copiar el App ID y el App Secret (unos 10 minutos).",
 } satisfies Catalog;
