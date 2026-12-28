@@ -600,6 +600,18 @@ describe('enrolling', () => {
     expect((await t.api.post(`/api/sequences/${sid}/enroll`, { contact_ids: ['gibtsnicht'] })).data.skipped).toMatchObject([{ reason: 'Kontakt nicht gefunden' }]);
   });
 
+  it('from a saved list: every condition of the list counts, not just its tags (Region is Texas)', async () => {
+    const sid = await sequence([mail()]);
+    expect((await t.api.post('/api/custom-fields', { label: 'Region', key: 'region', type: 'text' })).status).toBe(200);
+    const tx = [await contact({ tags: ['prospect-2026'], custom: { region: 'Texas' } }), await contact({ tags: ['prospect-2026'], custom: { region: ' texas ' } })];
+    const az = await contact({ tags: ['prospect-2026'], custom: { region: 'Arizona' } });
+    const list = (await t.api.post('/api/smart-lists', { name: 'Texas', filter: { tags: ['prospect-2026'], field: 'custom.region', field_value: 'Texas' } })).data;
+    const r = await t.api.post(`/api/sequences/${sid}/enroll`, { smart_list_id: list.id });
+    expect(r.data.enrolled, JSON.stringify(r.data)).toBe(2);
+    expect(r.data.contact_ids.sort()).toEqual([...tx].sort());
+    expect(enrollment(sid, az)).toBeUndefined();
+  });
+
   it('from a workflow ("In Sequenz aufnehmen"): the sender is the contact’s owner, else the sequence’s author', async () => {
     const sid = await sequence([mail()], { name: 'Workflow-Folge' });
     const cat = await t.api.get('/api/workflow-catalog');

@@ -9,7 +9,7 @@ const KEY = 'sk_test_votel_123';
 const fake = {
   calls: [] as string[],
   leads: [
-    { id: 'L1', first_name: 'Ava', last_name: 'Stone', email: 'AVA@example.com', phone: '+12085550100', company: 'Stone Realty', tags: ['buyer', 'hot'], notes: 'Wants a 3-bed home', custom_fields: { budget_range: '400-500k' }, pipeline_id: 'P1', column_id: 'C2', created_at: '2026-11-01T10:00:00Z' },
+    { id: 'L1', first_name: 'Ava', last_name: 'Stone', email: 'AVA@example.com', phone: '+12085550100', company: 'Stone Realty', city: 'Boise', state: 'ID', postal_code: '83702', country: 'US', tags: ['buyer', 'hot'], notes: 'Wants a 3-bed home', custom_fields: { budget_range: '400-500k' }, pipeline_id: 'P1', column_id: 'C2', created_at: '2026-11-01T10:00:00Z' },
     { id: 'L2', first_name: 'Ben', last_name: 'Ray', email: 'ben@example.com', tags: [], pipeline_id: 'P1', column_id: 'C3' },
     { id: 'L3', full_name: 'Cleo Park', phone: '+12085550199' },
   ],
@@ -138,6 +138,10 @@ describe('Votel.ai import', () => {
     expect(ava.first_name).toBe('Ava');
     expect(JSON.parse(ava.tags)).toEqual(['buyer', 'hot']);
     expect(JSON.parse(ava.custom).budget_range).toBe('400-500k');
+    // Address fields come along; the state goes into a "State / Province" field that lists can filter by.
+    expect(ava).toMatchObject({ city: 'Boise', postal_code: '83702', country: 'US' });
+    expect(JSON.parse(ava.custom).state).toBe('ID');
+    expect(db.get<any>("SELECT label FROM custom_fields WHERE location_id = ? AND key = 'state'", loc)).toMatchObject({ label: 'State / Province' });
     expect(db.get<any>('SELECT body FROM notes WHERE contact_id = ?', ava.id).body).toBe('Wants a 3-bed home');
     expect(db.get<any>('SELECT first_name, last_name FROM contacts WHERE location_id = ? AND phone = ?', loc, '+12085550199')).toMatchObject({ first_name: 'Cleo', last_name: 'Park' });
     const pipe = db.get<any>("SELECT * FROM pipelines WHERE location_id = ? AND name = 'Buyers'", loc);

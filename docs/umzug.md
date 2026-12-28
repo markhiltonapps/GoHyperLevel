@@ -225,7 +225,7 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 | Votel | NeatoOS |
 | --- | --- |
 | Custom contact fields (`is_custom_field`) | Custom fields (type mapped: dropdown → select, multiselect/checkbox → checkbox, number/currency → number …) |
-| Contacts (`contact_type = contact`; login users are left out) | Contacts with tags, custom values, company; the job title goes to the custom field `job_title`; the notes text becomes a note |
+| Contacts (`contact_type = contact`; login users are left out) | Contacts with tags, custom values, company, address, city, postal code, country and website; the job title goes to the custom field `job_title`, the state/province to the custom field **State / Province** (`state`, made on first use); the notes text becomes a note. Running the import again fills these in on contacts brought over before |
 | Pipelines and their column template | Pipelines with the same stages in the same order |
 | A contact's pipeline and column | An opportunity in that stage; a column of category *won*/*lost* sets the status |
 | Tasks | Tasks with due date, done state and the linked contact |

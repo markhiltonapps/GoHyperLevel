@@ -87,6 +87,41 @@ export function cleanColumns(app: App, locationId: string, v: unknown): string[]
 }
 
 /** The saved filter: the contact list's query values (search, tags, attribution, company, score, health …) – plain values only. */
+// --- filtering by a field's value ------------------------------------------------------------------------------------------
+
+/** Contact columns a list can filter by value (custom fields go as `custom.<key>`). */
+export const FIELD_FILTER_KEYS = ['city', 'postal_code', 'country', 'address', 'company', 'website', 'source'] as const;
+export const FIELD_OPS = ['is', 'is_not', 'contains', 'empty', 'not_empty'] as const;
+export type FieldOp = (typeof FIELD_OPS)[number];
+
+/**
+ * One "field has value" condition of a contact list (docs/sales.md#smart-lists), e.g. Region is "Texas" or City contains
+ * "Boise": `field` (a key above or `custom.<key>`), `field_op` (default `is`) and `field_value`, from the request or a saved
+ * list's filter. Case and surrounding spaces don't count. Like sorting, no request text reaches the SQL: built-in keys are fixed
+ * column names, a custom field's JSON path is a bound parameter.
+ */
+export function fieldFilter(f: { query?: URLSearchParams; extra?: Record<string, unknown> } & Record<string, unknown>): { sql: string; params: string[] } | undefined {
+  const get = (k: string): string => String(f?.query?.get?.(k) ?? f?.extra?.[k] ?? f?.[k] ?? '').trim();
+  const key = get('field');
+  if (!key) return undefined;
+  const op = (FIELD_OPS as readonly string[]).includes(get('field_op')) ? (get('field_op') as FieldOp) : 'is';
+  const value = get('field_value').toLowerCase().slice(0, 300);
+  const params: string[] = [];
+  let expr: string;
+  if ((FIELD_FILTER_KEYS as readonly string[]).includes(key)) expr = `lower(trim(COALESCE(contacts.${key}, '')))`;
+  else {
+    const m = CUSTOM_RE.exec(key);
+    if (!m) return undefined;
+    expr = `lower(trim(COALESCE(CAST(json_extract(contacts.custom, ?) AS TEXT), '')))`;
+    params.push(`$."${m[1]}"`);
+  }
+  if (op === 'empty') return { sql: `${expr} = ''`, params };
+  if (op === 'not_empty') return { sql: `${expr} <> ''`, params };
+  if (!value) return undefined;
+  if (op === 'contains') return { sql: `instr(${expr}, ?) > 0`, params: [...params, value] };
+  return { sql: `${expr} ${op === 'is_not' ? '<>' : '='} ?`, params: [...params, value] };
+}
+
 export function cleanFilter(v: unknown): Record<string, unknown> {
   if (v === undefined || v === null) return {};
   if (typeof v !== 'object' || Array.isArray(v)) throw bad('Filter: ein Objekt angeben');

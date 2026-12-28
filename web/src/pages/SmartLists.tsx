@@ -64,6 +64,64 @@ export function useColumnFields(base: Record<string, string>, available: readonl
   ];
 }
 
+/** "Region is Texas": one field condition of the contact list (services/smart-lists.ts fieldFilter), saved with a list. */
+export interface FieldFilterValue {
+  field?: string;
+  field_op?: string;
+  field_value?: string;
+}
+const OPS_NEED_VALUE = new Set(['', 'is', 'is_not', 'contains']);
+export const fieldFilterQs = (v: FieldFilterValue) =>
+  v.field && (!OPS_NEED_VALUE.has(v.field_op ?? '') || v.field_value?.trim())
+    ? `&field=${encodeURIComponent(v.field)}${v.field_op ? `&field_op=${v.field_op}` : ''}${v.field_value?.trim() ? `&field_value=${encodeURIComponent(v.field_value.trim())}` : ''}`
+    : '';
+export const pickField = (f: Record<string, any>): FieldFilterValue => (f?.field ? { field: f.field, field_op: f.field_op ?? '', field_value: f.field_value ?? '' } : {});
+
+export function FieldFilter({ value, onChange }: { value: FieldFilterValue; onChange: (v: FieldFilterValue) => void }) {
+  const t = useT('smartlists');
+  const custom = useCustomFields();
+  const fields: [string, string][] = [
+    ...custom.map((f) => [`custom.${f.key}`, f.label] as [string, string]),
+    ['city', t('Ort')],
+    ['postal_code', t('PLZ')],
+    ['country', t('Land')],
+    ['address', t('Adresse')],
+    ['company', t('Firma')],
+    ['source', t('Quelle')],
+  ];
+  const op = value.field_op ?? '';
+  return (
+    <span className="row field-filter" style={{ gap: 6, flexWrap: 'wrap' }} data-tour="contacts-field-filter">
+      <span style={{ width: 170 }}>
+        <Select value={value.field ?? ''} onChange={(v) => onChange(v ? { ...value, field: v } : {})} placeholder={t('Feld: alle')} aria={t('Nach Feld filtern')} options={fields} />
+      </span>
+      {value.field && (
+        <>
+          <span style={{ width: 130 }}>
+            <Select
+              value={op || 'is'}
+              onChange={(v) => onChange({ ...value, field_op: v === 'is' ? '' : v })}
+              aria={t('Bedingung')}
+              options={[
+                ['is', t('ist')],
+                ['is_not', t('ist nicht')],
+                ['contains', t('enthält')],
+                ['empty', t('ist leer')],
+                ['not_empty', t('ist nicht leer')],
+              ]}
+            />
+          </span>
+          {OPS_NEED_VALUE.has(op) && (
+            <span style={{ width: 150 }}>
+              <Input value={value.field_value ?? ''} onChange={(v) => onChange({ ...value, field_value: v })} placeholder={t('Wert, z. B. Texas')} aria-label={t('Wert')} />
+            </span>
+          )}
+        </>
+      )}
+    </span>
+  );
+}
+
 /** A sortable column head: first click sorts (A–Z, dates newest first), the next one turns it round. */
 export function SortTh({ k, label, sort, dir, onSort }: { k: string; label: string; sort: string; dir: string; onSort: (sort: string, dir: string) => void }) {
   const t = useT('smartlists');

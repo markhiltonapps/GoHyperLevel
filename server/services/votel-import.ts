@@ -360,6 +360,7 @@ export async function importFromVotel(
   const contactOf = new Map<string, string>();
   for (const r of db.all<{ ext_id: string; local_id: string }>("SELECT ext_id, local_id FROM votel_import_map WHERE location_id = ? AND kind = 'contact'", locationId)) contactOf.set(r.ext_id, r.local_id);
 
+  let stateField = false;
   const importContact = (c: any) => {
     const custom: Record<string, any> = {};
     for (const [k, v] of Object.entries(c.custom_fields && typeof c.custom_fields === 'object' ? c.custom_fields : {})) {
@@ -367,6 +368,20 @@ export async function importFromVotel(
       custom[customKeys.get(k) ?? fieldKey(k)] = Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? JSON.stringify(v) : v;
     }
     if (c.job_title && custom.job_title === undefined) custom.job_title = s(c.job_title, 200);
+    // State/province has no column of its own: it goes into a "State / Province" field, which lists can filter by.
+    const state = s(c.state || c.mailing_state || c.billing_state, 120);
+    if (state && custom.state === undefined) {
+      custom.state = state;
+      if (!stateField) {
+        db.run(
+          "INSERT INTO custom_fields (id, location_id, key, label, type, options, position, created_at) VALUES (?, ?, 'state', 'State / Province', 'text', '[]', 0, ?) ON CONFLICT(location_id, key) DO NOTHING",
+          id(),
+          locationId,
+          now(),
+        );
+        stateField = true;
+      }
+    }
     const prior = contactOf.get(String(c.id));
     const tags = arr(c.tags)
       .map((t: any) => s(typeof t === 'object' ? t?.name : t, 80))
@@ -382,7 +397,11 @@ export async function importFromVotel(
         email: s(c.email).toLowerCase(),
         phone: s(c.phone || c.mobile_phone || c.work_phone),
         company: s(c.company),
-        website: s(c.linkedin_url),
+        address: s(c.address || c.street || c.mailing_street || c.address_line1, 300),
+        city: s(c.city || c.mailing_city, 120),
+        postal_code: s(c.postal_code || c.zip || c.zip_code || c.mailing_postal_code, 30),
+        country: s(c.country || c.mailing_country, 80),
+        website: s(c.website || c.linkedin_url),
         source: s(c.source, 100) || 'Votel',
         tags,
         custom,

@@ -170,11 +170,23 @@ export const TOOLS: Tool[] = [
   {
     name: 'ghl_search_contacts',
     title: 'Kontakte suchen',
-    description: 'Sucht Kontakte eines Projekts nach Text (Name, E-Mail, Telefon, Firma) und/oder Tag.',
-    inputSchema: obj({ ...LOC, query: { type: 'string' }, tag: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 200 } }, ['location_id']),
+    description:
+      'Sucht Kontakte eines Projekts nach Text (Name, E-Mail, Telefon, Firma) und/oder Tag, optional nach einem Feld: field = city, postal_code, country, address, company, website, source oder custom.<key> (z. B. custom.region), field_op = is (Standard), is_not, contains, empty, not_empty, field_value = der Wert (Groß-/Kleinschreibung egal).',
+    inputSchema: obj(
+      {
+        ...LOC,
+        query: { type: 'string' },
+        tag: { type: 'string' },
+        field: { type: 'string', description: 'city, postal_code, country, address, company, website, source oder custom.<key>' },
+        field_op: { type: 'string', enum: ['is', 'is_not', 'contains', 'empty', 'not_empty'] },
+        field_value: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 200 },
+      },
+      ['location_id'],
+    ),
     annotations: RO,
     run: async (call, a) => {
-      const r = await call.api('GET', `/api/contacts${q({ q: a.query, tag: a.tag, limit: a.limit ?? 25 })}`, { location: a.location_id });
+      const r = await call.api('GET', `/api/contacts${q({ q: a.query, tag: a.tag, field: a.field, field_op: a.field_op, field_value: a.field_value, limit: a.limit ?? 25 })}`, { location: a.location_id });
       return { total: r.total, contacts: (r.contacts ?? []).map((c: any) => ({ id: c.id, name: [c.first_name, c.last_name].filter(Boolean).join(' '), email: c.email, phone: c.phone, company: c.company, tags: c.tags, source: c.source })) };
     },
   },

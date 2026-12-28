@@ -3,7 +3,7 @@ import { parseRows } from '../core/db.js';
 import { bad, clampLimit, HttpError, notFound, num, str, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { contactName, findContacts } from '../services/contacts.js';
-import { cleanColumns, cleanDir, cleanFilter, cleanSort, contactOrder, DEFAULT_COLUMNS, smartListById, smartListScope, SORT_KEYS, type SmartListRow } from '../services/smart-lists.js';
+import { cleanColumns, cleanDir, cleanFilter, cleanSort, contactOrder, DEFAULT_COLUMNS, fieldFilter, smartListById, smartListScope, SORT_KEYS, type SmartListRow } from '../services/smart-lists.js';
 import type { Tool } from './mcp.js';
 
 /**
@@ -75,6 +75,8 @@ export const smartListsModule: Module = {
     const { db, router } = app;
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
     app.services.contactOrder = (locationId: string, key: string, dir: string) => contactOrder(app, locationId, key, dir);
+    // "Region is Texas": one field condition in the contact list and in saved lists (services/smart-lists.ts fieldFilter).
+    app.services.contactFilters = [...(app.services.contactFilters ?? []), (f: any) => fieldFilter(f)];
 
     /** The person asking ('' for keys and automations – they see the shared lists only). */
     const me = (ctx: Ctx) => ctx.user?.id ?? '';

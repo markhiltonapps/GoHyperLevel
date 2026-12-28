@@ -252,6 +252,29 @@ describe('smart lists – another person\'s private list is "not found" everywhe
     expect(await usage(r.bob)).toContain(shared);
   });
 
+  it('filters by one field: a custom field or a column, is / is not / contains / empty, saved with the list', async () => {
+    const names = async (qs: string) => firstNames(await r.admin('GET', `/api/contacts?tag=sortierung&${qs}`)).sort();
+    expect(await names('field=custom.branche&field_value=AGENTUR')).toEqual(['Gross']);
+    expect(await names('field=custom.branche&field_op=contains&field_value=and')).toEqual(['Klein']);
+    expect(await names('field=custom.branche&field_op=is_not&field_value=bau')).toEqual(['Gross', 'Klein', 'Ohne']);
+    expect(await names('field=custom.branche&field_op=empty')).toEqual(['Ohne']);
+    expect(await names('field=custom.umsatz&field_value=20')).toEqual(['Mittel']);
+    // A column: the city.
+    const klein = (await r.admin('GET', '/api/contacts?q=klein@sort')).data.contacts[0].id;
+    await r.admin('PATCH', `/api/contacts/${klein}`, { city: 'Boise' });
+    expect(await names('field=city&field_value=boise')).toEqual(['Klein']);
+    expect(await names('field=city&field_op=not_empty')).toEqual(['Klein']);
+    // Nothing a request sends reaches the SQL: unknown keys and odd custom keys are ignored, not errors.
+    expect(await names('field=first_name;DROP&field_value=x')).toHaveLength(4);
+    expect(await names('field=custom.a"b&field_value=x')).toHaveLength(4);
+    expect(await names('field=custom.branche')).toHaveLength(4);
+    // Saved with a list, the list shows the same.
+    const l = (await r.admin('POST', '/api/smart-lists', { name: 'Agenturen', filter: { tags: ['sortierung'], field: 'custom.branche', field_value: 'agentur' } })).data;
+    expect(firstNames(await r.admin('GET', `/api/smart-lists/${l.id}/contacts`))).toEqual(['Gross']);
+    const c = (await r.admin('POST', '/api/campaigns', { name: 'Agenturen', channel: 'email', subject: 'x', body: 'y', filter: { smart_list_id: l.id } })).data;
+    expect((await r.admin('GET', `/api/campaigns/${c.id}`)).data.audience).toBe(1);
+  });
+
   it('a deleted list in a campaign selects nobody, never everybody', async () => {
     const l = (await r.admin('POST', '/api/smart-lists', { name: 'Gleich weg', filter: { tags: ['sortierung'] } })).data.id as string;
     const c = (await r.admin('POST', '/api/campaigns', { name: 'Weg', channel: 'email', subject: 'x', body: 'y', filter: { smart_list_id: l } })).data;

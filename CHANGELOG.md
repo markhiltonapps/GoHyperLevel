@@ -7,6 +7,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 ## [Unreleased]
 
 ### Added
+
+- **Contact lists by state, region or city:** the contact list and saved smart lists filter by one field – any custom field
+  (e.g. *Region is Texas*) or city, postal code, country, address, company, source – with *is*, *is not*, *contains*,
+  *is empty*, *is not empty*. Campaigns, the dialer, sequences, surveys and ad audiences honour it. The Votel import now brings
+  address, city, postal code, country and website along, and the state into a *State / Province* field.
 - **Quotes look like your brand, with a preview and a PDF:** the customer quote page now has a header with your logo and
   contact details, a colour stripe, boxes for total / due on acceptance / valid until, the positions as cards with a checklist,
   a total bar and a deposit box – in the logo and colours of your brand kit. In the quote editor, **Preview** shows the page
@@ -37,6 +42,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 - **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
 
 ### Fixed
+
+- **Sequences enrolled from a smart list** now use all of the list's conditions (lead score, source, field …), not only its
+  tags and search.
 - **Quote emails in English on English installs:** the quote email, the deposit/invoice email and the thank-you email
   after signing no longer go out in German when subject and message are left empty. Invoice emails in general use the
   sub-account's content language for their default text. Dates on the signed quote follow the sub-account's time zone.

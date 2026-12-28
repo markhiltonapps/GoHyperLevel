@@ -105,6 +105,10 @@ import {
   ColumnsButton,
   ExtraCells,
   ExtraHeads,
+  FieldFilter,
+  fieldFilterQs,
+  pickField,
+  type FieldFilterValue,
   SmartListBar,
   SortTh,
   useColumnFields,
@@ -445,6 +449,7 @@ export function Contacts() {
   const [attr, setAttr] = useState<AttrFilter>({});
   const [company, setCompany] = useState<CompanyFilterValue>({});
   const [score, setScore] = useState<ScoreFilterValue>({});
+  const [fieldF, setFieldF] = useState<FieldFilterValue>({});
   const [sort, setSort] = useState("");
   const [dir, setDir] = useState("");
   // Smart Lists 2.0 (pages/SmartLists.tsx): the open list and its columns (null = the page's own column choice).
@@ -467,7 +472,7 @@ export function Contacts() {
     const timer = setTimeout(() => setDebounced(q), 250);
     return () => clearTimeout(timer);
   }, [q]);
-  const qs = `q=${encodeURIComponent(debounced)}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}${attrQs(attr)}${companyQs(company)}${scoreQs(score)}${health ? `&health=${health}` : ""}${followUpQs(followUp, !!debounced)}${sort ? `&sort=${encodeURIComponent(sort)}${dir ? `&dir=${dir}` : ""}` : ""}`;
+  const qs = `q=${encodeURIComponent(debounced)}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}${attrQs(attr)}${companyQs(company)}${scoreQs(score)}${fieldFilterQs(fieldF)}${health ? `&health=${health}` : ""}${followUpQs(followUp, !!debounced)}${sort ? `&sort=${encodeURIComponent(sort)}${dir ? `&dir=${dir}` : ""}` : ""}`;
   const { data, loading, reload } = useLoad(
     () => api.get(`/api/contacts?${qs}&limit=50&offset=${page * 50}`),
     [qs, page],
@@ -519,6 +524,7 @@ export function Contacts() {
     ...attr,
     ...company,
     ...score,
+    ...(fieldF.field ? fieldF : {}),
     ...(health ? { health } : {}),
   };
   const view: ContactView = { filter, columns: visible, sort, sort_dir: dir };
@@ -530,6 +536,7 @@ export function Contacts() {
     setAttr(pickAttr(f));
     setCompany(pickCompany(f));
     setScore(pickScore(f));
+    setFieldF(pickField(f));
     setHealth(f.health ?? "");
     setSort(l?.sort ?? "");
     setDir(l?.sort_dir ?? "");
@@ -541,6 +548,7 @@ export function Contacts() {
     attrQs(attr),
     companyQs(company),
     scoreQs(score),
+    fieldFilterQs(fieldF),
     health,
     followUp === "hide" ? "" : followUp,
   ].filter(Boolean).length;
@@ -624,6 +632,10 @@ export function Contacts() {
               <CompanyFilter
                 value={company}
                 onChange={(v) => (setCompany(v), setPage(0))}
+              />
+              <FieldFilter
+                value={fieldF}
+                onChange={(v) => (setFieldF(v), setPage(0))}
               />
               <LeadScoreFilter
                 value={score}

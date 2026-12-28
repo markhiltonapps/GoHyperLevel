@@ -250,6 +250,7 @@ export const sequencesModule: Module = {
         let tags: string[] = b.tag ? [String(b.tag)] : [];
         let exclude: string[] = [];
         let q = '';
+        let extra: Record<string, unknown> | undefined;
         if (b.smart_list_id) {
           const list = smartListById(app, ctx.locationId, b.smart_list_id, ctx);
           if (!list) throw notFound('Die Liste gibt es nicht');
@@ -257,8 +258,10 @@ export const sequencesModule: Module = {
           tags = [...tags, ...(Array.isArray(f.tags) ? f.tags : [])];
           exclude = Array.isArray(f.excludeTags) ? f.excludeTags : [];
           q = String(f.q ?? '');
+          // The list's other conditions too (a field like Region, lead score, source …), as everywhere a list is used.
+          extra = f;
         }
-        for (const c of findContacts(app, ctx.locationId, { tags, excludeTags: exclude, q, limit: 1000, noTotal: true, who: ctx }).contacts) ids.add(c.id);
+        for (const c of findContacts(app, ctx.locationId, { tags, excludeTags: exclude, q, extra, limit: 1000, noTotal: true, who: ctx }).contacts) ids.add(c.id);
       }
       if (!ids.size) throw bad('Keine Kontakte angegeben (contact_ids, tag oder smart_list_id)');
       const r = enroll(app, s, [...ids], { userId: senderOf(ctx), source: ctx.viaApiKey ? 'API' : String(b.source ?? 'manuell').slice(0, 40), dealId: typeof b.deal_id === 'string' ? b.deal_id : null });
