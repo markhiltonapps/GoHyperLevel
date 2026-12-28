@@ -565,4 +565,10 @@ export default {
   "Formular abgeschickt": "Form submitted",
   "Termin gebucht": "Appointment booked",
   "Rechnung bezahlt": "Invoice paid",
+  "Zuerst unten unter „Agentur“ die App-ID und das App-Secret der Meta-App eintragen und speichern.": "First enter the Meta app's App ID and App Secret below under “Agency” and save.",
+  "Meta ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, die Meta-App zu hinterlegen.": "Meta isn't set up for this office yet – ask your agency or an admin to add the Meta app.",
+  "Zuerst unten unter „Agentur“ den Developer-Token von Google Ads eintragen und speichern.": "First enter the Google Ads developer token below under “Agency” and save.",
+  "Zuerst unter Agentur → Integrationen die Google-App (OAuth-Client) eintragen.": "First add the Google app (OAuth client) under Agency → Integrations.",
+  "Google Ads ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, Google-App und Developer-Token zu hinterlegen.": "Google Ads isn't set up for this office yet – ask your agency or an admin to add the Google app and developer token.",
+  "und": "and",
 } satisfies Catalog;

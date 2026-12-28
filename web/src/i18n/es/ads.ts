@@ -565,4 +565,10 @@ export default {
   "Formular abgeschickt": "Formulario enviado",
   "Termin gebucht": "Cita reservada",
   "Rechnung bezahlt": "Factura pagada",
+  "Zuerst unten unter „Agentur“ die App-ID und das App-Secret der Meta-App eintragen und speichern.": "Primero introduce abajo, en “Agencia”, el App ID y el App Secret de la app de Meta y guarda.",
+  "Meta ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, die Meta-App zu hinterlegen.": "Meta aún no está configurado en esta oficina: pide a tu agencia o a un administrador que añada la app de Meta.",
+  "Zuerst unten unter „Agentur“ den Developer-Token von Google Ads eintragen und speichern.": "Primero introduce abajo, en “Agencia”, el token de desarrollador de Google Ads y guarda.",
+  "Zuerst unter Agentur → Integrationen die Google-App (OAuth-Client) eintragen.": "Primero añade la app de Google (cliente OAuth) en Agencia → Integraciones.",
+  "Google Ads ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, Google-App und Developer-Token zu hinterlegen.": "Google Ads aún no está configurado en esta oficina: pide a tu agencia o a un administrador que añada la app de Google y el token de desarrollador.",
+  "und": "y",
 } satisfies Catalog;

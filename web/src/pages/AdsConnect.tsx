@@ -5,6 +5,15 @@ import { useSession } from '../session';
 import { fromCents, toCents } from './AdsKit';
 import { intlLocale, useT } from '../i18n';
 
+/** Connect clicked before the agency set up its apps: jump to the agency box (admins) or say who has to do it. */
+function notReady(msg: string, other: string) {
+  const box = document.querySelector('[data-tour="ads-agency"]');
+  if (box) {
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toastError(msg);
+  } else toastError(other);
+}
+
 /** Verbindungen: Meta and Google Ads per login, choice of the ad account, the daily budget limit, and the agency's apps. */
 
 export function AdsConnections() {
@@ -55,6 +64,7 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [choose, setChoose] = useState(c.needs_selection || (c.connected && !c.page));
   const start = async () => {
+    if (!c.agency.ready) return notReady(t('Zuerst unten unter „Agentur“ die App-ID und das App-Secret der Meta-App eintragen und speichern.'), t('Meta ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, die Meta-App zu hinterlegen.'));
     setBusy(true);
     const r = await act(() => api.post('/api/ads/connect/meta/start', { lead_ads: leadAds }));
     if (r?.url) location.href = r.url;
@@ -96,7 +106,7 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
       )}
       <Check checked={leadAds} onChange={setLeadAds} label={t('Auch Lead-Formulare (Lead Ads): Sofortformulare anlegen und Leads als Kontakte holen')} />
       <div className="actions" style={{ marginTop: 10 }}>
-        <button className="btn" disabled={busy || !c.agency.ready} onClick={start}>
+        <button className="btn" disabled={busy} aria-disabled={!c.agency.ready} style={c.agency.ready ? undefined : { opacity: 0.6 }} onClick={start}>
           {c.has_token ? t('Neu verbinden') : t('Mit Meta verbinden')}
         </button>
         {c.has_token && !choose && (
@@ -159,6 +169,11 @@ function GoogleCard({ c, reload }: { c: any; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [choose, setChoose] = useState(c.needs_selection);
   const start = async () => {
+    if (!c.agency.ready)
+      return notReady(
+        !c.agency.developer_token ? t('Zuerst unten unter „Agentur“ den Developer-Token von Google Ads eintragen und speichern.') : t('Zuerst unter Agentur → Integrationen die Google-App (OAuth-Client) eintragen.'),
+        t('Google Ads ist für dieses Büro noch nicht eingerichtet – bitte deine Agentur oder einen Admin, Google-App und Developer-Token zu hinterlegen.'),
+      );
     setBusy(true);
     const r = await act(() => api.post('/api/ads/connect/google/start', {}));
     if (r?.url) location.href = r.url;
@@ -193,14 +208,14 @@ function GoogleCard({ c, reload }: { c: any; reload: () => void }) {
             <strong>
               {' '}
               {t('Dafür fehlt noch:')} {!c.agency.oauth_app && t('die Google-App (Agentur → Integrationen)')}
-              {!c.agency.oauth_app && !c.agency.developer_token && ' und '}
+              {!c.agency.oauth_app && !c.agency.developer_token && ` ${t('und')} `}
               {!c.agency.developer_token && t('der Developer-Token (unten, „Agentur“)')}.
             </strong>
           )}
         </p>
       )}
       <div className="actions" style={{ marginTop: 10 }}>
-        <button className="btn" disabled={busy || !c.agency.ready} onClick={start}>
+        <button className="btn" disabled={busy} aria-disabled={!c.agency.ready} style={c.agency.ready ? undefined : { opacity: 0.6 }} onClick={start}>
           {c.has_token ? t('Neu verbinden') : t('Mit Google verbinden')}
         </button>
         {c.has_token && !choose && (

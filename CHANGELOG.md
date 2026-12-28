@@ -6,6 +6,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ads → Connections:** *Connect with Meta* and *Connect with Google* no longer sit there silently when the agency
+  setup is missing – they say what's missing and jump to the agency box.
+
 ### Added
 
 - **Remove a channel in the Social Planner.** Each connected channel has an × to disconnect it (scheduled posts and

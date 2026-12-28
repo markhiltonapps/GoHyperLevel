@@ -222,6 +222,7 @@ Meta Graph API `v25.0` and Google Ads API `v25` are pinned in `server/services/a
 
 | Message | Cause and fix |
 | --- | --- |
+| **Connect with Meta** / **Connect with Google** does nothing, or says the setup is missing | The agency hasn't stored its apps yet. Admins: the button now jumps to the box **Agency: access for all sub-accounts** at the bottom of *Ads → Connections* – enter the Meta App ID and App Secret ([Agency: the Meta app](#agency-the-meta-app-once-per-installation)), the Google Ads developer token, and the Google app under *Agency → Integrations* ([Connect Google Ads](#connect-google-ads)), then save. Everyone else sees who has to do it. Search words: connect Meta button not working, connect Google button does nothing, Facebook ads won't connect. |
 | *Bitte bestätigen: …* (`409`) | A person must send the confirmation – use the dialog in the app. Keys, MCP and the Agent can only create an approval. |
 | *Die Kampagne wurde seit der Prüfung geändert* (`409`) on publish | The draft or account changed after the review – open the review again. |
 | Meta `(#200)` / `(#10)` permission errors | The login lacks `ads_management`, or the app is in development mode and the user has no role in the app, or Advanced Access is missing. |
