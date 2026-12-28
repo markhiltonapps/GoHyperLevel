@@ -30,7 +30,7 @@ export function ContactSequences({ contactId }: { contactId: string }) {
         {t('Sequenzen')}
       </div>
       {rows.slice(0, 5).map((e) => (
-        <div className="deal-row" key={e.id}>
+        <div className="deal-row static" key={e.id}>
           <div className="grow">
             <b>{e.sequence_name}</b>
             <div className="muted small">

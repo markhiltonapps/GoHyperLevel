@@ -41,8 +41,6 @@ You can make and take calls right on your computer with a headset (or the comput
 
 **On your phone's browser** the round phone button sits at the bottom right, above the bottom bar: tap it to open the keypad, tap the number keys (or type), then **Call**. The **Available for incoming calls** box at the bottom of the keypad switches ringing in this browser on or off. *Keys didn't react to taps?* That was a bug, fixed in December 2026 – reload the page once.
 
-**Move the phone panel out of the way:** drag it by its title bar (the line that says *Phone*) to anywhere on the screen – with the mouse, or with your finger on a phone. It stays where you put it, also after a reload. Double-click the title bar to put it back in its corner above the phone button. Handy when the panel covers something, such as an opportunity's details or a browser extension's buttons.
-
 **Click a phone number** anywhere in NeatoOS (on a contact, in a conversation) and it calls from the computer too – no "send to your phone" pop-up from the browser. *The call ended right away?* The number could not be dialed: check it, ideally with the country code (+1…).
 
 **Check it or switch it on by hand:** **Settings → Telephony** (on a phone: bottom bar → **More** → **Settings** → **Telephony**) → **Calls from your computer**. A green line says *All set* and which number people see. If it still says *off*, click **Set up calling from this computer** – one click, it does the rest. Untick **Switch on the browser phone** and **Save** to turn it off; it then stays off until you switch it on again. The fields under *Set up by hand (advanced)* are only for experts who want to use their own Twilio keys.
@@ -54,6 +52,14 @@ You can make and take calls right on your computer with a headset (or the comput
 3. **A public `https://` address** (`PGHL_BASE_URL`): Twilio calls `/hooks/twilio/…`, every webhook is signed and checked.
 4. **For call intelligence:** a speech-to-text connection (*Einstellungen → KI-Verbindungen*, capability *Sprache zu Text*) and – for summary, action items and scores – the [AI assistant](ai-assistant.md).
 5. **For dynamic number insertion:** the pool's script on your website (funnels and landing pages of the sub-account get it automatically).
+
+### Move the phone panel and the round phone button
+
+The phone panel or the round phone button covers something (a *Save* button, a deal's details, a browser extension's buttons)? Drag them somewhere else.
+
+**Move the phone panel out of the way:** drag it by its title bar (the line that says *Phone*) to anywhere on the screen – with the mouse, or with your finger on a phone. It stays where you put it, also after a reload. Double-click the title bar to put it back in its corner above the phone button.
+
+**Move (drag) the round phone button too:** press and drag the phone button anywhere (for example when it covers a *Save* button). A plain click still opens the phone, and the keypad then opens next to the button. It stays where you put it; double-click it to send it back to the bottom-right corner. Handy when the panel covers something, such as an opportunity's details or a browser extension's buttons.
 
 ## Telephone menu (IVR)
 

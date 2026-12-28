@@ -717,6 +717,7 @@ export default {
   'Nummer eingeben': 'Enter number',
   'Telefonnummer': 'Phone number',
   'Zum Verschieben ziehen – Doppelklick setzt es zurück': 'Drag to move – double-click to put it back',
+  'Telefon – zum Verschieben ziehen': 'Phone – drag to move',
   'Für eingehende Anrufe erreichbar': 'Available for incoming calls',
   'Angezeigte Nummer: {number}': 'Number shown: {number}',
   'An eine Kollegin, einen Kollegen oder eine Nummer übergeben': 'Transfer to a colleague or a number',

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, currentLocation, d, name } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, toast, toastError, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, pressable, toast, toastError, useLoad } from '../ui';
 import { Choice, LinesEditor, Section, StatusBadge, eur, fromCents, fromDraft, sumNet, toCents, toDraft, type LineDraft } from './SalesKit';
 import { Later, lazyPages } from '../lazy';
 import { SortableGrid } from '../sortable/Sortable';
@@ -391,13 +391,13 @@ export function DealPicker({ onClose, onPicked }: { onClose: () => void; onPicke
         <Empty>{tx('Keine offenen Deals gefunden. Lege zuerst unter Opportunities einen Deal an.')}</Empty>
       ) : (
         list.map((o) => (
-          <div className="deal-row" key={o.id}>
+          <div className="deal-row" key={o.id} {...pressable(() => pick(o.id))}>
             <div className="grow">
               <b>{o.name}</b>
               <div className="muted small">{name(o)}</div>
             </div>
             <span>{eur((o.value || 0) * 100, o.currency)}</span>
-            <button className="btn small" onClick={() => pick(o.id)}>
+            <button className="btn small" tabIndex={-1} onClick={(e) => (e.stopPropagation(), pick(o.id))}>
               {tx('Angebot erstellen')}
             </button>
           </div>

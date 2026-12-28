@@ -717,6 +717,7 @@ export default {
   'Nummer eingeben': 'Introducir número',
   'Telefonnummer': 'Número de teléfono',
   'Zum Verschieben ziehen – Doppelklick setzt es zurück': 'Arrastra para moverlo; doble clic para devolverlo a su sitio',
+  'Telefon – zum Verschieben ziehen': 'Teléfono: arrastra para moverlo',
   'Für eingehende Anrufe erreichbar': 'Disponible para llamadas entrantes',
   'Angezeigte Nummer: {number}': 'Número mostrado: {number}',
   'An eine Kollegin, einen Kollegen oder eine Nummer übergeben': 'Transferir a un compañero o a un número',

@@ -1,7 +1,7 @@
 import { currentCurrency } from '../currency';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { api, dt } from '../api';
-import { Check, Field, Input, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
+import { Check, Field, Input, Spinner, Textarea, act, confirmDialog, pressable, useLoad } from '../ui';
 import { LinesEditor, StatusBadge, eur, fromDraft, sumNet, toDraft, type LineDraft } from './SalesKit';
 import { intlLocale, useT } from '../i18n';
 
@@ -67,14 +67,15 @@ function Quotes({ deal }: { deal: any }) {
     <div className="deal-sales" data-tour="deal-quotes">
       <h4>{tx('Angebote')}</h4>
       {(list.data ?? []).map((x) => (
-        <div className="deal-row" key={x.id}>
+        // the whole row opens the quote (title, status and amount too), not only the Open button
+        <div className="deal-row" key={x.id} title={x.title} {...pressable(() => setOpen(x.id))}>
           <div className="grow">
             <b>{x.number || tx('Entwurf')}</b> {x.title}
             {x.revision > 1 && <span className="muted small"> {tx('· Version')} {x.revision}</span>}
           </div>
           <StatusBadge status={x.status} label={x.expired && x.status !== 'expired' ? tx('Abgelaufen') : x.status_label} />
           <span>{eur(x.total_cents, x.currency)}</span>
-          <button className="btn small secondary" onClick={() => setOpen(x.id)}>
+          <button className="btn small secondary" tabIndex={-1} onClick={(e) => (e.stopPropagation(), setOpen(x.id))}>
             {tx('Öffnen')}
           </button>
         </div>
@@ -107,7 +108,7 @@ function Notes({ deal }: { deal: any }) {
     <div className="deal-sales" data-tour="deal-notes">
       <h4>{tx('Gesprächsnotizen')}</h4>
       {(list.data ?? []).map((n) => (
-        <div className="deal-row" key={n.id} style={{ alignItems: 'flex-start' }}>
+        <div className="deal-row static" key={n.id} style={{ alignItems: 'flex-start' }}>
           <div className="grow">
             <b>{n.title}</b> <span className="muted small">{dt(n.occurred_at)}{n.source ? ` · ${n.source}` : ''}</span>
             <div style={{ whiteSpace: 'pre-wrap' }}>{n.summary}</div>

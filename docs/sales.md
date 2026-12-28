@@ -55,6 +55,8 @@ A deal can have **positions** (product from *Produkte* or free text, quantity, u
 
 ### The quote
 
+**Open a deal's quote:** in the deal (Opportunities → click the deal) scroll to **Quotes** and click anywhere on the quote's line – its name, status or amount – or on **Open**. On a phone: bottom bar → **More** → **Opportunities** → tap the deal → tap the quote's line.
+
 *Vertrieb → Angebote* (or *+ Angebot erstellen* in a deal) builds a quote from the deal's positions:
 
 - **Positions** shared by all variants, **optional positions** the customer ticks on or off (price updates live), and up to six **variants** ("Basis", "Premium" …) of which one is recommended.

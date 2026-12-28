@@ -448,12 +448,23 @@ export function BrowserPhone() {
     document.body.classList.toggle('phone-open', on && (p.open || !!p.incoming));
     return () => document.body.classList.remove('has-phone', 'phone-open');
   }, [p.status, p.open, p.incoming]);
+  // the round button can be dragged anywhere too (it may cover a Save button); a plain click still opens the phone
+  const fab = useDragPos('fab', 54);
   if (p.status === 'off' || p.status === 'loading') return null;
   return (
     <>
       {p.incoming && <IncomingPopup inc={p.incoming} />}
-      {p.open && <PhonePanel />}
-      <button data-tour="phone-fab" className={`phone-fab${p.call ? ' live' : ''}${p.held.length ? ' held' : ''}`} onClick={() => setState({ open: !state.open })} aria-label={tx('Telefon')} title={p.status === 'error' ? tx('Telefon: {error}', { error: p.error }) : tx('Telefon')}>
+      {p.open && <PhonePanel key={fab.pos ? `${fab.pos.x},${fab.pos.y}` : 'corner'} />}
+      <button
+        ref={fab.ref as React.RefObject<HTMLButtonElement>}
+        data-tour="phone-fab"
+        className={`phone-fab${p.call ? ' live' : ''}${p.held.length ? ' held' : ''}`}
+        style={fab.pos ? { left: fab.pos.x, top: fab.pos.y, right: 'auto', bottom: 'auto' } : undefined}
+        {...fab.handle}
+        onClick={() => !fab.dragged() && setState({ open: !state.open })}
+        aria-label={tx('Telefon')}
+        title={p.status === 'error' ? tx('Telefon: {error}', { error: p.error }) : tx('Telefon – zum Verschieben ziehen')}
+      >
         <Icon name="phone" size={22} />
         {p.call?.startedAt ? <CallClock since={p.call.startedAt} /> : null}
         <span className={`dot ${p.status === 'error' ? 'err' : p.registered ? 'on' : 'off'}`} />
@@ -496,56 +507,86 @@ function IncomingPopup({ inc }: { inc: Incoming }) {
   );
 }
 
-/** Where the phone panel was dragged to (top-left corner in px), kept per browser; empty = the corner above the phone button. */
-type PanelPos = { x: number; y: number } | null;
-function savedPos(): PanelPos {
+/** A position dragged to on screen (top-left corner in CSS px), kept per browser; null = the default corner. */
+type DragPos = { x: number; y: number } | null;
+function savedPos(key: string): DragPos {
   try {
-    const p = JSON.parse(store.get('pos') || 'null');
+    const p = JSON.parse(store.get(key) || 'null');
     return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null;
   } catch {
     return null;
   }
 }
-/** Keeps at least the title bar on screen, also after the window got smaller. */
+/** Keeps the element on screen (at least its top strip of `keepH` px), also after the window got smaller. */
 function clampPos(p: { x: number; y: number }, w: number, h: number) {
-  return { x: Math.min(Math.max(p.x, 0), Math.max(0, window.innerWidth - Math.min(w, window.innerWidth))), y: Math.min(Math.max(p.y, 0), Math.max(0, window.innerHeight - Math.min(h, 48))) };
+  return { x: Math.min(Math.max(p.x, 0), Math.max(0, window.innerWidth - Math.min(w, window.innerWidth))), y: Math.min(Math.max(p.y, 0), Math.max(0, window.innerHeight - h)) };
 }
 
-/** Drag the panel by its title bar (mouse or finger); double-click the title bar to put it back in its corner. */
-function useDraggablePanel() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<PanelPos>(savedPos);
-  const drag = useRef<{ dx: number; dy: number; w: number; h: number } | null>(null);
+/**
+ * Drag an element by a handle (mouse or finger). The place is kept per browser under `key`; a double-click on the handle puts
+ * it back. A press that moves less than a few px stays a click (`dragged()` tells the click handler which it was).
+ */
+function useDragPos(key: string, keepH?: number) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [pos, setPos] = useState<DragPos>(() => savedPos(key));
+  const drag = useRef<{ dx: number; dy: number; w: number; h: number; sx: number; sy: number; moved: boolean } | null>(null);
+  const wasDrag = useRef(false);
   useEffect(() => {
-    const onResize = () => setPos((p) => (p && ref.current ? clampPos(p, ref.current.offsetWidth, ref.current.offsetHeight) : p));
+    const onResize = () => setPos((p) => (p && ref.current ? clampPos(p, ref.current.offsetWidth, keepH ?? ref.current.offsetHeight) : p));
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [keepH]);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || (e.target as Element).closest('button, a, input, select, textarea') || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    e.preventDefault();
+    wasDrag.current = false;
+    if (e.button !== 0 || !ref.current || (e.target as Element).closest('input, select, textarea, a')) return;
+    if (e.currentTarget !== e.target && (e.target as Element).closest('button') && !(e.currentTarget as Element).matches('button')) return;
+    // offsetLeft/Top/Width are page px like clientX/Y – getBoundingClientRect is not, while the page is zoomed (wide screens)
+    const el = ref.current;
+    drag.current = { dx: e.clientX - el.offsetLeft, dy: e.clientY - el.offsetTop, w: el.offsetWidth, h: keepH ?? el.offsetHeight, sx: e.clientX, sy: e.clientY, moved: false };
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (d) setPos(clampPos({ x: e.clientX - d.dx, y: e.clientY - d.dy }, d.w, d.h));
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
+    d.moved = true;
+    setPos(clampPos({ x: e.clientX - d.dx, y: e.clientY - d.dy }, d.w, d.h));
   };
   const onPointerUp = () => {
-    if (!drag.current) return;
+    const d = drag.current;
     drag.current = null;
+    if (!d?.moved) return;
+    wasDrag.current = true;
     setPos((p) => {
-      if (p) store.set('pos', JSON.stringify({ x: Math.round(p.x), y: Math.round(p.y) }));
+      if (p) store.set(key, JSON.stringify({ x: Math.round(p.x), y: Math.round(p.y) }));
       return p;
     });
   };
   const reset = () => {
     setPos(null);
-    store.set('pos', '');
+    store.set(key, '');
   };
-  const style: React.CSSProperties | undefined = pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(pos.y) + 12}px)` } : undefined;
-  return { ref, style, moved: !!pos, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick: reset } };
+  /** In a click handler: true right after a drag (then the click is ignored). */
+  const dragged = () => {
+    const w = wasDrag.current;
+    wasDrag.current = false;
+    return w;
+  };
+  return { ref, pos, dragged, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick: reset } };
+}
+
+/** Where the panel opens when it was never dragged: next to the (maybe dragged) round phone button. */
+const fabPos = () => savedPos('fab');
+function panelStyle(pos: DragPos): React.CSSProperties | undefined {
+  if (pos) return { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(pos.y) + 12}px)` };
+  const f = fabPos();
+  if (!f) return undefined;
+  const W = window.innerWidth, H = window.innerHeight;
+  const right = Math.max(12, Math.min(W - f.x - 54, W - 312));
+  // button in the lower half: the panel opens above it, otherwise below
+  return f.y > H / 2
+    ? { right, bottom: H - f.y + 12, left: 'auto', top: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(H - f.y + 24)}px)` }
+    : { right, top: f.y + 66, left: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(f.y + 78)}px)` };
 }
 
 function PhonePanel() {
@@ -562,10 +603,10 @@ function PhonePanel() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [devices, transfer]);
-  const dragger = useDraggablePanel();
+  const dragger = useDragPos('pos', 48);
   const status = p.status === 'error' ? p.error : !p.incomingAllowed ? tx('Nur ausgehend') : p.registered ? tx('Erreichbar') : p.available ? tx('Verbindet…') : tx('Nicht erreichbar');
   return (
-    <div ref={dragger.ref} className={`phone-panel${dragger.moved ? ' moved' : ''}`} style={dragger.style} role="dialog" aria-label={tx('Telefon')}>
+    <div ref={dragger.ref as React.RefObject<HTMLDivElement>} className="phone-panel" style={panelStyle(dragger.pos)} role="dialog" aria-label={tx('Telefon')}>
       <div className="phone-head" title={tx('Zum Verschieben ziehen – Doppelklick setzt es zurück')} {...dragger.handle}>
         <strong>{tx('Telefon')}</strong>
         <span className={`phone-state ${p.registered ? 'on' : ''}`}>{status}</span>

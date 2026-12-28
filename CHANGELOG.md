@@ -8,6 +8,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Drag the round phone button.** The round phone button can be dragged anywhere too (it no longer has to cover a Save
+  button); a click still opens the phone, right next to it. Double-click it to send it back to its corner.
+- **Quotes on a deal: the whole line opens the quote.** In a deal's Quotes list, clicking the name, status or amount opens the
+  quote, not only the Open button. Lines that do nothing when clicked (call notes, sequences) no longer light up on hover.
 - **No "this call is being recorded" announcement unless you want one.** Calls on English sub-accounts are still recorded and
   summarized, but callers no longer hear the announcement by default. Switch it on under Settings → Telephony → Recording.
   An announcement you switched on or off yourself stays that way; German sub-accounts keep it on by default.
