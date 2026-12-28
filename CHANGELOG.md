@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Dashboard: AI agent card stays short.** It lists only agents that had chats in the period (at most 8) plus one line
+  counting the rest – sub-accounts with hundreds of website agents no longer get a very long card.
 - **Contacts: board view.** *Contacts → Board* shows contacts in columns by a dropdown field (e.g. lead stage), by
   the person responsible or by tags you pick; drag a card (or use its menu on a phone) to move the contact, which saves the
   new value. Search, filters and smart lists apply. Uses the normal contact API (`PATCH /api/contacts/:id`).

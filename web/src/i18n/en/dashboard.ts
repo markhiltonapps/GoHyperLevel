@@ -53,6 +53,9 @@ export default {
   '{n} Gespräche': '{n} conversations',
   '{leads} Leads · {booked} gebucht · {handoffs} übergeben': '{leads} leads · {booked} booked · {handoffs} handed over',
   'Noch keine Gespräche mit KI im Zeitraum.': 'No AI conversations in this period yet.',
+  '{n} weitere Agenten': '{n} more agents',
+  '{n} weitere Agenten ohne Gespräche im Zeitraum': '{n} more agents with no chats in this period',
+  'Alle KI-Agenten': 'All AI agents',
   'KI-Agent einrichten': 'Set up an AI agent',
   // accessibility: names of controls without a visible label
   Zeitraum: 'Period',

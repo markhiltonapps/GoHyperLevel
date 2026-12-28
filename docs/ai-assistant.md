@@ -116,7 +116,7 @@ What the card shows:
 
 1. **Totals** for the period: *Conversations*, *Leads*, *Booked* and *Handed over*.
 2. **AI conversations per day** as a bar chart – hover over a bar for the day and the number.
-3. **One row per agent** – the main assistant, every chat agent you created under **AI agents**, and the **Phone AI agent** once it has taken a call – with a bar for its conversations and “n leads · n booked · n handed over”. Agents with the most conversations come first; a new agent shows with 0 until its first chat.
+3. **One row per agent** – the main assistant, every chat agent you created under **AI agents**, and the **Phone AI agent** once it has taken a call – with a bar for its conversations and “n leads · n booked · n handed over”. Only agents that had conversations in the period are listed, busiest first, at most 8; a line below counts the other agents (for example “520 more agents with no chats in this period”) and links to **All AI agents**. The API and the assistant still give every agent, including those with 0.
 
 How it counts:
 

@@ -106,7 +106,7 @@ Qué muestra la tarjeta:
 
 1. **Totales** del período: *Conversaciones*, *Leads*, *Reservadas* y *Transferidas*.
 2. **Conversaciones de IA por día** como gráfico de barras: pasa el ratón por una barra para ver el día y el número.
-3. **Una fila por agente** – el asistente principal, cada agente de chat que creaste en **Agentes de IA** y el **agente telefónico de IA** en cuanto atiende una llamada – con una barra de sus conversaciones y “n leads · n reservadas · n transferidas”. Primero los que tienen más conversaciones; un agente nuevo aparece con 0 hasta su primer chat.
+3. **Una fila por agente** – el asistente principal, cada agente de chat que creaste en **Agentes de IA** y el **agente telefónico de IA** en cuanto atiende una llamada – con una barra de sus conversaciones y “n leads · n reservadas · n transferidas”. Solo aparecen los agentes que tuvieron conversaciones en el período, primero los más activos, como máximo 8; una línea debajo cuenta los demás agentes (por ejemplo “520 agentes más sin conversaciones en el periodo”) y enlaza a **Todos los agentes de IA**. La API y el asistente siguen dando todos los agentes, también los que tienen 0.
 
 Cómo se cuenta:
 

@@ -53,6 +53,9 @@ export default {
   '{n} Gespräche': '{n} conversaciones',
   '{leads} Leads · {booked} gebucht · {handoffs} übergeben': '{leads} leads · {booked} reservadas · {handoffs} transferidas',
   'Noch keine Gespräche mit KI im Zeitraum.': 'Aún no hay conversaciones con IA en este período.',
+  '{n} weitere Agenten': '{n} agentes más',
+  '{n} weitere Agenten ohne Gespräche im Zeitraum': '{n} agentes más sin conversaciones en el periodo',
+  'Alle KI-Agenten': 'Todos los agentes de IA',
   'KI-Agent einrichten': 'Configurar un agente de IA',
   // accessibility: names of controls without a visible label
   Zeitraum: 'Período',

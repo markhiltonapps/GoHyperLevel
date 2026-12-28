@@ -49,11 +49,15 @@ type AgentRow = { id: string; name: string; kind: 'chat' | 'phone'; conversation
 type AiData = { agents: AgentRow[]; totals: Omit<AgentRow, 'id' | 'name' | 'kind'>; perDay: { day: string; n: number }[] };
 
 /** "KI-Agenten: Leistung" (docs/ai-assistant.md#ai-agent-performance): what each chat agent, the main assistant and the phone AI did in the period. */
+const TOP_AGENTS = 8;
+
 function AiAgentsCard({ ai, days, today }: { ai: AiData; days: number; today: string }) {
   const t = useT('dashboard');
   const label = (a: AgentRow) => a.name || (a.kind === 'phone' ? t('KI-Telefonagent') : t('Haupt-Assistent'));
-  // agents with conversations first; the rest (set up, no chats yet) keep their order below
-  const rows = [...ai.agents].sort((a, b) => b.conversations - a.conversations);
+  // Only agents that had chats, busiest first and at most TOP_AGENTS – a sub-account can have hundreds of website agents.
+  const active = ai.agents.filter((a) => a.conversations > 0).sort((a, b) => b.conversations - a.conversations);
+  const rows = active.slice(0, TOP_AGENTS);
+  const quiet = ai.agents.length - rows.length;
   const max = Math.max(1, ...rows.map((a) => a.conversations));
   const figures: [string, number][] = [
     [t('Gespräche'), ai.totals.conversations],
@@ -88,6 +92,11 @@ function AiAgentsCard({ ai, days, today }: { ai: AiData; days: number; today: st
               </div>
             </div>
           ))}
+          {quiet > 0 && (
+            <p className="muted small" style={{ margin: 0 }}>
+              {active.length > rows.length ? t('{n} weitere Agenten', { n: quiet }) : t('{n} weitere Agenten ohne Gespräche im Zeitraum', { n: quiet })} · <Link to="ai-agents">{t('Alle KI-Agenten')}</Link>
+            </p>
+          )}
         </>
       ) : (
         <p className="muted">
