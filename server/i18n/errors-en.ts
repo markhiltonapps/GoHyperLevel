@@ -8,6 +8,13 @@ import { makeTranslator } from './translate.js';
  * the server's bad(), notFound(), HttpError and field-name calls; a message without an entry stays German.
  */
 export const ERRORS_EN: Record<string, string> = {
+  // External MCP servers (modules/mcp-client.ts)
+  "Der MCP-Server verlangt eine Anmeldung (Token fehlt, ist ungültig oder abgelaufen).": "The MCP server requires sign-in (the token is missing, invalid or expired).",
+  "Der MCP-Server verweigert den Zugriff (403).": "The MCP server refuses access (403).",
+  "Der MCP-Server verlangt eine Anmeldung.": "The MCP server requires sign-in.",
+  "Der MCP-Server verlangt eine Anmeldung. Anmeldung auf „Token“ stellen und einen Token des Anbieters eintragen (die Vorlage sagt, welchen).": "The MCP server requires sign-in. Set sign-in to “Token” and enter a token from the provider (the template says which one).",
+  "Der MCP-Server lehnt den Token ab (fehlt, ist ungültig, abgelaufen oder hat zu wenige Rechte).": "The MCP server rejects the token (missing, invalid, expired or without enough permissions).",
+  "Der MCP-Server verlangt eine Anmeldung (Token fehlt, ist ungültig oder abgelaufen). Der Server nutzt OAuth – Anmeldung auf „OAuth“ umstellen.": "The MCP server requires sign-in (the token is missing, invalid or expired). The server uses OAuth: set sign-in to “OAuth”.",
   // Google review management (modules/review-manager.ts)
   "Nur die Agentur kann das ändern": "Only the agency can change this",
   "Für diesen Kunden liegt keine Zustimmung zum Antworten vor (Einstellungen → Bewertungen → Zustimmung)": "There is no consent on record from this customer to post replies (Settings → Reviews → Consent)",

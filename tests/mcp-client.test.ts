@@ -113,6 +113,32 @@ describe('MCP servers: add, test, tools', () => {
     expect(r.data.callback_url).toBe('http://localhost/mcp-client/oauth/callback');
   });
 
+  it('presets come in the app language; GitHub and Stripe go by token, Cloudflare has a preset for your own account', async () => {
+    const en = (await t.api.raw('/api/mcp-presets', { headers: { cookie: t.api.cookie, 'x-pghl': '1', 'x-pghl-lang': 'en' } }).then((r) => r.json())) as any;
+    const gh = en.presets.find((p: any) => p.id === 'github');
+    expect(gh).toMatchObject({ name: 'GitHub (official MCP server)', auth: 'bearer' });
+    expect(gh.note).toMatch(/personal access token/);
+    expect(en.presets.find((p: any) => p.id === 'cloudflare-account')).toMatchObject({ name: 'Cloudflare (your account)', auth: 'oauth', dcr: true, url: 'https://bindings.mcp.cloudflare.com/mcp' });
+    // Every preset has its English text (nothing German slips through).
+    for (const p of en.presets) expect(p.note, p.id).not.toMatch(/[äöüß]| und | mit | oder /);
+    expect((await t.api.get('/api/mcp-presets')).data.presets.find((p: any) => p.id === 'github').name).toBe('GitHub (offizieller MCP-Server)');
+  });
+
+  it('a server that wants sign-in: from a token-first preset the hint says “Token”, otherwise “OAuth”', async () => {
+    const viaPreset = (await t.api.post('/api/mcp-servers', { name: 'Wie GitHub', url: oauth.url, allow_private: true, preset: 'github' })).data;
+    const a = await t.api.post(`/api/mcp-servers/${viaPreset.id}/test`);
+    expect(a.status).toBe(409);
+    expect(a.data.error).toMatch(/Anmeldung auf „Token“ stellen/);
+    const plain = (await t.api.post('/api/mcp-servers', { name: 'Ohne Vorlage', url: oauth.url, allow_private: true })).data;
+    const b = await t.api.post(`/api/mcp-servers/${plain.id}/test`);
+    expect(b.data.error).toMatch(/Anmeldung auf „OAuth“ umstellen/);
+    // In English, as a whole sentence.
+    const c = (await t.api.raw(`/api/mcp-servers/${viaPreset.id}/test`, { method: 'POST', headers: { cookie: t.api.cookie, 'x-pghl': '1', 'x-pghl-lang': 'en', 'x-location-id': t.api.location } }).then((r) => r.json())) as any;
+    expect(c.error).toBe('The MCP server requires sign-in. Set sign-in to “Token” and enter a token from the provider (the template says which one).');
+    await t.api.raw(`/api/mcp-servers/${viaPreset.id}`, { method: 'DELETE', headers: { cookie: t.api.cookie, 'x-pghl': '1', 'x-location-id': t.api.location } });
+    await t.api.raw(`/api/mcp-servers/${plain.id}`, { method: 'DELETE', headers: { cookie: t.api.cookie, 'x-pghl': '1', 'x-location-id': t.api.location } });
+  });
+
   it('blocks internal addresses unless an agency admin ticked „internes Netz“ (SSRF guard)', async () => {
     const plain = (await t.api.post('/api/mcp-servers', { name: 'Intern', url: bearer.url, auth: 'bearer', secret: 'secret-token-1' })).data;
     const r = await t.api.post(`/api/mcp-servers/${plain.id}/test`);

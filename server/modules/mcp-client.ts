@@ -29,7 +29,8 @@ import {
   type OAuthDiscovery,
   type ToolDef,
 } from '../services/mcp-client.js';
-import { MCP_PRESETS } from '../services/mcp-presets.js';
+import { installContentLang } from '../i18n/content-lang.js';
+import { MCP_PRESETS, presetsIn } from '../services/mcp-presets.js';
 import { safeFetch } from '../services/net.js';
 import { mapResult } from './composio-automation.js';
 import type { CatalogExtra } from './integrations-catalog.js';
@@ -275,7 +276,23 @@ export const mcpClientModule: Module = {
     const toHttp = (e: unknown, s?: ServerRow): never => {
       if (e instanceof McpError) {
         let msg = e.message;
-        if (e.code === 'unauthorized' && s && s.auth !== 'oauth' && parseWwwAuthenticate(e.detail.wwwAuthenticate).resource_metadata) msg += ' Der Server nutzt OAuth – Anmeldung auf „OAuth“ umstellen.';
+        if (e.code === 'unauthorized' && s && s.auth !== 'oauth' && parseWwwAuthenticate(e.detail.wwwAuthenticate).resource_metadata) {
+          // GitHub and Stripe announce OAuth but let nobody register automatically – there a token is the way in (the preset says which).
+          const host = (() => {
+            try {
+              return new URL(open(s.url)).host;
+            } catch {
+              return '';
+            }
+          })();
+          const preset = MCP_PRESETS.find((p) => p.id === s.preset) ?? MCP_PRESETS.find((p) => !p.url.includes('<') && new URL(p.url).host === host);
+          msg =
+            preset?.auth === 'bearer' && s.auth !== 'bearer'
+              ? 'Der MCP-Server verlangt eine Anmeldung. Anmeldung auf „Token“ stellen und einen Token des Anbieters eintragen (die Vorlage sagt, welchen).'
+              : s.auth === 'bearer'
+                ? 'Der MCP-Server lehnt den Token ab (fehlt, ist ungültig, abgelaufen oder hat zu wenige Rechte).'
+                : 'Der MCP-Server verlangt eine Anmeldung (Token fehlt, ist ungültig oder abgelaufen). Der Server nutzt OAuth – Anmeldung auf „OAuth“ umstellen.';
+        }
         // Never 401 towards the browser (that means "NeatoOS login expired" there).
         throw new HttpError(e.status === 401 ? 409 : e.status, msg);
       }
@@ -598,7 +615,7 @@ export const mcpClientModule: Module = {
     });
 
     // --- presets ----------------------------------------------------------------------------------------
-    router.get('/api/mcp-presets', 'user', () => ({ presets: MCP_PRESETS, callback_url: redirectUri() }));
+    router.get('/api/mcp-presets', 'user', (ctx) => ({ presets: presetsIn(String(ctx.req.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '')), callback_url: redirectUri() }));
 
     // --- agency routes -------------------------------------------------------------------------------------
     const agencyOne = (ctx: Ctx) => ownOf(null, ctx.params.id);

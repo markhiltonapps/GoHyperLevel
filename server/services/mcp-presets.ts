@@ -119,7 +119,7 @@ export const MCP_PRESETS: McpPreset[] = [
     token_hint: 'Eingeschränkter Schlüssel (rk_…) mit nur den nötigen Rechten',
     docs: 'https://docs.stripe.com/mcp',
     signup: 'stripe',
-    note: 'Kunden, Zahlungen, Rechnungen und Doku-Suche bei Stripe. Am besten mit einem eingeschränkten Schlüssel.',
+    note: 'Kunden, Zahlungen, Rechnungen und Doku-Suche bei Stripe. Am besten mit einem eingeschränkten Schlüssel (OAuth braucht eine eigene App).',
   },
   {
     id: 'supabase',
@@ -153,6 +153,62 @@ export const MCP_PRESETS: McpPreset[] = [
     auth: 'none',
     docs: 'https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/',
     signup: 'cloudflare',
-    note: 'Cloudflare-Dokumentation ohne Anmeldung. Weitere Cloudflare-Server (z. B. bindings.mcp.cloudflare.com/mcp, observability.mcp.cloudflare.com/mcp) nutzen OAuth.',
+    note: 'Cloudflare-Dokumentation ohne Anmeldung. Für das eigene Cloudflare-Konto die Vorlage „Cloudflare (eigenes Konto)“ nehmen.',
+  },
+  {
+    id: 'cloudflare-account',
+    name: 'Cloudflare (eigenes Konto)',
+    url: 'https://bindings.mcp.cloudflare.com/mcp',
+    transport: 'auto',
+    auth: 'oauth',
+    dcr: true,
+    docs: 'https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/',
+    signup: 'cloudflare',
+    note: 'Workers, KV, R2, D1 und Hyperdrive im eigenen Cloudflare-Konto. „Verbinden“ meldet bei Cloudflare an – ohne eigene OAuth-App. Für Logs: observability.mcp.cloudflare.com/mcp, für DNS-Analysen: dns-analytics.mcp.cloudflare.com/mcp.',
   },
 ];
+
+type PresetText = { name?: string; token_hint?: string; note: string };
+
+/** The presets' texts in English and Spanish (the web app asks with x-pghl-lang); German stays as written above. */
+const PRESETS_I18N: Record<'en' | 'es', Record<string, PresetText>> = {
+  en: {
+    anythingmcp: { name: 'AnythingMCP (self-hosted)', token_hint: 'API key from the AnythingMCP dashboard', note: 'Self-hosted MCP gateway: turns REST, SOAP, GraphQL and SQL systems (ERP, shop …) into MCP tools. Runs in your own network – then allow “internal network”.' },
+    github: { name: 'GitHub (official MCP server)', token_hint: 'Fine-grained personal access token (github.com → Settings → Developer settings)', note: 'Issues, pull requests, code and Actions. Easiest with a personal access token; OAuth needs a GitHub OAuth app of your own (no automatic registration).' },
+    notion: { note: 'Search, read and create pages and databases. OAuth only – “Connect” signs in the workspace.' },
+    linear: { token_hint: 'Or a Linear API key', note: 'Issues, projects and comments in Linear.' },
+    atlassian: { note: 'Jira issues and Confluence pages (Atlassian Rovo MCP Server). OAuth with automatic registration.' },
+    zapier: { token_hint: 'Connection token of the MCP server (mcp.zapier.com)', note: 'Thousands of Zapier actions that you enable on mcp.zapier.com.' },
+    make: { token_hint: 'MCP token (Make → Profile → API/MCP); <zone> e.g. eu2', note: 'Make scenarios as tools. With a token at your own zone host, or via OAuth at https://mcp.make.com.' },
+    stripe: { token_hint: 'Restricted key (rk_…) with only the permissions needed', note: 'Customers, payments, invoices and documentation search at Stripe. Best with a restricted key (OAuth needs an app of your own).' },
+    supabase: { token_hint: 'Or a personal access token (supabase.com → Account → Access Tokens)', note: 'Tables, SQL and projects. The template is read-only (read_only=true); project_ref=… limits it to one project.' },
+    sentry: { note: 'Errors, issues and releases from Sentry.' },
+    cloudflare: { name: 'Cloudflare (docs)', note: 'Cloudflare documentation without sign-in. For your own Cloudflare account use “Cloudflare (your account)”.' },
+    'cloudflare-account': { name: 'Cloudflare (your account)', note: 'Workers, KV, R2, D1 and Hyperdrive in your own Cloudflare account. “Connect” signs in at Cloudflare – no OAuth app of your own needed. For logs: observability.mcp.cloudflare.com/mcp, for DNS analytics: dns-analytics.mcp.cloudflare.com/mcp.' },
+  },
+  es: {
+    anythingmcp: { name: 'AnythingMCP (autoalojado)', token_hint: 'Clave API del panel de AnythingMCP', note: 'Pasarela MCP autoalojada: convierte sistemas REST, SOAP, GraphQL y SQL (ERP, tienda …) en herramientas MCP. Funciona en tu propia red; entonces permite «red interna».' },
+    github: { name: 'GitHub (servidor MCP oficial)', token_hint: 'Token de acceso personal detallado (github.com → Settings → Developer settings)', note: 'Issues, pull requests, código y Actions. Lo más fácil es un token de acceso personal; OAuth necesita una app OAuth de GitHub propia (sin registro automático).' },
+    notion: { note: 'Buscar, leer y crear páginas y bases de datos. Solo con OAuth: «Conectar» inicia sesión en el espacio de trabajo.' },
+    linear: { token_hint: 'O una clave API de Linear', note: 'Issues, proyectos y comentarios en Linear.' },
+    atlassian: { note: 'Incidencias de Jira y páginas de Confluence (Atlassian Rovo MCP Server). OAuth con registro automático.' },
+    zapier: { token_hint: 'Token de conexión del servidor MCP (mcp.zapier.com)', note: 'Miles de acciones de Zapier que activas en mcp.zapier.com.' },
+    make: { token_hint: 'Token MCP (Make → Perfil → API/MCP); <zone> p. ej. eu2', note: 'Escenarios de Make como herramientas. Con token en tu propio host de zona o por OAuth en https://mcp.make.com.' },
+    stripe: { token_hint: 'Clave restringida (rk_…) solo con los permisos necesarios', note: 'Clientes, pagos, facturas y búsqueda en la documentación de Stripe. Mejor con una clave restringida (OAuth necesita una app propia).' },
+    supabase: { token_hint: 'O un token de acceso personal (supabase.com → Account → Access Tokens)', note: 'Tablas, SQL y proyectos. La plantilla es de solo lectura (read_only=true); project_ref=… la limita a un proyecto.' },
+    sentry: { note: 'Errores, incidencias y versiones de Sentry.' },
+    cloudflare: { name: 'Cloudflare (documentación)', note: 'Documentación de Cloudflare sin iniciar sesión. Para tu propia cuenta de Cloudflare usa «Cloudflare (tu cuenta)».' },
+    'cloudflare-account': { name: 'Cloudflare (tu cuenta)', note: 'Workers, KV, R2, D1 e Hyperdrive en tu propia cuenta de Cloudflare. «Conectar» inicia sesión en Cloudflare, sin app OAuth propia. Para registros: observability.mcp.cloudflare.com/mcp, para análisis de DNS: dns-analytics.mcp.cloudflare.com/mcp.' },
+  },
+};
+
+/** The presets in the language of the web app (`en`, `es`; anything else: German). */
+export function presetsIn(lang: string): McpPreset[] {
+  const l = lang.toLowerCase().slice(0, 2);
+  const tr = l === 'en' || l === 'es' ? PRESETS_I18N[l] : undefined;
+  if (!tr) return MCP_PRESETS;
+  return MCP_PRESETS.map((p) => {
+    const x = tr[p.id];
+    return x ? { ...p, name: x.name ?? p.name, note: x.note, ...(p.token_hint ? { token_hint: x.token_hint ?? p.token_hint } : {}) } : p;
+  });
+}

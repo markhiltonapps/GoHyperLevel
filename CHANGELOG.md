@@ -8,6 +8,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Cloudflare account preset for the assistant's MCP servers:** *Cloudflare (your account)* connects Workers, KV, R2, D1 and
+  Hyperdrive with one click (OAuth, no app of your own). The MCP server presets now show in English and Spanish.
+
 - **Contact lists by state, region or city:** the contact list and saved smart lists filter by one field – any custom field
   (e.g. *Region is Texas*) or city, postal code, country, address, company, source – with *is*, *is not*, *contains*,
   *is empty*, *is not empty*. Campaigns, the dialer, sequences, surveys and ad audiences honour it. The Votel import now brings
@@ -42,6 +45,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 - **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
 
 ### Fixed
+
+- **MCP sign-in hint:** GitHub and Stripe asked to "switch to OAuth", which cannot work there without an app of your own; the
+  message now asks for a token. MCP sign-in errors show in English and Spanish.
 
 - **Sequences enrolled from a smart list** now use all of the list's conditions (lead score, source, field …), not only its
   tags and search.

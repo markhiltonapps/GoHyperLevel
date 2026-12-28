@@ -33,10 +33,11 @@ and **Über NeatoOS’ /mcp** (default off), a try-out box and the log of the la
 | Atlassian (Jira & Confluence) | `https://mcp.atlassian.com/v1/mcp` | **OAuth** (DCR) | [Atlassian Rovo MCP server](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/) |
 | Zapier MCP | `https://mcp.zapier.com/api/v1/connect` | connection token | [docs.zapier.com/mcp](https://docs.zapier.com/mcp/get-started/connect/other) |
 | Make MCP | `https://<zone>.make.com/mcp` | MCP token (OAuth via `https://mcp.make.com`) | [developers.make.com/mcp-server](https://developers.make.com/mcp-server) |
-| Stripe MCP | `https://mcp.stripe.com` | restricted key `rk_…` (or OAuth) | [docs.stripe.com/mcp](https://docs.stripe.com/mcp) |
+| Stripe MCP | `https://mcp.stripe.com` | restricted key `rk_…` (OAuth needs your own Stripe app – no DCR) | [docs.stripe.com/mcp](https://docs.stripe.com/mcp) |
 | Supabase MCP | `https://mcp.supabase.com/mcp?read_only=true` | **OAuth** (DCR) or PAT | [supabase.com/docs/guides/getting-started/mcp](https://supabase.com/docs/guides/getting-started/mcp) |
 | Sentry | `https://mcp.sentry.dev/mcp` | **OAuth** (DCR) | [docs.sentry.io/product/sentry-mcp](https://docs.sentry.io/product/sentry-mcp/) |
-| Cloudflare (docs) | `https://docs.mcp.cloudflare.com/mcp` | none (other Cloudflare servers: OAuth) | [developers.cloudflare.com](https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/) |
+| Cloudflare (docs) | `https://docs.mcp.cloudflare.com/mcp` | none | [developers.cloudflare.com](https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/) |
+| Cloudflare (your account) | `https://bindings.mcp.cloudflare.com/mcp` (Workers, KV, R2, D1, Hyperdrive; logs: `observability.mcp.cloudflare.com/mcp`, DNS analytics: `dns-analytics.mcp.cloudflare.com/mcp`) | OAuth with automatic registration – just **Verbinden** | [developers.cloudflare.com](https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/) |
 
 Vendors move endpoints – every preset links its docs; check them if a test fails. The presets live in
 `server/services/mcp-presets.ts`.
@@ -168,7 +169,20 @@ See [api.md](api.md#external-mcp-servers-mcp-client). Test hook: `app.services.m
 `safeFetch` for buffered requests (the tests use real in-process MCP servers on 127.0.0.1 with
 „internes Netz“ allowed).
 
+## Connecting GitHub, Stripe and Cloudflare (step by step)
+
+Where: **Apps → MCP-Server** (one sub-account) or **Agentur → MCP-Server** (several); phone: bottom bar → *More* → *Apps* → *MCP-Server*. Pick the preset under **Vorlagen**, then:
+
+- **GitHub:** on github.com → *Settings → Developer settings → Personal access tokens → Fine-grained tokens* make a token for the repositories you want (read-only to start). In NeatoOS leave sign-in on **Token**, paste it, **Speichern**, **Testen**.
+- **Stripe:** in the Stripe dashboard → *Developers → API keys → Create restricted key*, give it only what the assistant needs (e.g. read customers and invoices). Paste the `rk_…` key as the token, **Speichern**, **Testen**.
+- **Cloudflare:** the preset **Cloudflare (your account)** uses OAuth – click **Verbinden**, sign in at Cloudflare and allow access. No key to copy. The docs preset needs no sign-in at all.
+
+If a server answers *requires sign-in*, the message says what to do: for GitHub and Stripe it asks for a token (their OAuth only works with an app of your own); for servers that register automatically it says to switch to OAuth. Search words: connect GitHub, Stripe key, Cloudflare account, MCP server, assistant tools.
+
 ## What to verify with real servers
+
+Checked against the real servers (December 2026): `docs.mcp.cloudflare.com` connects without sign-in, lists its 2 tools and answers a search; `api.githubcopilot.com/mcp/`, `mcp.stripe.com` and `bindings.mcp.cloudflare.com/mcp` answer with *sign-in required* and name their OAuth metadata – GitHub and Stripe offer no automatic client registration (token it is), Cloudflare does. Still to try with real accounts: a GitHub PAT, a Stripe restricted key and the Cloudflare OAuth round trip.
+
 
 Tested against in-test servers (bearer, legacy SSE, full OAuth 2.1 with DCR, PKCE, rotation). With real
 vendors, check: that DCR works for Notion/Linear/Atlassian/Sentry/Supabase (some limit redirect URIs or
