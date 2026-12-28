@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 /**
  * Composio (composio.dev) over its REST API v3.1 – plain fetch, no SDK. Every Composio HTTP call
@@ -191,8 +191,29 @@ export function composioClient(o: ClientOptions) {
     }
   }
 
+  /**
+   * A file argument for a tool (a LinkedIn image, a YouTube video …): POST /files/upload/request mints a presigned URL,
+   * the bytes go there with PUT, and the tool gets `{name, mimetype, s3key}`. Azure storage needs `x-ms-blob-type`.
+   */
+  async function uploadFile(p: { toolkit: string; tool: string; filename: string; mimetype: string; bytes: Uint8Array }): Promise<{ name: string; mimetype: string; s3key: string }> {
+    const md5 = createHash('md5').update(p.bytes).digest('hex');
+    const r = await request('POST', '/files/upload/request', { body: { toolkit_slug: p.toolkit, tool_slug: p.tool, filename: p.filename, mimetype: p.mimetype, md5 }, retries: 1 });
+    const url = String(r?.new_presigned_url ?? r?.newPresignedUrl ?? '');
+    const key = String(r?.key ?? '');
+    if (!url || !key) throw new ComposioError('Composio hat keinen Upload-Platz für die Datei geliefert.', 502, 'upload', false);
+    const put = await doFetch(url, {
+      method: 'PUT',
+      headers: { 'content-type': p.mimetype, ...(r?.metadata?.storage_backend === 'azure_blob_storage' ? { 'x-ms-blob-type': 'BlockBlob' } : {}) },
+      body: p.bytes as any,
+      signal: AbortSignal.timeout(300_000),
+    });
+    if (!put.ok) throw new ComposioError(`Die Datei ließ sich nicht zu Composio hochladen (HTTP ${put.status}).`, 502, 'upload', put.status >= 500);
+    return { name: p.filename, mimetype: p.mimetype, s3key: key };
+  }
+
   return {
     request,
+    uploadFile,
 
     // --- catalogue ---------------------------------------------------------------------------
     /** GET /toolkits – sorted by usage, searchable, cursor-paginated. */

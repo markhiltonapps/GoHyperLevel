@@ -2,31 +2,51 @@
 
 # Social Planner: Kunden-Freigabe und Evergreen-Kategorien
 
-Der Social Planner plant Posts für die Kanäle eines Sub-Accounts. Veröffentlicht wird auf zwei Wegen: **über Composio** (LinkedIn, Facebook-Seiten und Instagram, ohne eigenen Server – siehe [unten](#kanäle-über-composio)) oder über eine selbst gehostete **Postiz**-Instanz (Einrichten unter *Agentur → Integrationen*, siehe [self-hosting.md](self-hosting.md) und [api.md](api.md)). Beides geht nebeneinander. Außerdem beschreibt diese Seite die **Freigabe durch Kunden per Link** und **Evergreen-Kategorien**.
+Der Social Planner plant Posts für die Kanäle eines Sub-Accounts. Veröffentlicht wird auf zwei Wegen: **über Composio** (Facebook-Seiten, Instagram, LinkedIn, X, Threads, YouTube und TikTok, ohne eigenen Server – siehe [unten](#kanäle-über-composio)) oder über eine selbst gehostete **Postiz**-Instanz (Einrichten unter *Agentur → Integrationen*, siehe [self-hosting.md](self-hosting.md) und [api.md](api.md)). Beides geht nebeneinander. Außerdem beschreibt diese Seite die **Freigabe durch Kunden per Link** und **Evergreen-Kategorien**.
 
 ## Kanäle über Composio
 
-Ein Social-Media-Konto (LinkedIn, eine Facebook-Seite oder Instagram) mit demselben Composio-Konto verbinden, das auch für E-Mail und Apps dient – ohne Postiz.
+Social-Media-Konten – **Facebook-Seiten, Instagram, LinkedIn (Profile und Unternehmensseiten), X (Twitter), Threads, YouTube und TikTok** – mit demselben Composio-Konto verbinden, das auch für E-Mail und Apps dient. Ohne Postiz, und **mehrere Konten derselben Plattform** sind möglich (z. B. vier LinkedIn-Anmeldungen).
 
 **Wo:** linkes Menü → *Kunden gewinnen* → **Social Planner** → **Kanal verbinden**. Am Handy: untere Leiste → **Mehr** → **Social Planner** → **Kanal verbinden**.
 
 1. Einmalig: Die Agentur trägt unter **Apps → Composio** ihren Composio-Schlüssel ein (siehe [connectors.md](connectors.md#composio-setup)). Bis dahin zeigt der Planner „Composio einrichten“.
-2. *Social Planner* → **Kanal verbinden** → z. B. **Facebook-Seite (über Composio)** → **Weiter zur Anmeldung**.
+2. *Social Planner* → **Kanal verbinden** → z. B. **LinkedIn (über Composio)** → **Weiter zur Anmeldung**.
 3. Bei der Plattform anmelden und den Zugriff erlauben. Danach geht es zurück in den Planner, eine Meldung bestätigt die Verbindung.
-4. Die neuen Kanäle stehen in der Liste, markiert mit „· Composio“: bei Facebook **alle Seiten, die du verwaltest**, bei LinkedIn dein **Profil** (und eine Unternehmensseite, wenn LinkedIn sie freigibt), bei Instagram das **Business- oder Creator-Konto**.
-5. **Neuer Post** → Text schreiben, Kanäle wählen, auf Wunsch Bilder, dann *Planen*, *Sofort veröffentlichen* oder *Als Entwurf speichern*.
+4. Die neuen Kanäle stehen in der Liste, markiert mit „· Composio“: bei Facebook **alle Seiten, die du verwaltest**, bei LinkedIn dein **Profil und jede Unternehmensseite, die du verwaltest**, bei Instagram das **Business- oder Creator-Konto**, bei X, Threads und TikTok das **Konto**, bei YouTube der **Kanal** dieser Google-Anmeldung.
+5. **Weiteres Konto derselben Plattform:** Schritte 2–3 wiederholen und mit dem anderen Konto anmelden (im Anmeldefenster der Plattform vom ersten abmelden oder ein privates Browserfenster nehmen). Profile und Seiten jedes Kontos erscheinen als eigene Kanäle, jeder Post geht als das Konto hinaus, zu dem der Kanal gehört.
+6. **Neuer Post** → Text schreiben, Kanäle wählen, Bilder oder ein Video anhängen, dann *Planen*, *Sofort veröffentlichen* oder *Als Entwurf speichern*.
+
+**Bilder und Videos:**
+
+- **Bilder** (bis 4): Facebook, Instagram, LinkedIn und X; Threads nimmt eines. Instagram braucht mindestens eines.
+- **Videos:** das Video zuerst unter **Bibliothek → Dateien** hochladen. In **Neuer Post** unter **Video aus der Bibliothek** wählen; dann lassen sich YouTube, TikTok und Threads auswählen (bis dahin steht dort „nur mit Video“). Videos aus dem Video-Studio oder dem KI-Studio lassen sich dort auch direkt posten. Der YouTube-Titel ist der Dateiname (ohne Endung); Hashtags im Text werden zu YouTube-Tags.
+- Facebook, Instagram, LinkedIn und X nehmen über Composio noch keine Videos – für den Video-Post einen anderen Kanal wählen.
+
+**Was jede Plattform braucht (einmalig in Composio):**
+
+| Plattform | Fertige Anmeldung bei Composio? | Gut zu wissen |
+|---|---|---|
+| Facebook, Instagram, LinkedIn | ja | Geht sofort. Für Unternehmensseiten musst du Admin der Seite sein. |
+| YouTube | ja | Postet als Kanal der Google-Anmeldung. Ein zweiter (Marken-)Kanal = noch einmal mit diesem Kanal verbinden. |
+| TikTok | ja | Solange TikTok die App nicht freigegeben hat, erlaubt TikTok nur Videos „nur für mich“: der Post wird privat veröffentlicht und der Planner sagt das – in der TikTok-App auf *Öffentlich* stellen. |
+| X (Twitter) | **nein** | Braucht eine eigene X-Entwickler-App (console.x.com) mit bezahltem API-Zugang – X verlangt Geld fürs Posten über seine API. Im Composio-Dashboard unter *Auth Configs* → *Twitter* eintragen (Client-ID, Client-Secret, Bearer-Token), dann hier verbinden. |
+| Threads | **nein** | Braucht eine eigene Meta-App mit der Threads-API (developers.facebook.com, Prüfung durch Meta). Im Composio-Dashboard unter *Auth Configs* → *Threads* eintragen, dann hier verbinden. |
+
+Ohne eigene App antwortet **Kanal verbinden** bei X oder Threads mit „Für … gibt es bei Composio keine fertige Anmeldung“ und den Schritten oben.
 
 Gut zu wissen:
 
-- Diese Posts veröffentlicht NeatoOS selbst (jede Minute geprüft). Die Grenzen werden schon beim Speichern geprüft: LinkedIn 3.000 Zeichen und noch keine Bilder, Instagram braucht mindestens ein Bild (bis 4), Facebook bis 4 Bilder. Mehrteilige Posts (Threads) und Videos gehen nur über Postiz.
-- Ein fehlgeschlagener Post steht auf **Fehler**, mit dem Grund der Plattform. Öffnen und **Jetzt veröffentlichen** klicken schickt ihn noch einmal (z. B. nachdem die App unter *Apps → Composio* neu verbunden wurde). Ist die Plattform nur überlastet, wird bis zu dreimal automatisch wiederholt.
+- Diese Posts veröffentlicht NeatoOS selbst (jede Minute geprüft). Die Grenzen werden schon beim Speichern geprüft: X 280 Zeichen, Threads 500, Instagram 2.200, LinkedIn 3.000, YouTube 5.000; YouTube und TikTok brauchen ein Video.
+- **Threads auf X:** ein mehrteiliger Post (von der KI oder einem Workflow) geht als Thread zu X – jeder Teil antwortet auf den vorigen. Die anderen Composio-Plattformen nehmen nur einzelne Posts.
+- Ein fehlgeschlagener Post steht auf **Fehler**, mit dem Grund der Plattform. Öffnen und **Jetzt veröffentlichen** klicken schickt ihn noch einmal (z. B. nachdem die App unter *Apps → Composio* neu verbunden wurde). Eine überlastete Plattform wird automatisch bis zu dreimal neu versucht.
 - Geplante Posts lassen sich im Planner löschen. Schon veröffentlichte Posts löscht man auf der Plattform selbst; **Ansehen** führt dorthin.
 - Statistiken gibt es für Kanäle über Composio noch nicht.
-- Jeder Sub-Account verbindet seine eigenen Konten; ein Konto je Plattform und Sub-Account.
+- Jeder Sub-Account verbindet seine eigenen Konten.
 
-Suchbegriffe: Facebook verbinden, Instagram verbinden, LinkedIn verbinden, Social-Media-Konto, Composio Social, auf Facebook-Seite posten, Instagram-Post planen.
+Suchbegriffe: Facebook verbinden, Instagram verbinden, LinkedIn verbinden, zweites LinkedIn-Konto, mehrere LinkedIn-Konten, LinkedIn-Unternehmensseite, LinkedIn Bild posten, X verbinden, Twitter verbinden, Threads verbinden, TikTok verbinden, Video auf TikTok posten, YouTube verbinden, Video auf YouTube hochladen, Social-Media-Konto, Composio Social, auf Facebook-Seite posten, Instagram-Post planen.
 
-Für Entwickler: `server/modules/social-composio.ts` (Tabellen `social_composio_targets`, `social_composio_posts`; Kanal-IDs `cx:<Verbindung>:<Ziel>`; Veröffentlichen über `app.onTick`), Plattform-Aktionen in `server/services/social-composio.ts` (`SOCIAL_DRIVERS`). `modules/social.ts` führt beide Arten zusammen in `GET /api/social`, `GET /api/social/posts`, `POST /api/social/posts` (auch Workflow-Aktion und `app.services.socialPost`) und `DELETE /api/social/posts/:id`; neu: `POST /api/social/composio/connect/:toolkit` (→ `{url}`; die Anmeldung führt zurück nach `/app/social?composio=ok`) und `POST /api/social/posts/:id/publish`. Tests: `tests/social-composio.test.ts`.
+Für Entwickler: `server/modules/social-composio.ts` (Tabellen `social_composio_targets`, `social_composio_posts` – `images` enthält eine Liste von Bild-URLs oder `{video, title}`; Kanal-IDs `cx:<Verbindung>:<Ziel>`; Veröffentlichen über `app.onTick`; jeder Composio-Aufruf nennt seine Verbindung, `ExecuteOptions.connectionId`), Plattform-Aktionen in `server/services/social-composio.ts` (`SOCIAL_DRIVERS`: `linkedin`, `facebook`, `instagram`, `twitter`, `threads`, `youtube`, `tiktok`); Dateien gehen über Composios `POST /files/upload/request` (`composioClient().uploadFile`), das Werkzeug bekommt `{name, mimetype, s3key}`. `modules/social.ts` führt beide Arten zusammen in `GET /api/social`, `GET /api/social/posts`, `POST /api/social/posts` (auch `library_video_id` für ein Bibliotheks-Video sowie `app.services.socialPost` mit `mediaUrls` + `video`) und `DELETE /api/social/posts/:id`; `POST /api/social/composio/connect/:toolkit` (→ `{url}`; die Anmeldung kehrt zu `/app/social?composio=ok` zurück) und `POST /api/social/posts/:id/publish`. Tests: `tests/social-composio.test.ts`.
 
 ## Freigabe durch Kunden (Magic-Link)
 

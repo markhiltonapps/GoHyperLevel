@@ -2,7 +2,7 @@ import type { Module } from '../core/app.js';
 import { HttpError, bad } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import type { ComposioApi, Connection } from './composio.js';
-import { SOCIAL_DRIVERS, type SocialDriver, type SocialTarget } from '../services/social-composio.js';
+import { SOCIAL_DRIVERS, type DriverCtx, type SocialDriver, type SocialTarget } from '../services/social-composio.js';
 
 /**
  * Social Planner channels through Composio: a sub-account's social apps connected under Apps → Composio (or from the
@@ -11,11 +11,16 @@ import { SOCIAL_DRIVERS, type SocialDriver, type SocialTarget } from '../service
  * publishes them when they are due, through Composio's tools. See docs/social-planner.md#composio.
  *
  * Channel ids look like `cx:<connection id>:<target id>` (the target id may contain colons, e.g. a LinkedIn URN).
+ * Several accounts of one platform (four LinkedIn logins …) are several connections; every call names its connection.
  */
 
 const TARGET_TTL_MS = 6 * 3600_000;
 const MAX_ATTEMPTS = 3;
 const RETRY_MS = 5 * 60_000;
+/** Largest file handed to a platform: images 10 MB, videos 512 MB. */
+const MAX_IMAGE = 10 * 1024 * 1024;
+const MAX_VIDEO = 512 * 1024 * 1024;
+const MIME_BY_EXT: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
 
 export interface ComposioChannel {
   id: string;
@@ -36,6 +41,9 @@ export interface ComposioPostInput {
   content: string;
   thread: string[];
   images: string[];
+  /** One public video URL (then no images). */
+  video?: string;
+  title?: string;
   type: 'now' | 'schedule' | 'draft';
   date: string;
   groupId: string;
@@ -100,24 +108,42 @@ export const socialComposioModule: Module = {
         loc,
         info.scope,
       ) as Connection[];
-      // One account per app and sub-account (Composio's tools run with the newest active one).
-      const seen = new Set<string>();
-      return rows.filter((r) => SOCIAL_DRIVERS[r.toolkit] && !seen.has(r.toolkit) && (seen.add(r.toolkit), true));
+      // Every connected account counts (several LinkedIn logins …); each call names its connection.
+      return rows.filter((r) => SOCIAL_DRIVERS[r.toolkit]);
     };
 
-    /** Runs one Composio tool for the sub-account; the app's own refusal becomes an error. */
-    const exec = (loc: string) => async (tool: string, args: Record<string, unknown>) => {
-      const r = await composio()!.execute(loc, tool, args, { source: 'ui' });
+    /** Runs one Composio tool as this connection; the app's own refusal becomes an error. */
+    const exec = (loc: string, conn: Connection) => async (tool: string, args: Record<string, unknown>) => {
+      const r = await composio()!.execute(loc, tool, args, { source: 'ui', connectionId: conn.id });
       if (!r.successful) throw new HttpError(502, r.error || 'Die App hat die Aktion abgelehnt.');
       return r.data;
     };
+
+    /** Fetches one of the sub-account's own media URLs and hands it to Composio for `tool`'s file argument. */
+    const fileFor = (loc: string, toolkit: string) => async (tool: string, url: string) => {
+      const doFetch = (app.services.socialMediaFetch as typeof fetch | undefined) ?? fetch;
+      const res = await doFetch(url, { signal: AbortSignal.timeout(120_000) });
+      if (!res.ok) throw new HttpError(502, `Die Datei ließ sich nicht laden (HTTP ${res.status})`);
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const name = decodeURIComponent(new URL(url).pathname.split('/').pop() || 'datei').slice(0, 120);
+      const ext = name.split('.').pop()?.toLowerCase() ?? '';
+      const mimetype = (res.headers.get('content-type') ?? '').split(';')[0].trim() || MIME_BY_EXT[ext] || 'application/octet-stream';
+      if (bytes.length > (mimetype.startsWith('video/') ? MAX_VIDEO : MAX_IMAGE)) throw new HttpError(400, 'Die Datei ist zu groß für die Plattform');
+      return composio()!.uploadFile(loc, toolkit, tool, { filename: name, mimetype, bytes });
+    };
+    /** `images` holds a list of image URLs, or `{video, title}` for a video post. */
+    const mediaOf = (r: any): { images: string[]; video?: string; title?: string } => {
+      const v = JSON.parse(r.images || '[]');
+      return Array.isArray(v) ? { images: v } : { images: [], video: String(v.video ?? ''), title: String(v.title ?? '') || undefined };
+    };
+    const ctxFor = (loc: string, conn: Connection): DriverCtx => ({ exec: exec(loc, conn), file: fileFor(loc, conn.toolkit) });
 
     const targetsOf = async (loc: string, conn: Connection, fresh: boolean): Promise<SocialTarget[]> => {
       const stored = db.all('SELECT * FROM social_composio_targets WHERE connection_id = ? ORDER BY name', conn.id);
       const old = !stored.length || stored.some((t) => Date.parse(t.refreshed_at) < Date.now() - TARGET_TTL_MS);
       if (conn.status === 'active' && (fresh || old)) {
         try {
-          const found = (await SOCIAL_DRIVERS[conn.toolkit].targets(exec(loc))).slice(0, 50);
+          const found = (await SOCIAL_DRIVERS[conn.toolkit].targets(exec(loc, conn))).slice(0, 50);
           db.run('DELETE FROM social_composio_targets WHERE connection_id = ?', conn.id);
           for (const t of found)
             db.run(
@@ -152,8 +178,8 @@ export const socialComposioModule: Module = {
       picture: t.picture || conn.logo || '',
       profile: null,
       disabled: conn.status !== 'active',
-      supported: true,
-      video: false,
+      supported: !d.needsVideo,
+      video: d.video,
       limit: d.limit,
       label: labelOf(d, t.kind),
       via: 'composio',
@@ -213,12 +239,14 @@ export const socialComposioModule: Module = {
       const claimed = db.run(`UPDATE social_composio_posts SET state = 'PUBLISHING', updated_at = ? WHERE id = ? AND state = 'QUEUE'`, now(), r.id);
       if (!claimed.changes) return;
       try {
-        const res = await d.publish(exec(r.location_id), r.target_id, {
+        const media = mediaOf(r);
+        const res = await d.publish(ctxFor(r.location_id, conn), r.target_id, {
           text: r.content,
           thread: JSON.parse(r.thread || '[]'),
-          images: JSON.parse(r.images || '[]'),
+          ...media,
         });
-        db.run(`UPDATE social_composio_posts SET state = 'PUBLISHED', remote_id = ?, release_url = ?, error = '', updated_at = ? WHERE id = ?`, res.id ?? null, res.url ?? null, now(), r.id);
+        // A note (e.g. TikTok posted it as "only me") stays visible with the published post.
+        db.run(`UPDATE social_composio_posts SET state = 'PUBLISHED', remote_id = ?, release_url = ?, error = ?, updated_at = ? WHERE id = ?`, res.id ?? null, res.url ?? null, (res.note ?? '').slice(0, 500), now(), r.id);
       } catch (e) {
         const status = e instanceof HttpError ? e.status : 0;
         // Only failures before the app took the post are retried (rate limit, busy); otherwise it might go out twice.
@@ -255,8 +283,13 @@ export const socialComposioModule: Module = {
         if (conn.status !== 'active') throw bad(`${target.name || label}: die App ist nicht mehr verbunden – unter Apps → Composio neu verbinden`);
         if (input.content.length > d.limit) throw bad(`Zu lang für ${label}: ${input.content.length} von max. ${d.limit} Zeichen`);
         if (input.thread.length && !d.thread) throw bad(`${label}: mehrteilige Posts gehen hier nicht – bitte als einzelnen Post`);
-        if (d.needsImage && !input.images.length) throw bad(`${label} braucht ein Bild`);
-        if (input.images.length > d.maxImages) throw bad(d.maxImages ? `${label}: höchstens ${d.maxImages} Bilder` : `${label}: Bilder gehen hier noch nicht – bitte ohne Bild posten`);
+        if (input.video) {
+          if (!d.video) throw bad(`${label}: Videos gehen hier noch nicht – bitte einen anderen Kanal wählen`);
+        } else {
+          if (d.needsVideo) throw bad(`${label} braucht ein Video`);
+          if (d.needsImage && !input.images.length) throw bad(`${label} braucht ein Bild`);
+          if (input.images.length > d.maxImages) throw bad(d.maxImages ? `${label}: höchstens ${d.maxImages} Bilder` : `${label}: Bilder gehen hier noch nicht – bitte ohne Bild posten`);
+        }
         return { p, conn, target };
       });
 
@@ -286,7 +319,8 @@ export const socialComposioModule: Module = {
             channel_name: target.name || conn.toolkit_name,
             content: input.content,
             thread: JSON.stringify(input.thread),
-            images: JSON.stringify(input.images),
+            // A list of image URLs, or {video, title} for a video post (no extra columns needed).
+            images: JSON.stringify(input.video ? { video: input.video, title: (input.title ?? '').slice(0, 100) } : input.images),
             state,
             publish_at: input.date,
             release_url: null,

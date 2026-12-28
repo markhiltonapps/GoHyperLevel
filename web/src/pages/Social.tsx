@@ -308,6 +308,7 @@ function PostModal({ post, onClose, onDeleted }: { post: any; onClose: () => voi
         <Badge tone={STATE[post.state]?.[1]}>{STATE[post.state] ? t(STATE[post.state][0]) : post.state}</Badge>
       </p>
       {post.error && post.state !== 'PUBLISHED' && <p style={{ color: 'var(--red)' }}>{post.error}</p>}
+      {post.error && post.state === 'PUBLISHED' && <p className="muted">{t(post.error)}</p>}
       <p style={{ whiteSpace: 'pre-wrap' }}>{post.content}</p>
     </Modal>
   );
@@ -315,7 +316,17 @@ function PostModal({ post, onClose, onDeleted }: { post: any; onClose: () => voi
 
 function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?: Date; onClose: () => void; onDone: () => void }) {
   const t = useT('social');
-  const usable = channels.filter((c) => c.supported && !c.disabled);
+  // A video from Library → Files: then the video platforms (YouTube, TikTok …) can be picked and images are not used.
+  const [video, setVideo] = useState('');
+  const [videos, setVideos] = useState<{ id: string; name: string }[] | null>(null);
+  useEffect(() => {
+    void api
+      .get<{ files: any[] }>('/api/library-files')
+      .then((r) => setVideos(r.files.filter((f) => String(f.mime).startsWith('video/')).map((f) => ({ id: f.id, name: f.name }))))
+      .catch(() => setVideos([]));
+  }, []);
+  const canUse = (c: any) => !c.disabled && (video ? c.video : c.supported);
+  const usable = channels.filter(canUse);
   const [sel, setSel] = useState<string[]>(usable.map((c) => c.id).slice(0, 1));
   const [text, setText] = useState('');
   const [mode, setMode] = useState<'schedule' | 'now' | 'draft'>('schedule');
@@ -328,6 +339,11 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
   const [images, setImages] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const chosen = usable.filter((c) => sel.includes(c.id));
+  const pickVideo = (v: string) => {
+    setVideo(v);
+    // Channels that cannot take the new choice are dropped from the selection.
+    setSel((l) => l.filter((cid) => channels.some((c) => c.id === cid && !c.disabled && (v ? c.video : c.supported))));
+  };
   const limit = chosen.reduce((m, c) => (c.limit && c.limit < m.limit ? { limit: c.limit, label: c.label } : m), { limit: Infinity, label: '' });
   const tooLong = text.length > limit.limit;
   const upload = async (files: FileList) => {
@@ -344,7 +360,9 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
   const submit = async () => {
     if (mode === 'now' && !(await confirmDialog(t('Jetzt auf {channels} veröffentlichen?', { channels: chosen.map((c) => c.name).join(', ') })))) return;
     setBusy(true);
-    const r = await act(() => api.post('/api/social/posts', { integration_ids: sel, content: text, type: mode, date: new Date(when).toISOString(), upload_ids: images.map((i) => i.id) }));
+    const r = await act(() =>
+      api.post('/api/social/posts', { integration_ids: chosen.map((c) => c.id), content: text, type: mode, date: new Date(when).toISOString(), ...(video ? { library_video_id: video } : { upload_ids: images.map((i) => i.id) }) }),
+    );
     setBusy(false);
     if (r) {
       toast(mode === 'now' ? t('Wird veröffentlicht') : mode === 'draft' ? t('Entwurf gespeichert') : t('Geplant'));
@@ -357,7 +375,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
       wide
       onClose={onClose}
       footer={
-        <button className="btn" disabled={busy || !sel.length || !text.trim() || tooLong} onClick={submit}>
+        <button className="btn" disabled={busy || !chosen.length || !text.trim() || tooLong} onClick={submit}>
           {mode === 'now' ? t('Jetzt veröffentlichen') : mode === 'draft' ? t('Als Entwurf speichern') : t('Planen')}
         </button>
       }
@@ -365,12 +383,13 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
       <Field label={t('Kanäle')}>
         <div className="social-pick">
           {channels.map((c) => {
-            const ok = c.supported && !c.disabled;
-            const on = sel.includes(c.id);
+            const ok = canUse(c);
+            const on = ok && sel.includes(c.id);
+            const needsVideo = !ok && !c.disabled && c.video && !video;
             return (
-              <button key={c.id} type="button" disabled={!ok} className={`social-chip pick${on ? ' on' : ''}`} onClick={() => setSel(on ? sel.filter((x) => x !== c.id) : [...sel, c.id])} title={ok ? t(c.label) : t('Diese Plattform bitte direkt in Postiz planen')}>
+              <button key={c.id} type="button" disabled={!ok} className={`social-chip pick${on ? ' on' : ''}`} onClick={() => setSel(on ? sel.filter((x) => x !== c.id) : [...sel, c.id])} title={ok ? t(c.label) : needsVideo ? t('Diese Plattform braucht ein Video – unten eines aus der Bibliothek wählen') : video ? t('Diese Plattform nimmt kein Video') : t('Diese Plattform bitte direkt in Postiz planen')}>
                 <ChannelAvatar c={c} /> {c.name}
-                {!ok && <span className="muted small"> {t('(nur in Postiz)')}</span>}
+                {!ok && <span className="muted small"> {needsVideo ? t('(nur mit Video)') : video ? t('(kein Video)') : t('(nur in Postiz)')}</span>}
               </button>
             );
           })}
@@ -379,7 +398,12 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
       <Field label={t('Text')} hint={<span style={{ color: tooLong ? 'var(--red)' : undefined }}>{text.length}{Number.isFinite(limit.limit) ? t(' / {limit} Zeichen ({channel})', { limit: limit.limit, channel: limit.label }) : t(' Zeichen')}</span>}>
         <Textarea value={text} onChange={setText} rows={6} placeholder={t('Was gibt\'s Neues?')} autoFocus />
       </Field>
-      <Field label={t('Bilder (max. 4)')}>
+      {!!videos?.length && (
+        <Field label={t('Video aus der Bibliothek')} hint={t('Für YouTube, TikTok und Threads. Videos lädst du unter Bibliothek → Dateien hoch.')}>
+          <Select value={video} onChange={pickVideo} options={[['', t('Kein Video')], ...videos.map((v): [string, string] => [v.id, v.name])]} />
+        </Field>
+      )}
+      {!video && <Field label={t('Bilder (max. 4)')}>
         <div className="row" style={{ alignItems: 'center' }}>
           {images.map((img) => (
             <span key={img.id} className="social-thumb">
@@ -392,7 +416,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
           {images.length < 4 && <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple onChange={(e) => e.target.files && upload(e.target.files)} />}
           {images.length < 4 && <GenImageButton aspect="1:1" onPick={(u) => setImages((l) => [...l, u])} />}
         </div>
-      </Field>
+      </Field>}
       <div className="grid2">
         <Field label={t('Wann')}>
           <Select value={mode} onChange={(v) => setMode(v as any)} options={[['schedule', t('Planen')], ['now', t('Sofort veröffentlichen')], ['draft', chosen.some((c) => c.via !== 'composio') ? t('Als Entwurf (in Postiz freigeben)') : t('Als Entwurf speichern')]]} />

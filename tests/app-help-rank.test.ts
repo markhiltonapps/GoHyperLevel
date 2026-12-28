@@ -34,6 +34,8 @@ describe('app help ranking', () => {
     ['move the phone keypad out of the way', 'telephony', 'Move the phone panel and the round phone button'],
     ['the phone button covers my save button', 'telephony', 'Move the phone panel and the round phone button'],
     ['repeating appointments in google calendar', 'booking', 'Recurring appointments'],
+    ['connect a second linkedin account', 'social-planner', 'Channels through Composio'],
+    ['post a video to tiktok', 'social-planner', 'Channels through Composio'],
     ['how do I record a meeting', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['record video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],
     ['transcript of the video call', 'team-chat', 'Record a meeting: video recording, transcript and AI meeting notes (summary, action items)'],

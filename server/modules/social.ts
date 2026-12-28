@@ -172,7 +172,6 @@ export const socialModule: Module = {
       const cxIds = cx ? all.filter((i) => cx.isChannel(i)) : [];
       const ids = all.filter((i) => !cxIds.includes(i));
       const video = !!input.video && !!input.mediaUrls?.length;
-      if (video && cxIds.length) throw bad('Videos gehen über Composio noch nicht – bitte einen Postiz-Kanal wählen');
       const thread = (input.thread ?? []).map((t) => String(t ?? '').trim()).filter(Boolean).slice(0, 24);
       const cfg = ids.length ? cfgOrFail() : null;
       const mine = ids.length ? await channelsOf(locationId) : [];
@@ -205,7 +204,19 @@ export const socialModule: Module = {
       if (input.mediaUrls?.length) uploads.push(...input.mediaUrls.slice(0, 4));
       for (const c of chosen) if (PROVIDERS[c.identifier]?.needsImage && !uploads.length) throw bad(`${c.label} braucht ein Bild`);
       // Composio channels: everything is checked before Postiz posts anything; stored once Postiz took its part.
-      const cxInput = { channelIds: cxIds, content, thread, images: uploads, type: type as 'now' | 'schedule' | 'draft', date, groupId: id(), source: input.source ?? 'manuell', userId: input.userId ?? null };
+      // A video goes to Composio channels by its URL (YouTube, TikTok, Threads); images otherwise.
+      const cxInput = {
+        channelIds: cxIds,
+        content,
+        thread,
+        images: video ? [] : uploads,
+        ...(video ? { video: input.mediaUrls![0], title: String(input.title ?? '').trim().slice(0, 100) } : {}),
+        type: type as 'now' | 'schedule' | 'draft',
+        date,
+        groupId: id(),
+        source: input.source ?? 'manuell',
+        userId: input.userId ?? null,
+      };
       if (cxIds.length) cx!.check(locationId, cxInput);
       let res: any[] = [];
       if (cfg && chosen.length) {
@@ -355,16 +366,24 @@ export const socialModule: Module = {
         String(a.publishDate).localeCompare(String(b.publishDate)),
       );
     });
-    router.post('/api/social/posts', 'location', async (ctx) =>
-      createPost(ctx.locationId, {
+    router.post('/api/social/posts', 'location', async (ctx) => {
+      // A video from Library → Files (YouTube, TikTok, Threads …): handed over by its public link.
+      let video: { url: string; title: string } | null = null;
+      if (ctx.body.library_video_id) {
+        const f = db.get(`SELECT * FROM library_files WHERE id = ? AND location_id = ? AND mime LIKE 'video/%'`, String(ctx.body.library_video_id), ctx.locationId);
+        if (!f) throw bad('Video nicht gefunden');
+        video = { url: `${app.baseUrl()}/library-files/${f.token}/${encodeURIComponent(f.name)}`, title: String(f.name).replace(/\.[^.]+$/, '') };
+      }
+      return createPost(ctx.locationId, {
         integrationIds: Array.isArray(ctx.body.integration_ids) ? ctx.body.integration_ids : [],
         content: str(ctx.body.content, 'Text', { required: true, max: 63_000 }),
         type: String(ctx.body.type ?? 'schedule'),
         date: ctx.body.date,
-        uploadIds: Array.isArray(ctx.body.upload_ids) ? ctx.body.upload_ids : [],
+        uploadIds: video ? [] : Array.isArray(ctx.body.upload_ids) ? ctx.body.upload_ids : [],
+        ...(video ? { mediaUrls: [video.url], video: true, title: str(ctx.body.title, 'Titel', { max: 100 }) || video.title } : {}),
         userId: ctx.user?.id,
-      }),
-    );
+      });
+    });
     router.delete('/api/social/posts/:id', 'location', async (ctx) => {
       if (sc()?.remove(ctx.locationId, ctx.params.id)) return { ok: true };
       const cfg = cfgOrFail();

@@ -8,6 +8,12 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Social Planner: all seven platforms, several accounts each.** Through Composio you can now connect X (Twitter),
+  Threads, YouTube and TikTok besides Facebook, Instagram and LinkedIn – and more than one account per platform (four
+  LinkedIn logins each get their own channels, and every post goes out as the right account). LinkedIn posts take up
+  to 4 images and every company page you administer shows up, not only the first. Videos from Library → Files can be
+  posted to YouTube, TikTok and Threads from New post. X and Threads need your own developer app in Composio (X
+  charges for its API); TikTok posts stay "only me" until TikTok approves the app, and the planner says so.
 - **Repeating appointments show up as one repeating event in Google Calendar and Outlook.** A weekly series is now one
   "every Wednesday" event over there instead of a separate event per date; a date moved, renamed or cancelled here becomes an
   exception of it, and deleting one date (or the whole series) over there cancels it here. Series already sent as single

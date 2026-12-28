@@ -57,6 +57,8 @@ export interface ExecuteOptions {
   /** AI and MCP callers: only tools on the sub-account's allow-list. */
   enforceAllow?: boolean;
   source: 'workflow' | 'ui' | 'api' | 'mcp' | 'ai';
+  /** Run with this connection (composio_connections.id) instead of the newest one of the app – e.g. one of several LinkedIn accounts. */
+  connectionId?: string;
 }
 export interface AppResult extends ExecuteResult {
   tool: string;
@@ -77,6 +79,8 @@ export interface ComposioApi {
   allowOf(loc: string): string[];
   searchAllowed(loc: string, query: string, toolkit?: string, limit?: number): Promise<(ToolInfo & { allowed: boolean })[]>;
   execute(loc: string, tool: string, args: unknown, opts: ExecuteOptions): Promise<AppResult>;
+  /** Hands a file to Composio for a tool's file argument; returns the value to pass (`{name, mimetype, s3key}`). */
+  uploadFile(loc: string, toolkit: string, tool: string, file: { filename: string; mimetype: string; bytes: Uint8Array }): Promise<{ name: string; mimetype: string; s3key: string }>;
   ensureWebhook(loc: string): Promise<{ url: string; egress?: string }>;
   webhookSecret(scopeKey: string): string | null;
   refreshWebhookSecret(scopeKey: string): Promise<boolean>;
@@ -275,7 +279,11 @@ export const composioModule: Module = {
         throw e;
       }
       if (opts.enforceAllow && !isAllowed(allowOf(loc), tool.slug, tool.toolkit.slug)) throw new HttpError(403, `Die Aktion ${tool.slug} ist für KI & MCP nicht freigegeben (Apps → Composio → KI & MCP).`);
-      const conn = tool.no_auth ? undefined : activeConnection(loc, tool.toolkit.slug, info.scope);
+      const conn = tool.no_auth
+        ? undefined
+        : opts.connectionId
+          ? (db.get(`SELECT * FROM composio_connections WHERE id = ? AND location_id = ? AND toolkit = ? AND scope = ? AND status = 'active'`, opts.connectionId, loc, tool.toolkit.slug.toLowerCase(), info.scope) as Connection | undefined)
+          : activeConnection(loc, tool.toolkit.slug, info.scope);
       if (!tool.no_auth && !conn) throw new HttpError(409, `${tool.toolkit.name || tool.toolkit.slug} ist in diesem Sub-Account nicht verbunden (Apps → Composio → Verbinden).`);
       const rendered = opts.vars ? renderArgs(rawArgs ?? {}, opts.vars) : (rawArgs ?? {});
       const { args, errors } = coerceArgs(tool.input_parameters, rendered);
@@ -353,7 +361,9 @@ export const composioModule: Module = {
       }
     };
 
-    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor, startLink };
+    const uploadFile: ComposioApi['uploadFile'] = (loc, toolkit, tool, file) => call(() => client(requireKey(loc)).uploadFile({ toolkit, tool, ...file }));
+
+    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, uploadFile, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor, startLink };
     app.services.composio = api;
 
     // --- status & settings (sub-account) ------------------------------------------------------
