@@ -67,6 +67,8 @@ describe('PDFs with long names and addresses', () => {
     expect(pages.flatMap(layoutProblems)).toEqual([]);
     // a normal document is unchanged in that respect
     expect(invoicePages(doc()).pages.flatMap(layoutProblems)).toEqual([]);
+    // and in English (other words, other widths)
+    expect(invoicePages(doc({ seller: longSeller as any, buyer: longBuyer as any }), { lang: 'en' }).pages.flatMap(layoutProblems)).toEqual([]);
   });
 
   it('the buyer is never cut short: a name too long for the window wraps', () => {

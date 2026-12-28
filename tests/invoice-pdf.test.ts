@@ -74,6 +74,23 @@ describe('invoice PDF', () => {
     expect(s).toContain('GiroCode');
   });
 
+  it('prints English words, US dates and amounts on an English install', () => {
+    const d = doc({ currency: 'USD', skonto: { percent: 2, days: 10 }, items: [...ITEMS.map((x) => ({ ...x, unit: 'HUR' }))] });
+    const s = text(invoicePdf(d, { lang: 'en', url: 'https://example.test/i/abc' }));
+    for (const needle of ['Invoice RE-2026-0001', 'Invoice no.', 'Service date', 'Due date', 'Unit price', 'Subtotal', 'Total', 'Payable in full by Oct 19, 2026.', 'early payment discount', 'Page 1 of 1', 'Oct 5, 2026', 'hr', 'View', '$']) {
+      expect(s, needle).toContain(needle);
+    }
+    for (const de of ['Rechnung', 'Seite 1', 'Gesamtbetrag', 'Fällig', 'Zahlbar', 'Leistungsdatum', 'Std.']) expect(s, de).not.toContain(de);
+    // a draft, a quote and a cancellation in English
+    expect(text(invoicePdf(doc({ number: '' }), { draft: true, lang: 'en' }))).toContain('DRAFT');
+    expect(text(invoicePdf(doc({ kind: 'estimate', number: 'AN-2026-0001' }), { lang: 'en' }))).toContain('Quote AN-2026-0001');
+    const credit = text(invoicePdf(doc({ kind: 'credit_note', credit_type: 'storno', number: 'ST-2026-0001', items: negateItems(ITEMS), ref: { id: 'o', number: 'RE-2026-0001', issued_at: '2026-10-05T10:00:00Z' } }), { lang: 'en' }));
+    expect(credit).toContain('Cancellation invoice ST-2026-0001');
+    expect(credit).toContain('Cancellation of invoice RE-2026-0001 of Oct 5, 2026');
+    // the German document is unchanged without the option on a German install
+    expect(text(invoicePdf(doc()))).toContain('Rechnung RE-2026-0001');
+  });
+
   it('flows long invoices over several pages and numbers them', () => {
     const items = Array.from({ length: 60 }, (_, i) => ({ name: `Position Nummer ${i + 1}`, description: 'Eine Beschreibung, die ein wenig länger ist als nur ein Wort.', qty: 1 + (i % 3), price_cents: 1000 + i * 7, tax_rate: 19 }));
     const pdf = invoicePdf(doc({ items }));

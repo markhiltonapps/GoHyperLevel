@@ -135,6 +135,8 @@ Exceptions: invoices up to 250 € (*Kleinbetragsrechnung*), tickets, and invoic
 
 Long names, addresses and references stay on the page and never run into each other: a line gets smaller (down to a readable size) before anything is cut, the customer's address wraps inside the window (it is never shortened), and emoji are left out because the PDF base fonts cannot print them. The dunning letter follows the same rules.
 
+**English installs** (`PGHL_CONTENT_LANGUAGE=en`): the PDF prints in English – *Invoice no.*, *Service date*, *Due date*, *Subtotal*, *Balance due*, *Payment details*, *Page 1 of 1*, a *DRAFT* watermark and a *Paid on …* stamp – with US dates (Dec 20, 2026), amounts like $1,234.56 and units like *hr*. The download is named `Invoice-<number>.pdf` (quotes `Quote-…`). Search words: invoice in English, English invoice PDF, US invoice.
+
 Open invoices carry a **GiroCode** (EPC069-12 v002 QR code: recipient, IBAN, BIC, amount, remittance) so a banking app fills the transfer in. It is drawn as vector graphics and shows the **open** amount.
 
 The PDF is attached to the invoice e-mail (switch off with *PDF anhängen*). The plain PDF is a normal PDF without embedded XML; the **ZUGFeRD-PDF** carries the XML – see [ZUGFeRD / Factur-X](#zugferd--factur-x-pdf-with-the-xml-inside).

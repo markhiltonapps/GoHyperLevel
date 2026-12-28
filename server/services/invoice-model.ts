@@ -7,6 +7,7 @@
  * quantities, so every total of such a document is negative; the e-invoice formats get the absolute values (type 381).
  */
 
+import { centsToMoney } from '../core/util.js';
 import { defaultCurrency } from '../core/currency.js';
 import { createHash } from 'node:crypto';
 import { daysBetweenYmd, localDayStart, ymdInTz } from '../core/time.js';
@@ -26,6 +27,7 @@ export interface LineItem {
 
 /** Unit codes offered in the editor: UN/ECE code → label on the document. */
 export const UNITS: Record<string, string> = { C62: 'Stk.', HUR: 'Std.', DAY: 'Tag', WEE: 'Woche', MON: 'Monat', KGM: 'kg', MTR: 'm', MTK: 'm²', KMT: 'km', LTR: 'l', SET: 'Set', LS: 'pauschal' };
+export const UNITS_EN: Record<string, string> = { C62: 'pc.', HUR: 'hr', DAY: 'day', WEE: 'week', MON: 'month', KGM: 'kg', MTR: 'm', MTK: 'm²', KMT: 'km', LTR: 'l', SET: 'set', LS: 'flat' };
 export const unitCode = (u: unknown): string => (typeof u === 'string' && Object.hasOwn(UNITS, u) ? u : 'C62');
 
 /** Half away from zero – symmetric, so a credit note of an invoice is its exact negative. */
@@ -378,6 +380,20 @@ export function docTitle(inv: { kind: string; inv_type?: string | null; credit_t
   return INV_TYPES[(inv.inv_type as InvType) ?? 'standard'] ?? 'Rechnung';
 }
 
+/** The title of a document in English (English installs: PDF, file name). */
+export function docTitleEn(inv: { kind: string; inv_type?: string | null; credit_type?: string | null }): string {
+  if (inv.kind === 'estimate') return 'Quote';
+  if (inv.kind === 'credit_note') return inv.credit_type === 'storno' ? 'Cancellation invoice' : 'Credit note';
+  return ({ standard: 'Invoice', partial: 'Partial invoice', final: 'Final invoice' } as Record<string, string>)[inv.inv_type ?? 'standard'] ?? 'Invoice';
+}
+
+/** A YYYY-MM-DD day in US English ("Dec 20, 2026"). */
+export function enYmd(ymd: string | null | undefined): string {
+  if (!ymd) return '';
+  const d = new Date(`${String(ymd).slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? String(ymd) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export function cleanYmd(v: unknown, label: string): string {
   const s = String(v ?? '').trim().slice(0, 10);
@@ -699,6 +715,17 @@ export function paymentTermsText(i: { due_ymd?: string; skonto?: Skonto | null; 
   if (i.skonto) {
     const s = skontoCents(i.total_cents, i.skonto.percent);
     parts.push(`Bei Zahlung bis ${deYmd(skontoDeadline(i.issued_ymd, i.skonto.days))} (${i.skonto.days} Tage) ${String(i.skonto.percent).replace('.', ',')} % Skonto (${deAmount(s)} ${i.currency ?? defaultCurrency()}).`);
+  }
+  return parts.join(' ');
+}
+
+/** The payment terms in English (English installs). */
+export function paymentTermsTextEn(i: { due_ymd?: string; skonto?: Skonto | null; issued_ymd: string; total_cents: number; currency?: string }): string {
+  const parts: string[] = [];
+  if (i.due_ymd) parts.push(`Payable in full by ${enYmd(i.due_ymd)}.`);
+  if (i.skonto) {
+    const s = skontoCents(i.total_cents, i.skonto.percent);
+    parts.push(`${i.skonto.percent} % early payment discount (${centsToMoney(s, i.currency ?? defaultCurrency())}) if paid by ${enYmd(skontoDeadline(i.issued_ymd, i.skonto.days))} (${i.skonto.days} days).`);
   }
   return parts.join(' ');
 }

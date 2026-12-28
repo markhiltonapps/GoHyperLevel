@@ -1,9 +1,11 @@
+import { centsToMoney } from '../core/util.js';
+import { fmtLocale } from '../i18n/fmt-locale.js';
 import type { PdfImage } from './canvas-pdf.js';
 import { layoutText } from './canvas-text.js';
 import { A4, Page, fitLine, latin, pdfImageOf, pdfOf, sizeToFit, textW } from './creator-pdf.js';
 import type { DocSnapshot } from './einvoice-model.js';
 import { girocodeFor, qrMatrix, qrRuns } from './giro-code.js';
-import { INV_TYPES, UNITS, deAmount, deYmd, deductionYmd, docTitle, lineNet, paymentTermsText } from './invoice-model.js';
+import { INV_TYPES, UNITS, UNITS_EN, deAmount, deYmd, deductionYmd, docTitle, docTitleEn, enYmd, lineNet, paymentTermsText, paymentTermsTextEn } from './invoice-model.js';
 
 /**
  * The invoice as a PDF (A4, server side, no library): letterhead, recipient in the window of DIN 5008 form B,
@@ -22,7 +24,51 @@ export interface PdfOptions {
   url?: string;
   /** Amount still open (for the GiroCode); defaults to the payable amount of the document. */
   open_cents?: number;
+  /** Language of the printed words; default: English on an English install (PGHL_CONTENT_LANGUAGE=en), else German. */
+  lang?: 'de' | 'en';
 }
+
+/** The printed words in English; the German ones are written where they are used. */
+const EN = {
+  draft: 'Draft',
+  no: { credit: 'Credit note no.', quote: 'Quote no.', invoice: 'Invoice no.' },
+  date: 'Date',
+  supply: 'Service date',
+  sameAsInvoice: 'same as invoice date',
+  ref: 'Reference',
+  of: 'of',
+  validUntil: 'Valid until',
+  due: 'Due date',
+  buyerVat: 'Customer VAT ID',
+  buyerRef: 'Your reference',
+  contact: 'Contact',
+  partialIntro: 'We are invoicing the following partial payment.',
+  finalIntro: 'Final invoice – partial invoices already issued are deducted below.',
+  storno: 'Cancellation of invoice',
+  correction: 'Correction to invoice',
+  head: ['#', 'Description', 'Qty', 'Unit price', 'Tax', 'Total'],
+  subNet: 'Subtotal',
+  subNoTax: 'Subtotal (no sales tax)',
+  plusTax: (rate: string, net: string) => `plus ${rate} % tax on ${net}`,
+  total: 'Total',
+  creditTotal: 'Total credit',
+  less: 'less',
+  refund: 'Amount refunded',
+  toPay: 'Balance due',
+  payInfo: 'Payment details',
+  payee: 'Payee',
+  purpose: 'Reference',
+  amount: 'Amount',
+  scan: 'scan with your banking app',
+  online: (pay: boolean) => `View${pay ? ' and pay' : ''} the invoice online`,
+  stornoNote: 'This cancellation invoice fully cancels the invoice named above. Amounts already paid will be refunded or set off against open amounts.',
+  creditNote: 'The credit amount will be refunded or set off against open amounts.',
+  phone: 'Phone',
+  taxNo: 'Tax no.',
+  vatId: 'VAT ID',
+  page: (i: number, n: number) => `Page ${i} of ${n}`,
+  watermark: 'DRAFT',
+};
 
 const mm = (v: number) => v * 3.7795;
 const W = A4.w;
@@ -46,15 +92,19 @@ export function invoicePdf(d: DocSnapshot, o: PdfOptions = {}): Buffer {
 export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[]; images: Map<string, PdfImage>; title: string } {
   const pages: Page[] = [];
   const images = new Map<string, PdfImage>();
+  const en = o.lang ? o.lang === 'en' : fmtLocale() === 'en-US';
   const cur = d.currency === 'EUR' ? '€' : d.currency;
-  const money = (c: number) => t(`${deAmount(c)} ${cur}`);
+  const money = (c: number) => t(en ? centsToMoney(c, d.currency) : `${deAmount(c)} ${cur}`);
+  const day = (ymd: string) => (en ? enYmd(ymd) : deYmd(ymd));
+  const amount = (c: number) => (en ? (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : deAmount(c));
+  const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
   const credit = d.kind === 'credit_note';
   const quote = d.kind === 'estimate';
-  const title = docTitle({ kind: d.kind, inv_type: d.inv_type, credit_type: d.credit_type });
+  const title = (en ? docTitleEn : docTitle)({ kind: d.kind, inv_type: d.inv_type, credit_type: d.credit_type });
   const s = d.seller;
   const b = d.buyer;
   const draft = !!o.draft || !d.number;
-  const label = draft ? `${title} (Entwurf)` : `${title} ${d.number}`;
+  const label = draft ? `${title} (${en ? EN.draft : 'Entwurf'})` : `${title} ${d.number}`;
 
   let p = new Page();
   pages.push(p);
@@ -75,7 +125,7 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
     lay.lines.forEach((line, i) => p.text(L, 44 + i * lay.lineHeight, line, size, { bold: true, color: ACCENT }));
     leftW = lay.width;
   }
-  const head = [s.name, s.street, [s.postal_code, s.city].filter(Boolean).join(' '), s.phone ? `Tel. ${s.phone}` : '', s.email].filter(Boolean);
+  const head = [s.name, s.street, [s.postal_code, s.city].filter(Boolean).join(' '), s.phone ? `${en ? EN.phone : 'Tel.'} ${s.phone}` : '', s.email].filter(Boolean);
   head.forEach((line, i) => {
     const f = fitLine(t(line), i === 0 ? 12 : 11, CW - leftW - 24, { bold: i === 0, min: 8 });
     p.text(R, 40 + i * 15, f.text, f.size, { anchor: 'end', color: i === 0 ? INK : MUTED, bold: i === 0 });
@@ -101,15 +151,16 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   // --- information block --------------------------------------------------------------------------------------------------
   const ix = mm(125);
   const rows: [string, string][] = [];
-  rows.push([`${credit ? 'Beleg' : quote ? 'Angebot' : 'Rechnung'}-Nr.`, draft ? 'Entwurf' : d.number]);
-  rows.push(['Datum', deYmd(d.issued_ymd)]);
-  if (!quote) rows.push(['Leistungsdatum', d.supply_to ? `${deYmd(d.supply_from)} – ${deYmd(d.supply_to)}` : d.supply_auto ? 'wie Rechnungsdatum' : deYmd(d.supply_from)]);
-  if (d.ref) rows.push(['Bezug', `${d.ref.number} vom ${deYmd(d.ref.issued_ymd)}`]);
-  if (d.due_ymd && !credit) rows.push([quote ? 'Gültig bis' : 'Fällig am', deYmd(d.due_ymd)]);
-  if (b.vat_id) rows.push(['USt-IdNr. Kunde', b.vat_id]);
+  if (en) rows.push([credit ? EN.no.credit : quote ? EN.no.quote : EN.no.invoice, draft ? EN.draft : d.number]);
+  else rows.push([`${credit ? 'Beleg' : quote ? 'Angebot' : 'Rechnung'}-Nr.`, draft ? 'Entwurf' : d.number]);
+  rows.push([en ? EN.date : 'Datum', day(d.issued_ymd)]);
+  if (!quote) rows.push([en ? EN.supply : 'Leistungsdatum', d.supply_to ? `${day(d.supply_from)} – ${day(d.supply_to)}` : d.supply_auto ? (en ? EN.sameAsInvoice : 'wie Rechnungsdatum') : day(d.supply_from)]);
+  if (d.ref) rows.push([en ? EN.ref : 'Bezug', `${d.ref.number} ${en ? EN.of : 'vom'} ${day(d.ref.issued_ymd)}`]);
+  if (d.due_ymd && !credit) rows.push([quote ? (en ? EN.validUntil : 'Gültig bis') : en ? EN.due : 'Fällig am', day(d.due_ymd)]);
+  if (b.vat_id) rows.push([en ? EN.buyerVat : 'USt-IdNr. Kunde', b.vat_id]);
   if (b.leitweg_id) rows.push(['Leitweg-ID', b.leitweg_id]);
-  if (b.buyer_ref) rows.push(['Ihre Referenz', b.buyer_ref]);
-  if (s.contact_name) rows.push(['Ansprechpartner', s.contact_name]);
+  if (b.buyer_ref) rows.push([en ? EN.buyerRef : 'Ihre Referenz', b.buyer_ref]);
+  if (s.contact_name) rows.push([en ? EN.contact : 'Ansprechpartner', s.contact_name]);
   // A value too long for its row (a reference, a contact name) gets smaller, or moves to its own line under the label.
   let iy = mm(51.5);
   rows.forEach(([k, v], i) => {
@@ -132,13 +183,18 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   p.text(L, y, t(label), 20, { bold: true });
   y += 30;
   if (d.ref && credit) {
-    const what = d.credit_type === 'storno' ? `Storno der Rechnung ${d.ref.number} vom ${deYmd(d.ref.issued_ymd)}` : `Korrektur zur Rechnung ${d.ref.number} vom ${deYmd(d.ref.issued_ymd)}`;
+    const what = en
+      ? `${d.credit_type === 'storno' ? EN.storno : EN.correction} ${d.ref.number} ${EN.of} ${day(d.ref.issued_ymd)}`
+      : d.credit_type === 'storno'
+        ? `Storno der Rechnung ${d.ref.number} vom ${deYmd(d.ref.issued_ymd)}`
+        : `Korrektur zur Rechnung ${d.ref.number} vom ${deYmd(d.ref.issued_ymd)}`;
     p.text(L, y, t(what), 13, { color: '#475569' });
     y += 22;
   }
   if (d.title) y += p.para(L, y, t(d.title), CW, 14.5, { bold: true, gap: 6 });
   if (d.inv_type !== 'standard' && !credit && !quote) {
-    y += p.para(L, y, t(d.inv_type === 'partial' ? 'Wir stellen Ihnen folgende Abschlagszahlung in Rechnung.' : 'Schlussrechnung – bereits gestellte Abschlagsrechnungen sind unten abgezogen.'), CW, 13, { color: '#475569', gap: 6 });
+    const intro = d.inv_type === 'partial' ? (en ? EN.partialIntro : 'Wir stellen Ihnen folgende Abschlagszahlung in Rechnung.') : en ? EN.finalIntro : 'Schlussrechnung – bereits gestellte Abschlagsrechnungen sind unten abgezogen.';
+    y += p.para(L, y, t(intro), CW, 13, { color: '#475569', gap: 6 });
   }
   y += 8;
 
@@ -147,12 +203,13 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   const DESC_W = 270;
   const tableHead = () => {
     p.rect(L, y, CW, 25, { fill: '#f1f5f9' });
-    p.text(X.pos, y + 6, 'Pos.', 11.5, { bold: true, color: '#334155' });
-    p.text(X.desc, y + 6, 'Bezeichnung', 11.5, { bold: true, color: '#334155' });
-    p.text(X.qty, y + 6, 'Menge', 11.5, { bold: true, color: '#334155', anchor: 'end' });
-    p.text(X.price, y + 6, 'Einzelpreis', 11.5, { bold: true, color: '#334155', anchor: 'end' });
-    p.text(X.vat, y + 6, 'USt.', 11.5, { bold: true, color: '#334155', anchor: 'end' });
-    p.text(X.total, y + 6, 'Gesamt', 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    const [hPos, hDesc, hQty, hPrice, hVat, hTotal] = en ? EN.head : ['Pos.', 'Bezeichnung', 'Menge', 'Einzelpreis', 'USt.', 'Gesamt'];
+    p.text(X.pos, y + 6, hPos, 11.5, { bold: true, color: '#334155' });
+    p.text(X.desc, y + 6, hDesc, 11.5, { bold: true, color: '#334155' });
+    p.text(X.qty, y + 6, hQty, 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.price, y + 6, hPrice, 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.vat, y + 6, hVat, 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.total, y + 6, hTotal, 11.5, { bold: true, color: '#334155', anchor: 'end' });
     y += 31;
   };
   const nextPage = () => {
@@ -164,7 +221,7 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   };
   tableHead();
   d.items.forEach((it, i) => {
-    const unit = UNITS[it.unit ?? 'C62'] ?? '';
+    const unit = (en ? UNITS_EN : UNITS)[it.unit ?? 'C62'] ?? '';
     const nameH = measure(t(it.name), 13.5, DESC_W, true);
     const descH = it.description ? measure(t(it.description), 11.5, DESC_W) : 0;
     const h = nameH + (descH ? descH + 2 : 0) + 12;
@@ -178,9 +235,9 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
     if (it.description) p.para(X.desc, y0 + 2 + nh + 2, t(it.description), DESC_W, 11.5, { color: MUTED });
     // the line amount of the invoice maths (integer, half away from zero) – floating point printed 1,15 × 29,90 as 34,38
     const net = lineNet(it);
-    p.text(X.qty, y0 + 2, t(`${String(Math.round(it.qty * 10000) / 10000).replace('.', ',')}${unit ? ` ${unit}` : ''}`), 12.5, { anchor: 'end' });
+    p.text(X.qty, y0 + 2, t(`${num(Math.round(it.qty * 10000) / 10000)}${unit ? ` ${unit}` : ''}`), 12.5, { anchor: 'end' });
     p.text(X.price, y0 + 2, money(it.price_cents), 12.5, { anchor: 'end' });
-    p.text(X.vat, y0 + 2, d.tax_mode === 'standard' ? t(`${String(it.tax_rate).replace('.', ',')} %`) : '–', 12.5, { anchor: 'end', color: MUTED });
+    p.text(X.vat, y0 + 2, d.tax_mode === 'standard' ? t(`${num(it.tax_rate)} %`) : '–', 12.5, { anchor: 'end', color: MUTED });
     p.text(X.total, y0 + 2, money(net), 12.5, { anchor: 'end', bold: true });
     y = y0 + h;
     p.line(L, y - 5, R, y - 5, { stroke: '#e2e8f0', sw: 0.8 });
@@ -201,15 +258,15 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
     p.text(R, y, t(val), o2.bold ? 14 : 12.5, { anchor: 'end', bold: o2.bold, color: o2.color });
     y += o2.bold ? 24 : 20;
   };
-  row(d.tax_mode === 'standard' ? 'Summe netto' : 'Summe (ohne Umsatzsteuer)', money(tot.subtotal_cents));
-  for (const g of taxRows) row(`zzgl. ${String(g.rate).replace('.', ',')} % USt. auf ${deAmount(g.net_cents)}`, money(g.tax_cents));
-  row(credit ? 'Gesamtbetrag der Gutschrift' : 'Gesamtbetrag', money(tot.total_cents), { bold: true, rule: true });
+  row(d.tax_mode === 'standard' ? (en ? EN.subNet : 'Summe netto') : en ? EN.subNoTax : 'Summe (ohne Umsatzsteuer)', money(tot.subtotal_cents));
+  for (const g of taxRows) row(en ? EN.plusTax(num(g.rate), amount(g.net_cents)) : `zzgl. ${num(g.rate)} % USt. auf ${deAmount(g.net_cents)}`, money(g.tax_cents));
+  row(credit ? (en ? EN.creditTotal : 'Gesamtbetrag der Gutschrift') : en ? EN.total : 'Gesamtbetrag', money(tot.total_cents), { bold: true, rule: true });
   if (d.deductions.length) {
     // A Storno of a final invoice has negative totals: the partial invoices it deducted stay valid, so they reduce the refund
     // (−1 190 + 357 = −833 – it printed −1 190 − 357 = −1 547), the same as the online document.
     const sign = credit ? 1 : -1;
-    for (const x of d.deductions) row(`abzgl. ${INV_TYPES.partial} ${x.number} vom ${deYmd(deductionYmd(x))}`, money(sign * x.total_cents), { color: '#334155' });
-    row(credit ? 'Erstattungsbetrag' : 'Noch zu zahlen', money(tot.total_cents + sign * d.deducted_cents), { bold: true, rule: true });
+    for (const x of d.deductions) row(en ? `${EN.less} ${docTitleEn({ kind: 'invoice', inv_type: 'partial' })} ${x.number} ${EN.of} ${day(deductionYmd(x))}` : `abzgl. ${INV_TYPES.partial} ${x.number} vom ${deYmd(deductionYmd(x))}`, money(sign * x.total_cents), { color: '#334155' });
+    row(credit ? (en ? EN.refund : 'Erstattungsbetrag') : en ? EN.toPay : 'Noch zu zahlen', money(tot.total_cents + sign * d.deducted_cents), { bold: true, rule: true });
   }
   y += 10;
 
@@ -222,21 +279,22 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   if (d.notes) block(d.notes, 12.5);
   const open = o.open_cents ?? tot.total_cents - d.deducted_cents;
   if (!credit && !quote) {
-    const terms = paymentTermsText({ due_ymd: d.due_ymd, skonto: d.skonto, issued_ymd: d.issued_ymd, total_cents: open, currency: d.currency });
+    const terms = (en ? paymentTermsTextEn : paymentTermsText)({ due_ymd: d.due_ymd, skonto: d.skonto, issued_ymd: d.issued_ymd, total_cents: open, currency: d.currency });
     if (terms) block(terms, 12.5);
     if (d.bank.iban && open > 0) {
       const code = girocodeFor({ name: s.name, iban: d.bank.iban, bic: d.bank.bic, amount_cents: open, remittance: draft ? 'Rechnung' : `${title === 'Rechnung' ? 'Rechnung' : title} ${d.number}`, currency: d.currency });
       const h = 162;
       if (y + h > BOTTOM) nextPage();
       p.rect(L, y, CW, h, { fill: '#f8fafc', stroke: '#e2e8f0', sw: 1 });
-      p.text(L + 14, y + 12, 'Zahlungsinformationen', 13, { bold: true, color: ACCENT });
-      const lines: [string, string][] = [['Empfänger', s.name], ['IBAN', formatIban(d.bank.iban)], ...(d.bank.bic ? ([['BIC', d.bank.bic]] as [string, string][]) : []), ...(d.bank.bank ? ([['Bank', d.bank.bank]] as [string, string][]) : []), ['Verwendungszweck', draft ? '' : d.number], ['Betrag', money(open)]];
+      p.text(L + 14, y + 12, en ? EN.payInfo : 'Zahlungsinformationen', 13, { bold: true, color: ACCENT });
+      const AMOUNT = en ? EN.amount : 'Betrag';
+      const lines: [string, string][] = [[en ? EN.payee : 'Empfänger', s.name], ['IBAN', formatIban(d.bank.iban)], ...(d.bank.bic ? ([['BIC', d.bank.bic]] as [string, string][]) : []), ...(d.bank.bank ? ([['Bank', d.bank.bank]] as [string, string][]) : []), [en ? EN.purpose : 'Verwendungszweck', draft ? '' : d.number], [AMOUNT, money(open)]];
       // The values end before the GiroCode.
       const valueW = (code ? R - 112 - 16 - 10 : R - 14) - (L + 130);
       lines.forEach(([k, v], i) => {
         p.text(L + 14, y + 36 + i * 19, t(k), 11.5, { color: MUTED });
-        const f = fitLine(t(v), 12.5, valueW, { bold: k === 'IBAN' || k === 'Betrag', min: 9 });
-        p.text(L + 130, y + 36 + i * 19, f.text, f.size, { bold: k === 'IBAN' || k === 'Betrag' });
+        const f = fitLine(t(v), 12.5, valueW, { bold: k === 'IBAN' || k === AMOUNT, min: 9 });
+        p.text(L + 130, y + 36 + i * 19, f.text, f.size, { bold: k === 'IBAN' || k === AMOUNT });
       });
       if (code) {
         const m = qrMatrix(code);
@@ -253,13 +311,14 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
         }
         p.prims.push({ t: 'path', d: d2, fill: '#000000' });
         p.text(qx + box / 2, qy + box + 1, 'GiroCode', 9, { anchor: 'middle', bold: true, color: MUTED });
-        p.text(qx + box / 2, qy + box + 13, 'mit Banking-App scannen', 8.5, { anchor: 'middle', color: MUTED });
+        p.text(qx + box / 2, qy + box + 13, en ? EN.scan : 'mit Banking-App scannen', 8.5, { anchor: 'middle', color: MUTED });
       }
       y += h + 12;
     }
-    if (o.url) block(`Rechnung online ansehen${d.bank.iban ? '' : ' und bezahlen'}: ${o.url}`, 11, { color: '#1d4ed8' });
+    if (o.url) block(`${en ? EN.online(!d.bank.iban) : `Rechnung online ansehen${d.bank.iban ? '' : ' und bezahlen'}`}: ${o.url}`, 11, { color: '#1d4ed8' });
   } else if (credit) {
-    block(d.credit_type === 'storno' ? 'Diese Stornorechnung hebt die genannte Rechnung vollständig auf. Bereits gezahlte Beträge erstatten wir bzw. verrechnen wir mit offenen Forderungen.' : 'Der Gutschriftsbetrag wird erstattet bzw. mit offenen Forderungen verrechnet.', 12.5);
+    if (en) block(d.credit_type === 'storno' ? EN.stornoNote : EN.creditNote, 12.5);
+    else block(d.credit_type === 'storno' ? 'Diese Stornorechnung hebt die genannte Rechnung vollständig auf. Bereits gezahlte Beträge erstatten wir bzw. verrechnen wir mit offenen Forderungen.' : 'Der Gutschriftsbetrag wird erstattet bzw. mit offenen Forderungen verrechnet.', 12.5);
   }
 
   // --- footer and page numbers on every page --------------------------------------------------------------------------------
@@ -278,12 +337,12 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
       });
     };
     col(L, 180, [s.name, s.street, [s.postal_code, s.city].filter(Boolean).join(' ')]);
-    col(L + 190, 210, [s.phone ? `Tel. ${s.phone}` : '', s.email]);
-    col(L + 410, R - L - 410, [s.tax_number ? `Steuernr. ${s.tax_number}` : '', s.vat_id ? `USt-IdNr. ${s.vat_id}` : '', d.bank.iban ? `IBAN ${formatIban(d.bank.iban)}` : '', d.bank.bic ? `BIC ${d.bank.bic}` : '']);
+    col(L + 190, 210, [s.phone ? `${en ? EN.phone : 'Tel.'} ${s.phone}` : '', s.email]);
+    col(L + 410, R - L - 410, [s.tax_number ? `${en ? EN.taxNo : 'Steuernr.'} ${s.tax_number}` : '', s.vat_id ? `${en ? EN.vatId : 'USt-IdNr.'} ${s.vat_id}` : '', d.bank.iban ? `IBAN ${formatIban(d.bank.iban)}` : '', d.bank.bic ? `BIC ${d.bank.bic}` : '']);
     if (s.footer) pg.para(L, fy + 10 + rowsUsed * 12.5, t(s.footer), CW - 80, 9, { color: MUTED, maxLines: 2 });
-    pg.text(R, H - 24, `Seite ${i + 1} von ${pages.length}`, 9, { anchor: 'end', color: MUTED });
+    pg.text(R, H - 24, en ? EN.page(i + 1, pages.length) : `Seite ${i + 1} von ${pages.length}`, 9, { anchor: 'end', color: MUTED });
     if (draft && i >= 0) {
-      pg.prims.push({ t: 'group', m: [0.825, -0.565, 0.565, 0.825, W / 2, H / 2], children: [{ t: 'text', x: 0, y: -60, lines: ['ENTWURF'], size: 130, font: 'sans', bold: true, anchor: 'middle', color: '#e8edf3', lh: 162 }] });
+      pg.prims.push({ t: 'group', m: [0.825, -0.565, 0.565, 0.825, W / 2, H / 2], children: [{ t: 'text', x: 0, y: -60, lines: [en ? EN.watermark : 'ENTWURF'], size: 130, font: 'sans', bold: true, anchor: 'middle', color: '#e8edf3', lh: 162 }] });
     }
   });
   return { pages, images, title: t(label) };

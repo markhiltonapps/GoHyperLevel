@@ -55,6 +55,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- **Invoice PDF in English on English installs:** labels, payment terms, dates (Dec 20, 2026), amounts ($1,234.56), units,
+  page numbers, the draft watermark, the paid/cancelled stamp and the file name (`Invoice-….pdf`) were German.
+
 - **MCP sign-in hint:** GitHub and Stripe asked to "switch to OAuth", which cannot work there without an app of your own; the
   message now asks for a token. MCP sign-in errors show in English and Spanish.
 
