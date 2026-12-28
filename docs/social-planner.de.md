@@ -2,7 +2,7 @@
 
 # Social Planner: Kunden-Freigabe und Evergreen-Kategorien
 
-Der Social Planner plant Posts für die Kanäle eines Sub-Accounts. Veröffentlicht wird auf zwei Wegen: **über Composio** (Facebook-Seiten, Instagram, LinkedIn, X, Threads, YouTube und TikTok, ohne eigenen Server – siehe [unten](#kanäle-über-composio)) oder über eine selbst gehostete **Postiz**-Instanz (Einrichten unter *Agentur → Integrationen*, siehe [self-hosting.md](self-hosting.md) und [api.md](api.md)). Beides geht nebeneinander. Außerdem beschreibt diese Seite die **Freigabe durch Kunden per Link** und **Evergreen-Kategorien**.
+Der Social Planner plant Posts für die Kanäle eines Sub-Accounts. Veröffentlicht wird auf drei Wegen: **über Post for Me** (am einfachsten: eine Anmeldung pro Konto, keine Entwickler-Apps – siehe [unten](#kanäle-über-post-for-me)), **über Composio** (Facebook-Seiten, Instagram, LinkedIn, X, Threads, YouTube und TikTok, ohne eigenen Server – siehe [unten](#kanäle-über-composio)) oder über eine selbst gehostete **Postiz**-Instanz (Einrichten unter *Agentur → Integrationen*, siehe [self-hosting.md](self-hosting.md) und [api.md](api.md)). Beides geht nebeneinander. Außerdem beschreibt diese Seite die **Freigabe durch Kunden per Link** und **Evergreen-Kategorien**.
 
 ## Kanäle über Composio
 
@@ -47,6 +47,40 @@ Gut zu wissen:
 Suchbegriffe: Facebook verbinden, Instagram verbinden, LinkedIn verbinden, zweites LinkedIn-Konto, mehrere LinkedIn-Konten, LinkedIn-Unternehmensseite, LinkedIn Bild posten, X verbinden, Twitter verbinden, Threads verbinden, TikTok verbinden, Video auf TikTok posten, YouTube verbinden, Video auf YouTube hochladen, Social-Media-Konto, Composio Social, auf Facebook-Seite posten, Instagram-Post planen.
 
 Für Entwickler: `server/modules/social-composio.ts` (Tabellen `social_composio_targets`, `social_composio_posts` – `images` enthält eine Liste von Bild-URLs oder `{video, title}`; Kanal-IDs `cx:<Verbindung>:<Ziel>`; Veröffentlichen über `app.onTick`; jeder Composio-Aufruf nennt seine Verbindung, `ExecuteOptions.connectionId`), Plattform-Aktionen in `server/services/social-composio.ts` (`SOCIAL_DRIVERS`: `linkedin`, `facebook`, `instagram`, `twitter`, `threads`, `youtube`, `tiktok`); Dateien gehen über Composios `POST /files/upload/request` (`composioClient().uploadFile`), das Werkzeug bekommt `{name, mimetype, s3key}`. `modules/social.ts` führt beide Arten zusammen in `GET /api/social`, `GET /api/social/posts`, `POST /api/social/posts` (auch `library_video_id` für ein Bibliotheks-Video sowie `app.services.socialPost` mit `mediaUrls` + `video`) und `DELETE /api/social/posts/:id`; `POST /api/social/composio/connect/:toolkit` (→ `{url}`; die Anmeldung kehrt zu `/app/social?composio=ok` zurück) und `POST /api/social/posts/:id/publish`. Tests: `tests/social-composio.test.ts`.
+
+## Kanäle über Post for Me
+
+Der einfachste Weg, Social-Konten zu verbinden: Jeder Kunde meldet sich einmal bei der Plattform an – **ohne Entwickler-Apps und ohne Composio-Einrichtung pro Plattform**. Für **Facebook-Seiten, Instagram, LinkedIn (Profil und Unternehmensseiten), X (Twitter), Threads, TikTok, YouTube und Bluesky**, mit **mehreren Konten pro Plattform**. Post for Me (postforme.dev) hält die freigegebenen Apps für alle und rechnet nach **Posts ab, nicht nach Konten** (kleinster Tarif: 1.000 Posts im Monat für 10 $, beliebig viele Konten).
+
+**Wo:** linkes Menü → *Kunden gewinnen* → **Social Planner** → **Kanal verbinden**. Am Handy: untere Leiste → **Mehr** → **Social Planner** → **Kanal verbinden**. Der Schlüssel: **Agentur → Integrationen** → Karte **Post for Me (Social Planner)**.
+
+**Einmal einrichten (Agentur):**
+
+1. Bei postforme.dev ein Konto und ein **Quick-Start**-Projekt anlegen (Quick Start = deren freigegebene Apps, nichts zu bauen).
+2. In NeatoOS **Agentur → Integrationen** öffnen. Die Karte **Post for Me** zeigt die **Weiterleitungs-URL** (z. B. `https://deine-domain/postforme/callback`) – **Kopieren** klicken und im Post-for-Me-Projekt als Redirect URL eintragen. Ohne sie kommt die Anmeldung nicht zu NeatoOS zurück.
+3. Den **API-Schlüssel** des Projekts in die Karte einfügen und **Speichern & testen** klicken. Ein falscher Schlüssel wird abgelehnt und nicht gespeichert. Der Schlüssel wird verschlüsselt gespeichert; *Entfernen* nimmt ihn wieder heraus.
+
+**Konto verbinden (jeder Kunde):**
+
+1. *Social Planner* → **Kanal verbinden** → z. B. **LinkedIn (eine Anmeldung)** → **Weiter zur Anmeldung**.
+2. Bei der Plattform anmelden und den Zugriff erlauben. Du kommst in den Planner zurück, eine Meldung bestätigt die Verbindung.
+3. Das Konto erscheint in der Kanalliste mit „· Post for Me“. **Weiteres Konto derselben Plattform:** noch einmal verbinden und mit dem anderen Konto anmelden (im Anmeldefenster vom ersten abmelden oder ein privates Browserfenster nutzen).
+4. **Neuer Post** → Text schreiben, Kanäle wählen, Bilder oder ein **Video aus der Bibliothek** anhängen, *Planen*, *Sofort veröffentlichen* oder *Als Entwurf speichern* wählen.
+
+Gut zu wissen:
+
+- Post for Me plant und veröffentlicht diese Posts selbst; der Planner zeigt *Geplant*, *Veröffentlicht* (mit **Ansehen**) oder **Fehler** mit dem Grund der Plattform. Bei einem Fehler oder Entwurf den Post öffnen und **Jetzt veröffentlichen** klicken.
+- Grenzen werden vor dem Speichern geprüft: X 280 Zeichen, Bluesky 300, Threads 500, Instagram und TikTok 2.200, LinkedIn 3.000, YouTube 5.000; bis zu 4 Bilder. **YouTube braucht ein Video**, **Instagram und TikTok brauchen ein Bild oder Video**. Der YouTube-Titel ist der Dateiname des Videos; Hashtags im Text werden YouTube-Tags.
+- Mehrteilige Posts (Threads) gehen nur über Composio; für Post-for-Me-Kanäle einen einzelnen Post schreiben.
+- Ein geplanter Post oder Entwurf lässt sich im Planner löschen; ein veröffentlichter muss auf der Plattform gelöscht werden (**Ansehen** öffnet ihn).
+- **Ein Social-Konto gehört zu einem Sub-Account.** Ist dasselbe Konto schon in einem anderen Sub-Account verbunden, sagt der Planner das – dort zuerst trennen.
+- **Jedes Konto, an das ein Post geht, zählt bei Post for Me als ein Post** (ein Post an 3 Konten = 3 Posts). Für X gibt es bei Quick Start ein Monatskontingent (im 10-$-Tarif rund 420 X-Posts, 20 davon mit Link); mehr braucht eine eigene X-App bei Post for Me.
+- Pinterest wird noch nicht angeboten (braucht für jeden Post eine Pinnwand). Statistiken gibt es für diese Kanäle noch nicht.
+- Ohne Schlüssel arbeitet der Planner wie bisher mit Composio und Postiz; schon anders verbundene Kanäle bleiben unverändert.
+
+Suchwörter: Social Media einfach verbinden, Facebook ohne Entwickler-App verbinden, Instagram verbinden, LinkedIn-Unternehmensseite verbinden, X-Konto verbinden, TikTok verbinden, YouTube-Kanal verbinden, Bluesky verbinden, Threads verbinden, mehrere Konten, Konto schon verbunden, Post for Me, postforme, Weiterleitungs-URL, Social-API-Schlüssel.
+
+Für Entwickler: `server/modules/social-postforme.ts` – der Schlüssel liegt versiegelt in `agency_settings` (Schlüssel `postforme`, Ersatz per Umgebung `PGHL_POSTFORME_API_KEY`); jedes Konto wird bei `POST /social-accounts/auth-url` mit seinem Sub-Account markiert (`external_id` = Location-ID), hier wird also nichts Neues gespeichert. Kanal-IDs `pf:<Social-Account-ID>`, Post-IDs `pf:<Post-ID>` (ein Post-for-Me-Post pro Konto). Routen: `GET/PUT/DELETE /api/agency/postforme`, `POST /api/agency/postforme/test`, `POST /api/social/postforme/connect/:platform` → `{url}`, öffentlich `GET /postforme/callback` → `/app/social?postforme=ok|error`. `modules/social.ts` führt sie in `GET /api/social` (`postforme: {connectable}`), `GET/POST/DELETE /api/social/posts` und `POST /api/social/posts/:id/publish` zusammen. Tests: `tests/social-postforme.test.ts` (Fake-Post-for-Me über `app.services.postformeFetch`).
 
 ## Freigabe durch Kunden (Magic-Link)
 

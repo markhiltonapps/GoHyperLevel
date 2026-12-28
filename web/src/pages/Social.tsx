@@ -18,6 +18,9 @@ const STATE: Record<string, [string, any]> = { QUEUE: ['geplant', 'blue'], PUBLI
 const CONNECT_LABELS: Record<string, string> = { x: 'X (Twitter)', linkedin: 'LinkedIn (Profil)', 'linkedin-page': 'LinkedIn-Seite', facebook: 'Facebook-Seite', instagram: 'Instagram (über Facebook)', 'instagram-standalone': 'Instagram', threads: 'Threads', youtube: 'YouTube', tiktok: 'TikTok', pinterest: 'Pinterest', gmb: 'Google Unternehmensprofil' };
 
 const VIA_COMPOSIO = ' · Composio'; // i18n-ignore (product name)
+/** Channels and posts NeatoOS (Composio) or Post for Me publish – not Postiz. */
+const OWN_VIA = new Set(['composio', 'postforme']);
+const VIA_POSTFORME = ' · Post for Me'; // i18n-ignore (product name)
 
 export function ChannelAvatar({ c, size = 26 }: { c: any; size?: number }) {
   const [broken, setBroken] = useState(false);
@@ -62,10 +65,12 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
   // Back from signing in through Composio (?composio=ok|pending|error&app=…): say so once, load the new channel.
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    const st = q.get('composio');
+    // Post for Me comes back with ?postforme=ok|error&msg=… (msg "taken": the account belongs to another sub-account).
+    const st = q.get('composio') ?? q.get('postforme');
     if (!st) return;
     if (st === 'ok') toast(t('Verbunden – der Kanal erscheint jetzt in der Liste'));
     else if (st === 'pending') toast(t('Die Verbindung wird noch geprüft – gleich noch einmal laden'));
+    else if (q.get('msg') === 'taken') toastError(t('Dieses Konto ist schon mit einem anderen Sub-Account verbunden – dort zuerst trennen.'));
     else toastError(q.get('msg') || t('Verbinden fehlgeschlagen'));
     history.replaceState(null, '', location.pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,13 +86,14 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
           action={
             admin ? (
               <>
-                <button className="btn" onClick={() => navigate('apps/composio')}>{t('Composio einrichten')}</button>{' '}
+                <button className="btn" onClick={() => navigate('agency/integrations')}>{t('Post for Me einrichten')}</button>{' '}
+                <button className="btn secondary" onClick={() => navigate('apps/composio')}>{t('Composio einrichten')}</button>{' '}
                 <button className="btn secondary" onClick={() => navigate('agency/integrations')}>{t('Postiz verbinden')}</button>
               </>
             ) : undefined
           }
         >
-          {admin ? t('Zwei Wege: Trag unter Apps → Composio deinen Composio-Schlüssel ein (LinkedIn, Facebook-Seiten und Instagram ohne eigenen Server) – oder verbinde eine Postiz-Instanz unter Agentur → Integrationen.') : t('Der Social Planner ist noch nicht eingerichtet – deine Agentur schaltet ihn frei.')} {admin && <SignupLink id="postiz" />}
+          {admin ? t('Am einfachsten: Trag unter Agentur → Integrationen einen Post-for-Me-Schlüssel ein – dann verbindet jeder Kunde Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube und Bluesky mit einer Anmeldung. Alternativ Composio (Apps → Composio) oder eine eigene Postiz-Instanz.') : t('Der Social Planner ist noch nicht eingerichtet – deine Agentur schaltet ihn frei.')} {admin && <SignupLink id="postiz" />}
         </Empty>
       </>
     );
@@ -115,7 +121,7 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
           <div className="social-channels" data-tour="social-channels">
             {s.channels.map((c: any) => (
               <span key={c.id} className="social-chip">
-                <ChannelAvatar c={c} /> {c.name} <span className="muted small">{t(c.label)}{c.via === 'composio' ? VIA_COMPOSIO : ''}</span>
+                <ChannelAvatar c={c} /> {c.name} <span className="muted small">{t(c.label)}{c.via === 'composio' ? VIA_COMPOSIO : c.via === 'postforme' ? VIA_POSTFORME : ''}</span>
               </span>
             ))}
           </div>
@@ -156,7 +162,7 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
           }}
         />
       )}
-      {connect && <ConnectModal connectable={s.connectable} composio={s.composio?.connectable ?? []} onClose={() => (setConnect(false), info.reload())} />}
+      {connect && <ConnectModal connectable={s.connectable} composio={s.composio?.connectable ?? []} postforme={s.postforme?.connectable ?? []} onClose={() => (setConnect(false), info.reload())} />}
     </>
   );
 }
@@ -277,7 +283,7 @@ function PostModal({ post, onClose, onDeleted }: { post: any; onClose: () => voi
               {t('Ansehen')}
             </a>
           )}
-          {post.via === 'composio' && (post.state === 'ERROR' || post.state === 'DRAFT') && (
+          {OWN_VIA.has(post.via) && (post.state === 'ERROR' || post.state === 'DRAFT') && (
             <button
               className="btn"
               onClick={async () => {
@@ -419,7 +425,7 @@ function Composer({ channels, date, onClose, onDone }: { channels: any[]; date?:
       </Field>}
       <div className="grid2">
         <Field label={t('Wann')}>
-          <Select value={mode} onChange={(v) => setMode(v as any)} options={[['schedule', t('Planen')], ['now', t('Sofort veröffentlichen')], ['draft', chosen.some((c) => c.via !== 'composio') ? t('Als Entwurf (in Postiz freigeben)') : t('Als Entwurf speichern')]]} />
+          <Select value={mode} onChange={(v) => setMode(v as any)} options={[['schedule', t('Planen')], ['now', t('Sofort veröffentlichen')], ['draft', chosen.some((c) => !OWN_VIA.has(c.via)) ? t('Als Entwurf (in Postiz freigeben)') : t('Als Entwurf speichern')]]} />
         </Field>
         {mode === 'schedule' && (
           <Field label={t('Zeitpunkt')}>
@@ -461,15 +467,18 @@ function SocialStats({ channels }: { channels: any[] }) {
   );
 }
 
-function ConnectModal({ connectable, composio, onClose }: { connectable: string[]; composio: { toolkit: string; label: string }[]; onClose: () => void }) {
+function ConnectModal({ connectable, composio, postforme, onClose }: { connectable: string[]; composio: { toolkit: string; label: string }[]; postforme: { platform: string; label: string }[]; onClose: () => void }) {
   const t = useT('social');
-  // Composio first when it is set up: no own server needed; `cx:<toolkit>` tells the two kinds apart.
+  // Post for Me first (one sign-in, no developer apps), then Composio, then Postiz; `pf:` / `cx:` tell them apart.
+  const several = !!postforme.length && (!!composio.length || !!connectable.length);
   const options: [string, string][] = [
+    ...postforme.map((c): [string, string] => [`pf:${c.platform}`, several ? t('{platform} (eine Anmeldung)', { platform: t(c.label) }) : t(c.label)]),
     ...composio.map((c): [string, string] => [`cx:${c.toolkit}`, t('{platform} (über Composio)', { platform: t(c.label) })]),
     ...connectable.map((c): [string, string] => [c, `${CONNECT_LABELS[c] ? t(CONNECT_LABELS[c]) : c}${composio.length ? ' (Postiz)' : ''}`]),
   ];
   const [p, setP] = useState(options[0]?.[0] ?? '');
   const viaComposio = p.startsWith('cx:');
+  const viaPostForMe = p.startsWith('pf:');
   return (
     <Modal
       title={t('Kanal verbinden')}
@@ -479,6 +488,12 @@ function ConnectModal({ connectable, composio, onClose }: { connectable: string[
           className="btn"
           disabled={!p}
           onClick={async () => {
+            if (viaPostForMe) {
+              // Post for Me brings the browser back to the planner after the sign-in.
+              const r = await act(() => api.post<{ url: string }>(`/api/social/postforme/connect/${p.slice(3)}`));
+              if (r?.url) location.href = r.url;
+              return;
+            }
             if (viaComposio) {
               // Composio brings the browser back to the planner after the sign-in.
               const r = await act(() => api.post<{ url: string }>(`/api/social/composio/connect/${p.slice(3)}`));
@@ -496,7 +511,7 @@ function ConnectModal({ connectable, composio, onClose }: { connectable: string[
         </button>
       }
     >
-      <Field label={t('Plattform')} hint={viaComposio ? t('Du meldest dich bei der Plattform an und kommst danach hierher zurück. Bei Facebook erscheinen alle Seiten, die du verwaltest; Instagram braucht ein Business- oder Creator-Konto.') : t('Du meldest dich direkt bei der Plattform an. Der neue Kanal gehört danach automatisch zu diesem Sub-Account.')}>
+      <Field label={t('Plattform')} hint={viaPostForMe ? t('Du meldest dich bei der Plattform an und kommst danach hierher zurück – ohne Entwickler-App. Mehrere Konten derselben Plattform: einfach noch einmal verbinden.') : viaComposio ? t('Du meldest dich bei der Plattform an und kommst danach hierher zurück. Bei Facebook erscheinen alle Seiten, die du verwaltest; Instagram braucht ein Business- oder Creator-Konto.') : t('Du meldest dich direkt bei der Plattform an. Der neue Kanal gehört danach automatisch zu diesem Sub-Account.')}>
         <Select value={p} onChange={setP} options={options} />
       </Field>
     </Modal>

@@ -8,6 +8,11 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Social Planner: connect social accounts with one sign-in (Post for Me).** Add one Post for Me key under Agency →
+  Integrations, and every client connects Facebook pages, Instagram, LinkedIn, X, Threads, TikTok, YouTube and Bluesky
+  by just signing in at the platform – no developer apps, several accounts per platform. Post for Me schedules and
+  publishes the posts and is billed by posts, not accounts. The card shows the redirect address to paste into Post for
+  Me. Nothing changes for channels connected through Composio or Postiz.
 - **Social Planner: all seven platforms, several accounts each.** Through Composio you can now connect X (Twitter),
   Threads, YouTube and TikTok besides Facebook, Instagram and LinkedIn – and more than one account per platform (four
   LinkedIn logins each get their own channels, and every post goes out as the right account). LinkedIn posts take up

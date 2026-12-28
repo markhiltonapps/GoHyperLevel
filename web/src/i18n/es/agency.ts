@@ -882,4 +882,11 @@ export default {
   "Schlüssel gültig – bitte noch die Absender-Domain eintragen": "La clave funciona; indica también el dominio de envío",
   "Schlüssel gültig (nur Senden) – die Domain bitte bei Resend als bestätigt prüfen": "La clave funciona (solo envío): comprueba en Resend que el dominio está verificado",
   'Bewertungen beantworten': 'Responder reseñas',
+  "Post for Me (Social Planner)": "Post for Me (Planificador social)",
+  "Der einfachste Weg: Deine Kunden verbinden Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube und Bluesky mit einer Anmeldung – ohne Entwickler-Apps. Abgerechnet wird nach Posts, nicht nach Konten.": "La forma más sencilla: tus clientes conectan Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube y Bluesky con un solo inicio de sesión, sin apps de desarrollador. Se cobra por publicaciones, no por cuentas.",
+  "Bei postforme.dev ein Konto anlegen und ein Quick-Start-Projekt erstellen.": "Crea una cuenta en postforme.dev y un proyecto Quick Start.",
+  "Im Projekt diese Adresse als Weiterleitungs-URL (Redirect URL) eintragen:": "En el proyecto, introduce esta dirección como URL de redirección (Redirect URL):",
+  "Kopiert": "Copiado",
+  "Den API-Schlüssel des Projekts hier eintragen.": "Introduce aquí la clave API del proyecto.",
+  "Post-for-Me-Schlüssel entfernen? Die Kanäle über Post for Me verschwinden aus dem Social Planner, bis wieder ein Schlüssel eingetragen ist.": "¿Quitar la clave de Post for Me? Los canales de Post for Me desaparecen del Planificador social hasta que vuelvas a añadir una clave.",
 } satisfies Catalog;

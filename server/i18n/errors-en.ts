@@ -5191,6 +5191,16 @@ export const ERRORS_EN: Record<string, string> = {
   "Aufladebeträge als Liste": "Top-up amounts as a list",
   "Minute": "minute",
   "Anfrage": "request",
+  "Post for Me ist noch nicht eingerichtet (Agentur → Integrationen)": "Post for Me is not set up yet (Agency → Integrations)",
+  "Post for Me ist nicht erreichbar ({v0})": "Post for Me cannot be reached ({v0})",
+  "Post for Me lehnt den API-Schlüssel ab (Agentur → Integrationen)": "Post for Me rejects the API key (Agency → Integrations)",
+  "Post for Me antwortet nicht (HTTP {v0})": "Post for Me is not answering (HTTP {v0})",
+  "{v0}: das Konto ist nicht mehr verbunden – im Social Planner neu verbinden": "{v0}: the account is no longer connected; reconnect it in the Social Planner",
+  "{v0} braucht ein Bild oder Video": "{v0} needs an image or a video",
+  "Die Plattform hat den Post abgelehnt": "The platform rejected the post",
+  "Post for Me hat keinen Anmelde-Link geliefert": "Post for Me returned no sign-in link",
+  "Der API-Schlüssel enthält Leerzeichen": "The API key contains spaces",
+  "Dieser Post ist schon veröffentlicht": "This post is already published",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

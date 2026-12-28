@@ -566,6 +566,58 @@ function BrandingSettings({ locationId, onSaved }: { locationId?: string; onSave
   );
 }
 
+/** Post for Me: one API key, then every client connects its social accounts with one sign-in (docs/social-planner.md). */
+function PostForMeCard() {
+  const tx = useT('agency');
+  const s = useLoad(() => api.get<any>('/api/agency/postforme'), []);
+  const [key, setKey] = useState('');
+  if (!s.data) return <Spinner />;
+  const v = s.data;
+  return (
+    <div className="card" style={{ flex: '1 1 340px' }} data-tour="integrations-postforme">
+      <h2>{tx('Post for Me (Social Planner)')}</h2>
+      <p className="muted small">{tx('Der einfachste Weg: Deine Kunden verbinden Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube und Bluesky mit einer Anmeldung – ohne Entwickler-Apps. Abgerechnet wird nach Posts, nicht nach Konten.')}</p>
+      <ol className="small" style={{ paddingLeft: 18 }}>
+        <li>{tx('Bei postforme.dev ein Konto anlegen und ein Quick-Start-Projekt erstellen.')}</li>
+        <li>
+          {tx('Im Projekt diese Adresse als Weiterleitungs-URL (Redirect URL) eintragen:')} <code style={{ wordBreak: 'break-all' }}>{v.callback_url}</code>{' '}
+          <button className="btn small ghost" onClick={() => (navigator.clipboard?.writeText(v.callback_url), toast(tx('Kopiert')))}>
+            {tx('Kopieren')}
+          </button>
+        </li>
+        <li>{tx('Den API-Schlüssel des Projekts hier eintragen.')}</li>
+      </ol>
+      <Field label={tx('API-Schlüssel')}>
+        <Input type="password" value={key} onChange={setKey} placeholder={v.key_set ? tx('•••••••• (gespeichert)') : ''} autoComplete="off" />
+      </Field>
+      <p>
+        <button
+          className="btn"
+          disabled={!key.trim()}
+          onClick={async () => {
+            const r = await act(() => api.put('/api/agency/postforme', { api_key: key.trim() }), tx('Verbunden'));
+            if (r) (setKey(''), s.reload());
+          }}
+        >
+          {tx('Speichern & testen')}
+        </button>{' '}
+        {v.key_set && <Badge tone="green">{tx('verbunden')}</Badge>}{' '}
+        {v.key_set && v.source === 'agency' && (
+          <button
+            className="btn small ghost"
+            onClick={async () => {
+              if (!(await confirmDialog(tx('Post-for-Me-Schlüssel entfernen? Die Kanäle über Post for Me verschwinden aus dem Social Planner, bis wieder ein Schlüssel eingetragen ist.')))) return;
+              if (await act(() => api.del('/api/agency/postforme'), tx('Entfernt'))) s.reload();
+            }}
+          >
+            {tx('Entfernen')}
+          </button>
+        )}
+      </p>
+    </div>
+  );
+}
+
 function Integrations() {
   const tx = useT('agency');
   const s = useLoad(() => api.get<any>('/api/agency/social'), []);
@@ -576,6 +628,7 @@ function Integrations() {
   const v = s.data;
   return (
     <div className="row" style={{ alignItems: 'flex-start' }}>
+      <PostForMeCard />
       <div className="card" style={{ flex: '1 1 340px' }} data-tour="integrations-postiz">
         <h2>{tx('Postiz (Social Planner)')} <SignupLink id="postiz" /></h2>
         <p className="muted small">{tx('Postiz veröffentlicht die Posts. Deine Kunden planen im Social Planner, ohne Postiz zu sehen.')}</p>

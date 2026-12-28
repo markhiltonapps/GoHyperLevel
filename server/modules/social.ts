@@ -7,6 +7,7 @@ import { errorText } from '../i18n/errors-en.js';
 import { errorTextEs } from '../i18n/errors-es.js';
 import { installContentLang } from '../i18n/content-lang.js';
 import type { SocialComposioApi } from './social-composio.js';
+import type { SocialPostForMeApi } from './social-postforme.js';
 import type { ComposioApi } from './composio.js';
 
 /**
@@ -122,6 +123,19 @@ export const socialModule: Module = {
       }
     };
 
+    const pf = () => app.services.socialPostForMe as SocialPostForMeApi | undefined;
+    /** Post for Me channels of the sub-account (none without a key); Post for Me not answering drops them, not the page. */
+    const pfChannels = async (loc: string, fresh = false) => {
+      const p = pf();
+      if (!p?.available()) return [];
+      try {
+        return await p.channels(loc, fresh);
+      } catch (e) {
+        console.warn('[social] post for me channels:', (e as Error).message);
+        return [];
+      }
+    };
+
     /** All Postiz channels; hands newly connected ones to the sub-account that started the connection. */
     const allChannels = async (fresh = false): Promise<any[]> => {
       const cfg = cfgOrFail();
@@ -170,7 +184,10 @@ export const socialModule: Module = {
       // Composio channels (cx:…) are stored and published here; the rest goes to Postiz as before.
       const cx = sc();
       const cxIds = cx ? all.filter((i) => cx.isChannel(i)) : [];
-      const ids = all.filter((i) => !cxIds.includes(i));
+      // Post for Me channels (pf:…): Post for Me keeps and publishes those posts itself.
+      const pfApi = pf();
+      const pfIds = pfApi ? all.filter((i) => pfApi.isChannel(i)) : [];
+      const ids = all.filter((i) => !cxIds.includes(i) && !pfIds.includes(i));
       const video = !!input.video && !!input.mediaUrls?.length;
       const thread = (input.thread ?? []).map((t) => String(t ?? '').trim()).filter(Boolean).slice(0, 24);
       const cfg = ids.length ? cfgOrFail() : null;
@@ -218,6 +235,8 @@ export const socialModule: Module = {
         userId: input.userId ?? null,
       };
       if (cxIds.length) cx!.check(locationId, cxInput);
+      const pfInput = { channelIds: pfIds, content, thread, images: cxInput.images, video: cxInput.video, title: cxInput.title, type: cxInput.type, date };
+      if (pfIds.length) await pfApi!.check(locationId, pfInput);
       let res: any[] = [];
       if (cfg && chosen.length) {
         const title = String(input.title ?? '').trim().slice(0, 100) || content.slice(0, 100);
@@ -239,11 +258,12 @@ export const socialModule: Module = {
         });
       }
       if (cxIds.length) cx!.create(locationId, cxInput);
+      if (pfIds.length) await pfApi!.create(locationId, pfInput);
       const row = {
         id: id(),
         location_id: locationId,
         postiz_ids: (Array.isArray(res) ? res : []).map((p) => p.postId).filter(Boolean),
-        integration_ids: [...chosen.map((c) => c.id), ...cxIds],
+        integration_ids: [...chosen.map((c) => c.id), ...cxIds, ...pfIds],
         content: thread.length ? [content, ...thread].join('\n\n') : content,
         type,
         publish_at: date,
@@ -323,14 +343,16 @@ export const socialModule: Module = {
       const c = sc();
       const composio = c?.available(ctx.locationId) ? { connectable: c.connectable() } : null;
       const cx = await cxChannels(ctx.locationId, fresh);
-      if (!cfg) return { configured: !!composio, postiz: false, channels: cx, providers: PROVIDERS, connectable: [], composio };
+      const postforme = pf()?.available() ? { connectable: pf()!.connectable() } : null;
+      cx.push(...((await pfChannels(ctx.locationId, fresh)) as any[]));
+      if (!cfg) return { configured: !!composio || !!postforme, postiz: false, channels: cx, providers: PROVIDERS, connectable: [], composio, postforme };
       let channels: any[] = [];
       let error: string | undefined;
       try {
         channels = await channelsOf(ctx.locationId, fresh);
       } catch (e) {
-        // Postiz unreachable: the Composio channels still work.
-        if (!composio) throw e;
+        // Postiz unreachable: the Composio and Post for Me channels still work.
+        if (!composio && !postforme) throw e;
         error = (e as Error).message;
       }
       return {
@@ -340,6 +362,7 @@ export const socialModule: Module = {
         providers: PROVIDERS,
         connectable: CONNECTABLE,
         composio,
+        postforme,
         error,
         // The Postiz address only for the agency (clients see the white-labelled planner).
         postiz_url: ctx.user?.role === 'admin' ? postizBase(cfg.url) : undefined,
@@ -354,13 +377,22 @@ export const socialModule: Module = {
       const lang = String(ctx.req.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
       const tr = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : (x: string) => x;
       const cxPosts = (sc()?.posts(ctx.locationId, from.toISOString(), to.toISOString()) ?? []).map((p) => (p.error ? { ...p, error: tr(p.error) } : p));
+      const fresh = ctx.query.get('refresh') === '1';
+      if (pf()?.available()) {
+        try {
+          cxPosts.push(...(await pf()!.posts(ctx.locationId, from.toISOString(), to.toISOString(), fresh)).map((p) => (p.error ? { ...p, error: tr(p.error) } : p)));
+        } catch (e) {
+          console.warn('[social] post for me posts:', (e as Error).message);
+        }
+        cxPosts.sort((a, b) => String(a.publishDate).localeCompare(String(b.publishDate)));
+      }
       if (!postizConfig(app)) return cxPosts;
       let posts: any[] = [];
       try {
         const mine = new Set((await channelsOf(ctx.locationId)).map((c) => c.id));
         posts = (await postsBetween(from.toISOString(), to.toISOString(), ctx.query.get('refresh') === '1')).filter((p) => mine.has(p.integration?.id));
       } catch (e) {
-        if (!sc()?.available(ctx.locationId)) throw e;
+        if (!sc()?.available(ctx.locationId) && !pf()?.available()) throw e;
       }
       return [...posts.map((p) => ({ id: p.id, content: p.content, publishDate: p.publishDate, state: p.state, releaseURL: p.releaseURL, group: p.group, integration: p.integration })), ...cxPosts].sort((a, b) =>
         String(a.publishDate).localeCompare(String(b.publishDate)),
@@ -385,6 +417,10 @@ export const socialModule: Module = {
       });
     });
     router.delete('/api/social/posts/:id', 'location', async (ctx) => {
+      if (pf()?.isPost(ctx.params.id)) {
+        await pf()!.remove(ctx.locationId, ctx.params.id);
+        return { ok: true };
+      }
       if (sc()?.remove(ctx.locationId, ctx.params.id)) return { ok: true };
       const cfg = cfgOrFail();
       const at = new Date(ctx.query.get('date') || '');
@@ -400,7 +436,7 @@ export const socialModule: Module = {
     });
     router.get('/api/social/analytics/:integration', 'location', async (ctx) => {
       // Composio channels: no statistics yet (the planner says so).
-      if (sc()?.isChannel(ctx.params.integration)) return [];
+      if (sc()?.isChannel(ctx.params.integration) || pf()?.isChannel(ctx.params.integration)) return [];
       const cfg = cfgOrFail();
       if (!(await channelsOf(ctx.locationId)).some((c) => c.id === ctx.params.integration)) throw notFound('Kanal nicht gefunden');
       const days = [7, 30, 90].includes(Number(ctx.query.get('days'))) ? Number(ctx.query.get('days')) : 30;
@@ -424,8 +460,18 @@ export const socialModule: Module = {
       if (!c.connectable().some((x) => x.toolkit === ctx.params.toolkit)) throw bad('Diese Plattform lässt sich hier nicht verbinden');
       return (app.services.composio as ComposioApi).startLink(ctx, ctx.params.toolkit, 'social');
     });
-    // A Composio post that failed or is a draft: publish it now.
-    router.post('/api/social/posts/:id/publish', 'location', (ctx) => {
+    // Connect through Post for Me: one sign-in at the platform, no developer app; back to the planner (?postforme=ok).
+    router.post('/api/social/postforme/connect/:platform', 'location', async (ctx) => {
+      const p = pf();
+      if (!p?.available()) throw new HttpError(409, 'Post for Me ist noch nicht eingerichtet (Agentur → Integrationen)');
+      return { url: await p.connectUrl(ctx.locationId, ctx.params.platform) };
+    });
+    // A Composio or Post for Me post that failed or is a draft: publish it now.
+    router.post('/api/social/posts/:id/publish', 'location', async (ctx) => {
+      if (pf()?.isPost(ctx.params.id)) {
+        await pf()!.publishNow(ctx.locationId, ctx.params.id);
+        return { ok: true };
+      }
       if (!sc()?.publishNow(ctx.locationId, ctx.params.id)) throw notFound('Post nicht gefunden');
       return { ok: true };
     });

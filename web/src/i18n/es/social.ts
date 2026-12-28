@@ -88,8 +88,12 @@ export default {
   "Verbinden fehlgeschlagen": "No se pudo conectar",
   "Composio einrichten": "Configurar Composio",
   "Postiz verbinden": "Conectar Postiz",
-  "Zwei Wege: Trag unter Apps → Composio deinen Composio-Schlüssel ein (LinkedIn, Facebook-Seiten und Instagram ohne eigenen Server) – oder verbinde eine Postiz-Instanz unter Agentur → Integrationen.": "Dos opciones: añade tu clave de Composio en Apps → Composio (LinkedIn, páginas de Facebook e Instagram sin servidor propio) o conecta una instancia de Postiz en Agencia → Integraciones.",
   "Postiz antwortet gerade nicht – die Kanäle über Composio funktionieren trotzdem.": "Postiz no responde en este momento; los canales a través de Composio siguen funcionando.",
   "{platform} (über Composio)": "{platform} (a través de Composio)",
   "Du meldest dich bei der Plattform an und kommst danach hierher zurück. Bei Facebook erscheinen alle Seiten, die du verwaltest; Instagram braucht ein Business- oder Creator-Konto.": "Inicias sesión en la plataforma y después vuelves aquí. En Facebook aparecen todas las páginas que gestionas; Instagram necesita una cuenta Business o Creator.",
+  "Dieses Konto ist schon mit einem anderen Sub-Account verbunden – dort zuerst trennen.": "Esta cuenta ya está conectada a otra subcuenta: desconéctala allí primero.",
+  "Post for Me einrichten": "Configurar Post for Me",
+  "Am einfachsten: Trag unter Agentur → Integrationen einen Post-for-Me-Schlüssel ein – dann verbindet jeder Kunde Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube und Bluesky mit einer Anmeldung. Alternativ Composio (Apps → Composio) oder eine eigene Postiz-Instanz.": "Lo más sencillo: añade una clave de Post for Me en Agencia → Integraciones; así cada cliente conecta Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube y Bluesky con un solo inicio de sesión. También puedes usar Composio (Apps → Composio) o tu propia instancia de Postiz.",
+  "{platform} (eine Anmeldung)": "{platform} (un solo inicio de sesión)",
+  "Du meldest dich bei der Plattform an und kommst danach hierher zurück – ohne Entwickler-App. Mehrere Konten derselben Plattform: einfach noch einmal verbinden.": "Inicias sesión en la plataforma y vuelves aquí, sin app de desarrollador. Para varias cuentas de la misma plataforma, conecta otra vez.",
 } satisfies Catalog;

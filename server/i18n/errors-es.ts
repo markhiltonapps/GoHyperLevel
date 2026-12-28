@@ -5151,6 +5151,16 @@ export const ERRORS_ES: Record<string, string> = {
   "Aufladebeträge als Liste": "Importes de recarga como lista",
   "Minute": "minuto",
   "Anfrage": "solicitud",
+  "Post for Me ist noch nicht eingerichtet (Agentur → Integrationen)": "Post for Me aún no está configurado (Agencia → Integraciones)",
+  "Post for Me ist nicht erreichbar ({v0})": "No se puede contactar con Post for Me ({v0})",
+  "Post for Me lehnt den API-Schlüssel ab (Agentur → Integrationen)": "Post for Me rechaza la clave API (Agencia → Integraciones)",
+  "Post for Me antwortet nicht (HTTP {v0})": "Post for Me no responde (HTTP {v0})",
+  "{v0}: das Konto ist nicht mehr verbunden – im Social Planner neu verbinden": "{v0}: la cuenta ya no está conectada; vuelve a conectarla en el Planificador social",
+  "{v0} braucht ein Bild oder Video": "{v0} necesita una imagen o un vídeo",
+  "Die Plattform hat den Post abgelehnt": "La plataforma rechazó la publicación",
+  "Post for Me hat keinen Anmelde-Link geliefert": "Post for Me no devolvió ningún enlace de inicio de sesión",
+  "Der API-Schlüssel enthält Leerzeichen": "La clave API contiene espacios",
+  "Dieser Post ist schon veröffentlicht": "Esta publicación ya está publicada",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

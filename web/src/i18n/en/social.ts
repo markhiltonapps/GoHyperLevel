@@ -88,8 +88,12 @@ export default {
   "Verbinden fehlgeschlagen": "Connecting failed",
   "Composio einrichten": "Set up Composio",
   "Postiz verbinden": "Connect Postiz",
-  "Zwei Wege: Trag unter Apps → Composio deinen Composio-Schlüssel ein (LinkedIn, Facebook-Seiten und Instagram ohne eigenen Server) – oder verbinde eine Postiz-Instanz unter Agentur → Integrationen.": "Two ways: add your Composio key under Apps → Composio (LinkedIn, Facebook pages and Instagram without your own server) – or connect a Postiz instance under Agency → Integrations.",
   "Postiz antwortet gerade nicht – die Kanäle über Composio funktionieren trotzdem.": "Postiz is not answering right now – the channels through Composio still work.",
   "{platform} (über Composio)": "{platform} (through Composio)",
   "Du meldest dich bei der Plattform an und kommst danach hierher zurück. Bei Facebook erscheinen alle Seiten, die du verwaltest; Instagram braucht ein Business- oder Creator-Konto.": "You sign in at the platform and come back here afterwards. For Facebook, every page you manage shows up; Instagram needs a Business or Creator account.",
+  "Dieses Konto ist schon mit einem anderen Sub-Account verbunden – dort zuerst trennen.": "This account is already connected to another sub-account – disconnect it there first.",
+  "Post for Me einrichten": "Set up Post for Me",
+  "Am einfachsten: Trag unter Agentur → Integrationen einen Post-for-Me-Schlüssel ein – dann verbindet jeder Kunde Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube und Bluesky mit einer Anmeldung. Alternativ Composio (Apps → Composio) oder eine eigene Postiz-Instanz.": "Easiest: add a Post for Me key under Agency → Integrations – then every client connects Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube and Bluesky with one sign-in. Alternatively Composio (Apps → Composio) or your own Postiz instance.",
+  "{platform} (eine Anmeldung)": "{platform} (one sign-in)",
+  "Du meldest dich bei der Plattform an und kommst danach hierher zurück – ohne Entwickler-App. Mehrere Konten derselben Plattform: einfach noch einmal verbinden.": "You sign in at the platform and come back here – no developer app needed. Several accounts of the same platform: just connect again.",
 } satisfies Catalog;
