@@ -8,6 +8,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Contacts: board view.** *Contacts → Board* shows contacts in columns by a dropdown field (e.g. lead stage), by
+  the person responsible or by tags you pick; drag a card (or use its menu on a phone) to move the contact, which saves the
+  new value. Search, filters and smart lists apply. Uses the normal contact API (`PATCH /api/contacts/:id`).
+
 - **Dashboard: AI agent performance.** A new card shows, for the chosen period, how many chats and calls each AI agent
   handled (main assistant, every chat agent and the phone AI agent), how many leads it captured, how many appointments it
   booked and how often it handed over to the team, plus AI conversations per day. API `GET /api/dashboard/ai-agents`

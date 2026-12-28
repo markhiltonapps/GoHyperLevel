@@ -66,6 +66,7 @@ describe('app help ranking', () => {
     ['how do I stop a follow-up workflow when the customer replies', 'workflow-actions', 'Stop when the contact replies'],
   ['appointment confirmation email in English', 'booking', 'Confirmation and reminder e-mails in English'],
   ['how many leads did my AI agent get', 'ai-assistant', 'AI agent performance'],
+  ['kanban board for contacts', 'sales', 'Contacts board view'],
     ['how do I make a UTM link for a Facebook post', 'email-marketing', 'Trigger links with UTM parameters (link builder)'],
     ['approve google review replies for my customers', 'reputation', undefined],
     ['auto post replies to 5 star google reviews', 'reputation', undefined],

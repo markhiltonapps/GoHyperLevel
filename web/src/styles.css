@@ -288,6 +288,10 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* kanban */
+/* List / board switch (Opportunities, Contacts) */
+.view-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.view-toggle button { border: 0; background: var(--panel); color: var(--text); padding: 6px 12px; min-height: 36px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font: inherit; }
+.view-toggle button[aria-pressed='true'] { background: var(--brand-soft); color: var(--brand-text, var(--brand)); font-weight: 600; }
 .kanban { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; align-items: flex-start; }
 .kcol { flex: 0 0 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); }
 .kcol.over { outline: 2px dashed var(--brand); }

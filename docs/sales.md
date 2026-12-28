@@ -200,6 +200,27 @@ The hook picks the contact's most recently changed **open deal** when `dealId` i
 
 Smart lists are not *segments*: segments ([email-marketing.md](email-marketing.md)) describe audiences by behaviour (opened, clicked, bought) for campaigns and workflow triggers; smart lists are saved table views of the contact list.
 
+## Contacts board view
+
+See your contacts as a board with columns, like the deal pipeline, and move a contact to the next column by dragging its card – for example *New → Contacted → Qualified → Customer*.
+
+**Where:** **Contacts** → the **List | Board** switch at the top right → **Board** (on a phone: bottom bar → **Contacts** → **⋯** → **Board**). The app remembers your choice in this browser; `/app/contacts?view=board` opens the board directly.
+
+1. Pick what the columns are under **Columns by**:
+   - **a dropdown field** of your own (*Settings → Custom fields*, a choice (dropdown) type, e.g. "Lead stage" with New, Contacted, Qualified, Customer) – one column per option, plus *No value*. This is the default when such a field exists. Values that are no longer an option keep a column of their own, so no contact disappears.
+   - **Person responsible** – one column per team member, plus *Unassigned*.
+   - **Tags** – the tags you add with **+ Tag column** (up to 12; remove one with ×), plus *None of these tags*. A contact sits in the first of these tags it has.
+2. **Move a contact:** drag its card to another column. On a phone or with the keyboard, use the small menu at the bottom of the card ("Move … to"). The new value is saved at once: the dropdown field, the person responsible, or – for tags – the board's other tags come off and the new one goes on. Workflows that start on *Contact changed*, *Field changed* or *Tag added* run as usual.
+3. **Open a contact:** click or tap the card.
+
+The search, the tag filter, *More filters* and the open smart list apply to the board too. It shows up to 500 contacts at a time; with more, narrow it down with search or filters (the board says so). Each column shows how many contacts it has.
+
+To build such a pipeline for contacts: create the dropdown field once under *Settings → Custom fields*, then switch to **Board**. No extra setup, and nothing changes for people who keep using the list.
+
+API and agents: the board uses the normal contact endpoints – `GET /api/contacts` (same filters, `limit` up to 500) and `PATCH /api/contacts/:id` with `{custom: {<key>: "<option>"}}`, `{assigned_to}` or `{tags}`; MCP `ghl_update_contact` does the same.
+
+Search words: contacts board, kanban for contacts, contact pipeline, drag contacts between stages, lead status board, contact stages.
+
 ## Smart tags
 
 **Opportunities → Board → Smart Tags** sets up rules that put a colored chip on open deal cards (up to 60): *Wert ab* (value from), *Abschlussdatum überschritten*, *Ohne Abschlussdatum*, *Ohne Zuständigen*, *Länger in einer Stufe als … Tage* and *Keine Aktivität seit … Tagen* (the "rotting deal" hint – no change on the deal and nothing in the contact's timeline). The rules are evaluated when the board loads (record access applies: only deals the person may open, and *Wert ab* marks nothing for somebody whose deal amount is hidden), travel in snapshots and are readable for agents (`ghl_deal_smart_tags`). API: `/api/deal-smart-tags` ([api.md](api.md)).

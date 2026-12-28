@@ -125,6 +125,20 @@ const { ContactDupeBanner, ContactSequences } = lazyPages(
   "ContactDupeBanner",
   "ContactSequences",
 );
+// The board view (docs/sales.md#contacts-board-view) – a chunk of its own, only loaded when someone switches to it.
+const { ContactBoard } = lazyPages(
+  () => import("./ContactBoard"),
+  "ContactBoard",
+);
+const VIEW_KEY = "pghl_contacts_view";
+/** List or board – the last choice in this browser (`?view=board` opens the board). */
+function lastView(): "list" | "board" {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "board" ? "board" : "list";
+  } catch {
+    return "list";
+  }
+}
 
 /** [field, German label] – the labels are message ids of the contacts catalog (shown through t()). */
 const FIELDS: [string, string][] = [
@@ -460,6 +474,18 @@ export function Contacts() {
   const [followUp, setFollowUp] = useState<FollowUpView>("hide");
   const [page, setPage] = useState(0);
   const [sel, setSel] = useState<string[]>([]);
+  const [mode, setModeState] = useState<"list" | "board">(
+    new URLSearchParams(location.search).get("view") === "board"
+      ? "board"
+      : lastView(),
+  );
+  const setMode = (v: "list" | "board") => {
+    setModeState(v);
+    setSel([]);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {}
+  };
   // `?import=1` (welcome wizard, "Erste Schritte"): the CSV import opens right away
   const importNow = useIntent("import");
   const [modal, setModal] = useState<"" | "new" | "import">(
@@ -566,6 +592,27 @@ export function Contacts() {
             : undefined
         }
       >
+        <div
+          className="view-toggle"
+          role="group"
+          aria-label={t("Ansicht")}
+          data-tour="contacts-view"
+        >
+          <button
+            type="button"
+            aria-pressed={mode === "list"}
+            onClick={() => setMode("list")}
+          >
+            <Icon name="list" size={15} /> {t("Liste")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "board"}
+            onClick={() => setMode("board")}
+          >
+            <Icon name="kanban" size={15} /> {t("Board")}
+          </button>
+        </div>
         <button
           className="btn secondary"
           data-tour="contacts-import"
@@ -658,14 +705,18 @@ export function Contacts() {
           )}
         </FilterFold>
       </div>
-      {sel.length > 0 && (
+      {mode === "list" && sel.length > 0 && (
         <BulkBar
           ids={sel}
           workflows={workflows.data ?? []}
           onDone={() => (setSel([]), reload())}
         />
       )}
-      {loading && !data ? (
+      {mode === "board" ? (
+        <PageSuspense>
+          <ContactBoard qs={qs} />
+        </PageSuspense>
+      ) : loading && !data ? (
         <Spinner />
       ) : all.length ? (
         <div className="table-wrap" data-tour="contacts-table">
@@ -849,7 +900,7 @@ export function Contacts() {
           <ElsewhereHint kind="contacts" />
         </>
       )}
-      {data && data.total > 50 && (
+      {mode === "list" && data && data.total > 50 && (
         <div
           className="row"
           style={{ marginTop: 12, justifyContent: "center" }}
