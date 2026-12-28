@@ -181,7 +181,6 @@ export default {
   'Prozent': 'Percent',
   'Betrag netto ({cur})': 'Amount, net ({cur})',
   'Fällig bei Annahme (gespeicherter Stand):': 'Due on acceptance (as saved):',
-  'brutto (': 'gross (',
   'Deal bei Annahme auf „Gewonnen“ setzen': 'Set the deal to “Won” on acceptance',
   'Bedingungen': 'Terms',
   'Zahlungsziel, Lieferzeit, Hinweise …': 'Payment terms, delivery time, notes …',
@@ -459,4 +458,9 @@ export default {
   "Computer": "Desktop",
   "Handy": "Phone",
   "Vorschau der Kundenseite": "Preview of the customer page",
+  "inkl. Steuer": "incl. tax",
+  "voller Betrag": "full amount",
+  "Anzahlung {p} %": "Deposit {p}%",
+  "Beschreibung (optional) – jede Zeile wird beim Kunden ein Punkt der Liste": "Description (optional) – each line becomes a checklist point for the customer",
+  "Angesehen": "Viewed",
 } satisfies Catalog;

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { luminance, quoteBrand, textTone } from '../server/services/quote-brand.js';
+import { overviewBlocks, overviewHtml } from '../server/services/quote-overview.js';
 import { plainParagraphs } from '../server/services/quote-pdf.js';
 import { startTestApp } from './helpers.js';
 
@@ -130,5 +131,43 @@ describe('quote PDF', () => {
     expect(j.html).toContain('q-tot');
     expect(j.total).toMatch(/18\.000|18,000/);
     expect(j.due).toMatch(/2\.000|2,000/);
+  });
+  it('written patterns in the overview become price cards, facts, number tiles, a list and steps', () => {
+    const text = [
+      'Every call in your customer\'s language.',
+      '',
+      'Prepared for Kim · Floor size: 40 reps · Reference: Q-1',
+      '',
+      'What your numbers say: about 200 conversations a day; about 20 hours of talk time a day.',
+      '',
+      'Ongoing monthly fees (billed separately):',
+      '• Platform: $20 per rep per month, $500 minimum. Hosting and support.',
+      '• Translation: $0.20 per minute. English-only calls are free.',
+      '',
+      'Languages: Spanish – live today. Russian – live today.',
+      '',
+      'Timeline: Kickoff (review) → Pilot live (5 reps) → Full floor',
+      '',
+      'A plain paragraph, with a colon: in the middle of a long sentence that is not a label at all.',
+    ].join('\n');
+    expect(overviewBlocks(text).map((b) => b.t)).toEqual(['lead', 'facts', 'stats', 'cards', 'defs', 'steps', 'p']);
+    const cards = overviewBlocks(text).find((b) => b.t === 'cards') as any;
+    expect(cards).toMatchObject({ title: 'Ongoing monthly fees', note: 'billed separately' });
+    expect(cards.cards[0]).toEqual({ k: 'Platform', big: '$20 per rep per month', rest: '$500 minimum. Hosting and support.' });
+    const html = overviewHtml(text);
+    expect(html).toContain('<div class="ov-big">$0.20 per minute</div>');
+    expect(html).toContain('<ol class="ov-steps"><li><b>Kickoff</b><span>review</span></li>');
+    // text stays escaped
+    expect(overviewHtml('- Setup: <script>x</script>, once\n- Care: $5')).not.toContain('<script>');
+  });
+
+  it('the quote page and the PDF use the cards for the monthly fees', async () => {
+    const q = await quote({ intro: 'Ongoing monthly fees:\n- Platform: $20 per rep per month. Support included.\n- Minutes: $0.20 per minute.' });
+    const page = (await bytes(`/api/quotes/${q.id}/page`)).body.toString('utf8');
+    expect(page).toContain('class="ov-cards"');
+    expect(page).toContain('<div class="ov-big">$20 per rep per month</div>');
+    const pdf = await bytes(`/api/quotes/${q.id}/pdf`);
+    expect(pdf.status).toBe(200);
+    expect(pdf.body.subarray(0, 4).toString()).toBe('%PDF');
   });
 });

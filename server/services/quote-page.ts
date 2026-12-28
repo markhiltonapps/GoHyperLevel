@@ -2,7 +2,6 @@ import type { App } from '../core/app.js';
 import { jsonForScript, publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { centsToMoney } from '../core/util.js';
-import { contractHtml } from '../modules/contracts.js';
 import { contactName, getContact } from './contacts.js';
 import { deYmd, openCents, unitCode, UNITS } from './invoice-model.js';
 import { loadInvoice } from './invoice-flow.js';
@@ -12,6 +11,7 @@ import { discountText, lineAmounts } from './sales-lines.js';
 import { ymdInTz } from '../core/time.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
 import { logoIsWide } from './quote-pdf.js';
+import { OVERVIEW_CSS, overviewHtml } from './quote-overview.js';
 import { inkOn, quoteBrand, textTone, type QuoteBrand } from './quote-brand.js';
 
 /** English install: the customer page shows US dates (Dec 27, 2026) and English words for the values the server inserts. */
@@ -62,7 +62,7 @@ const CSS = `
 .q-ok h2{color:#065f46}
 .q-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;background:#eef2ff;color:#3730a3}
 .q-badge.warn{background:#fffbeb;color:#92400e}.q-badge.bad{background:#fef2f2;color:#991b1b}.q-badge.good{background:#ecfdf5;color:#065f46}
-.q-text{font-size:15px;color:#374151}.q-text p{margin:8px 0}.q-text h2,.q-text h3{margin:16px 0 6px}
+.q-text{font-size:15px;color:#374151}.q-ov>:first-child{margin-top:0}.q-terms .ov-block{margin-top:12px}.q-terms .ov-k{font-size:11px;margin-bottom:2px}.q-text p{margin:8px 0}.q-text h2,.q-text h3{margin:16px 0 6px}
 .q-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .q-opt{position:relative;display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-radius:14px;padding:16px 16px 14px;cursor:pointer;min-height:44px;background:#fff;font-weight:400;margin:0;transition:border-color .12s,box-shadow .12s}
 .q-opt:hover{border-color:color-mix(in srgb,var(--qa) 45%,#fff)}
@@ -204,7 +204,7 @@ function frame(app: App, q: QuoteRow, inner: string): string {
   const vars = `:root{--qd:${b.dark};--qa:${b.a};--qb:${b.b};--qc:${b.c};--qa-ink:${inkOn(b.a)};--qb-ink:${inkOn(b.b)};--qc-ink:${inkOn(b.c)};--qa-text:${textTone(b.a)}}`;
   const foot = `<div class="q-foot">${e(b.name)}${b.address ? ` · ${e(b.address)}` : ''}${b.email ? ` · <a href="mailto:${e(b.email)}">${e(b.email)}</a>` : ''}</div>`;
   const body = `${header(app, q, b)}<div class="q">${inner}${foot}</div>`;
-  return publicPage({ title: `Angebot ${q.number} – ${b.name}`, body, head: `<style>${vars}${CSS}</style><meta name="robots" content="noindex">`, color: b.a });
+  return publicPage({ title: `Angebot ${q.number} – ${b.name}`, body, head: `<style>${vars}${CSS}${OVERVIEW_CSS}</style><meta name="robots" content="noindex">`, color: b.a });
 }
 
 const notice = (title: string, text: string, kind = '') => `<div class="q-card"><h1>${e(title)}</h1><p class="q-badge ${kind}">${e(kind === 'bad' ? 'Nicht mehr verfügbar' : 'Status')}</p><p class="q-text">${e(text)}</p></div>`;
@@ -279,7 +279,7 @@ ${pv ? '<div class="q-pv" role="status">Vorschau – noch nicht gesendet. Der Ku
   <p class="q-for">${en() ? 'Prepared for' : 'Für'} <b>${e(name)}</b></p>
 </div>
 <div class="q-tiles">${tiles}</div>
-${q.intro.trim() ? `<div class="q-card"><div class="q-text">${contractHtml(q.intro)}</div></div>` : ''}
+${q.intro.trim() ? `<div class="q-card"><div class="q-text q-ov">${overviewHtml(q.intro)}</div></div>` : ''}
 ${options}
 <div class="q-card">
   <h2>Ihr Angebot</h2>
@@ -287,7 +287,7 @@ ${options}
   ${optionTabs}
   <div id="q-totals">${totalsHtml(q, sel)}</div>
 </div>
-${q.terms.trim() ? `<div class="q-card"><h2>Bedingungen</h2><div class="q-text">${contractHtml(q.terms)}</div></div>` : ''}
+${q.terms.trim() ? `<div class="q-card"><h2>Bedingungen</h2><div class="q-text q-ov q-terms">${overviewHtml(q.terms)}</div></div>` : ''}
 <form id="q-form" class="q-card q-sign q-noprint" autocomplete="on">
   <h2>Annehmen und unterschreiben</h2>
   <label for="q-name">Vollständiger Name</label>

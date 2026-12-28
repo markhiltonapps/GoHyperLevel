@@ -181,7 +181,6 @@ export default {
   'Prozent': 'Porcentaje',
   'Betrag netto ({cur})': 'Importe neto ({cur})',
   'Fällig bei Annahme (gespeicherter Stand):': 'A pagar al aceptar (según lo guardado):',
-  'brutto (': 'bruto (',
   'Deal bei Annahme auf „Gewonnen“ setzen': 'Marcar la oportunidad como “Ganada” al aceptar',
   'Bedingungen': 'Condiciones',
   'Zahlungsziel, Lieferzeit, Hinweise …': 'Plazo de pago, plazo de entrega, notas …',
@@ -459,4 +458,9 @@ export default {
   "Computer": "Ordenador",
   "Handy": "Móvil",
   "Vorschau der Kundenseite": "Vista previa de la página del cliente",
+  "inkl. Steuer": "impuestos incl.",
+  "voller Betrag": "importe completo",
+  "Anzahlung {p} %": "Anticipo {p} %",
+  "Beschreibung (optional) – jede Zeile wird beim Kunden ein Punkt der Liste": "Descripción (opcional) – cada línea será un punto de la lista para el cliente",
+  "Angesehen": "Visto",
 } satisfies Catalog;

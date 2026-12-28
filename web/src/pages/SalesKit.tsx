@@ -134,6 +134,14 @@ export function LinesEditor({ lines, onChange, products, currency = 'EUR', defau
               <b>{eur(rowNet(l), currency)}</b>
             </div>
           </div>
+          <textarea
+            className="line-desc"
+            rows={Math.min(6, Math.max(2, Math.ceil((l.description || '').length / 70) + (l.description || '').split('\n').length - 1))}
+            aria-label={t('Beschreibung')}
+            placeholder={t('Beschreibung (optional) – jede Zeile wird beim Kunden ein Punkt der Liste')}
+            value={l.description}
+            onChange={(e) => set(i, { description: e.target.value })}
+          />
           <div className="line-foot">
             {optional && (
               <>
@@ -141,7 +149,6 @@ export function LinesEditor({ lines, onChange, products, currency = 'EUR', defau
                 {l.optional && <Check checked={l.selected !== false} onChange={(v) => set(i, { selected: v })} label={t('Vorangekreuzt')} />}
               </>
             )}
-            <input className="line-desc" aria-label={t('Beschreibung')} placeholder={t('Beschreibung (optional)')} value={l.description} onChange={(e) => set(i, { description: e.target.value })} />
             <span className="line-tools">
               <button type="button" className="icon-btn" disabled={!i} onClick={() => move(i, -1)} aria-label={t('Nach oben')}>
                 ↑
@@ -167,7 +174,12 @@ export function LinesEditor({ lines, onChange, products, currency = 'EUR', defau
 export const sumNet = (lines: LineDraft[]) => lines.filter((l) => !l.optional).reduce((n, l) => n + rowNet(l), 0);
 
 export const QUOTE_TONE: Record<string, 'gray' | 'green' | 'red' | 'blue' | 'yellow' | 'purple'> = { draft: 'gray', sent: 'blue', viewed: 'purple', accepted: 'green', declined: 'red', expired: 'yellow', void: 'gray' };
-export const StatusBadge = ({ status, label }: { status: string; label: string }) => <Badge tone={QUOTE_TONE[status] ?? 'gray'}>{label}</Badge>;
+/** The quote states in the words of the catalogue (the server sends German labels). */
+const QUOTE_STATUS_WORD: Record<string, string> = { draft: 'Entwurf', sent: 'Gesendet', viewed: 'Angesehen', accepted: 'Angenommen', declined: 'Abgelehnt', expired: 'Abgelaufen', void: 'Zurückgezogen' };
+export function StatusBadge({ status, label }: { status: string; label: string }) {
+  const t = useT('sales');
+  return <Badge tone={QUOTE_TONE[status] ?? 'gray'}>{t(label === 'Abgelaufen' ? label : (QUOTE_STATUS_WORD[status] ?? label))}</Badge>;
+}
 
 /** A share of a whole as a bar. */
 export function Bar({ pct, tone }: { pct: number | null; tone?: string }) {

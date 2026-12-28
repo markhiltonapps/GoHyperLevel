@@ -11,6 +11,7 @@ import { deYmd } from './invoice-model.js';
 import { dueOnAccept, type QuoteRow } from './quote-engine.js';
 import { inkOn, quoteBrand, textTone } from './quote-brand.js';
 import { quoteTotals, resolveSelection, type QuoteItem } from './quote-model.js';
+import { overviewBlocks, type OvBlock } from './quote-overview.js';
 import { discountText, lineAmounts } from './sales-lines.js';
 
 /**
@@ -177,25 +178,191 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
     p.text(X, y, t(s.toUpperCase()), 9, { bold: true, color: ta });
     y += 18;
   };
-  const paragraphs = (text: string, fontSize: number, width = CW, x = X) => {
-    for (const para of plainParagraphs(text)) {
-      for (const line of para.split('\n')) {
-        const lay = layoutText(t(line), fontSize, { maxWidth: width, lineHeight: 1.4 });
-        lay.lines.forEach((ln) => {
-          room(lay.lineHeight);
-          p.text(x, y, ln, fontSize, { color: '#3f3833' });
-          y += lay.lineHeight;
-        });
-      }
-      y += 6;
+  // --- overview: the same blocks as the page (price cards, facts, number tiles, list, steps) -----------------------------------
+  const plain = (s: string) => t(s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|[^*])\*([^*]+)\*/g, '$1$2'));
+  const BODY = '#3f3833';
+  const tint = (hex: string, k: number) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+    if (!m) return PLATE;
+    const c = [0, 2, 4].map((i) => Math.round(parseInt(m[1].slice(i, i + 2), 16) * k + 255 * (1 - k)));
+    return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  };
+  const accents = [b.a, b.b, b.c];
+  /** Wrapped text at x, from y on; page breaks between lines. */
+  const flow = (x: number, s: string, size: number, width: number, o: { bold?: boolean; color?: string } = {}) => {
+    const lay = layoutText(plain(s), size, { maxWidth: width, bold: o.bold, lineHeight: 1.4 });
+    lay.lines.forEach((ln) => {
+      room(lay.lineHeight);
+      p.text(x, y, ln, size, { bold: o.bold, color: o.color ?? BODY });
+      y += lay.lineHeight;
+    });
+  };
+  const kick = (label: string) => {
+    if (!label) return;
+    room(40);
+    p.text(X, y, plain(label.toUpperCase()), 8.5, { bold: true, color: ta });
+    y += 14;
+  };
+  /** Equal boxes side by side, as many rows as needed; draw() returns nothing, height() the box height. */
+  const grid = <T,>(items: T[], perRow: number, height: (it: T, w: number) => number, draw: (it: T, x: number, top: number, w: number, h: number, i: number) => void) => {
+    const gap = 10;
+    for (let r = 0; r < items.length; r += perRow) {
+      const row = items.slice(r, r + perRow);
+      const w = (CW - gap * (perRow - 1)) / perRow;
+      const h = Math.max(...row.map((it) => height(it, w)));
+      room(h + 4);
+      row.forEach((it, i) => draw(it, X + i * (w + gap), y, w, h, r + i));
+      y += h + gap;
     }
   };
-
-  // --- overview ---------------------------------------------------------------------------------------------------------------
+  const lay = (s: string, size: number, w: number, bold = false) => layoutText(plain(s), size, { maxWidth: w, bold, lineHeight: 1.35 });
+  const drawLay = (l: ReturnType<typeof lay>, x: number, top: number, size: number, o: { bold?: boolean; color?: string } = {}) => l.lines.forEach((ln, i) => p.text(x, top + i * l.lineHeight, ln, size, { bold: o.bold, color: o.color ?? BODY }));
+  const overview = (blocks: OvBlock[]) => {
+    for (const bl of blocks) {
+      switch (bl.t) {
+        case 'h':
+          room(30);
+          y += 4;
+          flow(X, bl.text, 12, CW, { bold: true, color: INK });
+          y += 4;
+          break;
+        case 'lead':
+          flow(X, bl.text, 12, CW, { color: INK });
+          y += 8;
+          break;
+        case 'p':
+          for (const ln of bl.lines) flow(X, ln, 10, CW);
+          y += 6;
+          break;
+        case 'labelled':
+          kick(bl.label);
+          flow(X, bl.text, 10, CW);
+          y += 8;
+          break;
+        case 'facts': {
+          let fx = X;
+          const fh = 32;
+          room(fh + 6);
+          for (const f of bl.items) {
+            const v = fitLine(plain(f.v), 9.5, CW - 20, { bold: true, min: 7 });
+            const w = Math.min(CW, Math.max(textW(v.text, v.size, true), f.k ? textW(plain(f.k.toUpperCase()), 7, true) : 0) + 20);
+            if (fx + w > R + 0.5) {
+              fx = X;
+              y += fh + 6;
+              room(fh + 6);
+            }
+            p.rect(fx, y, w, fh, { fill: PLATE });
+            if (f.k) p.text(fx + 10, y + 5, plain(f.k.toUpperCase()), 7, { bold: true, color: MUTED });
+            p.text(fx + 10, f.k ? y + 15 : y + 10, v.text, v.size, { bold: true, color: INK });
+            fx += w + 6;
+          }
+          y += fh + 12;
+          break;
+        }
+        case 'stats':
+          kick(bl.label);
+          grid(
+            bl.stats,
+            Math.min(bl.stats.length, 3),
+            (s, w) => 14 + lay(s.big, 15, w - 20, true).height + 3 + lay(s.text, 8.5, w - 20).height + 10,
+            (s, x, top, w, h) => {
+              p.rect(x, top, w, h, { fill: tint(b.a, 0.1) });
+              const big = lay(s.big, 15, w - 20, true);
+              drawLay(big, x + 10, top + 10, 15, { bold: true, color: INK });
+              drawLay(lay(s.text, 8.5, w - 20), x + 10, top + 13 + big.height, 8.5, { color: MUTED });
+            },
+          );
+          y += 4;
+          break;
+        case 'cards': {
+          if (bl.title) {
+            room(70);
+            p.text(X, y, plain(bl.title), 12, { bold: true, color: INK });
+            if (bl.note) p.text(X + textW(plain(bl.title), 12, true) + 10, y + 2.5, fitLine(plain(bl.note), 9, CW - textW(plain(bl.title), 12, true) - 10, { min: 7 }).text, 9, { color: MUTED });
+            y += 20;
+          }
+          grid(
+            bl.cards,
+            Math.min(bl.cards.length, 3),
+            (c, w) => 12 + (c.k ? 13 : 0) + (c.big ? lay(c.big, 13, w - 24, true).height + 4 : 0) + (c.rest ? lay(c.rest, 8.5, w - 24).height : 0) + 12,
+            (c, x, top, w, h, i) => {
+              p.rect(x, top, w, h, { fill: '#ffffff', stroke: LINE, sw: 0.8 });
+              p.rect(x, top, 4, h, { fill: accents[i % 3] });
+              let cy = top + 12;
+              if (c.k) {
+                p.text(x + 14, cy, plain(c.k.toUpperCase()), 7.5, { bold: true, color: ta });
+                cy += 13;
+              }
+              if (c.big) {
+                const big = lay(c.big, 13, w - 24, true);
+                drawLay(big, x + 14, cy, 13, { bold: true, color: INK });
+                cy += big.height + 4;
+              }
+              if (c.rest) drawLay(lay(c.rest, 8.5, w - 24), x + 14, cy, 8.5, { color: MUTED });
+            },
+          );
+          y += 4;
+          break;
+        }
+        case 'defs': {
+          kick(bl.label);
+          const nameW = Math.min(130, Math.max(...bl.defs.map((d) => textW(plain(d.name), 10, true))) + 18);
+          bl.defs.forEach((d, i) => {
+            const l = lay(d.text, 9.5, CW - nameW - 20);
+            const h = Math.max(l.height, 13) + 12;
+            room(h);
+            if (i % 2 === 0) p.rect(X, y, CW, h, { fill: '#faf8f3' });
+            p.text(X + 10, y + 6, plain(d.name), 10, { bold: true, color: INK });
+            drawLay(l, X + 10 + nameW, y + 6.5, 9.5, { color: BODY });
+            y += h;
+          });
+          y += 12;
+          break;
+        }
+        case 'steps':
+          kick(bl.label);
+          grid(
+            bl.steps,
+            Math.min(bl.steps.length, 4),
+            (s, w) => 12 + 22 + lay(s.name, 10.5, w - 20, true).height + (s.detail ? 3 + lay(s.detail, 8.5, w - 20).height : 0) + 10,
+            (s, x, top, w, h, i) => {
+              p.rect(x, top, w, h, { fill: '#ffffff', stroke: LINE, sw: 0.8 });
+              const col = accents[i % 3];
+              p.rect(x + 10, top + 10, 18, 18, { fill: col });
+              p.text(x + 19, top + 13, String(i + 1), 10, { bold: true, color: inkOn(col), anchor: 'middle' });
+              const nm = lay(s.name, 10.5, w - 20, true);
+              drawLay(nm, x + 10, top + 34, 10.5, { bold: true, color: INK });
+              if (s.detail) drawLay(lay(s.detail, 8.5, w - 20), x + 10, top + 37 + nm.height, 8.5, { color: MUTED });
+            },
+          );
+          y += 4;
+          break;
+        case 'list':
+          if (bl.title) {
+            room(40);
+            p.text(X, y, plain(bl.title), 12, { bold: true, color: INK });
+            y += 18;
+          }
+          for (const it of bl.items) {
+            room(14);
+            p.rect(X + 2, y + 4, 4, 4, { fill: b.a });
+            const l = lay(it, 10, CW - 16);
+            l.lines.forEach((ln) => {
+              room(l.lineHeight);
+              p.text(X + 14, y, ln, 10, { color: BODY });
+              y += l.lineHeight;
+            });
+            y += 3;
+          }
+          y += 6;
+          break;
+      }
+    }
+  };
   if (q.intro.trim()) {
     heading(L.overview);
-    paragraphs(q.intro, 10);
-    y += 8;
+    overview(overviewBlocks(q.intro));
+    y += 6;
   }
 
   // --- positions ---------------------------------------------------------------------------------------------------------------
@@ -297,7 +464,20 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
   if (q.terms.trim()) {
     heading(L.terms);
     const colW = (CW - 28) / 2;
-    const paras = plainParagraphs(q.terms).map((s) => layoutText(t(s.replace(/\n/g, ' ')), 9, { maxWidth: colW, lineHeight: 1.4 }));
+    const paras = overviewBlocks(q.terms).flatMap((bl) => {
+      const label = 'label' in bl ? bl.label : '';
+      const text =
+        bl.t === 'labelled' ? bl.text
+        : bl.t === 'p' ? bl.lines.join(' ')
+        : bl.t === 'lead' || bl.t === 'h' ? bl.text
+        : bl.t === 'list' || bl.t === 'cards' ? [bl.title, ...(bl.t === 'list' ? bl.items : bl.cards.map((c) => [c.k, c.big, c.rest].filter(Boolean).join(': ')))].filter(Boolean).join(' · ')
+        : bl.t === 'defs' ? bl.defs.map((d) => `${d.name} – ${d.text}`).join('. ')
+        : bl.t === 'stats' ? bl.stats.map((x) => `${x.big} ${x.text}`).join('; ')
+        : bl.t === 'steps' ? bl.steps.map((x) => x.name).join(' → ')
+        : bl.items.map((f) => [f.k, f.v].filter(Boolean).join(': ')).join(' · ');
+      const body = layoutText(plain(text), 9, { maxWidth: colW, lineHeight: 1.4 });
+      return [{ label: label ? plain(label.toUpperCase()) : '', lines: body.lines, lineHeight: body.lineHeight, height: body.height + (label ? 12 : 0) }];
+    });
     const total = paras.reduce((n, l) => n + l.height + 7, 0);
     // fill the left column to about half, the rest goes right; a page break starts the columns again
     let col = 0;
@@ -322,7 +502,9 @@ export function quotePdf(app: App, q: QuoteRow, o: { url?: string } = {}): Quote
         }
       }
       const cx = X + col * (colW + 28);
-      lay.lines.forEach((ln, i) => p.text(cx, cy + i * lay.lineHeight, ln, 9, { color: MUTED }));
+      const off = lay.label ? 12 : 0;
+      if (lay.label) p.text(cx, cy, lay.label, 7.5, { bold: true, color: ta });
+      lay.lines.forEach((ln, i) => p.text(cx, cy + off + i * lay.lineHeight, ln, 9, { color: MUTED }));
       cy += lay.height + 7;
       used += lay.height + 7;
       y = Math.max(y, cy);

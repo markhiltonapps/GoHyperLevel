@@ -73,6 +73,19 @@ The quote page and the PDF are dressed in **your brand**: the logo and colours o
 3. Click **PDF** (or *Download PDF* in the preview) to download the quote as a letterhead document (logo, colour stripe, *Prepared for* and *Project* boxes, the positions as a table, total and amount due on acceptance, terms and signature lines; US Letter on English installs, A4 otherwise). Attach it to an email from your own mail program if you don't want to send from the app.
 4. To share the link yourself: *Speichern & senden…*, turn **Per E-Mail senden** (Send by email) off and click *Freigeben* (Release). The quote gets its number, no email goes out, and the **link is copied** – paste it into your own email, a chat or a text. On a sent quote **Link kopieren** (Copy link) and *Kundenseite öffnen* sit next to Preview and PDF.
 
+**Nicer layout for prices, facts and timelines – just write them the usual way.** The *Introduction* and *Terms* boxes stay simple text (`**bold**`, `- list`, `# heading`), but a few common ways of writing are laid out for the customer on the quote page and in the PDF:
+
+| You write | The customer sees |
+| --- | --- |
+| A line ending in `:` followed by a list whose points read `Label: price, details` – e.g. `Ongoing monthly fees (billed separately):` then `- Platform: $20 per rep per month, $500 minimum. Hosting and support.` | **price cards** side by side: the label on top, the price large, the details small; the line above is the heading, the part in brackets a note beside it |
+| `Prepared for Kim · Floor size: 40 reps · Reference: Q-1` (three or more parts with ` · `) | small **fact chips** |
+| `What your numbers say: about 200 calls a day; about 20 hours of talk time a day` (parts with `;` that start with a number) | **number tiles** |
+| `Languages: Spanish – live today. Russian – live today.` | a two-column **list** |
+| `Timeline: Kickoff (review) → Pilot live (5 reps) → Full floor` | numbered **steps**, the part in brackets small underneath |
+| `Privacy: no recordings are stored.` (any other `Label: text`) | the label as a small heading above the text |
+
+The first plain paragraph is shown a little larger as the lead. Anything else stays a normal paragraph or list, so nothing you write gets lost – open **Preview** to see the result. Search words: monthly fees, price cards, pricing table, nicer quote layout.
+
 The customer can also download the PDF themselves from the quote page (*Download PDF*), and after signing from the thank-you page. Opening the preview does not count as the customer having *viewed* the quote.
 
 The customer opens `/q/<token>` – a single page in your brand (header with logo and contact details, a colour stripe, three boxes with total, amount due and valid-until date, the positions as cards with a checklist from their description lines – a table from five positions on –, a total bar and the deposit box; also on a phone; on an English install entirely in English, with US dates such as *Dec 27, 2026* and "Deposit" for the amount due) with the variants, optional ticks, totals by tax rate, terms, validity and what is due. They **accept with their name and a signature drawn on the page** (mouse or finger), or decline with a reason. Acceptance:

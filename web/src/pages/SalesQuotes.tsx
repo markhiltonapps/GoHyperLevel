@@ -284,7 +284,12 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
               </Field>
             </div>
           )}
-          {data.due_on_accept && <p className="muted small">{tx('Fällig bei Annahme (gespeicherter Stand):')} <b>{eur(data.due_on_accept.total_cents, cur)}</b> {tx('brutto (')}{data.due_on_accept.label}).</p>}
+          {data.due_on_accept && (
+            <p className="muted small">
+              {tx('Fällig bei Annahme (gespeicherter Stand):')} <b>{eur(data.due_on_accept.total_cents, cur)}</b>
+              {data.due_on_accept.total_cents !== data.due_on_accept.net_cents ? ` ${tx('inkl. Steuer')}` : ''} ({dueLabel(data.due_on_accept, tx)}).
+            </p>
+          )}
           <Check checked={f.deal_on_accept} onChange={(v) => setF({ ...f, deal_on_accept: v })} label={tx('Deal bei Annahme auf „Gewonnen“ setzen')} />
         </Section>
 
@@ -299,6 +304,13 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
       {preview && <QuotePreview quote={data} onClose={() => setPreview(false)} onPdf={pdf} />}
     </Modal>
   );
+}
+
+/** What is due at acceptance in the words of the catalogue (the server label is German: "Anzahlung 30 %", "Gesamtbetrag"). */
+function dueLabel(d: { kind: string; label: string }, tx: (k: string, v?: Record<string, string>) => string) {
+  if (d.kind === 'full') return tx('voller Betrag');
+  const pct = /([\d.,]+)\s*%/.exec(d.label)?.[1];
+  return pct ? tx('Anzahlung {p} %', { p: pct }) : tx('Anzahlung');
 }
 
 /** The quote as a PDF file (letterhead in the brand of the sub-account), downloaded with the session. */
