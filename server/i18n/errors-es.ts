@@ -5161,6 +5161,7 @@ export const ERRORS_ES: Record<string, string> = {
   "Post for Me hat keinen Anmelde-Link geliefert": "Post for Me no devolvió ningún enlace de inicio de sesión",
   "Der API-Schlüssel enthält Leerzeichen": "La clave API contiene espacios",
   "Dieser Post ist schon veröffentlicht": "Esta publicación ya está publicada",
+  "Postiz-Kanäle werden in Postiz selbst entfernt": "Los canales de Postiz se quitan en el propio Postiz",
 };
 
 /** The Spanish text of a German error message; unknown messages stay as they are. */

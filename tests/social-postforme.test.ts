@@ -38,6 +38,12 @@ function fakePostForMe() {
       const ext = url.searchParams.getAll('external_id');
       return page(accounts.filter((a) => !ext.length || ext.includes(a.external_id)), url.searchParams);
     }
+    if (method === 'DELETE' && (m = path.match(/^\/social-accounts\/([^/]+)$/))) {
+      const a = accounts.find((x) => x.id === m![1]);
+      if (!a) return json({ message: 'Not found', statusCode: 404 }, 404);
+      accounts.splice(accounts.indexOf(a), 1);
+      return json({ success: true });
+    }
     if (method === 'GET' && path === '/social-posts') {
       const ids = url.searchParams.getAll('social_account_id');
       return page(posts.filter((p) => p.social_accounts.some((a: any) => ids.includes(a.id))), url.searchParams);
@@ -240,6 +246,18 @@ describe('Social Planner through Post for Me', () => {
     } finally {
       t.api.setLocation(loc);
     }
+  });
+
+  it('removes an account (only one of this sub-account)', async () => {
+    const zwei = fake.accounts.find((a) => a.username === 'Profil Zwei')!;
+    const foreign = fake.accounts.find((a) => a.external_id === other)!;
+    expect((await t.api.del(`/api/social/channels/pf:${foreign.id}`)).status).toBe(404);
+    expect(fake.accounts).toContain(foreign);
+    const r = await t.api.del(`/api/social/channels/pf:${zwei.id}`);
+    expect(r.status, JSON.stringify(r.data)).toBe(200);
+    expect(r.data.removed).toEqual(['Profil Zwei']);
+    expect(fake.accounts).not.toContain(zwei);
+    expect((await social()).channels.some((c: any) => c.name === 'Profil Zwei')).toBe(false);
   });
 
   it('removing the key hides the channels again', async () => {

@@ -81,6 +81,7 @@ function fakeComposio() {
     }
     if ((m = path.match(/^\/connected_accounts\/(ca_\w+)$/))) {
       const a = accounts.get(m[1]);
+      if (method === 'DELETE' && a) accounts.delete(m[1]);
       return a ? json(a) : err(404, 'Connected account not found');
     }
     if (method === 'GET' && (m = path.match(/^\/tools\/(\w+)$/))) {
@@ -310,5 +311,28 @@ describe('Social Planner through Composio', () => {
     // Threads takes the video by its public link.
     expect(by('threads')).toMatchObject({ state: 'PUBLISHED', release_url: 'https://www.threads.net/@baeckerei_t/post/abc' });
     expect(fake.executed.filter((x) => x.slug === 'THREADS_CREATE_POST').pop()!.body.arguments).toMatchObject({ media_type: 'VIDEO', video_url: expect.stringContaining('/library-files/'), user_id: 't1' });
+  });
+  it('the same LinkedIn profile signed in twice shows once; removing it disconnects both sign-ins and their scheduled posts', async () => {
+    await connect('linkedin'); // a third sign-in that reaches "Profil Zwei" again
+    const li = (await chans()).filter((c) => c.identifier === 'linkedin');
+    expect(li.map((c) => c.name).sort()).toEqual(['Firma Eins', 'Firma Zwei', 'Profil Eins', 'Profil Zwei']);
+    const zwei = li.find((c) => c.name === 'Profil Zwei');
+    const twins = fake.accountsByToolkit('linkedin').slice(1);
+    expect(twins).toHaveLength(2);
+    const later = new Date(Date.now() + 86400_000).toISOString();
+    expect((await t.api.post('/api/social/posts', { integration_ids: [zwei.id], content: 'Morgen frisch', type: 'schedule', date: later })).status).toBe(200);
+
+    const r = await t.api.del(`/api/social/channels/${encodeURIComponent(zwei.id)}`);
+    expect(r.status, JSON.stringify(r.data)).toBe(200);
+    expect(r.data.removed).toEqual(['Profil Zwei']);
+    // Both sign-ins are gone at Composio and here; the other account stays.
+    for (const ca of twins) expect(fake.accounts.has(ca)).toBe(false);
+    expect((await chans()).filter((c) => c.identifier === 'linkedin').map((c) => c.name).sort()).toEqual(['Firma Eins', 'Firma Zwei', 'Profil Eins']);
+    expect(t.app.db.get("SELECT COUNT(*) AS n FROM social_composio_posts WHERE content = 'Morgen frisch'").n).toBe(0);
+    // Published posts stay in the history.
+    expect(t.app.db.get("SELECT COUNT(*) AS n FROM social_composio_posts WHERE state = 'PUBLISHED' AND toolkit = 'linkedin'").n).toBeGreaterThan(0);
+    // An unknown channel is not found; a Postiz channel is removed in Postiz.
+    expect((await t.api.del('/api/social/channels/cx%3Anope%3Ax')).status).toBe(404);
+    expect((await t.api.del('/api/social/channels/abc123')).status).toBe(400);
   });
 });

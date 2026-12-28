@@ -96,4 +96,9 @@ export default {
   "Am einfachsten: Trag unter Agentur → Integrationen einen Post-for-Me-Schlüssel ein – dann verbindet jeder Kunde Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube und Bluesky mit einer Anmeldung. Alternativ Composio (Apps → Composio) oder eine eigene Postiz-Instanz.": "Lo más sencillo: añade una clave de Post for Me en Agencia → Integraciones; así cada cliente conecta Facebook, Instagram, LinkedIn, X, Threads, TikTok, YouTube y Bluesky con un solo inicio de sesión. También puedes usar Composio (Apps → Composio) o tu propia instancia de Postiz.",
   "{platform} (eine Anmeldung)": "{platform} (un solo inicio de sesión)",
   "Du meldest dich bei der Plattform an und kommst danach hierher zurück – ohne Entwickler-App. Mehrere Konten derselben Plattform: einfach noch einmal verbinden.": "Inicias sesión en la plataforma y vuelves aquí, sin app de desarrollador. Para varias cuentas de la misma plataforma, conecta otra vez.",
+  "{names} entfernen? Diese Kanäle hängen an derselben Anmeldung und werden zusammen getrennt. Geplante Posts und Entwürfe dafür werden gelöscht, veröffentlichte bleiben auf der Plattform.": "¿Quitar {names}? Estos canales pertenecen al mismo inicio de sesión y se desconectan juntos. Se eliminan las publicaciones programadas y los borradores; las ya publicadas siguen en la plataforma.",
+  "{name} entfernen? Geplante Posts und Entwürfe dafür werden gelöscht, veröffentlichte bleiben auf der Plattform.": "¿Quitar {name}? Se eliminan las publicaciones programadas y los borradores; las ya publicadas siguen en la plataforma.",
+  "Kanal entfernt": "Canal eliminado",
+  "Kanal entfernen": "Quitar canal",
+  "{name} entfernen": "Quitar {name}",
 } satisfies Catalog;

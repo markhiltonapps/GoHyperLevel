@@ -89,6 +89,8 @@ export interface ComposioApi {
   authConfigFor(info: KeyInfo, toolkit: string, appName?: string): Promise<string>;
   /** Sign-in link for an app (browser session only); `ret: 'social'` brings the person back to the Social Planner. */
   startLink(ctx: Ctx, toolkit: string, ret?: 'social'): Promise<{ url: string; id: string }>;
+  /** Disconnects an app connection (at Composio too); the row, or null when it is not this sub-account's. */
+  disconnect(loc: string, connectionId: string): Promise<Connection | null>;
 }
 
 /** Composio's account status → ours. */
@@ -363,7 +365,22 @@ export const composioModule: Module = {
 
     const uploadFile: ComposioApi['uploadFile'] = (loc, toolkit, tool, file) => call(() => client(requireKey(loc)).uploadFile({ toolkit, tool, ...file }));
 
-    const api: ComposioApi = { keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, uploadFile, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor, startLink };
+    async function disconnect(loc: string, connectionId: string): Promise<Connection | null> {
+      const row = db.get('SELECT * FROM composio_connections WHERE id = ? AND location_id = ?', connectionId, loc) as Connection | undefined;
+      if (!row) return null;
+      const info = keyInfo(loc);
+      if (info && info.scope === row.scope && !String(row.connected_account_id).startsWith('pending:')) {
+        try {
+          await client(info).deleteConnectedAccount(row.connected_account_id);
+        } catch (e) {
+          if (!(e instanceof ComposioError && e.status === 404)) throw new HttpError(e instanceof ComposioError ? e.status : 502, (e as Error).message);
+        }
+      }
+      db.run('DELETE FROM composio_connections WHERE id = ?', row.id);
+      app.services.composioTriggers?.onDisconnect?.(loc, row.connected_account_id);
+      return row;
+    }
+    const api: ComposioApi = { disconnect, keyInfo, requireKey, client, scopeKey, call, activeConnection, connectionByAccount, getTool, allowOf, searchAllowed, execute, uploadFile, ensureWebhook, webhookSecret, refreshWebhookSecret, setStatus, authConfigFor, startLink };
     app.services.composio = api;
 
     // --- status & settings (sub-account) ------------------------------------------------------
@@ -578,18 +595,8 @@ export const composioModule: Module = {
       return connections(loc).map(connOut);
     });
     router.delete('/api/composio/connections/:id', 'location', async (ctx) => {
-      const row = db.get('SELECT * FROM composio_connections WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+      const row = await disconnect(ctx.locationId, ctx.params.id);
       if (!row) throw notFound();
-      const info = keyInfo(ctx.locationId);
-      if (info && info.scope === row.scope && !String(row.connected_account_id).startsWith('pending:')) {
-        try {
-          await client(info).deleteConnectedAccount(row.connected_account_id);
-        } catch (e) {
-          if (!(e instanceof ComposioError && e.status === 404)) throw new HttpError(e instanceof ComposioError ? e.status : 502, (e as Error).message);
-        }
-      }
-      db.run('DELETE FROM composio_connections WHERE id = ?', row.id);
-      app.services.composioTriggers?.onDisconnect?.(ctx.locationId, row.connected_account_id);
       app.services.audit?.({ ctx, action: 'composio.disconnect', summary: `App getrennt: ${row.toolkit_name || row.toolkit}`, locationId: ctx.locationId, entityId: row.id });
       return { ok: true };
     });

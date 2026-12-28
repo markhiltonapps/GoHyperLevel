@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Added
 
+- **Remove a channel in the Social Planner.** Each connected channel has an × to disconnect it (scheduled posts and
+  drafts for it are deleted, published ones stay). The same account connected twice now shows only once.
 - **Campaign template gallery in English.** All 60 templates (newsletters, offers, welcome, events, webinars, courses,
   invoices, holidays, B2B, coaching, trades, e-commerce, feedback) now come out in English when the sub-account writes
   English – the e-mail, subject, preview text, coupon codes, dollar prices, unsubscribe link and the name of what you

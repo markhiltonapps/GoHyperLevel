@@ -98,6 +98,17 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
       </>
     );
   const reload = () => (setRefresh((n) => n + 1), info.reload());
+  /** Removes a channel (its sign-in): a Composio sign-in takes all its pages and profiles with it, so the dialog names them. */
+  const removeChannel = async (c: any) => {
+    const prefix = c.via === 'composio' ? String(c.id).split(':').slice(0, 2).join(':') + ':' : null;
+    const together = prefix ? (s.channels as any[]).filter((x) => String(x.id).startsWith(prefix)).map((x) => x.name) : [c.name];
+    const msg =
+      together.length > 1
+        ? t('{names} entfernen? Diese Kanäle hängen an derselben Anmeldung und werden zusammen getrennt. Geplante Posts und Entwürfe dafür werden gelöscht, veröffentlichte bleiben auf der Plattform.', { names: together.join(', ') })
+        : t('{name} entfernen? Geplante Posts und Entwürfe dafür werden gelöscht, veröffentlichte bleiben auf der Plattform.', { name: c.name });
+    if (!(await confirmDialog(msg))) return;
+    if (await act(() => api.del(`/api/social/channels/${encodeURIComponent(c.id)}`), t('Kanal entfernt'))) reload();
+  };
   return (
     <>
       <PageHead title="Social Planner" sub={t('Posts für alle Kanäle planen – an einem Ort')}>
@@ -122,6 +133,11 @@ export function Social({ tab = 'calendar' }: { tab?: string }) {
             {s.channels.map((c: any) => (
               <span key={c.id} className="social-chip">
                 <ChannelAvatar c={c} /> {c.name} <span className="muted small">{t(c.label)}{c.via === 'composio' ? VIA_COMPOSIO : c.via === 'postforme' ? VIA_POSTFORME : ''}</span>
+                {OWN_VIA.has(c.via) && (
+                  <button type="button" className="social-chip-x" onClick={() => void removeChannel(c)} title={t('Kanal entfernen')} aria-label={t('{name} entfernen', { name: c.name })}>
+                    ×
+                  </button>
+                )}
               </span>
             ))}
           </div>

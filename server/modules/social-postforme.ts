@@ -79,6 +79,8 @@ export interface SocialPostForMeApi {
   remove(loc: string, postId: string): Promise<void>;
   publishNow(loc: string, postId: string): Promise<void>;
   connectUrl(loc: string, platform: string): Promise<string>;
+  /** Removes the account at Post for Me; its name, or null when it is not this sub-account's. */
+  removeChannel(loc: string, channelId: string): Promise<string | null>;
 }
 
 /** Post for Me's own error text (NestJS style: message is a string or a list). */
@@ -325,6 +327,14 @@ export const socialPostForMeModule: Module = {
           await call('DELETE', `/social-posts/${encodeURIComponent(p.id)}`).catch(() => undefined);
         } else throw bad('Dieser Post ist schon geplant oder veröffentlicht');
         postCache.delete(loc);
+      },
+      async removeChannel(loc, channelId) {
+        const a = (await accounts(loc, true)).find((x) => `pf:${x.id}` === channelId);
+        if (!a) return null;
+        await call('DELETE', `/social-accounts/${encodeURIComponent(a.id)}`);
+        accCache.delete(loc);
+        postCache.delete(loc);
+        return channelOut(a).name;
       },
       async connectUrl(loc, platform) {
         const p = PF_PLATFORMS[platform];

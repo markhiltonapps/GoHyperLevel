@@ -460,6 +460,23 @@ export const socialModule: Module = {
       if (!c.connectable().some((x) => x.toolkit === ctx.params.toolkit)) throw bad('Diese Plattform lässt sich hier nicht verbinden');
       return (app.services.composio as ComposioApi).startLink(ctx, ctx.params.toolkit, 'social');
     });
+    // Remove a channel connected through Composio or Post for Me (Postiz channels are removed in Postiz itself).
+    router.delete('/api/social/channels/:id', 'location', async (ctx) => {
+      const cid = ctx.params.id;
+      if (pf()?.isChannel(cid)) {
+        const name = await pf()!.removeChannel(ctx.locationId, cid);
+        if (name === null) throw notFound('Kanal nicht gefunden');
+        app.services.audit?.({ ctx, action: 'social.channel_remove', summary: `Social-Kanal entfernt: ${name}`, locationId: ctx.locationId });
+        return { ok: true, removed: [name] };
+      }
+      if (sc()?.isChannel(cid)) {
+        const names = await sc()!.removeChannel(ctx.locationId, cid);
+        if (names === null) throw notFound('Kanal nicht gefunden');
+        app.services.audit?.({ ctx, action: 'social.channel_remove', summary: `Social-Kanal entfernt: ${names.join(', ')}`, locationId: ctx.locationId });
+        return { ok: true, removed: names };
+      }
+      throw bad('Postiz-Kanäle werden in Postiz selbst entfernt');
+    });
     // Connect through Post for Me: one sign-in at the platform, no developer app; back to the planner (?postforme=ok).
     router.post('/api/social/postforme/connect/:platform', 'location', async (ctx) => {
       const p = pf();

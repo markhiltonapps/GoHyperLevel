@@ -388,6 +388,8 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .social-channels { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .social-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font: inherit; color: var(--text); }
 .social-chip.pick { cursor: pointer; }
+.social-chip-x { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 2px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; }
+.social-chip-x:hover, .social-chip-x:focus-visible { background: var(--line); color: var(--text); }
 .social-chip.pick.on { border-color: var(--brand); background: var(--brand-soft); }
 .social-chip.pick:disabled { opacity: 0.5; cursor: not-allowed; }
 .social-pick { display: flex; flex-wrap: wrap; gap: 8px; }

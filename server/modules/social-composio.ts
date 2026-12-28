@@ -65,6 +65,12 @@ export interface SocialComposioApi {
   remove(loc: string, postId: string): boolean;
   publishNow(loc: string, postId: string): boolean;
   publishDue(): Promise<number>;
+  /**
+   * Removes a channel: disconnects the sign-in behind it – and every other sign-in of the same account (the same profile
+   * connected twice) – at Composio. All channels of those sign-ins go; their scheduled posts and drafts are deleted.
+   * Returns the names of the channels removed, or null when the id is not a channel of this sub-account.
+   */
+  removeChannel(loc: string, channelId: string): Promise<string[] | null>;
 }
 
 export const parseChannelId = (cid: string): { connectionId: string; targetId: string } | null => {
@@ -187,9 +193,16 @@ export const socialComposioModule: Module = {
 
     const channels = async (loc: string, fresh = false): Promise<ComposioChannel[]> => {
       const out: ComposioChannel[] = [];
+      // The same profile or page signed in twice shows once (the newest sign-in; connections come newest first).
+      const seen = new Set<string>();
       for (const conn of socialConnections(loc)) {
         const d = SOCIAL_DRIVERS[conn.toolkit];
-        for (const t of await targetsOf(loc, conn, fresh)) out.push(channelOut(conn, d, t));
+        for (const t of await targetsOf(loc, conn, fresh)) {
+          const key = `${conn.toolkit}:${t.id}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push(channelOut(conn, d, t));
+        }
       }
       return out;
     };
@@ -293,7 +306,26 @@ export const socialComposioModule: Module = {
         return { p, conn, target };
       });
 
+    async function removeChannel(loc: string, channelId: string): Promise<string[] | null> {
+      const ref = parseChannelId(channelId);
+      const conns = socialConnections(loc);
+      const conn = ref && conns.find((c) => c.id === ref.connectionId);
+      if (!ref || !conn) return null;
+      // This sign-in and every other sign-in of the same toolkit that reaches the same profile or page.
+      const twins = db.all('SELECT DISTINCT connection_id FROM social_composio_targets WHERE location_id = ? AND target_id = ?', loc, ref.targetId).map((r: any) => r.connection_id as string);
+      const gone = conns.filter((c) => c.id === conn.id || (c.toolkit === conn.toolkit && twins.includes(c.id)));
+      const names = new Set<string>();
+      for (const c of gone) {
+        for (const t of db.all('SELECT name FROM social_composio_targets WHERE connection_id = ?', c.id)) names.add(t.name || c.toolkit_name || c.toolkit);
+        await composio()!.disconnect(loc, c.id);
+        db.run('DELETE FROM social_composio_targets WHERE connection_id = ?', c.id);
+        db.run(`DELETE FROM social_composio_posts WHERE connection_id = ? AND location_id = ? AND state IN ('QUEUE', 'DRAFT')`, c.id, loc);
+      }
+      return [...names];
+    }
+
     const api: SocialComposioApi = {
+      removeChannel,
       available: (loc) => !!composio()?.keyInfo(loc),
       channels,
       connectable: () =>

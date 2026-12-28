@@ -82,6 +82,22 @@ Search words: easy social connect, one-click social media, connect Facebook with
 
 For developers: `server/modules/social-postforme.ts` – the key sits sealed in `agency_settings` (key `postforme`, env fallback `PGHL_POSTFORME_API_KEY`); every account is tagged with its sub-account (`external_id` = location id) at `POST /social-accounts/auth-url`, so nothing new is stored here. Channel ids `pf:<social account id>`, post ids `pf:<post id>` (one Post for Me post per account). Routes: `GET/PUT/DELETE /api/agency/postforme`, `POST /api/agency/postforme/test`, `POST /api/social/postforme/connect/:platform` → `{url}`, public `GET /postforme/callback` → `/app/social?postforme=ok|error`. `modules/social.ts` merges them into `GET /api/social` (`postforme: {connectable}`), `GET/POST/DELETE /api/social/posts` and `POST /api/social/posts/:id/publish`. Tests: `tests/social-postforme.test.ts` (fake Post for Me through `app.services.postformeFetch`).
 
+## Remove a channel
+
+Each connected channel at the top of the *Social Planner* has a small **×** at its end.
+
+1. *Social Planner* (on the phone: bottom bar → **More** → **Social Planner**).
+2. Click the **×** on the channel you want to remove → confirm.
+3. The channel disappears from the planner and the sign-in is disconnected. Scheduled posts and drafts for it are deleted; posts that are already published stay on the platform.
+
+Good to know:
+- **One sign-in, several channels:** a Composio sign-in can bring several channels (for LinkedIn your profile *and* your company pages, for Facebook every page). Removing one removes the whole sign-in, so the confirmation names every channel that goes with it.
+- **Connected the same account twice?** It now shows only once. Removing it disconnects every sign-in of that account.
+- **LinkedIn company page:** you don't connect it separately. Sign in once with the LinkedIn login that is an *admin* of the company page – the page then appears next to your profile. If it doesn't, check on LinkedIn that this login has an admin role on the page, remove the channel and connect it again.
+- Channels through Postiz are removed in Postiz itself.
+
+Search words: delete channel, remove channel, disconnect social account, remove LinkedIn, duplicate channel, connected twice, remove Facebook page, unlink account.
+
 ## Client approval (magic link)
 
 *Social Planner → Approvals → Send for approval*: pick the channels, write one or more posts (up to 30) with a scheduled time, and add a title for the client under *More fields* – *Create link* gives you **one link for all posts**. The client needs no login: they see each post with its text, images and date, and click **Approve**, **Request changes** (with a note) or **Reject**.

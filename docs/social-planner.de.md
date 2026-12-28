@@ -82,6 +82,22 @@ Suchwörter: Social Media einfach verbinden, Facebook ohne Entwickler-App verbin
 
 Für Entwickler: `server/modules/social-postforme.ts` – der Schlüssel liegt versiegelt in `agency_settings` (Schlüssel `postforme`, Ersatz per Umgebung `PGHL_POSTFORME_API_KEY`); jedes Konto wird bei `POST /social-accounts/auth-url` mit seinem Sub-Account markiert (`external_id` = Location-ID), hier wird also nichts Neues gespeichert. Kanal-IDs `pf:<Social-Account-ID>`, Post-IDs `pf:<Post-ID>` (ein Post-for-Me-Post pro Konto). Routen: `GET/PUT/DELETE /api/agency/postforme`, `POST /api/agency/postforme/test`, `POST /api/social/postforme/connect/:platform` → `{url}`, öffentlich `GET /postforme/callback` → `/app/social?postforme=ok|error`. `modules/social.ts` führt sie in `GET /api/social` (`postforme: {connectable}`), `GET/POST/DELETE /api/social/posts` und `POST /api/social/posts/:id/publish` zusammen. Tests: `tests/social-postforme.test.ts` (Fake-Post-for-Me über `app.services.postformeFetch`).
 
+## Kanal entfernen
+
+Jeder verbundene Kanal oben im *Social Planner* hat am Ende ein kleines **×**.
+
+1. *Social Planner* (am Handy: untere Leiste → **Mehr** → **Social Planner**).
+2. Beim Kanal auf **×** klicken → bestätigen.
+3. Der Kanal verschwindet aus dem Planner, die Anmeldung wird getrennt. Geplante Posts und Entwürfe dafür werden gelöscht; schon veröffentlichte Posts bleiben auf der Plattform.
+
+Gut zu wissen:
+- **Eine Anmeldung, mehrere Kanäle:** Eine Composio-Anmeldung kann mehrere Kanäle bringen (bei LinkedIn dein Profil *und* deine Unternehmensseiten, bei Facebook jede Seite). Entfernen trennt die ganze Anmeldung; die Rückfrage nennt alle Kanäle, die mitgehen.
+- **Dasselbe Konto zweimal verbunden?** Es erscheint jetzt nur einmal. Entfernen trennt jede Anmeldung dieses Kontos.
+- **LinkedIn-Unternehmensseite:** Sie wird nicht extra verbunden. Melde dich einmal mit dem LinkedIn-Login an, der *Admin* der Seite ist – die Seite erscheint dann neben deinem Profil. Fehlt sie, prüfe auf LinkedIn die Admin-Rolle dieses Logins, entferne den Kanal und verbinde ihn neu.
+- Kanäle über Postiz werden in Postiz selbst entfernt.
+
+Suchbegriffe: Kanal löschen, Kanal entfernen, Social-Konto trennen, LinkedIn entfernen, doppelter Kanal, zweimal verbunden, Facebook-Seite entfernen.
+
 ## Freigabe durch Kunden (Magic-Link)
 
 *Social Planner → Freigaben → Zur Freigabe schicken*: Kanäle wählen, einen oder mehrere Posts (bis 30) mit geplantem Zeitpunkt schreiben, unter *Weitere Felder* einen Titel für den Kunden – *Link erstellen* liefert **einen Link für alle Posts**. Der Kunde braucht kein Login: er sieht jeden Post mit Text, Bildern und Termin und klickt **Freigeben**, **Änderung wünschen** (mit Anmerkung) oder **Ablehnen**.
