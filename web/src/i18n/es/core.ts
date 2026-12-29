@@ -234,4 +234,5 @@ export default {
   "Formatierung": "Formato",
   "Weniger": "Menos herramientas",
   "Mehr": "Más herramientas",
+  'Bitte eingeben': 'Introduce un valor',
 } satisfies Catalog;

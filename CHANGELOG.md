@@ -8,6 +8,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- Online store → Settings crashed on opening (the list of all countries and your chosen delivery countries came back under the same name). Country names now show in your language, and a never-saved English store starts with US shipping defaults.
+- Pop-up text boxes (new Library folder, renaming files and folders, revoking a certificate or SEPA mandate, closing a dunning case, pausing reminders, invite and login links, links and videos in course lessons) are now the app's own dialog instead of the plain browser box, with a Copy button where a link is handed over.
+- Help desk overview: the chart no longer repeats an axis value when there are only a few tickets.
 - A new sub-account no longer starts in Berlin time: it takes the time zone of your browser (New York on English installs when the browser sends none).
 - Conversations was crammed on laptops and with larger text: the views rail turns into icons when space is short, the AI assistant panel folds into a slim strip (and remembers it), the header fits on one row (**★** and a **⋯** menu with *Mark as unread* and *Spam*), the channel icons wrap instead of being cut off, and the messages always keep a usable height. Message source labels ("Terminbestätigung") read English.
 - Settings: the menu on the left now uses the same text size and row height as the main left menu.

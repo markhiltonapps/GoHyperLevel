@@ -3,7 +3,7 @@ import { Download, ExternalLink, File as FileIcon, FileArchive, Folder as Folder
 import { ago, api } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../session';
-import { Badge, Copy, Empty, Field, Input, Modal, PageHead, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useFileDrop, useLoad } from '../ui';
+import { Badge, Copy, Empty, Field, Input, Modal, PageHead, Spinner, Tabs, Textarea, act, confirmDialog, navigate, toast, toastError, useFileDrop, useLoad, promptDialog } from '../ui';
 import { Later, lazyPages } from '../lazy';
 import { postBytes, sizeLabel, type OfficeFileRow } from './office-kit';
 import { EmailGallery } from './EmailGallery';
@@ -243,13 +243,13 @@ function FilesTab() {
     }
   };
   const newFolder = async () => {
-    const name = window.prompt(t('Name des neuen Ordners'))?.trim();
+    const name = (await promptDialog(t('Name des neuen Ordners'), { confirm: t('Ordner anlegen') }))?.trim();
     if (!name) return;
     const f = await act(() => api.post<Folder>('/api/library-folders', { name }));
     if (f) (folders.reload(), setFolder(f.id));
   };
   const renameFolder = async (f: Folder) => {
-    const name = window.prompt(t('Neuer Name'), f.name)?.trim();
+    const name = (await promptDialog(t('Neuer Name'), { value: f.name }))?.trim();
     if (name && name !== f.name && (await act(() => api.patch(`/api/library-folders/${f.id}`, { name })))) folders.reload();
   };
   const deleteFolder = async (f: Folder) => {
@@ -288,7 +288,7 @@ function FilesTab() {
     if (r) navigate(`office/${r.id}`);
   };
   const rename = async (f: LibFile) => {
-    const name = window.prompt(t('Neuer Name'), f.name)?.trim();
+    const name = (await promptDialog(t('Neuer Name'), { value: f.name }))?.trim();
     if (name && name !== f.name && (await act(() => api.patch(`/api/library-files/${f.id}`, { name })))) lib.reload();
   };
   const remove = async (r: Row) => {

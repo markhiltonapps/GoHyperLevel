@@ -137,6 +137,12 @@ describe('the arithmetic (store-model)', () => {
 });
 
 describe('admin: settings, products, collections', () => {
+  it('keeps the chosen delivery countries apart from the list of all countries (the settings tab crashed)', async () => {
+    const r = (await t.api.get('/api/store/settings')).data;
+    expect(Array.isArray(r.countries)).toBe(true);
+    expect(r.country_names.DE).toBeTruthy();
+  });
+
   it('sets up the store', async () => {
     expect((await t.api.put('/api/store/settings', { slug: 'x' })).data.error).toMatch(/Kurzname/);
     const r = await t.api.put('/api/store/settings', {

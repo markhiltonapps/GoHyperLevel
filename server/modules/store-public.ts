@@ -15,6 +15,7 @@ import { COUNTRY_NAMES, EU, buildQuote, grossUnit, taxModeFor, type StoreSetting
 import { invoiceSettings } from './payments.js';
 import { cleanLaw } from './checkout-law.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * The public side of the online store (docs/store.md): the cart API (a server cart per browser token – the browser keeps the same
@@ -35,6 +36,16 @@ function throttled(key: string, max: number, windowMs = 60 * 60_000): boolean {
 }
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 type CartItem = { product_id: string; article_id: string | null; qty: number };
+
+/** A country's name in the shop's language for the checkout (German list as the fallback). */
+function regionName(code: string, lang: string): string {
+  if (lang === 'de') return COUNTRY_NAMES[code] ?? code;
+  try {
+    return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? COUNTRY_NAMES[code] ?? code;
+  } catch {
+    return COUNTRY_NAMES[code] ?? code;
+  }
+}
 
 export const storePublicModule: Module = {
   name: 'store-public',
@@ -265,7 +276,7 @@ export const storePublicModule: Module = {
       const data = {
         key: storeKey(app, loc),
         currency: settings.currency,
-        countries: settings.countries.map((c) => [c, COUNTRY_NAMES[c] ?? c]),
+        countries: settings.countries.map((c) => [c, regionName(c, contentLang(app, loc))]),
         terms_url: settings.terms_required ? l.terms_url : '',
         withdrawal_url: l.withdrawal_url,
         button: l.button_text.charAt(0).toUpperCase() + l.button_text.slice(1),

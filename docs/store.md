@@ -23,7 +23,7 @@
 ## Setting up
 
 1. Connect at least one payment provider (*Settings → Stripe & payments*).
-2. *Online store → Settings*: switch the store on, give it a name and a short name (`/store/<kurzname>/checkout`), pick the **delivery countries** and the **shipping rates**.
+2. *Online store → Settings*: switch the store on, give it a name and a short name (`/store/<kurzname>/checkout`), pick the **delivery countries** and the **shipping rates**. A store that was never saved starts with sensible defaults for the sub-account's language (an English one: United States, *Standard shipping*, order numbers `ORD-…`); country names show in your language.
 3. *Online-Shop → Produkte*: publish products (the products of *Get paid → Products*). Variants and stock come from *Lager & Einkauf*.
 4. Put the blocks **Shop: Produktliste** and **Shop: Produktdetail** on a page of your website (*Funnels & Websites*).
 5. For the legal parts of the checkout set the terms address and the withdrawal information under *Einwilligung & Recht → Kaufseite* – the checkout uses the same order-button wording and links as the buy pages ([consent.md](consent.md)).

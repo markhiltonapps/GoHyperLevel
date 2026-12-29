@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ago, api, d, money } from '../api';
 import { Icon } from '../icons';
-import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Copy, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, useLoad, promptDialog } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { SAAS_STATUS } from './SaasBilling';
 import { SortableGrid } from '../sortable/Sortable';
@@ -629,7 +629,7 @@ function Accounts() {
                         className="btn small ghost"
                         onClick={async () => {
                           const r = await act(() => api.post(`/api/saas/signups/${s.id}/invite`), t('Neue Einladung erstellt'));
-                          if (r?.url) window.prompt(t('Einladungslink (7 Tage gültig):'), r.url);
+                          if (r?.url) await promptDialog(t('Einladungslink (7 Tage gültig):'), { value: r.url, readOnly: true });
                         }}
                       >
                         {t('Einladung neu')}

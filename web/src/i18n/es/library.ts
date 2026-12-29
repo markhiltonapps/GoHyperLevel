@@ -136,4 +136,5 @@ export default {
   "Link kopieren": "Copiar enlace",
   "Link kopiert": "Enlace copiado",
   "In Ordner verschieben …": "Mover a carpeta…",
+  'Ordner anlegen': 'Crear carpeta',
 } satisfies Catalog;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad, promptDialog } from '../ui';
 import { Callout, Item, Panel, StatusBadge, openAuthed, openPdfBase64 } from './CreatorKit';
 import { tr, useT } from '../i18n';
 
@@ -238,7 +238,7 @@ export function CertificatesTab() {
     if (await act(() => api.del(`/api/certificates/templates/${t.id}`), tx('Vorlage gelöscht'))) templates.reload();
   };
   const revoke = async (c: any) => {
-    const reason = window.prompt(tx('Zertifikat {number} widerrufen? Die Prüfseite zeigt es dann als ungültig. Grund (optional):', { number: String(c.number) }), '');
+    const reason = await promptDialog(tx('Zertifikat {number} widerrufen? Die Prüfseite zeigt es dann als ungültig. Grund (optional):', { number: String(c.number) }), { danger: true, confirm: tx('Widerrufen') });
     if (reason === null) return;
     if (await act(() => api.post(`/api/certificates/${c.id}/revoke`, { reason }), tx('Zertifikat widerrufen'))) issued.reload();
   };

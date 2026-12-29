@@ -603,4 +603,5 @@ export default {
   bezahlt: 'pagado',
   entfernt: 'eliminado',
   eingereicht: 'presentado',
+  'Mahnstopp setzen': 'Pausar recordatorios',
 } satisfies Catalog;

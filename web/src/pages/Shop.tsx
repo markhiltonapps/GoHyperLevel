@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, currentLocation, dt, money } from '../api';
-import { useT, type TFn } from '../i18n';
+import { getLocale, useT, type TFn } from '../i18n';
 import { Badge, Check, Copy, Empty, Field, Input, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, navigate, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { lazyPages } from '../lazy';
@@ -476,11 +476,20 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
   const [rates, setRates] = useState<Rate[]>([]);
   useEffect(() => {
     if (!s.data) return;
-    setF({ ...s.data });
+    setF({ ...s.data, countries: Array.isArray(s.data.countries) ? s.data.countries : [] });
     setRates(s.data.shipping.map((r: any) => ({ id: r.id, name: r.name, type: r.type, price: euro(r.price_cents), tiers: r.tiers.map((x: any) => ({ up_to_g: String(x.up_to_g), price: euro(x.price_cents) })), countries: r.countries.join(', '), free_over: r.free_over_cents ? euro(r.free_over_cents) : '', delivery: r.delivery })));
   }, [s.data]);
   if (!f) return <Spinner />;
-  const countries: Record<string, string> = s.data.countries;
+  // every country a shop can ship to (codes from the server), named in the UI language
+  const regionName = (() => {
+    try {
+      const d = new Intl.DisplayNames([getLocale()], { type: 'region' });
+      return (c: string) => d.of(c) ?? c;
+    } catch {
+      return (c: string) => c;
+    }
+  })();
+  const countries: Record<string, string> = Object.fromEntries(Object.keys(s.data.country_names ?? {}).map((c) => [c, regionName(c)]));
   const set = (k: string) => (v: unknown) => setF({ ...f, [k]: v });
   const setRate = (i: number, patch: Partial<Rate>) => setRates(rates.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const toggleCountry = (c: string) => set('countries')(f.countries.includes(c) ? f.countries.filter((x: string) => x !== c) : [...f.countries, c]);

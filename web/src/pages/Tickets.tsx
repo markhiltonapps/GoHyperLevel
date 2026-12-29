@@ -499,7 +499,8 @@ function TrendChart({ trend }: { trend: { day: string; created: number; resolved
   const y = (v: number) => pad.t + ih - (v / max) * ih;
   const bw = Math.max(2, Math.min(14, step / 2 - 2));
   const line = trend.map((d, i) => `${i ? 'L' : 'M'}${(pad.l + step * i + step / 2).toFixed(1)},${y(d.backlog).toFixed(1)}`).join(' ');
-  const ticks = [0, Math.round(max / 2), max];
+  // no repeated axis value (a small backlog of 1 gave 0 · 1 · 1)
+  const ticks = [...new Set([0, Math.round(max / 2), max])];
   const h = hover !== null ? trend[hover] : null;
   return (
     <div className="hd-viz">

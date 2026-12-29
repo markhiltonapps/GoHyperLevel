@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, dt, money } from '../api';
-import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad } from '../ui';
+import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmDialog, useLoad, promptDialog } from '../ui';
 import { Callout, Facts, Item, Panel, euroText, openAuthed, parseEuro } from './CreatorKit';
 import { useT } from '../i18n';
 
@@ -207,8 +207,8 @@ function RunDialog({ id, onClose, onChanged }: { id: string; onClose: () => void
       void download(res);
     }
   };
-  const cancel = () => {
-    const reason = window.prompt(r.status === 'draft' ? tx('Lauf verwerfen – Grund (optional):') : tx('Lauf zurückziehen (z. B. „Bank hat die Datei abgelehnt“):'), '');
+  const cancel = async () => {
+    const reason = await promptDialog(r.status === 'draft' ? tx('Lauf verwerfen – Grund (optional):') : tx('Lauf zurückziehen (z. B. „Bank hat die Datei abgelehnt“):'), { danger: true });
     if (reason !== null) void run(() => api.post(`/api/sepa/runs/${id}/cancel`, { reason }), r.status === 'draft' ? tx('Lauf verworfen') : tx('Lauf zurückgezogen'));
   };
   const failed = r.items.filter((x: any) => x.notify_status === 'failed' && x.status === 'draft').length;

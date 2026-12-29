@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, dt, money } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, useLoad, promptDialog } from '../ui';
 import { Callout, Facts, Fold, Item, Panel, euroText, parseEuro } from './CreatorKit';
 import { CollectTab, RunsTab, SeqBadge, TransfersTab, ymdDe } from './SepaRuns';
 import './sepa.css';
@@ -202,8 +202,8 @@ function MandateDialog({ id, onClose, onChanged }: { id: string; onClose: () => 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     if (await act(fn, ok)) (reload(), onChanged());
   };
-  const revoke = () => {
-    const reason = window.prompt(tx('Warum endet das Mandat? (z. B. „Kunde hat widerrufen“)'), '');
+  const revoke = async () => {
+    const reason = await promptDialog(tx('Warum endet das Mandat? (z. B. „Kunde hat widerrufen“)'), { danger: true, confirm: tx('Mandat widerrufen') });
     if (reason !== null) void run(() => api.post(`/api/sepa/mandates/${id}/revoke`, { reason }), tx('Mandat widerrufen'));
   };
   const proof = m.proof ?? {};

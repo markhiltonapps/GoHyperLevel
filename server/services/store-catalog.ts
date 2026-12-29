@@ -1,10 +1,11 @@
+import { contentLang } from '../i18n/content-lang.js';
 import { defaultCurrency } from '../core/currency.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { bad } from '../core/http.js';
 import { slugify } from '../core/util.js';
 import { invoiceSettings } from '../modules/payments.js';
-import { DEFAULT_SETTINGS, cleanSettings, type ProductKind, type QuoteProduct, type StoreSettings } from './store-model.js';
+import { DEFAULT_SETTINGS, cleanSettings, defaultSettingsFor, type ProductKind, type QuoteProduct, type StoreSettings } from './store-model.js';
 
 /**
  * The store's reads (docs/store.md): settings per sub-account, the catalogue – CRM products with their store fields (published,
@@ -55,7 +56,8 @@ export function settingsOf(app: App, locationId: string): StoreSettings {
   } catch {
     data = {};
   }
-  const s = cleanSettings(data, DEFAULT_SETTINGS);
+  // a shop never saved yet starts with defaults in the sub-account's language (US shipping, "Standard shipping" on English ones)
+  const s = cleanSettings(data, row ? DEFAULT_SETTINGS : defaultSettingsFor(contentLang(app, locationId)));
   if (!s.name) s.name = app.location(locationId)?.name ?? '';
   return s;
 }

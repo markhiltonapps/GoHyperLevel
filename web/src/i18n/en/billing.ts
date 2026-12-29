@@ -603,4 +603,5 @@ export default {
   bezahlt: 'paid',
   entfernt: 'removed',
   eingereicht: 'submitted',
+  'Mahnstopp setzen': 'Pause reminders',
 } satisfies Catalog;

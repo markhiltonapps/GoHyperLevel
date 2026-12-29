@@ -718,7 +718,14 @@ export interface ConfirmOptions {
   typed?: string;
   title?: string;
 }
-type Ask = { text: string; opts: ConfirmOptions; done: (ok: boolean) => void };
+/** A text answer in the same dialog (promptDialog): starting value, a hint in the empty field, or a read-only value to copy. */
+export interface PromptOptions extends Omit<ConfirmOptions, 'typed'> {
+  value?: string;
+  placeholder?: string;
+  /** Only shows the value with a Copy button (a link to hand over); resolves to the value. */
+  readOnly?: boolean;
+}
+type Ask = { text: string; opts: ConfirmOptions; input?: PromptOptions; done: (ok: boolean, value?: string) => void };
 let pushAsk: ((a: Ask) => void) | null = null;
 const DANGER_WORDS = /(lösch|entfern|verwerf|widerruf|trenn|storn|beend|sperr|leeren|endgültig|zurücksetz|überschreib|ersetz|delete|remove)/i;
 
@@ -731,6 +738,15 @@ export function confirmDialog(text: string, opts: ConfirmOptions = {}): Promise<
   return new Promise((done) => pushAsk!({ text, opts, done }));
 }
 
+/**
+ * Asks for a short text in an in-app dialog instead of window.prompt (styled, in the UI language, Enter = OK).
+ * Resolves to the text, or null on Cancel / ✕ / Esc. Without the dialog host mounted (tests) it falls back to window.prompt.
+ */
+export function promptDialog(text: string, opts: PromptOptions = {}): Promise<string | null> {
+  if (!pushAsk) return Promise.resolve(typeof window !== 'undefined' && typeof window.prompt === 'function' ? window.prompt(text, opts.value ?? '') : null);
+  return new Promise((done) => pushAsk!({ text, opts: { ...opts, danger: opts.danger ?? false }, input: opts, done: (ok, value) => done(ok ? (value ?? '') : null) }));
+}
+
 /** Mounted once in the app root (main.tsx): shows the questions of confirmDialog one after another. */
 export function ConfirmHost() {
   const [queue, setQueue] = useState<Ask[]>([]);
@@ -740,21 +756,58 @@ export function ConfirmHost() {
   }, []);
   const cur = queue[0];
   if (!cur) return null;
-  const finish = (ok: boolean) => {
-    cur.done(ok);
+  const finish = (ok: boolean, value?: string) => {
+    cur.done(ok, value);
     setQueue((q) => q.slice(1));
   };
-  return <ConfirmDialog key={queue.length + cur.text} text={cur.text} opts={cur.opts} onDone={finish} />;
+  return <ConfirmDialog key={queue.length + cur.text} text={cur.text} opts={cur.opts} input={cur.input} onDone={finish} />;
 }
 
-function ConfirmDialog({ text, opts, onDone }: { text: string; opts: ConfirmOptions; onDone: (ok: boolean) => void }) {
+function ConfirmDialog({ text, opts, input, onDone }: { text: string; opts: ConfirmOptions; input?: PromptOptions; onDone: (ok: boolean, value?: string) => void }) {
   const t = useT('core');
   const [typed, setTyped] = useState('');
+  const [answer, setAnswer] = useState(input?.value ?? '');
   const danger = opts.danger ?? DANGER_WORDS.test(text);
   const blocked = !!opts.typed && typed.trim().toLowerCase() !== opts.typed.toLowerCase();
   const yes = useRef<HTMLButtonElement>(null);
   // the confirm button takes the focus (Enter = yes), unless a word has to be typed first
-  useEffect(() => void (!opts.typed && yes.current?.focus()), [opts.typed]);
+  useEffect(() => void (!opts.typed && !(input && !input.readOnly) && yes.current?.focus()), [opts.typed, input]);
+  if (input) {
+    // a short question ("Name of the new folder") is the dialog's title; a longer one stays as text above the field
+    const short = !opts.title && text.length <= 48;
+    const ok = () => onDone(true, input.readOnly ? input.value ?? '' : answer);
+    return (
+      <Modal
+        title={opts.title ?? (short ? text : input.readOnly ? t('Link') : t('Bitte eingeben'))}
+        onClose={() => onDone(false)}
+        className="confirm-dlg"
+        footer={
+          <>
+            {!input.readOnly && (
+              <button type="button" className="btn secondary" onClick={() => onDone(false)}>
+                {t('Abbrechen')}
+              </button>
+            )}
+            <button type="button" ref={yes} className={`btn${danger ? ' danger' : ''}`} onClick={ok} data-tour="confirm-yes">
+              {opts.confirm ?? (input.readOnly ? t('Fertig') : t('OK'))}
+            </button>
+          </>
+        }
+      >
+        {!short && <p>{text}</p>}
+        {input.readOnly ? (
+          <div className="row">
+            <input className="grow" readOnly value={input.value ?? ''} onFocus={(e) => e.currentTarget.select()} aria-label={text} />
+            <Copy text={input.value ?? ''} />
+          </div>
+        ) : (
+          <form onSubmit={(e) => (e.preventDefault(), ok())}>
+            <input className="confirm-type" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={input.placeholder} aria-label={text} autoFocus style={{ width: '100%' }} />
+          </form>
+        )}
+      </Modal>
+    );
+  }
   return (
     <Modal
       title={opts.title ?? (danger ? t('Bist du sicher?') : t('Bitte bestätigen'))}

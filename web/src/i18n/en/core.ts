@@ -234,4 +234,5 @@ export default {
   "Formatierung": "Formatting",
   "Weniger": "Fewer tools",
   "Mehr": "More tools",
+  'Bitte eingeben': 'Please enter',
 } satisfies Catalog;

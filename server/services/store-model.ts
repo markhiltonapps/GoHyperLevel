@@ -68,6 +68,17 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   checkout_note: '',
 };
 
+/** Defaults for a shop that was never saved, in the sub-account's language. Saved shops keep their own settings. */
+export function defaultSettingsFor(lang: string): StoreSettings {
+  if (lang !== 'en') return DEFAULT_SETTINGS;
+  return {
+    ...DEFAULT_SETTINGS,
+    countries: ['US'],
+    shipping: [{ ...DEFAULT_SETTINGS.shipping[0], name: 'Standard shipping', delivery: '3–5 business days' }],
+    order_prefix: 'ORD-',
+  };
+}
+
 const cents = (v: unknown, max = 1_000_000_00) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;

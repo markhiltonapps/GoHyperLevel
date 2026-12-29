@@ -22,10 +22,11 @@ nothing is copied and nothing moves:
 - On **Media**, website images (PNG, JPG, GIF, WebP up to 8 MB) go to the image uploads the page editors use; music and
   videos go to the file store and show up on both tabs.
 
-**Folders and previews (Files tab):** *Neuer Ordner* makes a folder (one level, names unique per sub-account); the chips
-above the list switch between *Alle Dateien* and a folder. Drag a file onto a folder chip, or pick one in the row's
-*In Ordner verschieben* menu; Word, Excel, PowerPoint and PDF from Office go into folders too. Files uploaded while a folder
-is open land in it. Deleting a folder never deletes its files – they stay under *Alle Dateien*. The two buttons next to
+**Folders and previews (Files tab):** **New folder** asks for the name in a small window (type it, press Enter or
+**Create folder**) and makes the folder (one level, names unique per sub-account); the chips above the list switch between
+**All files** and a folder. Drag a file onto a folder chip, or pick one in the row's
+**Move to folder** menu; Word, Excel, PowerPoint and PDF from Office go into folders too. Files uploaded while a folder
+is open land in it. Deleting a folder never deletes its files – they stay under **All files**. The two buttons next to
 *Hochladen* switch between the list and **previews**: pictures and the first frame of videos as tiles, an icon for the rest
 (remembered in this browser). Each preview tile shows only the picture, the name and one line (type · size · date); its
 actions – open, copy link, download, rename, move to folder, delete – sit behind the **⋯** next to that line.

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, currentLocation, d as day, money } from '../api';
 import { Icon } from '../icons';
-import { act, Badge, Check, CodeBox, confirmDialog, Copy, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad } from '../ui';
+import { act, Badge, Check, CodeBox, confirmDialog, Copy, Empty, Field, Input, Modal, navigate, PageHead, pressable, Select, Spinner, Stat, Tabs, Textarea, toast, useLoad, promptDialog } from '../ui';
 import { SortableGrid } from '../sortable/Sortable';
 import { intlLocale, tr, useT } from '../i18n';
 
@@ -188,7 +188,7 @@ function AffiliateModal({ programs, affiliate, onClose, onSaved }: { programs: a
               className="btn small secondary"
               onClick={async () => {
                 const r = await act(() => api.post(`/api/affiliates/${affiliate.id}/login-link`, {}));
-                if (r?.link) window.prompt(tx('E-Mail-Versand ist nicht eingerichtet. Login-Link zum Testen:'), r.link);
+                if (r?.link) await promptDialog(tx('E-Mail-Versand ist nicht eingerichtet. Login-Link zum Testen:'), { value: r.link, readOnly: true });
                 else if (r) toast(r.status === 'sent' ? tx('Login-Link per E-Mail gesendet') : tx('E-Mail-Versand ist nicht eingerichtet – Link wurde nur protokolliert'));
               }}
             >

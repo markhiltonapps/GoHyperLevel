@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api } from '../api';
-import { Empty, Input, Modal, Spinner, act, useLoad } from '../ui';
+import { Empty, Input, Modal, Spinner, act, useLoad, promptDialog } from '../ui';
 import { GenImageButton } from './GenMediaKit';
 import { tr, useT } from '../i18n';
 
@@ -158,14 +158,14 @@ export function MarkdownEditor({ value, onChange, rows = 16, placeholder, label 
     [{ icon: 'listOl' }, t('Nummerierte Liste'), () => prefix((i) => `${i + 1}. `), true],
     [{ icon: 'quote' }, t('Zitat'), () => prefix('> '), false],
     'sep',
-    [{ icon: 'link' }, t('Link'), () => {
-      const url = window.prompt(t('Link-Adresse (https://…)'));
+    [{ icon: 'link' }, t('Link'), async () => {
+      const url = await promptDialog(t('Link-Adresse (https://…)'), { placeholder: 'https://' });
       if (url) wrap('[', `](${url.trim()})`, t('Linktext'));
     }, true],
     [{ icon: 'image' }, t('Bild hochladen'), () => file.current?.click(), true],
     [{ icon: 'file' }, t('Bild aus Uploads'), () => setPick(true), false],
-    [{ icon: 'video' }, t('Video (YouTube, Vimeo, Loom, MP4)'), () => {
-      const url = window.prompt(t('Video-Link (YouTube, Vimeo, Loom oder https://….mp4)'));
+    [{ icon: 'video' }, t('Video (YouTube, Vimeo, Loom, MP4)'), async () => {
+      const url = await promptDialog(t('Video-Link (YouTube, Vimeo, Loom oder https://….mp4)'), { placeholder: 'https://' });
       if (url) insertBlock(url.trim());
     }, false],
     [{ icon: 'divider' }, t('Trennlinie'), () => insertBlock('---'), false],

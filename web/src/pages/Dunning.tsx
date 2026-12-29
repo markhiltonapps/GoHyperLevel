@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d, dt, money } from '../api';
-import { Badge, Check, Copy, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, useLoad } from '../ui';
+import { Badge, Check, Copy, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, Tabs, Textarea, act, confirmDialog, useLoad, promptDialog } from '../ui';
 import { Callout, Facts, Fold, Item, Panel, StatusBadge, euroText, parseEuro } from './CreatorKit';
 import { SortableGrid } from '../sortable/Sortable';
 import { useT } from '../i18n';
@@ -57,8 +57,8 @@ function CaseDialog({ id, onClose, onChanged }: { id: string; onClose: () => voi
             )}
             <button
               className="btn secondary"
-              onClick={() => {
-                const reason = window.prompt(tx('Warum schließt du den Fall? (z. B. „hat per Überweisung bezahlt“)'), '');
+              onClick={async () => {
+                const reason = await promptDialog(tx('Warum schließt du den Fall? (z. B. „hat per Überweisung bezahlt“)'), { confirm: tx('Fall schließen') });
                 if (reason !== null) void run('close', tx('Fall geschlossen'), { reason });
               }}
             >
@@ -326,7 +326,7 @@ function InvoicesTab({ overview, reloadOverview, goSettings }: { overview: any; 
     if (await act(() => api.post(`/api/dunning/invoices/${inv.id}/notice`, { send: now }), now ? tx('Mahnung gesendet') : tx('Entwurf liegt zur Freigabe bereit'))) refresh();
   };
   const hold = async (inv: any, on: boolean) => {
-    const reason = on ? window.prompt(tx('Grund für den Mahnstopp (z. B. „Zahlungsvereinbarung“)'), '') : '';
+    const reason = on ? await promptDialog(tx('Grund für den Mahnstopp (z. B. „Zahlungsvereinbarung“)'), { confirm: tx('Mahnstopp setzen') }) : '';
     if (reason === null) return;
     if (await act(() => api.post(`/api/dunning/invoices/${inv.id}/hold`, { on, reason }), on ? tx('Mahnstopp gesetzt') : tx('Mahnstopp aufgehoben'))) refresh();
   };
