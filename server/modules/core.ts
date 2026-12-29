@@ -14,7 +14,7 @@ import { openIfSealed, sealSecret, sealSettings } from '../core/secrets.js';
 import { snapshotInto } from './backups.js';
 import { eraseLocations, exportTenant } from '../services/cloud-export.js';
 import { forgetUser } from '../services/user-erase.js';
-import { installContentLang, isContentLang } from '../i18n/content-lang.js';
+import { contentLang, installContentLang, isContentLang } from '../i18n/content-lang.js';
 
 const SESSION_DAYS = 30;
 const loginAttempts = new Map<string, { n: number; until: number }>();
@@ -274,8 +274,9 @@ export const coreModule: Module = {
           : db.all(`SELECT id, name, timezone FROM locations WHERE id IN (SELECT value FROM json_each(?)) ORDER BY name`, JSON.stringify(u.locations));
       // Modules add fields of their own to the user (app.services.meFields, e.g. the UI language of modules/language.ts).
       const extra = ((app.services.meFields ?? []) as ((user: typeof u) => Record<string, unknown>)[]).reduce((o, fn) => ({ ...o, ...fn(u) }), {});
-      // Each sub-account's currency, so the web app shows money in it (core/currency.ts).
-      const withCurrency = (locs as { id: string }[]).map((l) => ({ ...l, currency: locationCurrency(db, l.id) }));
+      // Each sub-account's currency, so the web app shows money in it (core/currency.ts), and the language of texts it writes
+      // for customers, so default texts in forms start in it (i18n/content-lang.ts).
+      const withCurrency = (locs as { id: string }[]).map((l) => ({ ...l, currency: locationCurrency(db, l.id), content_language: contentLang(app, l.id, ctx.req) }));
       return { user: { ...extra, ...u }, locations: visibleLocations(app, u, withCurrency), currency_default: installCurrency() };
     });
 

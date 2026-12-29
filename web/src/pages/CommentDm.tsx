@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
+import { currentContentLang } from '../currency';
 import { Badge, Check, Empty, Field, Input, Link, Modal, PageHead, Select, Spinner, Stat, TagInput, Textarea, act, confirmDialog, useLoad } from '../ui';
 import { Callout, Fold, Item, Panel, StatusBadge } from './CreatorKit';
 import { SortableGrid } from '../sortable/Sortable';
@@ -45,7 +46,7 @@ type Rule = {
   once_per_person: boolean;
   enabled: boolean;
 };
-const blank = (): Rule => ({ name: '', kind: 'comment', platform: 'instagram', scope: 'all', media_id: '', media_label: '', keywords: [], match_mode: 'contains', public_replies: ['Schau in deine Nachrichten – ich habe dir den Link geschickt!'], dm_text: '', link_url: '', link_label: 'Jetzt öffnen', buttons: [], tags: [], workflow_id: '', max_per_hour: 60, once_per_person: true, enabled: true }); // i18n-ignore (default texts sent to the audience, stored with the rule)
+const blank = (): Rule => ({ name: '', kind: 'comment', platform: 'instagram', scope: 'all', media_id: '', media_label: '', keywords: [], match_mode: 'contains', public_replies: [currentContentLang() === 'en' ? 'Check your messages – I just sent you the link!' : 'Schau in deine Nachrichten – ich habe dir den Link geschickt!'], dm_text: '', link_url: '', link_label: currentContentLang() === 'en' ? 'Open now' : 'Jetzt öffnen', buttons: [], tags: [], workflow_id: '', max_per_hour: 60, once_per_person: true, enabled: true }); // i18n-ignore (default texts sent to the audience, stored with the rule: in the sub-account's content language)
 
 function RuleDialog({ rule, onClose, onSaved }: { rule?: any; onClose: () => void; onSaved: () => void }) {
   const tx = useT('channels');

@@ -43,4 +43,12 @@ describe('currency of a sub-account', () => {
     await t.api.patch('/api/location', { settings: { currency: '' } });
     expect((await t.api.get('/api/me')).data.locations[0].currency).toBe('EUR');
   });
+
+  it("/api/me also tells the web app each sub-account's content language (for default texts in forms)", async () => {
+    expect((await t.api.get('/api/me')).data.locations[0].content_language).toBe('de');
+    await t.api.patch('/api/location', { settings: { content_language: 'en' } });
+    expect((await t.api.get('/api/me')).data.locations[0].content_language).toBe('en');
+    await t.api.patch('/api/location', { settings: { content_language: '' } });
+    expect((await t.api.get('/api/me')).data.locations[0].content_language).toBe('de');
+  });
 });

@@ -8,6 +8,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- **Comment to DM:** a new rule starts with its sample public reply and link button in the sub-account's content language
+  ("Check your messages – I just sent you the link!", *Open now*) instead of always in German; the help page uses the English
+  screen names.
 - **Ads → Campaigns:** campaigns that come from the ad account show its currency (for example $) instead of €, the budget
   dialog shows the account's currency and English units, and the help page explains the list you see after connecting.
 - **Ads → Connections:** the status shows *connected* instead of German *verbunden*, the daily limit label shows the
