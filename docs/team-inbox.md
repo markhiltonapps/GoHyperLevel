@@ -8,7 +8,7 @@ Existing conversations are adopted on first start: what was read and quiet for a
 
 ## Send an email (or text) to a contact from the contact page
 
-So an email to a client or contact is **sent from the app and logged in the contact's history** (search words: email a client, log an email, email history on the contact, email signature, attach a file, attachment, bold text, formatting):
+So an email to a client or contact is **sent from the app and logged in the contact's history** (search words: email a client, log an email, email history on the contact, email signature, logo in signature, signature image, attach a file, attachment, bold text, formatting):
 
 1. Open the contact (**Contacts** → click the name; phone: bottom bar → **Contacts** → the name).
 2. Click the blue **Email** button at the top, next to the contact's name – or click the contact's **email address** under *Contact details*, or open the **Messages** tab. The email box is at the top of that tab; no scrolling needed.
@@ -19,7 +19,7 @@ The email appears in the contact's **Messages** tab (and in **Conversations**) w
 ### Formatting, signature and attachments
 
 - **Formatting:** the bar above the message has **bold**, *italic*, underline, a bulleted list, a numbered list, **insert link** (a web address or an email address) and **clear formatting**. Ctrl+B, Ctrl+I and Ctrl+U work too (Mac: Cmd). Pasted text comes in plain, without fonts or colours.
-- **Signature:** click **Create signature** under the message (later **Edit signature**), write your name, company, phone or website – formatting and links work here too – and click **Save**. With **Add signature** ticked it goes under every email you write to a contact. The signature is yours, per sub-account; each team member has their own. Save it empty to delete it.
+- **Signature:** click **Create signature** under the message (later **Edit signature**), write your name, company, phone or website – formatting and links work here too – and click **Save**. For a **logo or picture**, click the picture button in the signature's bar (**Insert image (e.g. logo)**), pick a size (Small, Medium or Large), click **Choose image** and select a PNG, JPG, GIF or WebP file up to 2 MB. It goes in where the cursor is. To remove it, click the picture and press Delete. Pictures are only allowed in the signature, not in the email text. With **Add signature** ticked it goes under every email you write to a contact. The signature is yours, per sub-account; each team member has their own. Save it empty to delete it.
 - **Attachments:** click **Attach file**, or drag files onto the email box. Up to 10 files, 8 MB together. Each file shows as a chip with its size; the **×** removes it. After sending, the files are listed under the email in the contact's history – click one to download it.
 - Attachments do not go out through Amazon SES or Mailgun here: the app says so instead of sending without them. SMTP, Resend, Postmark, Brevo, the agency's email and a connected Gmail or Outlook mailbox all carry them.
 
@@ -27,6 +27,25 @@ The email appears in the contact's **Messages** tab (and in **Conversations**) w
 - **Which address it comes from:** the sub-account's email sender under **Settings → Email & SMS → Provider**. To send from your own Gmail or Outlook address, connect your mailbox ([mailbox sync](mailbox-sync.md)) and choose **Connected mailbox (Gmail / Outlook)** there.
 - **"Saved (no sending provider set up)"** means nothing was sent: the provider is set to *Only save (test, nothing is sent)*. Set up a sender first ([email sending](channels.md#email-providers)).
 - **Email from Gmail or Outlook directly** is saved on the contact too, once that mailbox is connected: sent mail is matched to the contact by email address.
+
+### Replies and email from your own mailbox land on the contact
+
+Search words: log emails to contact, BCC to CRM, reply goes to my inbox, track replies, email from Outlook on the contact.
+
+- With your Gmail or Outlook mailbox connected ([mailbox sync](mailbox-sync.md)), the app reads your inbox and sent mail. Every email to or from an address that belongs to a contact shows up in that contact's **Messages** tab and in **Conversations** – also mail you write in Outlook or Gmail itself. No BCC needed.
+- Emails sent with the **Email** button carry your connected mailbox as the reply address. When the contact answers, the reply arrives in your normal inbox *and* on the contact.
+- With the mailbox rule **All senders**, a new address becomes a new contact; with **Known contacts only**, mail from unknown addresses is skipped.
+
+## Notes on a contact
+
+Search words: add a note, contact notes, write a note, pin a note, log a note.
+
+1. Open the contact (**Contacts** → the name; phone: bottom bar → **Contacts** → the name).
+2. Click the **Notes** tab (next to *Messages*; the number shows how many notes there are).
+3. Optionally give it a **Title**, then write the note in the box. The bar above it makes text **bold** or *italic*, adds a heading, a bulleted or numbered list, a link or a picture. The **⋯** button at the right shows more: a smaller heading, a quote, a picture from your uploads, a video link and a divider line.
+4. Pick a colour if you like, tick **Pin to top** to keep it above the others, and click **Save note**.
+
+Notes are internal – the contact never sees them. Each note shows who wrote it and when; edit, pin or delete it on the note itself. The search box above the list finds words in this contact's notes; tick **In all contacts** to search every note.
 
 ## Views and the list
 

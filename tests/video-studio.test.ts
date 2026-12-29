@@ -5,6 +5,8 @@ import { startTestApp } from './helpers.js';
 import { setPostizFetch } from '../server/services/postiz.js';
 import * as os from '../server/services/openshorts.js';
 import { isPublicBase, looksLikeVideo } from '../server/modules/video-studio.js';
+import { errorText } from '../server/i18n/errors-en.js';
+import { translateErrors } from '../server/core/app.js';
 
 /**
  * Video-Studio against a fake OpenShorts (app.services.openshortsFetch): connection test (self-hosted
@@ -153,6 +155,20 @@ describe('openshorts helpers', () => {
     expect(os.errorFromLogs(['Job started', '❌ Gemini Error: 429 quota', 'Process failed with exit code 1'])).toBe('Gemini Error: 429 quota');
     expect(os.osErrorMessage(400, { detail: 'Missing X-Gemini-Key header' })).toMatch(/Gemini-Schlüssel/);
     expect(os.osErrorMessage(402, { detail: { error: 'quota_exceeded', minutes_required: 9, minutes_remaining: 2 } })).toMatch(/nötig 9, übrig 2/);
+    // 401 is the key; a 403 with its own reason shows that reason (e.g. thumbnails not in the plan), not "key missing".
+    expect(os.osErrorMessage(401, {})).toBe('OpenShorts: API-Schlüssel fehlt oder ist ungültig');
+    expect(os.osErrorMessage(403, {})).toBe('OpenShorts: API-Schlüssel fehlt oder ist ungültig');
+    expect(os.osErrorMessage(403, { detail: 'Invalid API key' })).toBe('OpenShorts: API-Schlüssel fehlt oder ist ungültig');
+    expect(os.osErrorMessage(403, { detail: 'Thumbnail generation requires the Pro plan' })).toBe('OpenShorts (403): Thumbnail generation requires the Pro plan');
+    // Stored error texts (on records, in lists) reach English screens in English.
+    expect(errorText('OpenShorts: API-Schlüssel fehlt oder ist ungültig')).toMatch(/^OpenShorts: the API key is missing or invalid/);
+    expect(errorText('OpenShorts: Minuten-Kontingent erschöpft (nötig 9, übrig 2)')).toBe('OpenShorts: minutes used up (needed 9, left 2)');
+    const body = { items: [{ id: 'a', error: 'OpenShorts: API-Schlüssel fehlt oder ist ungültig', status: 'done' }, { id: 'b', error: null }], error: 'OpenShorts hat keine Clips erzeugt' };
+    const out = translateErrors(body, errorText, 0) as any;
+    expect(out.error).toBe('OpenShorts did not create any clips');
+    expect(out.items[0].error).toMatch(/^OpenShorts: the API key is missing/);
+    expect(out.items[1]).toBe(body.items[1]);
+    expect(body.items[0].error).toBe('OpenShorts: API-Schlüssel fehlt oder ist ungültig');
     const sig = os.signBody('geheim', '{"a":1}');
     expect(sig).toMatch(/^sha256=[0-9a-f]{64}$/);
     expect(os.verifySignature('geheim', '{"a":1}', sig)).toBe(true);

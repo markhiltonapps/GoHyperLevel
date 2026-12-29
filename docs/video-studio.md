@@ -77,7 +77,7 @@ Create an account at [openshorts.app](https://www.openshorts.app/) and generate 
 
 | Option | Effect in OpenShorts |
 | --- | --- |
-| Number of clips | `target_clips` (1–15; a target, not a guarantee) |
+| Number of clips | `target_clips` (1–10; a target, not a guarantee). **AI decides** leaves the number to OpenShorts |
 | Clip length | `clip_min_seconds`/`clip_max_seconds` (default 15–60 s) |
 | Layout | Automatic → `layouts: ["auto"]` (AI chooses per video) · Track face → `["none"]` · Two speakers → `["split"]` · Screen + speaker → `["screencast"]` · Full frame → afterwards per clip `framing: "full"` |
 | Subtitles | Default → burned in while rendering · other styles (word by word, purple/green box, one word, subtle) → afterwards per clip `POST /api/subtitle` with `preset` · None → `captions: false` |
@@ -94,6 +94,11 @@ Create an account at [openshorts.app](https://www.openshorts.app/) and generate 
 ### YouTube Studio (optional)
 
 For a long video: analysis (download + transcription in OpenShorts), 10 title ideas with a recommendation and refining on request (“shorter, with a number”), a description with chapter marks, AI thumbnails (Gemini image model) to download. It appears only if the instance has the endpoints; analysis and thumbnails need Gemini.
+
+If a thumbnail or another step fails, the message under the video says why (search words: thumbnail error, OpenShorts API key error):
+- **"OpenShorts: the API key is missing or invalid"** – OpenShorts refused the key. Check it under **Agency → Integrations → OpenShorts** (paste a fresh key from openshorts.app and click **Test**).
+- **"OpenShorts (403): …"** – OpenShorts refused this step for the reason shown after the colon, often because the plan does not include it. The key itself works.
+- **"OpenShorts did not return thumbnails (Gemini image model available?)"** – the OpenShorts instance has no Gemini image model.
 
 ### AI shorts (optional)
 

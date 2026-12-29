@@ -66,7 +66,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const localInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const mediaSrc = (url: string, extra = '') => `${url}?locationId=${encodeURIComponent(currentLocation())}${extra}`;
 const scoreTone = (s: number | null) => (s === null ? 'none' : s >= 80 ? 'hot' : s >= 60 ? 'good' : 'low');
-const hours = (h: number) => (h >= 48 && h % 24 === 0 ? `${h / 24} Tage` : `${h} Std.`);
+const hours = (h: number, tx: (s: string, v?: Record<string, string | number>) => string) => (h >= 48 && h % 24 === 0 ? tx('{n} Tage', { n: h / 24 }) : h === 1 ? tx('1 Stunde') : tx('{n} Stunden', { n: h }));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Re-load while something runs on the OpenShorts side. */
@@ -339,10 +339,10 @@ function NewJob({ studio, onCreated }: { studio: Studio; onCreated: () => void }
       </Field>
       <div className="grid2">
         <Field label={tx('Anzahl Clips')}>
-          <Select value={o.clips} onChange={(v) => set({ clips: v })} options={[['', 'KI entscheidet'], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)] as [string, string])]} />
+          <Select value={o.clips} onChange={(v) => set({ clips: v })} options={[['', tx('KI entscheidet')], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)] as [string, string])]} />
         </Field>
         <Field label={tx('Untertitel')}>
-          <Select value={o.subtitles} onChange={(v) => set({ subtitles: v })} options={Object.entries(studio.subtitle_styles).map(([k, l]) => [k, l])} />
+          <Select value={o.subtitles} onChange={(v) => set({ subtitles: v })} options={Object.entries(studio.subtitle_styles).map(([k, l]) => [k, tx(l)])} />
         </Field>
       </div>
       <button type="button" className="btn small ghost vs-more" onClick={() => setMore(!more)} aria-expanded={more}>
@@ -352,7 +352,7 @@ function NewJob({ studio, onCreated }: { studio: Studio; onCreated: () => void }
         <div className="vs-more-box">
           <div className="grid2">
             <Field label={tx('Layout')}>
-              <Select value={o.layout} onChange={(v) => set({ layout: v })} options={Object.entries(studio.layouts).map(([k, l]) => [k, l])} />
+              <Select value={o.layout} onChange={(v) => set({ layout: v })} options={Object.entries(studio.layouts).map(([k, l]) => [k, tx(l)])} />
             </Field>
             <Field label={tx('Clip-Länge')}>
               <Select value={o.length} onChange={(v) => set({ length: v })} options={[['', 'Standard (15–60 s)'], ['15-30', '15–30 s'], ['30-60', '30–60 s'], ['45-90', '45–90 s'], ['60-180', '1–3 Min.']]} />
@@ -360,16 +360,16 @@ function NewJob({ studio, onCreated }: { studio: Studio; onCreated: () => void }
           </div>
           <div className="grid2">
             <Field label={tx('Format')}>
-              <Select value={o.format} onChange={(v) => set({ format: v })} options={Object.entries(studio.formats).map(([k, l]) => [k, l])} />
+              <Select value={o.format} onChange={(v) => set({ format: v })} options={Object.entries(studio.formats).map(([k, l]) => [k, tx(l)])} />
             </Field>
             <Field label={tx('Hook-Stil')}>
-              <Select value={o.hook_style} onChange={(v) => set({ hook_style: v })} options={Object.entries(studio.hook_styles).map(([k, l]) => [k, l])} />
+              <Select value={o.hook_style} onChange={(v) => set({ hook_style: v })} options={Object.entries(studio.hook_styles).map(([k, l]) => [k, tx(l)])} />
             </Field>
           </div>
           <Check checked={o.hook} onChange={(v) => set({ hook: v })} label={tx('Hook-Text in den ersten Sekunden einblenden')} />
           {studio.dubbing ? (
             <Field label={tx('KI-Vertonung (ElevenLabs)')} hint={tx('Die Sprache des Videos erkennt OpenShorts selbst; vertont wird danach in die gewählte Sprache.')}>
-              <Select value={o.dub_language} onChange={(v) => set({ dub_language: v })} options={[['', tx('Keine – Originalton')], ...Object.entries(studio.languages).map(([k, l]) => [k, l] as [string, string])]} />
+              <Select value={o.dub_language} onChange={(v) => set({ dub_language: v })} options={[['', tx('Keine – Originalton')], ...Object.entries(studio.languages).map(([k, l]) => [k, tx(l)] as [string, string])]} />
             </Field>
           ) : (
             <p className="muted small">{tx('Sprache: erkennt OpenShorts automatisch. KI-Vertonung gibt es mit einem ElevenLabs-Schlüssel (Agentur → Integrationen).')}</p>
@@ -383,7 +383,7 @@ function NewJob({ studio, onCreated }: { studio: Studio; onCreated: () => void }
       </button>
       <p className="muted small vs-note">
         {studio.mode === 'hosted' ? tx('Läuft auf openshorts.app (GPU, etwa 1 Minute je 8 Minuten Video).') : tx('Läuft auf eurem Server: rechnet mit 5–8 Minuten je 8 Minuten Video.')}
-        {studio.retention_hours ? (' ' + tx('Clips liegen {v0} in OpenShorts – rechtzeitig einplanen oder herunterladen.', { v0: hours(studio.retention_hours) })) : ''}
+        {studio.retention_hours ? (' ' + tx('Clips liegen {v0} in OpenShorts – rechtzeitig einplanen oder herunterladen.', { v0: hours(studio.retention_hours, tx) })) : ''}
       </p>
     </div>
   );
@@ -609,7 +609,7 @@ function EditClip({ clip, job, studio, onClose, onSaved }: { clip: any; job: any
               {studio.dubbing && (
                 <div className="vs-op">
                   <Icon name="languages" />
-                  <Select value={lang} onChange={setLang} placeholder={tx('Sprache wählen')} options={Object.entries(studio.languages).map(([k, l]) => [k, l] as [string, string])} />
+                  <Select value={lang} onChange={setLang} placeholder={tx('Sprache wählen')} options={Object.entries(studio.languages).map(([k, l]) => [k, tx(l)] as [string, string])} />
                   <button className="btn small secondary" disabled={!lang} onClick={() => op({ op: 'dub', language: lang, subtitles: preset }, tx('Wird vertont'))}>
                     {tx('Vertonen')}
                   </button>
@@ -777,7 +777,7 @@ function TaskList({ tasks, sel, onSel }: { tasks: any[]; sel?: string; onSel: (i
         <button key={t.id} type="button" className={`vs-task${sel === t.id ? ' on' : ''}`} onClick={() => onSel(t.id)}>
           <span className="vs-task-title">{t.title}</span>
           <span className="muted small">
-            {ago(t.created_at)} · {t.status === 'analyzing' ? tx('analysiert …') : t.status === 'failed' ? 'fehlgeschlagen' : t.busy ? tx('arbeitet …') : 'fertig'}
+            {ago(t.created_at)} · {t.status === 'analyzing' ? tx('analysiert …') : t.status === 'failed' ? tx('fehlgeschlagen') : t.busy ? tx('arbeitet …') : tx('fertig')}
           </span>
         </button>
       ))}
@@ -1171,7 +1171,7 @@ export function OpenShortsSetup() {
               </div>
               <p className="muted small">
                 {v.webhooks ? tx('Fertig-Meldungen kommen per signiertem Webhook; zusätzlich fragt NeatoOS regelmäßig nach.') : tx('NeatoOS ist unter {base_url} nicht öffentlich erreichbar – Status kommt per Abfrage (alle 20 s), Postiz kann Clips erst mit https-Adresse abholen.', { base_url: String(v.base_url) })}
-                {i.retention_hours ? (' ' + tx('OpenShorts hebt Jobs {v0} auf (JOB_RETENTION_SECONDS).', { v0: hours(i.retention_hours) })) : ''}
+                {i.retention_hours ? (' ' + tx('OpenShorts hebt Jobs {v0} auf (JOB_RETENTION_SECONDS).', { v0: hours(i.retention_hours, tx) })) : ''}
                 {!i.youtube_urls ? (' ' + tx('YouTube-Links sind in dieser Instanz abgeschaltet.')) : ''}
               </p>
             </>
@@ -1198,7 +1198,7 @@ export function ShortsStep({ step, set }: { step: any; set: (patch: any) => void
       </Field>
       <div className="grid2">
         <Field label={tx('Anzahl Clips')}>
-          <Select value={String(step.clips ?? '')} onChange={(v) => set({ clips: v ? Number(v) : undefined })} options={[['', 'KI entscheidet'], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)] as [string, string])]} />
+          <Select value={String(step.clips ?? '')} onChange={(v) => set({ clips: v ? Number(v) : undefined })} options={[['', tx('KI entscheidet')], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)] as [string, string])]} />
         </Field>
         <Field label={tx('Layout')}>
           <Select value={step.layout ?? 'auto'} onChange={(v) => set({ layout: v })} options={labelled(tx, LAYOUTS)} />

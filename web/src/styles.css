@@ -330,6 +330,7 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .rich-body { position: relative; padding: 8px 10px; outline: none; overflow-wrap: anywhere; max-height: 360px; overflow-y: auto; cursor: text; }
 .rich-body.empty::before { content: attr(data-placeholder); position: absolute; left: 10px; right: 10px; top: 8px; text-align: left; color: var(--muted); pointer-events: none; }
 .rich-body { text-align: left; }
+.rich-body img { max-width: 100%; height: auto; vertical-align: middle; }
 .rich-body ul, .rich-body ol { margin: 4px 0; padding-left: 24px; }
 .rich-body a, .email-sig-preview a { text-decoration: underline; }
 .rich-body p { margin: 0 0 6px; }
@@ -621,6 +622,12 @@ svg.spark { display: block; margin-top: 6px; overflow: visible; }
 .md-toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--bg); }
 .md-toolbar button { min-width: 30px; height: 28px; border: 0; background: transparent; color: var(--text); border-radius: 6px; cursor: pointer; font: 600 13px/1 system-ui, sans-serif; display: inline-grid; place-items: center; }
 .md-toolbar button:hover { background: var(--panel); color: var(--brand-text, var(--brand)); }
+.md-toolbar { align-items: center; }
+.md-sep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
+.md-editor.compact .md-toolbar button { min-width: 28px; width: 28px; height: 28px; padding: 0; color: var(--muted); }
+.md-editor.compact .md-toolbar button:hover, .md-editor.compact .md-toolbar button[aria-expanded='true'] { color: var(--text); }
+.md-editor.compact .md-more { margin-left: auto; }
+.md-editor.compact .md-area { font-family: inherit; font-size: 14px; line-height: 1.5; }
 .md-area { border-radius: 0 0 8px 8px !important; font: 14px/1.6 ui-monospace, Menlo, monospace; resize: vertical; margin-bottom: 5px; }
 .downloads { display: flex; flex-direction: column; gap: 6px; }
 .download-row { display: flex; gap: 8px; align-items: center; } .download-row input { flex: 1; } .download-row > .ico { color: var(--brand-text, var(--brand)); }

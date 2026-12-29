@@ -19,7 +19,7 @@ import { XrButton } from '../xr/XrButton';
 // Live-Zusammenarbeit: "Mauszeiger anderer zeigen" and following a person (docs/collaboration.md).
 import { CanvasPeople } from '../presence/canvas';
 import { usePresence } from '../presence/store';
-import { useT } from '../i18n';
+import { getLocale, useT } from '../i18n';
 
 /**
  * The Canvas editor: an infinite board drawn as SVG (each element rendered by the shared renderer),
@@ -104,7 +104,7 @@ const ElementView = memo(
 const Scene = memo(function Scene({ tree, byId, cards, editingId, dark, rev, x1, y1, x2, y2 }: { tree: RenderNode[]; byId: Map<string, CanvasElement>; cards: Record<string, CardData>; editingId?: string; dark: boolean; rev: number; x1: number; y1: number; x2: number; y2: number }) {
   void rev;
   // colours are made in light space and darkened afterwards, so the label background is always white here
-  const ctx: RenderCtx = { byId, cards, editing: editingId, labelBg: '#ffffff' };
+  const ctx: RenderCtx = { byId, cards, editing: editingId, labelBg: '#ffffff', lang: getLocale() };
   const inView = (el: CanvasElement) => {
     if (isLine(el)) return true;
     const b = elementBox(el);

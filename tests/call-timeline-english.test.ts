@@ -27,6 +27,12 @@ describe('call entries on the contact timeline', () => {
     expect(activityEn('Gesprächsauswertung: Pricing – They want a quote.\n\nNächster Schritt: Send the quote')).toBe('Call summary: Pricing – They want a quote.\n\nNext step: Send the quote');
     expect(activityEn('Verpasster Anruf (außerhalb der Geschäftszeiten)')).toBe('Missed call (outside business hours)');
     expect(activityEn('Form submitted: Contact us')).toBe('Form submitted: Contact us');
+    // The call's own entry in the contact's messages
+    expect(activityEn('Anruf an Mark Hilton · aufgezeichnet')).toBe('Call to Mark Hilton · recorded');
+    expect(activityEn('Zusammenfassung: The caller wants a quote.')).toBe('Summary: The caller wants a quote.');
+    expect(activityEn('Anruf von unbekannter Nummer: keine Antwort')).toBe('Call from unknown number: no answer');
+    expect(activityEn('Anruf an Robin fehlgeschlagen')).toBe('Call to Robin failed');
+    expect(activityEn('Eingehender Anruf')).toBe('Incoming call');
   });
 
   it('shows them in English on the contact and in the activity feed', async () => {

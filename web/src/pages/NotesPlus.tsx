@@ -55,7 +55,7 @@ function NoteForm({ note, onSave, onCancel }: { note?: Note; onSave: (v: { title
   return (
     <div className={`note-form note-${v.color || 'none'}`}>
       <Input value={v.title} onChange={(title) => setV({ ...v, title })} placeholder={t('Titel (optional)')} aria-label={t('Titel')} maxLength={200} />
-      <MarkdownEditor value={v.body} onChange={(body) => setV({ ...v, body })} rows={4} placeholder={t('Notiz… (Markdown: **fett**, - Liste, [Link](https://…))')} label={t('Notiz')} />
+      <MarkdownEditor compact value={v.body} onChange={(body) => setV({ ...v, body })} rows={4} placeholder={t('Notiz schreiben …')} label={t('Notiz')} />
       <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <span className="row" style={{ alignItems: 'center', gap: 12 }}>
           <ColorChips value={v.color} onChange={(color) => setV({ ...v, color })} />

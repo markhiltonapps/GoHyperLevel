@@ -3,6 +3,7 @@ import type { Module } from '../core/app.js';
 import { notFound, type Ctx, type RawResult } from '../core/http.js';
 import { now, sha256 } from '../core/util.js';
 import { renderSvg, esc } from '../services/canvas-render.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { resolveCards, areaAllowed } from '../services/canvas-cards.js';
 import { type BoardRow, accessOf, boardElements } from '../services/canvas-store.js';
 import { visibleLocations } from '../services/mobile.js';
@@ -83,7 +84,7 @@ export const canvasPublicModule: Module = {
       const b = s && db.get<BoardRow>('SELECT * FROM canvas_boards WHERE id = ? AND location_id = ?', s.board_id, s.location_id);
       return s && b ? { share: s, board: b } : undefined;
     };
-    const publicSvg = (b: BoardRow) => renderSvg(boardElements(app, b.id), { publicView: true, imageHref: (src) => src, background: '#ffffff', title: b.name, idPrefix: 'pub' }).svg;
+    const publicSvg = (b: BoardRow) => renderSvg(boardElements(app, b.id), { publicView: true, lang: contentLang(app, b.location_id), imageHref: (src) => src, background: '#ffffff', title: b.name, idPrefix: 'pub' }).svg;
 
     router.get('/canvas/s/:token', 'public', (ctx) => {
       const hit = shared(ctx.params.token);

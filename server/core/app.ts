@@ -291,6 +291,29 @@ export function createApp(config: Config, modules: Module[]) {
   };
 }
 
+/**
+ * Error texts kept on records (a failed job's `error`, an item's `error` in a list) are stored in German; they are translated
+ * like the answer's own `error`, a few levels deep. Objects are copied, never changed in place; unchanged parts are reused.
+ */
+export function translateErrors(v: unknown, translate: (s: string) => string, depth: number): unknown {
+  if (depth > 4 || !v || typeof v !== 'object') return v;
+  if (Array.isArray(v)) {
+    let out: unknown[] | undefined;
+    for (let i = 0; i < v.length; i++) {
+      const x = translateErrors(v[i], translate, depth + 1);
+      if (x !== v[i]) (out ??= v.slice())[i] = x;
+    }
+    return out ?? v;
+  }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return v;
+  let out: Record<string, unknown> | undefined;
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+    const y = k === 'error' && typeof x === 'string' ? translate(x) : translateErrors(x, translate, depth + 1);
+    if (y !== x) (out ??= { ...(v as Record<string, unknown>) })[k] = y;
+  }
+  return out ?? v;
+}
+
 const bodylessMethod = (m: string) => m === 'GET' || m === 'HEAD' || m === 'OPTIONS';
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
@@ -298,9 +321,7 @@ function send(res: ServerResponse, status: number, body: unknown, headers: Recor
   // An install whose content language is English (PGHL_CONTENT_LANGUAGE=en) answers its visitors' pages in English too.
   const lang = String((res.req as IncomingMessage | undefined)?.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
   const translate = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : undefined;
-  if (translate && body && typeof body === 'object' && typeof (body as { error?: unknown }).error === 'string') {
-    body = { ...(body as object), error: translate((body as { error: string }).error) };
-  }
+  if (translate && body && typeof body === 'object') body = translateErrors(body, translate, 0);
   // Why the AI cannot work (app.services.aiReady), which several screens show as `ai_problem`: translated once here (server/i18n/data/status.ts).
   if (translate && body && typeof body === 'object' && typeof (body as { ai_problem?: unknown }).ai_problem === 'string') {
     body = { ...(body as object), ai_problem: dataText((body as { ai_problem: string }).ai_problem, lang as DataLang, AI_PROBLEM_TEXTS) };

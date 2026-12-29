@@ -231,4 +231,7 @@ export default {
   "Eine neue Version ist verfügbar": "Hay una nueva versión disponible",
   "Lade neu, um die neuesten Verbesserungen zu bekommen.": "Recarga para obtener las últimas mejoras.",
   "Später": "Más tarde",
+  "Formatierung": "Formato",
+  "Weniger": "Menos herramientas",
+  "Mehr": "Más herramientas",
 } satisfies Catalog;

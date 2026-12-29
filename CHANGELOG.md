@@ -8,6 +8,14 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- Contact messages: call entries ("Ausgehender Anruf", "Anruf an … · aufgezeichnet", "Zusammenfassung: …") now read in English on English sub-accounts ("Outgoing call", "Call to … · recorded", "Summary: …").
+- Canvas: the live CRM card said "KONTAKT" and "Öffnen ›" – the card's own words now follow the viewer's language ("CONTACT", "Open ›"). Help explains what **To canvas** does.
+
+- Video studio: errors saved on a job or YouTube studio item (e.g. a failed thumbnail) and the status words "done"/"failed" were German on English screens – error texts inside lists are now translated like the main error. The layout, format, hook style and language dropdowns are translated too. An OpenShorts "403" with its own reason now shows that reason instead of always "API key missing or invalid".
+
+- Video studio: "Number of clips" said *KI entscheidet* and the subtitle styles and keep-time note were German on English installs – now "AI decides", "Word by word", "1 hour" and so on.
+- Contact notes: a tidier editor – icon buttons on one row (rarer tools behind **⋯**), normal text font, a plain "Write a note …" placeholder and smaller colour dots. Help: new section "Notes on a contact".
+
 - **Comment to DM:** a new rule starts with its sample public reply and link button in the sub-account's content language
   ("Check your messages – I just sent you the link!", *Open now*) instead of always in German; the help page uses the English
   screen names.
@@ -22,6 +30,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
   setup is missing – they say what's missing and jump to the agency box.
 
 ### Added
+
+- Email signature: **Insert image (e.g. logo)** puts your logo (PNG, JPG, GIF or WebP, up to 2 MB; Small, Medium or Large) into your signature. Only https pictures are kept, and only in the signature. Help: team-inbox.md, plus a section on how replies and Outlook/Gmail mail land on the contact.
 
 - **Remove a channel in the Social Planner.** Each connected channel has an × to disconnect it (scheduled posts and
   drafts for it are deleted, published ones stay). The same account connected twice now shows only once.

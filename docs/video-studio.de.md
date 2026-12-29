@@ -77,7 +77,7 @@ Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *A
 
 | Option | Wirkung in OpenShorts |
 | --- | --- |
-| Anzahl Clips | `target_clips` (1–15; ein Ziel, keine Garantie) |
+| Anzahl Clips | `target_clips` (1–10; ein Ziel, keine Garantie). **KI entscheidet** überlässt die Zahl OpenShorts |
 | Clip-Länge | `clip_min_seconds`/`clip_max_seconds` (Standard 15–60 s) |
 | Layout | Automatisch → `layouts: ["auto"]` (KI wählt je Video) · Gesicht verfolgen → `["none"]` · Zwei Sprecher → `["split"]` · Bildschirm + Sprecher → `["screencast"]` · Ganzes Bild → danach je Clip `framing: "full"` |
 | Untertitel | Standard → eingebrannt beim Rendern · andere Stile (Wort für Wort, Lila/Grüne Box, Ein Wort, Dezent) → danach je Clip `POST /api/subtitle` mit `preset` · Keine → `captions: false` |
@@ -94,6 +94,11 @@ Auf [openshorts.app](https://www.openshorts.app/) ein Konto anlegen und unter *A
 ### YouTube-Studio (optional)
 
 Für ein langes Video: Analyse (Download + Transkription in OpenShorts), 10 Titel-Ideen mit Empfehlung und Verfeinern per Wunsch („kürzer, mit Zahl“), Beschreibung mit Kapitelmarken, KI-Thumbnails (Gemini-Bildmodell) zum Herunterladen. Erscheint nur, wenn die Instanz die Endpunkte hat; Analyse und Thumbnails brauchen Gemini.
+
+Schlägt ein Thumbnail oder ein anderer Schritt fehl, steht unter dem Video, warum (Suchwörter: Thumbnail-Fehler, OpenShorts API-Schlüssel):
+- **„OpenShorts: API-Schlüssel fehlt oder ist ungültig“** – OpenShorts hat den Schlüssel abgelehnt. Unter **Agentur → Integrationen → OpenShorts** prüfen (frischen Schlüssel von openshorts.app einfügen, **Testen** klicken).
+- **„OpenShorts (403): …“** – OpenShorts lehnt diesen Schritt aus dem genannten Grund ab, oft weil der Tarif ihn nicht enthält. Der Schlüssel selbst funktioniert.
+- **„OpenShorts hat keine Thumbnails geliefert (Gemini-Bildmodell verfügbar?)“** – die OpenShorts-Instanz hat kein Gemini-Bildmodell.
 
 ### KI-Shorts (optional)
 

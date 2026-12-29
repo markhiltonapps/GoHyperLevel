@@ -1,4 +1,6 @@
-import type { Module } from '../core/app.js';
+import type { App, Module } from '../core/app.js';
+import { activityEn } from '../i18n/activity-en.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, notFound, str, text, clampLimit, type Ctx } from '../core/http.js';
 import { textToHtml } from '../core/template.js';
 import { safeEqual, token } from '../core/util.js';
@@ -10,6 +12,13 @@ import { attachmentsOf } from '../services/mailbox-send.js';
 import { htmlToText } from '../services/email-render.js';
 import { SIGNATURE_MAX, attachmentsBlocked, cleanComposerHtml, composerText, getSignature, setSignature, withFiles, withSignatureHtml } from '../services/email-compose.js';
 import { id as newId, now } from '../core/util.js';
+
+
+/** Call entries (channel "call") are written in German; on an English sub-account they read in English, like the timeline. */
+function callLang<T extends { channel?: string; subject?: string | null; body?: string | null }>(app: App, locationId: string, rows: T[]): T[] {
+  if (contentLang(app, locationId) !== 'en') return rows;
+  return rows.map((r) => (r.channel === 'call' ? { ...r, subject: r.subject ? activityEn(r.subject) : r.subject, body: r.body ? activityEn(r.body) : r.body } : r));
+}
 
 export const conversationsModule: Module = {
   name: 'conversations',
@@ -94,7 +103,7 @@ export const conversationsModule: Module = {
       if (!ctx.viaApiKey) db.run('UPDATE conversations SET unread = 0 WHERE id = ?', v.id);
       // messageRows: modules add per-message info (mailbox mail: folder, labels, attachments).
       const messages = ((app.services.messageRows ?? []) as ((ctx: Ctx, conversationId: string, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, v.id, r), withFiles(app, db.all<any>('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at', v.id)));
-      return { conversation: v, contact: getContact(app, ctx.locationId, v.contact_id), messages };
+      return { conversation: v, contact: getContact(app, ctx.locationId, v.contact_id), messages: callLang(app, ctx.locationId, messages) };
     });
     router.patch('/api/conversations/:id', 'location', (ctx) => {
       const patch: Record<string, any> = {};
@@ -105,7 +114,7 @@ export const conversationsModule: Module = {
     });
 
     router.get('/api/contacts/:id/messages', 'location', (ctx) =>
-      withFiles(app, db.all<any>('SELECT * FROM messages WHERE contact_id = ? AND location_id = ? ORDER BY created_at', ctx.params.id, ctx.locationId)),
+      callLang(app, ctx.locationId, withFiles(app, db.all<any>('SELECT * FROM messages WHERE contact_id = ? AND location_id = ? ORDER BY created_at', ctx.params.id, ctx.locationId))),
     );
 
     router.post('/api/messages', 'location', async (ctx) => {

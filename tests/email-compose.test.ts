@@ -107,3 +107,30 @@ describe('POST /api/messages – formatted e-mail, signature, attachments', () =
     expect(r.status).toBe(404);
   });
 });
+
+describe('a picture (logo) in the signature', () => {
+  it('keeps https pictures with a capped width only when images are allowed', () => {
+    const img = '<img src="https://cdn.firm.example/logo.png" width="900" alt="Logo" onerror="x()" style="position:fixed">';
+    expect(cleanComposerHtml(img)).toBe('');
+    expect(cleanComposerHtml(img, { images: true })).toBe('<img src="https://cdn.firm.example/logo.png" alt="Logo" width="600" style="max-width:100%;height:auto;border:0">');
+    expect(cleanComposerHtml('<img src="http://firm.example/a.png">', { images: true })).toBe('');
+    expect(cleanComposerHtml('<img src="data:image/png;base64,AAAA">', { images: true })).toBe('');
+    expect(cleanComposerHtml('<img src="java&#10;script:alert(1)">', { images: true })).toBe('');
+    expect(cleanComposerHtml('<img src=\'https://firm.example/"onload="x.png\'>', { images: true })).not.toContain('onload="');
+    expect(cleanComposerHtml('<img src="https://firm.example/a.png">', { images: true })).toContain('width="200"');
+  });
+
+  it('saves a logo-only signature and sends it under the e-mail', async () => {
+    const r = await t.api.put('/api/email-signature', { html: '<img src="https://cdn.firm.example/logo.png" width="120" alt="Example Co"><div>Sam Example</div><img src="data:image/png;base64,AAAA">' });
+    expect(r.status).toBe(200);
+    expect(r.data.html).toBe('<img src="https://cdn.firm.example/logo.png" alt="Example Co" width="120" style="max-width:100%;height:auto;border:0"><div>Sam Example</div>');
+    const logoOnly = await t.api.put('/api/email-signature', { html: '<img src="https://cdn.firm.example/logo.png" width="120">' });
+    expect(logoOnly.data.html).toContain('logo.png');
+    const sent = await t.api.post('/api/messages', { contact_id: contactId, channel: 'email', subject: 'Hello', body: 'Hi <b>Robin</b>', isHtml: true, signature: true });
+    expect(sent.status).toBe(200);
+    expect(mails.at(-1).html).toContain('<img src="https://cdn.firm.example/logo.png"');
+    // Pictures stay out of the e-mail text itself – only the signature may carry one.
+    await t.api.post('/api/messages', { contact_id: contactId, channel: 'email', subject: 'Hello', body: 'Hi <img src="https://cdn.firm.example/x.png">', isHtml: true, signature: false });
+    expect(mails.at(-1).html).not.toContain('x.png');
+  });
+});

@@ -115,7 +115,9 @@ export function osError(status: number, data: any): HttpError {
 
 export function osErrorMessage(status: number, data: any): string {
   const detail = data && typeof data === 'object' ? (data.detail ?? data.error ?? data.message) : data;
-  if (status === 401 || status === 403) return 'OpenShorts: API-Schlüssel fehlt oder ist ungültig';
+  // 401 is always the key. A 403 with its own reason (plan, feature, missing image key) shows that reason instead.
+  const reason = typeof detail === 'string' ? detail : detail && typeof detail === 'object' ? String(detail.message ?? detail.error ?? '') : '';
+  if (status === 401 || (status === 403 && (!reason || /api.?key|unauthori[sz]ed|credential|not authenticated|forbidden$/i.test(reason)))) return 'OpenShorts: API-Schlüssel fehlt oder ist ungültig';
   if (detail && typeof detail === 'object') {
     if (detail.error === 'quota_exceeded') return `OpenShorts: Minuten-Kontingent erschöpft (nötig ${detail.minutes_required ?? '?'}, übrig ${detail.minutes_remaining ?? 0})`;
     if (detail.error === 'no_plan') return 'OpenShorts: Das Konto braucht einen aktiven Tarif (oder eigene Schlüssel)';
@@ -136,7 +138,7 @@ export function osErrorMessage(status: number, data: any): string {
   if (/File too large/i.test(s) || status === 413) return 'Die Datei ist zu groß für OpenShorts (max. 2 GB)';
   if (/Job not found|Session not found|not found/i.test(s) || status === 404) return 'In OpenShorts nicht (mehr) vorhanden – evtl. abgelaufen oder nach einem Neustart verloren';
   if (status === 429) return 'OpenShorts: zu viele Anfragen – bitte kurz warten';
-  return `OpenShorts (${status}): ${s.slice(0, 300) || 'Fehler'}`;
+  return `OpenShorts (${status}): ${s.slice(0, 300) || '?'}`;
 }
 
 // --- webhook signature --------------------------------------------------------------------

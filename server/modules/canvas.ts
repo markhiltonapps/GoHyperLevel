@@ -7,6 +7,7 @@ import { contentMatches, extFor } from '../core/files.js';
 import { openIfSealed, sealSecret } from '../core/secrets.js';
 import { id, now, sha256, token } from '../core/util.js';
 import { CARD_KINDS, type CanvasElement, SceneError, cleanText, isId, sceneOutline } from '../services/canvas-model.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { type CardData, type Prim, renderSvg, sceneDisplayList } from '../services/canvas-render.js';
 import { CanvasHub, colorFor } from '../services/canvas-hub.js';
 import { resolveCards } from '../services/canvas-cards.js';
@@ -231,7 +232,7 @@ export const canvasModule: Module = {
       const cards: Record<string, CardData> = ctx ? await resolveCards(app, ctx, cardRefs(els)) : {};
       const background = o.background === null ? undefined : (o.background ?? '#ffffff');
       const scale = Math.min(4, Math.max(0.25, Number(o.scale) || (o.format === 'png' ? 2 : 1)));
-      const base = { cards, publicView: !ctx, frameId: o.frameId, ids: o.ids?.length ? o.ids : undefined, theme: o.theme, background };
+      const base = { cards, publicView: !ctx, frameId: o.frameId, ids: o.ids?.length ? o.ids : undefined, theme: o.theme, background, lang: contentLang(app, board.location_id) };
       if (o.format === 'svg') {
         const r = renderSvg(els, { ...base, imageHref: (src) => `${app.baseUrl()}${src}`, title: board.name });
         return { bytes: Buffer.from(r.svg, 'utf8'), mime: 'image/svg+xml', ext: 'svg', width: r.width, height: r.height };
@@ -503,6 +504,7 @@ export const canvasModule: Module = {
       const r = renderSvg(els, {
         cards: thumb ? {} : await resolveCards(app, ctx, cardRefs(els)),
         publicView: thumb,
+        lang: contentLang(app, ctx.locationId, ctx.req),
         imageHref: (src) => (thumb ? src : `${app.baseUrl()}${src}`),
         background: ctx.query.get('transparent') ? undefined : '#ffffff',
         theme: ctx.query.get('theme') === 'dark' ? 'dark' : 'light',
@@ -632,7 +634,7 @@ export const canvasModule: Module = {
       const { board } = loadBoard(app, ctx, ctx.params.id);
       const s = db.get<{ elements: string }>('SELECT elements FROM canvas_snapshots WHERE id = ? AND board_id = ?', ctx.params.sid, board.id);
       if (!s) throw notFound('Version nicht gefunden');
-      const r = renderSvg(JSON.parse(s.elements), { publicView: true, background: '#ffffff', maxSize: 800, idPrefix: `s${ctx.params.sid.slice(0, 6)}` });
+      const r = renderSvg(JSON.parse(s.elements), { publicView: true, lang: contentLang(app, ctx.locationId, ctx.req), background: '#ffffff', maxSize: 800, idPrefix: `s${ctx.params.sid.slice(0, 6)}` });
       return { __raw: true, status: 200, headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'content-security-policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'" }, body: r.svg };
     });
     router.post('/api/canvas/:id/snapshots/:sid/restore', 'location', (ctx) => {

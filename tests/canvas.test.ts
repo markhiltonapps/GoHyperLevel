@@ -106,6 +106,19 @@ describe('canvas SVG export escaping', () => {
     expect(esc('"<>&\'')).toBe('&quot;&lt;&gt;&amp;&#39;');
   });
 
+  it("writes the CRM card's own words in the viewer's language", () => {
+    const card = mk({ type: 'card', x: 0, y: 0, card: { kind: 'contact', id: 'abc12345' } });
+    const cards = { 'contact:abc12345': { ok: true, title: 'Robin Sample', fields: [['Email', 'robin@client.example']] as [string, string][], url: '/app/contacts/abc12345' } };
+    const de = renderSvg([card], { cards }).svg;
+    const en = renderSvg([card], { cards, lang: 'en' }).svg;
+    expect(de).toContain('KONTAKT');
+    expect(de).toContain('Öffnen');
+    expect(en).toContain('CONTACT');
+    expect(en).toContain('Open ›');
+    expect(en).not.toMatch(/KONTAKT|Öffnen/);
+    expect(renderSvg([card], { publicView: true, lang: 'en' }).svg).toContain('Live data only visible in the CRM');
+  });
+
   it('drops images that are not media-library raster files', () => {
     const img = mk({ type: 'image', src: '/uploads/abcdefgh1234.png' });
     const ok = renderSvg([img], { imageHref: (s) => s }).svg;

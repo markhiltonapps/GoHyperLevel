@@ -25,6 +25,27 @@ const RULES: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^Anruf weitergeleitet an /, 'Call forwarded to '],
   [/^Anruf mit Ansage übergeben an /, 'Call handed over (announced) to '],
   [/^KI-Anruf: /, 'AI call: '],
+  // The call's entry in the contact's messages (modules/telephony.ts describe(), call-intel, voice-phone)
+  [/^Zusammenfassung: /, 'Summary: '],
+  [/\n\nZusammenfassung: /, '\n\nSummary: '],
+  [/\nNächster Schritt: /, '\nNext step: '],
+  [/^Eingehender Anruf$/, 'Incoming call'],
+  [/^Ausgehender Anruf$/, 'Outgoing call'],
+  [/^Anruf läuft$/, 'Call in progress'],
+  [/^Besetzt$/, 'Busy'],
+  [/^Nicht erreicht$/, 'No answer'],
+  [/^Anruf fehlgeschlagen$/, 'Call failed'],
+  [/^Anruf abgebrochen$/, 'Call canceled'],
+  [/^(Anruf|Verpasster Anruf|Voicemail|Verbinde) (von|an) (.+?)(?=$| · |: | \(| – | fehlgeschlagen$| abgebrochen$)/, (_, what, dir, who) =>
+    `${({ Anruf: 'Call', 'Verpasster Anruf': 'Missed call', Voicemail: 'Voicemail', Verbinde: 'Connecting' } as Record<string, string>)[what]} ${dir === 'von' ? 'from' : 'to'} ${who === 'unbekannter Nummer' ? 'unknown number' : who}`],
+  [/ · aufgezeichnet$/, ' · recorded'],
+  [/: besetzt$/, ': busy'],
+  [/: keine Antwort$/, ': no answer'],
+  [/: du hast nicht abgenommen$/, ': you did not pick up'],
+  [/ – dein Telefon klingelt zuerst$/, ' – your phone rings first'],
+  [/ \(außerhalb der Geschäftszeiten\)$/, ' (outside business hours)'],
+  [/^(Call (?:from|to) .+) fehlgeschlagen$/, '$1 failed'],
+  [/^(Call (?:from|to) .+) abgebrochen$/, '$1 canceled'],
 ];
 
 /** Every other timeline entry the server writes (logActivity calls), and contact sources. */

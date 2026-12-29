@@ -54,8 +54,12 @@ API / MCP. They are ordinary elements: edit them like anything you draw.
   the **current** record, refresh every minute and open it on double-click. Each card is read with the
   viewer's own rights: a member without the `helpdesk` area sees an error card instead of a ticket, records
   of other sub-accounts never show. Public links and exports of shared pages never contain live data.
-* **Aufs Canvas:** contact, company, ticket, pipeline and workflow pages have an *Aufs Canvas* button that puts the
-  record as a live card (a workflow as a diagram) on an existing or a new board and opens the board right there.
+* **To canvas:** contact, company, ticket, pipeline and workflow pages have a **To canvas** button (search words: what is
+  To canvas, contact card on a board, put contact on whiteboard). It puts the record as a **live card** on an existing or a
+  new board and opens the board right there – a workflow becomes a diagram. The card is not a business card to send:
+  it is a small box on your whiteboard showing the contact's current name, company, email and phone, so you can plan
+  around it (draw arrows to deals, add sticky notes, map a sales process). **Open ›** on the card jumps back to the contact.
+  The card's own words (type, *Open*) follow your language.
 * **Sticky note → task or deal:** select notes (or any shape with text) → *Als Aufgabe* / *Als Deal*. The
   first line becomes the title, an amount like „5.000 €“ the deal value. The note is replaced by a live card
   of the new record. Every write runs the regular route (same rights, validation, audit log).

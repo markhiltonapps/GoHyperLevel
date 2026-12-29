@@ -108,6 +108,8 @@ Every call you make from inside the app is logged on the customer's record (thei
    **Call is greyed out?** The line next to it says what is missing: *Add a phone number (Edit) to call* means the contact has no number yet; *Set up calls: …* means calls have nowhere to ring yet. Click it to go to **Settings → Telephony** and click **Set up calling from this computer** (or enter your mobile under **Forward to (your mobile)**). (With no phone number bought at all, there is no Call button.)
 3. While you talk, type notes into the call window if you like: they are saved with the call and on the contact.
 
+**In the contact's Messages tab** each call also gets an entry with a player for the recording – for example *Outgoing call (0:11)* / *Call to Robin · recorded*, and after the AI summary *Summary: …*. These read in the sub-account's language (Settings → Company → content language).
+
 **What lands on the contact's timeline:** who called, when, incoming or outgoing and how long (for example *Outgoing call (04:05)*), missed calls and voicemails, your call notes, hand-overs – and, for recorded calls, the **transcript and summary** (see below).
 
 ### Phone call transcripts and summaries (who said what)

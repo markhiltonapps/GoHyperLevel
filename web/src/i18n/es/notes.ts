@@ -12,7 +12,6 @@ export default {
   Farbe: 'Color',
   'Titel (optional)': 'Título (opcional)',
   Titel: 'Título',
-  'Notiz… (Markdown: **fett**, - Liste, [Link](https://…))': 'Nota… (Markdown: **negrita**, - lista, [enlace](https://…))',
   Notiz: 'Nota',
   'Oben anheften': 'Fijar arriba',
   Abbrechen: 'Cancelar',
@@ -31,4 +30,5 @@ export default {
   Automation: 'Automatización',
   bearbeitet: 'editada',
   'Markdown und Platzhalter wie {{contact.first_name}} sind erlaubt.': 'Se permiten Markdown y marcadores como {{contact.first_name}}.',
+  "Notiz schreiben …": "Escribe una nota …",
 } satisfies Catalog;

@@ -54,7 +54,16 @@ export interface RenderCtx {
   editing?: string;
   /** Background behind arrow labels. */
   labelBg?: string;
+  /** Language of the words the renderer writes itself (card labels, "Open"): 'de' (default), 'en' or 'es'. */
+  lang?: string;
 }
+
+/** The renderer's own words; boards store none of them, so they follow the viewer's language. */
+const OWN_WORDS: Record<string, Record<string, string>> = {
+  en: { Kontakt: 'Contact', Firma: 'Company', Deal: 'Deal', Aufgabe: 'Task', Ticket: 'Ticket', Termin: 'Appointment', Projekt: 'Project', Bericht: 'Report', Pipeline: 'Pipeline', 'Live-Daten nur im CRM sichtbar': 'Live data only visible in the CRM', 'Lädt Live-Daten …': 'Loading live data …', 'Öffnen ›': 'Open ›' },
+  es: { Kontakt: 'Contacto', Firma: 'Empresa', Deal: 'Oportunidad', Aufgabe: 'Tarea', Ticket: 'Ticket', Termin: 'Cita', Projekt: 'Proyecto', Bericht: 'Informe', Pipeline: 'Embudo', 'Live-Daten nur im CRM sichtbar': 'Datos en vivo solo visibles en el CRM', 'Lädt Live-Daten …': 'Cargando datos en vivo …', 'Öffnen ›': 'Abrir ›' },
+};
+const own = (ctx: { lang?: string }, de: string) => OWN_WORDS[ctx.lang ?? '']?.[de] ?? de;
 
 const PALETTE = ['#4263eb', '#f76707', '#37b24d', '#ae3ec9', '#1098ad', '#f59f00', '#e64980', '#868e96'];
 export const CARD_COLORS: Record<CardKind, string> = {
@@ -720,12 +729,12 @@ function cardPrims(el: CanvasElement, ctx: RenderCtx): Prim[] {
     { t: 'path', d: rectCmds(x, y, w, h, 12), fill: '#ffffff', stroke: '#dee2e6', sw: 1 },
     { t: 'group', clip: rectCmds(x, y, w, h, 12), children: [{ t: 'path', d: rectCmds(x, y, w, 4, 0), fill: accent }] },
     iconPrim(CARD_ICONS[kind], x + 14, y + 16, 16, accent, 2.2),
-    text(x + 36, y + 17, [CARD_LABELS[kind].toUpperCase()], 11, accent, { bold: true }),
+    text(x + 36, y + 17, [own(ctx, CARD_LABELS[kind]).toUpperCase()], 11, accent, { bold: true }),
   ];
   const pad = 14;
   if (!data || !data.ok) {
-    const msg = ctx.publicView ? 'Live-Daten nur im CRM sichtbar' : data?.error ?? 'Lädt Live-Daten …';
-    out.push(text(x + pad, y + 46, [ellipsize(el.name || CARD_LABELS[kind], w - pad * 2, 16, true)], 16, ink, { bold: true }));
+    const msg = ctx.publicView ? own(ctx, 'Live-Daten nur im CRM sichtbar') : data?.error ?? own(ctx, 'Lädt Live-Daten …');
+    out.push(text(x + pad, y + 46, [ellipsize(el.name || own(ctx, CARD_LABELS[kind]), w - pad * 2, 16, true)], 16, ink, { bold: true }));
     out.push(text(x + pad, y + 70, layoutText(msg, 13, { maxWidth: w - pad * 2, maxLines: 3 }).lines, 13, muted));
     return out;
   }
@@ -780,7 +789,7 @@ function cardPrims(el: CanvasElement, ctx: RenderCtx): Prim[] {
   }
   out.push({ t: 'path', d: ellipseCmds(x + pad + 3, y + h - 15, 3, 3), fill: '#2f9e44' });
   out.push(text(x + pad + 11, y + h - 22, ['Live'], 11, muted));
-  if (data.url) out.push(text(x + w - pad, y + h - 22, ['Öffnen ›'], 11, accent, { anchor: 'end', bold: true }));
+  if (data.url) out.push(text(x + w - pad, y + h - 22, [own(ctx, 'Öffnen ›')], 11, accent, { anchor: 'end', bold: true }));
   return out;
 }
 
@@ -886,6 +895,8 @@ export function renderTree(elements: CanvasElement[]): RenderNode[] {
 export interface SceneRenderOptions {
   cards?: Record<string, CardData>;
   publicView?: boolean;
+  /** Language of the renderer's own words (see RenderCtx.lang). */
+  lang?: string;
   imageHref?: (src: string) => string | undefined;
   /** Only these elements (frames bring their children). */
   ids?: string[];
@@ -904,7 +915,7 @@ export interface SceneRenderOptions {
 /** The scene (or a part of it) as a display list in output coordinates, plus its size. */
 export function sceneDisplayList(elements: CanvasElement[], o: SceneRenderOptions = {}): { prims: Prim[]; width: number; height: number; box: Box } {
   const byId = new Map(elements.map((e) => [e.id, e]));
-  const ctx: RenderCtx = { byId, cards: o.cards, publicView: o.publicView, imageHref: o.imageHref, labelBg: o.background ?? '#ffffff' };
+  const ctx: RenderCtx = { byId, cards: o.cards, publicView: o.publicView, imageHref: o.imageHref, labelBg: o.background ?? '#ffffff', lang: o.lang };
   let tree = renderTree(elements);
   let box: Box | null;
   let frameClip = false;

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Icon } from '../icons';
+import { Icon, type IconName } from '../icons';
 import { api } from '../api';
 import { Empty, Input, Modal, Spinner, act, useLoad } from '../ui';
 import { GenImageButton } from './GenMediaKit';
@@ -104,11 +104,16 @@ export function ImagePicker({ value, onChange }: { value: string | undefined; on
 
 /** Markdown textarea with a small toolbar (bold, heading, list, link, image, video…). */
 /** `label` names the text area: a surrounding <Field> label would name the first toolbar button instead. */
-export function MarkdownEditor({ value, onChange, rows = 16, placeholder, label = 'Text (Markdown)' }: { value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; label?: string }) {
+/**
+ * Markdown text with a formatting bar. `compact` (contact notes): icon buttons on one row, the rarer tools behind "More",
+ * normal text font and no syntax hint under the box.
+ */
+export function MarkdownEditor({ value, onChange, rows = 16, placeholder, label = 'Text (Markdown)', compact }: { value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; label?: string; compact?: boolean }) {
   const t = useT('core');
   const ref = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const [pick, setPick] = useState(false);
+  const [more, setMore] = useState(false);
   const select = (start: number, end: number) =>
     requestAnimationFrame(() => {
       ref.current?.focus();
@@ -141,38 +146,52 @@ export function MarkdownEditor({ value, onChange, rows = 16, placeholder, label 
     onChange(before + out + value.slice(at));
     select(at + out.length, at + out.length);
   };
-  const tools: [string, string, () => void][] = [
-    ['B', t('Fett'), () => wrap('**')],
-    ['I', t('Kursiv'), () => wrap('*')],
-    ['H2', t('Zwischenüberschrift'), () => prefix('## ')],
-    ['H3', t('Kleine Überschrift'), () => prefix('### ')],
-    ['•', t('Liste'), () => prefix('- ')],
-    ['1.', t('Nummerierte Liste'), () => prefix((i) => `${i + 1}. `)],
-    ['❝', t('Zitat'), () => prefix('> ')],
-    ['🔗', t('Link'), () => {
+  // [label or icon, tooltip, action, shown in compact mode without "More"]
+  type Tool = [string | { icon: IconName }, string, () => void, boolean];
+  const tools: (Tool | 'sep')[] = [
+    [{ icon: 'bold' }, t('Fett'), () => wrap('**'), true],
+    [{ icon: 'italic' }, t('Kursiv'), () => wrap('*'), true],
+    [compact ? { icon: 'heading' } : 'H2', t('Zwischenüberschrift'), () => prefix('## '), true],
+    ['H3', t('Kleine Überschrift'), () => prefix('### '), false],
+    'sep',
+    [{ icon: 'list' }, t('Liste'), () => prefix('- '), true],
+    [{ icon: 'listOl' }, t('Nummerierte Liste'), () => prefix((i) => `${i + 1}. `), true],
+    [{ icon: 'quote' }, t('Zitat'), () => prefix('> '), false],
+    'sep',
+    [{ icon: 'link' }, t('Link'), () => {
       const url = window.prompt(t('Link-Adresse (https://…)'));
       if (url) wrap('[', `](${url.trim()})`, t('Linktext'));
-    }],
-    ['▶', t('Video (YouTube, Vimeo, Loom, MP4)'), () => {
+    }, true],
+    [{ icon: 'image' }, t('Bild hochladen'), () => file.current?.click(), true],
+    [{ icon: 'file' }, t('Bild aus Uploads'), () => setPick(true), false],
+    [{ icon: 'video' }, t('Video (YouTube, Vimeo, Loom, MP4)'), () => {
       const url = window.prompt(t('Video-Link (YouTube, Vimeo, Loom oder https://….mp4)'));
       if (url) insertBlock(url.trim());
-    }],
-    ['—', t('Trennlinie'), () => insertBlock('---')],
+    }, false],
+    [{ icon: 'divider' }, t('Trennlinie'), () => insertBlock('---'), false],
   ];
+  const shown = tools.filter((x, i, all) => {
+    if (!compact || more) return true;
+    if (x === 'sep') return all.slice(i + 1).some((y) => y !== 'sep' && y[3]);
+    return x[3];
+  });
   return (
-    <div className="md-editor">
-      <div className="md-toolbar">
-        {tools.map(([label, title, fn]) => (
-          <button key={title} type="button" title={title} aria-label={title} onClick={fn}>
-            {label}
+    <div className={`md-editor${compact ? ' compact' : ''}`}>
+      <div className="md-toolbar" role="toolbar" aria-label={t('Formatierung')}>
+        {shown.map((x, i) =>
+          x === 'sep' ? (
+            <span key={`sep${i}`} className="md-sep" aria-hidden />
+          ) : (
+            <button key={x[1]} type="button" title={x[1]} aria-label={x[1]} onClick={x[2]}>
+              {typeof x[0] === 'string' ? x[0] : <Icon name={x[0].icon} size={15} />}
+            </button>
+          ),
+        )}
+        {compact && (
+          <button type="button" className="md-more" title={more ? t('Weniger') : t('Mehr')} aria-label={more ? t('Weniger') : t('Mehr')} aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            <Icon name="more" size={15} />
           </button>
-        ))}
-        <button type="button" title={t('Bild hochladen')} aria-label={t('Bild hochladen')} onClick={() => file.current?.click()}>
-          <Icon name="image" size={14} />
-        </button>
-        <button type="button" title={t('Bild aus Uploads')} aria-label={t('Bild aus Uploads')} onClick={() => setPick(true)}>
-          <Icon name="file" size={14} />
-        </button>
+        )}
         <input
           ref={file}
           type="file"
@@ -187,9 +206,9 @@ export function MarkdownEditor({ value, onChange, rows = 16, placeholder, label 
         />
       </div>
       <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={rows} placeholder={placeholder} className="md-area" aria-label={label} />
-      <small className="muted">
+      {!compact && <small className="muted">
         {t('Markdown: **fett**, *kursiv*, ## Überschrift, - Liste, [Link](https://…), ![Bild](https://…) – eine Zeile nur mit einem YouTube-/Vimeo-Link wird zum Video.')}
-      </small>
+      </small>}
       {pick && <UploadsModal images onPick={(u) => insertBlock(`![${u.name.replace(/\.[a-z0-9]+$/i, '')}](${u.url})`)} onClose={() => setPick(false)} />}
     </div>
   );

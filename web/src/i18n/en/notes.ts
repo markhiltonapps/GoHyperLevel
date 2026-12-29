@@ -12,7 +12,6 @@ export default {
   Farbe: 'Color',
   'Titel (optional)': 'Title (optional)',
   Titel: 'Title',
-  'Notiz… (Markdown: **fett**, - Liste, [Link](https://…))': 'Note… (Markdown: **bold**, - list, [link](https://…))',
   Notiz: 'Note',
   'Oben anheften': 'Pin to top',
   Abbrechen: 'Cancel',
@@ -31,4 +30,5 @@ export default {
   Automation: 'Automation',
   bearbeitet: 'edited',
   'Markdown und Platzhalter wie {{contact.first_name}} sind erlaubt.': 'Markdown and placeholders like {{contact.first_name}} are allowed.',
+  "Notiz schreiben …": "Write a note …",
 } satisfies Catalog;

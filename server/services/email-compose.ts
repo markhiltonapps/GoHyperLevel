@@ -1,4 +1,5 @@
 import type { App, LocationRow } from '../core/app.js';
+import { bad } from '../core/http.js';
 import { escapeHtml, htmlToText } from './email-render.js';
 
 /**
@@ -27,8 +28,26 @@ export function safeHref(raw: string): string {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(v) ? `https://${v}` : '';
 }
 
-/** The editor's HTML reduced to a short allow-list: no scripts, styles, handlers, images or unknown tags. */
-export function cleanComposerHtml(html: string): string {
+/** A picture in a signature (a logo): an https address only – no data: or javascript: – and a width the mail programs keep. */
+function signatureImage(attrs: string): string {
+  const attr = (n: string) => attrs.match(new RegExp(`\\b${n}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>"']+))`, 'i'))?.slice(2).find((x) => x !== undefined) ?? '';
+  // eslint-disable-next-line no-control-regex
+  const src = decode(attr('src')).replace(/[\s\u0000-\u001f]/g, '');
+  if (!/^https:\/\/[^\s"'<>]+$/i.test(src) || src.length > 1000) return '';
+  const w = Math.round(Number(attr('width')));
+  const width = Number.isFinite(w) && w >= 16 ? Math.min(w, 600) : 200;
+  const alt = decode(attr('alt')).slice(0, 120);
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" style="max-width:100%;height:auto;border:0">`;
+}
+
+/** Text or a picture: a signature that is only a logo still counts. */
+export const hasContent = (html: string) => !!htmlToText(html).trim() || /<img\b/i.test(html);
+
+/**
+ * The editor's HTML reduced to a short allow-list: no scripts, styles, handlers or unknown tags. Images only where
+ * `images` is set (the signature's logo), and then only from an https address.
+ */
+export function cleanComposerHtml(html: string, opts: { images?: boolean } = {}): string {
   const src = String(html ?? '')
     .slice(0, 200_000)
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -43,6 +62,10 @@ export function cleanComposerHtml(html: string): string {
     last = tag.lastIndex;
     const closing = !!m[1];
     const name = ALIAS[m[2].toLowerCase()] ?? m[2].toLowerCase();
+    if (name === 'img' && opts.images && !closing) {
+      out += signatureImage(m[3]);
+      continue;
+    }
     if (!KEEP.has(name)) continue;
     if (name === 'br') {
       if (!closing) out += '<br>';
@@ -89,8 +112,9 @@ export function getSignature(app: App, locationId: string, userId: string): stri
 }
 
 export function setSignature(app: App, locationId: string, userId: string, html: string): string {
-  const clean = cleanComposerHtml(html).slice(0, SIGNATURE_MAX);
-  if (!htmlToText(clean).trim()) {
+  const clean = cleanComposerHtml(html, { images: true });
+  if (clean.length > SIGNATURE_MAX) throw bad('Die Signatur ist zu lang (höchstens 5000 Zeichen)');
+  if (!hasContent(clean)) {
     app.db.run('DELETE FROM email_signatures WHERE user_id = ? AND location_id = ?', userId, locationId);
     return '';
   }
@@ -107,7 +131,7 @@ export function setSignature(app: App, locationId: string, userId: string, html:
 
 /** The body with the signature under it ("-- " line, the mail convention), as HTML or as plain text. */
 export function withSignatureHtml(body: string, signatureHtml: string, isHtml: boolean): string {
-  if (!signatureHtml || !htmlToText(signatureHtml).trim()) return body;
+  if (!signatureHtml || !hasContent(signatureHtml)) return body;
   if (isHtml) return `${body}<br><div class="signature">-- <br>${signatureHtml}</div>`;
   return `${body}\n\n-- \n${composerText(signatureHtml)}`;
 }
