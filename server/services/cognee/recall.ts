@@ -1,4 +1,5 @@
 import type { App } from '../../core/app.js';
+import { contentLang } from '../../i18n/content-lang.js';
 import { CogneeError, type LocationClient } from './client.js';
 import { CATALOG, isType, type CogneeType, type OwnedDataset } from './model.js';
 import { kindOf } from './sources.js';
@@ -153,7 +154,7 @@ export async function recall(app: App, client: LocationClient, o: { query: strin
     // An answer is composed by the server's model from its graph – not while deletions are still queued for this sub-account.
     if (pendingDeletions(app, loc) > 0) out.note = 'Eine Antwort gibt es erst, wenn laufende Löschungen in Cognee abgeschlossen sind – hier die Fundstellen.';
     else {
-      const ans = await client.search(datasets, query, 'GRAPH_COMPLETION', limit, ANSWER_PROMPT);
+      const ans = await client.search(datasets, query, 'GRAPH_COMPLETION', limit, contentLang(app, loc) === 'en' ? ANSWER_PROMPT.replace('knapp auf Deutsch', 'knapp auf Englisch') : ANSWER_PROMPT);
       const texts: { type: CogneeType; text: string }[] = [];
       for (const { ds, result } of entries(ans, byId)) for (const r of Array.isArray(result) ? result : [result]) if (typeof r === 'string' && r.trim()) texts.push({ type: ds.type, text: r.trim() });
       if (texts.length) {

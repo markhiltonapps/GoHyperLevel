@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, notFound, num, str, type Ctx } from '../core/http.js';
 import { render } from '../core/template.js';
 import { id, normalizeEmail, now } from '../core/util.js';
@@ -243,7 +244,7 @@ export const aiAssistantModule: Module = {
         throw new HttpError(409, gate);
       }
       const request = {
-        system: input.system ?? buildSystem(knowledgeFor(input.locationId, settings)),
+        system: input.system ?? buildSystem(knowledgeFor(input.locationId, settings), contentLang(app, input.locationId)),
         messages: [{ role: 'user' as const, content: input.user }],
         maxTokens: input.maxTokens ?? 4000,
         schema: input.schema,
@@ -510,7 +511,7 @@ export const aiAssistantModule: Module = {
         const start = Date.now() - history.length * 60_000;
         const msgs = history.map((m, i) => ({ direction: m.role === 'user' ? 'in' : 'out', channel: 'chat', body: m.text, source: m.role === 'user' ? '' : BOT_SOURCE, status: 'sent', created_at: new Date(start + i * 60_000).toISOString() }));
         const prompt = `${[contactBlock({ first_name: '', last_name: '' }), transcript(msgs, tz, 30), nowLine(tz, isOpenAt(settings.business_hours, tz))].join('\n\n')}\n\n${botTask(settings, missingLead(undefined), { voice: !!o.voice })}`;
-        const system = buildSystem(agent ? agentKnowledge(locId, settings, agent) : knowledgeFor(locId, settings));
+        const system = buildSystem(agent ? agentKnowledge(locId, settings, agent) : knowledgeFor(locId, settings), contentLang(app, locId));
         const r = await runAi({ locationId: locId, purpose: 'chat_bot', user: prompt, schema: BOT_SCHEMA, effort: 'low', system });
         const parsed = parseBotOutput(r.text);
         if (!parsed.ok) return { reply: '', handoff: true, handoff_reason: `KI-Antwort unbrauchbar (${parsed.error})`, confidence: 0, buying_intent: false, intent_summary: '', lead: null, model: r.model };
@@ -755,7 +756,7 @@ export const aiAssistantModule: Module = {
       try {
         const contactId = contact.id;
         // A live chat waits for the answer: the bot thinks briefly instead of at the global default (xhigh), which took seconds.
-        const system = agent ? buildSystem(agentKnowledge(locId, settings, agent)) : undefined;
+        const system = agent ? buildSystem(agentKnowledge(locId, settings, agent), contentLang(app, locId)) : undefined;
         const ask = (user: string, schema: Record<string, unknown>) => runAi({ locationId: locId, purpose: 'chat_bot', user, schema, contactId, conversationId: convId, effort: 'low', ...(system ? { system } : {}) });
         const prompt = `${visitorContext(locId, contact, messages, settings)}\n\n${botTask(settings, missingLead(contact), { voice })}`;
         // "Termin buchen" (modules/ai-booking.ts): with calendars released for the AI the bot may look up free times and book one.

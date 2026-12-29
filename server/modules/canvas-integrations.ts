@@ -1,4 +1,6 @@
 import type { Module } from '../core/app.js';
+import { dataLang } from '../i18n/data.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, str } from '../core/http.js';
 import { id } from '../core/util.js';
 import { addDaysYmd, ymdInTz } from '../core/time.js';
@@ -323,7 +325,7 @@ export const canvasIntegrationsModule: Module = {
       const userId = ctx.user?.id ?? null;
       const run = async (user: string, schema: Record<string, unknown>, maxTokens = 4000): Promise<any> => {
         if (!app.services.aiRun) throw new HttpError(409, 'Der KI-Assistent ist nicht verfügbar');
-        const r = await app.services.aiRun({ locationId: ctx.locationId, purpose: 'canvas', user, system: [{ text: SYSTEM }], schema, maxTokens, userId, timeoutMs: 120_000 });
+        const r = await app.services.aiRun({ locationId: ctx.locationId, purpose: 'canvas', user, system: [{ text: (dataLang(ctx.req) ?? contentLang(app, ctx.locationId)) === 'en' ? SYSTEM.replace('auf Deutsch, knapp', 'auf Englisch (auch wenn die Board-Texte deutsch sind), knapp') : (dataLang(ctx.req) === 'es' ? SYSTEM.replace('auf Deutsch, knapp', 'auf Spanisch, knapp') : SYSTEM) }], schema, maxTokens, userId, timeoutMs: 120_000 });
         try {
           return JSON.parse(r.text);
         } catch {

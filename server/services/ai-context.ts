@@ -395,9 +395,10 @@ export function knowledgeBlock(input: { locationName: string; website?: string; 
   return redactSecrets(parts.join('\n\n'));
 }
 
-/** System blocks: fixed rules + knowledge; the cache breakpoint sits on the knowledge block. */
-export function buildSystem(knowledge: string): SystemBlock[] {
-  return [{ text: BASE_INSTRUCTIONS }, { text: `Wissen dieses Unternehmens (nur das darfst du als Fakten nutzen):\n\n${knowledge}`, cache: true }];
+/** System blocks: fixed rules + knowledge; the cache breakpoint sits on the knowledge block. English sub-accounts answer in English when the person's language is not clear. */
+export function buildSystem(knowledge: string, lang: 'de' | 'en' = 'de'): SystemBlock[] {
+  const rules = lang === 'en' ? BASE_INSTRUCTIONS.replace('- Antworte auf Deutsch. Schreibt die Person erkennbar in einer anderen Sprache, antworte in ihrer Sprache.', '- Antworte auf Englisch. Schreibt die Person erkennbar in einer anderen Sprache, antworte in ihrer Sprache.') : BASE_INSTRUCTIONS;
+  return [{ text: rules }, { text: `Wissen dieses Unternehmens (nur das darfst du als Fakten nutzen):\n\n${knowledge}`, cache: true }];
 }
 
 const LABELS: Record<string, string> = {

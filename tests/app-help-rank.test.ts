@@ -19,6 +19,7 @@ describe('app help ranking', () => {
   it.each([
     ['meeting rooms', 'team-chat', 'Meetings: video calls and meeting rooms'],
     ['merge two library folders', 'library', undefined],
+    ['show open quotes on my board', 'living-boards', undefined],
     ['how do I build a sales funnel with an upsell', 'sites', 'Funnel builder'],
     ['publish my funnel', 'sites', 'Funnel builder'],
     ['funnel test link', 'sites', 'Funnel builder'],

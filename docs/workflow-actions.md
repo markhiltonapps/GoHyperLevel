@@ -258,6 +258,7 @@ nach Bedingung*, *Nutzer zuweisen (Round-Robin)* (weighted, fair across restarts
 *Interne Benachrichtigung* (app, web push, e-mail to staff, SMS to fixed numbers), *Eigenes Ereignis auslösen*,
 *Rechnung / Angebot erstellen*, *Zahlungslink erstellen*, *Vertrag aus Vorlage erstellen*, *In/Aus Community* and
 *Social-Post-Entwurf (mit KI)* reuse the existing modules and their rules (permissions, audit log, DND, plan limits).
+A social post written by the AI (*Social post → Write with AI*) is written in the sub-account's language – English on English accounts, German otherwise; say another language in the prompt if you want one.
 
 Per-channel **DND** is respected when sending from workflows, campaigns and the inbox: single channels (e-mail, SMS) are
 blocked at send time; "all channels" sets the contact's general *Nicht stören*.

@@ -269,3 +269,56 @@ describe('compose: who may ask and who may confirm', () => {
     expect(log.find((a) => a.action === 'boards.compose')?.summary).toContain('gesprochen');
   });
 });
+
+describe('language and quotes', () => {
+  it('answers in the language of the app, not always in German', async () => {
+    say('I am adding the open quotes.', [op({ type: 'list', config_json: '{"entity":"quotes"}' })]);
+    const r = await t.api.post(`/api/boards/${board.id}/compose`, { prompt: 'Show me the open quotes' }, { 'x-pghl-lang': 'en' });
+    expect(r.status, JSON.stringify(r.data)).toBe(200);
+    expect(calls[0].system).toContain('Antwortsprache: Englisch');
+    expect(calls[0].system).not.toContain('{lang}');
+    expect(calls[0].schema.properties.message.description).not.toContain('(Deutsch)');
+    say('Ich lege die offenen Angebote an.', [op({ type: 'list', config_json: '{"entity":"quotes"}' })]);
+    await t.api.post(`/api/boards/${board.id}/compose`, { prompt: 'Zeig mir die offenen Angebote' }, { 'x-pghl-lang': 'es' });
+    expect(calls[1].system).toContain('Antwortsprache: Spanisch');
+  });
+
+  it('lists quotes: open ones by default, drafts on request, amounts and status', async () => {
+    const pipes = (await t.api.get('/api/pipelines')).data;
+    const p = (pipes.pipelines ?? pipes)[0];
+    const c = (await t.api.post('/api/contacts', { first_name: 'Robin', last_name: 'Sample', email: 'robin@client.example' })).data;
+    const d = (await t.api.post('/api/opportunities', { name: 'Website', pipeline_id: p.id, stage_id: p.stages[0].id, contact_id: c.id, value: 100 })).data;
+    const sent = (await t.api.post('/api/quotes', { deal_id: d.id, title: 'Relaunch', items: [{ name: 'Design', qty: 1, price_cents: 1500000 }] })).data;
+    expect((await t.api.post(`/api/quotes/${sent.id}/send`, { deliver: false })).status).toBe(200);
+    await t.api.post('/api/quotes', { deal_id: d.id, title: 'Wartung', items: [{ name: 'Support', qty: 1, price_cents: 20000 }] });
+    const b = (await t.api.post(`/api/boards/${board.id}/patch`, { ops: [{ op: 'add', type: 'list', config: { entity: 'quotes' } }, { op: 'add', type: 'list', config: { entity: 'quotes', quote_status: 'draft' } }] })).data.board;
+    const ids = b.spec.widgets.filter((w: any) => w.type === 'list').map((w: any) => w.id);
+    const data = (await t.api.get(`/api/boards/${board.id}/data`)).data.data;
+    const open = data[ids[0]].view;
+    expect(open).toMatchObject({ kind: 'list', total: 1, title: 'Angebote', url: '/app/sales/angebote' });
+    expect(open.rows[0]).toMatchObject({ title: expect.stringContaining('Relaunch'), subtitle: expect.stringContaining('Robin Sample'), badge: { text: 'Gesendet', tone: 'blue' } });
+    // the total with tax, in the quote's currency
+    expect(open.rows[0].meta).toMatch(/17[.,]850/);
+    const drafts = data[ids[1]].view;
+    expect(drafts.rows.map((r: any) => r.badge.text)).toEqual(['Noch nicht gesendet']);
+    // in English: the list title, the status and an empty list read English
+    const en = (await t.api.get(`/api/boards/${board.id}/data`, { 'x-pghl-lang': 'en' })).data.data;
+    expect(en[ids[0]].view).toMatchObject({ title: 'Quotes' });
+    expect(en[ids[0]].view.rows[0].badge.text).toBe('Sent');
+    expect(en[ids[1]].view.rows[0].badge.text).toBe('Not sent yet');
+  });
+
+  it('shows deal amounts in the sub-account currency, not always in euros', async () => {
+    t.app.db.run("UPDATE locations SET settings = json_set(COALESCE(settings, '{}'), '$.currency', 'USD') WHERE id = ?", loc);
+    try {
+      const b = (await t.api.post(`/api/boards/${board.id}/patch`, { ops: [{ op: 'add', type: 'list', config: { entity: 'deals', status: 'all' } }] })).data.board;
+      const id = b.spec.widgets.filter((w: any) => w.type === 'list').at(-1).id;
+      const view = (await t.api.get(`/api/boards/${board.id}/data`)).data.data[id].view;
+      expect(view.rows.length).toBeGreaterThan(0);
+      for (const r of view.rows) expect(r.meta).toContain('$');
+      expect(view.rows.some((r: any) => r.meta.includes('€'))).toBe(false);
+    } finally {
+      t.app.db.run("UPDATE locations SET settings = json_remove(settings, '$.currency') WHERE id = ?", loc);
+    }
+  });
+});

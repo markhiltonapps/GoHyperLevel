@@ -12,8 +12,17 @@ import { CHART_PRESETS, KPI_PRESETS, RANGES, presetQuery, type ReportQuery } fro
 import { loadPage } from './wiki-store.js';
 import { WidgetRegistry, type ActionView, type ConfigField, type ListRow, type Tone, type View, type WidgetCtx, type WidgetDef } from './boards-widgets.js';
 import { fmtLocale } from '../i18n/fmt-locale.js';
+import { locationCurrency } from '../core/currency.js';
 
-const euro = (v: number) => new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+/** An amount in the sub-account's currency (USD on English installs unless set otherwise), not always euros. */
+const moneyOf = (w: WidgetCtx, v: number, currency?: string) => {
+  const c = currency || locationCurrency(w.app.db, w.locationId);
+  try {
+    return new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(v || 0);
+  } catch {
+    return new Intl.NumberFormat(fmtLocale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+  }
+};
 const nameOf = (c: any) => [c?.first_name, c?.last_name].filter(Boolean).join(' ') || c?.contact_name || c?.email || c?.contact_email || c?.phone || 'Unbekannt';
 const clip = (s: unknown, n: number) => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -132,8 +141,30 @@ async function dealsList(w: WidgetCtx, c: Record<string, any>): Promise<View> {
   list = [...list].sort(c.sort === 'oldest' ? (a, b) => String(a.updated_at).localeCompare(String(b.updated_at)) : c.sort === 'recent' ? (a, b) => String(b.updated_at).localeCompare(String(a.updated_at)) : (a, b) => Number(b.value) - Number(a.value));
   const tone: Record<string, Tone> = { open: 'blue', won: 'green', lost: 'red', abandoned: 'gray' };
   const label: Record<string, string> = { open: 'Offen', won: 'Gewonnen', lost: 'Verloren', abandoned: 'Aufgegeben' };
-  const rows: ListRow[] = list.slice(0, c.limit).map((d) => ({ id: d.id, title: d.name, subtitle: [nameOf(d), stages.get(`${d.pipeline_id}:${d.stage_id}`)].filter(Boolean).join(' · '), meta: euro(d.value), at: d.updated_at, badge: { text: label[d.status] ?? d.status, tone: tone[d.status] ?? 'gray' }, url: `opportunities?pipeline=${d.pipeline_id}` }));
+  const rows: ListRow[] = list.slice(0, c.limit).map((d) => ({ id: d.id, title: d.name, subtitle: [nameOf(d), stages.get(`${d.pipeline_id}:${d.stage_id}`)].filter(Boolean).join(' · '), meta: moneyOf(w, d.value), at: d.updated_at, badge: { text: label[d.status] ?? d.status, tone: tone[d.status] ?? 'gray' }, url: `opportunities?pipeline=${d.pipeline_id}` }));
   return { kind: 'list', rows, total: list.length, empty: 'Keine Deals mit diesem Filter.', url: '/app/opportunities' };
+}
+
+/** Quotes (Sales → Quotes): open = sent or viewed and still answerable, else one status or all. */
+async function quotesList(w: WidgetCtx, c: Record<string, any>): Promise<View> {
+  const status = String(c.quote_status || 'open');
+  const list: any[] = await w.call('GET', `/api/quotes${qs({ status: ['draft', 'accepted', 'declined'].includes(status) ? status : '', limit: 200 })}`);
+  const rows0 = status === 'open' ? list.filter((q) => (q.status === 'sent' || q.status === 'viewed') && !q.expired) : list;
+  const tone: Record<string, Tone> = { draft: 'gray', sent: 'blue', viewed: 'blue', accepted: 'green', declined: 'red', expired: 'yellow', void: 'gray' };
+  const label: Record<string, string> = { draft: 'Noch nicht gesendet', sent: 'Gesendet', viewed: 'Angesehen', accepted: 'Angenommen', declined: 'Abgelehnt', expired: 'Abgelaufen', void: 'Zurückgezogen' };
+  const rows: ListRow[] = rows0.slice(0, c.limit).map((q) => {
+    const st = q.expired && q.status !== 'accepted' ? 'expired' : String(q.status);
+    return {
+      id: q.id,
+      title: [q.number, q.title || q.deal?.name].filter(Boolean).join(' · '),
+      subtitle: [q.contact?.name, q.deal?.name && q.deal.name !== q.title ? q.deal.name : ''].filter(Boolean).join(' · '),
+      meta: moneyOf(w, Number(q.total_cents || 0) / 100, q.currency),
+      at: q.updated_at,
+      badge: { text: label[st] ?? st, tone: tone[st] ?? 'gray' },
+      url: 'sales/angebote',
+    };
+  });
+  return { kind: 'list', rows, total: rows0.length, empty: status === 'open' ? 'Keine offenen Angebote.' : 'Keine Angebote mit diesem Filter.', url: '/app/sales/angebote' };
 }
 
 async function ticketsList(w: WidgetCtx, c: Record<string, any>): Promise<View> {
@@ -184,6 +215,7 @@ const LIST_ACCESS: Record<string, { path: string; label: string }> = {
   deals: { path: '/api/opportunities', label: 'Opportunities' },
   tasks: { path: '/api/pm/tasks', label: 'Kontakte & Aufgaben' },
   tickets: { path: '/api/tickets', label: 'Service' },
+  quotes: { path: '/api/quotes', label: 'Opportunities' },
 };
 
 // --- pipeline, agenda, inbox --------------------------------------------------------------------------------------------
@@ -202,7 +234,7 @@ async function pipelineView(w: WidgetCtx, c: Record<string, any>): Promise<View>
       title: s.name,
       count: mine.length,
       sum: mine.reduce((n, d) => n + Number(d.value || 0), 0),
-      cards: sorted.slice(0, c.cards).map((d) => ({ id: d.id, title: d.name, subtitle: nameOf(d), meta: euro(d.value), url: `opportunities?pipeline=${pipe.id}` })),
+      cards: sorted.slice(0, c.cards).map((d) => ({ id: d.id, title: d.name, subtitle: nameOf(d), meta: moneyOf(w, d.value), url: `opportunities?pipeline=${pipe.id}` })),
     };
   });
   return { kind: 'kanban', columns, title: pipe.name, url: `/app/opportunities?pipeline=${pipe.id}`, empty: 'Keine Deals in dieser Pipeline.' };
@@ -384,14 +416,14 @@ export const CORE_WIDGETS: WidgetDef[] = [
   {
     type: 'list',
     label: 'Liste',
-    description: 'Kontakte, Deals, Aufgaben oder Tickets als Liste oder Tabelle – mit gespeichertem Filter, z. B. „offene Deals über 5.000 €“.',
+    description: 'Kontakte, Deals, Angebote, Aufgaben oder Tickets als Liste oder Tabelle – mit gespeichertem Filter, z. B. „offene Deals über 5.000 €“ oder „offene Angebote“.',
     icon: 'list',
     category: 'listen',
-    keywords: ['liste', 'tabelle', 'kontakte', 'deals', 'opportunities', 'aufgaben', 'tickets', 'filter', 'offene deals'],
+    keywords: ['liste', 'tabelle', 'kontakte', 'deals', 'opportunities', 'angebote', 'aufgaben', 'tickets', 'filter', 'offene deals', 'offene angebote'],
     // Which area applies depends on the entity; the data function checks the one of the chosen entity.
     size: { w: 6, h: 4, minW: 3, minH: 2 },
     fields: [
-      { key: 'entity', label: 'Was zeigen?', type: 'select', options: opts(['deals', 'Deals'], ['contacts', 'Kontakte'], ['tasks', 'Aufgaben'], ['tickets', 'Tickets']), default: 'deals' },
+      { key: 'entity', label: 'Was zeigen?', type: 'select', options: opts(['deals', 'Deals'], ['quotes', 'Angebote'], ['contacts', 'Kontakte'], ['tasks', 'Aufgaben'], ['tickets', 'Tickets']), default: 'deals' },
       { key: 'limit', label: 'Zeilen', type: 'number', min: 3, max: 30, default: 8, cosmetic: true },
       { key: 'display', label: 'Darstellung', type: 'select', options: opts(['list', 'Liste'], ['table', 'Tabelle']), default: 'list', cosmetic: true },
       { key: 'sort', label: 'Sortierung', type: 'select', options: SORTS, default: '', showIf: { key: 'entity', in: ['deals', 'contacts', 'tickets'] } },
@@ -400,6 +432,7 @@ export const CORE_WIDGETS: WidgetDef[] = [
       { key: 'min_value', label: 'Mindestwert (€)', type: 'number', min: 0, max: 1e9, default: null, showIf: { key: 'entity', in: ['deals'] } },
       { key: 'max_value', label: 'Höchstwert (€)', type: 'number', min: 0, max: 1e9, default: null, showIf: { key: 'entity', in: ['deals'] } },
       { key: 'stale_days', label: 'Seit mindestens … Tagen unberührt', type: 'number', min: 1, max: 365, default: null, showIf: { key: 'entity', in: ['deals'] } },
+      { key: 'quote_status', label: 'Angebotsstatus', type: 'select', options: opts(['open', 'Offen (gesendet, noch nicht beantwortet)'], ['draft', 'Noch nicht gesendet'], ['accepted', 'Angenommen'], ['declined', 'Abgelehnt'], ['all', 'Alle']), default: 'open', showIf: { key: 'entity', in: ['quotes'] } },
       { key: 'tag', label: 'Tag', type: 'text', maxLength: 60, default: '', showIf: { key: 'entity', in: ['contacts'] } },
       { key: 'q', label: 'Suchtext', type: 'text', maxLength: 80, default: '', showIf: { key: 'entity', in: ['contacts'] } },
       { key: 'smart_list_id', label: 'Gespeicherte Liste', type: 'select', optionsFrom: 'smart_lists', local: true, default: '', showIf: { key: 'entity', in: ['contacts'] } },
@@ -417,8 +450,9 @@ export const CORE_WIDGETS: WidgetDef[] = [
       if (c.entity === 'contacts') v = await contactsList(w, c);
       else if (c.entity === 'deals') v = await dealsList(w, c);
       else if (c.entity === 'tickets') v = await ticketsList(w, c);
+      else if (c.entity === 'quotes') v = await quotesList(w, c);
       else v = await tasksList(w, c);
-      return { ...v, title: { contacts: 'Kontakte', deals: 'Deals', tasks: 'Aufgaben', tickets: 'Tickets' }[String(c.entity)] } as View;
+      return { ...v, title: { contacts: 'Kontakte', deals: 'Deals', quotes: 'Angebote', tasks: 'Aufgaben', tickets: 'Tickets' }[String(c.entity)] } as View;
     },
   },
   {

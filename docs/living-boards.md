@@ -40,10 +40,12 @@ What happens:
 
 1. The model gets the board (widgets, settings, layout), the widget catalogue and the ids of the *person's own* pipelines, reports, workflows … – only those they may see – and answers with a **patch** in a fixed schema (strict structured output). Invalid answers get one repair round.
 2. The patch is checked by the same engine as every other change (unknown fields, types, values and widgets are errors; at most 25 steps and 40 widgets).
-3. The person sees a **card**: the message, the list of changes, a before/after thumbnail, a note on the risk and **Übernehmen / Verwerfen**. Nothing is saved before. The proposal belongs to the person who asked and expires after 30 minutes; only that person confirms it – never a key, never somebody else, never a spoken sentence.
+3. The person sees a **card**: the message (in the language of the app – English, Spanish or German, whatever language the board's widgets are named in), the list of changes, a before/after thumbnail, a note on the risk and **Übernehmen / Verwerfen**. Nothing is saved before. The proposal belongs to the person who asked and expires after 30 minutes; only that person confirms it – never a key, never somebody else, never a spoken sentence.
 4. **Auto-apply** (*Board-Einstellungen → Kleine Layout-Änderungen per Wunsch sofort übernehmen*, on by default, per person) lets **low-risk layout changes** (move, resize, rename, color, title) go straight through with an *Rückgängig* button. Anything that changes what is shown – and always anything with an address or buttons – waits for the card.
 5. Whatever is applied is a version (kind *Per Wunsch*, with the wish as text) and is audit-logged.
-6. If no widget can do what was asked, the card says so (*"Dafür gibt es noch kein Widget: …"*) and offers **In der Werkstatt bauen lassen** – a Werkstatt plugin can provide a widget.
+6. If no widget can do what was asked, the card says so in the app's language (*"There is no widget for this yet: …"*) and offers **In der Werkstatt bauen lassen** – a Werkstatt plugin can provide a widget.
+
+**Open quotes on a board.** Type *"Show me the open quotes"* in the bar (or add a widget yourself: **Customise → Add widget → List → What to show? → Quotes**). The list shows each quote's number and title, the contact, the amount in your currency and its status (*Sent*, *Viewed*, *Accepted*, *Declined*, *Expired*, *Not sent yet*). **Quote status** picks which ones: *Open* (sent and not answered yet, the default), *Not sent yet* (drafts), *Accepted*, *Declined* or *All*. Clicking a row opens **Sales → Quotes**. On a phone: bottom bar → More → Boards → open the board.
 
 Limits: 40 wishes per person and hour, 1,000 characters per wish.
 
@@ -55,7 +57,7 @@ Limits: 40 wishes per person and hour, 1,000 characters per wish.
 | --- | --- | --- | --- |
 | `kpi` | Kennzahl | One big number with comparison to the previous period; 22 presets (open pipeline value, forecast, win rate, new contacts, paid revenue, open invoices, MRR, unread conversations, tickets …) or a saved report | Dashboard |
 | `chart` | Diagramm | Line, bar, funnel, donut … over report data; 14 presets (revenue per month, contacts per source, pipeline per stage …) or a saved report | Dashboard |
-| `list` | Liste | Contacts, deals, tasks or tickets as list, with a saved filter (status, pipeline, min/max value, stale days, tag, search, smart list, due, project, mine …) | of the chosen entity |
+| `list` | Liste | Contacts, deals, **quotes**, tasks or tickets as list, with a saved filter (status, pipeline, min/max value, stale days, tag, search, smart list, due, project, mine, quote status …). Amounts are shown in the sub-account's currency (e.g. $ on English accounts) | of the chosen entity (quotes: Opportunities) |
 | `pipeline` | Pipeline | Mini kanban: stages with count, value and the biggest deals | Opportunities |
 | `agenda` | Termine | The next appointments by day (all or one calendar) | Kalender |
 | `inbox` | Posteingang | The newest conversations with preview | Konversationen |

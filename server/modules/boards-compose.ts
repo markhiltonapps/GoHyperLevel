@@ -7,6 +7,8 @@ import { applyPatch, type Op, type PatchResult, type Risk } from '../services/bo
 import { PATCH_SCHEMA, SYSTEM, opsFromAi, parseAnswer, userPrompt, type Context } from '../services/boards-compose.js';
 import { stateOf, type BoardRow } from '../services/boards-store.js';
 import { callRoute } from '../services/route-call.js';
+import { dataLang } from '../i18n/data.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Living Boards, agentic: "Sag einfach, was du sehen willst" (text or push-to-talk). The request becomes a validated
@@ -87,7 +89,9 @@ export const boardsComposeModule: Module = {
       const tz = app.location(ctx.locationId)?.timezone || 'Europe/Berlin';
       const state = stateOf(board);
       const context = await viewerContext(ctx);
-      const system = SYSTEM.replace('{brand}', String(app.services.brandName?.() ?? 'NeatoOS'));
+      // The reply (message, what isn't possible) comes in the language of the web app, else the sub-account's.
+      const lang = dataLang(ctx.req) ?? contentLang(app, ctx.locationId, ctx.req);
+      const system = SYSTEM.replace('{brand}', String(app.services.brandName?.() ?? 'NeatoOS')).replaceAll('{lang}', lang === 'en' ? 'Englisch' : lang === 'es' ? 'Spanisch' : 'Deutsch');
       const today = `${ymdInTz(new Date(), tz)}, ${week(new Date())}`;
       const base = { today, tz, person: ctx.user?.name ?? 'Unbekannt', catalogue: reg.catalogue(), context, state, version: board.head, reg, request };
       let previous: string | undefined;

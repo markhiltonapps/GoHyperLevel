@@ -242,3 +242,13 @@ describe('settings and budget', () => {
     expect(requiredPermission('GET', '/api/ai/status')).toBeUndefined();
   });
 });
+
+describe('reply language', () => {
+  it('English sub-accounts answer in English when the person\'s language is not clear; German stays the default', () => {
+    expect(buildSystem('Wissen')[0].text).toContain('Antworte auf Deutsch.');
+    const en = buildSystem('Wissen', 'en')[0].text;
+    expect(en).toContain('Antworte auf Englisch.');
+    expect(en).not.toContain('Antworte auf Deutsch.');
+    expect(en).toContain('antworte in ihrer Sprache');
+  });
+});
