@@ -96,7 +96,7 @@ Tip: for the strongest separation create one Cognee user per sub-account and ent
 
 ## 3. Connect NeatoOS (agency)
 
-*Agency → [object Object] → Setup → Knowledge memory (Cognee)* (agency admins, signed in – keys cannot change it):
+*Agency → Integrations → Knowledge memory (Cognee)* card (agency admins, signed in – keys cannot change it):
 
 | Field | Meaning |
 | --- | --- |
