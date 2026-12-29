@@ -209,6 +209,7 @@ function FilesTab() {
   const canImport = session.user.role === 'admin' || !session.user.permissions || session.user.permissions.includes('settings');
   const [importing, setImporting] = useState(false);
   const [moving, setMoving] = useState<Row | null>(null);
+  const [merging, setMerging] = useState<Folder | null>(null);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -255,6 +256,12 @@ function FilesTab() {
   const deleteFolder = async (f: Folder) => {
     if (!(await confirmDialog(t('Ordner „{name}“ löschen? Die Dateien darin bleiben erhalten und stehen dann unter „Alle Dateien“.', { name: f.name })))) return;
     if (await act(() => api.del(`/api/library-folders/${f.id}`))) (setFolder(''), folders.reload());
+  };
+  // Two folders with the same kind of files become one: the files move over, the emptied folder goes.
+  const mergeFolder = async (from: Folder, into: Folder) => {
+    setMerging(null);
+    const r = await act(() => api.post<{ moved: number }>(`/api/library-folders/${from.id}/merge`, { into: into.id }));
+    if (r) (toast(t('„{from}“ ist jetzt in „{into}“.', { from: from.name, into: into.name })), setFolder(into.id), folders.reload());
   };
   const pick = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -373,6 +380,20 @@ function FilesTab() {
           </div>
         </Modal>
       )}
+      {merging && (
+        <Modal title={t('Ordner zusammenführen')} onClose={() => setMerging(null)}>
+          <p className="muted" style={{ marginTop: 0 }}>{t('Die Dateien aus „{name}“ kommen in den Ordner, den du wählst. Danach ist „{name}“ weg – Dateien werden nicht gelöscht.', { name: merging.name })}</p>
+          <div className="lib-move-list">
+            {fl.folders
+              .filter((f) => f.id !== merging.id)
+              .map((f) => (
+                <button key={f.id} type="button" className="btn secondary" onClick={() => void mergeFolder(merging, f)}>
+                  <FolderIcon size={15} /> {f.name}
+                </button>
+              ))}
+          </div>
+        </Modal>
+      )}
       <div className="lib-bar">
         <input type="search" className="lib-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Dateien suchen …')} aria-label={t('Dateien suchen …')} />
         <div className="actions">
@@ -421,6 +442,11 @@ function FilesTab() {
             <button type="button" className="btn ghost small" onClick={() => void renameFolder(current)} title={t('Ordner umbenennen')}>
               <Pencil size={13} /> {t('Umbenennen')}
             </button>
+            {fl.folders.length > 1 && (
+              <button type="button" className="btn ghost small" onClick={() => setMerging(current)} title={t('Ordner zusammenführen')}>
+                <FolderInput size={13} /> {t('Zusammenführen mit …')}
+              </button>
+            )}
             <button type="button" className="btn ghost small" onClick={() => void deleteFolder(current)} title={t('Ordner löschen')}>
               <Trash2 size={13} /> {t('Ordner löschen')}
             </button>

@@ -26,8 +26,14 @@ nothing is copied and nothing moves:
 **Create folder**) and makes the folder (one level, names unique per sub-account); the chips above the list switch between
 **All files** and a folder. Drag a file onto a folder chip, or pick one in the row's
 **Move to folder** menu; Word, Excel, PowerPoint and PDF from Office go into folders too. Files uploaded while a folder
-is open land in it. Deleting a folder never deletes its files – they stay under **All files**. The two buttons next to
-*Hochladen* switch between the list and **previews**: pictures and the first frame of videos as tiles, an icon for the rest
+is open land in it. Deleting a folder never deletes its files – they stay under **All files**.
+
+**Merge two folders** (combine, consolidate duplicate folders): open the folder you want to get rid of, click
+**Merge into …** next to *Rename* and *Delete folder*, and pick the folder its files should go to (on a phone: bottom bar →
+More → Library → the folder chip → Merge into …). All its files move over, then the emptied folder is gone; no file is
+deleted.
+
+The two buttons next to *Upload* switch between the list and **previews**: pictures and the first frame of videos as tiles, an icon for the rest
 (remembered in this browser). Each preview tile shows only the picture, the name and one line (type · size · date); its
 actions – open, copy link, download, rename, move to folder, delete – sit behind the **⋯** next to that line.
 
@@ -68,9 +74,10 @@ settings see the button.
    background. Open the window again to see where it is.
 5. When it is done you see how many files were imported, how many were already here and which failed (with the reason).
 
-**Folders:** each file goes into a folder named after its path – the first two levels, e.g. `Social posts / Neddy cutouts`.
-Deeper levels go in front of the file name (`Designs – Final – hero.jpg`), and machine names such as long random ids are
-left out. Files without a path stay under *Alle Dateien*.
+**Folders:** each file goes into a folder named after the first level of its path, e.g. `Social posts`. Deeper levels go
+in front of the file name (`Neddy cutouts – neddy.png`), and machine names such as long random ids are left out. A folder
+that only differs in case, spaces or dashes is reused (`realtor-qr` goes into an existing `Realtor QR`), and a new
+folder from a name like `new-year` reads `New year`. Files without a path stay under *All files*.
 
 **Run it again any time:** files that were imported before are skipped, so importing the same list twice never makes
 copies. If links expired halfway ("Download link expired"), get a fresh list and import it again – only the missing files
@@ -90,6 +97,7 @@ Search words: import files, move library, migrate documents, bring over files, b
 - `GET /api/library-folders` → `{ folders: [{id, name, created_at, count}], placement: {<key>: <folder id>} }`; a file's key is
   `l-<id>` (file store) or `o-<id>` (Office)
 - `POST /api/library-folders` `{name}`, `PATCH /api/library-folders/:id` `{name}`, `DELETE /api/library-folders/:id` (files stay)
+- `POST /api/library-folders/:id/merge` `{into: <folder id>}` → `{moved, into, folders, placement}` – moves every file of the folder into the other one, then removes the emptied folder
 - `PUT /api/library-folders/place` `{keys: [...], folder: <id> | ''}` – into a folder, or `''` out of every folder; keys
   of other sub-accounts or unknown files are skipped
 - `POST /api/library-files/import` `{items: [{path, url, size?}]}` (settings access) → `{job}`; runs in the background, one

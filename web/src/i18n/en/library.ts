@@ -137,4 +137,8 @@ export default {
   "Link kopiert": "Link copied",
   "In Ordner verschieben …": "Move to folder …",
   'Ordner anlegen': 'Create folder',
+  "Ordner zusammenführen": "Merge folders",
+  "Zusammenführen mit …": "Merge into …",
+  "„{from}“ ist jetzt in „{into}“.": "“{from}” is now in “{into}”.",
+  "Die Dateien aus „{name}“ kommen in den Ordner, den du wählst. Danach ist „{name}“ weg – Dateien werden nicht gelöscht.": "The files from “{name}” go into the folder you choose. Then “{name}” is gone – no files are deleted.",
 } satisfies Catalog;

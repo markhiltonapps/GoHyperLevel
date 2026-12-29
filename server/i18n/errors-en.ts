@@ -8,6 +8,7 @@ import { makeTranslator } from './translate.js';
  * the server's bad(), notFound(), HttpError and field-name calls; a message without an entry stays German.
  */
 export const ERRORS_EN: Record<string, string> = {
+  "Einen Ordner kann man nicht mit sich selbst zusammenführen.": "A folder can't be merged with itself.",
   // Funnel builder (modules/funnel-flows.ts)
   "Kopierte Websites haben keine Funnel-Schritte": "Copied websites have no funnel steps",
   "Bitte mindestens einen Schritt angeben": "Please give at least one step",

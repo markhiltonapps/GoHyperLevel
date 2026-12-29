@@ -106,6 +106,22 @@ describe('library folders', () => {
     // a folder of another id is not found
     expect((await t.api.put('/api/library-folders/place', { keys: [`l-${f.id}`], folder: 'nope' })).status).toBe(404);
   });
+
+  it('merges one folder into another without losing a file', async () => {
+    const a = await (await upload('post-a.png', Buffer.alloc(40, 2))).json();
+    const b = await (await upload('post-b.png', Buffer.alloc(40, 3))).json();
+    const posts = (await t.api.post('/api/library-folders', { name: 'Social posts' })).data;
+    const images = (await t.api.post('/api/library-folders', { name: 'Social Post Images' })).data;
+    await t.api.put('/api/library-folders/place', { keys: [`l-${a.id}`], folder: posts.id });
+    await t.api.put('/api/library-folders/place', { keys: [`l-${b.id}`], folder: images.id });
+    expect((await t.api.post(`/api/library-folders/${images.id}/merge`, { into: images.id })).status).toBe(400);
+    expect((await t.api.post(`/api/library-folders/${images.id}/merge`, { into: 'nope' })).status).toBe(404);
+    const r = (await t.api.post(`/api/library-folders/${images.id}/merge`, { into: posts.id })).data;
+    expect(r.moved).toBe(1);
+    expect(r.folders.map((x: any) => [x.name, x.count])).toEqual([['Social posts', 2]]);
+    expect(r.placement).toEqual({ [`l-${a.id}`]: posts.id, [`l-${b.id}`]: posts.id });
+    await t.api.del(`/api/library-folders/${posts.id}`);
+  });
 });
 
 describe('library import from a file list', () => {
@@ -144,8 +160,10 @@ describe('library import from a file list', () => {
     expect(folderOfName('logo.png')).toBe('Brand');
     expect(folderOfName('Intro.mp4')).toBe('Videos');
     expect(folderOfName('notes.md')).toBe('Assistant');
-    expect(folderOfName('report.md')).toBe('Assistant / Task Outputs');
-    expect(folderOfName('Designs – Final – hero.jpg')).toBe('Projects / Acme');
+    // one folder level only: deeper levels go before the name instead of making near-identical folders
+    expect(folderOfName('Task Outputs – report.md')).toBe('Assistant');
+    expect(folderOfName('Acme – Designs – Final – hero.jpg')).toBe('Projects');
+    expect(fl.folders.map((f: any) => f.name).sort()).toEqual(['Assistant', 'Brand', 'Projects', 'Videos']);
     const logo = files.find((x: any) => x.name === 'logo.png');
     expect(logo.mime).toBe('image/png');
     expect(await (await fetch(t.base + pathOf(logo.url))).text()).toBe('bytes of https://files.example.com/a?sig=1');
@@ -163,5 +181,22 @@ describe('library import from a file list', () => {
     expect((await t.api.post('/api/library-files/import', { items: items.slice(0, 1) })).status).toBe(403);
     t.api.clearCookie();
     await t.api.post('/api/auth/login', { email: 'chef@example.com', password: 'geheim123' });
+  });
+
+  it('reuses a folder that only differs in case or dashes, and makes slugs readable', async () => {
+    const items = [
+      { path: 'videos/clip.mp4', url: 'https://files.example.com/v?sig=1', size: 30 },
+      { path: 'new-year/ad.mp4', url: 'https://files.example.com/n?sig=1', size: 30 },
+      { path: 'Social posts/Neddy cutouts/neddy.png', url: 'https://files.example.com/s?sig=1', size: 30 },
+    ];
+    await t.api.post('/api/library-files/import', { items });
+    await t.app.services.libraryImportDone;
+    const files = (await t.api.get('/api/library-files')).data.files;
+    const fl = (await t.api.get('/api/library-folders')).data;
+    const folderOfName = (name: string) => fl.folders.find((f: any) => f.id === fl.placement[`l-${files.find((x: any) => x.name === name)?.id}`])?.name;
+    expect(folderOfName('clip.mp4')).toBe('Videos');
+    expect(folderOfName('ad.mp4')).toBe('New year');
+    expect(folderOfName('Neddy cutouts – neddy.png')).toBe('Social posts');
+    expect(fl.folders.filter((f: any) => /videos/i.test(f.name))).toHaveLength(1);
   });
 });

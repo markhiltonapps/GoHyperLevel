@@ -246,6 +246,19 @@ export const libraryFilesModule: Module = {
       return { ok: true };
     });
 
+    /** Merge a folder into another: its files move over, then the emptied folder goes. Files are never deleted. */
+    router.post('/api/library-folders/:id/merge', 'location', (ctx) => {
+      const from = folderOf(ctx, ctx.params.id);
+      const into = folderOf(ctx, ctx.body?.into);
+      if (from.id === into.id) throw bad('Einen Ordner kann man nicht mit sich selbst zusammenführen.');
+      let moved = 0;
+      db.tx(() => {
+        moved = db.run('UPDATE library_placement SET folder_id = ? WHERE folder_id = ? AND location_id = ?', into.id, from.id, ctx.locationId).changes;
+        db.run('DELETE FROM library_folders WHERE id = ?', from.id);
+      });
+      return { moved, into: into.id, ...listFolders(ctx.locationId) };
+    });
+
     /** Move files into a folder (`folder` = '' takes them out of every folder). */
     router.put('/api/library-folders/place', 'location', (ctx) => {
       const folder = String(ctx.body?.folder ?? '');
@@ -271,26 +284,32 @@ export const libraryFilesModule: Module = {
     const IMPORT_MAX = 5000;
     const UUIDISH = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{16,}|.*--[0-9a-f]{6,}|\d{4}-\d{2}-\d{2}[_T].*)$/i;
     const segClean = (seg: string) => seg.replace(/[\u0000-\u001f\u007f"]/g, '').trim();
-    /** Path → folder (first two meaningful levels, joined with " / ") and display name (deeper levels go before the name). */
+    /**
+     * Path → folder (the first level only, so "Social posts/Neddy cutouts" doesn't become a second, near-identical folder)
+     * and display name (the deeper meaningful levels go before the name). A slug like "new-year" reads "New year".
+     */
     const placeOf = (path: string) => {
       const parts = path.split('/').map(segClean).filter(Boolean);
       const name = parts.pop() ?? '';
       const keep = parts.filter((p, i) => i === 0 || !UUIDISH.test(p));
-      const folder = keep.slice(0, 2).join(' / ').slice(0, 80);
-      const deeper = keep.slice(2);
+      const top = keep[0] ?? '';
+      const folder = (/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(top) ? (top.charAt(0).toUpperCase() + top.slice(1)).replace(/[-_]/g, ' ') : top).slice(0, 80);
+      const deeper = keep.slice(1);
       return { folder, name: cleanName(deeper.length ? `${deeper.join(' – ')} – ${name}` : name) };
     };
     const mayImport = (ctx: Ctx) => !!ctx.user && (ctx.user.role === 'admin' || ctx.user.permissions === null || grants(ctx.user.permissions, 'settings'));
+    /** Folders compare without case, spaces, dashes and underscores: "realtor-qr" goes into an existing "Realtor QR". */
+    const folderKey = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, '');
     const folderFor = (locId: string, name: string, cache: Map<string, string>) => {
       if (!name) return '';
-      const hit = cache.get(name.toLowerCase());
+      const hit = cache.get(folderKey(name));
       if (hit !== undefined) return hit;
-      let f = db.get<{ id: string }>('SELECT id FROM library_folders WHERE location_id = ? AND name = ? COLLATE NOCASE', locId, name)?.id ?? '';
+      let f = db.all<{ id: string; name: string }>('SELECT id, name FROM library_folders WHERE location_id = ?', locId).find((x) => folderKey(x.name) === folderKey(name))?.id ?? '';
       if (!f && (db.get<{ n: number }>('SELECT COUNT(*) AS n FROM library_folders WHERE location_id = ?', locId)?.n ?? 0) < FOLDER_MAX) {
         f = newId();
         db.insert('library_folders', { id: f, location_id: locId, name, created_at: now() });
       }
-      cache.set(name.toLowerCase(), f);
+      cache.set(folderKey(name), f);
       return f;
     };
     const fetchFile = (url: string): Promise<{ status: number; bytes?(): Promise<Buffer> }> =>

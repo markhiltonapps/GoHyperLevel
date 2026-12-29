@@ -8,6 +8,7 @@ import { makeTranslator } from './translate.js';
  * without an entry stays German.
  */
 export const ERRORS_ES: Record<string, string> = {
+  "Einen Ordner kann man nicht mit sich selbst zusammenführen.": "Una carpeta no se puede combinar consigo misma.",
   // Funnel builder (modules/funnel-flows.ts)
   "Kopierte Websites haben keine Funnel-Schritte": "Los sitios web copiados no tienen pasos de embudo",
   "Bitte mindestens einen Schritt angeben": "Indica al menos un paso",

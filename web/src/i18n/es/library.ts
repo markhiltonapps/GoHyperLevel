@@ -137,4 +137,8 @@ export default {
   "Link kopiert": "Enlace copiado",
   "In Ordner verschieben …": "Mover a carpeta…",
   'Ordner anlegen': 'Crear carpeta',
+  "Ordner zusammenführen": "Combinar carpetas",
+  "Zusammenführen mit …": "Combinar con …",
+  "„{from}“ ist jetzt in „{into}“.": "«{from}» ahora está en «{into}».",
+  "Die Dateien aus „{name}“ kommen in den Ordner, den du wählst. Danach ist „{name}“ weg – Dateien werden nicht gelöscht.": "Los archivos de «{name}» pasan a la carpeta que elijas. Después «{name}» desaparece; no se elimina ningún archivo.",
 } satisfies Catalog;
