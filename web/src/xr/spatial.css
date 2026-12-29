@@ -137,8 +137,37 @@ html[data-spatial='1'] .kcard { padding: 16px 18px; }
 html[data-spatial='1'] .kcol { flex-basis: 320px; }
 html[data-spatial='1'] .kcol-head { padding: 16px 18px; }
 html[data-spatial='1'] .kcol-body { gap: 12px; padding: 12px; }
-html[data-spatial='1'] .inbox { grid-template-columns: 380px 1fr; }
+/* The inbox keeps its panes side by side in Raum-Modus (Spatial mode): views, list, conversation (and the AI panel). A plain
+   two-column rule here once pushed the conversation under the views rail (teamtools.css has the normal layout);
+   narrower windows keep the rules of styles.css, teamtools.css and ios.css. */
+@media (min-width: 1201px) {
+  html[data-spatial='1'] .inbox:not(.tx) { grid-template-columns: 380px minmax(0, 1fr); }
+  html[data-spatial='1'] .inbox:not(.tx):has(> .ai-panel) { grid-template-columns: 340px minmax(0, 1fr) 300px; }
+  html[data-spatial='1'] .inbox:not(.tx):has(> .ai-panel.collapsed) { grid-template-columns: 380px minmax(0, 1fr) 64px; }
+  html[data-spatial='1'] .inbox.tx { grid-template-columns: 260px 380px minmax(0, 1fr); }
+  html[data-spatial='1'] .inbox.tx:has(> .ai-panel) { grid-template-columns: 260px 340px minmax(0, 1fr) 300px; }
+  html[data-spatial='1'] .inbox.tx:has(> .ai-panel.collapsed) { grid-template-columns: 260px 380px minmax(0, 1fr) 64px; }
+  /* less room: the views rail shows its icons (teamtools.css hides the labels at the same width; each has a tooltip) */
+  @container inboxpage (max-width: 1500px) {
+    html[data-spatial='1'] .inbox.tx { grid-template-columns: 84px 340px minmax(0, 1fr); }
+    html[data-spatial='1'] .inbox.tx:has(> .ai-panel) { grid-template-columns: 84px 320px minmax(0, 1fr) 280px; }
+    html[data-spatial='1'] .inbox.tx:has(> .ai-panel.collapsed) { grid-template-columns: 84px 340px minmax(0, 1fr) 64px; }
+  }
+  @container inboxpage (max-width: 1250px) {
+    html[data-spatial='1'] .inbox.tx { grid-template-columns: 84px 300px minmax(0, 1fr); }
+    html[data-spatial='1'] .inbox.tx:has(> .ai-panel) { grid-template-columns: 84px 280px minmax(0, 1fr) 250px; }
+    html[data-spatial='1'] .inbox.tx:has(> .ai-panel.collapsed) { grid-template-columns: 84px 300px minmax(0, 1fr) 64px; }
+  }
+}
 html[data-spatial='1'] .inbox .item { padding: 16px 18px; }
+/* team inbox rows: a checkbox column wide enough for the larger Raum-Modus checkbox (it covered the channel icon) */
+html[data-spatial='1'] .inbox .item.tx-item { padding: 8px 16px 8px 0; grid-template-columns: 64px minmax(0, 1fr); }
+html[data-spatial='1'] .inbox .tx-check { width: 64px; height: 64px; }
+html[data-spatial='1'] .inbox .tx-check input { margin: 0; }
+/* the list's tabs stay on one row (less padding, still 60 px targets; the row scrolls sideways when it is too narrow) */
+html[data-spatial='1'] .inbox .list .tabs { gap: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html[data-spatial='1'] .inbox .list .tabs button { padding: 10px 12px; flex: none; }
+html[data-spatial='1'] .inbox .chan-filter { gap: 6px; }
 html[data-spatial='1'] .bubble { padding: 14px 16px; max-width: 78%; }
 html[data-spatial='1'] .stats { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 html[data-spatial='1'] .stat .stat-value { font-size: 32px; }

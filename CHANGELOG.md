@@ -95,6 +95,7 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
   [docs/reputation.md](docs/reputation.md#step-by-step-set-up-google-review-replies-and-take-on-your-first-customer).
 
 ### Fixed
+- **Conversations in Spatial mode.** With the large-type Spatial mode on, the conversation dropped below a wide strip of folder icons and the list showed only one or two conversations. Views, list and conversation now sit side by side again (with the AI assistant panel on the right), the views show their names on wide screens, the list's tabs fit on one row, and the row checkbox no longer covers the channel icon. Help: [team-inbox](docs/team-inbox.md)
 - **Boards in English.** The board's prompt bar answered in German on English accounts (*"Ein Widget für Angebote gibt es leider nicht …"*); it now answers in the app's language, also in the *"no widget for this yet"* box. Deal amounts on boards (pipeline cards, deal lists) showed € on dollar accounts; they now use the sub-account's currency. Help: [living-boards](docs/living-boards.md)
 - **More AI answers in English on English accounts.** These answered in German no matter the account: the AI social post of a workflow, the Canvas drawing helper, agents running on your own computer (agent bridge), plugin AI calls and memory answers. The reply assistant (e-mail, SMS, chat) also writes English on English accounts when the customer's language isn't clear. Help: [workflow-actions](docs/workflow-actions.md)
 

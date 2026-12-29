@@ -69,6 +69,10 @@ messages always keep a usable height: if the window is short, the conversation s
 panel on the right can be folded into a slim strip with its **×** and opened again with **AI assistant** on that strip; it
 starts folded on smaller screens and remembers your choice. In the conversation header, **★** stars the conversation and
 **⋯** holds **Mark as unread** and **Spam** (block the sender).
+The three panes – views, list and conversation – always sit side by side on a computer, also in **Spatial mode** (the
+large-type look in Settings → Appearance → *Spatial mode*): there the views show their names on wide screens and icons on smaller ones,
+and the list's tabs stay on one row. On a phone or a narrow window you see
+the list or the conversation, one at a time (bottom bar → Conversations).
 
 Each row shows the owner, priority (high and urgent), status, snooze time and, when a deadline is close or missed, a colored chip. The checkbox on the left selects rows for **bulk actions** (assign, close, snooze). The view is remembered per browser.
 
