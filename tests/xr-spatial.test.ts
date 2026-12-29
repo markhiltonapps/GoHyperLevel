@@ -317,6 +317,12 @@ describe('the Raum-Modus stylesheets', () => {
     }
   });
 
+  it('recolours field borders but never adds one: a field without a frame inside a framed box stays one box', () => {
+    // A full "border" on every input drew a second outline inside the phone number box, search bars, tag box and prompt bars.
+    const fieldRules = [...css.matchAll(/([^{}]*(?<![-.\w])(?:input|textarea|select)\b[^{}]*)\{([^}]*)\}/g)].filter(([, , body]) => /(^|;)\s*border\s*:(?!\s*(?:0|none)\b)/.test(body));
+    expect(fieldRules.map(([, sel]) => sel.trim())).toEqual([]);
+  });
+
   it('promise what the mode promises: 60 px targets, gaze glow, focus ring, reduced motion, more contrast, opaque fallback', () => {
     expect(css).toContain('--sp-hit: 60px');
     expect(css).toMatch(/min-height: var\(--sp-hit\)/);

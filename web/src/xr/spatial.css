@@ -131,7 +131,9 @@ html[data-spatial='1'] .modal-body { padding: 24px; }
 html[data-spatial='1'] .modal-foot { padding: 16px 24px; gap: 12px; }
 html[data-spatial='1'] :is(.menu-pop, .switcher-pop, .palette, .search .results, .rail-flyout) { background: var(--sp-glass-strong); border: 1px solid var(--sp-edge); border-radius: 18px; -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25); box-shadow: 0 24px 70px -18px var(--sp-shadow); }
 html[data-spatial='1'] .toast { font-size: var(--fs); padding: 16px 20px; border-radius: 16px; max-width: 460px; }
-html[data-spatial='1'] :is(input, select, textarea) { border: 1px solid var(--sp-edge); }
+/* only the colour: a field drawn without a frame inside a framed box (phone number, search bars, tag box, prompt bars)
+   keeps it that way – a full "border" here drew a second outline inside the box */
+html[data-spatial='1'] :is(input, select, textarea) { border-color: var(--sp-edge); }
 html[data-spatial='1'] :is(.kcard, .bubble) { border-radius: 16px; }
 html[data-spatial='1'] .kcard { padding: 16px 18px; }
 html[data-spatial='1'] .kcol { flex-basis: 320px; }

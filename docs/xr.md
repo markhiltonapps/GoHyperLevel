@@ -5,7 +5,7 @@ three things that work together and one that makes them installable:
 
 | Part | What it is | Where |
 | --- | --- | --- |
-| **Raum-Modus** | A spatial UI mode: 60 px targets, roomy spacing, a larger type scale, a soft glow on gaze and focus, no hover-only actions, translucent glass that stays readable | Einstellungen → Darstellung → *Raum-Modus*; `<html data-spatial="1">` |
+| **Raum-Modus** | A spatial UI mode: 60 px targets, roomy spacing, a larger type scale, a soft glow on gaze and focus, no hover-only actions, translucent glass that stays readable; fields keep their normal frame (one box, also inside search and prompt bars) | Einstellungen → Darstellung → *Raum-Modus*; `<html data-spatial="1">` |
 | **Workspace** | 2–4 pages side by side (Inbox \| Kontakt \| Board \| Agent) for 21:9 and 32:9 screens, resizable with keyboard splitters, saved per person | Menu → *Arbeitsfläche* (`/app/workspace`) |
 | **Open in XR** | A Living Board as floating panels on a curved wall, a Canvas as a large plane, in a WebXR session or – without WebXR – as a 3D preview in the browser; grab and move, push-to-talk to the board | the button on a board and on a canvas |
 | **Installable** | The web app manifest asks for its own window and large launcher icons | `/manifest.webmanifest`, `icon-1024.png` |
