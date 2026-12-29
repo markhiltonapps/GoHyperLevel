@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
@@ -73,5 +73,19 @@ describe('compact display on computers', () => {
     expect(cfg).toContain("calc($1$2 / var(--uiz, 1))");
     const css = readFileSync('web/src/styles.css', 'utf8');
     expect(css).toMatch(/\d+d?vh/); // the source keeps plain units; the transform happens in the build
+  });
+
+  it('inline styles in the app code divide viewport lengths by the zoom themselves (the build fix covers CSS files only)', () => {
+    // The phone panel once used calc(100dvh - …) inline and stopped at 80 % of the window height, cutting off its Call button.
+    const files = (function walk(dir: string): string[] {
+      return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+    })('web/src');
+    const bad: string[] = [];
+    for (const f of files)
+      readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+        if (/calc\([^)`'"]*\d+(d|s|l)?v(h|w)\b(?![^)]*--uiz)/.test(line)) bad.push(`${f}:${i + 1}`);
+      });
+    expect(bad).toEqual([]);
   });
 });

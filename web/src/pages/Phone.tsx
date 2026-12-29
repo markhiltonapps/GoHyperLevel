@@ -618,16 +618,18 @@ function useDragPos(key: string, keepH?: number) {
 
 /** Where the panel opens when it was never dragged: next to the (maybe dragged) round phone button. */
 const fabPos = () => savedPos('fab');
+/* Inline styles miss the build's viewport-unit fix for the 80 % compact display (vite.config.ts divides vh/vw by --uiz in
+   CSS files only): without "/ var(--uiz, 1)" the panel ended at 80 % of the window height and cut off the Call button. */
 function panelStyle(pos: DragPos): React.CSSProperties | undefined {
-  if (pos) return { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(pos.y) + 12}px)` };
+  if (pos) return { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw / var(--uiz, 1) - 24px))', maxHeight: `calc(100dvh / var(--uiz, 1) - ${Math.round(pos.y) + 12}px)` };
   const f = fabPos();
   if (!f) return undefined;
   const W = window.innerWidth, H = window.innerHeight;
   const right = Math.max(12, Math.min(W - f.x - 54, W - 312));
   // button in the lower half: the panel opens above it, otherwise below
   return f.y > H / 2
-    ? { right, bottom: H - f.y + 12, left: 'auto', top: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(H - f.y + 24)}px)` }
-    : { right, top: f.y + 66, left: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw - 24px))', maxHeight: `calc(100dvh - ${Math.round(f.y + 78)}px)` };
+    ? { right, bottom: H - f.y + 12, left: 'auto', top: 'auto', width: 'min(300px, calc(100vw / var(--uiz, 1) - 24px))', maxHeight: `calc(100dvh / var(--uiz, 1) - ${Math.round(H - f.y + 24)}px)` }
+    : { right, top: f.y + 66, left: 'auto', bottom: 'auto', width: 'min(300px, calc(100vw / var(--uiz, 1) - 24px))', maxHeight: `calc(100dvh / var(--uiz, 1) - ${Math.round(f.y + 78)}px)` };
 }
 
 function PhonePanel() {
