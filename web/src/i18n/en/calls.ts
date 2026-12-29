@@ -1049,6 +1049,8 @@ export default {
   'Anrufe vom Computer einrichten': 'Set up calling from this computer',
   'Von Hand einrichten (nur für Fachleute)': 'Set up by hand (advanced)',
   'Der Anruf wurde sofort beendet. Prüfe die Nummer – am sichersten mit Ländervorwahl, z. B. +1 832 555 0123.': 'The call ended right away. Check the number – safest with the country code, e.g. +1 832 555 0123.',
+  'Besetzt – die Leitung ist belegt oder der Anruf wurde abgelehnt. Versuche es später noch einmal.': 'Busy – the line is in use or the call was declined. Try again later.',
+  'Niemand ist rangegangen.': 'No one answered.',
   'Anruf: {error}': 'Call: {error}',
   'Fehler': 'Error',
   'Anrufe transkribieren und zusammenfassen': 'Transcribe and summarize my calls',

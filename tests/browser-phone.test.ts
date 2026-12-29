@@ -196,6 +196,15 @@ describe('Browser-Telefon', () => {
     expect(t.app.db.get('SELECT * FROM calls WHERE id = ?', call.id)).toMatchObject({ status: 'no-answer', answered: 0 });
   });
 
+  it('tells the browser why an outgoing call did not connect (busy, not a bad number)', async () => {
+    const from = `client:${identityFor(userId, loc)}`;
+    await hook('phone-out', { CallSid: callSid(9), From: from, To: '0170 7654321', AccountSid: SID, ApplicationSid: APP_SID });
+    const call = t.app.db.get('SELECT * FROM calls WHERE sid = ?', callSid(9))!;
+    await hook('phone-dial', { CallSid: callSid(9), DialCallStatus: 'busy' }, { query: `?call=${call.id}` });
+    // The browser only knows its own leg's CallSid (web/src/pages/Phone.tsx outcomeOf): the status is readable by it.
+    expect((await t.api.get(`/api/phone/calls/${callSid(9)}`)).data).toMatchObject({ call_id: call.id, status: 'busy', ended: true });
+  });
+
   it('holds and resumes an outgoing call through a conference room', async () => {
     const from = `client:${identityFor(userId, loc)}`;
     await hook('phone-out', { CallSid: callSid(3), From: from, To: '+491709999999', AccountSid: SID });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Call, Device } from '@twilio/voice-sdk';
 import { Icon } from '../icons';
 import { api } from '../api';
@@ -197,6 +197,30 @@ export async function restartPhone() {
   await startPhone();
 }
 
+/** Calls this browser ended itself (hang-up button, hold): no "busy" or "no answer" notice afterwards. */
+const endedHere = new WeakSet<Call>();
+
+/** Why an outgoing call ended before anyone talked, as the server recorded it from Twilio: busy, no-answer or failed ('' when unknown). */
+async function outcomeOf(call: Call): Promise<string> {
+  const sid = call.parameters?.CallSid;
+  if (!sid) return '';
+  for (let i = 0; i < 4; i++) {
+    const r = await api.get(`/api/phone/calls/${encodeURIComponent(sid)}`).catch(() => null);
+    const st = String(r?.status ?? '');
+    if (['busy', 'no-answer', 'failed', 'canceled', 'completed'].includes(st)) return st;
+    await new Promise((res) => setTimeout(res, 1000));
+  }
+  return '';
+}
+
+/** The notice for an outgoing call that did not connect; '' for outcomes that need none. */
+function outcomeText(st: string): string {
+  const tx = tr('calls');
+  if (st === 'busy') return tx('Besetzt – die Leitung ist belegt oder der Anruf wurde abgelehnt. Versuche es später noch einmal.');
+  if (st === 'no-answer') return tx('Niemand ist rangegangen.');
+  return '';
+}
+
 function track(call: Call, info: Omit<ActiveCall, 'muted'>) {
   current = call;
   setState({ call: { ...info, muted: false }, open: true });
@@ -231,19 +255,29 @@ function track(call: Call, info: Omit<ActiveCall, 'muted'>) {
     current = null;
     setState({ call: null });
   };
+  let failed = false;
   call.on('disconnect', () => {
     const talked = current === call && state.call?.state === 'open' && (state.call.startedAt ?? Date.now()) < Date.now() - 3000;
+    const unanswered = current === call && info.direction === 'out' && state.call?.state !== 'open';
     const who = state.call?.name || state.call?.number || '';
     end();
     if (talked && recording) toast(tr('calls')('Anruf mit {name} gespeichert – Mitschrift und Zusammenfassung stehen in etwa einer Minute beim Kontakt unter Aktivität.', { name: who }));
+    // The other side ended it before answering: say why (busy, no answer) – not after our own hang-up or an error notice.
+    if (unanswered && !failed && !endedHere.has(call)) void outcomeOf(call).then((st) => outcomeText(st) && toastError(outcomeText(st)));
   });
   call.on('cancel', end);
   call.on('reject', end);
   call.on('error', (e: any) => {
     const tx = tr('calls');
-    // 31005 = the call was ended on Twilio's side right away – nearly always a number it cannot dial.
-    toastError(e?.code === 31005 ? tx('Der Anruf wurde sofort beendet. Prüfe die Nummer – am sichersten mit Ländervorwahl, z. B. +1 832 555 0123.') : tx('Anruf: {error}', { error: e?.message ?? tx('Fehler') }));
+    const out = current === call && info.direction === 'out' && state.call?.state !== 'open';
+    failed = true;
     end();
+    if (e?.code !== 31005) return void toastError(tx('Anruf: {error}', { error: e?.message ?? tx('Fehler') }));
+    // 31005 = Twilio ended the call on its side. The server knows why: the line was busy or declined, nobody answered,
+    // or the number could not be dialled – only the last one is about the number.
+    const numberHint = tx('Der Anruf wurde sofort beendet. Prüfe die Nummer – am sichersten mit Ländervorwahl, z. B. +1 832 555 0123.');
+    if (!out) return void toastError(numberHint);
+    void outcomeOf(call).then((st) => toastError(outcomeText(st) || numberHint));
   });
 }
 
@@ -304,7 +338,10 @@ export async function phoneDial(number: string, opts: { contactId?: string; name
   return true;
 }
 
-export const hangUp = () => current?.disconnect();
+export const hangUp = () => {
+  if (current) endedHere.add(current);
+  current?.disconnect();
+};
 export const toggleMute = () => current && current.mute(!current.isMuted());
 export const sendDigit = (d: string) => current?.sendDigits(d);
 
@@ -572,7 +609,11 @@ function useDragPos(key: string, keepH?: number) {
     wasDrag.current = false;
     return w;
   };
-  return { ref, pos, dragged, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick: reset } };
+  /** Moves a dragged element up just enough that `h` px of it fit on screen (not saved: the dragged place stays the user's choice). */
+  const fit = (h: number) =>
+    !drag.current &&
+    setPos((p) => (p && p.y > 12 && p.y + h > window.innerHeight - 12 ? { ...p, y: Math.max(12, Math.min(p.y, window.innerHeight - 12 - h)) } : p));
+  return { ref, pos, dragged, fit, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick: reset } };
 }
 
 /** Where the panel opens when it was never dragged: next to the (maybe dragged) round phone button. */
@@ -604,6 +645,12 @@ function PhonePanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, [devices, transfer]);
   const dragger = useDragPos('pos', 48);
+  // Dragged low on the screen, the panel would only get the room below its top and the Call button would scroll out of
+  // sight: it moves up until all of it fits (keypad, Call, caller ID).
+  useLayoutEffect(() => {
+    const el = dragger.ref.current;
+    if (el && dragger.pos) dragger.fit(el.scrollHeight);
+  });
   const status = p.status === 'error' ? p.error : !p.incomingAllowed ? tx('Nur ausgehend') : p.registered ? tx('Erreichbar') : p.available ? tx('Verbindet…') : tx('Nicht erreichbar');
   return (
     <div ref={dragger.ref as React.RefObject<HTMLDivElement>} className="phone-panel" style={panelStyle(dragger.pos)} role="dialog" aria-label={tx('Telefon')}>
