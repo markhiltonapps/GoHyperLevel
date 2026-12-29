@@ -18,6 +18,9 @@ describe('app help ranking', () => {
   });
   it.each([
     ['meeting rooms', 'team-chat', 'Meetings: video calls and meeting rooms'],
+    ['how do I build a sales funnel with an upsell', 'sites', 'Funnel builder'],
+    ['publish my funnel', 'sites', 'Funnel builder'],
+    ['funnel test link', 'sites', 'Funnel builder'],
     ['how do I start a video meeting on my phone', 'team-chat', 'Meetings: video calls and meeting rooms'],
     ['video call', 'team-chat', 'Meetings: video calls and meeting rooms'],
     ['how do I change my profile picture', 'profile', 'Change your profile picture (avatar, photo) or your display name'],

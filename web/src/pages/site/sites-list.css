@@ -47,3 +47,48 @@
 .sl-cards.rows .sl-body { flex: 1; min-width: 0; flex-direction: row; align-items: center; flex-wrap: wrap; }
 .sl-cards.rows .sl-title { flex: 1 1 220px; }
 .sl-cards.rows .sl-card-new { min-height: 52px; flex-direction: row; }
+
+/* Create a funnel (site/SiteCreate.tsx CreateFunnelModal) */
+.ff-types { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.ff-types .sl-choice { padding: 14px; gap: 6px; }
+.ff-types .sl-choice.on { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent); }
+.ff-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 14px; }
+.ff-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-text); font-weight: 600; font-size: 0.92em; }
+.ff-arrow { margin: 0 6px 0 0; color: var(--muted); }
+.ff-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, #f59e0b 12%, transparent); margin: 6px 0 0; }
+.ff-note svg { flex: none; margin-top: 2px; }
+
+/* Funnel steps tab (site/Flow.tsx) */
+.ff-tab { display: grid; gap: 16px; justify-items: start; }
+.ff-tab > .card, .ff-tab > p { width: 100%; max-width: 980px; }
+.ff-card { display: grid; gap: 14px; }
+.ff-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ff-title { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.ff-title h3 { margin: 0; }
+.ff-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ff-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ff-checks li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; }
+.ff-checks li.error { background: color-mix(in srgb, #dc2626 9%, transparent); }
+.ff-checks li.error svg { color: #dc2626; }
+.ff-checks li.warning { background: color-mix(in srgb, #f59e0b 12%, transparent); }
+.ff-checks li.warning svg { color: #b45309; }
+.ff-checks li span { flex: 1; }
+.ff-checks .link { background: none; border: 0; color: var(--brand-text); font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+.ff-ready { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 10px; border-radius: 8px; background: color-mix(in srgb, #16a34a 10%, transparent); }
+.ff-ready svg { color: #16a34a; }
+.ff-steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: ff; }
+.ff-step { position: relative; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.ff-step:first-child { border-top: 0; }
+.ff-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-text); font-weight: 700; }
+.ff-step-main { display: grid; gap: 8px; min-width: 0; }
+.ff-step-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ff-type { font-size: 0.85em; padding: 2px 8px; border-radius: 999px; background: var(--panel-2, rgb(0 0 0 / 0.05)); color: var(--muted); }
+.ff-step-fields { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
+.ff-step-fields label { display: grid; gap: 3px; min-width: 200px; flex: 0 1 240px; }
+.ff-step-fields label > span { font-size: 0.85em; color: var(--muted); font-weight: 600; }
+.ff-step-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+@media (max-width: 760px) {
+  .ff-step { grid-template-columns: 30px 1fr; }
+  .ff-step-actions { grid-column: 2; justify-content: flex-start; }
+  .ff-step-fields label { flex: 1 1 100%; min-width: 0; }
+}

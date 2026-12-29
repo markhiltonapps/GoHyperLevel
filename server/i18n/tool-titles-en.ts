@@ -3,6 +3,24 @@
  * Shown when the request asks for English (x-pghl-lang: en); a title not listed stays as it is.
  */
 export const TOOL_TITLES_EN: Record<string, string> = {
+  // Tools added since the last sweep (agent performance, trigger links, balances, review replies, funnel builder)
+  "KI-Agenten: Leistung": "AI agents: performance",
+  "Trigger-Links auflisten": "List trigger links",
+  "Trigger-Link mit UTM anlegen": "Create a trigger link with UTM",
+  "Automation-Einstellungen ändern": "Change automation settings",
+  "Guthaben der Kunden": "Client balances",
+  "Guthaben schenken": "Give credit",
+  "Mein Tarif & Guthaben": "My plan & balance",
+  "Google-Antworten zur Freigabe": "Google replies awaiting approval",
+  "Google-Antwort freigeben und veröffentlichen": "Approve and post a Google reply",
+  "Google-Rezension überspringen": "Skip a Google review",
+  "Bewertungsbericht (30 Tage)": "Review report (30 days)",
+  "Bewertungs-Antwortmodus eines Sub-Accounts": "Review reply mode of a sub-account",
+  "Automatische Google-Antworten pausieren": "Pause automatic Google replies",
+  "Funnel anlegen (Entwurf)": "Create a funnel (draft)",
+  "Funnels einer Website mit Prüfung": "Funnels of a website with their check",
+  "Funnel-Schritte ändern": "Change funnel steps",
+  "Funnel veröffentlichen oder zurück auf Entwurf": "Publish a funnel or set it back to draft",
   // the links under a tool card (services/agent-tools.ts linksFor)
   "Öffnen": "Open",
   "Kontakt öffnen": "Open contact",

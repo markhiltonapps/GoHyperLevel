@@ -103,8 +103,9 @@ export function SiteEditor({ page, funnel, onSaved, endpoints, extra, component,
       components: components.data ?? [],
       pages: (funnel.pages ?? []).map((p: any) => ({ id: p.id, name: p.name, slug: p.slug })),
       colors: design.data?.tokens?.colors ?? {},
+      flows: (funnel.settings?.flows?.length ?? 0) > 0,
     }),
-    [funnel.id, funnel.pages, forms.data, calendars.data, products.data, collections.data, components.data, design.data],
+    [funnel.id, funnel.pages, funnel.settings?.flows?.length, forms.data, calendars.data, products.data, collections.data, components.data, design.data],
   );
 
   // A different page: start over.

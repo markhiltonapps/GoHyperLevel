@@ -8,6 +8,18 @@ import { makeTranslator } from './translate.js';
  * without an entry stays German.
  */
 export const ERRORS_ES: Record<string, string> = {
+  // Funnel builder (modules/funnel-flows.ts)
+  "Kopierte Websites haben keine Funnel-Schritte": "Los sitios web copiados no tienen pasos de embudo",
+  "Bitte mindestens einen Schritt angeben": "Indica al menos un paso",
+  "Höchstens {v0} Schritte": "Como máximo {v0} pasos",
+  "Jede Seite darf nur einmal im Funnel stehen": "Cada página solo puede estar una vez en el embudo",
+  "Unbekannte Art von Seite": "Tipo de página desconocido",
+  "Höchstens {v0} Funnels pro Website": "Como máximo {v0} embudos por sitio web",
+  "Diese Seite gehört schon zu einem anderen Funnel": "Esta página ya pertenece a otro embudo",
+  "Schritt nicht gefunden": "Paso no encontrado",
+  "Ein Funnel braucht mindestens eine Seite": "Un embudo necesita al menos una página",
+  "Bitte Formular, Produkt oder Kalender angeben": "Indica un formulario, un producto o un calendario",
+  "Der Funnel ist noch nicht fertig – die Prüfung meldet offene Punkte": "El embudo aún no está listo: la comprobación indica puntos pendientes",
   // External MCP servers (modules/mcp-client.ts)
   "Der MCP-Server verlangt eine Anmeldung (Token fehlt, ist ungültig oder abgelaufen).": "El servidor MCP exige iniciar sesión (el token falta, no es válido o ha caducado).",
   "Der MCP-Server verweigert den Zugriff (403).": "El servidor MCP deniega el acceso (403).",

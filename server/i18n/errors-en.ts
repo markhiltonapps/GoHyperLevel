@@ -8,6 +8,18 @@ import { makeTranslator } from './translate.js';
  * the server's bad(), notFound(), HttpError and field-name calls; a message without an entry stays German.
  */
 export const ERRORS_EN: Record<string, string> = {
+  // Funnel builder (modules/funnel-flows.ts)
+  "Kopierte Websites haben keine Funnel-Schritte": "Copied websites have no funnel steps",
+  "Bitte mindestens einen Schritt angeben": "Please give at least one step",
+  "Höchstens {v0} Schritte": "At most {v0} steps",
+  "Jede Seite darf nur einmal im Funnel stehen": "Each page can be in the funnel only once",
+  "Unbekannte Art von Seite": "Unknown kind of page",
+  "Höchstens {v0} Funnels pro Website": "At most {v0} funnels per website",
+  "Diese Seite gehört schon zu einem anderen Funnel": "This page already belongs to another funnel",
+  "Schritt nicht gefunden": "Step not found",
+  "Ein Funnel braucht mindestens eine Seite": "A funnel needs at least one page",
+  "Bitte Formular, Produkt oder Kalender angeben": "Please give a form, product or calendar",
+  "Der Funnel ist noch nicht fertig – die Prüfung meldet offene Punkte": "The funnel isn't ready yet – the check still lists open points",
   // External MCP servers (modules/mcp-client.ts)
   "Der MCP-Server verlangt eine Anmeldung (Token fehlt, ist ungültig oder abgelaufen).": "The MCP server requires sign-in (the token is missing, invalid or expired).",
   "Der MCP-Server verweigert den Zugriff (403).": "The MCP server refuses access (403).",

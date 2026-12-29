@@ -18,6 +18,8 @@ export interface SiteData {
   pages: { id: string; name: string; slug: string }[];
   /** Colour tokens of the site (name → hex), for the swatches. */
   colors: Record<string, string>;
+  /** The site has funnel steps (modules/funnel-flows.ts): links can point at the next step. */
+  flows?: boolean;
 }
 export const SiteCtx = createContext<SiteData>({ funnelId: '', forms: [], calendars: [], products: [], collections: [], components: [], pages: [], colors: {} });
 export const useSite = () => useContext(SiteCtx);
@@ -60,9 +62,16 @@ export function ColorField({ value, onChange, none }: { value: string | undefine
 /** A link: a page of this site (follows renames), an address, an anchor or mail/phone. */
 export function LinkField({ value, onChange }: { value: string | undefined; onChange: (v: string) => void }) {
   const t = useT('sites');
-  const { pages } = useSite();
+  const { pages, flows } = useSite();
   const v = value ?? '';
-  const isPage = v.startsWith('page:') && pages.some((p) => `page:${p.id}` === v);
+  // Funnel steps: the link leads to whatever page the steps editor sets (docs/sites.md#funnel-builder).
+  const STEP_LINKS: [string, string][] = [
+    ['#flow-next', t('Funnel: nächster Schritt')],
+    ['#flow-accept', t('Funnel: weiter nach „Ja“')],
+    ['#flow-decline', t('Funnel: weiter nach „Nein danke“')],
+  ];
+  const isStep = STEP_LINKS.some(([k]) => k === v);
+  const isPage = isStep || (v.startsWith('page:') && pages.some((p) => `page:${p.id}` === v));
   const [custom, setCustom] = useState(!!v && !isPage);
   return (
     <div className="linkfield">
@@ -80,6 +89,12 @@ export function LinkField({ value, onChange }: { value: string | undefined; onCh
         aria-label={t('Linkziel')}
       >
         <option value="">{t('– kein Link –')}</option>
+        {(flows || isStep) &&
+          STEP_LINKS.map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
         {pages.map((p) => (
           <option key={p.id} value={`page:${p.id}`}>
             {t('Seite:')} {p.name}

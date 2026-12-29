@@ -26,7 +26,9 @@ const { TemplateGallery } = lazyPages(() => import('./site/Templates'), 'Templat
 const { SiteAiCreate } = lazyPages(() => import('./site/AiCreate'), 'SiteAiCreate');
 const { SiteAiDraftBanner } = lazyPages(() => import('./site/AiPanel'), 'SiteAiDraftBanner');
 // "Create New Website" (four ways to start), copying existing websites by address, folder names (docs/sites.md#websites-list).
-const { CreateWebsiteModal, CopySiteModal, FolderNameModal } = lazyPages(() => import('./site/SiteCreate'), 'CreateWebsiteModal', 'CopySiteModal', 'FolderNameModal');
+const { CreateWebsiteModal, CopySiteModal, FolderNameModal, CreateFunnelModal } = lazyPages(() => import('./site/SiteCreate'), 'CreateWebsiteModal', 'CopySiteModal', 'FolderNameModal', 'CreateFunnelModal');
+// Funnel builder: the steps of a funnel, where each page leads, draft/publish (docs/sites.md#funnel-builder).
+const { FlowTab } = lazyPages(() => import('./site/Flow'), 'FlowTab');
 // The editor of a copied website: live preview, AI changes, code, versions (docs/sites.md#copied-websites).
 const { StaticSiteEditor } = lazyPages(() => import('./site/StaticEditor'), 'StaticSiteEditor');
 // SEO-Check, structured data, password protection, URL text and own fonts (docs/sites.md#seo-check).
@@ -52,7 +54,7 @@ export function FunnelEditor({ id }: { id: string }) {
   const [pageId, setPageId] = useState('');
   const [tab, setTab] = useState(() => {
     const q = new URLSearchParams(location.search).get('tab') ?? '';
-    return ['blog', 'design', 'cms', 'redirects', 'stats', 'a11y', 'seo', 'settings'].includes(q) ? q : 'pages';
+    return ['flow', 'blog', 'design', 'cms', 'redirects', 'stats', 'a11y', 'seo', 'settings'].includes(q) ? q : 'pages';
   });
   const [focusBlock, setFocusBlock] = useState('');
   const [newPage, setNewPage] = useState('');
@@ -85,6 +87,7 @@ export function FunnelEditor({ id }: { id: string }) {
       </Later>
       <Tabs
         tabs={[
+          ...(f.kind === 'funnel' || (s.flows?.length ?? 0) > 0 ? [['flow', t('Funnel-Schritte')] as [string, string]] : []),
           ['pages', t('Seiten')],
           ['design', t('Design')],
           ...(f.kind === 'website' ? [['blog', t('Blog')] as [string, string], ['cms', t('Inhalte (CMS)')] as [string, string], ['redirects', t('Weiterleitungen')] as [string, string]] : []),
@@ -96,6 +99,19 @@ export function FunnelEditor({ id }: { id: string }) {
         value={tab}
         onChange={setTab}
       />
+      {tab === 'flow' && (
+        <Later>
+          <FlowTab
+            funnel={f}
+            onChanged={funnel.reload}
+            onOpenPage={(pid) => {
+              setPageId(pid);
+              setPageTab('content');
+              setTab('pages');
+            }}
+          />
+        </Later>
+      )}
       {tab === 'blog' && <BlogTab funnel={f} />}
       {tab === 'design' && (
         <Later>
@@ -347,6 +363,7 @@ export function Funnels() {
   const [create, setCreate] = useState<null | 'menu' | 'blank' | 'copy' | 'refresh'>(null);
   const [refreshUrls, setRefreshUrls] = useState<string[]>([]);
   const [gallery, setGallery] = useState<false | 'all' | 'funnel'>(false);
+  const [funnelNew, setFunnelNew] = useState(false);
   const [aiCreate, setAiCreate] = useState(false);
   const [naming, setNaming] = useState<null | { id?: string; name: string }>(null);
   const [moving, setMoving] = useState<any>(null);
@@ -441,7 +458,7 @@ export function Funnels() {
         <button className="btn" data-tour="funnels-new" onClick={() => setCreate('menu')}>
           <Icon name="plus" size={15} /> {t('Neue Website erstellen')}
         </button>
-        <button className="btn secondary" data-tour="funnels-funnel" onClick={() => setGallery('funnel')}>
+        <button className="btn secondary" data-tour="funnels-funnel" onClick={() => setFunnelNew(true)}>
           <Icon name="funnels" size={15} /> {t('Funnel bauen')}
         </button>
         <button className="btn secondary" data-tour="funnels-copy" onClick={() => setCreate('copy')}>
@@ -461,13 +478,24 @@ export function Funnels() {
           <SiteAiCreate onClose={() => setAiCreate(false)} onCreated={(r) => (setAiCreate(false), navigate(`funnels/${r.funnel_id}`))} />
         </Later>
       )}
+      {funnelNew && (
+        <Later>
+          <CreateFunnelModal
+            sites={all.map((x: any) => ({ id: x.id, name: x.name, kind: x.kind }))}
+            folder={curFolder && curFolder !== 'none' ? curFolder : null}
+            onClose={() => setFunnelNew(false)}
+            onTemplates={() => (setFunnelNew(false), setGallery('funnel'))}
+            onCreated={(r) => (setFunnelNew(false), navigate(`funnels/${r.funnel_id}?tab=flow`))}
+          />
+        </Later>
+      )}
       {create === 'menu' && (
         <Later>
           <CreateWebsiteModal
             onClose={() => setCreate(null)}
             onAi={() => (setCreate(null), setAiCreate(true))}
             onTemplate={() => (setCreate(null), setGallery('all'))}
-            onFunnel={() => (setCreate(null), setGallery('funnel'))}
+            onFunnel={() => (setCreate(null), setFunnelNew(true))}
             onCopy={() => setCreate('copy')}
             onBlank={() => setCreate('blank')}
           />

@@ -4,6 +4,7 @@ import { siteDyntextModule } from './site-dyntext.js';
 import { siteFontsModule } from './site-fonts.js';
 import { siteProtectModule } from './site-protect.js';
 import { sitePagesModule } from './site-pages.js';
+import { funnelFlowsModule } from './funnel-flows.js';
 import { socialApprovalModule } from './social-approval.js';
 import { socialQueuesModule } from './social-queues.js';
 import { agencyBannersModule } from './agency-banners.js';
@@ -21,7 +22,7 @@ import { courseAiModule } from './course-ai.js';
 /**
  * HighLevel parity – sites, marketing, agency (wave 10): one registry line for these feature modules.
  * - site-seo (SEO-Check, structured data), site-dyntext (URL parameters as text), site-fonts (own font files), site-pages (page
- *   offline, order) and site-protect
+ *   offline, order), funnel-flows (funnel builder: steps, routing, draft/publish) and site-protect
  *   (password-protected pages – the last of the page hooks, so its form replaces whatever the others added);
  * - social-approval (client approval by magic link) and social-queues (evergreen categories) on top of `app.services.socialPost`;
  * - agency-banners (announcements in sub-accounts), role-templates (own roles with read-only areas);
@@ -37,6 +38,7 @@ export const gapsSitesModules: Module[] = [
   siteDyntextModule,
   siteFontsModule,
   sitePagesModule,
+  funnelFlowsModule,
   siteProtectModule,
   socialApprovalModule,
   socialQueuesModule,

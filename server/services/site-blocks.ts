@@ -241,7 +241,10 @@ const CORE: BlockDef[] = [
         const k = cid(b.id);
         return wrap(env, b, o.bare, `<div class="card form-card">${b.heading ? `<h2>${escapeHtml(b.heading)}</h2>` : ''}<form onsubmit="return false" aria-label="Beispiel-Formular"><label for="${k}n">Vorname</label><input id="${k}n" type="text" autocomplete="given-name"><label for="${k}e">E-Mail</label><input id="${k}e" type="email" autocomplete="email"><p style="margin:16px 0 0"><button type="button">Absenden</button></p></form><p class="muted" style="font-size:.8em;margin:.8em 0 0">Vorschau – hier erscheint dein Formular.</p></div>`);
       }
-      return wrap(env, b, o.bare, f ? `<div class="card form-card">${b.heading ? `<h2>${escapeHtml(b.heading)}</h2>` : ''}${renderForm(f, { lang: env.lang })}</div>` : env.preview ? '<p class="muted">Formular wählen</p>' : '');
+      // On a funnel step (modules/funnel-flows.ts) a form without a redirect of its own goes on to the next step.
+      const onward = f && !env.preview && !f.settings?.redirect_url && env.page?.id && env.app.services.funnelFlowFormNext?.(env.funnel, env.page.id);
+      const shown = onward ? { ...f, settings: { ...f.settings, redirect_url: '#flow-next' } } : f;
+      return wrap(env, b, o.bare, shown ? `<div class="card form-card">${b.heading ? `<h2>${escapeHtml(b.heading)}</h2>` : ''}${renderForm(shown, { lang: env.lang })}</div>` : env.preview ? '<p class="muted">Formular wählen</p>' : '');
     },
   },
   {

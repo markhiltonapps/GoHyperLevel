@@ -6,42 +6,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ## [Unreleased]
 
-### Fixed
-
-- Every main page now has a short **Start here** line under its title: what the page is for and which button to press first, with the button names exactly as on screen (English, Spanish and German). **×** hides it for that page; Help Center → **Show page tips again** brings them back. On phones it gets its own row. Empty Websites, Contracts (now with a **+ Contract** button), Comment to DM, Knowledge base, Automations and Inventory pages explain what to do instead of just "No … yet". Help: [navigation](docs/navigation.md#start-here).
-- Online store → Settings crashed on opening (the list of all countries and your chosen delivery countries came back under the same name). Country names now show in your language, and a never-saved English store starts with US shipping defaults.
-- Pop-up text boxes (new Library folder, renaming files and folders, revoking a certificate or SEPA mandate, closing a dunning case, pausing reminders, invite and login links, links and videos in course lessons) are now the app's own dialog instead of the plain browser box, with a Copy button where a link is handed over.
-- Help desk overview: the chart no longer repeats an axis value when there are only a few tickets.
-- A new sub-account no longer starts in Berlin time: it takes the time zone of your browser (New York on English installs when the browser sends none).
-- Conversations was crammed on laptops and with larger text: the views rail turns into icons when space is short, the AI assistant panel folds into a slim strip (and remembers it), the header fits on one row (**★** and a **⋯** menu with *Mark as unread* and *Spam*), the channel icons wrap instead of being cut off, and the messages always keep a usable height. Message source labels ("Terminbestätigung") read English.
-- Settings: the menu on the left now uses the same text size and row height as the main left menu.
-- German sweep of every menu page on an English install: status, kind, priority and category labels the server builds (e.g. a quote's "Entwurf", invoice and SEPA states, build states) now arrive in English; new ticket pipelines start with English stages and the stock stages "Neu", "Wartet auf Kunde", "Gelöst" … read "New", "Waiting on customer", "Solved"; the contact's change history reads "Email changed · System" instead of "E-Mail geändert"; the dashboard's lead sources, the attribution report's "(unknown)/(direct)/(none)" and the default loyalty tier "Silver" are English; a new install or sub-account is called "My Company" instead of "Meine Firma".
-- Help pages named screens with their German menu paths ("Einstellungen → E-Mail-Zustellung", "Umsatz → Rechnungen") – they now use the English menu names ("Settings → Email deliverability", "Get paid → Invoices & quotes"), so the in-app assistant points you to the right place. English texts that called the image tool "AI Studio" now say "AI images & video" (the chat app tool is the **App Builder**).
-- Contact messages: call entries ("Ausgehender Anruf", "Anruf an … · aufgezeichnet", "Zusammenfassung: …") now read in English on English sub-accounts ("Outgoing call", "Call to … · recorded", "Summary: …").
-- Canvas: the live CRM card said "KONTAKT" and "Öffnen ›" – the card's own words now follow the viewer's language ("CONTACT", "Open ›"). Help explains what **To canvas** does.
-
-- Video studio: errors saved on a job or YouTube studio item (e.g. a failed thumbnail) and the status words "done"/"failed" were German on English screens – error texts inside lists are now translated like the main error. The layout, format, hook style and language dropdowns are translated too. An OpenShorts "403" with its own reason now shows that reason instead of always "API key missing or invalid".
-
-- Video studio: "Number of clips" said *KI entscheidet* and the subtitle styles and keep-time note were German on English installs – now "AI decides", "Word by word", "1 hour" and so on.
-- Contact notes: a tidier editor – icon buttons on one row (rarer tools behind **⋯**), normal text font, a plain "Write a note …" placeholder and smaller colour dots. Help: new section "Notes on a contact".
-
-- **Comment to DM:** a new rule starts with its sample public reply and link button in the sub-account's content language
-  ("Check your messages – I just sent you the link!", *Open now*) instead of always in German; the help page uses the English
-  screen names.
-- **Ads → Campaigns:** campaigns that come from the ad account show its currency (for example $) instead of €, the budget
-  dialog shows the account's currency and English units, and the help page explains the list you see after connecting.
-- **Ads → Connections:** the status shows *connected* instead of German *verbunden*, the daily limit label shows the
-  account's currency instead of €, and the Meta card and agency box link to a new step-by-step Meta setup guide. The
-  ads help page uses the English screen names throughout.
-- **Social Planner:** a channel whose platform hasn't named the profile yet (for example YouTube over its daily API
-  quota) no longer disappears after connecting – it shows with a warning and appears properly once the platform answers.
-- **Ads → Connections:** *Connect with Meta* and *Connect with Google* no longer sit there silently when the agency
-  setup is missing – they say what's missing and jump to the agency box.
-
 ### Added
 
+- **Funnel builder:** *Funnels & websites* → **Build a funnel** asks for a name, where it goes (a new funnel site or inside an existing website) and the type – lead magnet, book a call, webinar, small offer with upsell, video sales page or blank – and creates the linked pages, a simple sign-up form if you want one, and the connections to your calendar and products. Every new funnel starts as a draft that visitors can't see. The new tab **Funnel steps** shows each step with where it leads (yes/no ways for upsell and downsell pages), a check of what's still missing, a private **Test** link where purchases are only simulated, and **Publish** / **Back to draft**. Buttons can link to "Funnel: next step", forms go on to the next step by themselves, and after a real payment the buyer goes on to the upsell. Existing funnels and websites are not changed. REST `/api/funnel-flows`, `/api/funnels/:id/flows…` and MCP `ghl_funnel_flow_create`, `ghl_funnel_flows`, `ghl_funnel_flow_update`, `ghl_funnel_flow_publish`. Help: [sites](docs/sites.md#funnel-builder).
 - Email signature: **Insert image (e.g. logo)** puts your logo (PNG, JPG, GIF or WebP, up to 2 MB; Small, Medium or Large) into your signature. Only https pictures are kept, and only in the signature. Help: team-inbox.md, plus a section on how replies and Outlook/Gmail mail land on the contact.
-
 - **Remove a channel in the Social Planner.** Each connected channel has an × to disconnect it (scheduled posts and
   drafts for it are deleted, published ones stay). The same account connected twice now shows only once.
 - **Campaign template gallery in English.** All 60 templates (newsletters, offers, welcome, events, webinars, courses,
@@ -81,24 +49,19 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 - **Contacts: board view.** *Contacts → Board* shows contacts in columns by a dropdown field (e.g. lead stage), by
   the person responsible or by tags you pick; drag a card (or use its menu on a phone) to move the contact, which saves the
   new value. Search, filters and smart lists apply. Uses the normal contact API (`PATCH /api/contacts/:id`).
-
 - **Dashboard: AI agent performance.** A new card shows, for the chosen period, how many chats and calls each AI agent
   handled (main assistant, every chat agent and the phone AI agent), how many leads it captured, how many appointments it
   booked and how often it handed over to the team, plus AI conversations per day. API `GET /api/dashboard/ai-agents`
   (also `ai` in `GET /api/dashboard`), MCP `ghl_ai_agent_performance`.
-
 - **Workflows: stop when the contact replies.** A switch under the workflow's *Settings* ends a contact's run as soon as
   they answer by e-mail, SMS, WhatsApp, chat or DM (calls don't count), so follow-ups stop by themselves. Off by default.
   API `settings.stop_on_reply`, MCP `ghl_workflow_settings`.
-
 - **UTM link builder:** *Campaigns → Trigger links* now has UTM fields with quick picks (Facebook, Instagram, Google Ads,
   newsletter, SMS, QR/print) and shows the finished link to copy; the short link carries the same parameters, so
   *Attribution → Report* shows which post or mailing brought leads and revenue. API `utm` on trigger links; MCP
   `ghl_list_trigger_links`, `ghl_create_trigger_link`.
-
 - **Cloudflare account preset for the assistant's MCP servers:** *Cloudflare (your account)* connects Workers, KV, R2, D1 and
   Hyperdrive with one click (OAuth, no app of your own). The MCP server presets now show in English and Spanish.
-
 - **Contact lists by state, region or city:** the contact list and saved smart lists filter by one field – any custom field
   (e.g. *Region is Texas*) or city, postal code, country, address, company, source – with *is*, *is not*, *contains*,
   *is empty*, *is not empty*. Campaigns, the dialer, sequences, surveys and ad audiences honour it. The Votel import now brings
@@ -129,22 +92,42 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
   on Google errors. Existing sub-accounts keep their behaviour; nothing auto-posts by itself. Step-by-step guide:
   [docs/reputation.md](docs/reputation.md#step-by-step-set-up-google-review-replies-and-take-on-your-first-customer).
 
-### Changed
-- **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
-
 ### Fixed
 
+- Every main page now has a short **Start here** line under its title: what the page is for and which button to press first, with the button names exactly as on screen (English, Spanish and German). **×** hides it for that page; Help Center → **Show page tips again** brings them back. On phones it gets its own row. Empty Websites, Contracts (now with a **+ Contract** button), Comment to DM, Knowledge base, Automations and Inventory pages explain what to do instead of just "No … yet". Help: [navigation](docs/navigation.md#start-here).
+- Online store → Settings crashed on opening (the list of all countries and your chosen delivery countries came back under the same name). Country names now show in your language, and a never-saved English store starts with US shipping defaults.
+- Pop-up text boxes (new Library folder, renaming files and folders, revoking a certificate or SEPA mandate, closing a dunning case, pausing reminders, invite and login links, links and videos in course lessons) are now the app's own dialog instead of the plain browser box, with a Copy button where a link is handed over.
+- Help desk overview: the chart no longer repeats an axis value when there are only a few tickets.
+- A new sub-account no longer starts in Berlin time: it takes the time zone of your browser (New York on English installs when the browser sends none).
+- Conversations was crammed on laptops and with larger text: the views rail turns into icons when space is short, the AI assistant panel folds into a slim strip (and remembers it), the header fits on one row (**★** and a **⋯** menu with *Mark as unread* and *Spam*), the channel icons wrap instead of being cut off, and the messages always keep a usable height. Message source labels ("Terminbestätigung") read English.
+- Settings: the menu on the left now uses the same text size and row height as the main left menu.
+- German sweep of every menu page on an English install: status, kind, priority and category labels the server builds (e.g. a quote's "Entwurf", invoice and SEPA states, build states) now arrive in English; new ticket pipelines start with English stages and the stock stages "Neu", "Wartet auf Kunde", "Gelöst" … read "New", "Waiting on customer", "Solved"; the contact's change history reads "Email changed · System" instead of "E-Mail geändert"; the dashboard's lead sources, the attribution report's "(unknown)/(direct)/(none)" and the default loyalty tier "Silver" are English; a new install or sub-account is called "My Company" instead of "Meine Firma".
+- Help pages named screens with their German menu paths ("Einstellungen → E-Mail-Zustellung", "Umsatz → Rechnungen") – they now use the English menu names ("Settings → Email deliverability", "Get paid → Invoices & quotes"), so the in-app assistant points you to the right place. English texts that called the image tool "AI Studio" now say "AI images & video" (the chat app tool is the **App Builder**).
+- Contact messages: call entries ("Ausgehender Anruf", "Anruf an … · aufgezeichnet", "Zusammenfassung: …") now read in English on English sub-accounts ("Outgoing call", "Call to … · recorded", "Summary: …").
+- Canvas: the live CRM card said "KONTAKT" and "Öffnen ›" – the card's own words now follow the viewer's language ("CONTACT", "Open ›"). Help explains what **To canvas** does.
+- Video studio: errors saved on a job or YouTube studio item (e.g. a failed thumbnail) and the status words "done"/"failed" were German on English screens – error texts inside lists are now translated like the main error. The layout, format, hook style and language dropdowns are translated too. An OpenShorts "403" with its own reason now shows that reason instead of always "API key missing or invalid".
+- Video studio: "Number of clips" said *KI entscheidet* and the subtitle styles and keep-time note were German on English installs – now "AI decides", "Word by word", "1 hour" and so on.
+- Contact notes: a tidier editor – icon buttons on one row (rarer tools behind **⋯**), normal text font, a plain "Write a note …" placeholder and smaller colour dots. Help: new section "Notes on a contact".
+- **Comment to DM:** a new rule starts with its sample public reply and link button in the sub-account's content language
+  ("Check your messages – I just sent you the link!", *Open now*) instead of always in German; the help page uses the English
+  screen names.
+- **Ads → Campaigns:** campaigns that come from the ad account show its currency (for example $) instead of €, the budget
+  dialog shows the account's currency and English units, and the help page explains the list you see after connecting.
+- **Ads → Connections:** the status shows *connected* instead of German *verbunden*, the daily limit label shows the
+  account's currency instead of €, and the Meta card and agency box link to a new step-by-step Meta setup guide. The
+  ads help page uses the English screen names throughout.
+- **Social Planner:** a channel whose platform hasn't named the profile yet (for example YouTube over its daily API
+  quota) no longer disappears after connecting – it shows with a warning and appears properly once the platform answers.
+- **Ads → Connections:** *Connect with Meta* and *Connect with Google* no longer sit there silently when the agency
+  setup is missing – they say what's missing and jump to the agency box.
 - **Customer e-mails in English on English sub-accounts:** appointment confirmations and reminders (also for calendars saved
   with the German default texts – your own texts stay), the rescheduled-appointment e-mail, guest invitations, store order and
   shipping e-mails, signed-contract copies, certificates, quiz results and the portal and affiliate login links were German.
   Dates in e-mails read the US way on an English install.
-
 - **Invoice PDF in English on English installs:** labels, payment terms, dates (Dec 20, 2026), amounts ($1,234.56), units,
   page numbers, the draft watermark, the paid/cancelled stamp and the file name (`Invoice-….pdf`) were German.
-
 - **MCP sign-in hint:** GitHub and Stripe asked to "switch to OAuth", which cannot work there without an app of your own; the
   message now asks for a token. MCP sign-in errors show in English and Spanish.
-
 - **Sequences enrolled from a smart list** now use all of the list's conditions (lead score, source, field …), not only its
   tags and search.
 - **Quote emails in English on English installs:** the quote email, the deposit/invoice email and the thank-you email
@@ -157,6 +140,10 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
   instead of silently losing the fields past the limit.
 - **Quote page in English:** on English installs the customer's quote page no longer mixes in German ("Für", "vom",
   "Einzelpreis", "Anzahlung", "Unterschrift", the half-translated signature sentence) and shows US dates.
+
+### Changed
+
+- **No review gating:** review requests show everyone the same public Google link first; private feedback is only an extra.
 
 ## [1.0.79] – 2026-12-15
 

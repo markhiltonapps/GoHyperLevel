@@ -10,7 +10,35 @@ Alles hier gehört zum Bereich *Funnels & Websites*; ein Login darf nur die Seit
 
 *Funnels & Webseiten* beginnt mit einer Übersicht: **Kennzahlen** (Webseiten, Funnels, Seiten, Besuche), eine **Suche**, ein Filter nach Art (Webseite, kopierte Webseite, Funnel), Sortierung (zuletzt geändert, Name, Besuche) und ein Umschalter zwischen Karten mit Live-Vorschaubild und einer kompakten Liste. **Ordner** halten viele Seiten auseinander: Die Chips über der Liste zeigen *Alle*, jeden Ordner und *Ohne Ordner*; *In Ordner verschieben* im Menü einer Seite (oder dort gleich ein neuer Ordner) legt sie ab, und beim Löschen eines Ordners bleiben seine Seiten erhalten (sie landen in *Ohne Ordner*). Ein Sub-Account kann bis zu 200 Ordner haben.
 
-**Neue Webseite erstellen** bietet vier Wege: *Mit KI bauen*, *Aus einer Vorlage*, *Bestehende Webseite kopieren* und *Leere Webseite*.
+**Neue Webseite erstellen** bietet fünf Wege: *Mit KI bauen*, *Funnel bauen*, *Aus einer Vorlage*, *Bestehende Webseite kopieren* und *Leere Webseite*. **Funnel bauen** (auch als Button oben auf der Seite) öffnet den Funnel-Baukasten unten; der Link *Lieber eine fertige Funnel-Vorlage* öffnet die Vorlagengalerie nur mit Funnel-Vorlagen.
+
+## Funnel-Baukasten
+
+Ein Funnel (Verkaufs-Funnel, Opt-in-Funnel, Lead-Magnet) ist eine kurze Folge von Seiten mit einem Ziel und ohne Menü: Besucher tragen sich ein, buchen einen Termin oder kaufen, und jede Seite führt zur nächsten. Der Funnel-Baukasten legt die Seiten an, verbindet sie und prüft, was noch fehlt, bevor sie jemand sieht.
+
+**Wo:** *Funnels & Webseiten* → **Funnel bauen** (am Handy: untere Leiste → Mehr → Funnels & Webseiten → Funnel bauen). In einer Website zeigt der Reiter **Funnel-Schritte** ihre Funnels.
+
+**Schritt für Schritt:**
+
+1. Namen geben und wählen, wohin er kommt: **neue Funnel-Website** oder **in eine bestehende Website** (die Seiten kommen dazu, die Website selbst bleibt, wie sie ist).
+2. Art wählen. Jede Art bringt ihre Seiten mit:
+   - *Lead-Magnet* – Eintragung mit Formular, Danke-Seite
+   - *Termin buchen* – Landingpage, Buchungsseite mit deinem Kalender, Danke-Seite
+   - *Webinar* – Anmeldung mit Formular, Danke-Seite
+   - *Kleines Angebot mit Zusatzangebot* – Verkaufsseite, Zusatzangebot, Alternativangebot, Danke-Seite
+   - *Video-Verkaufsseite* – Verkaufsseite mit Video, Danke-Seite
+   - *Leer* – eine Seite und eine Danke-Seite
+3. Formular wählen (oder NeatoOS ein einfaches mit Vorname, E-Mail und Einwilligung anlegen lassen), Kalender oder Produkte. Das geht auch später.
+4. **Funnel erstellen.** Er startet als **Entwurf**: Besucher bekommen „Seite nicht gefunden“, bis du ihn veröffentlichst.
+5. In **Funnel-Schritte** die Liste oben prüfen. Rote Punkte müssen vor dem Veröffentlichen erledigt sein (z. B. „Produkt wählen“), gelbe sind Hinweise. **Seite öffnen** springt in den Editor, um Texte und Bilder zu ändern.
+6. **Testen** öffnet den Funnel über einen privaten Testlink mit gelber Leiste. Wie ein Besucher durchklicken: Käufe werden nur simuliert (statt der Zahlung steht ein Link *Kauf simulieren*), Formulare speichern echte Einträge.
+7. **Veröffentlichen.** Jetzt sehen Besucher ihn; **Link kopieren** gibt die Adresse der ersten Seite. **Zurück auf Entwurf** versteckt ihn wieder.
+
+**Wohin jede Seite führt:** Jeder Schritt hat *Danach weiter zu*. Zusatz- und Alternativangebote haben zwei Wege: *Bei „Ja“ weiter zu* (Zusatzangebot gekauft) und *Bei „Nein danke“ weiter zu*. Ein Formular auf einer Funnel-Seite führt nach dem Absenden von selbst zum nächsten Schritt, außer es hat eine eigene Weiterleitung. Für Buttons gibt es im Editor die Linkziele **Funnel: nächster Schritt**, **Funnel: weiter nach „Ja“** und **Funnel: weiter nach „Nein danke“** – sie folgen immer den Schritten, auch nach dem Umsortieren. Nach einer echten Zahlung auf einer Verkaufs- oder Zusatzseite geht es den „Ja“-Weg weiter (ein Ein-Klick-Zusatzangebot am Produkt selbst kommt zuerst).
+
+**Schritte ändern:** *+ Seite hinzufügen* legt eine Seite einer Art an (neue Seiten kommen vor die Danke-Seite), die Pfeile verschieben einen Schritt, der Papierkorb nimmt ihn heraus und löscht seine Seite. Die Seiten sind normale Seiten der Website; im Editor geht alles wie gewohnt.
+
+**Gut zu wissen:** Die Startseiten folgen einfachen Regeln – ein Aufruf pro Seite, kein Menü, zuerst fürs Handy gebaut, keine falschen Countdowns. Eine Website kann bis zu 20 Funnels mit je bis zu 15 Schritten haben. Kopierte Websites haben keine Funnel-Schritte. Bestehende Funnels und Websites ohne Funnel-Schritte bleiben unverändert. Zahlungen bleiben im Testmodus, solange Stripe im Testmodus ist ([docs/stripe.md](stripe.md)).
 
 ## Kopierte Webseiten
 
