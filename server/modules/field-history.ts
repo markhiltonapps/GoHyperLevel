@@ -5,6 +5,8 @@ import { maskRow, permits, resolve, scopeClause } from '../services/record-acces
 import { diffContact } from '../services/wfx-triggers.js';
 import { id as newId, now as nowIso } from '../core/util.js';
 import type { Tool } from './mcp.js';
+import { contentLang } from '../i18n/content-lang.js';
+import { actorNameEn, fieldLabelEn } from '../i18n/activity-en.js';
 
 /**
  * Detailed activity history (docs/api.md#field-history): every real change of a contact field or a deal field becomes an entry in
@@ -159,6 +161,7 @@ export const fieldHistoryModule: Module = {
 
     router.get('/api/contacts/:id/field-history', 'location', (ctx) => {
       const limit = Math.max(1, Math.min(500, Number(ctx.query.get('limit')) || 100));
+      const en = contentLang(app, ctx.locationId, ctx.req) === 'en';
       const access = resolve(app, ctx);
       const scope = scopeClause(access, 'contacts', 'c');
       if (!db.get(`SELECT 1 AS x FROM contacts c WHERE c.id = ? AND c.location_id = ?${scope ? ` AND ${scope.sql}` : ''}`, ctx.params.id, ctx.locationId, ...((scope?.params ?? []) as string[]))) return [];
@@ -180,7 +183,8 @@ export const fieldHistoryModule: Module = {
       };
       return rows
         .filter((r) => !r.opportunity_id || mayOpen(r.opportunity_id))
-        .map((r) => (hiddenFor(r.opportunity_id ? 'deals' : 'contacts', r.field) ? { ...r, old: '', new: '', hidden: true } : r));
+        .map((r) => (hiddenFor(r.opportunity_id ? 'deals' : 'contacts', r.field) ? { ...r, old: '', new: '', hidden: true } : r))
+        .map((r) => (en ? { ...r, label: fieldLabelEn(r.label), actor_name: actorNameEn(r.actor_name) } : r));
     });
   },
 };

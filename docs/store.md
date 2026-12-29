@@ -1,6 +1,6 @@
 # Online store and gift cards
 
-**Umsatz → Online-Shop** sells your products with a cart: products with variants and stock, collections, a product list and a product detail block for your website, a checkout that is an order form on the page (address, shipping method, tax, gift card, payment), and orders that become **paid invoices with a gap-free number**, take the goods out of stock and start workflows. **Umsatz → Gutscheine** issues gift cards that are redeemed in the store, on invoices and in bookings. Money is taken through Stripe, PayPal or Mollie ([payment-providers.md](payment-providers.md)).
+**Get paid → Online store** sells your products with a cart: products with variants and stock, collections, a product list and a product detail block for your website, a checkout that is an order form on the page (address, shipping method, tax, gift card, payment), and orders that become **paid invoices with a gap-free number**, take the goods out of stock and start workflows. **Get paid → Gift cards** issues gift cards that are redeemed in the store, on invoices and in bookings. Money is taken through Stripe, PayPal or Mollie ([payment-providers.md](payment-providers.md)).
 
 - [Setting up](#setting-up)
 - [Products, variants and stock](#products-variants-and-stock)
@@ -22,9 +22,9 @@
 
 ## Setting up
 
-1. Connect at least one payment provider (*Einstellungen → Stripe & Zahlungen*).
-2. *Online-Shop → Einstellungen*: switch the store on, give it a name and a short name (`/store/<kurzname>/checkout`), pick the **delivery countries** and the **shipping rates**.
-3. *Online-Shop → Produkte*: publish products (the products of *Umsatz → Produkte*). Variants and stock come from *Lager & Einkauf*.
+1. Connect at least one payment provider (*Settings → Stripe & payments*).
+2. *Online store → Settings*: switch the store on, give it a name and a short name (`/store/<kurzname>/checkout`), pick the **delivery countries** and the **shipping rates**.
+3. *Online-Shop → Produkte*: publish products (the products of *Get paid → Products*). Variants and stock come from *Lager & Einkauf*.
 4. Put the blocks **Shop: Produktliste** and **Shop: Produktdetail** on a page of your website (*Funnels & Websites*).
 5. For the legal parts of the checkout set the terms address and the withdrawal information under *Einwilligung & Recht → Kaufseite* – the checkout uses the same order-button wording and links as the buy pages ([consent.md](consent.md)).
 
@@ -59,7 +59,7 @@ The cart lives in the browser (**localStorage**) and on the server (a **cart ses
 
 ## Shipping
 
-Shipping rates (*Einstellungen → Versandarten*), prices gross:
+Shipping rates (*Settings → Shipping rates*), prices gross:
 
 - **flat** – one price, or **by weight** – tiers *up to … g* (a parcel heavier than the last tier cannot use the rate);
 - per **country** (empty = every delivery country), **free above** a goods value, a delivery time text.
@@ -101,7 +101,7 @@ The order's tax treatment comes from the existing invoice tax modes ([invoicing.
 
 In an order (*Bestellungen* → order, paid): **Packzettel** opens a PDF to print – sender, delivery address, order number and date,
 shipping method, the lines with quantity, variant and article number and a tick box, the number of parts and the buyer's note; no
-prices. *Abgebrochene Warenkörbe → Packzettel aller offenen Bestellungen* prints one page per paid order that is not shipped yet
+prices. *Abandoned carts → Packing slips of all open orders* prints one page per paid order that is not shipped yet
 (oldest first, up to 200). API: `GET /api/store/orders/:id/packing-slip`, `GET /api/store/packing-slips?open=1` or `?ids=a,b`.
 
 **Pickup in store:** add a shipping rate with the price 0 and a name such as *Abholung im Laden* (delivery text: address and opening
@@ -111,14 +111,14 @@ hours) – the buyer picks it at the checkout and it shows on the packing slip; 
 
 A cart with an e-mail (typed at the checkout) and no paid order after *Warenkorbabbruch nach* minutes (default 60) fires the **existing trigger `checkout.abandoned`** – the same as an expired Stripe checkout ([email-marketing.md](email-marketing.md#abandoned-cart)): the contact gets the tag `warenkorbabbruch`, the event carries `product_name`, `amount_cents` and `recovery_url` (the checkout with the cart). It fires once per cart, not for people who ordered meanwhile, and creates contacts for unknown addresses only when that is allowed under *Kampagnen → Zustellbarkeit*. A paid order removes the tag. Reminder mails are marketing and need consent, as always.
 
-**Online-Shop → Abgebrochene Warenkörbe** lists the carts of the last 7/30/90 days with an e-mail address and no paid order of that
+**Online store → Abandoned carts** lists the carts of the last 7/30/90 days with an e-mail address and no paid order of that
 address since: contact, items, net value, whether the reminder already ran, and the link that restores the cart (to send by hand).
 API `GET /api/store/abandoned?days=30` → `{count, value_cents, carts: [{email, contact_id, items, value_cents, reminded, recovery_url}]}`,
 MCP `ghl_store_abandoned` (read only).
 
 ## Gift cards
 
-*Umsatz → Gutscheine* – cards with a **code** (16 characters, no look-alike letters) and a **balance** kept in an **append-only ledger** (issue, redemption, refund, correction – database triggers forbid changing or deleting a line; corrections are new lines).
+*Get paid → Gift cards* – cards with a **code** (16 characters, no look-alike letters) and a **balance** kept in an **append-only ledger** (issue, redemption, refund, correction – database triggers forbid changing or deleting a line; corrections are new lines).
 
 - **Issue** by hand (amount, optional expiry, recipient, message – the code can be mailed), or **sell** them in the store (product kind *Gutschein*: one card per unit sold, worth the price, mailed to the recipient the buyer names or to the buyer; validity from *Gutscheine gültig* in the store settings, 0 = no expiry).
 - **Redeem** in the **store checkout**, on **invoices** (the pay page of an invoice, or *redeem* by hand with `invoice_id`), and in **booking payments** (the pay page of a paid booking). The amount is **held** on the card while the payment is running – two checkouts cannot spend the same balance – and committed when the payment is complete, released when it lapses. A rest too small for a provider (below 0,50 €) is avoided by taking a little less from the card.
@@ -142,7 +142,7 @@ series or a campaign with a code per person:
 
 ## Loyalty points
 
-*Umsatz → Gutscheine → Treuepunkte* (off until switched on): customers collect points with **every paid invoice** – store orders,
+*Get paid → Gift cards → Loyalty points* (off until switched on): customers collect points with **every paid invoice** – store orders,
 buy links, paid bookings and normal invoices alike (`invoice.paid`, once per invoice; quotes and credit notes do not count).
 
 - **Points per euro** of the invoice total (default 1). **Tiers** (default Bronze 0, Silber 500, Gold 2000) go by the points

@@ -47,7 +47,7 @@ You can make and take calls right on your computer with a headset (or the comput
 
 **Incoming calls** to your number ring in the browser of everyone on your team who is online; if nobody answers they go to voicemail. **Forward to (your mobile)** is optional: leave it empty if you only call from the computer, or add your mobile if calls should also ring your phone when you are away from the computer.
 
-1. **Twilio** as described in [self-hosting](self-hosting.md#telephony-twilio) (*Einstellungen → Telefonie*: Account SID, Auth Token, numbers). Numbers bought inside the app get their webhooks set automatically; for numbers bought elsewhere use *Verbinden* in the same settings page.
+1. **Twilio** as described in [self-hosting](self-hosting.md#telephony-twilio) (*Settings → Telephony*: Account SID, Auth Token, numbers). Numbers bought inside the app get their webhooks set automatically; for numbers bought elsewhere use *Verbinden* in the same settings page.
 2. **Browser phone** (optional, [docs](self-hosting.md#browser-phone-twilio-voice-sdk)): needed to ring people in groups and to hand a call to a colleague's browser. People who are offline, away or on another call are skipped.
 3. **A public `https://` address** (`PGHL_BASE_URL`): Twilio calls `/hooks/twilio/…`, every webhook is signed and checked.
 4. **For call intelligence:** a speech-to-text connection (*Einstellungen → KI-Verbindungen*, capability *Sprache zu Text*) and – for summary, action items and scores – the [AI assistant](ai-assistant.md).
@@ -63,12 +63,12 @@ The phone panel or the round phone button covers something (a *Save* button, a d
 
 ## Telephone menu (IVR)
 
-*Anrufe → Telefonmenü → Menüs.* A menu is a set of **steps**, drawn as a tree. Click a step to edit it; where it leads next is a choice from the existing steps (or **＋ a new step**).
+*Calls → Phone menu → Menus.* A menu is a set of **steps**, drawn as a tree. Click a step to edit it; where it leads next is a choice from the existing steps (or **＋ a new step**).
 
 | Step | What it does |
 | --- | --- |
 | *Menü* | Plays a greeting (read by the German voice or your own recording), waits for **one key** (0–9, `*`, `#`), repeats up to *Wiederholungen* times, then follows *keine Eingabe* / *falsche Taste*. |
-| *Zeitplan* | Branches on a [schedule](#schedules-and-holidays): *geöffnet*, *geschlossen*, *Feiertag*. Without a schedule it uses the business hours of *Einstellungen → Telefonie*. |
+| *Zeitplan* | Branches on a [schedule](#schedules-and-holidays): *geöffnet*, *geschlossen*, *Feiertag*. Without a schedule it uses the business hours of *Settings → Telephony*. |
 | *Ansage* | Plays a message, then continues. |
 | *Weiterleiten* | Rings numbers and the browsers of chosen people at once; *niemand erreichbar* leads on. |
 | *Gruppe* | Hands the call to a [ring group or queue](#ring-groups-and-queues). |
@@ -82,11 +82,11 @@ A number leads to a menu via *Nummern → Nummer → Wohin führt ein Anruf?*. N
 
 ## Schedules and holidays
 
-*Telefonmenü → Zeitpläne.* Per weekday one to four periods (a lunch break is two periods; an overnight period such as 22:00–02:00 runs until the next morning), **statutory holidays** of Germany (fixed ones plus the Easter-based ones, per *Bundesland*; the *Buß- und Bettag* only in Saxony) and **own entries**: `12-24` repeats every year, `2026-12-24` applies once, each *geschlossen* or with special hours. Own entries beat the statutory ones. All times are in the sub-account's timezone.
+*Phone menu → Schedules.* Per weekday one to four periods (a lunch break is two periods; an overnight period such as 22:00–02:00 runs until the next morning), **statutory holidays** of Germany (fixed ones plus the Easter-based ones, per *Bundesland*; the *Buß- und Bettag* only in Saxony) and **own entries**: `12-24` repeats every year, `2026-12-24` applies once, each *geschlossen* or with special hours. Own entries beat the statutory ones. All times are in the sub-account's timezone.
 
 ## Ring groups and queues
 
-*Telefonmenü → Gruppen & Warteschlangen.* Members are **people** (they ring in the browser phone while they are reachable, not away and not on another call) and **numbers** (always).
+*Phone menu → Groups & queues.* Members are **people** (they ring in the browser phone while they are reachable, not away and not on another call) and **numbers** (always).
 
 - **Distribution:** *alle gleichzeitig*, *der Reihe nach* (fixed order) or *reihum* (round robin: whoever took the last call goes to the end).
 - **Ruf-Gruppe:** one round of ringing, then the **overflow**.
@@ -141,7 +141,7 @@ The summary is written in the sub-account's language (an English install summari
 In the browser phone (and for every call in the call log):
 
 - **Notiz:** a note written during or after the call stays with the call (with the second it was written at) **and** appears in the contact's notes and timeline.
-- **Übergeben** to a colleague (their browser phone must be open) or any number, in two ways:
+- **Handed over** to a colleague (their browser phone must be open) or any number, in two ways:
   - **Sofort weiterleiten** (*cold*): the other party is redirected at once; if nobody answers, an inbound caller gets the normal voicemail.
   - **Mit Ansage** (*announced*, "warm"): the call is put on hold, the colleague is rung, hears *who* is calling and your note, and presses **1** to accept – then joins the caller. Any other key, no key or an unreachable colleague leaves the caller on hold with you.
 - The hand-over, the new owner and the outcome are recorded on the call and the contact's timeline. It cannot be handed to a group (use a number or a person).
@@ -163,7 +163,7 @@ In the browser phone (and for every call in the call log):
 Two ways to know which campaign made the phone ring:
 
 1. **Static tracking numbers** – a number printed on a flyer, an ad or a van: set *Art = Tracking-Nummer* and *Quelle / Medium / Kampagne*. Every call on it carries them.
-2. **Pools** (*dynamic number insertion*, DNI) – your website shows each visitor a number from a pool, chosen by where they came from. *Nummern → Pools für die Website → Neuer Pool*:
+2. **Pools** (*dynamic number insertion*, DNI) – your website shows each visitor a number from a pool, chosen by where they came from. *Numbers → Pools for the website → New pool*:
    - *Nummer, wie sie auf der Website steht*: the number as written in your pages (any way of writing it) – it is replaced for visitors of the chosen sources; everybody else keeps the normal number,
    - *Nur für diese Quellen*: e.g. `google/cpc`, `facebook`, `newsletter` (empty = every visitor with a campaign or search-engine origin),
    - how long a visit holds a number (*Besuch zählt*), how long after leaving a call is still attributed, what happens when all numbers are in use (*Ersatznummer* or share the oldest) and an optional CSS area,
@@ -180,17 +180,17 @@ The visitor's origin comes from the **existing attribution** of the app (UTM par
 *Anrufe → Power-Dialer.* A **call list** comes from a *Smart List* or a *Tag* (only contacts with a phone number). *Starten* offers one contact after the other: *Anrufen* (in the browser phone, otherwise click-to-call to your mobile), then the **outcome** – *Interessiert*, *Termin vereinbart*, *Rückruf vereinbart*, *Nicht erreicht*, *Besetzt*, *Mailbox*, *Falsche Nummer*, *Kein Interesse*, *Nicht mehr anrufen* (the codes are editable) – with a note. The next contact follows automatically after a short pause (*Automatisch weiter*).
 
 - **The server decides** who may be called – for the dialer, for the browser phone and for click-to-call alike, in this order: has a number → not *Nicht stören* → no channel-level do-not-disturb → **consent** (the sub-account's consent rule, or *streng*: only a confirmed phone consent) → **calling window** (days, hours, optionally no statutory holidays) → attempts left (default 3) → pause after the last attempt. Blocked contacts are marked with the reason and checked again when the list is synced.
-- **Rückruf vereinbart** needs a date and time and becomes a **task** for you (or a colleague) at that time; due callbacks come first in the list.
+- **callback agreed** needs a date and time and becomes a **task** for you (or a colleague) at that time; due callbacks come first in the list.
 - ***Nicht mehr anrufen*** withdraws the contact's phone consent in the ledger, stops every open entry of that contact in all lists and tags the contact.
-- **Mailbox:** *Nachricht abspielen* plays a recording you chose for the list (*Telefonmenü → Audio*, kind *Voicemail-Drop*) to the answering machine and hangs up; the entry gets the outcome *Nachricht hinterlassen*.
-- Two people never get the same contact; an entry left open (browser closed) is released after a few minutes. **Meine Rückrufe** and the stats (calls, reached, successes) are on the overview.
+- **Mailbox:** *Nachricht abspielen* plays a recording you chose for the list (*Phone menu → Audio*, kind *Voicemail-Drop*) to the answering machine and hangs up; the entry gets the outcome *Nachricht hinterlassen*.
+- Two people never get the same contact; an entry left open (browser closed) is released after a few minutes. **My callbacks** and the stats (calls, reached, successes) are on the overview.
 - Outcomes are workflow triggers (*Power-Dialer: Ergebnis*, filter by code) and events; every outcome lands in the contact's timeline.
 
 > Cold calls to consumers need prior express consent in Germany, to businesses at least presumed consent (§ 7 UWG). The dialer enforces what you record – the legal assessment of your lists stays with you.
 
 ## Your own number as caller ID
 
-*Einstellungen → Telefonie → Eigene Nummer als Absender*: call out with your **existing landline or mobile number** instead of the Twilio number (Twilio *Verified Caller IDs*).
+*Settings → Telephony → Your own number as caller ID*: call out with your **existing landline or mobile number** instead of the Twilio number (Twilio *Verified Caller IDs*).
 
 1. *Nummer bestätigen*, enter the number (`+49…`) and an optional label → *Bestätigungsanruf starten*. NeatoOS asks Twilio for a verification (`OutgoingCallerIds`), Twilio **calls that number** and NeatoOS shows a **six-digit code**.
 2. Pick up and type the code. Twilio reports the result to a signed status callback (`/hooks/twilio/caller-id-status/<sub-account>`); *Prüfen* asks Twilio's list in case the callback did not arrive. A number already verified in the Twilio console is taken over.
@@ -200,7 +200,7 @@ Only the caller ID changes: calls still run through Twilio (and cost the same), 
 
 ## Call scripts
 
-*Anrufe → Leitfäden* (settings right): scripts made of steps – a text with placeholders (`{{contact.first_name}}`,
+*Calls → Scripts* (settings right): scripts made of steps – a text with placeholders (`{{contact.first_name}}`,
 `{{contact.company}}`, `{{location.name}}` …, with fallbacks like `{{contact.first_name|du}}`) and answer buttons that jump to
 another step or end the script (branches). A script applies to chosen power-dialer lists and/or to contacts with an open deal in
 chosen pipelines; one without either applies everywhere else. It may name a call scorecard ([Scorecards](#scorecards)), which the
@@ -213,7 +213,7 @@ at the copies; lists and scorecards stay behind) and edits and deletes are in th
 
 ## Call intelligence
 
-*Anrufe → Gespräche.* Analyses of **recorded calls** (*Anrufliste → ✨*, or automatically) and **uploaded meeting recordings** or pasted **transcripts** (Teams, Zoom, Meet):
+*Calls → Conversations.* Analyses of **recorded calls** (*Anrufliste → ✨*, or automatically) and **uploaded meeting recordings** or pasted **transcripts** (Teams, Zoom, Meet):
 
 1. **Transcript.** Recorded calls have two audio channels, one per side, so speakers are never mixed up: the call is cut into turns (who spoke when), each turn is transcribed and the transcript reads as a conversation with names and times (*You · 0:02*, *Dana Lee · 0:06*; the customer's name comes from the contact). Very long calls with more than 120 turns are transcribed per side instead. An uploaded single-channel recording or a pasted transcript has no speaker separation.
 2. **Counted, no AI needed:** talk-time ratio and longest monologue (measured on the audio), number of turns, words, questions, filler words per 100 words (built-in list plus your own), speech rate, keywords and a word-list sentiment.
@@ -226,15 +226,15 @@ Per person the page shows calls, talk share, filler words and scorecard average 
 
 ## Scorecards
 
-*Gespräche → Scorecards.* A scorecard has **criteria** with a weight (1–10) and a scale (*Ja/Nein* or *1 bis 5*); templates for sales and customer service are included. **KI bewertet vor** reads the transcript and proposes a score per criterion with a **reason and a quote** (a criterion that does not apply is left out). A **manager** (administrators and people with access to *Einstellungen*) reviews: per criterion the manager's score counts, otherwise the AI's; the total (0–100) follows, the AI's proposal stays visible. A *Standard-Scorecard* is pre-scored automatically after each analysis. *Auswertung* shows per criterion and per person where coaching is needed.
+*Conversations → Scorecards.* A scorecard has **criteria** with a weight (1–10) and a scale (*Ja/Nein* or *1 bis 5*); templates for sales and customer service are included. **KI bewertet vor** reads the transcript and proposes a score per criterion with a **reason and a quote** (a criterion that does not apply is left out). A **manager** (administrators and people with access to *Einstellungen*) reviews: per criterion the manager's score counts, otherwise the AI's; the total (0–100) follows, the AI's proposal stays visible. A *Standard-Scorecard* is pre-scored automatically after each analysis. *Auswertung* shows per criterion and per person where coaching is needed.
 
 ## Recording notice and retention
 
-*Einstellungen → Telefonie → Aufzeichnung.* Recording a call is allowed in Germany only when everybody knows (§ 201 StGB, GDPR). Hence:
+*Settings → Telephony → Recording.* Recording a call is allowed in Germany only when everybody knows (§ 201 StGB, GDPR). Hence:
 
 - **Hinweis vor der Aufzeichnung** (on by default when recording is on): the *caller* of an inbound call hears the notice before being connected; for outbound calls (click-to-call, browser phone, power dialer) the *called person* hears it before the call is bridged. The wording is yours (*Wortlaut des Hinweises*, default: "Dieses Gespräch wird zur Qualitätssicherung aufgezeichnet. Wenn Sie damit nicht einverstanden sind, beenden Sie bitte jetzt das Gespräch."). The call records that the notice was played. Switching the notice off shows a warning – then everybody must have agreed beforehand.
 - **Aufbewahrung:** *Aufnahmen löschen nach … Tagen* and *Voicemails löschen nach … Tagen* (0 = keep). An hourly job deletes the recording **at Twilio** and clears it and its transcript in the call log (the call itself stays); if Twilio is unreachable it tries again. Twilio's own storage settings are separate.
-- **DSGVO-Löschung** of a contact deletes its recordings and voicemails **at Twilio** too, right after the erase; ids Twilio does not confirm stay queued (`call_recording_purges`) and are retried every hour.
+- **GDPR erasure** of a contact deletes its recordings and voicemails **at Twilio** too, right after the erase; ids Twilio does not confirm stay queued (`call_recording_purges`) and are retried every hour.
 
 ## Workflows, API and MCP
 

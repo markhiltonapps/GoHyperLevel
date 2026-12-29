@@ -1,13 +1,13 @@
 # SEPA direct debit and transfer files (without Stripe)
 
-**Umsatz → SEPA** collects open invoices by **SEPA direct debit with your own mandate** and writes **transfer files** for supplier invoices and payout lists – no payment provider, no fees per transaction. NeatoOS writes the ISO 20022 files; you upload them in your online banking. NeatoOS never connects to a bank.
+**Get paid → SEPA** collects open invoices by **SEPA direct debit with your own mandate** and writes **transfer files** for supplier invoices and payout lists – no payment provider, no fees per transaction. NeatoOS writes the ISO 20022 files; you upload them in your online banking. NeatoOS never connects to a bank.
 
 - **Mandates** per contact: on paper (you record them) or **online** through a personal link with the legally required mandate text and a proof of consent.
 - **Collection runs:** open finalised invoices of contacts with a valid mandate → preview grouped by sequence type → **pre-notification** e-mails → **pain.008.001.08** file → invoices marked *SEPA-Lastschrift eingereicht*.
 - **Paid and returned collections** go through the invoice flow (the same payment records as a manual payment): a return (*Rücklastschrift*) reopens the invoice, keeps the reason code and can bill a return fee.
 - **Transfers:** **pain.001.001.09** for booked, unpaid supplier invoices (*Buchhaltung → Belegeingang*) and/or a manual payout list.
 
-Everything is per sub-account and belongs to the permission area **Rechnungen & Produkte** (`payments`).
+Everything is per sub-account and belongs to the permission area **Invoices & products** (`payments`).
 
 - [Set up](#set-up)
 - [Mandates](#mandates)
@@ -20,11 +20,11 @@ Everything is per sub-account and belongs to the permission area **Rechnungen & 
 
 ## Set up
 
-1. **Creditor identifier (Gläubiger-ID).** Apply for it free of charge at the Deutsche Bundesbank (online form, a few days); outside Germany at your central bank. Enter it in *SEPA → Einstellungen*. NeatoOS checks the format and the check digits (ISO 7064 mod 97 over the national part – the three-letter business code is not part of the check; German ids have 18 characters, e.g. the Bundesbank test id `DE98ZZZ09999999999`).
-2. **Your account.** The IBAN/BIC the collections are paid into and transfers are made from. Empty = the bank details of *Einstellungen → Rechnungen*. The creditor name defaults to the invoice sender.
+1. **Creditor identifier (Gläubiger-ID).** Apply for it free of charge at the Deutsche Bundesbank (online form, a few days); outside Germany at your central bank. Enter it in *SEPA → Settings*. NeatoOS checks the format and the check digits (ISO 7064 mod 97 over the national part – the three-letter business code is not part of the check; German ids have 18 characters, e.g. the Bundesbank test id `DE98ZZZ09999999999`).
+2. **Your account.** The IBAN/BIC the collections are paid into and transfers are made from. Empty = the bank details of *Settings → Invoices*. The creditor name defaults to the invoice sender.
 3. **Your bank.** Most banks need a separate agreement for direct debits (*Inkassovereinbarung*, with a limit) before they accept pain.008 files. Ask whether they accept **pain.008.001.08 / pain.001.001.09** (the current versions of the German banking industry's specification since November 2023) and whether you upload through online banking or EBICS.
 4. **Pre-notification (Vorabankündigung).** Default **14 days** before the collection date. A shorter period (at least **1 day**) is only valid if it was agreed – NeatoOS writes the period you set into the mandate text, so it is part of every new mandate. The e-mail text is editable (placeholders `{{due_date}}`, `{{total}}`, `{{items}}`, `{{iban}}` (masked), `{{mandate_reference}}`, `{{creditor_id}}`, `{{creditor_name}}`, `{{contact.first_name}}`, `{{location.name}}`).
-5. **A sender for e-mail** (*Einstellungen → Kanäle*) – pre-notifications, mandate links and confirmations are transactional mails (no marketing consent needed, *Nicht stören* does not block them). With the provider *log* they are only recorded.
+5. **A sender for e-mail** (*Settings → Channels*) – pre-notifications, mandate links and confirmations are transactional mails (no marketing consent needed, *Nicht stören* does not block them). With the provider *log* they are only recorded.
 
 Other settings: prefix of the mandate reference (`M-` → `M-2026-000001`), how long an online mandate link stays valid (default 30 days), default scheme (CORE/B2B), **batch booking** (off by default: every collection is its own line on your statement, so the bank match of *Buchhaltung → Bank* finds each invoice by its number), and a suggested return fee.
 
@@ -70,14 +70,14 @@ While a collection is with the bank, the invoice gets a **Mahnstopp** (*Mahnwese
 ## Paid, returned, withdrawn
 
 - **Bezahlt** (per item or *Alle als bezahlt*): records the payment on the invoice through the invoice flow (`recordPayment`, method *SEPA-Lastschrift*, source `sepa`) – the invoice becomes paid, `invoice.paid` runs, accounting books it like any other payment. An invoice that gets paid another way (bank match, by hand) settles its collection automatically.
-- **Rücklastschrift**: choose the **reason code** your bank reports (AM04 *Keine ausreichende Deckung*, MD06/MS02 *Widerspruch*, AC04 *Konto erloschen*, MD01 *Kein gültiges Mandat* …). The payment is taken back (`revertPayment` – a reversal row, the invoice is open again; for a collection the bank match had booked, the matching payment is reversed), the code is kept on the item and in the invoice's audit trail, the mandate is blocked or ended for codes that make it unusable, the workflow trigger `sepa.returned` runs. Optionally the **return fee** of your bank becomes a draft invoice to the customer (*Rücklastschriftgebühr*, as non-taxable damages – check it before finalising; only pass on the real bank costs). The invoice can then be collected again in a new run (with a new pre-notification) or go to dunning.
+- **Returned debit**: choose the **reason code** your bank reports (AM04 *Keine ausreichende Deckung*, MD06/MS02 *Widerspruch*, AC04 *Konto erloschen*, MD01 *Kein gültiges Mandat* …). The payment is taken back (`revertPayment` – a reversal row, the invoice is open again; for a collection the bank match had booked, the matching payment is reversed), the code is kept on the item and in the invoice's audit trail, the mandate is blocked or ended for codes that make it unusable, the workflow trigger `sepa.returned` runs. Optionally the **return fee** of your bank becomes a draft invoice to the customer (*Rücklastschriftgebühr*, as non-taxable damages – check it before finalising; only pass on the real bank costs). The invoice can then be collected again in a new run (with a new pre-notification) or go to dunning.
 - **Verwerfen / Zurückziehen**: a draft run can be thrown away; a submitted run whose file the bank rejected as a whole can be withdrawn as long as nothing in it is marked paid or returned – the mandates get their sequence state back and the invoices' audit trail says *zurückgezogen*.
 
 A run closes once every item is paid or returned. *Läufe* is the history of all runs (direct debits and transfers) with their files.
 
 ## Transfer files
 
-*SEPA → Überweisungen* writes **pain.001.001.09** from your own account:
+*SEPA → Transfers* writes **pain.001.001.09** from your own account:
 
 - **Open supplier invoices**: receipts of *Buchhaltung → Belegeingang* that are booked, not credit notes and not yet paid (`payment = open`), with the supplier's IBAN from the receipt. The supplier's invoice number is the `EndToEndId`. NeatoOS does not book the payment: the bank match of the accounting does that when the statement arrives (it finds the invoice number in the purpose).
 - **Manual payout list**: name, IBAN, optional BIC (mandatory outside the EEA), amount, purpose – refunds, fees, anything.

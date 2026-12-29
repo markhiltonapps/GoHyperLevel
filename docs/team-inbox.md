@@ -1,6 +1,6 @@
 # Team inbox: assignment, status, notes and answer deadlines
 
-The conversation page (menu **Konversationen**) is a shared inbox for small teams: every conversation can have an owner, a status, a snooze time and a priority; colleagues write internal notes and mention each other; the page shows who else is looking at (or typing in) a conversation; and answer deadlines tell you what is overdue. Settings live under **Einstellungen → Team-Posteingang** (and behind the **Team & Regeln** button on the conversation page).
+The conversation page (menu **Konversationen**) is a shared inbox for small teams: every conversation can have an owner, a status, a snooze time and a priority; colleagues write internal notes and mention each other; the page shows who else is looking at (or typing in) a conversation; and answer deadlines tell you what is overdue. Settings live under **Settings → Team inbox** (and behind the **Team & Regeln** button on the conversation page).
 
 Nothing needs credentials. Notifications use what is already set up: push and the Android app (see [app.md](app.md)) and the sub-account's outgoing e-mail. Permissions: the conversations area for everyday work, the settings area for rules, deadlines and other people's availability.
 
@@ -79,31 +79,31 @@ The search field looks at names, e-mail, phone and the last message. To search t
 
 ## Assignment
 
-Above a thread: **Zuständig** (a person, a helpdesk team or nobody), **Mir zuweisen**, the status buttons, **Zurückstellen** and the priority. Every change appears in the thread as a grey line (who did what), is written to the audit log and starts the workflow triggers below. The new owner gets a push message (and optionally an e-mail).
+Above a thread: **Owner** (a person, a helpdesk team or nobody), **Mir zuweisen**, the status buttons, **Snooze** and the priority. Every change appears in the thread as a grey line (who did what), is written to the audit log and starts the workflow triggers below. The new owner gets a push message (and optionally an e-mail).
 
-**Automatic assignment** (Einstellungen → Team-Posteingang → Zuweisung):
+**Automatic assignment** (Settings → Team inbox → Assignment):
 
 - *Von Hand* – nobody is assigned automatically.
 - *Reihum* – round robin through the pool. The pointer is kept per pool, so a rule that targets a team has its own turn order.
 - *Geringste Auslastung* – whoever has the fewest open conversations.
 
-The pool is everybody with the conversations area, one helpdesk team (Einstellungen → Service → Teams) or chosen people. Options: skip people who are away or paused; give the contact's owner (Kontakte → Zuständig) the conversation first; send the next message to somebody else when the owner is away; and "whoever answers an unassigned conversation owns it".
+The pool is everybody with the conversations area, one helpdesk team (Settings → Service → Teams) or chosen people. Options: skip people who are away or paused; give the contact's owner (Contacts → Owner) the conversation first; send the next message to somebody else when the owner is away; and "whoever answers an unassigned conversation owns it".
 
 **Rules** run top to bottom, the first match wins. A rule matches by channel (e-mail, SMS, chat, WhatsApp …) and/or contact tags and then assigns a person, a team or the pool, optionally setting a priority.
 
-**Availability** (Einstellungen → Team-Posteingang → Verfügbarkeit, or **Meine Verfügbarkeit** on the conversation page): everybody can pause new assignments, enter weekly working hours and out-of-office periods (quick buttons for today, tomorrow, 7 days). Approved absences of the Personal area (HR) count automatically. The same availability is used by round-robin calendars ([team-calendars.md](team-calendars.md)). Agency admins and members with the settings area can edit other people's entries.
+**Availability** (Settings → Team inbox → Availability, or **My availability** on the conversation page): everybody can pause new assignments, enter weekly working hours and out-of-office periods (quick buttons for today, tomorrow, 7 days). Approved absences of the Personal area (HR) count automatically. The same availability is used by round-robin calendars ([team-calendars.md](team-calendars.md)). Agency admins and members with the settings area can edit other people's entries.
 
 ## Status, snooze and priority
 
 Status is **Offen**, **Wartet auf Kontakt** or **Erledigt**. A new inbound message reopens a closed or waiting conversation (and wakes a snoozed one). Optionally your own reply sets "Wartet auf Kontakt".
 
-**Zurückstellen** hides a conversation until a time (presets: 1 or 3 hours, this evening, tomorrow 8:00, next Monday, a week, or your own time). It comes back at that time or earlier when the contact writes. Snoozed conversations do not run into answer deadlines; the timer continues from the wake-up.
+**Snooze** hides a conversation until a time (presets: 1 or 3 hours, this evening, tomorrow 8:00, next Monday, a week, or your own time). It comes back at that time or earlier when the contact writes. Snoozed conversations do not run into answer deadlines; the timer continues from the wake-up.
 
-Priority is low, normal, high or urgent. **Automatically close** (Einstellungen → Zeiten & Aufräumen) closes conversations nobody answered N days after our last message.
+Priority is low, normal, high or urgent. **Automatically close** (Settings → Hours & clean-up) closes conversations nobody answered N days after our last message.
 
 ## Internal notes and mentions
 
-**Interne Notiz schreiben** adds a note to the thread. Notes are yellow, dashed and labelled "nur fürs Team sichtbar": they are never sent to the contact, never part of the message list of the API, and they are exported and erased with the contact (GDPR). Typing `@` offers the team; a mentioned person is notified in the app and by push (and by e-mail, switchable) and finds the conversation under **Erwähnungen** until they open it. Authors delete their own notes, admins any.
+**Interne Notiz schreiben** adds a note to the thread. Notes are yellow, dashed and labelled "nur fürs Team sichtbar": they are never sent to the contact, never part of the message list of the API, and they are exported and erased with the contact (GDPR). Typing `@` offers the team; a mentioned person is notified in the app and by push (and by e-mail, switchable) and finds the conversation under **Mentions** until they open it. Authors delete their own notes, admins any.
 
 ## Who else is here
 
@@ -142,7 +142,7 @@ it in on click. Sending uses the normal send path with all its rules:
 DND asks first, SMS goes through the configured provider, and WhatsApp free text only goes out inside the **24-hour window**
 (outside it the draft text stays visible and only an approved template can be sent; the tool result says `window_open` and
 gives the agent a hint). After a successful send the draft disappears; **Verwerfen** (in the composer or in the thread bubble)
-deletes it and can be taken back in the Verlauf. Drafts show under the list filter **Entwürfe** like e-mail drafts.
+deletes it and can be taken back in the Verlauf. Drafts show under the list filter **Drafts** like e-mail drafts.
 
 API: `POST /api/conversations/drafts` (`{contact_id | conversation_id, channel, body, source?}`, body up to 1,600 characters for
 SMS and 4,096 for WhatsApp; the contact needs a phone number), discard with `DELETE /api/messages/:id` (drafts only), list with
@@ -174,7 +174,7 @@ gate that claims a message gets it to archive and the caller fires no event. The
 
 ## Reports
 
-Two sources for [reports](reports.md): **Team-Posteingang: Konversationen** (volume per person, status, priority, time to first response, open rate) and **Team-Posteingang: Antworten** (every answered message with response time in business hours, responder, deadline and whether it was met; measures: average and longest response time, SLA rate). **Einstellungen → Team-Posteingang → Auswertung** shows the headline numbers and a per-person table for a chosen period.
+Two sources for [reports](reports.md): **Team-Posteingang: Konversationen** (volume per person, status, priority, time to first response, open rate) and **Team-Posteingang: Antworten** (every answered message with response time in business hours, responder, deadline and whether it was met; measures: average and longest response time, SLA rate). **Settings → Team inbox → Results** shows the headline numbers and a per-person table for a chosen period.
 
 ## MCP tools and the app
 

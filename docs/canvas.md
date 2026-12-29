@@ -40,7 +40,7 @@ API / MCP. They are ordinary elements: edit them like anything you draw.
 * **Team access** decides what everyone else with the `canvas` right in that sub-account may do:
   `edit`, `view` (look and comment) or `none` (private). The owner can give single people a different role
   (*Teilen → Team*).
-* **Public link** (*Teilen → Öffentlicher Link*): read-only page with zoom and pan, no login, refreshes
+* **Public link** (*Share → Public link*): read-only page with zoom and pan, no login, refreshes
   itself. CRM cards show no live data there. Up to 10 links per board, each revocable, with a view counter.
 * **API keys and MCP connections** act for the whole sub-account (like every other API). A read-only key
   cannot draw.
@@ -87,11 +87,11 @@ dark), **SVG** (text stays text) or **PDF** (vector; one page per frame if you l
 * **KI zeichnen lassen** (`K` on the board, or on the board overview): describe a flowchart, mind map, org chart,
   diagram or wireframe in one sentence. The result is a normal, editable drawing (nodes, bound arrows,
   groups as frames) placed at a free spot. With a selection the text is used as context.
-* **Auswahl erklären** – writes a short summary of the selection as a note next to it.
+* **Explain selection** – writes a short summary of the selection as a note next to it.
 * **In Aufgaben verwandeln** – derives tasks from the selection and lays them out as live task cards.
-* **Layout aufräumen** – arranges connected shapes (tree, flow or grid) without any AI call.
+* **Tidy up layout** – arranges connected shapes (tree, flow or grid) without any AI call.
 
-It uses the sub-account's AI connection (*Einstellungen → KI*, purpose „Canvas“) and counts against the
+It uses the sub-account's AI connection (*Settings → AI*, purpose „Canvas“) and counts against the
 monthly AI limit. Without a connection the buttons answer with a clear error; everything else works.
 
 ## Agents and MCP

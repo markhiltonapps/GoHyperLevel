@@ -4,12 +4,12 @@ NeatoOS's inbox already handles email, SMS, website chat, calls, WhatsApp, Messe
 
 | What | Use it for | Set up under |
 | --- | --- | --- |
-| [Telegram](#telegram) | Customer chats with your bot, lead capture via `t.me/<bot>?start=<campaign>` | Settings → Weitere Kanäle |
-| [Discord](#discord) | A community server: DMs, chosen channels and `/support` → inbox | Settings → Weitere Kanäle |
-| [Slack](#slack) | Team notifications; reply to customers from a Slack thread | Settings → Weitere Kanäle |
+| [Telegram](#telegram) | Customer chats with your bot, lead capture via `t.me/<bot>?start=<campaign>` | Settings → More channels |
+| [Discord](#discord) | A community server: DMs, chosen channels and `/support` → inbox | Settings → More channels |
+| [Slack](#slack) | Team notifications; reply to customers from a Slack thread | Settings → More channels |
 | [Email providers](#email-providers) | Resend, Postmark, Amazon SES, Brevo, Mailgun as senders with bounce/complaint webhooks and inbound mail | Settings → E-Mail & SMS |
 | [SMS providers](#sms-providers) | seven.io, Bird (MessageBird), Vonage, Plivo with delivery reports and inbound SMS | Settings → E-Mail & SMS |
-| [Web push to contacts](#web-push-to-contacts) | Browser notifications to funnel visitors who opted in | Settings → Weitere Kanäle |
+| [Web push to contacts](#web-push-to-contacts) | Browser notifications to funnel visitors who opted in | Settings → More channels |
 
 Everything is per sub-account. Tokens, API keys and signing secrets are stored encrypted (AES-256-GCM with the server secret) and are never sent back to the browser. Webhooks from providers are checked by signature where the provider signs; every webhook address additionally contains a random key, so it cannot be guessed. NeatoOS must be reachable on a public **https** address (`PGHL_BASE_URL`) for any webhook to arrive.
 
@@ -18,7 +18,7 @@ All channels work like the existing ones: messages land in **Konversationen** (w
 ## Telegram
 
 1. In Telegram, talk to **@BotFather** → `/newbot` → pick a name and a username ending in `bot`. Copy the **token** (`123456789:AA…`).
-2. NeatoOS → **Settings → Weitere Kanäle → Telegram**: paste the token → **Speichern** (NeatoOS checks it with `getMe` and shows `@your_bot`).
+2. NeatoOS → **Settings → More channels → Telegram**: paste the token → **Speichern** (NeatoOS checks it with `getMe` and shows `@your_bot`).
 3. Click **Webhook setzen**. NeatoOS calls `setWebhook` with `https://<domain>/hooks/telegram/<locationId>` and a random secret token; Telegram sends that token in the `X-Telegram-Bot-Api-Secret-Token` header with every update and NeatoOS refuses updates without it.
 4. **Verbindung testen** shows the bot, whether the webhook points at NeatoOS and how many updates are pending.
 
@@ -33,7 +33,7 @@ What arrives: private chats only (groups and channels are ignored). Text, photos
 ## Discord
 
 1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → **Bot** → *Reset Token*, copy it. On the same page switch on the privileged **Message Content Intent**.
-2. NeatoOS → **Settings → Weitere Kanäle → Discord**: paste the token, optionally the IDs of channels to read (enable *Developer Mode* in Discord, right-click a channel → *Copy Channel ID*) → **Speichern**. NeatoOS reads the application id and public key itself.
+2. NeatoOS → **Settings → More channels → Discord**: paste the token, optionally the IDs of channels to read (enable *Developer Mode* in Discord, right-click a channel → *Copy Channel ID*) → **Speichern**. NeatoOS reads the application id and public key itself.
 3. **Bot auf deinen Server einladen** opens the invite link (permissions: view channels, send messages, read message history).
 4. Optional slash command: paste the **Interactions Endpoint URL** (`https://<domain>/hooks/discord/<locationId>`) into *General Information* (Discord sends a signed PING; NeatoOS checks the Ed25519 signature) and click **/support registrieren**. Members can then type `/support nachricht:…` anywhere the bot is; they get a private confirmation and the message lands in the inbox.
 
@@ -51,7 +51,7 @@ Slack is for your **team**: every new customer message (any channel) appears in 
 1. [api.slack.com/apps](https://api.slack.com/apps) → *Create New App* → *From scratch*.
 2. **OAuth & Permissions** → Bot Token Scopes: `chat:write`, `reactions:write`, `channels:history` (and `groups:history` for private channels) → *Install to Workspace* → copy the **Bot User OAuth Token** (`xoxb-…`).
 3. **Basic Information** → copy the **Signing Secret**.
-4. NeatoOS → **Settings → Weitere Kanäle → Slack**: token, signing secret and the **channel ID** (channel → details → bottom). Invite the bot into the channel (`/invite @your-app`).
+4. NeatoOS → **Settings → More channels → Slack**: token, signing secret and the **channel ID** (channel → details → bottom). Invite the bot into the channel (`/invite @your-app`).
 5. Slack app → **Event Subscriptions** → on → Request URL `https://<domain>/hooks/slack/<locationId>` (verified automatically) → *Subscribe to bot events*: `message.channels` (and `message.groups`). Save.
 6. **Testnachricht** in NeatoOS posts a test.
 
@@ -106,7 +106,7 @@ Then every email from that sub-account goes out through Resend: meeting invitati
 campaigns, workflows and inbox replies. Prefer your own mailbox? Choose **SMTP (your own mailbox)** or **Connected mailbox
 (Gmail / Outlook)** as the provider instead.
 
-Choose the provider under **Settings → E-Mail & SMS → E-Mail-Versand → Anbieter**. The panel asks for the credentials, the sender (must be verified at the provider) and shows the **webhook address** of this sub-account (`https://<domain>/hooks/mail/<provider>/<locationId>/<key>`). *Speichern & aktivieren* makes it the sender for everything (inbox, campaigns, workflows, notifications); *Verbindung testen* makes a harmless read call.
+Choose the provider under **Settings → Email & SMS → Email sending → Provider**. The panel asks for the credentials, the sender (must be verified at the provider) and shows the **webhook address** of this sub-account (`https://<domain>/hooks/mail/<provider>/<locationId>/<key>`). *Speichern & aktivieren* makes it the sender for everything (inbox, campaigns, workflows, notifications); *Verbindung testen* makes a harmless read call.
 
 Delivery reports update the message status: *zugestellt*, *unzustellbar* (hard bounce), *als Spam gemeldet*; soft bounces only add a note. A **hard bounce or a complaint switches the contact to „Nicht stören“** and fires the workflow triggers **„E-Mail unzustellbar (Bounce)“** / **„E-Mail als Spam gemeldet“**. Unsubscribes recorded by the provider also set „Nicht stören“.
 
@@ -131,7 +131,7 @@ Providers send a report again when they get no `2xx` (SNS, Mailgun, Resend retry
 
 ## SMS providers
 
-Choose under **Settings → E-Mail & SMS → SMS-Versand → Anbieter**. Numbers are sent in E.164 form (contacts store `+49…`). Delivery reports set *zugestellt* / *fehlgeschlagen* (with the provider's reason); inbound SMS create or match the contact by phone number, `STOP` sets „Nicht stören“.
+Choose under **Settings → Email & SMS → SMS sending → Provider**. Numbers are sent in E.164 form (contacts store `+49…`). Delivery reports set *zugestellt* / *fehlgeschlagen* (with the provider's reason); inbound SMS create or match the contact by phone number, `STOP` sets „Nicht stören“.
 
 | Provider | Credentials | Webhook check | Cost (approx., check current pricing) |
 | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ Signatures over the URL (seven.io, Bird, Plivo) need `PGHL_BASE_URL` to be exact
 
 ## Web push to contacts
 
-1. **Settings → Weitere Kanäle → Push an Kontakte**: switch on *Glocke auf Funnels und Websites zeigen*, adjust the texts.
+1. **Settings → More channels → Push an Kontakte**: switch on *Glocke auf Funnels und Websites zeigen*, adjust the texts.
 2. Funnel and website pages get a small bell (bottom left). It opens a short opt-in window on your NeatoOS domain (funnel pages are sandboxed, so the browser permission is asked there), which subscribes the browser with NeatoOS's own VAPID keys.
 3. The subscription is linked to the contact through the attribution visitor id – right away if the visitor is already known, or as soon as they fill in a form or book an appointment. The opt-in link from the card also works in emails or on other websites.
 4. Send with the workflow action **„Push an Kontakt“** (title, text, https link; merge fields allowed), from the inbox (*Push* tab for contacts with devices) or via `POST /api/messages` with `channel: "push"` (`subject` = title, `url` = link). Each push is stored in the conversation.

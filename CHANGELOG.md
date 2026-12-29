@@ -8,6 +8,8 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- German sweep of every menu page on an English install: status, kind, priority and category labels the server builds (e.g. a quote's "Entwurf", invoice and SEPA states, build states) now arrive in English; new ticket pipelines start with English stages and the stock stages "Neu", "Wartet auf Kunde", "Gelöst" … read "New", "Waiting on customer", "Solved"; the contact's change history reads "Email changed · System" instead of "E-Mail geändert"; the dashboard's lead sources, the attribution report's "(unknown)/(direct)/(none)" and the default loyalty tier "Silver" are English; a new install or sub-account is called "My Company" instead of "Meine Firma".
+- Help pages named screens with their German menu paths ("Einstellungen → E-Mail-Zustellung", "Umsatz → Rechnungen") – they now use the English menu names ("Settings → Email deliverability", "Get paid → Invoices & quotes"), so the in-app assistant points you to the right place. English texts that called the image tool "AI Studio" now say "AI images & video" (the chat app tool is the **App Builder**).
 - Contact messages: call entries ("Ausgehender Anruf", "Anruf an … · aufgezeichnet", "Zusammenfassung: …") now read in English on English sub-accounts ("Outgoing call", "Call to … · recorded", "Summary: …").
 - Canvas: the live CRM card said "KONTAKT" and "Öffnen ›" – the card's own words now follow the viewer's language ("CONTACT", "Open ›"). Help explains what **To canvas** does.
 

@@ -32,7 +32,7 @@ Everything lives in the sub-account under **Apps** (tabs *Katalog*, *Composio-Ap
      key type, or a key that was regenerated.
 3. In NeatoOS: **Agentur → Integrationen → Einrichtung → Composio (250+ Apps)**, paste the key, **Speichern**, then **Verbindung testen**. The key is sealed (AES-256-GCM with the server secret) and never sent back to the browser.
    - Alternatively set `PGHL_COMPOSIO_API_KEY` in the server environment.
-   - A sub-account can use its **own** Composio project: *Apps → Composio-Apps → Eigenen Schlüssel für diesen Sub-Account*. Apps connected under one key do not work under another.
+   - A sub-account can use its **own** Composio project: *Apps → Composio apps → Own key for this sub-account*. Apps connected under one key do not work under another.
 4. In a sub-account: *Apps → Composio-Apps*, search an app, **Verbinden**. The browser goes to Composio's hosted Connect Link, the user signs in at the app, and Composio sends the browser back to NeatoOS (`/composio/callback`).
 
 **Costs.** Composio has a free tier with a monthly allowance of tool calls, and paid plans above it; check [composio.dev/pricing](https://composio.dev/pricing) for the current limits. NeatoOS logs every app action (*Apps → KI & MCP → Letzte Aufrufe*) so you can see what counts against your plan. AI agent steps additionally count against the sub-account's AI budget (KI-Assistent).

@@ -6,11 +6,11 @@ It complements [Kommentar-zu-DM](comment-to-dm.md): those rules answer keywords 
 
 ## Setup
 
-*Einstellungen → Kanäle → Kommentare im Posteingang*:
+*Settings → Channels → Comments in the inbox*:
 
 | Platform | Needs | How comments arrive |
 | --- | --- | --- |
-| Facebook | A page under *Einstellungen → Kanäle*; webhook field **`feed`** of the page; permissions `pages_read_engagement`, `pages_manage_engagement` | Meta webhook, instantly |
+| Facebook | A page under *Settings → Channels*; webhook field **`feed`** of the page; permissions `pages_read_engagement`, `pages_manage_engagement` | Meta webhook, instantly |
 | Instagram | The Instagram account linked to that page; webhook field **`comments`**; permissions `instagram_basic`, `instagram_manage_comments` | Meta webhook, instantly |
 | YouTube | An active Nango connection with the provider `youtube` (scope `https://www.googleapis.com/auth/youtube.force-ssl`) | Polled every 15 minutes: the newest comments of your five latest uploads |
 | LinkedIn | An active Nango connection with the provider `linkedin` (Community Management API, `r_organization_social`, `w_organization_social`) and your **organisation ID** | Polled every 15 minutes: comments on the five latest posts of the organisation |

@@ -211,7 +211,7 @@ export const coreModule: Module = {
       if (db.get('SELECT id FROM users LIMIT 1')) throw new HttpError(409, 'Schon eingerichtet');
       const user = { id: id(), email, name: str(ctx.body.name, 'Name') || email, password_hash: passwordHash, role: 'admin', locations: [], created_at: now() };
       db.insert('users', user);
-      createLocation(db, str(ctx.body.locationName, 'Firma') || 'Meine Firma', str(ctx.body.timezone, 'Zeitzone') || 'Europe/Berlin');
+      createLocation(db, str(ctx.body.locationName, 'Firma') || (contentLang(app, null, ctx.req) === 'en' ? 'My Company' : 'Meine Firma'), str(ctx.body.timezone, 'Zeitzone') || 'Europe/Berlin');
       startSession(ctx, app, user.id);
       return { user: userOut({ ...user, locations: '[]' }) };
     });

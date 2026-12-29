@@ -73,7 +73,7 @@ All views read the same tasks, so a change shows everywhere. The address keeps t
 
 ## Job costing and retainers
 
-What a project earns and costs, next to the hours. Menu **Rentabilität** (`/app/profit`, area "Rechnungen & Produkte") and
+What a project earns and costs, next to the hours. Menu **Profitability** (`/app/profit`, area "Rechnungen & Produkte") and
 the **Budget & Kosten** button in every project head. Nothing to set up; it reads the rates, time entries and invoices that
 are already there. Margins and internal cost rates are only shown to the Leitung (agency admins and members with the
 `settings` area).
@@ -148,7 +148,7 @@ Events: `project.budget_threshold` (workflow trigger), `retainer.closed`.
 
 ## Automations
 
-Per project (or for all projects), under *Einstellungen → Automationen*:
+Per project (or for all projects), under *Settings → Automations*:
 
 - **When**: status changed, task completed, task overdue, task created, task assigned – optionally only for a status,
   category, tag, minimum priority, assignee or words in the title.

@@ -55,7 +55,7 @@ For a **file** the room is the clock: the video is set to the schedule's second 
 Nothing to install. What matters:
 
 - **`PGHL_BASE_URL`** must be the public `https://` address – it is in every link of the confirmation and reminders, and browsers only autoplay and sync reliably over HTTPS.
-- **A sender.** Mail and SMS go through the sub-account's senders (*Einstellungen → Kanäle*). With the provider *log* nothing is sent (messages are only recorded) – fine for trying it out.
+- **A sender.** Mail and SMS go through the sub-account's senders (*Settings → Channels*). With the provider *log* nothing is sent (messages are only recorded) – fine for trying it out.
 - **The background tick** (`PGHL_TICK_MS`, default 15 s) sends reminders and books finished sessions; keep the server running.
 - **Uploads:** `data/webinars/` needs space for your videos (the editor refuses an upload when the disk would run below ~256 MB free). Back it up like the rest of `data/`. A reverse proxy must pass `PUT` bodies of 8 MB and **Range** requests (Caddy and Traefik do by default; nginx: `client_max_body_size 16m;`, and do not buffer the stream: `proxy_buffering off;` for `/w/`).
 - **HLS in Chrome and Firefox** needs the small player library *hls.js*, which NeatoOS does not ship (no new dependencies). Safari, iOS and recent Android browsers play HLS natively. To support the others, download `hls.min.js` from the hls.js release page and save it as `data/webinar-assets/hls.min.js`; it is then served from your own domain at `/w/_hls.js` (no third-party request). Without it the room says that the browser cannot play HLS.
@@ -68,7 +68,7 @@ Not needed: no Zoom, no streaming server, no WebSockets.
 
 In **Einfach-Modus** ([theming](theming.md#einfach-modus)) *Grunddaten* folds photo and address, *Termine* keeps fixed times, single dates and the preview in view (time zone, just in time, start right away, blackout days and seats behind one toggle), *Anmeldung* folds headline, button text, redirect and the behaviour tags. A folded part opens by itself when it differs from a new webinar.
 
-Six tabs; **Speichern** saves the whole form, **Veröffentlichen** saves and publishes (it tells you what is missing: video, length, at least one appointment). *Zurück zum Entwurf* takes the page offline (registrations stay).
+Six tabs; **Speichern** saves the whole form, **Publish** saves and publishes (it tells you what is missing: video, length, at least one appointment). *Zurück zum Entwurf* takes the page offline (registrations stay).
 
 | Tab | What you set |
 | --- | --- |
@@ -79,7 +79,7 @@ Six tabs; **Speichern** saves the whole form, **Veröffentlichen** saves and pub
 | **Erinnerungen** | Confirmation subject/text and the reminder list: each with minutes/hours/days before the start, e-mail and/or SMS, and its own texts. Merge fields: `{{contact.first_name|du}}`, `{{webinar.title}}`, `{{session.start_text}}`, `{{session.start_time}}`, `{{join_url}}`, `{{ics_url}}`, `{{cancel_url}}`, `{{replay_url}}`, `{{location.name}}`. |
 | **Auswertung** | Numbers, drop-off curve, polls, the registrations (filter by session / present / absent) and the questions with a link into the inbox. |
 
-Reminders are sent **once** per registration and channel, never for a moment that was before the person registered ("24 hours before" a minute after signing up), and not when the moment is more than 20 minutes past (a server that was off). SMS needs the person's consent (checkbox on the page, shown when they enter a number) and a phone number; **Nicht stören** is respected for reminders (the confirmation is transactional and always goes out).
+Reminders are sent **once** per registration and channel, never for a moment that was before the person registered ("24 hours before" a minute after signing up), and not when the moment is more than 20 minutes past (a server that was off). SMS needs the person's consent (checkbox on the page, shown when they enter a number) and a phone number; **Do not disturb** is respected for reminders (the confirmation is transactional and always goes out).
 
 The confirmation carries the `.ics` as an **attachment** with the SMTP sender and as a **link** (`/w/<slug>/ics?t=…`) with every sender. Calendar entries have a 15-minute alert and the personal link.
 
@@ -119,7 +119,7 @@ Event data of all of them: `webinarId`, `webinar {id, title, slug}`, `registrati
 
 ### Workflow action
 
-**Kontakt für Webinar anmelden** (`webinar_register`, category *Inhalte, Kurse & Community*): picks a webinar, registers the contact of the run for the **next free session** (or *Sofort starten*), sends the confirmation unless *keine Bestätigungs-E-Mail* is ticked, and sets `{{var.webinar_join_url}}` and `{{var.webinar_session}}`. Same contact, same session: nothing happens twice. The registration is written to the audit log (actor *Workflow*).
+**Register contact for webinar** (`webinar_register`, category *Inhalte, Kurse & Community*): picks a webinar, registers the contact of the run for the **next free session** (or *Sofort starten*), sends the confirmation unless *keine Bestätigungs-E-Mail* is ticked, and sets `{{var.webinar_join_url}}` and `{{var.webinar_session}}`. Same contact, same session: nothing happens twice. The registration is written to the audit log (actor *Workflow*).
 
 ### Forms
 
@@ -150,7 +150,7 @@ Team routes (login with `x-location-id`, sub-account API key or agency key; area
 ## Data protection
 
 - A registration stores name, e-mail (and optionally phone) as a **contact**, the consent time and the viewer's time zone, and the viewing data above. It is part of the contact's **export and erasure** (DSGVO): erasing a contact deletes its registrations, questions and votes.
-- **Double opt-in is optional.** Anybody can type an address into a registration page; the person then gets the confirmation with the personal link, and the link goes **only by e-mail** (for a session in the future the page itself never shows it), so a stranger cannot watch "as" somebody else. Pages limit registrations per address (20 a minute) and a hidden field catches simple bots. The registration itself is not held back, but **consent to webinar mail and SMS reminders** is recorded in the consent ledger (box text and version, time, IP network) and, if you switch on *Einstellungen → Einwilligung & Recht → Double-Opt-in → Webinar-Anmeldung*, only counts after the person clicked a confirmation link (one extra mail; trigger `consent.confirmed`). Details: [docs/consent.md](consent.md#double-opt-in).
+- **Double opt-in is optional.** Anybody can type an address into a registration page; the person then gets the confirmation with the personal link, and the link goes **only by e-mail** (for a session in the future the page itself never shows it), so a stranger cannot watch "as" somebody else. Pages limit registrations per address (20 a minute) and a hidden field catches simple bots. The registration itself is not held back, but **consent to webinar mail and SMS reminders** is recorded in the consent ledger (box text and version, time, IP network) and, if you switch on *Settings → Consent & legal → Double opt-in → Webinar registration*, only counts after the person clicked a confirmation link (one extra mail; trigger `consent.confirmed`). Details: [docs/consent.md](consent.md#double-opt-in).
 - Pages are `noindex`, `no-store`, send no referrer, and load nothing from third parties – except YouTube (privacy-enhanced domain) or Vimeo (do-not-track) when you chose those as video source.
 - The viewer link contains a signature (HMAC with the server secret); cancelling the registration revokes it.
 

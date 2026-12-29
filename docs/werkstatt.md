@@ -136,7 +136,7 @@ Costs: the plan shows the model and an estimate (typical and worst case with rep
 confirms; the build's real cost (from the provider's usage) is added to the order and to the month's total. The AI
 connection used is whatever `aiRun` resolves for the sub-account: the BYOK routing for "Text" (a sub-account's own or the
 agency's), otherwise the assistant's own Anthropic/OpenAI key. **The KI-Assistent must be switched on in the
-sub-account** (Einstellungen → KI-Assistent) – the Werkstatt shows exactly that as a hint when it is not.
+sub-account** (Settings → AI assistant) – the Werkstatt shows exactly that as a hint when it is not.
 
 ## Model gate and Denkstufe
 
@@ -164,16 +164,16 @@ an OpenRouter vendor prefix (`anthropic/claude-opus-5.5`):
   core specifications – and, with Stufe 1 switched off, the plan as well. The check happens before a single token is
   spent, and again when the build starts.
 - The refusal is plain German with a link: „Für die Werkstatt brauchst du ein Spitzenmodell (z. B. GPT-6 Sol, Astra,
-  Claude Opus 5.5 oder Fable 5.5) – aktuell ist „…“ eingestellt. Wähle unter Einstellungen → KI-Anbieter bei „Werkstatt“
+  Claude Opus 5.5 oder Fable 5.5) – aktuell ist „…“ eingestellt. Wähle unter Settings → AI providers bei „Werkstatt“
   ein passendes Modell (`/app/settings/ai-providers`).“ (members are told to ask an admin).
 
-**Which model serves the Werkstatt** is its own routing capability in *Einstellungen → KI-Anbieter → Wofür welches
+**Which model serves the Werkstatt** is its own routing capability in *Settings → AI providers → Wofür welches
 Modell?*: **Werkstatt** (builds, changes, plans, specs; falls back to **Text**), and **Werkstatt: Zweitmeinung** (the
 second reviewer, see [Sicherheitsnetz](#sicherheitsnetz)). A model id can be typed for either.
 
 ### Denkstufe (reasoning effort)
 
-*Einstellungen → KI-Anbieter → Denkstufe*: how hard the models think. One **Denkstufe (Standard)** – built in:
+*Settings → AI providers → Reasoning level*: how hard the models think. One **Denkstufe (Standard)** – built in:
 **maximal (`xhigh`)** – and an optional level per capability: KI-Agent, Werkstatt (build, change, specs), Werkstatt
 (review, second opinion), quick AI texts, summaries, phone agent. It can be set for the whole agency and, optionally,
 per sub-account (the sub-account's own value wins). A higher level costs more tokens and takes longer; phone agent and
@@ -229,8 +229,8 @@ The NeatoOS Agent runs the whole lifecycle in the conversation (*Realtime Featur
 3. **Live progress:** the same card shows the step names while the build runs (polling), „Wartet auf Freigabe“ when the
    policy asks for an admin's approval.
 4. **A preview card:** the finished plugin appears inline in a sandboxed frame (`sandbox="allow-scripts"`, no
-   `allow-same-origin`; panels in sample-data mode) with its seals and the buttons **Öffnen**, **Ändern lassen** (a text
-   field with the cost estimate), **Version zurück** and **Verwerfen**.
+   `allow-same-origin`; panels in sample-data mode) with its seals and the buttons **Open**, **Request a change** (a text
+   field with the cost estimate), **Previous version** and **Verwerfen**.
 5. **Conversational changes:** „Mach die Karten dunkler“ → `ghl_change_plugin` → version 2 with the diff summary in the
    card and in the agent's answer; the old version stays, rollback is one click.
 6. **Admins** manage the lifecycle from the chat: `ghl_plugin_overview` (waiting approvals, plugins with health, review and
@@ -269,8 +269,8 @@ locked today and self-hosters change nothing. A future license module only has t
 | Result | Meaning | Install |
 | --- | --- | --- |
 | **signiert** | valid signature of a trusted key („von NeatoOS signiert“ for the built-in keys) | Pro |
-| **ungeprüft** (no signature, or a key this installation does not know) | warning with the reason | only after the importer ticks „ich weiß, dass das Paket ungeprüft ist“ (`accept_unverified`) |
-| **ungültig** | signature does not match the content – edited after signing or forged | refused, no way around it |
+| **unverified** (no signature, or a key this installation does not know) | warning with the reason | only after the importer ticks „ich weiß, dass das Paket ungeprüft ist“ (`accept_unverified`) |
+| **invalid** | signature does not match the content – edited after signing or forged | refused, no way around it |
 
 Trusted keys: the built-in NeatoOS keys (`services/werkstatt/trusted-keys.ts`, public keys only; the built-in id always
 wins, nobody can claim it through the settings), `PGHL_PLUGIN_TRUSTED_KEYS` (JSON), and *Werkstatt → Richtlinien →
@@ -573,10 +573,10 @@ the admin tool are *sensitive* (a confirmation card even in „Autonom“). The 
 | Setting | Where | Notes |
 | --- | --- | --- |
 | Policy | Werkstatt → Richtlinien | see above |
-| AI connection | Einstellungen → KI-Anbieter / Agentur → KI-Werkzeuge | Anthropic, OpenAI or any OpenAI-compatible preset; routing "Text" decides who serves `aiRun` |
+| AI connection | Settings → AI providers / Agentur → KI-Werkzeuge | Anthropic, OpenAI or any OpenAI-compatible preset; routing "Text" decides who serves `aiRun` |
 | KI-Assistent on | Einstellungen → KI-Assistent | per sub-account |
-| Denkstufe | Einstellungen → KI-Anbieter → Denkstufe | default `xhigh`; per capability; the Werkstatt never below `high` |
-| Routing „Werkstatt“, „Werkstatt: Zweitmeinung“ | Einstellungen → KI-Anbieter → Wofür welches Modell? | which model builds / gives the second opinion |
+| Denkstufe | Settings → AI providers → Denkstufe | default `xhigh`; per capability; the Werkstatt never below `high` |
+| Routing „Werkstatt“, „Werkstatt: Zweitmeinung“ | Settings → AI providers → Wofür welches Modell? | which model builds / gives the second opinion |
 | Mindest-Modell, signierte Plugins, Zweitmeinung | Werkstatt → Richtlinien | see [Model gate](#model-gate-mindest-modell) |
 | `PGHL_PLUGIN_TRUSTED_KEYS` | environment | JSON `[{"id","label","public_key"}]`: more publishers whose signed bundles count as „signiert“ |
 | `PGHL_PLUGIN_SIGNING_KEY`, `PGHL_PLUGIN_SIGNING_KEY_ID` | environment | PKCS#8 PEM (`\n` allowed) + id: this installation signs its exports with it and trusts it |
@@ -610,7 +610,7 @@ als Admin der Agentur.
 
 ### Vorbereitung (Admin, einmalig, ca. 5 Minuten)
 
-1. **KI anschließen.** *Agentur → KI-Werkzeuge* (oder *Einstellungen → KI-Anbieter*): eine Verbindung anlegen –
+1. **KI anschließen.** *Agentur → KI-Werkzeuge* (oder *Settings → AI providers*): eine Verbindung anlegen –
    Anthropic, OpenAI oder ein OpenAI-kompatibler Dienst wie **OpenRouter** (Schlüssel eintragen, Modell wählen) – und
    unter *Routing* für **Text** auswählen. Tipp: ein starkes Modell nehmen; Mini-Apps sind lange JSON-Antworten.
    **Wichtig:** Mini-Apps schreibt und prüft nur ein **Spitzenmodell** (GPT-6 Sol, Astra, Claude Opus 5.5 oder
@@ -619,16 +619,16 @@ als Admin der Agentur.
    einem Link hierher. *Werkstatt → Richtlinien → Mindest-Modell* zeigt und ändert die Regel.
    *Optional:* bei **Werkstatt: Zweitmeinung** ein **anderes** Spitzenmodell wählen (Pro) – dann prüft vor dem
    Veröffentlichen ein zweites Modell unabhängig vom ersten.
-2. **KI-Assistent einschalten** in jedem Sub-Account, in dem gebaut wird (*Einstellungen → KI-Assistent*, Schalter an).
+2. **KI-Assistent einschalten** in jedem Sub-Account, in dem gebaut wird (*Settings → AI assistant*, Schalter an).
    Auch im Sub-Account, in dem du als Admin die Sicherheitsprüfung machst.
 3. **Werkstatt freischalten.** *Werkstatt → Richtlinien*: „Wer darf bauen“ bleibt auf *Nur Admins*; unter **Zusätzlich
    erlaubte Personen** den Tester (z. B. Mia) oder seinen Sub-Account ankreuzen. **Freigabe durch Admin** angeschaltet
    lassen, **Budget** prüfen (Standard 5 $ pro Sub-Account und Monat). Speichern.
-4. *Optional für Schritt 9:* unter *Einstellungen → KI-Werkzeuge → GitHub für Codex* ein GitHub-Token eintragen und in
+4. *Optional für Schritt 9:* unter *Settings → AI tools → GitHub for Codex* ein GitHub-Token eintragen und in
    den Richtlinien bei *Kernfeatures* das Repository (`besitzer/name`) festlegen.
-5. **Denkstufe ansehen:** *Einstellungen → KI-Anbieter → Denkstufe*. Standard ist „maximal (xhigh)“; die Werkstatt fragt nie
+5. **Denkstufe ansehen:** *Settings → AI providers → Reasoning level*. Standard ist „maximal (xhigh)“; die Werkstatt fragt nie
    unter „hoch“ an. Für Telefonagent und schnelle Texte darfst du niedriger einstellen (spart Kosten und Zeit).
-6. **Prüfen:** `node scripts/werkstatt-smoke.mjs` (siehe [Live smoke test](#live-smoke-test)) meldet, ob alles bereit
+6. **Check:** `node scripts/werkstatt-smoke.mjs` (siehe [Live smoke test](#live-smoke-test)) meldet, ob alles bereit
    ist – ohne Kosten – und zeigt Modell, Denkstufe, Mindest-Modell und Pro-Stand.
 
 ### Der Ablauf, Schritt für Schritt (als Mitglied)
@@ -637,7 +637,7 @@ als Admin der Agentur.
    Deals länger nicht angefasst wurden – grün, gelb, rot.“
 2. **Bauen lassen.** Im Fenster „Danke!“ (oder später auf der Wunschseite) auf **Bauen lassen** klicken, dann *Plan
    erstellen*. Du siehst live, was die KI gerade tut („Die KI analysiert den Wunsch …“). Es dauert meist eine halbe
-   Minute; du kannst das Fenster schließen – der Auftrag steht danach unter *Werkstatt → Aufträge*.
+   Minute; du kannst das Fenster schließen – der Auftrag steht danach unter *Workshop → Requests*.
 3. **Plan prüfen.** Der Plan zeigt die Stufe (*Einrichtung* oder *Mini-App*), **was gebaut wird**, **welche
    Berechtigungen** nötig sind (Lesen/Ändern, Risiko) und die **geschätzten KI-Kosten**. Haken setzen, *Zur Freigabe
    senden* (oder *Jetzt bauen*, wenn keine Freigabe nötig ist). Darunter steht, **mit welchem Modell und welcher
@@ -656,9 +656,9 @@ als Admin der Agentur.
    *Marktplatz* bzw. als Panel/Widget). Andere – auch im selben Sub-Account – sehen es nicht. Unter *Werkstatt → Meine
    Plugins* sieht man Berechtigungen, Gesundheit, Versionen.
 7. **Testen und bewerten.** Plugin ausprobieren, auf der Plugin-Seite *Testen und bewerten* (1–5 Sterne + Notiz).
-   Gefällt etwas nicht: **Ändern lassen** (zeigt die geschätzten Kosten) → neue Version nach (ggf.) Freigabe; die
+   Gefällt etwas nicht: **Request a change** (zeigt die geschätzten Kosten) → neue Version nach (ggf.) Freigabe; die
    alte bleibt und lässt sich unter *Versionen* wieder aktivieren. Jede Version trägt **Siegel** (statisch ✓, Tests ✓,
-   Prüfung, Zweitmeinung, Signatur, Modell · Denkstufe) und eine Zusammenfassung, was sich geändert hat. **Zurückrollen**
+   Prüfung, Zweitmeinung, Signatur, Modell · Denkstufe) und eine Zusammenfassung, was sich geändert hat. **Roll back**
    (bei *Gesundheit*) macht mit einem Klick die Vorversion wieder zur aktuellen.
 8. **Veröffentlichen (Admin).** Am Plugin *Im Marktplatz veröffentlichen*: erst die **KI-Sicherheitsprüfung** (Checkliste
    mit Ergebnis), mit Pro und einem zweiten Modell dann die **Zweitmeinung** – beide Urteile stehen nebeneinander, bei
@@ -672,11 +672,11 @@ als Admin der Agentur.
     davon wird automatisch ausgeliefert: CI, Review durch einen Menschen und ein Feature-Flag stehen davor.
 11. **Notausschalter und Zurückrollen (Admin, optional).** Unter *Richtlinien → Notausschalter* kannst du eine niedrige
     Schwelle einstellen (z. B. Antwortzeit 300 ms) und das Plugin mehrfach aufrufen: Es schaltet sich ab, Admins und
-    Autor bekommen Hinweis, Push und E-Mail mit **Zurückrollen** – ein Klick, und die Vorversion läuft wieder.
+    Autor bekommen Hinweis, Push und E-Mail mit **Roll back** – ein Klick, und die Vorversion läuft wieder.
 
 ### Im Agent-Chat testen
 
-1. *Einstellungen → KI-Anbieter*: eine Verbindung für den Agenten (Routing **KI-Agent**). Der Agent braucht ein Modell mit
+1. *Settings → AI providers*: eine Verbindung für den Agenten (Routing **KI-Agent**). Der Agent braucht ein Modell mit
    Werkzeug-Unterstützung; die Werkstatt selbst nutzt das Routing „Werkstatt“.
 2. Im Chat (Strg/⌘ + J) einen Wunsch äußern: „Ich hätte gern eine Ampel, die zeigt, welche Deals lange liegen.“ Der Agent
    plant und zeigt den **Plan als Karte**. *Du* klickst *Jetzt bauen* – der Agent bestätigt nie von selbst.
@@ -692,14 +692,14 @@ als Admin der Agentur.
 | Meldung | Bedeutung / Lösung |
 | --- | --- |
 | „In der Werkstatt bauen nur Admins …“ | Der Tester ist nicht freigeschaltet: Richtlinien → *Zusätzlich erlaubte Personen* |
-| „Der KI-Assistent ist aus.“ | Einstellungen → KI-Assistent einschalten (im Sub-Account des Testers) |
+| „Der KI-Assistent ist aus.“ | Settings → Switch on AI assistant (im Sub-Account des Testers) |
 | „Kein … API-Schlüssel hinterlegt“ | Verbindung fehlt oder ist aus: KI-Anbieter prüfen, Routing für *Text* setzen |
 | „Das Monatsbudget der Werkstatt ist aufgebraucht“ | Richtlinien → Budget erhöhen (je Sub-Account möglich) |
 | „Die KI hat auch nach … Versuchen keinen brauchbaren Plan/Plugin geliefert“ | Das Modell kann keine strukturierten (JSON-)Antworten – ein stärkeres Modell wählen, den Wunsch genauer beschreiben oder die Korrekturrunden erhöhen |
 | „Das Plugin hat die automatische Prüfung nicht bestanden“ | Die Prüfungen (verbotene Zugriffe, Selbsttest) sind im Protokoll aufgelistet; ein erneuter Versuch oder *Ändern lassen* hilft meist |
 | „Die Skript-Sandbox ist auf diesem Server nicht verfügbar“ | Nur deklarative Plugins laufen (siehe [Why two kinds of server logic](#why-two-kinds-of-server-logic)) |
-| „Es ist noch kein GitHub-Token hinterlegt“ | Einstellungen → KI-Werkzeuge → GitHub für Codex; Repository in den Richtlinien |
-| „Für die Werkstatt brauchst du ein Spitzenmodell (z. B. GPT-6 Sol, Astra, Claude Opus 5.5 oder Fable 5.5) …“ | Einstellungen → KI-Anbieter → bei **Werkstatt** ein Spitzenmodell wählen; oder unter *Richtlinien → Mindest-Modell* eigene Muster hinzufügen. Einrichtungen (Stufe 1) gehen auch ohne |
+| „Es ist noch kein GitHub-Token hinterlegt“ | Settings → AI tools → GitHub for Codex; Repository in den Richtlinien |
+| „Für die Werkstatt brauchst du ein Spitzenmodell (z. B. GPT-6 Sol, Astra, Claude Opus 5.5 oder Fable 5.5) …“ | Settings → AI providers → bei **Werkstatt** ein Spitzenmodell wählen; oder unter *Richtlinien → Mindest-Modell* eigene Muster hinzufügen. Einrichtungen (Stufe 1) gehen auch ohne |
 | „… nimmt die Denkstufe „xhigh“ nicht an“ | Das Anbieter-Modell lehnt den Parameter ab: anderes Modell wählen oder – nur für alltägliche Aufrufe – die Denkstufe senken (die Werkstatt geht nie unter „hoch“) |
 | „… ist eine Pro-Funktion“ | Marktplatz-Veröffentlichung, signierte Plugins, Zweitmeinung und Prozent-Rollout brauchen die Pro-Lizenz; Bauen und Nutzen nicht |
 | „Ungeprüft: Dieses Paket ist nicht signiert …“ | Ein Paket ohne gültige Signatur: nur nach ausdrücklichem Haken installieren, Herkunft prüfen |

@@ -239,7 +239,7 @@ reachable with API keys, agency keys or MCP.
 
 ## AI studio (media generation)
 
-AI images, videos, music, speech and transcripts with the sub-account's own provider keys (BYOK registry, see [docs/genmedia.md](genmedia.md)). Sub-account routes (login with `x-location-id`, sub-account API key or agency key); client logins need one of the areas social, funnels, campaigns or courses. Without a connection: `409 {error: "Bitte zuerst unter Einstellungen → KI-Anbieter (BYOK) einen Anbieter verbinden"}` (German text: “Please connect a provider first under Settings → AI providers (BYOK)”).
+AI images, videos, music, speech and transcripts with the sub-account's own provider keys (BYOK registry, see [docs/genmedia.md](genmedia.md)). Sub-account routes (login with `x-location-id`, sub-account API key or agency key); client logins need one of the areas social, funnels, campaigns or courses. Without a connection: `409 {error: "Bitte zuerst unter Settings → AI providers (BYOK) einen Anbieter verbinden"}` (German text: “Please connect a provider first under Settings → AI providers (BYOK)”).
 
 | Area | Endpoints |
 | --- | --- |

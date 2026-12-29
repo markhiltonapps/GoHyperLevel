@@ -11,6 +11,7 @@ import {
   PRIORITIES,
   cleanSource,
   defaultStages,
+  stagesInLang,
   emailMatchesRule,
   findStage,
   isPriority,
@@ -28,6 +29,7 @@ import {
 } from './helpdesk.js';
 import { shiftAfterPause, slaDeadlines, slaState, type WorkCalendar } from './helpdesk-sla.js';
 import { hiddenUser } from '../core/permissions.js';
+import { contentLang } from '../i18n/content-lang.js';
 
 /**
  * Ticket data layer shared by the helpdesk modules (tickets, SLA, portal, CSAT, health score):
@@ -101,11 +103,12 @@ export function agentsOf(app: App, locationId: string): { id: string; name: stri
 
 export function ticketPipelines(app: App, locationId: string): { id: string; name: string; stages: Stage[]; position: number }[] {
   let rows = parseRows(app.db.all('SELECT * FROM ticket_pipelines WHERE location_id = ? ORDER BY position, created_at', locationId), ['stages']);
+  const lang = contentLang(app, locationId);
   if (!rows.length) {
-    app.db.insert('ticket_pipelines', { id: id(), location_id: locationId, name: 'Support', stages: defaultStages(), position: 0, created_at: now(), updated_at: now() });
+    app.db.insert('ticket_pipelines', { id: id(), location_id: locationId, name: 'Support', stages: defaultStages(lang), position: 0, created_at: now(), updated_at: now() });
     rows = parseRows(app.db.all('SELECT * FROM ticket_pipelines WHERE location_id = ? ORDER BY position, created_at', locationId), ['stages']);
   }
-  return rows as any;
+  return rows.map((r: any) => stagesInLang(r, lang)) as any;
 }
 
 export function pipelineOf(app: App, locationId: string, pipelineId?: string | null) {

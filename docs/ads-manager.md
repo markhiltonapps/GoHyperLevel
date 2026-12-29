@@ -113,11 +113,11 @@ Ad platforms bill in real money, so the manager is deliberately strict.
 
 **Ads → Audiences → + Audience.** Pick a smart list and a platform; the preview shows how many contacts can be sent, how many have no e-mail/phone and how many are opted out. You must tick that these contacts agreed to the use of their data for advertising (`consent: true`) – the upload is refused without it.
 
-- Contacts with **Nicht stören** are never sent.
+- Contacts with **Do not disturb** are never sent.
 - Only **SHA-256 hashes** leave NeatoOS – no plain e-mail or phone numbers. Values are normalised first, per platform:
   - *Meta* (schema `EMAIL, PHONE, FN, LN, CT, ZIP, COUNTRY`): e-mail trimmed and lower-cased; phone reduced to digits with country code (no `+`, no leading `00`/`0`); names lower-case without punctuation and digits; ZIP without spaces and dashes; country as lower-case ISO alpha-2.
   - *Google Customer Match:* e-mail lower-cased (for `gmail.com`/`googlemail.com` also without dots and `+tags`), phone in E.164 including the `+`; address data only when first name, last name, country and ZIP are all present. Consent is sent as granted for ad user data and personalisation.
-- Lists are uploaded in batches. **Jetzt übertragen** re-syncs a list with the smart list's current members (it adds, it does not remove people who left; the consent tick is asked again). **Löschen** removes the audience at the platform too, and is refused while a campaign uses it or lookalikes were made from it.
+- Lists are uploaded in batches. **Sync now** re-syncs a list with the smart list's current members (it adds, it does not remove people who left; the consent tick is asked again). **Delete** removes the audience at the platform too, and is refused while a campaign uses it or lookalikes were made from it.
 - **Lookalikes (Meta):** from a ready customer list, choose country and similarity (1–20 %). Meta needs a source list of at least 100 matched people from the target country; smaller lists produce an error from Meta.
 - Google only lets you use a Customer Match list in Search campaigns after the list is large enough and the account is eligible (account history and policy compliance); the audience tab shows the platform's state.
 
@@ -178,7 +178,7 @@ The Google counterpart of the Meta Conversions API: what happens in the CRM goes
 | Termin gebucht | `appointment.booked` | fixed value (optional) |
 | Rechnung bezahlt | `invoice.paid` | invoice total and currency |
 
-3. **Prüflauf (validate_only)** sends the waiting conversions – or, if none are waiting, a sample with a hashed test e-mail – with `validateOnly: true`: Google checks credentials, the action and every field and stores nothing; the dialog lists Google's answer per row.
+3. **Validation run (validate_only)** sends the waiting conversions – or, if none are waiting, a sample with a hashed test e-mail – with `validateOnly: true`: Google checks credentials, the action and every field and stores nothing; the dialog lists Google's answer per row.
 
 **What is sent** (`POST customers/{id}:uploadClickConversions`, `partialFailure: true`): the conversion action, the time in the account's time zone (`yyyy-mm-dd hh:mm:ss+hh:mm`), the contact's newest Google click id of the last 90 days from the attribution touches – exactly one of `gclid`, `gbraid` or `wbraid` –, value and currency, `orderId` (`deal_<id>`, `form_<submission>`, `booking_<id>`, `invoice_<id>`; Google drops a second upload with the same order id) and `consent.adUserData: GRANTED`. With **erweiterte Conversions für Leads** on, the contact's e-mail and phone go along as `userIdentifiers` – normalised as Google specifies (e-mail trimmed and lower case, dots before the `@` removed for gmail.com/googlemail.com; phone in E.164 with `+`, national numbers get +49) and **SHA-256-hashed**; leads without a click id are then uploaded on the hashes alone. Identifiers are never sent next to a `gbraid`/`wbraid` (Google refuses that). Nothing in clear text leaves the server, and the queue stores no hashes – they are computed at upload time.
 

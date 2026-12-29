@@ -16,7 +16,7 @@ It does not replace the pieces that already exist – it connects to them:
 
 | Existing piece | How the Wiki uses it |
 | --- | --- |
-| Help center / knowledge base (`/api/kb/articles`) | *Teilen → Im Help Center veröffentlichen* writes a **copy** as a public article through the knowledge-base routes (rights, validation and audit log are theirs). The page remembers the article and shows "Im Help Center steht noch eine ältere Fassung" after later edits. |
+| Help center / knowledge base (`/api/kb/articles`) | *Share → Publish in the help center* writes a **copy** as a public article through the knowledge-base routes (rights, validation and audit log are theirs). The page remembers the article and shows "Im Help Center steht noch eine ältere Fassung" after later edits. |
 | Project documents (`docs`) | A document can be embedded as a card (`[Title](card:doc:ID)`). |
 | Canvas | A board can be embedded as a card with a thumbnail (`card:canvas:ID`), the Canvas can link pages. |
 | Internal notes | Chat messages can be kept as a note on a contact; wiki pages stay team-internal. |
@@ -107,7 +107,7 @@ resolver, same area rights, same sub-account filter).
   (`/api/public/wiki/<token>/pdf`). Uploaded images are served from `/uploads/<random name>`, so anyone with the
   page link can also load those images – do not put secrets into images of shared pages.
   Revoking a link, trashing the page or deleting the space ends access at once.
-* **Help center**: *Teilen → Veröffentlichen* creates or updates an article in the knowledge base
+* **Help center**: *Share → Publish* creates or updates an article in the knowledge base
   (`/app/help-center`) with the page title and a converted text (tables become lists, checklists get ☐/☑,
   callouts a bold title, cards and links plain text). *Zurückziehen* sets the article back to draft. The wiki
   itself is never read by the customer-facing chatbot – only published articles are.
@@ -115,7 +115,7 @@ resolver, same area rights, same sub-account filter).
 ## AI helper
 
 *Mehr → KI-Schreibhilfe* (or the **KI** button in the editor) – needs the AI connection of the sub-account
-(*Einstellungen → KI-Assistent*, your own key): **summarise**, **rewrite** (with an instruction), **continue**,
+(*Settings → AI assistant*, your own key): **summarise**, **rewrite** (with an instruction), **continue**,
 **translate**, **find tasks** (a checklist). The helper works on the selection if there is one. The answer is only a
 *suggestion* in a dialog – *Unten einfügen*, *Auswahl ersetzen* or *Verwerfen*; nothing is written without that click,
 and replaced text stays in the history. *Neue Seite → Mit KI schreiben* drafts a whole page from a sentence.
@@ -132,7 +132,7 @@ page is created.
 
 | Event | Who | Where |
 | --- | --- | --- |
-| `@mention` in a comment | the mentioned person | web push (kind `wiki`, switchable in *Einstellungen → Mein Konto*) |
+| `@mention` in a comment | the mentioned person | web push (kind `wiki`, switchable in *Settings → My account*) |
 | Comment on a page | the page's author, the author of the comment replied to, mentioned people | web push |
 
 Only people who may read the space are notified; a mention of somebody without access is ignored.

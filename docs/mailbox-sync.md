@@ -78,7 +78,7 @@ for read-only access `Mail.Read`). `offline_access`, `openid`, `email` are there
 
 ## Connecting a mailbox
 
-**Einstellungen → E-Mail & SMS → Postfach verbinden (Gmail / Outlook).** Choose
+**Settings → Email & SMS → Connect a mailbox (Gmail / Outlook).** Choose
 
 - the **provider** (Gmail / Google Workspace, Outlook / Microsoft 365; for Outlook optionally the address of a
   **shared mailbox** your account can open),
@@ -153,7 +153,7 @@ The card shows **via Composio**.
 
 *Einstellungen* on the mailbox card: name, signature, **sync window** (30 days to a year, default 90), the **folder /
 label picker**, sender filter (all senders, or only contacts that already exist), skipping Gmail's Promotions and Social
-categories, whether new inbound mail may start workflows, **Öffnungen und Klicks verfolgen** (off by default – see below), the
+categories, whether new inbound mail may start workflows, **Track opens and clicks** (off by default – see below), the
 routing rules, push status, and *Alles neu einlesen*.
 Changing the folders or enlarging the window triggers a fresh read (known mail is recognised; nothing is duplicated).
 
@@ -198,7 +198,7 @@ or expired grant stops the mailbox and shows **neu verbinden**; the background j
 
 To email one person from their contact page (the **Email** button next to their name, with formatting, your own signature and attachments), see [Send an email to a contact](team-inbox.md#send-an-email-or-text-to-a-contact-from-the-contact-page). That signature is separate from the mailbox signature below.
 
-From a conversation: **Per Postfach antworten** (mailbox picker, To/Cc/Bcc, subject, text, attachments, signature, *Später
+From a conversation: **Reply through mailbox** (mailbox picker, To/Cc/Bcc, subject, text, attachments, signature, *Später
 senden*, *Als Entwurf speichern*). The answer
 
 - stays in the thread: Gmail gets `threadId`, `In-Reply-To` and `References` of the mail answered (and a `Re:` subject);
@@ -228,7 +228,7 @@ received attachments are streamed from the provider on demand and always served 
 
 ### E-mails of the sub-account through a mailbox
 
-*Einstellungen → E-Mail & SMS → Anbieter → Verbundenes Postfach*, choose one of the sub-account's mailboxes. Workflows,
+*Settings → Email & SMS → Anbieter → Verbundenes Postfach*, choose one of the sub-account's mailboxes. Workflows,
 campaigns and plain messages from the inbox then go through it (so they appear in its *Sent* folder). Unsubscribe footer
 and tracking stay as they are. Gmail and Microsoft have their own sending limits (Gmail about 500 recipients a day for
 free accounts, 2 000 for Workspace; Exchange Online 10 000 recipients a day, 30 a minute) – a mailbox is no bulk sender;
@@ -251,7 +251,7 @@ shows up in seconds.
    token on every call: signature (Google's published keys), issuer, expiry, **audience**, verified e-mail =
    the pinned **service account**. Without a service account only the shared secret in the URL is checked (constant-time
    comparison; rotate it with *Schlüssel erneuern*).
-4. Enter the **topic** in the card and save. Every Gmail mailbox then starts a `users.watch` (also via *Einstellungen → Push
+4. Enter the **topic** in the card and save. Every Gmail mailbox then starts a `users.watch` (also via *Settings → Push
    (neu) einrichten*); NeatoOS renews it before the seven days are over.
 
 A push is only a hint ("something changed", the history id); the sync itself reads through the API. Unknown addresses,

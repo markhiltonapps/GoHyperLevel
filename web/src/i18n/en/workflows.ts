@@ -666,7 +666,7 @@ export default {
   'Telegram-Bot gestartet': 'Telegram bot started',
   'E-Mail unzustellbar (Bounce)': 'Email bounced',
   'E-Mail als Spam gemeldet': 'Email marked as spam',
-  'KI-Medium fertig (KI-Studio)': 'AI media ready (AI Studio)',
+  'KI-Medium fertig (KI-Studio)': 'AI media ready (AI images & video)',
   'Neuer Lead aus Anzeige (Meta Lead Ads)': 'New lead from an ad (Meta Lead Ads)',
   'Feld geändert (alt → neu)': 'Field changed (old → new)',
   'Zuständiger geändert': 'Owner changed',

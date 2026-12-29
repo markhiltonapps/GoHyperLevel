@@ -32,11 +32,11 @@ Automationen → open a workflow.
 - **+ Schritt** opens the **action picker**: categories on the left (with counts), search on top (name, description and
   keywords; ↑/↓ and Enter work without a mouse), and a documentation pane on the right that says what the action does, what
   it needs (for example a connection under *Apps → Direkt-Verbindungen*) and which variables it sets. Double-click or
-  **+ Hinzufügen** inserts it.
+  **+ Add** inserts it.
 - Steps that have no editor of their own get a **generated form** from the catalogue: text, numbers, selects, tags,
   weekdays, conditions, lists of rows, pickers for pipelines, stages, calendars, forms, team members, products, contract
   templates, community groups and social channels, a *Ergebnis speichern in* target (variable or contact field) and a
-  code field with the function reference. Fields appear only while they matter (`showIf`). **Beispiel einfügen** fills a
+  code field with the function reference. Fields appear only while they matter (`showIf`). **Insert example** fills a
   working example.
 - Every step can get a **name** (shown in the flow and in the log) and has a collapsible documentation under its title.
 - **Einfach-Modus** ([theming](theming.md#einfach-modus)): a step shows its action fields; its name, *Fehler ignorieren und
@@ -45,11 +45,11 @@ Automationen → open a workflow.
   *Opportunity-Status*, *Anlegen, wenn keine offene existiert*, the webhook method. Generated forms show the required
   fields and at most five others; retries, timeouts, headers, query, auth, response mapping and the like fold away
   (`splitCatalogFields` in `web/src/areas/marketing-fields.ts`). The toggle opens by itself when one of those fields
-  differs from its default. *Einstellungen → Fehlerbehandlung* folds the same way. Profi shows everything.
+  differs from its default. *Settings → Error handling* folds the same way. Profi shows everything.
 - **Containers** hold steps of their own: *Wenn/Sonst* (Ja/Nein), *Split-Test* (up to five paths) and *Schleife*. Moving,
   removing and finding steps works inside them.
 - The **trigger** is chosen from a list grouped by topic. Under it: what the trigger does, the data it brings
-  (`{{event.…}}`), its own settings (for the newer triggers) and **Zusätzliche Filter** for every trigger.
+  (`{{event.…}}`), its own settings (for the newer triggers) and **Extra filters** for every trigger.
 - Header buttons: **Testlauf**, **Speichern**, **Aktivieren/Pausieren**. Tabs: *Ablauf*, *Verlauf*, *Versionen*,
   *Einstellungen* (with export and delete).
 - **Liste | Canvas** above the flow switches between the list editor and the [visual canvas](#the-canvas). Both edit the same
@@ -99,13 +99,13 @@ Steps travel between workflows – also between sub-accounts and browser tabs �
 
 - **Kopieren** (⋮ menu or Ctrl/⌘+C on the canvas) copies a step with everything inside it. The server cleans the copy like an
   export: secrets of HTTP steps (authorization headers, passwords) are blanked.
-- **Einfügen** appears at every insert position (list: next to *+ Schritt*; canvas: on the **+**) while the clipboard holds
+- **Insert** appears at every insert position (list: next to *+ Schritt*; canvas: on the **+**) while the clipboard holds
   steps. Like the [import](#import-and-export), every step gets a **new id**, jumps between the pasted steps follow their new
   ids, a jump to a step that is neither pasted nor in this workflow is cleared, and references to pipelines, forms,
   calendars, workflows, products, groups, courses, links or templates that do not exist here come back as **warnings** to
   fix. Nothing is saved until the workflow is.
 - **Duplizieren** puts a copy right after the step (new ids, without the clipboard); **Verschieben …** lets you pick any insert
-  position, also inside another lane (Esc cancels); **Löschen** asks first.
+  position, also inside another lane (Esc cancels); **Delete** asks first.
 
 ## Pause a step
 
@@ -117,7 +117,7 @@ are drawn dashed and are not [validated](#validation).
 
 ## Stop when the contact replies
 
-For follow-up workflows (a series of mails or texts with waits in between): open the workflow → tab **Einstellungen** (Settings) and
+For follow-up workflows (a series of mails or texts with waits in between): open the workflow → tab **Settings** and
 tick **Stop when the contact replies** (`settings.stop_on_reply`). Phone: bottom bar → *More* → *Automations* → the workflow →
 *Settings*.
 
@@ -299,13 +299,13 @@ URLs are masked.
 | Airtable | `airtable_create_record`, `airtable_update_record` | Personal access token (`pat…`, scopes `data.records:read/write`), default base id | Update by record id or by a lookup field; optional create-if-missing (upsert); `typecast` on. Nango prefix `/v0`. |
 | Notion | `notion_create_item` | Token of the existing *Notion* connection | Reads the database schema and fills columns by type (title, rich text, number, select, multi-select, status, checkbox, date, e-mail, phone, URL); unknown columns and unsupported types are reported before anything is written. |
 | Google Sheets | `gsheets_append_row`, `gsheets_update_row` | The existing *Google Sheets* connection ("Mit Google verbinden") | Values are written `RAW` (a leading `=` is text, not a formula). Update finds the row by a value in a column (case-insensitive) and can append when missing. |
-| Google Calendar | `gcal_create_event` | A connected Google calendar of a team member (*Einstellungen → Mein Konto → Google- oder Outlook-Kalender*) or a Nango integration | Repeat-safe: the event id is derived from run and step, so a retry never creates a second event. With an attendee Google sends the invitation. Time zone and daylight saving follow the sub-account. |
+| Google Calendar | `gcal_create_event` | A connected Google calendar of a team member (*Settings → My account → Google or Outlook calendar*) or a Nango integration | Repeat-safe: the event id is derived from run and step, so a retry never creates a second event. With an attendee Google sends the invitation. Time zone and daylight saving follow the sub-account. |
 | HubSpot | `hubspot_create_contact`, `hubspot_update_contact` | Private app token (`pat-…`, scopes `crm.objects.contacts.read/write`) | Create updates an existing contact on HubSpot's 409; update by id or e-mail with optional upsert. Empty fields are not sent. |
 | Mailchimp | `mailchimp_add_member` | API key (`…-us21`; the data center is validated so it can never name another host) + default audience | Upsert by the MD5 member hash; `status_if_new` keeps unsubscribed members unsubscribed; double opt-in; tags; merge tags. Only for contacts with consent. Nango prefix `/3.0`. |
 | Brevo | `brevo_add_contact` | API key | Creates or updates, adds to lists, phone number in international format. Only for contacts with consent. |
 | Shopify | `shopify_create_discount`, `shopify_get_order` | Shop `name.myshopify.com`, Admin API token (`shpat_…`, `write_discounts`, `read_orders`), optional API version (default `2026-04`) | Admin GraphQL. The generated discount code is stable per run and step, so a retry does not create a second one. Orders by number (`#1001`) or id; a missing order sets `var.shopify_found` to false instead of failing. Orders older than 60 days need `read_all_orders`. |
 | WooCommerce | `woocommerce_get_order` | Store URL (https), consumer key and secret (read) | Order status, total, items, payment method, e-mail. |
-| Stripe | `stripe_create_customer`, `stripe_create_payment_link` | The sub-account's own Stripe key (*Einstellungen → Stripe*) | Customer reuses an existing one by e-mail; the payment link creates product → price → link, each with an idempotency key (one-off or subscription, adjustable quantity, redirect). The payment appears in Stripe, NeatoOS does not book it as an invoice – use *Rechnung erstellen / Zahlungslink* for that. With a live key these are real objects. |
+| Stripe | `stripe_create_customer`, `stripe_create_payment_link` | The sub-account's own Stripe key (*Settings → Stripe*) | Customer reuses an existing one by e-mail; the payment link creates product → price → link, each with an idempotency key (one-off or subscription, adjustable quantity, redirect). The payment appears in Stripe, NeatoOS does not book it as an invoice – use *Rechnung erstellen / Zahlungslink* for that. With a live key these are real objects. |
 | Calendly | `calendly_cancel_event` | Personal access token | Takes the event URI or id (for example from a Calendly webhook via *Webhook empfangen*). Cannot be undone. |
 | Typeform | `typeform_get_response` | Personal access token (`responses:read`, `forms:read`), optional EU API address | By response id, by search term (for example the contact's e-mail) or the latest; answers as `{{var.typeform.<ref>}}` and `{{var.typeform_text}}`. |
 | Zoom | `zoom_create_meeting` | Server-to-Server OAuth: account id, client id, client secret (scope `meeting:write:meeting:admin`), host e-mail | The token is cached for its lifetime. `{{var.zoom_join_url}}`, `{{var.zoom_meeting_id}}`, `{{var.zoom_password}}`; the host's start link is never stored. Zoom has no idempotency: a retry after an error can create a second meeting. |
@@ -348,12 +348,12 @@ Notes on the newer triggers:
 - **Seite besucht**: recognises the contact by the attribution visitor cookie (set with consent); at most once per contact
   and page in 30 minutes.
 - **Zahlung fehlgeschlagen / erstattet, Abo beendet**: come from Stripe webhooks; see [Self-hoster setup](#self-hoster-setup).
-- **Termin nicht wahrgenommen / abgesagt / verschoben / beginnt bald**, **Nachricht unbeantwortet**, **Rechnung überfällig**:
+- **Termin nicht wahrgenommen / abgesagt / verschoben / beginnt bald**, **Nachricht unbeantwortet**, **Invoice overdue**:
   short forms and scanners with a calendar or channel filter and grace times.
-- **Rechnung überfällig** counts *Tage nach Fälligkeit* in **calendar days of the sub-account's time zone**, like the dunning
+- **Invoice overdue** counts *Tage nach Fälligkeit* in **calendar days of the sub-account's time zone**, like the dunning
   levels: an invoice due yesterday at 23:00 is 1 day overdue at 08:00 today (the due day itself is 0). `{{event.daysOverdue}}`
   counts the same way; 0 days fires as soon as the due time has passed.
-- **Aufgabe überfällig**, **Aufgabe angelegt**, **Aufgaben-Status geändert**, **Aufgabe zugewiesen**, **Aufgabe erledigt**:
+- **Task overdue**, **Aufgabe angelegt**, **Aufgaben-Status geändert**, **Aufgabe zugewiesen**, **Aufgabe erledigt**:
   come from the project planner ([docs/projects.md](projects.md)); the overdue scan runs there (once per task and due date),
   and the settings offer a project filter (and status, category or person where it fits). Only tasks with a contact start a
   workflow. The steps *Aufgabe im Projekt anlegen*, *Aufgabe: Status setzen* and *Aufgabe zuweisen* act on those tasks.
@@ -371,7 +371,7 @@ Every path a message takes out (composer, workflows, campaigns, mailbox sync, ch
 
 ## Trigger filters
 
-Every trigger has **Zusätzliche Filter** in the editor, stored in the trigger config:
+Every trigger has **Extra filters** in the editor, stored in the trigger config:
 
 ```json
 { "filters": [{ "field": "event.amount", "op": "gte", "value": "100" }], "filters_match": "all", "filter_expression": "contact.city == 'Köln'" }
@@ -406,7 +406,7 @@ masked, long values are clipped. The run list itself carries only a slim log.
 
 ## Error handling
 
-What happens when a step fails (**Einstellungen** of the workflow and the step's own editor):
+What happens when a step fails (**Settings** of the workflow and the step's own editor):
 
 - **Per step – "Fehler ignorieren und weiter"** (`continue_on_error: true`): the error is written to the run log (marked as ignored), the
   run goes on with the next step – also when the workflow stops on errors – and nothing is reported.
@@ -435,13 +435,13 @@ What happens when a step fails (**Einstellungen** of the workflow and the step's
 - Every saved change (editor, API, MCP, import) creates a **version** (hash-deduplicated, the last 50 are kept) with the
   user and a short summary ("2 Schritte neu · 1 geändert").
 - **Entwurf**: *Versionen → Aktuellen Stand als Entwurf speichern* stores the editor state without touching the live workflow
-  (`PUT /api/workflows/:id/draft`). **Entwurf veröffentlichen** (`POST …/publish`, optional note) replaces the workflow and
+  (`PUT /api/workflows/:id/draft`). **Publish draft** (`POST …/publish`, optional note) replaces the workflow and
   becomes a version. *Als Entwurf wiederherstellen* puts an old version into the draft; nothing goes live until you publish.
 - Saving in the editor stays immediate, as before – the draft is for bigger rebuilds that you test first.
 
 ## Import and export
 
-*Einstellungen → Als JSON exportieren* (one workflow), *Alle exportieren* and *Importieren* on the list. The format is
+*Settings → Export as JSON* (one workflow), *Alle exportieren* and *Importieren* on the list. The format is
 `gohigh-workflow` (one) or `gohigh-workflows` (bundle), version 1:
 
 ```json
@@ -478,7 +478,7 @@ calendars, workflows, products, groups, courses, links and templates that do not
 | `GET /api/connector-apps/google-calendars` | Google calendar connections usable by the Calendar step |
 | `POST /api/public/forms/:id/partial` | Public beacon of the form-abandoned trigger (stores only while such a workflow is active) |
 
-All routes belong to the permission area **Automationen** (`workflows`), are scoped to the sub-account of the session or API key
+All routes belong to the permission area **Automations** (`workflows`), are scoped to the sub-account of the session or API key
 and end up in the audit log like every other write. MCP tools: `ghl_workflow_catalog`, `ghl_workflow_settings`, `ghl_workflow_test_run`,
 `ghl_workflow_export`, `ghl_workflow_import`, `ghl_emit_event`. There are no mobile-app endpoints for this feature – workflows are edited on a
 desktop screen.
@@ -498,7 +498,7 @@ desktop screen.
 | Feature | What to set up |
 | --- | --- |
 | Payment triggers | In the Stripe webhook add `invoice.payment_failed`, `checkout.session.async_payment_failed`, `charge.refunded` and `customer.subscription.deleted` ([stripe.md](stripe.md)). |
-| Google Sheets / Calendar steps | Agency → Integrationen: the Google OAuth app; add the redirect URI of Google Sheets (`/oauth/google/sheets/callback`) and enable the Sheets API; for Calendar connect a calendar under *Einstellungen → Mein Konto → Google- oder Outlook-Kalender* (needs the Calendar API). |
+| Google Sheets / Calendar steps | Agency → Integrationen: the Google OAuth app; add the redirect URI of Google Sheets (`/oauth/google/sheets/callback`) and enable the Sheets API; for Calendar connect a calendar under *Settings → My account → Google or Outlook calendar* (needs the Calendar API). |
 | App steps | Per sub-account under *Apps → Direkt-Verbindungen*; see the table above. For OAuth apps set up [Nango](connectors.md) and enter the integration name. |
 | Form abandoned | Nothing – add the privacy notice to the form. The beacon is public but only stores while an active workflow uses the trigger. |
 | AI steps | An AI connection or the agency's AI assistant (see [ai-providers.md](ai-providers.md)). |

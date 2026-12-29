@@ -88,7 +88,7 @@ NeatoOS signs the client secret itself (ES256 JWT, renewed per login). Apple pos
 
 ## OpenID Connect (SSO)
 
-**+ SSO-Anbieter** opens the provider form. Fields:
+**+ SSO provider** opens the provider form. Fields:
 
 | Field | Meaning |
 | --- | --- |
@@ -201,7 +201,7 @@ SAML v2.0*), Authentik (*SAML source*) or Zitadel – and add the broker as an O
 
 ## Passkeys
 
-- **Register:** Einstellungen → Mein Konto → *Passkeys* → *Passkey hinzufügen*. Discoverable credentials,
+- **Register:** Settings → My account → *Passkeys* → *Passkey hinzufügen*. Discoverable credentials,
   user verification preferred, attestation `none` (no device attestation is collected or trusted).
   ES256, RS256 and EdDSA keys are supported.
 - **Sign in:** *Mit Passkey anmelden* on the login page – no e-mail needed. A passkey with user

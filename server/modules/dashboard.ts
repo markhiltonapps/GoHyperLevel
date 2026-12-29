@@ -6,6 +6,8 @@ import { aiPerformance } from '../services/ai-performance.js';
 import { paidRevenueSql } from '../services/invoice-model.js';
 import { overdue } from '../services/mobile.js';
 import { maskRow, resolve, scopeClause, type Resolved } from '../services/record-access.js';
+import { contentLang } from '../i18n/content-lang.js';
+import { sourceEn } from '../i18n/activity-en.js';
 
 export const dashboardModule: Module = {
   name: 'dashboard',
@@ -122,7 +124,7 @@ export const dashboardModule: Module = {
         tasks: { open: one(`SELECT COUNT(*) FROM tasks WHERE location_id = ? AND done = 0${ts.sql}`, loc, ...ts.params), overdue: one(`SELECT COUNT(*) FROM tasks WHERE location_id = ? AND done = 0 AND due_at < ? AND ${overdue()}${ts.sql}`, loc, overdueBefore, today, nowIso, ...ts.params) },
         pipelines,
         leadsPerDay,
-        sources,
+        sources: contentLang(app, loc) === 'en' ? sources.map((r: any) => ({ ...r, source: r.source === 'unbekannt' ? 'unknown' : sourceEn(String(r.source)) })) : sources,
         // what the AI agents did (null for a limited view: the counts span every conversation)
         ai: access ? null : aiPerformance(app, loc, since),
       };

@@ -1,6 +1,6 @@
 # AI providers (BYOK): bring your own key for any model
 
-**Settings → KI-Anbieter (BYOK)** (per sub-account) and **Agency → KI-Anbieter (BYOK)** (for all sub-accounts) are the one place where NeatoOS stores AI connections. Bring your own key for any text model – used by the [NeatoOS Agent](agent.md), the [KI-Assistent](ai-assistant.md) (when routed, see below) and everything built on them – and for image, video and audio providers, which media modules use.
+**Settings → AI providers (BYOK)** (per sub-account) and **Agency → AI providers (BYOK)** (for all sub-accounts) are the one place where NeatoOS stores AI connections. Bring your own key for any text model – used by the [NeatoOS Agent](agent.md), the [KI-Assistent](ai-assistant.md) (when routed, see below) and everything built on them – and for image, video and audio providers, which media modules use.
 
 - **Your own ChatGPT or Claude subscription** can be used instead of a key – personally, never shared: [Subscription sign-in](#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
 - Keys and extra headers are **sealed** (AES-256-GCM with the server secret) and **never sent back to the browser** – the page shows "…abcd" to people who may edit the connection and "••••" to everyone else.
@@ -132,7 +132,7 @@ The other providers send ids only (Together, Groq, … state prices in their con
 
 ## Subscription sign-in (Mit ChatGPT anmelden, Mit Claude verbinden)
 
-At the top of **Einstellungen → KI-Anbieter → Mit deinem Abo** two big cards let a person use their own subscription instead of an API key.
+At the top of **Settings → AI providers → With your subscription** two big cards let a person use their own subscription instead of an API key.
 
 | | Mit ChatGPT anmelden | Mit Claude verbinden |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ macOS: a LaunchAgent (`~/Library/LaunchAgents/org.gohigh.bridge.plist`) with `Pr
 
 | | |
 | --- | --- |
-| Agency switch | *Einstellungen → KI-Anbieter → Mit deinem Abo* → "Mit ChatGPT anmelden für diese Agentur erlauben" (admins) |
+| Agency switch | *Settings → AI providers → With your subscription* → "Mit ChatGPT anmelden für diese Agentur erlauben" (admins) |
 | `PGHL_SUBSCRIPTION_SIGNIN=off` | Operator switch: no subscription sign-in on this server |
 | `PGHL_HOSTED=1` | This installation is run as a hosted or paid service for others: ChatGPT sign-in is off until approved |
 | `PGHL_CHATGPT_SIGNIN_APPROVED=1` | OpenAI has approved this hosted service ([interest form](https://openai.com/form/sign-in-with-chatgpt-interest/)) – turns the sign-in back on |
@@ -242,7 +242,7 @@ macOS: a LaunchAgent (`~/Library/LaunchAgents/org.gohigh.bridge.plist`) with `Pr
 
 ## Denkstufe (reasoning effort)
 
-*Einstellungen → KI-Anbieter → Denkstufe* sets how hard the models think: one default (built in: `xhigh`) and an optional
+*Settings → AI providers → Reasoning level* sets how hard the models think: one default (built in: `xhigh`) and an optional
 level per capability (agent, Werkstatt, review, quick texts, summaries, phone agent), for the agency and – overriding it –
 per sub-account (`GET|PUT /api/ai-effort`, [docs/api.md](api.md#werkstatt-plugins-and-marktplatz)). The adapters send it as
 `output_config.effort` (Anthropic), `reasoning.effort` (OpenAI Responses), `reasoning_effort` (Chat Completions) or

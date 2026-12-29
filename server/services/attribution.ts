@@ -209,7 +209,8 @@ export function mayStore(mode: CookieMode, state: ConsentState): boolean {
   return mode === 'always' || state === 'granted';
 }
 
-/** Human labels for the stored placeholder values. */
-export function sourceLabel(v: string): string {
-  return v === 'direct' ? '(direkt)' : v === '(none)' ? '(keins)' : v || '(unbekannt)';
+/** Human labels for the stored placeholder values, in the sub-account's language (`en` for English installs). */
+export function sourceLabel(v: string, lang: string = 'de'): string {
+  const en = lang === 'en';
+  return v === 'direct' ? (en ? '(direct)' : '(direkt)') : v === '(none)' ? (en ? '(none)' : '(keins)') : v || (en ? '(unknown)' : '(unbekannt)');
 }

@@ -6,8 +6,8 @@ three things that work together and one that makes them installable:
 | Part | What it is | Where |
 | --- | --- | --- |
 | **Raum-Modus** | A spatial UI mode: 60 px targets, roomy spacing, a larger type scale, a soft glow on gaze and focus, no hover-only actions, translucent glass that stays readable | Einstellungen → Darstellung → *Raum-Modus*; `<html data-spatial="1">` |
-| **Arbeitsfläche** | 2–4 pages side by side (Inbox \| Kontakt \| Board \| Agent) for 21:9 and 32:9 screens, resizable with keyboard splitters, saved per person | Menu → *Arbeitsfläche* (`/app/workspace`) |
-| **In XR öffnen** | A Living Board as floating panels on a curved wall, a Canvas as a large plane, in a WebXR session or – without WebXR – as a 3D preview in the browser; grab and move, push-to-talk to the board | the button on a board and on a canvas |
+| **Workspace** | 2–4 pages side by side (Inbox \| Kontakt \| Board \| Agent) for 21:9 and 32:9 screens, resizable with keyboard splitters, saved per person | Menu → *Arbeitsfläche* (`/app/workspace`) |
+| **Open in XR** | A Living Board as floating panels on a curved wall, a Canvas as a large plane, in a WebXR session or – without WebXR – as a 3D preview in the browser; grab and move, push-to-talk to the board | the button on a board and on a canvas |
 | **Installable** | The web app manifest asks for its own window and large launcher icons | `/manifest.webmanifest`, `icon-1024.png` |
 
 Nothing here needs a setting by the self-hoster, a new service or a new npm package. WebXR needs a **secure context**: serve NeatoOS
@@ -147,7 +147,7 @@ never changes the board; a person who may only *view* a board still arranges the
 ### Talking to the board
 
 *Sprechen* is push-to-talk: hold it and speak, let go – or tap once to start and once to stop, the same as the board's prompt bar. It
-uses the sub-account's own speech recognition (`/api/voice/transcribe`), so the button only appears where *Einstellungen → Stimme* is set up
+uses the sub-account's own speech recognition (`/api/voice/transcribe`), so the button only appears where *Settings → Voice* is set up
 and the person may change the board. The words go through the same `compose` route as typed ones, e.g. “Zeig mir die offenen Angebote”;
 a proposal appears on the control panel and **only a pinch on *Übernehmen* applies it** – spoken wishes never confirm anything
 themselves, and anything with an address or buttons always needs a person (as in the browser). A headset shows the microphone question

@@ -2,7 +2,7 @@
 
 "What do I earn at which price and how many customers – after VAT, payment fees, running costs, acquisition costs and taxes?" The Gewinnrechner answers that for any pricing model: a flat price per company, per seat, per location with included units, a step price and a cap, size bands by team size (Solo / Team / Firma), agency tiers by client accounts, or a mix of all of them. It was built to price NeatoOS Cloud itself, and works just as well for an agency retainer, a course membership or a craftsman's job.
 
-Where: **Umsatz → Gewinnrechner** (route `/app/calc`). Training for the team: **Akademie → Gewinnrechner: Was bleibt übrig?**.
+Where: **Get paid → Profit calculator** (route `/app/calc`). Training for the team: **Akademie → Gewinnrechner: Was bleibt übrig?**.
 
 > **Schätzung, keine Steuerberatung.** The numbers are a planning aid with simplified assumptions. The tax part is an estimate, not tax advice; the notice is shown on the page, in every API answer and in the CSV export. Have the result checked by your Steuerberater before you rely on it.
 
@@ -58,7 +58,7 @@ Every lever is moved by ± `matrix.sensitivity_pct` (default 20 %) with everythi
 
 | Legal form | What is calculated |
 | --- | --- |
-| *Einzelunternehmen / Freiberufler* | Einkommensteuer by the **§ 32a EStG** Grundtarif (or Splittingtarif for joint assessment) on profit + other income − Vorsorge − deductions, income rounded down to full euros; **Solidaritätszuschlag** with Freigrenze and Milderungszone; optional Kirchensteuer (8 / 9 %); **Gewerbesteuer** with Hebesatz, Freibetrag 24,500 € and the credit against the income tax under **§ 35 EStG** (4.0 × the Messbetrag, at most the Gewerbesteuer and at most the share of the income tax that falls on the business income). Freiberufler pay no Gewerbesteuer: switch it off. With *other income* only the extra tax caused by the profit counts. |
+| *Einzelunternehmen / Freiberufler* | Einkommensteuer by the **§ 32a EStG** Grundtarif (or Splittingtarif for joint assessment) on profit + other income − Vorsorge − deductions, income rounded down to full euros; **Solidarity surcharge** with Freigrenze and Milderungszone; optional Kirchensteuer (8 / 9 %); **Gewerbesteuer** with Hebesatz, Freibetrag 24,500 € and the credit against the income tax under **§ 35 EStG** (4.0 × the Messbetrag, at most the Gewerbesteuer and at most the share of the income tax that falls on the business income). Freiberufler pay no Gewerbesteuer: switch it off. With *other income* only the extra tax caused by the profit counts. |
 | *GmbH / UG* | Körperschaftsteuer 15 % + Soli 5.5 % on it, Gewerbesteuer without a Freibetrag (and without § 35); optionally the Abgeltungsteuer (25 % + Soli) on the share of the profit that is paid out. A managing director's salary belongs in the fixed costs (*Gehälter*) – the calculator warns when it is 0. |
 | *Keine* | no taxes: net profit is the result before taxes |
 

@@ -454,7 +454,7 @@ export default {
   '{v0}Damit prüft NeatoOS die Signatur von Rückmeldungen des Anbieters (bei kie.ai der „webhookHmacKey“). Verschlüsselt gespeichert, nie wieder angezeigt.': '{v0}NeatoOS uses it to verify the signature of callbacks from the provider (with kie.ai, the “webhookHmacKey”). Stored encrypted, never shown again.',
   'Hinterlegt – leer lassen, um es zu behalten.': 'Stored – leave empty to keep it.',
   'HTTP-Vorlage (JSON, optional)': 'HTTP template (JSON, optional)',
-  'url, method, headers, body mit {{prompt}} usw., result_path, poll … – Aufbau siehe Doku „KI-Studio“. Ohne Vorlage nimmt das KI-Studio eine Vorlage aus „Eigene Anbieter“.': 'url, method, headers, body with {{prompt}} etc., result_path, poll … – see the “AI Studio” docs for the structure. Without a template, AI Studio uses one from “Custom providers”.',
+  'url, method, headers, body mit {{prompt}} usw., result_path, poll … – Aufbau siehe Doku „KI-Studio“. Ohne Vorlage nimmt das KI-Studio eine Vorlage aus „Eigene Anbieter“.': 'url, method, headers, body with {{prompt}} etc., result_path, poll … – see the “AI images & video” docs for the structure. Without a template, AI images & video uses one from “Custom providers”.',
   'Zusätzliche Header': 'Additional headers',
   'z. B. OpenAI-Organization oder ein Header deines Proxys. Werte werden verschlüsselt und nicht wieder angezeigt (leer = behalten).': 'e.g. OpenAI-Organization or a header from your proxy. Values are stored encrypted and not shown again (empty = keep).',
   '(hinterlegt)': '(stored)',

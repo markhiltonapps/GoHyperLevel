@@ -10,8 +10,8 @@ no build step: an update is a deploy.
 | Part | What it is | Where |
 | --- | --- | --- |
 | **Install** | Home-screen meta, touch icons in every size, launch images for every current iPhone/iPad/foldable screen in light and dark, a manifest with `display: standalone`; all in your agency's color, name and logo | `web/index.html` (head lines are written at build time), `/manifest.webmanifest`, `/pwa/icon/*`, `/pwa/splash/*` |
-| **Install guide** | A friendly sheet "Zum Home-Bildschirm hinzufügen" with the Share icon drawn out, shown a few seconds after signing in on iOS (never in the installed app), remembered per person | `web/src/ios/InstallSheet.tsx`, also *Einstellungen → Mein Konto → iPhone & iPad* |
-| **Push** | Web Push from the installed app (iOS/iPadOS 16.4+), an explicit **Mitteilungen aktivieren** button, a tap on a notification opens the right page | `web/src/pages/PushSettings.tsx`, `web/public/sw.js`, `server/modules/push.ts` |
+| **Install guide** | A friendly sheet "Zum Home-Bildschirm hinzufügen" with the Share icon drawn out, shown a few seconds after signing in on iOS (never in the installed app), remembered per person | `web/src/ios/InstallSheet.tsx`, also *Settings → My account → iPhone & iPad* |
+| **Push** | Web Push from the installed app (iOS/iPadOS 16.4+), an explicit **Turn on notifications** button, a tap on a notification opens the right page | `web/src/pages/PushSettings.tsx`, `web/public/sw.js`, `server/modules/push.ts` |
 | **Badge** | The number of unread messages on the app icon (Badging API) – set by the app and by every push message | `web/src/ios/badge.ts`, `server/modules/pwa-ios.ts` (`GET /api/app-badge`) |
 | **Phone layout** | Under 600 px: a bottom bar (Start, Nachrichten, Kontakte, Aufgaben, Mehr), one pane at a time, keyboard-aware | `web/src/ios/TabBar.tsx`, `web/src/ios/ios.css` |
 | **iPad / unfolded layout** | From 600 px: the sidebar as a rail; from 720 px: list + record side by side (inbox, contacts, tasks; contacts only while a contact is open – otherwise the full table; next to an open record the list's filters wrap onto a second line, so every filter and the **Columns** button stays visible), deals open as a drawer | `web/src/ios/MasterDetail.tsx`, `web/src/ios/ios.css` |
@@ -41,14 +41,14 @@ Be clear about this when you promise something to customers.
 1. Open NeatoOS in **Safari** and sign in (any other browser on iOS/iPadOS 16.4+ can add web apps as well; an in-app browser such as
    Instagram's or Gmail's cannot – open the link in Safari).
 2. Tap **Share** (iPhone: the bottom bar, iPad: top right; on newer iOS it can sit under **⋯**), scroll, tap
-   **Zum Home-Bildschirm**, leave **Als Web-App öffnen** on, tap **Hinzufügen**.
+   **Zum Home-Bildschirm**, leave **Als Web-App öffnen** on, tap **Add**.
 3. From now on open NeatoOS from that icon. You have to **sign in once more** inside the app: Safari and the Home-Screen app do not
    share cookies. The session then lasts as long as your login does (the cookie has a lifetime, so it survives closing the app).
 
 The sheet appears by itself a few seconds after signing in on an iPhone or iPad in a browser. *Verstanden* hides it
 for two weeks, the second time for two months, the third time (or *Nicht mehr zeigen*) for good – remembered per person on that
 device. It never shows inside the installed app, inside the Android app or on other systems. The same guide is always in
-*Einstellungen → Mein Konto → iPhone & iPad*.
+*Settings → My account → iPhone & iPad*.
 
 ### White label
 
@@ -75,12 +75,12 @@ What Apple requires, and how NeatoOS meets it:
 | --- | --- |
 | iOS/iPadOS **16.4 or newer** | The settings page says so when the version is older (`push-flow.ts`). |
 | The app must be **on the Home Screen** (a Safari tab has no `PushManager`) | `display: standalone` in the manifest; the settings page explains "Erst zum Home-Bildschirm hinzufügen" with a button for the guide. |
-| The permission may only be asked **from a tap** | *Einstellungen → Mein Konto → Benachrichtigungen → **Mitteilungen aktivieren***: the click handler's first `await` is `Notification.requestPermission()`. |
+| The permission may only be asked **from a tap** | *Settings → My account → Benachrichtigungen → **Turn on notifications***: the click handler's first `await` is `Notification.requestPermission()`. |
 | **Every** push must show a notification (silent pushes get the subscription removed) | The service worker always shows one – a generic one when the payload is unreadable. |
 | A valid **VAPID** contact | The admin's e-mail address, or `PGHL_PUSH_CONTACT` (a `mailto:` or `https:` address). Apple's endpoint `web.push.apple.com` is accepted. |
 
 The settings page walks through the steps: *Erst installieren* → *Mitteilungen aktivieren* → *an* (with the choice of what to be notified
-about and a test button); *blockiert* explains where the switch is (iOS **Einstellungen → Mitteilungen → NeatoOS**); *Gerät neu
+about and a test button); *blockiert* explains where the switch is (iOS **Settings → Notifications → NeatoOS**); *Gerät neu
 verbinden* appears when iOS has permission but this device is not registered any more (it replaced the subscription, or someone
 else signed in). The service worker also re-subscribes by itself when the push service replaces a subscription (`pushsubscriptionchange`).
 
@@ -214,8 +214,8 @@ Launch images and icons exist for both screens (`iphone-duo-folded`, `iphone-duo
 | No "Zum Home-Bildschirm" in the Share sheet | In-app browser (Instagram, Gmail …): open the page in Safari. Private browsing tabs on old iOS versions cannot add either. |
 | After installing, the app asks for the login again | Safari and the Home-Screen app keep separate cookies – sign in once inside the app. |
 | "Mitteilungen aktivieren" is not there | You are still in Safari: open NeatoOS from the Home-Screen icon. iOS must be 16.4 or newer. |
-| The iOS dialog never appeared / "blockiert" | The permission was denied once. iOS **Einstellungen → Mitteilungen → NeatoOS** (or the app's name) → allow. |
-| Test notification arrives but real ones do not | Focus modes and *Mitteilungen → Zustellung* hide them; also check the choice of what to be notified about (*Mein Konto*). |
+| The iOS dialog never appeared / "blockiert" | The permission was denied once. iOS **Settings → Notifications → NeatoOS** (or the app's name) → allow. |
+| Test notification arrives but real ones do not | Focus modes and *Notifications → Delivery* hide them; also check the choice of what to be notified about (*Mein Konto*). |
 | "Gerät neu verbinden" | iOS replaced the subscription. Tap the button; it needs permission only once. |
 | No number on the icon | Notifications must be allowed; 0 unread shows nothing. Check *Mein Konto → iPhone & iPad*. |
 | The name or icon is the old one | iOS reads it when the app is added: remove the app and add it again. |

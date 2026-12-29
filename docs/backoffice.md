@@ -88,7 +88,7 @@ Matching proposes, for every line, open invoices (incoming money) or open receip
 
 All reports are computed from the ledger and are previews for the tax advisor.
 
-- **EÜR** (cash basis, by inflow/outflow): business income and expenses by group, VAT collected and paid, VAT paid to the tax office, depreciation of assets shown as asset purchases, profit. On-credit postings count when the settlement is booked (pro rata for partial payments); reverse-charge tax nets out.
+- **Cash-basis profit (EÜR)** (cash basis, by inflow/outflow): business income and expenses by group, VAT collected and paid, VAT paid to the tax office, depreciation of assets shown as asset purchases, profit. On-credit postings count when the settlement is booked (pro rata for partial payments); reverse-charge tax nets out.
 - **SuSa** (Summen- und Saldenliste) and **BWA** by groups; balance accounts carry forward from year to year, profit-and-loss accounts reset with the fiscal year.
 - **USt-Voranmeldung:** the key figures **81, 86, 41, 43, 21, 46/47, 66, 67** and the payable amount, for a month, quarter or year, by invoice date (Soll) or by payment (Ist). *Preparation only – no ELSTER.*
 - **Open items** (receivables and payables) with age and overdue days, as of a date.

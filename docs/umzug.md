@@ -1,8 +1,8 @@
 # Switch over from another tool (importers)
 
-**Umzug** (menu *Umzug*, also *Einstellungen → Umzug* and *Agentur → Umzug*) moves an existing business over to NeatoOS: contacts with tags and custom fields and their consent, lists and segments, companies, deals with pipelines, notes, tasks, e-mail templates, products and courses, helpdesk tickets and help-center articles, conversations, **projects with tasks, wiki pages, tables as custom objects**, forms with their answers, calendars with appointments and accounting documents as history – from **Mailchimp, ActiveCampaign, Kit (ConvertKit), Kajabi, Teachable, Keap, Pipedrive, systeme.io, Klaviyo, Brevo, KlickTipp, ManyChat, Zendesk, Intercom, Salesforce, Zoho CRM, monday.com, ClickUp, Notion, Airtable, Typeform, Calendly, Lexware Office (lexoffice) and sevDesk**, either through the tool's public REST API (you paste an API key) or from the export files you download there. The wizard shows what is there, lets you map the fields, runs a dry run and then the import as a background job – resumable, idempotent and **undoable**.
+**Umzug** (menu *Umzug*, also *Settings → Migration* and *Agentur → Umzug*) moves an existing business over to NeatoOS: contacts with tags and custom fields and their consent, lists and segments, companies, deals with pipelines, notes, tasks, e-mail templates, products and courses, helpdesk tickets and help-center articles, conversations, **projects with tasks, wiki pages, tables as custom objects**, forms with their answers, calendars with appointments and accounting documents as history – from **Mailchimp, ActiveCampaign, Kit (ConvertKit), Kajabi, Teachable, Keap, Pipedrive, systeme.io, Klaviyo, Brevo, KlickTipp, ManyChat, Zendesk, Intercom, Salesforce, Zoho CRM, monday.com, ClickUp, Notion, Airtable, Typeform, Calendly, Lexware Office (lexoffice) and sevDesk**, either through the tool's public REST API (you paste an API key) or from the export files you download there. The wizard shows what is there, lets you map the fields, runs a dry run and then the import as a background job – resumable, idempotent and **undoable**.
 
-Everything is per sub-account (the wizard asks for the target when you have several). The menu entry and the API use the area **Einstellungen** (member logins need it).
+Everything is per sub-account (the wizard asks for the target when you have several). The menu entry and the API use the area **Settings** (member logins need it).
 
 - [How it works](#how-it-works)
 - [Sources: what moves, what does not, where to get the key](#sources)
@@ -209,7 +209,7 @@ All vendor traffic is plain HTTPS to the vendor's documented API host, with retr
 - **Does not move:** vouchers of suppliers, bookings, bank accounts and transactions, VAT, cash book, products, templates, recurring invoices, tags, line items and PDFs, drafts.
 - **API token:** sevDesk → *Einstellungen* → *Benutzer* → your user → API token (administrators; the API belongs to the top plan). The account is named by sevDesk's client id, not by the token, so a new token does not duplicate anything.
 
-## Votel.ai (Einstellungen → Import)
+## Votel.ai (Settings → Import)
 
 **Settings → Import → Move from Votel.ai** brings a Votel.ai account – or a white-label copy of it under an agency's own address – into the current sub-account through Votel's public API. It is a separate panel, not part of the wizard above.
 
@@ -235,9 +235,9 @@ API: `GET/PUT/DELETE /api/import/votel/connection` (the saved connection; `PUT {
 
 ## Wechsel von einem anderen Tool (Anleitungen auf Deutsch)
 
-So läuft ein Wechsel ab, egal von wo: **1.** Schlüssel im alten Tool anlegen (Lesezugriff genügt), **2.** in NeatoOS unter *Einstellungen → Umzug* die Quelle wählen und den Schlüssel einfügen, **3.** Vorschau ansehen und einen **Probelauf** machen – dabei wird nichts geschrieben, **4.** importieren und den Bericht lesen. Alles lässt sich mit einem Knopf **rückgängig** machen, ein zweiter Lauf legt nichts doppelt an, und das alte Konto bleibt unberührt, bis du es selbst kündigst. Exportiere vor der Kündigung zur Sicherheit, was NeatoOS nicht übernimmt (die Listen unten sagen genau, was das ist).
+So läuft ein Wechsel ab, egal von wo: **1.** Schlüssel im alten Tool anlegen (Lesezugriff genügt), **2.** in NeatoOS unter *Settings → Migration* die Quelle wählen und den Schlüssel einfügen, **3.** Vorschau ansehen und einen **Probelauf** machen – dabei wird nichts geschrieben, **4.** importieren und den Bericht lesen. Alles lässt sich mit einem Knopf **rückgängig** machen, ein zweiter Lauf legt nichts doppelt an, und das alte Konto bleibt unberührt, bis du es selbst kündigst. Exportiere vor der Kündigung zur Sicherheit, was NeatoOS nicht übernimmt (die Listen unten sagen genau, was das ist).
 
-Zur **Einwilligung**: Wer sich im alten Tool abgemeldet hat oder gesperrt ist, bekommt „Nicht stören“ und einen Widerrufs-Eintrag im Einwilligungs-Nachweis. Wer dort nur „angemeldet“ war, kommt als **Altbestand** hinein – mit dem Hinweis, woher er stammt; ein dokumentiertes Opt-in mit Datum (z. B. bestätigtes Double-Opt-in) kommt als **bestätigt**. Ob Altbestand Werbung bekommt, entscheidest du unter *Einwilligung & Recht → Versandregel* (Empfehlung: nach dem Umzug auf „Nur bestätigt“ stellen, sobald deine Listen sauber sind). Das ist keine Rechtsberatung.
+Zur **Einwilligung**: Wer sich im alten Tool abgemeldet hat oder gesperrt ist, bekommt „Nicht stören“ und einen Widerrufs-Eintrag im Einwilligungs-Nachweis. Wer dort nur „angemeldet“ war, kommt als **Altbestand** hinein – mit dem Hinweis, woher er stammt; ein dokumentiertes Opt-in mit Datum (z. B. bestätigtes Double-Opt-in) kommt als **confirmed**. Ob Altbestand Werbung bekommt, entscheidest du unter *Einwilligung & Recht → Versandregel* (Empfehlung: nach dem Umzug auf „Nur bestätigt“ stellen, sobald deine Listen sauber sind). Das ist keine Rechtsberatung.
 
 ### Wechsel von systeme.io
 
@@ -297,7 +297,7 @@ Zur **Einwilligung**: Wer sich im alten Tool abgemeldet hat oder gesperrt ist, b
 
 **Wichtig:** Zendesk kennt keine Werbeeinwilligung. Die Kunden kommen deshalb mit „keine Werbeeinwilligung“ im Nachweis herein: Ticket-Antworten und Service-Nachrichten funktionieren, Newsletter und Werbe-Workflows überspringen sie, bis jemand eingewilligt hat.
 
-**So gehst du vor:** Im Zendesk Admin-Center *Apps und Integrationen → APIs → Zendesk-API → Token-Zugriff aktivieren → API-Token hinzufügen*. Subdomain, Admin-E-Mail und Token eintragen, Vorschau, Probelauf, Import. Danach E-Mail-Weiterleitung (Support-Adresse → Ticket), Textbausteine und SLAs in *Einstellungen → Service* einrichten, Artikel prüfen und veröffentlichen, dann erst kündigen. Bei vielen Tickets braucht der Import Zeit (Zendesk begrenzt die Anfragen pro Minute) – er läuft im Hintergrund, lässt sich pausieren und macht dort weiter, wo er war.
+**So gehst du vor:** Im Zendesk Admin-Center *Apps und Integrationen → APIs → Zendesk-API → Token-Zugriff aktivieren → API-Token hinzufügen*. Subdomain, Admin-E-Mail und Token eintragen, Vorschau, Probelauf, Import. Danach E-Mail-Weiterleitung (Support-Adresse → Ticket), Textbausteine und SLAs in *Settings → Service* einrichten, Artikel prüfen und veröffentlichen, dann erst kündigen. Bei vielen Tickets braucht der Import Zeit (Zendesk begrenzt die Anfragen pro Minute) – er läuft im Hintergrund, lässt sich pausieren und macht dort weiter, wo er war.
 
 **Warum wechseln?** Zendesk berechnet **pro Agent und Monat** – laut Preisseite (Stand Oktober 2026) 19 $ im Tarif *Support Team* bei jährlicher Zahlung (25 $ monatlich), 55 $ für die *Suite Team* und 115 $ für die *Suite Professional* – dazu automatisierte Lösungen der KI ab 1,50 $ das Stück und Zusatzpakete wie Copilot (50 $ pro Agent). Jede Kollegin, die mal ein Ticket beantworten soll, kostet extra. NeatoOS berechnet keine Plätze: Cloud 99,99 €/Monat pro Firma mit beliebig vielen Nutzern (49,99 € für eine Person), selbst gehostet 0 € – mit Tickets, SLAs, Wissensdatenbank und Kundenportal, und obendrein CRM, Postfach, Rechnungen und Automationen im selben Konto statt in zwei Tools mit Schnittstelle.
 
@@ -403,7 +403,7 @@ Zur **Einwilligung**: Wer sich im alten Tool abgemeldet hat oder gesperrt ist, b
 
 ### Wechsel von Lexware Office (lexoffice)
 
-**Das kommt mit:** Kunden (Lieferanten und Archiviertes nicht) als **Kontakte und Firmen** – eine Firma wird Firma mit ihrer Hauptansprechperson als Kontakt (weitere Personen als weitere Kontakte), mit Kundennummer, Steuernummer, USt-IdNr., Rechnungsadresse, E-Mail und Telefon · **Belege** (Rechnungen, Gutschriften, Angebote, Auftragsbestätigungen, Lieferscheine, Abschlagsrechnungen, Mahnungen – ohne Entwürfe) als **Eintrag im Verlauf des Kontakts**: Nummer, Datum, Betrag, Status, Fälligkeit.
+**Das kommt mit:** Kunden (Lieferanten und Archiviertes nicht) als **Contacts and companies** – eine Firma wird Firma mit ihrer Hauptansprechperson als Kontakt (weitere Personen als weitere Kontakte), mit Kundennummer, Steuernummer, USt-IdNr., Rechnungsadresse, E-Mail und Telefon · **Belege** (Rechnungen, Gutschriften, Angebote, Auftragsbestätigungen, Lieferscheine, Abschlagsrechnungen, Mahnungen – ohne Entwürfe) als **Eintrag im Verlauf des Kontakts**: Nummer, Datum, Betrag, Status, Fälligkeit.
 
 **Wichtig – Belege sind hier Verlauf, keine Rechnungen:** Ein übernommener Beleg bekommt **keine Nummer aus dem Rechnungs-Nummernkreis von NeatoOS**, wird nicht festgeschrieben, archiviert oder versendet und verändert die Buchhaltung nicht. Das Original mit PDF bleibt bei Lexware – Rechnungen und Buchungsbelege müssen **8 bzw. 10 Jahre aufbewahrt** werden: exportiere sie (PDFs, DATEV-Export) und behalte den Zugriff, bevor du kündigst. Die Buchhaltung von NeatoOS ist „Buchhaltung light, Vorbereitung für den Steuerberater“ und **keine zertifizierte Buchhaltungssoftware** – wer sie auf Lexware stützt, bleibt dort, bis der Steuerberater etwas anderes sagt.
 
@@ -415,13 +415,13 @@ Zur **Einwilligung**: Wer sich im alten Tool abgemeldet hat oder gesperrt ist, b
 
 ### Wechsel von sevDesk
 
-**Das kommt mit:** Kunden und Interessenten (Lieferanten nicht) als **Kontakte und Firmen** – eine Organisation wird Firma und Kontakt, ihre Personen werden Kontakte der Firma, Interessenten bekommen das Tag „Interessent“, dazu Haupt-E-Mail und -Telefon, Adresse, Kundennummer, Steuernummer und USt-IdNr. · **Belege** (Rechnungen, Stornorechnungen, Mahnungen, Teil-, Abschlags- und Schlussrechnungen, Gutschriften, Angebote, Auftragsbestätigungen, Lieferscheine – ohne Entwürfe) als **Eintrag im Verlauf des Kontakts** mit Nummer, Datum, Betrag, Status und Fälligkeit.
+**Das kommt mit:** Kunden und Interessenten (Lieferanten nicht) als **Contacts and companies** – eine Organisation wird Firma und Kontakt, ihre Personen werden Kontakte der Firma, Interessenten bekommen das Tag „Interessent“, dazu Haupt-E-Mail und -Telefon, Adresse, Kundennummer, Steuernummer und USt-IdNr. · **Belege** (Rechnungen, Stornorechnungen, Mahnungen, Teil-, Abschlags- und Schlussrechnungen, Gutschriften, Angebote, Auftragsbestätigungen, Lieferscheine – ohne Entwürfe) als **Eintrag im Verlauf des Kontakts** mit Nummer, Datum, Betrag, Status und Fälligkeit.
 
 **Wichtig – Belege sind hier Verlauf, keine Rechnungen:** wie bei Lexware: keine Nummer aus dem Nummernkreis von NeatoOS, nicht festgeschrieben, nichts versendet, die Buchhaltung bleibt unberührt. Die Originale mit PDF liegen bei sevDesk und müssen **8 bzw. 10 Jahre aufbewahrt** werden – exportiere sie, bevor du kündigst. NeatoOS ersetzt keine zertifizierte Buchhaltungssoftware.
 
 **Das kommt nicht mit:** Belege der Lieferanten, Buchungen, Bankkonten und Transaktionen, Umsatzsteuer, Kassenbuch · Produkte, Vorlagen, wiederkehrende Rechnungen, Tags · Positionen und PDFs · Lieferanten. sevDesk kennt keine Werbeeinwilligung: Kunden kommen mit „keine Werbeeinwilligung“ im Nachweis herein.
 
-**So gehst du vor:** In sevDesk unter *Einstellungen → Benutzer* deinen Benutzer öffnen und den API-Token kopieren (nur Administratoren; die Schnittstelle gehört zum Tarif *Buchhaltung Pro*), in NeatoOS einfügen, Vorschau, Probelauf, Import. Das Konto wird an der Mandanten-Nummer erkannt, nicht am Token – ein neuer Token legt nichts doppelt an.
+**So gehst du vor:** In sevDesk unter *Settings → User* deinen Benutzer öffnen und den API-Token kopieren (nur Administratoren; die Schnittstelle gehört zum Tarif *Buchhaltung Pro*), in NeatoOS einfügen, Vorschau, Probelauf, Import. Das Konto wird an der Mandanten-Nummer erkannt, nicht am Token – ein neuer Token legt nichts doppelt an.
 
 **Warum wechseln?** sevDesk staffelt nach Funktionen und Nutzern: laut Preisseite (Stand Oktober 2026, netto im Monat bei monatlicher Zahlung) *Rechnung* 11,90 €, *Buchhaltung* 25,90 €, *Buchhaltung Pro* 34,90 € – jeweils mit **einem** Nutzer, jeder weitere ab 5,90 € im Monat, der kostenlose Tarif erlaubt drei Rechnungen im Monat, und die **Schnittstelle gibt es erst im teuersten Tarif**. NeatoOS hat keine Funktionsstufen und keine Nutzerpreise: CRM, Postfach, Termine, Automationen und Rechnungen mit XRechnung und Mahnwesen – Cloud ab 49,99 €/Monat (eine Person) oder 99,99 € pro Firma mit beliebig vielen Nutzern, selbst gehostet 0 €.
 
@@ -447,7 +447,7 @@ Fields that need conversion are converted on the way in: dates (ISO, `31.12.2024
 
 ## Unsubscribed and consent
 
-People who unsubscribed, bounced or complained at the old tool must not be mailed by accident. They are imported with **Nicht stören** (`dnd`) *and* a tag naming the reason (e.g. *Mailchimp: abgemeldet*), so the history is not lost and campaigns skip them. Only people the source marks as subscribed/active are reachable. Export files are read the same way (a *State*/*Status*/*Email Marketing Status* column, or – for Mailchimp ZIP exports – the separate *unsubscribed* and *cleaned* files).
+People who unsubscribed, bounced or complained at the old tool must not be mailed by accident. They are imported with **Do not disturb** (`dnd`) *and* a tag naming the reason (e.g. *Mailchimp: abgemeldet*), so the history is not lost and campaigns skip them. Only people the source marks as subscribed/active are reachable. Export files are read the same way (a *State*/*Status*/*Email Marketing Status* column, or – for Mailchimp ZIP exports – the separate *unsubscribed* and *cleaned* files).
 
 ## Consent ledger and reference lists
 
@@ -483,7 +483,7 @@ The importers of the third wave write into the planner, the wiki, the custom obj
 
 Upload CSV, TSV, JSON, HTML or **ZIP** (a ZIP is unpacked in memory with limits – no encrypted or zip64 archives, a guard against zip bombs). Excel files are refused with a hint to save them as CSV. The file *kind* (contacts, deals, course structure, students, templates) is detected from the columns and can be changed in the list; several files can go in one import. Character sets (UTF-8 with or without BOM, Windows-1252) and delimiters (`,` `;` tab) are detected.
 
-The generic contact import (*Kontakte → Import*) also recognises the usual header names of these tools' exports (*Email Address*, *Person - Email*, *Organization - Name*, *Phone 1* …) – the Umzug assistant adds the preview, merge options, consent handling and undo on top.
+The generic contact import (*Contacts → Import*) also recognises the usual header names of these tools' exports (*Email Address*, *Person - Email*, *Organization - Name*, *Phone 1* …) – the Umzug assistant adds the preview, merge options, consent handling and undo on top.
 
 **Course structure** (for Kajabi, Teachable or anything else): CSV with the columns `course, module, lesson, video_url, text`, or JSON `{"courses": [{"title", "modules": [{"title", "lessons": [{"title", "video_url", "text"}]}]}]}`.
 
@@ -492,7 +492,7 @@ The generic contact import (*Kontakte → Import*) also recognises the usual hea
 - **Keys are sealed** with the server's data key (the same mechanism as every other integration secret), are never returned by the API, never logged and never part of an audit entry. The connect routes work for logged-in people in the UI only – not with an API key, agency key or MCP.
 - **Files hold personal data:** they are stored with mode 0600 in `data/umzug/`, **deleted right after a successful import** (unless you tick *Dateien behalten*), after 14 days at the latest, and when the sub-account is deleted. The wizard shows column names and counts, never rows from the database.
 - **The id map does not keep e-mail addresses:** for file imports the external ID of a contact is a hash of the e-mail address.
-- **Erasure:** *DSGVO → Löschen* of a contact also removes its id mappings and undo copies.
+- **Erasure:** *GDPR → Delete* of a contact also removes its id mappings and undo copies.
 - **Isolation:** every route is bound to the sub-account (`x-location-id`) and checked against the logged-in person's areas; ids of other sub-accounts answer 404. Previews are rate limited.
 - **Outbound:** only HTTPS to the vendor hosts listed above (validated per account: Mailchimp data centre, ActiveCampaign host pattern, Pipedrive company slug, Zendesk subdomain, Intercom and Zoho region, Salesforce domains, Typeform data centre); response links are never followed; responses are size limited. Imported HTML is cleaned (scripts and `on…` handlers removed).
 

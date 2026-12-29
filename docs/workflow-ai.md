@@ -1,6 +1,6 @@
 # AI workflow builder
 
-In **Automationen** the buttons **Mit KI erstellen** (list) and **Mit KI ändern** (editor) turn a plain-language description – "when somebody fills in the contact form, tag them *lead*, send a welcome mail and follow up after two days if no appointment was booked" – into a workflow. The AI works with the **real building blocks** of NeatoOS (the live workflow catalogue) and the ids that exist in your sub-account, its answer is **checked against that catalogue**, and you see a **preview with a list of what is new or changed** before anything is saved.
+In **Automations** the buttons **Mit KI erstellen** (list) and **Change with AI** (editor) turn a plain-language description – "when somebody fills in the contact form, tag them *lead*, send a welcome mail and follow up after two days if no appointment was booked" – into a workflow. The AI works with the **real building blocks** of NeatoOS (the live workflow catalogue) and the ids that exist in your sub-account, its answer is **checked against that catalogue**, and you see a **preview with a list of what is new or changed** before anything is saved.
 
 **The AI never publishes.** A new workflow is created as a **draft** (inactive); a change to an existing workflow is stored as that workflow's **draft** ("Als Entwurf speichern"), which you review and publish yourself in the editor (with versions and the test run).
 
@@ -13,7 +13,7 @@ In **Automationen** the buttons **Mit KI erstellen** (list) and **Mit KI ändern
 
 ## Using it
 
-1. **Automationen → Mit KI erstellen** (or, inside a workflow, **Mit KI ändern**). The dialog tells you if no AI is set up and where to do that.
+1. **Automations → Create with AI** (or, inside a workflow, **Change with AI**). The dialog tells you if no AI is set up and where to do that.
 2. Describe what should happen (up to 4000 characters). The examples in the dialog fill the field with one click. When changing a workflow, describe the change only – "wait three days instead of two and send an SMS first".
 3. **Entwurf erstellen.** It takes up to a minute. If the draft does not fit the catalogue the AI is told what is wrong and tries again – up to **three attempts** in total.
 4. The **preview** shows the AI's summary, **notes** about what you must set up first (a calendar, a WhatsApp template, a pipeline that does not exist yet) and **warnings**; then the trigger and every step, marked *neu*, *geändert* (with before and after), *verschoben* or *entfernt*.
@@ -35,7 +35,7 @@ Only an answer that passes all of this is shown. After three failed attempts you
 
 ## Your own AI provider (BYOK)
 
-The builder uses the **KI-Assistent** of the sub-account (*Einstellungen → KI-Assistent*: Claude with your key, or OpenAI) – and, if you use the **KI-Anbieter registry** (*Einstellungen → KI-Anbieter (BYOK)*, or *Agentur → KI-Anbieter* for all sub-accounts), a connection you route to the **use "Workflows"** ("KI-Workflow-Builder"). Resolution order:
+The builder uses the **KI-Assistent** of the sub-account (*Settings → AI assistant*: Claude with your key, or OpenAI) – and, if you use the **KI-Anbieter registry** (*Settings → AI providers (BYOK)*, or *Agency → AI providers* for all sub-accounts), a connection you route to the **use "Workflows"** ("KI-Workflow-Builder"). Resolution order:
 
 1. the routing for the use **Workflows** (sub-account first, then the agency's);
 2. otherwise the routing for **quick texts** (use *Text*);

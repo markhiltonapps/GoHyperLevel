@@ -38,13 +38,23 @@ export interface Stage {
   pause_sla?: boolean;
 }
 
-export const defaultStages = (): Stage[] => [
-  { id: 'neu', name: 'Neu', kind: 'new' },
-  { id: 'in_bearbeitung', name: 'In Bearbeitung', kind: 'open' },
-  { id: 'wartet', name: 'Wartet auf Kunde', kind: 'waiting', pause_sla: true },
-  { id: 'geloest', name: 'Gelöst', kind: 'resolved' },
-  { id: 'geschlossen', name: 'Geschlossen', kind: 'closed' },
-];
+/** English names of the default stages; also shown for untouched German defaults on English sub-accounts. */
+export const DEFAULT_STAGE_EN: Record<string, string> = { Neu: 'New', 'In Bearbeitung': 'In progress', 'Wartet auf Kunde': 'Waiting on customer', Gelöst: 'Solved', Geschlossen: 'Closed' };
+
+export const defaultStages = (lang: 'de' | 'en' = 'de'): Stage[] => {
+  const n = (de: string) => (lang === 'en' ? DEFAULT_STAGE_EN[de] : de);
+  return [
+    { id: 'neu', name: n('Neu'), kind: 'new' },
+    { id: 'in_bearbeitung', name: n('In Bearbeitung'), kind: 'open' },
+    { id: 'wartet', name: n('Wartet auf Kunde'), kind: 'waiting', pause_sla: true },
+    { id: 'geloest', name: n('Gelöst'), kind: 'resolved' },
+    { id: 'geschlossen', name: n('Geschlossen'), kind: 'closed' },
+  ];
+};
+
+/** Stages for display: on English sub-accounts the untouched German default names read in English (stored data stays). */
+export const stagesInLang = <T extends { stages: Stage[] }>(p: T, lang: 'de' | 'en'): T =>
+  lang === 'en' && p?.stages?.some((s) => DEFAULT_STAGE_EN[s.name]) ? { ...p, stages: p.stages.map((s) => (DEFAULT_STAGE_EN[s.name] ? { ...s, name: DEFAULT_STAGE_EN[s.name] } : s)) } : p;
 
 export function cleanStages(input: unknown): Stage[] {
   if (!Array.isArray(input) || !input.length) throw bad('Mindestens eine Stufe');

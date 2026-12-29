@@ -25,10 +25,15 @@ import { PerfMonitor } from './perf.js';
 import { openSettings, sealSettings } from './secrets.js';
 import { serveStatic } from './static.js';
 import { sha256 } from './util.js';
-import { errorText } from '../i18n/errors-en.js';
+import { ERRORS_EN, errorText } from '../i18n/errors-en.js';
+import { LABELS_EN } from '../i18n/labels-en.js';
 import { installContentLang } from '../i18n/content-lang.js';
 import { publicEn } from '../i18n/public-en.js';
-import { errorTextEs } from '../i18n/errors-es.js';
+import { ERRORS_ES, errorTextEs } from '../i18n/errors-es.js';
+
+/** Display labels the server builds (`*_label` fields): exact match only, never a pattern (server/i18n/labels-en.ts). */
+const labelEn = (s: string) => LABELS_EN[s] ?? ERRORS_EN[s] ?? s;
+const labelEs = (s: string) => ERRORS_ES[s] ?? s;
 import { dataText, type DataLang } from '../i18n/data.js';
 import { AI_PROBLEM_TEXTS } from '../i18n/data/status.js';
 
@@ -295,12 +300,16 @@ export function createApp(config: Config, modules: Module[]) {
  * Error texts kept on records (a failed job's `error`, an item's `error` in a list) are stored in German; they are translated
  * like the answer's own `error`, a few levels deep. Objects are copied, never changed in place; unchanged parts are reused.
  */
-export function translateErrors(v: unknown, translate: (s: string) => string, depth: number): unknown {
+/**
+ * Error texts (`error`) and the server's own display labels (string fields ending in `_label`, exact match via `label`)
+ * in the requested language, at most 4 levels deep; a copy is made only where something changed.
+ */
+export function translateErrors(v: unknown, translate: (s: string) => string, depth: number, label?: (s: string) => string): unknown {
   if (depth > 4 || !v || typeof v !== 'object') return v;
   if (Array.isArray(v)) {
     let out: unknown[] | undefined;
     for (let i = 0; i < v.length; i++) {
-      const x = translateErrors(v[i], translate, depth + 1);
+      const x = translateErrors(v[i], translate, depth + 1, label);
       if (x !== v[i]) (out ??= v.slice())[i] = x;
     }
     return out ?? v;
@@ -308,7 +317,8 @@ export function translateErrors(v: unknown, translate: (s: string) => string, de
   if (Object.getPrototypeOf(v) !== Object.prototype) return v;
   let out: Record<string, unknown> | undefined;
   for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
-    const y = k === 'error' && typeof x === 'string' ? translate(x) : translateErrors(x, translate, depth + 1);
+    const y =
+      typeof x === 'string' ? (k === 'error' ? translate(x) : label && k.endsWith('_label') ? label(x) : x) : translateErrors(x, translate, depth + 1, label);
     if (y !== x) (out ??= { ...(v as Record<string, unknown>) })[k] = y;
   }
   return out ?? v;
@@ -321,7 +331,8 @@ function send(res: ServerResponse, status: number, body: unknown, headers: Recor
   // An install whose content language is English (PGHL_CONTENT_LANGUAGE=en) answers its visitors' pages in English too.
   const lang = String((res.req as IncomingMessage | undefined)?.headers['x-pghl-lang'] ?? '') || (installContentLang() === 'en' ? 'en' : '');
   const translate = lang === 'en' ? errorText : lang === 'es' ? errorTextEs : undefined;
-  if (translate && body && typeof body === 'object') body = translateErrors(body, translate, 0);
+  const label = lang === 'en' ? labelEn : lang === 'es' ? labelEs : undefined;
+  if (translate && body && typeof body === 'object') body = translateErrors(body, translate, 0, label);
   // Why the AI cannot work (app.services.aiReady), which several screens show as `ai_problem`: translated once here (server/i18n/data/status.ts).
   if (translate && body && typeof body === 'object' && typeof (body as { ai_problem?: unknown }).ai_problem === 'string') {
     body = { ...(body as object), ai_problem: dataText((body as { ai_problem: string }).ai_problem, lang as DataLang, AI_PROBLEM_TEXTS) };

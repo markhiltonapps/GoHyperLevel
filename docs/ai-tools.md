@@ -34,7 +34,7 @@ The page shows your exact MCP address, copy-paste setup for every tool (with the
 ## Create a key
 
 1. Settings → KI-Werkzeuge → pick the tool (Codex, Claude Code, Cursor, other) and a device name, e.g. "Laptop".
-2. **Schlüssel erzeugen** creates a key named "Codex – Laptop". It is shown **only once** – set it up right away or store it in your password manager.
+2. **Create key** creates a key named "Codex – Laptop". It is shown **only once** – set it up right away or store it in your password manager.
 3. **Verbindung testen** runs a real MCP `initialize` + `tools/list` against your instance with that key, exactly like Codex or Claude Code would, and shows the server, protocol version and number of tools.
 
 NeatoOS stores only a SHA-256 hash of each key.
@@ -197,7 +197,7 @@ Documents and the agency inbox accept chatgpt.com links too: Codex tasks are fil
 
 Workflow action **"GitHub-Issue für Codex anlegen"**: creates an issue in a repository with your title and description, the contact's name, e-mail, company and a link back to the CRM, and a last line `@codex <your instruction>`, so Codex cloud picks the issue up as a task.
 
-1. Settings → KI-Werkzeuge → **GitHub für Codex**: a fine-grained GitHub token with "Issues: read & write" for the repositories (stored encrypted, never shown again) and a default repository (`owner/name`). **Zugriff prüfen** checks token and repository without creating anything.
+1. Settings → KI-Werkzeuge → **GitHub for Codex**: a fine-grained GitHub token with "Issues: read & write" for the repositories (stored encrypted, never shown again) and a default repository (`owner/name`). **Check access** checks token and repository without creating anything.
 2. The repository must have the **Codex GitHub integration** enabled (connect GitHub in Codex at chatgpt.com/codex and allow the repository) – otherwise the issue is created but nobody picks it up.
 3. In a workflow, add the step, set title, description, the instruction for Codex and optional labels (merge fields like `{{contact.first_name}}` work everywhere). The contact's timeline gets an entry with the issue link.
 

@@ -59,19 +59,19 @@ Numbers from before the update are not corrected: the old counters were filled w
 
 ## Settings
 
-*Einstellungen → E-Mail & SMS → E-Mail-Versand*:
+*Settings → Email & SMS → Email sending*:
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| **Öffnungen und Klicks messen** (`settings.email.tracking`) | on | off: no pixel, no link rewriting, for every mail of the sub-account (also mailbox mail) |
-| **Öffnungen messen (Zählpixel einfügen)** (`settings.email.track_opens`) | on | off: **no pixel** is inserted, links are still tracked – the privacy-friendlier setting; opens are then simply not measured |
-| **Öffnungen bei Geschäftsmails messen** (`settings.email.track_business_opens`) | on | off: no pixel in **business mails** – invoices, quotes, dunning letters, appointment confirmations, reminders and cancellations, SEPA and order mails (every mail sent as a service mail, `purpose: 'transactional'`); their links are still tracked. Campaign, workflow and conversation mails keep the pixel. On by default, so "has the customer opened the invoice?" keeps working as before |
+| **Track opens and clicks** (`settings.email.tracking`) | on | off: no pixel, no link rewriting, for every mail of the sub-account (also mailbox mail) |
+| **Track opens (add a tracking pixel)** (`settings.email.track_opens`) | on | off: **no pixel** is inserted, links are still tracked – the privacy-friendlier setting; opens are then simply not measured |
+| **Track opens of business emails** (`settings.email.track_business_opens`) | on | off: no pixel in **business mails** – invoices, quotes, dunning letters, appointment confirmations, reminders and cancellations, SEPA and order mails (every mail sent as a service mail, `purpose: 'transactional'`); their links are still tracked. Campaign, workflow and conversation mails keep the pixel. On by default, so "has the customer opened the invoice?" keeps working as before |
 
 **Never measured:** the double opt-in mail and its reminder – no pixel, no tracked links, whatever the switches say. The person has not consented yet ([docs/consent.md](consent.md#double-opt-in), § 25 TDDDG). Mails to users (sign-in link, invitation, cloud sign-up) are not tracked either.
 
 ## Mail from your own mailbox (opt-in)
 
-Mail you send from NeatoOS through a connected Gmail / Outlook mailbox (new mail, replies from the inbox, scheduled sends) is **not tracked by default**. *Einstellungen → E-Mail & SMS →* the mailbox *→ Einstellungen → Öffnungen und Klicks verfolgen* turns it on for that mailbox. The hint next to the switch says it plainly: tracking 1:1 mail may need the recipient's consent – clear that first and mention it in your privacy notice.
+Mail you send from NeatoOS through a connected Gmail / Outlook mailbox (new mail, replies from the inbox, scheduled sends) is **not tracked by default**. *Settings → Email & SMS →* the mailbox *→ Einstellungen → Öffnungen und Klicks verfolgen* turns it on for that mailbox. The hint next to the switch says it plainly: tracking 1:1 mail may need the recipient's consent – clear that first and mention it in your privacy notice.
 
 - The reply composer shows the same switch for a tracking mailbox, so a single mail can go out untracked (`track: false` on `POST /api/mail/send` and the reply route; `track: true` never switches tracking on – the mailbox decides).
 - The sub-account switches above still apply (tracking off = nothing is added).

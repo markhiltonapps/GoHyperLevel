@@ -22,12 +22,12 @@ NeatoOS keeps a **consent ledger** per contact, channel and purpose, can ask for
 
 | What | Where |
 | --- | --- |
-| Rules, double opt-in, overview, events, text versions | *Einstellungen → Einwilligung & Recht → Einwilligung* |
+| Rules, double opt-in, overview, events, text versions | *Settings → Consent & legal → Consent* |
 | Cookie banner editor with live preview and log | … → *Cookie-Banner* |
 | Company data, services, document wizard | … → *Rechtstexte* |
 | Buy page rules and stored acceptances | … → *Checkout* |
 | Proof of one person | a contact → *Einwilligung* |
-| Opt-in of a form | a form → *Einstellungen → Einwilligung für Werbung* |
+| Opt-in of a form | a form → *Settings → Consent to advertising* |
 | "Service-Nachricht (keine Werbung)" | a workflow step *E-Mail senden* / *SMS senden* |
 
 The Akademie has a tour for it (*Einwilligung & Recht*).
@@ -69,7 +69,7 @@ Settings: *Einwilligung & Recht → Einwilligung → Double-Opt-in*, **per sub-a
 
 ## The send gate
 
-*Einstellungen → Einwilligung & Recht → Einwilligung → Versandregel für Werbung*:
+*Settings → Consent & legal → Consent → Sending rule for advertising*:
 
 | Rule | Who gets advertising |
 | --- | --- |
@@ -88,7 +88,7 @@ The inquiry acknowledgment of the workflow recipe *Neuer Lead* is a service mess
 
 | Source | How |
 | --- | --- |
-| **Forms** and funnel forms | Form → *Einstellungen → Einwilligung für Werbung*: switch on, pick the consent field (type *Einwilligung*), purposes, extra channels (SMS/WhatsApp), double opt-in *inherit / on / off*. Only a **ticked** consent field counts, its label is stored as the text. The plain "I agree to the processing" box is not an opt-in for advertising. A form on a funnel page is recorded as source *Funnel* with the page as proof link |
+| **Forms** and funnel forms | Form → *Settings → Consent to advertising*: switch on, pick the consent field (type *Einwilligung*), purposes, extra channels (SMS/WhatsApp), double opt-in *inherit / on / off*. Only a **ticked** consent field counts, its label is stored as the text. The plain "I agree to the processing" box is not an opt-in for advertising. A form on a funnel page is recorded as source *Funnel* with the page as proof link |
 | **Webinar registration** | the consent box (and the SMS reminder box) of the registration page |
 | **Community sign-up** | the consent box of the join page |
 | **CSV import** | choose *Altbestand ohne Nachweis* (default; one `legacy` event with your source note), *Einwilligung liegt anderweitig vor* (events with the note you give) or *Double-Opt-in anfragen* (everybody gets the confirmation mail). Fields: `consent` (`legacy`, `confirmed`, `doi`), `consent_note`, `source_label` |
@@ -104,7 +104,7 @@ The inquiry acknowledgment of the workflow recipe *Neuer Lead* is a service mess
 
 ## Cookie banner (CMP)
 
-*Einstellungen → Einwilligung & Recht → Cookie-Banner.* Our own consent manager for **funnels and websites, booking pages, forms, buy pages, community pages and customer portals**. Switched off by default.
+*Settings → Consent & legal → Cookie banner.* Our own consent manager for **funnels and websites, booking pages, forms, buy pages, community pages and customer portals**. Switched off by default.
 
 - **Categories:** *Notwendig* (always on), *Statistik*, *Marketing*, *Externe Medien* – off until the visitor decides. Reject is as easy as accept (same look, one click), and the banner works without JavaScript.
 - **Script blocking:** add `type="text/plain"` and `data-category="statistics|marketing|external_media"` to a script – it only runs after consent. Embeds (`<iframe data-category="external_media" data-src="…">`) show a placeholder with a button until allowed. YouTube, Vimeo, Google Maps and common trackers are recognised; **unknown third-party scripts** are blocked until *Marketing* is allowed (switchable). Scripts you write into the head code or HTML blocks are handled; NeatoOS's own visitor statistics (the `pghl_vid` cookie) follow *Statistik* or *Marketing*.
@@ -118,7 +118,7 @@ Not covered: the banner is added to pages NeatoOS serves. Forms or booking pages
 
 ## Legal text generators
 
-*Einstellungen → Einwilligung & Recht → Rechtstexte.* Pure templates, no external call:
+*Settings → Consent & legal → Legal texts.* Pure templates, no external call:
 
 - **Company data** (prefilled from the sub-account) → *Rechtsform, Firma, Vertretung, Anschrift, Kontakt, Register, USt-ID, Verantwortliche/r (§ 18 MStV), Datenschutz, Streitbeilegung*. What is missing shows in the text as **`[bitte ergänzen: …]`** and in the list "Noch zu ergänzen" – nothing is invented.
 - **Documents:** *Impressum*, *Datenschutzerklärung* (**module-aware**: it only names what you use – forms, funnels, webinars, community, calendars, e-mail tracking and the banner, Stripe, WhatsApp/Meta, tickets, affiliates, Google reviews, mailboxes, HR; plus trackers and embeds it finds in your page code. Wrong detection? Override per service), *Widerrufsbelehrung* (digital / service / goods, with the model form), *AVV* (Art. 28 DSGVO draft with TOMs and sub-processors, for customers whose data you process) and *VVT* (Art. 30 draft).
@@ -130,7 +130,7 @@ Not covered: the banner is added to pages NeatoOS serves. Forms or booking pages
 
 ## Checkout rules (Germany)
 
-*Einstellungen → Einwilligung & Recht → Checkout.* Applies to buy pages (`/buy/<key>`) and what they open:
+*Settings → Consent & legal → Checkout.* Applies to buy pages (`/buy/<key>`) and what they open:
 
 - **Button:** "zahlungspflichtig bestellen" (§ 312j Abs. 3 BGB) – replaces "Jetzt kaufen" / "Jetzt abonnieren". You can reword it, but it has to say *zahlungspflichtig/kostenpflichtig* plus an order verb, otherwise the setting is refused.
 - **AGB:** with an AGB address set, a **required checkbox**; the version of the text and the time are stored with the order.

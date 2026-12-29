@@ -23,7 +23,7 @@ On top of the built-in agent you can build **your own agents** ("eigene KI-Mitar
 - The **floating orb** (bottom right of every page), the **KI-Agent** button in the top bar, or **Ctrl+J** (Mac: **⌘+J**). The agent opens as a **window over the page**; the pin button docks it as a **right sidebar** – the page makes room for it instead of being covered (the choice is kept per browser). Drag the pinned panel's left edge to change its width; drag the floating window by its header to move it anywhere and resize it at its corner. The left menu's right edge also drags to a new width (double-click resets it); widths and the window position are kept per browser. On phones (and in the Android app's WebView) it is full screen. The ⤢ button switches to full-screen on desktop, **Esc** or **✕** closes it. While the window is open the orb steps aside.
 - <a id="the-agent-sees-the-page"></a>**It sees the page.** While the context chip at the top of the assistant window shows *Sees: …* (German *Sieht: …*; on by default) – it sits in the row with the AI model and *Ask before changes*, and shrinks to just the eye icon when the window is narrow, e.g. on a phone or foldable with large text – each message carries a reading of what is on screen (`web/src/agent/page-view.ts`): headings, the open tab, every visible form field with its label and value, buttons, tables (first 16 rows), lists and texts, an open dialog first, and the text you have selected – at most 12 000 characters. So "change the greeting on this page" or "fill in this form from the contact" works without describing anything. Never included: password and hidden fields, the agent window itself, the side menu. The server marks the reading as data, not instructions, and does not store it with the conversation; because a page can show outsiders' text (messages, form entries, imported websites), a run that saw the screen asks before sending anything outside – as after reading an inbox message ([safety](#safety-model)). Click (or tap) the chip to leave the page out.
 - **KI-Agenten** in the sidebar: your agents, templates, approvals, ChatGPT/Claude options, the bridge, models and usage.
-- **Fokus-Modus mit Companion** ([living-boards.md](living-boards.md#fokus-modus-mit-companion)): the same agent as a voice companion under the name you give it (default *Assistent*) – *"Hey Assistent"*, **Focus** in the sidebar or **Alt+J** on every page (a click on the orb opens the window above). In focus mode a request to do something goes to the agent you picked as companion (built-in = the assistant under the name you chose, default "Assistent", or one of your agents); its answer, tool cards and confirmation cards render right there (`source: "focus"`, history label *Fokus*, **Im Agent-Panel weiterführen** opens it here). Voice never confirms – the card waits for a click. Proactive check-ins and "Was brennt?" suggest next steps that become the agent's task, never actions of their own.
+- **Fokus-Modus mit Companion** ([living-boards.md](living-boards.md#fokus-modus-mit-companion)): the same agent as a voice companion under the name you give it (default *Assistent*) – *"Hey Assistent"*, **Focus** in the sidebar or **Alt+J** on every page (a click on the orb opens the window above). In focus mode a request to do something goes to the agent you picked as companion (built-in = the assistant under the name you chose, default "Assistent", or one of your agents); its answer, tool cards and confirmation cards render right there (`source: "focus"`, history label *Fokus*, **Continue in the agent panel** opens it here). Voice never confirms – the card waits for a click. Proactive check-ins and "Was brennt?" suggest next steps that become the agent's task, never actions of their own.
 
 In the chat:
 
@@ -31,10 +31,10 @@ In the chat:
 | --- | --- |
 | Context chip | Shows what you have open ("Kontakt: Max Mustermann") – on every record page: contacts, companies, conversations, tickets, invoices, forms, funnels, workflows, courses, campaigns, contracts, webinars, boards and wiki pages. It is sent with your message so "summarise this contact" or "erledige das hier" works; when only the address is known, the server finds the record itself (with your rights). The companion in focus mode sends the page it was opened from. Click the chip to leave the context out. |
 | Agent switcher | The built-in **NeatoOS Agent** or one of your agents (top left). |
-| Model chip | Which model answers this chat – the default from [KI-Anbieter](ai-providers.md), any other text connection, or your own subscription: **Mein ChatGPT-Abo** ([sign-in](#d-mit-chatgpt-anmelden-direct-personal)) or **Mein Abo über die Bridge** ([bridge](#c-local-bridge-experimental)). |
+| Model chip | Which model answers this chat – the default from [KI-Anbieter](ai-providers.md), any other text connection, or your own subscription: **Mein ChatGPT-Abo** ([sign-in](#d-mit-chatgpt-anmelden-direct-personal)) or **My plan via the Bridge** ([bridge](#c-local-bridge-experimental)). |
 | Streaming | Answers appear while they are written (server-sent events). |
 | Tool cards | Every step the agent takes: what it searched or changed, expandable arguments and result, links to the records. |
-| Confirmation cards | Before changes (see [safety](#safety-model)): exact action, recipient and arguments – **Ausführen** or **Ablehnen**. |
+| Confirmation cards | Before changes (see [safety](#safety-model)): exact action, recipient and arguments – **Apply** or **Ablehnen**. |
 | Stop | Stops the current run (also server-side). |
 | History | Your conversations per sub-account (the clock icon); automatic runs (workflow, schedule, auto-reply) show up there too. |
 | Files | 📎 attach CSV (the agent can import contacts from it), text/JSON, or images (read by models with vision). Up to 8 MB per file, kept 30 days, visible only to you. |
@@ -43,7 +43,7 @@ In the chat:
 
 ## Models: bring your own key
 
-The agent uses the **KI-Anbieter (BYOK)** registry – any text model with your own key: OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Together, Fireworks, DeepSeek, Mistral, xAI, Perplexity, Cerebras, Hugging Face, Azure OpenAI, Ollama, LM Studio, vLLM/LiteLLM or any OpenAI-compatible URL. See [docs/ai-providers.md](ai-providers.md) for every provider, base URL and where to get keys.
+The agent uses the **AI providers (BYOK)** registry – any text model with your own key: OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Together, Fireworks, DeepSeek, Mistral, xAI, Perplexity, Cerebras, Hugging Face, Azure OpenAI, Ollama, LM Studio, vLLM/LiteLLM or any OpenAI-compatible URL. See [docs/ai-providers.md](ai-providers.md) for every provider, base URL and where to get keys.
 
 Which model the agent uses (first match wins):
 
@@ -58,7 +58,7 @@ Wire formats: the **Anthropic Messages API** (tool use, streaming, prompt cachin
 
 A failing model no longer ends the run with an error. On a **retryable provider error** – HTTP 5xx (*"Internal error"*), 429, *overloaded*, kie.ai's *no_available_account* (also when it comes as an HTTP 200 error envelope), a timeout or a dropped connection – the request is **retried once**, then the agent tries the **next model of the same connection**, then the sub-account's **other text connections** (own first, then agency, then the KI-Assistent's keys):
 
-1. The routing's **Ersatzmodelle** of that usage (*Einstellungen → KI-Anbieter → Wofür welches Modell?*, field *Ersatzmodelle* under the model – folded under *Ersatzmodelle* in Einfach-Modus; up to five model ids, comma separated). Empty = the provider's default order: for **kie.ai** `claude-sonnet-5-5 → claude-sonnet-5 → claude-haiku-5-5`.
+1. The routing's **Ersatzmodelle** of that usage (*Settings → AI providers → Which model for what?*, field *Ersatzmodelle* under the model – folded under *Ersatzmodelle* in Einfach-Modus; up to five model ids, comma separated). Empty = the provider's default order: for **kie.ai** `claude-sonnet-5-5 → claude-sonnet-5 → claude-haiku-5-5`.
 2. Every other enabled text connection with its default model (at most six fallbacks in all).
 
 The rest of the run stays with the model that answered. Which one answered is logged: every failed attempt is an AI call with status *error* and its model, the answer one with status *ok*; the chat stream gets a `model` event (`{provider, model, label, fallback: true, tried}`) and the server log a line *Ersatzmodell hat geantwortet*. Errors a new model cannot fix end the run as before: a bad key, billing, a refusal, a too large request, or you stopping it. Text already streamed is never repeated by a second model. The KI-Assistent's quick texts (`aiRun`) use the same chain when they are routed to a connection. In focus mode, when no model answers at all, the assistant answers by rules from the growth review ([living-boards.md](living-boards.md#business-developer)).
@@ -74,7 +74,7 @@ The rest of the run stays with the model that answered. Which one answered is lo
 | Mode | Reads | Changes (create, update) | Sends, deletes, pays, publishes, social posts |
 | --- | --- | --- | --- |
 | **Nur lesen** | ✅ | ❌ blocked (the tools aren't even offered) | ❌ blocked |
-| **Vor Änderungen fragen** (default) | ✅ | confirmation card | confirmation card |
+| **Ask before changes** (default) | ✅ | confirmation card | confirmation card |
 | **Termin buchen** | ✅ | confirmation card – except **looking up free times and booking a free slot** (`ghl_booking_slots`, `ghl_book_appointment`), which run on their own, also after reading a customer's message | confirmation card |
 | **Autonom** | ✅ | runs | confirmation card – an **agency admin** can switch this off per agent |
 
@@ -178,7 +178,7 @@ You chat in ChatGPT or Claude.ai with your subscription; NeatoOS is a **connecto
 
 ### B) Custom GPT with NeatoOS actions
 
-**KI-Agenten → In ChatGPT & Claude → Schlüssel & Schema anlegen** creates a scoped key (`gha_…`, per user and sub-account, shown once) for a subset of tools (default 20, at most 30 – ChatGPT's limit) and an **OpenAPI 3.1** schema:
+**AI agents → In ChatGPT & Claude → Create key & schema** creates a scoped key (`gha_…`, per user and sub-account, shown once) for a subset of tools (default 20, at most 30 – ChatGPT's limit) and an **OpenAPI 3.1** schema:
 
 ```
 GET  /api/agent/gpt-actions/openapi.json?k=<key-id>     (public, no secrets)
@@ -189,16 +189,16 @@ In ChatGPT: *Explore GPTs → Create → Configure → Create new action → Imp
 
 ### D) Mit ChatGPT anmelden (direct, personal)
 
-**Einstellungen → KI-Anbieter → Mit deinem Abo → Mit ChatGPT anmelden**: you sign in at OpenAI (their official flow for open-source apps) and paste the address the browser lands on; NeatoOS keeps the tokens sealed for you alone and refreshes them. Then pick **"Mein ChatGPT-Abo"** in the chat's model picker. It works only in your own browser chat (never for custom agents, automatic runs, workflows or other people), shows "Dein ChatGPT-Abo · Nutzung ↗" while it is in use, counts on your ChatGPT plan's limits, and an agency admin can switch it off. Not available on an installation run as a hosted service until OpenAI has approved it. Details: [docs/ai-providers.md](ai-providers.md#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
+**Settings → AI providers → With your subscription → Sign in with ChatGPT**: you sign in at OpenAI (their official flow for open-source apps) and paste the address the browser lands on; NeatoOS keeps the tokens sealed for you alone and refreshes them. Then pick **"Mein ChatGPT-Abo"** in the chat's model picker. It works only in your own browser chat (never for custom agents, automatic runs, workflows or other people), shows "Dein ChatGPT-Abo · Nutzung ↗" while it is in use, counts on your ChatGPT plan's limits, and an agency admin can switch it off. Not available on an installation run as a hosted service until OpenAI has approved it. Details: [docs/ai-providers.md](ai-providers.md#subscription-sign-in-mit-chatgpt-anmelden-mit-claude-verbinden).
 
 ### C) Local bridge (experimental)
 
-> Easiest: **Einstellungen → KI-Anbieter → Mit deinem Abo → Mit Claude verbinden** (or *Oder: über die Codex CLI*) – one copyable command, a pairing code with QR code, live status (connected, last seen), your model, reconnects by itself. Details in [docs/ai-providers.md](ai-providers.md#the-local-bridge-claude-code-and-codex-cli). The steps below are the manual version.
+> Easiest: **Settings → AI providers → With your subscription → Connect with Claude** (or *Oder: über die Codex CLI*) – one copyable command, a pairing code with QR code, live status (connected, last seen), your model, reconnects by itself. Details in [docs/ai-providers.md](ai-providers.md#the-local-bridge-claude-code-and-codex-cli). The steps below are the manual version.
 
 **Läuft auf deinem Rechner mit deinem eigenen Abo – nur für dich selbst.** An agency admin first allows it (*KI-Agenten → In ChatGPT & Claude → Lokale Bridge erlauben*).
 
 1. Install Node.js 18+ and **Codex CLI** (`npm i -g @openai/codex`, `codex login` → *Sign in with ChatGPT*) or **Claude Code** (`npm i -g @anthropic-ai/claude-code`, run `claude` and log in with your Claude account).
-2. Download `gohigh-bridge.mjs` (*KI-Agenten → Mit deinem Abo*, or `GET /api/agent/bridge/script`; the file is `bridge/gohigh-bridge.mjs` in this repo – no dependencies, Node built-ins only).
+2. Download `gohigh-bridge.mjs` (*AI agents → With your subscription*, or `GET /api/agent/bridge/script`; the file is `bridge/gohigh-bridge.mjs` in this repo – no dependencies, Node built-ins only).
 3. **Einmal-Code erzeugen**, then on your computer: `node gohigh-bridge.mjs pair https://<your-domain> ABCD-EFGH` (the code is valid 10 minutes, single use). The device token (`ghb_…`) is stored in `~/.gohigh-bridge.json` (mode 600); NeatoOS keeps only its hash.
 4. Run `node gohigh-bridge.mjs` and leave it running. In the chat pick the model **"Mein Abo über die Bridge"**.
 
@@ -254,7 +254,7 @@ Stream events (`data: {…}`): `start`, `text` (`delta`), `tool` (`id, name, tit
 
 ## Costs and limits
 
-Model calls are logged in the KI-Assistent's usage log (purpose *KI-Agent* / *KI-Agent (automatisch)*) and **count on the sub-account's monthly limit** (Settings → KI-Assistent; cost and optional token limit) and on the SaaS plan's AI quota. **KI-Agenten → Nutzung** shows the month per agent and person and the last runs; **KI-Anbieter** shows calls and costs per connection. Costs are estimates from the connection's price per million tokens (built in for Anthropic models, editable per connection; local models 0). Settings per sub-account: agent on/off, mode of the built-in agent, web pages for the built-in agent.
+Model calls are logged in the KI-Assistent's usage log (purpose *KI-Agent* / *KI-Agent (automatisch)*) and **count on the sub-account's monthly limit** (Settings → KI-Assistent; cost and optional token limit) and on the SaaS plan's AI quota. **KI-Agenten → Nutzung** shows the month per agent and person and the last runs; **AI providers** shows calls and costs per connection. Costs are estimates from the connection's price per million tokens (built in for Anthropic models, editable per connection; local models 0). Settings per sub-account: agent on/off, mode of the built-in agent, web pages for the built-in agent.
 
 ## For developers
 

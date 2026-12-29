@@ -1,6 +1,6 @@
 # Quizzes, assignments and certificates
 
-**Seiten → Quiz & Zertifikate** turns a course into a path with proof of learning: **quizzes** that grade themselves, **assignments** with a text or file hand-in that you review, and **certificates** (PDF with a public verification page) when the course is completed or a quiz is passed. Quizzes and assignments are lesson types of the existing **Kurse** and run in the member area; certificates are made on the server without any extra library.
+**Courses & community → Quizzes & certificates** turns a course into a path with proof of learning: **quizzes** that grade themselves, **assignments** with a text or file hand-in that you review, and **certificates** (PDF with a public verification page) when the course is completed or a quiz is passed. Quizzes and assignments are lesson types of the existing **Kurse** and run in the member area; certificates are made on the server without any extra library.
 
 Everything is per sub-account and belongs to the area **Kurse** (`courses`).
 

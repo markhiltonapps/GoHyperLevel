@@ -21,7 +21,7 @@ not duplicate other pieces:
 | --- | --- |
 | Tasks | `/aufgabe` calls the task route as you (same rights, same audit log); chat cards show the task live. |
 | Contacts, companies, tickets, Canvas, Wiki | Cards in messages (pasted links to `/app/contacts/…`, `/app/tickets/…` etc., or the share button); a message can be saved as an **internal note** on a contact (*… → Als Notiz an einem Kontakt speichern*). |
-| Slack bridge | Optional **one-way copy** of a channel to the Slack channel set up under *Einstellungen → Weitere Kanäle → Slack* (see below). |
+| Slack bridge | Optional **one-way copy** of a channel to the Slack channel set up under *Settings → More channels → Slack* (see below). |
 | Web push, Android feed | Push kind `chat`, feed event type `chat` – see notifications. |
 | NeatoOS Agent | `/agent` runs the agent with *your* rights; anything it wants to change waits for *your* click. |
 
@@ -94,7 +94,7 @@ channel at once, including their open stream. A stream also ends with the login 
 
 Commands run with the caller's own rights through the normal routes, so they appear in the audit log like
 everything else. The agent needs the NeatoOS Agent to be switched on for the sub-account and a text model
-(*Einstellungen → KI-Agent*, *KI-Anbieter*); otherwise the command answers with that reason immediately.
+(*Settings → AI agent*, *KI-Anbieter*); otherwise the command answers with that reason immediately.
 
 <a id="files"></a>
 ## Files shared in the chat
@@ -472,7 +472,7 @@ The invitation emails only go out once **email sending is set up** for the sub-a
 | Where | When |
 | --- | --- |
 | In the app | live over the stream: new messages, unread counters, typing ("Anna tippt …"), who is online |
-| Web push (kind `chat`, switch under *Einstellungen → Mein Konto*) | direct messages and groups: every message; channels: when you are **@mentioned** or someone replies in a thread you took part in – or every message if you chose *Alle Nachrichten* for that channel. Never for muted channels, never for your own messages, **never while you are looking at the chat** (a tab in the foreground counts for 45 seconds after its last signal) |
+| Web push (kind `chat`, switch under *Settings → My account*) | direct messages and groups: every message; channels: when you are **@mentioned** or someone replies in a thread you took part in – or every message if you chose *Alle Nachrichten* for that channel. Never for muted channels, never for your own messages, **never while you are looking at the chat** (a tab in the foreground counts for 45 seconds after its last signal) |
 | Android app (feed event type `chat`, category *Team-Chat*) | the same people and rules; tapping opens the channel |
 
 Push messages carry a short text preview (160 characters); people who lost access in between are skipped.

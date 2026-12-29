@@ -1,6 +1,6 @@
 # Appearance: themes, accent, department colors, window style, sidebar, icons, logos
 
-NeatoOS's look is data. A person picks it under **Einstellungen → Darstellung**, the agency sets defaults (and
+NeatoOS's look is data. A person picks it under **Settings → Layout**, the agency sets defaults (and
 locks) under **Agentur → White-Label**, and nothing in a page component knows about any of it: everything
 goes through CSS custom properties and a handful of attributes on `<html>`.
 
@@ -75,7 +75,7 @@ and the web app; the web side lives in `web/src/areas/`.
   login picks one or more goals: *Leads & Vertrieb* (preselected), *Kurse & Community*, *Agentur*, *Rechnungen & Büro* or
   *Alles*. Skipping that step ("Überspringen", ✕, Esc) keeps the whole menu (*Alles*). Existing logins see a
   dismissible banner once ("Neu: Einfach-Modus") with "Ziele wählen" and "Alles behalten". The goals can be changed at any
-  time in the first card of Einstellungen → Darstellung. An agency that sets `goals` in its defaults
+  time in the first card of Settings → Layout. An agency that sets `goals` in its defaults
   (`PATCH /api/agency/branding/look`) decides for its clients, who then skip the setup; the lock *Sichtbare Bereiche* covers
   the goals too.
 - **Adaptive sidebar** – the menu shows at most eleven core entries: Dashboard, Konversationen, Kontakte,
@@ -87,7 +87,7 @@ and the web app; the web side lives in `web/src/areas/`.
   panel straight away, with a link to the full menu. Hidden areas and permissions still apply on top.
 - **Page frame** – on wide screens a short tab row (up to six tabs) right below a page head moves into the
   head, between the title and the actions, as a segmented control (`Tabs` and `PageHead` in `web/src/ui.tsx`); long or
-  wrapping tab rows and phones keep their own row. **Einstellungen** takes the sidebar over while it is open: its sections,
+  wrapping tab rows and phones keep their own row. **Settings** takes the sidebar over while it is open: its sections,
   grouped and searchable, replace the app menu, and *Einstellungen verlassen* goes back to the last page outside the settings
   (`SettingsMenu` in `web/src/areas/SettingsTabs.tsx`; the sidebar offers the `#side-takeover` slot). In the narrow rail and
   on phones the settings keep their tab row. From 1100 px the page frame is a little tighter (headings, table rows, menu).
@@ -134,7 +134,7 @@ and the web app; the web side lives in `web/src/areas/`.
 - **Einstellungen and Agentur** (rules in `web/src/areas/settings-nav.ts`) – the tab bar of Einstellungen shows Firma,
   E-Mail & SMS, KI-Anbieter, Team, Abo, Darstellung and Mein Konto plus the sections of the chosen goals (Leads: Kanäle,
   Live-Chat; Kurse and Rechnungen & Büro: Rechnungen, Stripe & Zahlungen; Agentur: Sub-Accounts, Kanäle). Everything else
-  is one click away under **Weitere Einstellungen**: a small dialog, grouped (Nachrichten & Kanäle, Rechnungen &
+  is one click away under **More settings**: a small dialog, grouped (Nachrichten & Kanäle, Rechnungen &
   Zahlungen, KI, Service, Daten/Recht/Schnittstellen, Konto & Team) with a search that also knows what people type (SMTP,
   IBAN, DKIM, Webhook, DSGVO, 2FA …). Agentur works the same way with **Weitere Bereiche** (Projekte, Kunden, SaaS,
   Snapshots, Domains, White-Label in the bar). The open section always stays in the bar, so links and tours keep
@@ -174,7 +174,7 @@ and the web app; the web side lives in `web/src/areas/`.
   what a new item starts with:
   - *Kampagnen*: sender name and raw HTML, segment and any/without tags, A/B test & follow-up, send time per contact & speed
     ([email-marketing](email-marketing.md#simple-mode)); *E-Mail-Designer*: the look of blocks, sections and the mail
-    (**Darstellung**).
+    (**Layout**).
   - *Workflows*: per step its name, error handling and fine-tuning; generated forms show required fields plus five
     ([workflow-actions](workflow-actions.md#the-editor)); the workflow's error handling.
   - *Formulare*: placeholder, key, show-if and jumps of a field; description, button, redirect, opportunity, consent,
@@ -218,7 +218,7 @@ integrations) and the Fokus-Modus tiles.
   focus from tile to tile. On a focused tile (or anything inside it) **Alt+Umschalt+←/→** moves it one place, **↑/↓** one
   row, **Pos1/Ende** to the start or end – the focus stays on it. Screen readers hear "Verschoben auf Position 3 von 8".
   `prefers-reduced-motion` turns the gliding off.
-- **Reihenfolge zurücksetzen** – a small link under a grid that only appears once you changed its order.
+- **Reset order** – a small link under a grid that only appears once you changed its order.
 
 The order is saved **per login and grid** in the appearance preferences (`tile_order: { [gridId]: string[] }`), so it
 follows you to every device, and in the browser (`localStorage`, `pghl.tile-order:<user>` – never in the look cache
@@ -346,7 +346,7 @@ Rules that keep it safe:
 
 ## Agency defaults, locks and per-client overrides
 
-*Agentur → White-Label* has the logos (see below) and **Standard-Darstellung der Logins**: a default for every
+*Agentur → White-Label* has the logos (see below) and **Default appearance of logins**: a default for every
 setting above and a lock per group (*Theme und Hell/Dunkel, Akzentfarbe, Bereichsfarben, Seitenleiste,
 Icon-Pack, Dichte und Schrift, Stil & Fenster, Sichtbare Bereiche*). A locked group cannot be changed by client logins; the
 server answers 403 (`Von deiner Agentur festgelegt: …`). **Agency admins are never locked.** Under

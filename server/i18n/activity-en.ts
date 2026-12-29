@@ -8,7 +8,21 @@ import { makeTranslator } from './translate.js';
  * ("Postfach …", "Kalender: …") goes through TEXTS too. An unknown entry stays as written.
  */
 const rec = (r?: string) => (r ? ' (recorded)' : '');
+/** Field names in the field-change history ("E-Mail geändert · System", "Telefon: a → b · Robin"). */
+const FIELD_EN: Record<string, string> = {
+  Vorname: 'First name', Nachname: 'Last name', 'E-Mail': 'Email', Telefon: 'Phone', Firma: 'Company', Adresse: 'Address', Ort: 'City', PLZ: 'Postcode',
+  Land: 'Country', Quelle: 'Source', Zuständig: 'Owner', Geburtstag: 'Birthday', 'Nicht stören': 'Do not disturb', Wert: 'Value', Währung: 'Currency',
+  Stufe: 'Stage', 'Erwarteter Abschluss': 'Expected close', Verlustgrund: 'Lost reason',
+};
+const fieldEn = (f: string) => FIELD_EN[f] ?? f;
+const actorEn = (a: string) => a.replace(/^Workflow „(.+)“$/, 'Workflow "$1"');
+export const fieldLabelEn = fieldEn;
+export const actorNameEn = (a: string) => (a ? actorEn(a) : a);
+const onOff = (f: string, v: string) => (f === 'Nicht stören' ? (v === 'an' ? 'on' : v === 'aus' ? 'off' : v) : v);
+
 const RULES: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^(Deal „.+?“ – )?(.{1,80}?) geändert · (.+)$/s, (_, deal, f, who) => `${deal ? deal.replace(/^Deal „(.+?)“ – $/, 'Deal "$1" – ') : ''}${fieldEn(f)} changed · ${actorEn(who)}`],
+  [/^(Deal „.+?“ – )?(Vorname|Nachname|E-Mail|Telefon|Firma|Adresse|Ort|PLZ|Land|Website|Quelle|Zuständig|Geburtstag|Nicht stören|Name|Wert|Währung|Status|Stufe|Pipeline|Erwarteter Abschluss|Verlustgrund): (.*) → (.*) · (.+)$/s, (_, deal, f, a, b, who) => `${deal ? deal.replace(/^Deal „(.+?)“ – $/, 'Deal "$1" – ') : ''}${fieldEn(f)}: ${onOff(f, a)} → ${onOff(f, b)} · ${actorEn(who)}`],
   [/^Gesprächsauswertung: /, 'Call summary: '],
   [/\n\nNächster Schritt: /, '\n\nNext step: '],
   [/^Anruf aus dem Browser von (.+?)( \(mit Aufzeichnung\))?$/, (_, who, r) => `Browser call by ${who}${rec(r)}`],

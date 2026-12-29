@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, notFound, num, str } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { getContact, logActivity } from '../services/contacts.js';
@@ -100,12 +101,15 @@ export const loyaltyModule: Module = {
     app.services.workflowTriggerFilters = { ...(app.services.workflowTriggerFilters ?? {}), 'loyalty.tier_reached': (c: Record<string, any>, d: Record<string, any>) => !c.tier || String(c.tier).toLowerCase() === String(d.tier ?? '').toLowerCase() };
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...LOYALTY_TOOLS];
 
+    // Tier names until the sub-account saves its own: English installs start with Silver instead of Silber.
+    const defaultsFor = (loc: string): Settings =>
+      contentLang(app, loc) === 'en' ? { ...DEFAULTS, tiers: DEFAULTS.tiers.map((t) => (t.name === 'Silber' ? { ...t, name: 'Silver' } : t)) } : DEFAULTS;
     const settingsOf = (loc: string): Settings => {
       const row = db.get<{ data: string }>('SELECT data FROM loyalty_settings WHERE location_id = ?', loc);
       try {
-        return { ...DEFAULTS, ...(row ? JSON.parse(row.data) : {}) };
+        return { ...defaultsFor(loc), ...(row ? JSON.parse(row.data) : {}) };
       } catch {
-        return { ...DEFAULTS };
+        return { ...defaultsFor(loc) };
       }
     };
     const sums = (contactId: string) => db.get<{ balance: number; lifetime: number }>('SELECT COALESCE(SUM(points), 0) AS balance, COALESCE(SUM(CASE WHEN points > 0 AND source != ? THEN points ELSE 0 END), 0) AS lifetime FROM loyalty_ledger WHERE contact_id = ?', 'refund', contactId)!;

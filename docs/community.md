@@ -5,7 +5,7 @@ challenges and live calls, an installable phone app, and the numbers to run it. 
 is good at: every member is a contact, every action can start a workflow, and the people, the money and the content live in one
 place.
 
-- **Team side:** menu *Seiten → Community* (`/community` in the app). One tab per job: *Beiträge*, *Meldungen*, *Kanäle*, *Mitglieder*,
+- **Team side:** menu *Courses & community → Community* (`/community` in the app). One tab per job: *Beiträge*, *Meldungen*, *Kanäle*, *Mitglieder*,
   *Termine*, *Rangliste*, *Beitritt*, *Zahlen*, *Wachstum*, *Aktivierung*, *Nachrichten*, *Einstellungen*.
 - **Member side:** the member area of the sub-account, `/portal/<sub-account>/community` (every group in the CRM links to it as *im Mitgliederbereich*). The same
   address works as the start page of the phone app.
@@ -33,8 +33,8 @@ data is scoped to the sub-account and to the *Kurse & Community* area of the use
 
 ## Quick start
 
-1. *Seiten → Community → Neue Gruppe*. A group starts with the channels *Allgemein*, *Vorstellungsrunde* and *Ankündigungen*.
-2. *Einstellungen → Zugang*: choose who gets in (see [Access modes](#access-modes)). For a Skool-style paid club pick *Beitritt über
+1. *Courses & community → Community → New group*. A group starts with the channels *Allgemein*, *Vorstellungsrunde* and *Ankündigungen*.
+2. *Settings → Access*: choose who gets in (see [Access modes](#access-modes)). For a Skool-style paid club pick *Beitritt über
    die Community-Seite*.
 3. *Beitritt*: write the About text, add a cover, create tiers (free or paid) and, if you want, invites and discount codes.
    Copy the link of the public page (`/c/<slug>`) – that is your sales page.
@@ -92,7 +92,7 @@ working exactly as before.
 - **GIFs:** by link (https image URL); no third-party GIF service is called.
 - **Direct messages:** member to member (only between people who share a group where messages are on) and member to team.
   Limits per hour and new conversations per day, block, report, unread counts, a bell and a push message. The team answers member
-  messages in *Nachrichten → Postfach*. Messages between two members are never visible to the team – only a message somebody
+  messages in *Inbox → Inbox*. Messages between two members are never visible to the team – only a message somebody
   reports shows up in *Nachrichten → Gemeldete Nachrichten*, with the four messages before it.
 - **Directory:** all members with search, level, "online now" dot and role; what a member shows is their choice.
 - **Member map:** members who chose to show their city appear on a dotted world or Europe outline. It uses no map service, no

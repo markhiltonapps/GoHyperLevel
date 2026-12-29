@@ -33,7 +33,7 @@ Keys are sealed in the registry and never shown again; costs run on your account
 
 ## Set up
 
-1. **Settings → KI-Anbieter:** add the provider(s) and tick the capabilities *Sprachausgabe* and/or *Transkription*. Under *Wofür welches Modell?* the usages *Sprachausgabe (TTS)* and *Transkription* choose the default connection per sub-account or for the whole agency.
+1. **Settings → AI providers:** add the provider(s) and tick the capabilities *Sprachausgabe* and/or *Transkription*. Under *Wofür welches Modell?* the usages *Sprachausgabe (TTS)* and *Transkription* choose the default connection per sub-account or for the whole agency.
 2. **Settings → Stimme:** choose provider, voice, language, speed; press **Abspielen** (*Stimme testen*) and **Mikrofon testen**.
 3. For the phone agent: set *Stimme und Zuhören am Telefon* to **Eigener Anbieter**. Twilio and the AI phone agent are set up as before ([self-hosting](self-hosting.md#ai-phone-agent)); nothing changes in Twilio's console.
 
@@ -81,7 +81,7 @@ caller ──µ-law 8 kHz──▶ Twilio ──wss──▶ NeatoOS ──▶ l
 ## NeatoOS Agent: push-to-talk and spoken replies
 ## Outbound AI calls
 
-The phone agent can also **call contacts itself** – with the workflow action **„KI-Anruf starten (Voice AI)“** (`voice_ai_call`), from *Einstellungen → Telefonie → Ausgehende KI-Anrufe* (*KI-Anruf starten*) or over the API/MCP.
+The phone agent can also **call contacts itself** – with the workflow action **„KI-Anruf starten (Voice AI)“** (`voice_ai_call`), from *Settings → Telephony → Outbound AI calls* (*KI-Anruf starten*) or over the API/MCP.
 
 | Setting of the step | |
 | --- | --- |
@@ -139,7 +139,7 @@ All under the sub-account (login with `x-location-id`, sub-account API key or ag
 
 ## Realtime phone calls (Gemini Live)
 
-*Einstellungen → Stimme → Telefon → Echtzeit (Gemini Live)*: one model hears the caller and speaks itself – no speech recognition per sentence, no separate text to speech, no pause after each sentence, and the caller can interrupt at any time. It needs a **Google Gemini** connection with an API key (*Einstellungen → KI-Anbieter*); pick one of eight voices (*Charon* is the default).
+*Settings → Voice → Phone → Realtime (Gemini Live)*: one model hears the caller and speaks itself – no speech recognition per sentence, no separate text to speech, no pause after each sentence, and the caller can interrupt at any time. It needs a **Google Gemini** connection with an API key (*Settings → AI providers*); pick one of eight voices (*Charon* is the default).
 
 ```
 caller ──µ-law 8 kHz──▶ Twilio ──wss──▶ NeatoOS ──PCM 16 kHz──▶ Gemini Live ──PCM 24 kHz──▶ NeatoOS ──µ-law──▶ Twilio ──▶ caller

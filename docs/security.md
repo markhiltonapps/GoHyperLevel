@@ -64,7 +64,7 @@ network (SSRF), app origin ↔ owner code (funnels are sandboxed).
   the login (`x-location-id` must be one of the user's) or from the key (a sub-account key is bound to one).
   Every query filters by that sub-account.
 - Member areas (`server/core/permissions.ts`) are enforced by a guard on every request; SaaS plans the same way.
-- <a id="roles"></a>**Own roles** (*Einstellungen → Team → Rollen*, `server/modules/role-templates.ts`): a role is a named set of areas plus
+- <a id="roles"></a>**Own roles** (*Settings → Team → Roles*, `server/modules/role-templates.ts`): a role is a named set of areas plus
   the areas its members may only **read** – a second guard refuses every non-GET request to a read-only area ("Nur Lesezugriff auf …").
   Presets: Vertrieb, Marketing, Kundenservice, Buchhaltung, Assistenz (nur lesen). Assigning a role sets the members' areas; editing the
   role updates everyone who has it; editing a member's areas by hand (Team → Bearbeiten) takes them out of the role; deleting a role
@@ -164,7 +164,7 @@ your proxy (`PGHL_PROXY_HOPS`), never one a client made up.
   sub-account), plus logins, failed logins, lockouts, failed 2FA, rights changes (with the changed fields) and
   every export/download/backup. Entries are kept for one year.
 - GDPR: **DSGVO-Auskunft** (`GET /api/contacts/:id/privacy-export`) exports everything about one person;
-  **DSGVO-Löschung** (`POST /api/contacts/:id/erase`) removes them from every module (files on disk included: form
+  **GDPR erasure** (`POST /api/contacts/:id/erase`) removes them from every module (files on disk included: form
   uploads, community pictures and videos, course hand-ins, task attachments, cached certificate PDFs, call-analysis audio,
   and call recordings and voicemails at Twilio);
   invoices, signed contracts and sent payment reminders are kept for legal retention without the link, and so are
@@ -173,7 +173,7 @@ your proxy (`PGHL_PROXY_HOPS`), never one a client made up.
   instead of the name. Agency-wide by e-mail:
   `/api/agency/privacy/export|erase`. MCP: `ghl_contact_privacy_export`, `ghl_contact_erase`.
 - **A whole sub-account** (a client that leaves – what an agency as processor hands back or deletes, GDPR Art. 28(3)(g)):
-  *Einstellungen → Sub-Accounts → Exportieren* (`GET /api/locations/:id/export`, admins only) downloads a ZIP with one JSON and
+  *Settings → Sub-accounts → Export* (`GET /api/locations/:id/export`, admins only) downloads a ZIP with one JSON and
   one CSV per table, the sub-account's users and its files – the same content as the cloud export, without passwords, tokens or
   keys; the audit log records it. *Löschen* (`DELETE /api/locations/:id`) then erases every row and file of the sub-account. In
   cloud mode the operator reaches only sub-accounts that are open for support. Tests: `tests/location-export.test.ts`.
@@ -183,16 +183,16 @@ your proxy (`PGHL_PROXY_HOPS`), never one a client made up.
   places as task assignee and watcher (`server/services/user-erase.ts`). Sessions, passkeys, devices, presence settings, push
   subscriptions, OAuth connections and personal mailboxes go through their foreign keys. What the person did for the team
   (messages, notes, comments, tasks, time entries, the audit log) stays with the name on it.
-- The **Wissensgedächtnis (Cognee)** ([docs/cognee.md](cognee.md)) sends data to a Cognee server only for sub-accounts that
+- The **Knowledge memory (Cognee)** ([docs/cognee.md](cognee.md)) sends data to a Cognee server only for sub-accounts that
   opted in, per data type, into datasets named after the sub-account (a dataset of another sub-account is refused in code
-  before a request is made); e-mail addresses, phone numbers and IBANs can be redacted first. **DSGVO-Löschung** queues the
+  before a request is made); e-mail addresses, phone numbers and IBANs can be redacted first. **GDPR erasure** queues the
   deletion of the contact's data items in Cognee in the same transaction; record deletions, switching a type off and deleting a
   sub-account follow. Logins to Cognee are sealed at rest and never returned; every push, search and deletion is audited
   (counts only). NeatoOS warns about, and by default does not feed, a server without access control.
 - The **undo journal** (Rückgängig, Verlauf, Papierkorb – [docs/undo.md](undo.md)) keeps copies of changed and deleted
   records for 30 days (setting 1–365, daily cleanup). People undo their own changes, admins anyone's within their
   sub-accounts, and a member sees only entries of areas they may use; entries never cross sub-accounts. Credentials of a
-  deleted person (portal sessions, login links) are not copied; **DSGVO-Löschung** removes the contact's journal entries
+  deleted person (portal sessions, login links) are not copied; **GDPR erasure** removes the contact's journal entries
   too. Deleted records stay restorable for the retention time unless an admin uses *Endgültig löschen*.
 - Private channels and direct messages of the Team-Chat are readable by their members only – agency admins,
   API keys and MCP connections included (they reach public channels of one sub-account); the retention setting

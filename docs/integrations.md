@@ -106,7 +106,7 @@ NeatoOS issues the invoice – gapless number, finalized document, PDF and XRech
 | Program | What you enter | Where you get it |
 | --- | --- | --- |
 | Lexware Office (formerly lexoffice) | API key of the Public API | Lexware Office → *Settings → Extensions → Public API* (German: Einstellungen → Erweiterungen → Public API) → create a key (a plan with API access is required) |
-| sevDesk | API token | sevDesk → *Settings → Users* (German: Einstellungen → Benutzer) → your user → *API token* |
+| sevDesk | API token | sevDesk → *Settings → Users* (German: Settings → User) → your user → *API token* |
 
 The key is stored sealed (AES-256-GCM with the server key) and never returned to the browser – the page only shows `…abcd`. **Test connection** calls `GET /v1/profile` (Lexware) or `GET /SevUser` (sevDesk; the first user becomes the contact person on sevDesk invoices if you don't set one).
 

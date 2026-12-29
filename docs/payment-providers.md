@@ -17,9 +17,9 @@ Every sub-account can take money through **Stripe**, **PayPal** and **Mollie** �
 
 | Provider | Methods | Set up under |
 | --- | --- | --- |
-| **Stripe** | Card, SEPA Direct Debit, Apple Pay, Google Pay, Klarna … (what is active in your Stripe dashboard) | *Einstellungen → Stripe & Zahlungen* (key and webhook as in [stripe.md](stripe.md)) |
-| **PayPal** | PayPal balance, card, and **Pay Later** (*Später bezahlen* in 30 days, *Ratenzahlung*) for buyers PayPal finds eligible | *Einstellungen → Stripe & Zahlungen → PayPal* |
-| **Mollie** | iDEAL, SEPA bank transfer, cards, Klarna, Bancontact, eps … (popular in Germany, Austria, Switzerland and the Netherlands) | *Einstellungen → Stripe & Zahlungen → Mollie* |
+| **Stripe** | Card, SEPA Direct Debit, Apple Pay, Google Pay, Klarna … (what is active in your Stripe dashboard) | *Settings → Stripe & payments* (key and webhook as in [stripe.md](stripe.md)) |
+| **PayPal** | PayPal balance, card, and **Pay Later** (*Später bezahlen* in 30 days, *Ratenzahlung*) for buyers PayPal finds eligible | *Settings → Stripe & payments → PayPal* |
+| **Mollie** | iDEAL, SEPA bank transfer, cards, Klarna, Bancontact, eps … (popular in Germany, Austria, Switzerland and the Netherlands) | *Settings → Stripe & payments → Mollie* |
 
 Credentials belong to one sub-account, are checked with the provider when you save them, are stored **sealed** (AES-256-GCM, like every other secret – `npm run rotate-secret` rotates them) and are never sent back to the browser – the settings page shows only the first and last characters.
 

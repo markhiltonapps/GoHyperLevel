@@ -1,8 +1,8 @@
 # Payment plans (instalments)
 
-**Umsatz → Ratenzahlung** lets a customer pay a one-time product in instalments – "3 × 99,00 € monthly" next to "297,00 € once" on the buy page. Stripe collects the instalments and the subscription **ends by itself** after the last one; access follows the payments. If an instalment fails, the [dunning module](dunning.md) takes over and the plan decides what happens to the access.
+**Get paid → Payment plans** lets a customer pay a one-time product in instalments – "3 × 99,00 € monthly" next to "297,00 € once" on the buy page. Stripe collects the instalments and the subscription **ends by itself** after the last one; access follows the payments. If an instalment fails, the [dunning module](dunning.md) takes over and the plan decides what happens to the access.
 
-Everything is per sub-account and uses the sub-account's own Stripe key ([Stripe](stripe.md)). The menu entry and the API belong to the area **Rechnungen & Zahlungen** (`payments`).
+Everything is per sub-account and uses the sub-account's own Stripe key ([Stripe](stripe.md)). The menu entry and the API belong to the area **Invoices & payments** (`payments`).
 
 - [How it works](#how-it-works)
 - [Set up (self-hosters)](#set-up-self-hosters)
@@ -24,8 +24,8 @@ Everything is per sub-account and uses the sub-account's own Stripe key ([Stripe
 
 Nothing to install. You need:
 
-- **Stripe connected** for the sub-account (*Einstellungen → Stripe*: secret key and the webhook secret).
-- **The webhook** in the Stripe dashboard (*Developers → Webhooks → Add endpoint*), URL `https://<your-domain>/hooks/stripe/<sub-account-id>` (shown in *Einstellungen → Stripe*). Besides the events of [docs/stripe.md](stripe.md) the plans need: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `invoice.payment_action_required`, `customer.subscription.updated`, `customer.subscription.deleted`.
+- **Stripe connected** for the sub-account (*Settings → Stripe*: secret key and the webhook secret).
+- **The webhook** in the Stripe dashboard (*Developers → Webhooks → Add endpoint*), URL `https://<your-domain>/hooks/stripe/<sub-account-id>` (shown in *Settings → Stripe*). Besides the events of [docs/stripe.md](stripe.md) the plans need: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `invoice.payment_action_required`, `customer.subscription.updated`, `customer.subscription.deleted`.
 - **`PGHL_BASE_URL`** set to the public `https://` address (it is in the buy page and in every link).
 - A product with a **one-time price**. Subscription products cannot have a plan.
 
@@ -33,7 +33,7 @@ Test with a Stripe test key (`sk_test_…`) and the card `4242 4242 4242 4242`. 
 
 ## Plans
 
-*Ratenzahlung → Pläne*, grouped by product (up to six plans per product):
+*Payment plans → Plans*, grouped by product (up to six plans per product):
 
 | Field | Meaning |
 | --- | --- |
@@ -50,7 +50,7 @@ Coupons (discount codes) are not offered together with a plan; the buyer chooses
 
 ## Purchases
 
-*Ratenzahlung → Käufe* lists every instalment purchase with progress (*2 von 6 Raten bezahlt*), status and access. A click opens the paid instalments with their invoices and the background jobs. Actions:
+*Payment plans → Purchases* lists every instalment purchase with progress (*2 von 6 Raten bezahlt*), status and access. A click opens the paid instalments with their invoices and the background jobs. Actions:
 
 - **Zugang pausieren / fortsetzen** – by hand, without touching Stripe.
 - **Plan beenden** – cancels the Stripe subscription; no further instalments are collected. The purchase becomes *beendet*.

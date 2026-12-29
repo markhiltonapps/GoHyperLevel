@@ -7,7 +7,8 @@ import { getContact } from '../services/contacts.js';
 import { notifyTeam, receiveMessage } from '../services/messaging.js';
 import { firstSeen, inboundMessageId } from '../services/channel-kit.js';
 import type { Tool } from './mcp.js';
-import { PRIORITIES, PRIORITY_LABELS, SOURCES, STAGE_KINDS, addresses, cleanHelpdeskSettings, cleanStages, defaultStages } from '../services/helpdesk.js';
+import { contentLang } from '../i18n/content-lang.js';
+import { PRIORITIES, PRIORITY_LABELS, SOURCES, STAGE_KINDS, addresses, cleanHelpdeskSettings, cleanStages, defaultStages, stagesInLang } from '../services/helpdesk.js';
 import {
   addTicketEvent,
   agentsOf,
@@ -359,7 +360,7 @@ export const ticketsModule: Module = {
     router.post('/api/helpdesk/pipelines', 'location', (ctx) => {
       ticketPipelines(app, ctx.locationId);
       const pos = db.get<{ n: number }>('SELECT COALESCE(MAX(position), -1) + 1 AS n FROM ticket_pipelines WHERE location_id = ?', ctx.locationId)!.n;
-      const row = { id: id(), location_id: ctx.locationId, name: str(ctx.body.name, 'Name', { required: true, max: 80 }), stages: ctx.body.stages ? cleanStages(ctx.body.stages) : defaultStages(), position: pos, created_at: now(), updated_at: now() };
+      const row = { id: id(), location_id: ctx.locationId, name: str(ctx.body.name, 'Name', { required: true, max: 80 }), stages: ctx.body.stages ? cleanStages(ctx.body.stages) : defaultStages(contentLang(app, ctx.locationId)), position: pos, created_at: now(), updated_at: now() };
       db.insert('ticket_pipelines', row);
       return row;
     });
@@ -380,7 +381,7 @@ export const ticketsModule: Module = {
         for (const s of stages) db.run('UPDATE tickets SET status_kind = ? WHERE pipeline_id = ? AND stage_id = ? AND status_kind != ?', s.kind, p.id, s.id, s.kind);
       }
       db.update('ticket_pipelines', p.id, patch, ctx.locationId);
-      return parseJson(db.get('SELECT * FROM ticket_pipelines WHERE id = ?', p.id), ['stages']);
+      return stagesInLang(parseJson(db.get('SELECT * FROM ticket_pipelines WHERE id = ?', p.id), ['stages']) as any, contentLang(app, ctx.locationId));
     });
     router.delete('/api/helpdesk/pipelines/:id', 'location', (ctx) => {
       const all = ticketPipelines(app, ctx.locationId);

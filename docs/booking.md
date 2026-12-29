@@ -3,7 +3,7 @@
 This page covers the booking rules of a calendar, the [calendar view](#calendar-view) (day, week, month, team, agenda),
 [recurring appointments](#recurring-appointments), the [service menu](#service-menu), [rentals](#rentals) and [booking by AI in chat](#ai-books-appointments).
 
-Everything in the first sections is set in **Kalender → a calendar → Verfügbarkeit / Bestätigung & Erinnerung / Nachfassen** and lives in the calendar's `settings` (so `PATCH /api/calendars/:id` with `{settings: {…}}` sets it, see [api.md](api.md)). It works for the single-person calendars; team types (round robin, collective, classes – [team-calendars.md](team-calendars.md)) follow the hours and out-of-office entries of their members.
+Everything in the first sections is set in **Calendar → a calendar → Availability / Confirmation & reminder / Follow-up** and lives in the calendar's `settings` (so `PATCH /api/calendars/:id` with `{settings: {…}}` sets it, see [api.md](api.md)). It works for the single-person calendars; team types (round robin, collective, classes – [team-calendars.md](team-calendars.md)) follow the hours and out-of-office entries of their members.
 
 Already there before: duration, interval, **buffer** (minutes around every appointment), **minimum notice** (`min_notice`, hours) and how far ahead people may book (`max_days`).
 
@@ -23,7 +23,7 @@ booking confirmation in English, appointment email German, reminder email langua
 
 ## Special days (holidays and extra hours)
 
-`date_overrides`: `{"2026-12-24": [], "2026-12-27": [["10:00", "12:00"]]}` – an empty list closes that day, windows **replace** the weekly hours of that date. At most 366 entries; past days are dropped when the calendar is saved. In the editor: **Verfügbarkeit → Abweichende Tage**.
+`date_overrides`: `{"2026-12-24": [], "2026-12-27": [["10:00", "12:00"]]}` – an empty list closes that day, windows **replace** the weekly hours of that date. At most 366 entries; past days are dropped when the calendar is saved. In the editor: **Availability → Different days**.
 
 ## Reminders by e-mail and SMS
 
@@ -132,7 +132,7 @@ MCP: `ghl_appointment_series_create`, `ghl_appointment_series_cancel`.
 
 ## Service menu
 
-**Kalender → Leistungsmenüs** builds one public page with all your services (HighLevel's *Service Menu*): `/book/s/<kurzname>`
+**Calendar → Service menus** builds one public page with all your services (HighLevel's *Service Menu*): `/book/s/<kurzname>`
 (`?embed=1` for an iframe). Visitors pick a **service** (grouped in categories, with duration, description and price), then a
 **person** – on round-robin calendars "Egal – nächste freie Person" or one team member, whose free times alone are shown – then a
 **day and time** and fill in their details and the calendar's questions.
@@ -242,7 +242,7 @@ a name, a start (and optional end), a place, a description and a currency; it ha
 | **Preis** | gross per ticket; empty or 0 = free (paid types at least 0,50 €) |
 | **Kontingent** | how many can be sold; empty = unlimited. When it is used up the type shows *Ausverkauft* |
 | **Verkaufsstart / Verkaufsende** | optional sale window; without an end the sale stops when the event begins |
-| **Höchstens je Bestellung** | optional limit per order (1–20, default 10) |
+| **Max per order** | optional limit per order (1–20, default 10) |
 
 In Einfach-Modus only name, start, place and per type name, price and quota show; the sale window, the per-order limit, the
 description, end, currency, tax rate and the link's short name are folded under *Weitere Felder* (they open by themselves when set).

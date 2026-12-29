@@ -98,7 +98,7 @@ Every field can carry a hint under the question. Answers are checked on the serv
 ## Logic: show-if and jumps
 
 - **Nur anzeigen, wenn …** now also compares numbers: *ist größer als*, *ist mindestens*, *ist kleiner als*, *ist höchstens* (next to *ist*, *ist nicht*, *enthält*, *ist ausgefüllt*, *ist leer*). A hidden question is neither shown, required nor counted.
-- **Sprünge (Logik)** on a question: *Wenn die Antwort … ist, dann weiter zu …* – to a later question (one-question layout), a later page (classic) or the **end**. The first rule that matches wins; no match means the next question. Jumps only go **forward** (no loops – the editor refuses a backward jump with a clear message). Questions skipped by a jump are not asked, not required and do not count for scoring.
+- **Jumps (logic)** on a question: *Wenn die Antwort … ist, dann weiter zu …* – to a later question (one-question layout), a later page (classic) or the **end**. The first rule that matches wins; no match means the next question. Jumps only go **forward** (no loops – the editor refuses a backward jump with a clear message). Questions skipped by a jump are not asked, not required and do not count for scoring.
 - The server follows the same path: it only accepts answers for questions the visitor could have reached.
 
 ## Scoring, calculators and results
@@ -111,7 +111,7 @@ Every field can carry a hint under the question. Answers are checked on the serv
 
 ## Payment field
 
-Add **Zahlung (Stripe)** and choose a product (*Umsatz → Produkte*). The form stores its answers first; then the visitor is sent to the **existing buy page** of the product (Stripe Checkout – the same flow, invoice, tags and `product.purchased` as a normal purchase; nothing is rebuilt). A signed token (valid 24 hours) ties the checkout to the submission. When Stripe confirms the payment the submission turns **Bezahlt** and `form.paid` fires. The page needs a connected Stripe account (*Einstellungen → Stripe*); without it the form still stores the answer and says the payment is not set up. One payment field per form; the price always comes from the product, never from the browser.
+Add **Zahlung (Stripe)** and choose a product (*Get paid → Products*). The form stores its answers first; then the visitor is sent to the **existing buy page** of the product (Stripe Checkout – the same flow, invoice, tags and `product.purchased` as a normal purchase; nothing is rebuilt). A signed token (valid 24 hours) ties the checkout to the submission. When Stripe confirms the payment the submission turns **Bezahlt** and `form.paid` fires. The page needs a connected Stripe account (*Settings → Stripe*); without it the form still stores the answer and says the payment is not set up. One payment field per form; the price always comes from the product, never from the browser.
 
 ## Design
 
@@ -149,13 +149,13 @@ counts and links) and `ghl_form_submission_pdfs` (latest answers of a form with 
 
 ## Spam protection
 
-A hidden **honeypot** field and a per-address rate limit are always on. Optionally **Cloudflare Turnstile** (off by default): create a widget in your Cloudflare account, enter the *Site Key* and *Secret Key* under *Einstellungen → Spam-Schutz* of any form (stored once per sub-account, the secret sealed and never shown again) and switch it on per form. The widget appears above the final send button; the token is checked on the server after the answers validate and is single-use. **If Cloudflare cannot be reached the form refuses submissions** (503 with a friendly message) – a captcha that lets everybody in when it is down protects nothing. Removing the keys switches Turnstile off in all forms.
+A hidden **honeypot** field and a per-address rate limit are always on. Optionally **Cloudflare Turnstile** (off by default): create a widget in your Cloudflare account, enter the *Site Key* and *Secret Key* under *Settings → Spam protection* of any form (stored once per sub-account, the secret sealed and never shown again) and switch it on per form. The widget appears above the final send button; the token is checked on the server after the answers validate and is single-use. **If Cloudflare cannot be reached the form refuses submissions** (503 with a friendly message) – a captcha that lets everybody in when it is down protects nothing. Removing the keys switches Turnstile off in all forms.
 
 **Data protection:** Turnstile loads `challenges.cloudflare.com` and sends the visitor's IP address to Cloudflare. Put it into your cookie/consent banner (as a necessary/security service) and your privacy policy. On a page of the funnel builder that runs forms inside a sandboxed frame the widget may not work – use the form's own page or a normal embed there.
 
 ## Field mapping
 
-Like in HighLevel a field does not only fill the contact: *Speichern in* still picks the contact field, and **Zusätzlich speichern in**
+Like in HighLevel a field does not only fill the contact: *Speichern in* still picks the contact field, and **Also save to**
 (per field, under *Weitere Felder* in Einfach-Modus) writes the same answer into
 
 - **Firma** – a standard field (name, domain, industry, size, phone, website, address, postal code, city, country, description) or a
@@ -194,7 +194,7 @@ deal: {mode: new|open, pipeline_id, stage_id}, objects: {<key>: {mode: new|linke
 
 ## Automations
 
-New workflow triggers: **Formular ausgewertet** (`form.scored`: points/result, filter by form and result tag) and **Formular bezahlt** (`form.paid`: filter by form and product), next to the existing **Formular ausgefüllt**. Typical flows: *Quiz result → tag → matching e-mail sequence*, *Lead score ≥ 20 → task for sales*, *paid → welcome mail*.
+New workflow triggers: **Formular ausgewertet** (`form.scored`: points/result, filter by form and result tag) and **Formular bezahlt** (`form.paid`: filter by form and product), next to the existing **Form submitted**. Typical flows: *Quiz result → tag → matching e-mail sequence*, *Lead score ≥ 20 → task for sales*, *paid → welcome mail*.
 
 ## WordPress plugin
 
@@ -245,7 +245,7 @@ API `GET /api/wordpress-plugin` (download path, shortcodes), `GET /api/wordpress
 - Up to 250 fields (long intake or patient forms fit; a form with more is refused with a clear message, never cut short), 20 jump rules per field, 20 variables, 20 results; formulas up to 300 characters.
 - Jumps only go forward; one payment field per form.
 - Fonts are system stacks only (no web fonts – privacy and speed).
-- A form with a payment field cannot confirm a payment by itself: it depends on the Stripe webhook of the product purchase being set up (*Einstellungen → Stripe*).
+- A form with a payment field cannot confirm a payment by itself: it depends on the Stripe webhook of the product purchase being set up (*Settings → Stripe*).
 
 ## For developers
 

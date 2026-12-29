@@ -19,7 +19,7 @@ It has three parts that belong together:
 
 ## Quick start (one afternoon)
 
-1. Create a sub-account for your own company (*Einstellungen → Sub-Accounts*), e.g. „NeatoOS GmbH“.
+1. Create a sub-account for your own company (*Settings → Sub-accounts*), e.g. „NeatoOS GmbH“.
 2. *Agentur → Snapshots → Vorlagen von …* → **Software- & SaaS-Firma (HQ)** → *In Sub-Account laden*. Workflows arrive
    as drafts, help articles as drafts.
 3. Work through lesson 1 of the course (*Akademie → Kurs: Deine Firma führen*): company data, tax data, team, 2FA.
@@ -33,7 +33,7 @@ Each heading is one lesson of the course; the lesson walks you through the scree
 
 ### 1. Company setup
 
-*Einstellungen → Firma, Rechnungen, Team, Mein Konto.* Legal name with legal form, address, logo, tax number or VAT ID,
+*Settings → Company, Rechnungen, Team, Mein Konto.* Legal name with legal form, address, logo, tax number or VAT ID,
 bank account, invoice numbering, small-business rule (Kleinunternehmer) yes/no. One login per person, rights per area,
 2FA for every admin. Lesson: [Firmen-Setup](kurs-firma-fuehren.md#lektion-1-firmen-setup-branding-team-rechte-steuerdaten).
 
@@ -52,7 +52,7 @@ customers, not just leads. Lesson: [Marketing](kurs-firma-fuehren.md#lektion-3-m
 
 ### 4. Customer service
 
-*Konversationen, Tickets, Wissensdatenbank, Einstellungen → Service.* Conversations for quick answers, tickets for
+*Konversationen, Tickets, Wissensdatenbank, Settings → Service.* Conversations for quick answers, tickets for
 anything with a deadline. The support form creates tickets; the SLA workflows warn before a deadline and mark a breach.
 Every question that comes twice becomes a help article. Lesson: [Kundenservice](kurs-firma-fuehren.md#lektion-4-kundenservice-posteingang-helpdesk-slas-wissensdatenbank).
 
@@ -82,14 +82,14 @@ per source, support SLA. Schedule it by e-mail for Monday 8:00. Targets: [KPIs](
 
 ### 9. Privacy & compliance
 
-*Einstellungen → Einwilligung & Recht, Protokoll, Buchhaltung.* Double-Opt-in with proof, versioned consent texts,
+*Settings → Consent & legal, Protokoll, Buchhaltung.* Double-Opt-in with proof, versioned consent texts,
 cookie banner, imprint and privacy policy; a list of every processor with a DPA; retention periods; GoBD: finalised
 invoices and bookings are immutable, corrections go through cancellation and credit notes. You still write your own
 procedure documentation (Verfahrensdokumentation). Lesson: [Datenschutz & Compliance](kurs-firma-fuehren.md#lektion-9-datenschutz--compliance-dsgvo-avv-aufbewahrung-gobd).
 
 ### 10. Scaling
 
-*Einstellungen → Team, Agentur → Snapshots, Agentur → Kunden.* Rights by role (support, sales, bookkeeping), your own
+*Settings → Team, Agentur → Snapshots, Agentur → Kunden.* Rights by role (support, sales, bookkeeping), your own
 improved HQ saved as a snapshot, agency partners with their own sub-accounts. Lesson: [Skalieren](kurs-firma-fuehren.md#lektion-10-skalieren-team-rollen-snapshots-agentur-modus).
 
 ## Routines

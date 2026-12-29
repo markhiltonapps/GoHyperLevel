@@ -1,6 +1,6 @@
 # Check email deliverability
 
-**Einstellungen → E-Mail-Zustellung** checks whether the domain you send mail from is set up the way Gmail, Yahoo, Microsoft and the others expect – **SPF, DKIM, DMARC and MX** – and shows the missing DNS records ready to copy, with German step-by-step instructions. The same verdict warns you in the send dialog of every campaign. Campaign and automation mails carry the one-click unsubscribe header (**RFC 8058**) automatically.
+**Settings → Email deliverability** checks whether the domain you send mail from is set up the way Gmail, Yahoo, Microsoft and the others expect – **SPF, DKIM, DMARC and MX** – and shows the missing DNS records ready to copy, with German step-by-step instructions. The same verdict warns you in the send dialog of every campaign. Campaign and automation mails carry the one-click unsubscribe header (**RFC 8058**) automatically.
 
 Reputation (bounce, complaint and unsubscribe rates), the warm-up plan, list hygiene and address checks live next to it under *Kampagnen → Zustellbarkeit* – see [email-marketing.md](email-marketing.md#deliverability).
 
@@ -25,22 +25,22 @@ It only *reads* public DNS (and, when you have connected your sending provider, 
 | **MX** | the domain has mail exchangers (so replies and bounces can arrive) | none (replies bounce); a *null* MX |
 | **Return path** | the provider's bounce domain resolves (SES custom MAIL FROM, Mailgun) – a recommendation | missing record; only shown when the provider documents one |
 
-The overall status is the worst of the required checks: **In Ordnung**, **Prüfen** (something to improve, mail still works) or **Fehler** (fix this – delivery is at risk). **Unklar** means the DNS lookup itself failed (timeout, SERVFAIL) – try again; it is never shown as an error of yours. Recommendations never turn the status red.
+The overall status is the worst of the required checks: **In Ordnung**, **Check** (something to improve, mail still works) or **Fehler** (fix this – delivery is at risk). **Unklar** means the DNS lookup itself failed (timeout, SERVFAIL) – try again; it is never shown as an error of yours. Recommendations never turn the status red.
 
 Subdomains inherit: for `news.kunde.de` a missing DMARC record is looked up on `kunde.de` before it counts as missing.
 
 ## The wizard
 
-1. Open **Einstellungen → E-Mail-Zustellung**. The sender (from *Einstellungen → E-Mail & SMS*) is shown; *… jetzt prüfen* checks its domain. Another domain can be added below (up to 20 per sub-account), optionally with the provider and a DKIM selector.
+1. Open **Settings → Email deliverability**. The sender (from *Settings → Email & SMS*) is shown; *… jetzt prüfen* checks its domain. Another domain can be added below (up to 20 per sub-account), optionally with the provider and a DKIM selector.
 2. Each domain shows an overall badge and one badge per check. *Details und Anleitung zeigen* explains every finding in German, what to do in order, and **the records to copy**: type, name/host (as DNS panels want it: `@` or relative like `_dmarc`) and value, each with a *Kopieren* button, plus the full name.
 3. Create the records where your domain's DNS lives (your registrar, Cloudflare …). Changes usually show up within minutes, sometimes hours.
-4. **Erneut prüfen** (at most one check every 3 seconds per domain, 40 per hour per sub-account). Repeat until everything is green.
+4. **Check again** (at most one check every 3 seconds per domain, 40 per hour per sub-account). Repeat until everything is green.
 
 *Anbieter* on a domain sets the sending provider and the DKIM selector; changing them clears the old verdict.
 
 ## Providers and DKIM selectors
 
-The check knows what each provider needs and, when the provider's account is connected under *Einstellungen → E-Mail & SMS*, asks the provider's API for the exact records it expects (read-only):
+The check knows what each provider needs and, when the provider's account is connected under *Settings → Email & SMS*, asks the provider's API for the exact records it expects (read-only):
 
 | Provider | SPF include | DKIM | Extra |
 | --- | --- | --- | --- |

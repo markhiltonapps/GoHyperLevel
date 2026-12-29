@@ -22,7 +22,7 @@ All of them end up in one list (*Bewertungen → Weitere Plattformen*) with the 
 
 | Platform | How | What comes in | Reply from NeatoOS |
 | --- | --- | --- | --- |
-| **Facebook** | Graph API with the page token from *Einstellungen → Kanäle* (permission `pages_read_user_content`; to reply `pages_manage_engagement`) | Overall rating, count, recommendations/reviews (*recommends* = 5★, *does not recommend* = 1★) | **Yes** – a comment on the recommendation |
+| **Facebook** | Graph API with the page token from *Settings → Channels* (permission `pages_read_user_content`; to reply `pages_manage_engagement`) | Overall rating, count, recommendations/reviews (*recommends* = 5★, *does not recommend* = 1★) | **Yes** – a comment on the recommendation |
 | **Trustpilot** | Trustpilot Business API: API key (public reviews); API secret + a business user's login to reply | TrustScore stars, count, the newest 100 reviews with your existing replies | **Yes**, with API secret and business user |
 | **ProvenExpert** | ProvenExpert API (API ID + API key) | Overall rating and count (widget, statistics). Single reviews: export them as CSV from ProvenExpert and use the import | No – link to ProvenExpert |
 | **Yelp** | Yelp Fusion API (API key), read only | Rating, count and the newest excerpts | No – link to biz.yelp.com |
@@ -37,7 +37,7 @@ Every connection is synced **once a day** (a failed fetch is retried after an ho
 
 *Bewertungen → Weitere Plattformen → + Plattform verbinden*, choose the platform, fill in the fields:
 
-- **Facebook:** pick one of the pages connected under *Einstellungen → Kanäle* (several pages: [meta-channels.md](meta-channels.md#multiple-pages-and-instagram-accounts)). No extra key – the page token is used.
+- **Facebook:** pick one of the pages connected under *Settings → Channels* (several pages: [meta-channels.md](meta-channels.md#multiple-pages-and-instagram-accounts)). No extra key – the page token is used.
 - **Trustpilot:** the domain as listed on Trustpilot (or the business unit ID) and the **API key** from the Trustpilot developer portal. For replies add the **API secret** and the e-mail and password of a business user with access to the account (NeatoOS fetches a short-lived token with the password grant for each reply; the password is sealed like every key).
 - **ProvenExpert:** *API-ID* and *API-Key* from ProvenExpert (*Integration → API*), optionally your profile link.
 - **Yelp:** the business ID or alias (the last part of `yelp.com/biz/<alias>`) and a Fusion API key.
@@ -57,7 +57,7 @@ An import source has a **platform name** (shown everywhere), an optional **profi
 - **Trigger „Bewertung erhalten“** (`review.received`) with the existing filters *mindestens / höchstens Sterne*; the event carries `{{event.source}}` (`trustpilot`, `facebook`, …), `{{event.platform}}` (the name), `{{event.rating}}`, `{{event.comment}}`, `{{event.author}}`, `{{event.link}}`, `{{event.low}}`. Google keeps its own trigger *Neue Google-Bewertung*.
 - **Low ratings** (3★ and less) e-mail the team with the text and the link.
 - A review whose author name matches exactly one contact is linked to it (timeline entry).
-- **KI-Antwort vorschlagen** on a review writes a draft with the settings of [KI-Antworten](integrations.md) (*Einstellungen → Bewertungen*: tone, du/Sie, own hints, signature) and the KI-Assistent's persona and facts – the prompt names the platform. With *automatisch Entwürfe* on, every new review gets a draft by itself. Drafts are never posted on their own; they count towards the AI budget and share the hourly cap with Google.
+- **KI-Antwort vorschlagen** on a review writes a draft with the settings of [KI-Antworten](integrations.md) (*Settings → Ratings*: tone, du/Sie, own hints, signature) and the KI-Assistent's persona and facts – the prompt names the platform. With *automatisch Entwürfe* on, every new review gets a draft by itself. Drafts are never posted on their own; they count towards the AI budget and share the hourly cap with Google.
 
 ## Replying
 

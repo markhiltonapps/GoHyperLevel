@@ -41,7 +41,7 @@ NeatoOS (one sub-account)                                 Cognee server (your ow
 ```
 
 - The agency sets up **one server and one login** (a dedicated Cognee user). Optionally a sub-account gets a **login of its own** – then even Cognee keeps its data apart from the other sub-accounts.
-- Each sub-account decides **what it shares** (*Einstellungen → Gedächtnis*). Nothing leaves NeatoOS before that.
+- Each sub-account decides **what it shares** (*Settings → Memory*). Nothing leaves NeatoOS before that.
 - A **background job** (part of the normal scheduler tick, never inside a request) sends changed records, builds the graph and removes what was deleted.
 
 ## 1. Run Cognee with Docker
@@ -96,7 +96,7 @@ Tip: for the strongest separation create one Cognee user per sub-account and ent
 
 ## 3. Connect NeatoOS (agency)
 
-*Agentur → Integrationen → Einrichtung → Wissensgedächtnis (Cognee)* (agency admins, signed in – keys cannot change it):
+*Agency → [object Object] → Setup → Knowledge memory (Cognee)* (agency admins, signed in – keys cannot change it):
 
 | Field | Meaning |
 | --- | --- |
@@ -119,9 +119,9 @@ Removing the connection is refused while sub-accounts still share data or data i
 
 ## 4. Switch it on per sub-account
 
-*Einstellungen → Gedächtnis* (area *Einstellungen* of the sub-account):
+*Settings → Memory* (area *Einstellungen* of the sub-account):
 
-1. Tick **Wissensgedächtnis für diesen Sub-Account einschalten**.
+1. Tick **Switch on knowledge memory for this sub-account**.
 2. Choose the data types. Defaults: only *Wiki & Dokumente*. Personal types are marked.
 3. Decide per type whether e-mail addresses, phone numbers and IBANs are redacted.
 4. Decide whether members (client logins) may ask.
@@ -211,9 +211,9 @@ What erasure **does not** reach: other people's names inside free text of wiki p
 
 ## Using the memory
 
-- **Einstellungen → Gedächtnis → Gedächtnis fragen**: a question or keywords; results with type, title (live from NeatoOS), link to the record and a short passage. *Antwort formulieren lassen* adds an answer composed by the model of the Cognee server (costs there; not offered while deletions are open).
+- **Settings → Memory → Ask the memory**: a question or keywords; results with type, title (live from NeatoOS), link to the record and a short passage. *Antwort formulieren lassen* adds an answer composed by the model of the Cognee server (costs there; not offered while deletions are open).
 - **In-app NeatoOS Agent** and **MCP**: tool `ghl_memory_recall` (`location_id`, `query`, optional `limit` 1–8, optional `types`) – read-only, scoped to the sub-account (a location key can only reach its own), returns at most a few short passages with sources and **at most 4 KB** of JSON in total so it cannot flood the model's context. Its output counts as third-party text for the agent (the same safety rules as for messages and tickets apply: sensitive actions after reading it need a confirmation).
-- **`ghl_memory_remember`** (`location_id`, `text` ≤ 4,000 characters) keeps a note – only if *Gemerkte Hinweise* is shared and the caller may write. The note is stored in NeatoOS too (*Einstellungen → Gedächtnis → Gemerkte Hinweise*) and deleting it there deletes it in Cognee.
+- **`ghl_memory_remember`** (`location_id`, `text` ≤ 4,000 characters) keeps a note – only if *Gemerkte Hinweise* is shared and the caller may write. The note is stored in NeatoOS too (*Settings → Memory → Remembered notes*) and deleting it there deletes it in Cognee.
 - At most 30 questions per minute per sub-account.
 
 ## Endpoints NeatoOS uses

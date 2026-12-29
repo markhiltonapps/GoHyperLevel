@@ -37,7 +37,7 @@ shows the German text, never a raw key.
 
 ## Choosing the language
 
-- **Signed in:** the language saved at the user – *Einstellungen → Mein Konto → Sprache* or the language button in
+- **Signed in:** the language saved at the user – *Settings → My account → Language* or the language button in
   the sidebar's account corner (next to *Darstellung*). It applies on every device.
 - **Signed out** (login, setup, the AI app consent screen): the language picked on this device before, else what the
   browser asks for (`Accept-Language`). The login card has a *Deutsch · English · Español* switch; a choice made there is

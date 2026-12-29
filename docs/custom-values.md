@@ -2,7 +2,7 @@
 
 Back to the [README](../README.md).
 
-Custom values are **global placeholders of a sub-account** – the phone hotline, opening hours, the booking link, this month's discount code. Store the value once under *Einstellungen → Custom Values* and write `{{custom_values.telefon_hotline}}` wherever merge fields work; change the value and every e-mail, SMS, workflow step, document and page that uses it changes with it. Agencies ship them in snapshots as **placeholders** and fill them per client.
+Custom values are **global placeholders of a sub-account** – the phone hotline, opening hours, the booking link, this month's discount code. Store the value once under *Settings → Custom values* and write `{{custom_values.telefon_hotline}}` wherever merge fields work; change the value and every e-mail, SMS, workflow step, document and page that uses it changes with it. Agencies ship them in snapshots as **placeholders** and fill them per client.
 
 - [Using them](#using-them)
 - [Where they work](#where-they-work)
@@ -13,7 +13,7 @@ Custom values are **global placeholders of a sub-account** – the phone hotline
 
 ## Using them
 
-*Einstellungen → Custom Values*:
+*Settings → Custom values*:
 
 - **+ Neuer Wert:** a name („Telefon Hotline“), the **key** derived from it (`telefon_hotline` – lower case letters, digits and underscore, starting with a letter; up to 60 characters), the value (up to 5,000 characters), an optional **folder** („Kontakt“, „Aktionen“) and a **hint** that travels with snapshots. Up to 500 values per sub-account.
 - The list groups by folder, has a search and a copy button for each placeholder. Edits and deletes go into the undo journal (*Verlauf*, Ctrl/⌘ + Z).

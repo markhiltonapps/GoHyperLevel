@@ -121,12 +121,12 @@ PGHL_CLOUD_SITES_DOMAIN=example-sites.net  # customers' sites live on <slug>.exa
 ```
 
 Only `PGHL_CLOUD_MODE` is required. The other values seed the settings once; afterwards the console
-(*Agentur → Cloud → Einstellungen*) is the source of truth. With the mode off, none of the routes exist and
+(*Agency → Cloud → Settings*) is the source of truth. With the mode off, none of the routes exist and
 `/cloud` and `/start` return 404. Until the Stripe key of step 2 is set, the instance stays in
 [waitlist mode](#waitlist-mode) (no signup, no payment); `PGHL_CLOUD_WAITLIST=1` keeps it there after that, `=0` opens it
 without Stripe (trials without a card only).
 
-In cloud mode **leave the SaaS sign-up page `/signup` off** (*Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen*); the console's
+In cloud mode **leave the SaaS sign-up page `/signup` off** (*Agency → Clients, plans & templates → SaaS → Settings*); the console's
 checklist warns if it is on. Self-serve signups run through `/start`. Either way `/signup` never shows or accepts the cloud
 plans (`cloud-solo|team|agency`, `cloud-agency-client`): a link to one redirects to `/cloud`, a `POST` with one is refused.
 
@@ -136,7 +136,7 @@ The cloud mode reuses the SaaS Stripe connection of the instance (the operator's
 never a customer's).
 
 1. Stripe Dashboard → Developers → API keys: create a **restricted or secret key** and enter it under
-   *Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen* (stored sealed, never shown again) – or set
+   *Agency → Clients, plans & templates → SaaS → Settings* (stored sealed, never shown again) – or set
    `PGHL_CLOUD_STRIPE_SECRET_KEY`.
 2. Developers → Webhooks → add endpoint `https://<your host>/hooks/stripe-agency` with the events
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
@@ -172,14 +172,14 @@ app domain, so the existing domain handling applies):
 
 ### 4. Sign in with Google (optional)
 
-Set up Google sign-in as for the rest of the instance (*Einstellungen → Anmeldung (SSO)*). Add this
+Set up Google sign-in as for the rest of the instance (*Settings → Registration (SSO)*). Add this
 **authorized redirect URI** in the Google console: `https://<your host>/start/google/callback`. The console
 shows the URI and whether Google is ready. Without it the signup page simply offers the password form.
 
 ### 5. Mail
 
 Confirmation, welcome, invitation, trial and payment mails are sent from one sub-account of the operator's
-(*Einstellungen → Absender der System-Mails*; default: the SaaS mail sender, else the oldest operator sub-account). Set
+(*Settings → Sender of system emails*; default: the SaaS mail sender, else the oldest operator sub-account). Set
 up e-mail sending there (SMTP/API, SPF/DKIM – see [deliverability.md](deliverability.md)). The overview
 checklist tells you when no sender exists. Mail texts are German and live in `server/services/cloud-mail.ts`.
 
@@ -187,7 +187,7 @@ checklist tells you when no sender exists. Mail texts are German and live in `se
 
 *Agentur → Cloud → Rechtliches* holds **AGB, AVV (Auftragsverarbeitungsvertrag), Datenschutzerklärung and
 Impressum** as editable texts with placeholders (`{{operator.name}}`, `{{operator.address}}`, `{{operator.hosting}}`,
-`{{customer.company}}`, `{{service}}`, `{{date}}`, `{{trial_days}}` …) filled from *Einstellungen → Anbieter*.
+`{{customer.company}}`, `{{service}}`, `{{date}}`, `{{trial_days}}` …) filled from *Settings → Provider*.
 `{{operator.hosting}}` is the field *Hosting-Anbieter und Serverstandort*; the AVV (§ 7, Anlage 2) and the privacy policy
 name it. For gohyperlevel.com that is the Hostinger VPS in **Frankfurt am Main, Germany** – enter the provider's legal name
 from the hosting contract (an IP lookup is no proof of location). Texts saved before keep their version; add the line
@@ -203,7 +203,7 @@ customer as a PDF with their company name filled in. The public pages are `/clou
 
 ### 7. Fair use, dunning, signup protection
 
-All in *Agentur → Cloud → Einstellungen*: prices, yearly discount, trial days, card at start or not, limits and
+All in *Agency → Cloud → Settings*: prices, yearly discount, trial days, card at start or not, limits and
 overage behaviour, the times below, signup rate limit, disposable-address blocking and extra blocked domains,
 status page, support e-mail, snapshot for new accounts.
 
@@ -246,8 +246,8 @@ table (contacts, tasks, messages, invoices …), `team.json`, the uploaded files
 | Missbrauch | notices from `/abuse` with the decision back to the reporter, accounts with a measure in place, the measures (pause sending, sites offline, suspend), the abuse address and the automatic pause ([Abuse handling](#abuse-handling)) |
 
 Access control: every `/api/cloud/console/*` route is admin-only (customers get 403 from the router itself).
-Statuses: **Testphase**, **Aktiv**, **Geschenkt**, **Zahlung offen**, **Schreibgeschützt**, **Gekündigt**,
-**Löschung geplant**. MRR counts paying, non-comped subscriptions, yearly plans as a twelfth.
+Statuses: **Testphase**, **Aktiv**, **Geschenkt**, **Zahlung offen**, **Read-only**, **Cancelled**,
+**Deletion scheduled**. MRR counts paying, non-comped subscriptions, yearly plans as a twelfth.
 
 ## Isolation and support access
 
@@ -365,7 +365,7 @@ feature; the difference is who runs the server:
 | TLS, domains, mail deliverability | handled; custom domains on the Agentur plan | yours ([deliverability.md](deliverability.md)) |
 | Where the data is | the operator's server – gohyperlevel.com: planned in Frankfurt am Main, Germany (not open yet, [waitlist](#waitlist-mode)); AVV at signup | your server |
 | White-label, SaaS mode | white-label on the Agentur plan; no SaaS mode | both included |
-| Help | the operator's support address (*Agentur → Cloud → Einstellungen → Support-E-Mail*) | the community (GitHub Issues/Discussions) |
+| Help | the operator's support address (*Agency → Cloud → Settings → Support email*) | the community (GitHub Issues/Discussions) |
 
 Switching: the cloud export (ZIP with JSON/CSV per table and the files) can be read back in part – contacts through the
 CSV import; a one-click move between the cloud and a self-hosted instance (either way) does not exist yet.
@@ -377,7 +377,7 @@ up, enter payment data or be charged, and the public pages lead with self-hostin
 
 | `PGHL_CLOUD_WAITLIST` | |
 | --- | --- |
-| unset (default) | on while the cloud mode has no Stripe key (*Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen* or `PGHL_CLOUD_STRIPE_SECRET_KEY`); entering the key opens the signup at once, without a restart |
+| unset (default) | on while the cloud mode has no Stripe key (*Agency → Clients, plans & templates → SaaS → Settings* or `PGHL_CLOUD_STRIPE_SECRET_KEY`); entering the key opens the signup at once, without a restart |
 | `1` | on, even with Stripe – and on the [landing page](landing.md#cloud-waitlist-mode) of an instance without cloud mode |
 | `0` | off, even without Stripe (a test instance whose trials need no card; card-required signups still stop at "Bezahlung nicht möglich") |
 

@@ -15,7 +15,7 @@ A calendar that uses none of this keeps its old booking page and behaviour byte 
 
 **Round robin** options: *Maximale Verfügbarkeit* offers every time at which someone is free; *Gleichmäßig verteilen* only offers a time while a free person is not more than one booking ahead of the least busy one (per weight). *Verteilung*: equal, or weighted (a member with weight 3 gets about three times as many bookings as one with weight 1). The person with the lowest load (bookings in the last 30 days plus those still held for payment) gets the next booking; ties go to the earlier one in the list.
 
-A member counts as **free** when they have no appointment of their own at that time (on any calendar of the sub-account, as host or as one of the hosts), are not paused or out of office ([availability](team-inbox.md#assignment) – approved absences of the Personal area count too), work at that time (optional own hours per calendar: *Zeiten*), and have no busy time in their connected **Google or Outlook calendar** (the connections under Einstellungen → Mein Konto → Kalender; link them to the booking calendar with **Meinen Kalender verknüpfen**, which also writes the person's own appointments there).
+A member counts as **free** when they have no appointment of their own at that time (on any calendar of the sub-account, as host or as one of the hosts), are not paused or out of office ([availability](team-inbox.md#assignment) – approved absences of the Personal area count too), work at that time (optional own hours per calendar: *Zeiten*), and have no busy time in their connected **Google or Outlook calendar** (the connections under Settings → My account → Calendar; link them to the booking calendar with **Link my calendar**, which also writes the person's own appointments there).
 
 Appointments with a host are written only to the host's connected calendar (a collective appointment to every host's), not to every connected calendar that listens to the booking calendar.
 
@@ -59,7 +59,7 @@ start_at, manageUrl, icsUrl}]}`.
 
 ## Guests
 
-*Video & Regeln → Gäste* (folded in Einfach-Modus): **Gäste je Buchung** (0–10, default 0 = off; not for group classes, where every
+*Video & rules → Guests* (folded in Einfach-Modus): **Gäste je Buchung** (0–10, default 0 = off; not for group classes, where every
 participant books a seat). The booking page then has a field *Gäste (optional)* for e-mail addresses; the server checks them (valid,
 distinct, not the person booking, at most the limit) and refuses guests on calendars without the setting. About **10 minutes** after
 the booking – also after a paid hold, and only while the appointment still stands (a booking cancelled right away invites nobody) –
@@ -73,7 +73,7 @@ contacts** – only the person who booked agreed to be stored; they are kept wit
 
 ## Pay at booking (Stripe)
 
-Needs Stripe set up (Einstellungen → Stripe, [stripe.md](stripe.md)) with a **webhook** that includes `checkout.session.completed` and `checkout.session.expired`. Choose *Voller Preis vorab* or *Anzahlung vorab*, the gross price, currency (EUR, CHF, USD, GBP), tax rate (empty = the invoice default), the invoice line, how long the slot is held (at least 30 minutes, a Stripe Checkout limit) and the refund policy.
+Needs Stripe set up (Settings → Stripe, [stripe.md](stripe.md)) with a **webhook** that includes `checkout.session.completed` and `checkout.session.expired`. Choose *Voller Preis vorab* or *Anzahlung vorab*, the gross price, currency (EUR, CHF, USD, GBP), tax rate (empty = the invoice default), the invoice line, how long the slot is held (at least 30 minutes, a Stripe Checkout limit) and the refund policy.
 
 Flow: the visitor picks a time and fills in the form → the slot (and its host) is **held** and the visitor is sent to Stripe Checkout → **only after the payment** the appointment is created (status confirmed), a **paid invoice** is written (deposit: the invoice covers the deposit, the rest is due on site) and the confirmation goes out. The return page also asks Stripe itself, so the visitor sees the confirmation even if the webhook is late. Unpaid holds expire and release the slot. A payment that arrives after expiry is honoured if the slot is still free, otherwise it is **refunded** automatically and the team is told.
 
@@ -114,7 +114,7 @@ A class start shows its free seats; a full start is no longer offered. With **Wa
 
 ## Self-hosting checklist
 
-1. **Stripe key and webhook** (for payment): events `checkout.session.completed` and `checkout.session.expired` on `https://<your host>/hooks/stripe/<sub-account id>` (shown in Einstellungen → Stripe).
-2. **Google / Microsoft OAuth app** (for Meet, Teams and busy times): configured once for the instance; every host connects their account (Einstellungen → Mein Konto). Google needs the Calendar API enabled and the `calendar.events` scope; Microsoft `Calendars.ReadWrite`.
+1. **Stripe key and webhook** (for payment): events `checkout.session.completed` and `checkout.session.expired` on `https://<your host>/hooks/stripe/<sub-account id>` (shown in Settings → Stripe).
+2. **Google / Microsoft OAuth app** (for Meet, Teams and busy times): configured once for the instance; every host connects their account (Settings → My account). Google needs the Calendar API enabled and the `calendar.events` scope; Microsoft `Calendars.ReadWrite`.
 3. **Zoom** (optional): the Zoom connector under Apps.
 4. Nothing else: no new services, packages or environment variables. The scheduler (every 15 seconds) releases expired holds, offers freed class seats and fetches Meet links that were still pending.

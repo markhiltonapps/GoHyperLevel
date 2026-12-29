@@ -30,7 +30,7 @@ Inside the page builder an **AI side panel** works on the selected section or th
    - a **form** (name, e-mail, consent) when a page has one and it pointed at none of yours – after sending it leads to the thank-you page; your **calendar** in calendar blocks;
    - **Impressum and Datenschutz** (and **Widerruf** when something is sold) from the company data of *Einwilligung & Recht* – the same generator the templates use; without company data the pages keep a placeholder and the result says so.
 
-The editor opens with a purple banner *KI-Entwurf – noch nicht öffentlich* and the button **Veröffentlichen**.
+The editor opens with a purple banner *KI-Entwurf – noch nicht öffentlich* and the button **Publish**.
 
 ## The AI panel in the builder
 
@@ -72,7 +72,7 @@ Code: `services/site-ai-images.ts` (`queueSiteImages`, `makeImagesNow`), the tar
 
 ## Model, cost and the monthly limit
 
-The AI runs on the KI-Assistent of the sub-account (*Einstellungen → KI-Assistent*: Claude with your key, or OpenAI) – or on a connection of the **KI-Anbieter registry** routed to the use **"Funnel & Website AI"** (`sites`), falling back to quick texts (`text`); see [docs/ai-providers.md](ai-providers.md). Every request shows an **estimate** first (tokens by page count on the model's price), and is refused when the **monthly limit** of the KI-Assistent is reached or would not cover it. Every AI call is logged (purposes *Funnel & Website AI* and *KI-Texter*) and counts against the limit; a run shows its real cost. A site is two calls (plan, pages), plus retries.
+The AI runs on the KI-Assistent of the sub-account (*Settings → AI assistant*: Claude with your key, or OpenAI) – or on a connection of the **KI-Anbieter registry** routed to the use **"Funnel & Website AI"** (`sites`), falling back to quick texts (`text`); see [docs/ai-providers.md](ai-providers.md). Every request shows an **estimate** first (tokens by page count on the model's price), and is refused when the **monthly limit** of the KI-Assistent is reached or would not cover it. Every AI call is logged (purposes *Funnel & Website AI* and *KI-Texter*) and counts against the limit; a run shows its real cost. A site is two calls (plan, pages), plus retries.
 
 ## AI writer
 

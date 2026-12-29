@@ -30,7 +30,7 @@
 | ffmpeg (optional) | **Feature-detected** at run time (`PGHL_FFMPEG`, `PGHL_FFPROBE` for other paths, `PGHL_COURSE_NO_FFMPEG=1` to ignore it). With it: duration and size from the file, a **poster frame** at upload, *faststart* (the MP4 starts playing before it is fully loaded), poster at any second from the preview, **HLS transcoding** (360p/720p/1080p, only the sizes the source has) and **AI captions** (it cuts the audio). The upload screen says plainly when ffmpeg is missing. |
 | HLS | *In HLS umwandeln* (or automatically after every upload with `PGHL_COURSE_HLS=1`). Safari and iOS play the signed HLS master playlist natively with adaptive quality; other browsers play the MP4. Playlists are re-signed per request, so segments carry the same expiring token. |
 | Poster | From the video at a chosen second (needs ffmpeg) or your own JPEG/PNG/WebP (up to 2 MB). |
-| Captions | **WebVTT or SRT upload** per language (markup other than bold/italic/underline is stripped, up to 1 MB), shown as a CC menu in the player. **AI captions** (*Untertitel per KI erzeugen*) use the speech-to-text provider from *Einstellungen → KI-Anbieter* (capability *Spracherkennung*, the same engine as the voice features) and ffmpeg; they run in the background, are stored like an uploaded file (so you can download and correct them in any editor and upload again) and cost whatever your speech provider charges. |
+| Captions | **WebVTT or SRT upload** per language (markup other than bold/italic/underline is stripped, up to 1 MB), shown as a CC menu in the player. **AI captions** (*Untertitel per KI erzeugen*) use the speech-to-text provider from *Settings → AI providers* (capability *Spracherkennung*, the same engine as the voice features) and ffmpeg; they run in the background, are stored like an uploaded file (so you can download and correct them in any editor and upload again) and cost whatever your speech provider charges. |
 | Lesson | In the lesson editor: *Gehostetes Video* (takes precedence over the *Video-Link*), *Kapitel* and *Lektion gilt als erledigt ab … % gesehen*. |
 
 Deleting a video removes the file, poster, renditions and captions and unlinks it from lessons (they fall back to the *Video-Link*).
@@ -55,7 +55,7 @@ The player is a small same-origin script (`/portal-course.js`, no third-party co
 - **Team:** *Kurse → (Kurs) → Diskussion*: filters *Unbeantwortete Fragen* / *Alle* / *Ausgeblendet*, by lesson and text; reply, edit your own replies, hide or delete (with the replies below).
 - **Notifications:** the team gets an in-app/push notification (topic *Kurse*, adjustable per person) and an e-mail to the sub-account's notification address – at most one mail per course per ten minutes. A member whose comment is answered gets a transactional e-mail.
 - **Reviews:** a course page shows the average and the published reviews; members rate 1–5 stars with an optional title and text once they reached *Bewerten ab … % Fortschritt* (default 30 %). Moderation is on by default (*Bewertungen erst nach meiner Freigabe anzeigen*): *Kurse → (Kurs) → Bewertungen* lets you publish, reject, answer publicly or delete. One review per member and course; editing it sends it back to moderation if that is on.
-- Both can be switched off per course (*Einstellungen & Zugang → Diskussion, Bewertungen, Cohorts*).
+- Both can be switched off per course (*Settings & access → Discussion, reviews, cohorts*).
 
 ## Learning paths
 

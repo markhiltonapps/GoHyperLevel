@@ -1,6 +1,6 @@
 # Invoicing: GoBD finalising, Storno, credit notes and the e-invoice
 
-**Umsatz → Rechnungen** writes invoices, credit notes and quotes the way German bookkeeping expects them: a finalised invoice has a **gap-free number** and **cannot be changed any more**, mistakes are corrected with a **Stornorechnung** or a **Gutschrift**, and every finalised invoice can be downloaded as a **PDF with a GiroCode**, as an **XRechnung 3.0** (EN 16931, CII or UBL) and as a **ZUGFeRD 2.3 / Factur-X 1.07** PDF with the XML inside. Everything is per sub-account and belongs to the area **Rechnungen & Zahlungen** (`payments`).
+**Get paid → Invoices & quotes** writes invoices, credit notes and quotes the way German bookkeeping expects them: a finalised invoice has a **gap-free number** and **cannot be changed any more**, mistakes are corrected with a **Stornorechnung** or a **Gutschrift**, and every finalised invoice can be downloaded as a **PDF with a GiroCode**, as an **XRechnung 3.0** (EN 16931, CII or UBL) and as a **ZUGFeRD 2.3 / Factur-X 1.07** PDF with the XML inside. Everything is per sub-account and belongs to the area **Invoices & payments** (`payments`).
 
 > **Not legal or tax advice, and no certification.** NeatoOS gives you the technical means for GoBD-conformant invoicing (immutability, traceability, completeness) and for the e-invoice. Whether your process as a whole is compliant (process documentation / *Verfahrensdokumentation*, retention, who may do what) stays your responsibility and your tax advisor's call. See [open questions](#limits-and-open-questions).
 
@@ -51,11 +51,11 @@ From then on **lines, amounts, customer, tax treatment, number, date and snapsho
 
 *Prüfsumme prüfen* in the lock banner (or `GET /api/invoices/:id/verify`) recomputes the hash from the stored snapshot and compares it with the invoice row, the archive and the ledger entry.
 
-Before finalising, the dialog shows a **pre-check** (`GET /api/invoices/:id/precheck`): what blocks (no line, a tax treatment without its mandatory text or with the `…` placeholder still in it, a missing or invalid VAT ID where the tax treatment needs one, an invalid Leitweg-ID, a service period that ends before it starts …) and what is only a warning (seller name, address or tax number missing – mandatory under § 14 UStG; customer address above 250 €). With **Streng prüfen** (*Einstellungen → Rechnungen*) warnings block too.
+Before finalising, the dialog shows a **pre-check** (`GET /api/invoices/:id/precheck`): what blocks (no line, a tax treatment without its mandatory text or with the `…` placeholder still in it, a missing or invalid VAT ID where the tax treatment needs one, an invalid Leitweg-ID, a service period that ends before it starts …) and what is only a warning (seller name, address or tax number missing – mandatory under § 14 UStG; customer address above 250 €). With **Streng prüfen** (*Settings → Invoices*) warnings block too.
 
 ## Number ranges
 
-Four ranges, each gap-free and with its own counter: **Rechnungen** (`RE-`), **Gutschriften** (`GS-`), **Stornorechnungen** (`ST-`) and **Angebote** (`AN-`). Per range: prefix, optional **year in the number** (`RE-2026-1001`), optional **restart every year**, digits with leading zeros and the start number. The **next number** can only be raised, never lowered – numbers already given out are never given out twice. A number that exists already (imported documents) is skipped; that is the only way a number is left out.
+Four ranges, each gap-free and with its own counter: **Invoices** (`RE-`), **Gutschriften** (`GS-`), **Stornorechnungen** (`ST-`) and **Angebote** (`AN-`). Per range: prefix, optional **year in the number** (`RE-2026-1001`), optional **restart every year**, digits with leading zeros and the start number. The **next number** can only be raised, never lowered – numbers already given out are never given out twice. A number that exists already (imported documents) is skipped; that is the only way a number is left out.
 
 Drafts have **no number** (the API shows `""`; the screen says "Entwurf"). Quotes get theirs when they are created, as before.
 
@@ -74,7 +74,7 @@ Drafts have **no number** (the API shows `""`; the screen says "Entwurf"). Quote
 | --- | --- |
 | **Leistungsdatum / Leistungszeitraum** | One date or a period. Mandatory content of a German invoice; empty prints "entspricht dem Rechnungsdatum". |
 | **Steuerbehandlung** | *Regelbesteuerung*, *Kleinunternehmer (§ 19 UStG)*, *Reverse Charge (§ 13b UStG)*, *innergemeinschaftliche Lieferung*, *Ausfuhrlieferung*, *sonstige Steuerbefreiung (§ 4 UStG)*. Each non-standard mode sets 0 % and inserts its **mandatory note text** (editable, but never empty); reverse charge and intra-community supply additionally require your VAT ID and the customer's. |
-| **USt-IdNr. des Kunden** | Format check per country incl. the German check digit; optional **VIES** lookup (*Einstellungen → Rechnungen → VIES*): the result is shown and stored in the snapshot, an unreachable service only warns. |
+| **USt-IdNr. des Kunden** | Format check per country incl. the German check digit; optional **VIES** lookup (*Settings → Invoices → VIES*): the result is shown and stored in the snapshot, an unreachable service only warns. |
 | **Leitweg-ID** | For authorities (B2G); checked for format and check digits (a wrong check digit warns, because some issuers use other schemes). Goes to BT-10 (buyer reference) and as the buyer's routing endpoint (scheme 0204). |
 | **Kundenreferenz / Bestellnummer** | Printed and exported as the buyer reference (BT-10) when there is no Leitweg-ID; without either, the invoice number is used, because XRechnung requires the field. |
 | **Skonto** | Percent and days. Printed as a sentence, exported **structured** (`#SKONTO#TAGE=…#PROZENT=…#BASISBETRAG=…#`); a payment marked *Skonto abgezogen* is stored as a Skonto row next to the payment (the invoice counts as paid). The ledger does **not** book the Skonto automatically – a warning says the difference stays on the receivable until you and your tax advisor clear it (*Erlösschmälerung*). |
@@ -97,7 +97,7 @@ Covered: seller and buyer with address and contact (BG-4/5/6/8/9), VAT IDs and t
 
 > The built-in validator is **not** the official KoSIT validator. It covers the rules that matter for the generated documents, but you should run the first productive files through the [KoSIT validator](https://github.com/itplr-kosit/validator) (or your receiver's portal) once. The fixtures under `tests/invoice-fixtures.ts` (standard, mixed rates, reverse charge, § 19, credit note 381, partial payments / final invoice) are meant for exactly that.
 
-**Sending.** *Einstellungen → Rechnungen → XRechnung anhängen* attaches the XML to the invoice e-mail next to the PDF; `POST /api/invoices/:id/send` takes `attach_xrechnung: "cii" | "ubl"` per call. The customer page `/i/<token>` offers *PDF* and *XRechnung (XML)*. Upload to a federal portal (ZRE/OZG-RE) or a Peppol access point is **not** built in – download the file and upload it there.
+**Sending.** *Settings → Invoices → XRechnung anhängen* attaches the XML to the invoice e-mail next to the PDF; `POST /api/invoices/:id/send` takes `attach_xrechnung: "cii" | "ubl"` per call. The customer page `/i/<token>` offers *PDF* and *XRechnung (XML)*. Upload to a federal portal (ZRE/OZG-RE) or a Peppol access point is **not** built in – download the file and upload it there.
 
 ## ZUGFeRD / Factur-X (PDF with the XML inside)
 
@@ -114,7 +114,7 @@ Covered: seller and buyer with address and contact (BG-4/5/6/8/9), VAT IDs and t
 
 The file is made by a small post-processing step on NeatoOS's own PDF writer (it reads the PDF's cross-reference table and writes it again as one PDF 1.7 revision) – **no PDF library and no new dependency**.
 
-**Sending.** *Einstellungen → Rechnungen → ZUGFeRD-PDF statt einfachem PDF anhängen* (`attach_zugferd`, **off by default**) puts the hybrid PDF (profile EN 16931) into the invoice e-mail instead of the plain PDF and archives exactly that file. If the e-invoice cannot be made (data missing), the mail goes out with the plain PDF and the trail notes `zugferd.attach_skipped`. `POST /api/invoices/:id/send` takes `attach_zugferd: true | false` per call; an explicit `true` refuses with `422` instead of falling back.
+**Sending.** *Settings → Invoices → ZUGFeRD-PDF statt einfachem PDF anhängen* (`attach_zugferd`, **off by default**) puts the hybrid PDF (profile EN 16931) into the invoice e-mail instead of the plain PDF and archives exactly that file. If the e-invoice cannot be made (data missing), the mail goes out with the plain PDF and the trail notes `zugferd.attach_skipped`. `POST /api/invoices/:id/send` takes `attach_zugferd: true | false` per call; an explicit `true` refuses with `422` instead of falling back.
 
 **Honest limit – PDF/A-3.** The e-invoice part (XML, attachment, relationship, XMP, output intent) follows the specification, but the **page content keeps the PDF base fonts (Helvetica) without embedding them**. PDF/A requires embedded fonts, so a strict PDF/A-3 validator (veraPDF, the Mustang validator, some portals) reports the file as *not PDF/A-3b conformant* (font rule 6.2.11.4 of ISO 19005-3)<!-- oss-check: allow -->, even though the XML is valid and readable. Most receiving programs extract the XML regardless; if a receiver insists on a validated PDF/A-3, send the **XRechnung** (the XML is the legal original anyway) or convert the PDF with a PDF/A tool (e.g. Ghostscript) and attach the XML there. Full PDF/A-3 needs an embedded font (a font file in the repository and a TrueType writer) – not done yet.
 
@@ -147,7 +147,7 @@ Every PDF, ZUGFeRD-PDF and XRechnung that is **e-mailed**, and every XRechnung a
 
 ## Settings
 
-*Einstellungen → Rechnungen* (`GET/PUT /api/invoice-settings`):
+*Settings → Invoices* (`GET/PUT /api/invoice-settings`):
 
 - **Absender** – street, postal code, city, country, tax number, VAT ID, contact person (name, e-mail, phone: the XRechnung needs a contact), footer. Company name, e-mail and phone come from *Firma*.
 - **Bank** – bank, IBAN (checked, mod 97), BIC, PayPal.me.

@@ -8,7 +8,7 @@ Where: **Marketing → KI-Studio** (tabs *Bild*, *Video*, *Audio*, *Sprache*, *E
 
 ## Connect a provider (BYOK)
 
-Keys live in the shared AI connection registry: **Settings → KI-Anbieter (BYOK)** (one place for every AI feature of a sub-account). The KI-Studio asks the registry for a connection each time it calls a provider (`app.services.aiConnections.resolve(locationId, capability, connectionId?)`) and never stores keys in jobs, logs or the browser. Without a connection every screen, tool and action says: *„Bitte zuerst unter Einstellungen → KI-Anbieter (BYOK) einen Anbieter verbinden“*.
+Keys live in the shared AI connection registry: **Settings → AI providers (BYOK)** (one place for every AI feature of a sub-account). The KI-Studio asks the registry for a connection each time it calls a provider (`app.services.aiConnections.resolve(locationId, capability, connectionId?)`) and never stores keys in jobs, logs or the browser. Without a connection every screen, tool and action says: *„Bitte zuerst unter Settings → AI providers (BYOK) einen Anbieter verbinden“*.
 
 Capabilities: `image`, `video`, `audio_tts` (text to speech), `audio_music` (music & sound) and `stt` (speech to text). A connection may serve several of them; the model field always accepts free text, so new models work the day they ship.
 
@@ -86,7 +86,7 @@ Sub-account scoped (same rights, checks and audit log as the UI; the in-app agen
 
 ## Add any provider with an HTTP template
 
-KI-Studio → **Eigene Anbieter** → *+ Vorlage*. Create a connection of type *Eigener Anbieter (HTTP)* in the BYOK settings for the key (auth style bearer / header / query) and optionally a base URL.
+KI-Studio → **Custom providers** → *+ Vorlage*. Create a connection of type *Eigener Anbieter (HTTP)* in the BYOK settings for the key (auth style bearer / header / query) and optionally a base URL.
 
 | Field | Meaning |
 | --- | --- |

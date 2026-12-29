@@ -33,7 +33,7 @@ Keep the customers' contact list current: *Agentur → Cloud → Kunden → CSV*
    investigating …"). Update it at least every hour.
 3. **Contain.** Depending on the case:
    - stop the app (`docker compose stop gohigh`) when data is leaking right now;
-   - sign out every session: change the admin passwords, *Mein Konto → Angemeldete Geräte* for each admin, and rotate the
+   - sign out every session: change the admin passwords, *My account → Signed-in devices* for each admin, and rotate the
      signing secret (below) to end all sessions and links at once;
    - block the attacker: firewall rule, revoke the API key or app token (*Agentur → API & MCP*), suspend an abusing customer
      (*Agentur → Cloud → Missbrauch*);
@@ -126,7 +126,7 @@ Rotate everything the attacker may have seen, newest-risk first. Note each rotat
 | Signing secret (`data/secret` / `PGHL_SECRET`) – sessions, unsubscribe and tracking links | `npm run rotate-secret -- --signing` (or a new `PGHL_SECRET`) | every session ends; old unsubscribe, survey and tracking links stop working |
 | Backup key (`PGHL_BACKUP_KEY`) | new key from `openssl rand -hex 32`; old one into `PGHL_BACKUP_KEY_PREVIOUS` until its backups aged out ([backups.md](backups.md#encryption-and-keys)) | backups already in the bucket stay encrypted with the old key – if the old key leaked together with bucket access, delete those backups after a fresh one exists |
 | Object storage access key | create a new key at the provider, set `PGHL_BACKUP_S3_ACCESS_KEY`/`_SECRET_KEY`, restart, delete the old key | – |
-| Stripe secret key and webhook secret | Stripe dashboard: roll the key, new webhook signing secret; enter both under *Agentur → Kunden, Tarife & Vorlagen → SaaS → Einstellungen* | a short gap in webhooks – *Agentur → Cloud → Übersicht → reconcile* catches up |
+| Stripe secret key and webhook secret | Stripe dashboard: roll the key, new webhook signing secret; enter both under *Agency → Clients, plans & templates → SaaS → Settings* | a short gap in webhooks – *Agentur → Cloud → Übersicht → reconcile* catches up |
 | SMTP / mail API keys, Twilio, AI provider keys | new key at the provider, enter it in the settings, revoke the old one | – |
 | API keys and app tokens of sub-accounts | *Agentur → API & MCP* and the connected apps: revoke and re-create; tell customers to do the same for their own keys | integrations need the new key |
 | Server access (SSH keys, hosting account, registrar, DNS) | new SSH keys, remove old ones from `authorized_keys`; passwords and 2FA of every console | – |
