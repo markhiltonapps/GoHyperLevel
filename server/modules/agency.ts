@@ -4,7 +4,8 @@ import type { App, Module } from '../core/app.js';
 import { domainAlias, normalizeDomain } from '../core/domains.js';
 import { HttpError, bad, notFound, str, text } from '../core/http.js';
 import { PERMISSIONS, cleanPermissions, grants, requiredPermission, visibleLocations } from '../core/permissions.js';
-import { isValidTz } from '../core/time.js';
+import { isValidTz, requestTz } from '../core/time.js';
+import { contentLang } from '../i18n/content-lang.js';
 import { hashPasswordAsync, id, now, slugify } from '../core/util.js';
 import { applySnapshot, exportSnapshot, snapshotSummary, validateSnapshot } from '../services/snapshots.js';
 import { knowledgeSummary, translateKnowledge, withoutKnowledge } from './knowledge-snapshot.js';
@@ -234,7 +235,7 @@ export const agencyModule: Module = {
     router.post('/api/agency/clients', 'admin', async (ctx) => {
       const b = ctx.body ?? {};
       const name = str(b.name, 'Firmenname', { required: true, max: 120 });
-      const tz = str(b.timezone, 'Zeitzone') || 'Europe/Berlin';
+      const tz = str(b.timezone, 'Zeitzone') || requestTz(ctx.req, contentLang(app, null, ctx.req));
       if (!isValidTz(tz)) throw bad('Unbekannte Zeitzone');
       const snap = b.snapshot_id ? db.get('SELECT * FROM snapshots WHERE id = ?', b.snapshot_id) : undefined;
       if (b.snapshot_id && !snap) throw bad('Snapshot nicht gefunden');

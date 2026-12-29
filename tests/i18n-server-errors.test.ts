@@ -102,3 +102,13 @@ describe('labels the server builds itself', () => {
     expect(activityEn('Deal „Website“ – Wert geändert · System')).toBe('Deal "Website" – Value changed · System');
   });
 });
+
+describe('time zone of a new sub-account', () => {
+  it("takes the browser's zone, else New York for English and Berlin otherwise", async () => {
+    const { requestTz } = await import('../server/core/time.js');
+    expect(requestTz({ headers: { 'x-pghl-tz': 'America/Chicago' } }, 'en')).toBe('America/Chicago');
+    expect(requestTz({ headers: { 'x-pghl-tz': 'Not/AZone' } }, 'en')).toBe('America/New_York');
+    expect(requestTz(undefined, 'en')).toBe('America/New_York');
+    expect(requestTz({ headers: {} }, 'de')).toBe('Europe/Berlin');
+  });
+});

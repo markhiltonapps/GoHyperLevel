@@ -14,7 +14,7 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | --- | --- |
 | `PGHL_BASE_URL` | Public address for links in e-mails (booking, invoice, unsubscribe). **Set it.** |
 | `PGHL_DOMAIN` | Domain for the bundled Caddy (`docker compose --profile caddy`) and the Traefik example; set by `scripts/install.sh` |
-| `PGHL_TIMEZONE` | Time zone of the first sub-account and of the demo reset (default `Europe/Berlin`) |
+| `PGHL_TIMEZONE` | Time zone of the first sub-account and of the demo reset (default `Europe/Berlin`). Sub-accounts created later in the app start in the time zone of the browser that creates them (else New York on English installs); it can be changed under **Settings → Company**. |
 | `PGHL_CONTENT_LANGUAGE` | Language of the content NeatoOS creates and shows to visitors – website templates, AI-built websites, the chat window, public forms, voice defaults: `en` or `de`. With `en`, the install's visitor pages (booking, invoices, quotes, portal, store, message pages) and the error answers of its public endpoints are English too. Each sub-account can override it under Settings → Company → "Language of new content". Unset: German, or English when the person working in the app uses it in English |
 | `PGHL_DATA_DIR` | Database, uploads, keys (default `./data`, `/data` in the container) |
 | `PORT`, `PGHL_PORT` | Port (default 4700) |

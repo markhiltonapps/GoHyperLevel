@@ -101,3 +101,14 @@ export function isValidTz(tz: string): boolean {
     return false;
   }
 }
+
+/**
+ * Time zone for a new sub-account when none was chosen: the browser's own (header x-pghl-tz, sent by the web app), then
+ * New York for English installs and Berlin otherwise.
+ */
+export function requestTz(req: { headers?: Record<string, string | string[] | undefined> } | undefined, lang: string): string {
+  const h = req?.headers?.['x-pghl-tz'];
+  const tz = Array.isArray(h) ? h[0] : h;
+  if (tz && isValidTz(tz)) return tz;
+  return lang === 'en' ? 'America/New_York' : 'Europe/Berlin';
+}

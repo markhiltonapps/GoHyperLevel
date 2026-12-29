@@ -8,7 +8,7 @@ import { parseRows } from '../core/db.js';
 import { contentMatches, extFor } from '../core/files.js';
 import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
 import { cleanPermissions, visibleLocations } from '../core/permissions.js';
-import { isValidTz } from '../core/time.js';
+import { isValidTz, requestTz } from '../core/time.js';
 import { hashPasswordAsync, id, needsRehash, now, sha256, slugify, token, verifyPasswordAsync } from '../core/util.js';
 import { openIfSealed, sealSecret, sealSettings } from '../core/secrets.js';
 import { snapshotInto } from './backups.js';
@@ -211,7 +211,7 @@ export const coreModule: Module = {
       if (db.get('SELECT id FROM users LIMIT 1')) throw new HttpError(409, 'Schon eingerichtet');
       const user = { id: id(), email, name: str(ctx.body.name, 'Name') || email, password_hash: passwordHash, role: 'admin', locations: [], created_at: now() };
       db.insert('users', user);
-      createLocation(db, str(ctx.body.locationName, 'Firma') || (contentLang(app, null, ctx.req) === 'en' ? 'My Company' : 'Meine Firma'), str(ctx.body.timezone, 'Zeitzone') || 'Europe/Berlin');
+      createLocation(db, str(ctx.body.locationName, 'Firma') || (contentLang(app, null, ctx.req) === 'en' ? 'My Company' : 'Meine Firma'), str(ctx.body.timezone, 'Zeitzone') || requestTz(ctx.req, contentLang(app, null, ctx.req)));
       startSession(ctx, app, user.id);
       return { user: userOut({ ...user, locations: '[]' }) };
     });
@@ -356,7 +356,7 @@ export const coreModule: Module = {
     // --- locations (sub-accounts) -------------------------------------------
     router.get('/api/locations', 'admin', (ctx) => visibleLocations(app, ctx.user, parseRows(db.all('SELECT * FROM locations ORDER BY name'), ['settings'])).map((l) => ({ ...l, settings: maskSettings(l.settings) })));
     router.post('/api/locations', 'admin', (ctx) => {
-      const tz = str(ctx.body.timezone, 'Zeitzone') || 'Europe/Berlin';
+      const tz = str(ctx.body.timezone, 'Zeitzone') || requestTz(ctx.req, contentLang(app, null, ctx.req));
       if (!isValidTz(tz)) throw bad('Unbekannte Zeitzone');
       return createLocation(db, str(ctx.body.name, 'Name', { required: true, max: 120 }), tz, ctx.body);
     });

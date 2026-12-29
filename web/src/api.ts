@@ -5,6 +5,14 @@ import { fmtDate, fmtDateTime, fmtMoney, getLocale, tr } from './i18n';
 const t = tr('core');
 let locationId = localStorage.getItem('pghl.location') ?? '';
 
+const BROWSER_TZ = (() => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+})();
+
 export function setLocation(id: string) {
   locationId = id;
   setCurrencyLocation(id);
@@ -42,6 +50,8 @@ async function call<T = any>(method: string, path: string, body?: unknown): Prom
         'x-pghl': '1',
         // the UI language, so the server can answer with English error messages (server/i18n/errors-en.ts)
         'x-pghl-lang': getLocale(),
+        // the browser's time zone: a new sub-account starts in it instead of a fixed default (server/core/time.ts requestTz)
+        'x-pghl-tz': BROWSER_TZ,
         ...(body instanceof Blob ? { 'content-type': body.type || 'application/octet-stream' } : body !== undefined ? { 'content-type': 'application/json' } : {}),
         ...(locationId ? { 'x-location-id': locationId } : {}),
       },

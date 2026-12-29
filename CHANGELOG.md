@@ -8,6 +8,7 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- A new sub-account no longer starts in Berlin time: it takes the time zone of your browser (New York on English installs when the browser sends none).
 - Conversations was crammed on laptops and with larger text: the views rail turns into icons when space is short, the AI assistant panel folds into a slim strip (and remembers it), the header fits on one row (**★** and a **⋯** menu with *Mark as unread* and *Spam*), the channel icons wrap instead of being cut off, and the messages always keep a usable height. Message source labels ("Terminbestätigung") read English.
 - Settings: the menu on the left now uses the same text size and row height as the main left menu.
 - German sweep of every menu page on an English install: status, kind, priority and category labels the server builds (e.g. a quote's "Entwurf", invoice and SEPA states, build states) now arrive in English; new ticket pipelines start with English stages and the stock stages "Neu", "Wartet auf Kunde", "Gelöst" … read "New", "Waiting on customer", "Solved"; the contact's change history reads "Email changed · System" instead of "E-Mail geändert"; the dashboard's lead sources, the attribution report's "(unknown)/(direct)/(none)" and the default loyalty tier "Silver" are English; a new install or sub-account is called "My Company" instead of "Meine Firma".
