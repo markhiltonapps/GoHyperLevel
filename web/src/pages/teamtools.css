@@ -227,3 +227,56 @@
   .tc-appt-actions { justify-content: stretch; }
   .tc-appt-actions .tx-btn { flex: 1; }
 }
+
+/* ---- Posteingang: room for the conversation ------------------------------------------------------------------------
+   Larger text, browser zoom or a pinned assistant make the inbox narrower than the window. The page's own width decides:
+   the views rail turns into icons, the AI panel can fold into a strip, and the messages always keep a usable height. */
+.main > .content:has(> .inbox) { container: inboxpage / inline-size; }
+.ai-panel.collapsed { padding: 8px 4px; align-items: center; gap: 0; }
+.ai-panel-open { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 40px; padding: 10px 0; border: 0; border-radius: 10px; background: var(--brand-soft); color: var(--brand-text, var(--brand)); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ai-panel-open span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.ai-panel-open:hover { background: color-mix(in srgb, var(--brand) 18%, var(--panel)); }
+.ai-panel h3 .grow { flex: 1; }
+.ai-panel-close { margin: -4px -6px -4px 0; }
+.inbox.tx:has(> .ai-panel.collapsed) { grid-template-columns: 244px 320px minmax(0, 1fr) 52px; }
+.inbox:not(.tx):has(> .ai-panel.collapsed) { grid-template-columns: 300px minmax(0, 1fr) 52px; }
+.tx-more { position: relative; }
+.tx-more > summary { list-style: none; min-width: 34px; justify-content: center; }
+.tx-more > summary::-webkit-details-marker { display: none; }
+.tx-more-pop { min-width: 220px; display: grid; gap: 2px; }
+.tx-more-pop .btn { justify-content: flex-start; width: 100%; border: 0; background: transparent; min-height: 40px; }
+.tx-more-pop .btn:hover { background: var(--brand-soft); }
+.tx-star { min-width: 34px; justify-content: center; font-size: 15px; }
+.inbox .thread > .row:first-child { flex-wrap: nowrap; gap: 8px; }
+.inbox .thread > .row:first-child > .grow { min-width: 0; }
+.inbox .thread > .row:first-child > .grow .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the messages never shrink to a sliver: the thread scrolls as a whole when the window is short */
+@media (min-width: 861px) {
+  .inbox .thread { overflow-y: auto; }
+  .inbox .thread > * { flex-shrink: 0; }
+  .inbox .thread > .msgs { flex: 1 0 auto; min-height: 240px; height: 0; }
+  .tx-notebar { padding: 6px 14px; }
+  .tx-notebar:not(.open) .tx-addnote { min-height: 36px; border-radius: 8px; }
+}
+/* mouse and trackpad: compact controls (touch keeps the 44px targets) */
+@media (pointer: fine) {
+  .tx-view { min-height: 38px; }
+  .tx-seg button { min-height: 36px; padding: 0 12px; }
+  .tx-bar { padding: 8px 14px; gap: 8px 12px; }
+  .tx-field select { min-width: 130px; }
+}
+@media (min-width: 1201px) {
+  @container inboxpage (max-width: 1500px) {
+    .inbox.tx { grid-template-columns: 60px 300px minmax(0, 1fr); }
+    .inbox.tx:has(> .ai-panel) { grid-template-columns: 60px 290px minmax(0, 1fr) 270px; }
+    .inbox.tx:has(> .ai-panel.collapsed) { grid-template-columns: 60px 300px minmax(0, 1fr) 52px; }
+    .tx-rail { padding: 8px 6px; align-items: stretch; }
+    .tx-view { position: relative; justify-content: center; padding: 0; }
+    .tx-view-label { display: none; }
+    .tx-count { position: absolute; top: 1px; right: 1px; min-width: 18px; padding: 0 4px; font-size: 10px; line-height: 16px; }
+  }
+  @container inboxpage (max-width: 1250px) {
+    .inbox.tx:has(> .ai-panel), .inbox.tx:has(> .ai-panel.collapsed) { grid-template-columns: 60px 270px minmax(0, 1fr) 52px; }
+    .inbox.tx:has(> .ai-panel:not(.collapsed)) { grid-template-columns: 60px 260px minmax(0, 1fr) 250px; }
+  }
+}

@@ -426,7 +426,7 @@ export function AiComposerAddon({ contactId, conversationId, channel, setDraft }
 }
 
 /** Side panel in Konversationen: bot status, handoff, summary + next step. */
-export function AiPanel({ conversationId, refreshKey }: { conversationId: string; refreshKey?: unknown }) {
+export function AiPanel({ conversationId, refreshKey, collapsed, onToggle }: { conversationId: string; refreshKey?: unknown; collapsed?: boolean; onToggle?: () => void }) {
   const t = useT('ai');
   const st = useLoad(() => api.get<any>(`/api/ai/conversations/${conversationId}`).catch(() => null), [conversationId, refreshKey]);
   const [busy, setBusy] = useState(false);
@@ -436,10 +436,25 @@ export function AiPanel({ conversationId, refreshKey }: { conversationId: string
     const r = await act(() => api.patch(`/api/ai/conversations/${conversationId}`, { bot_status }), bot_status === 'active' ? t('Bot wieder aktiv') : t('Bot pausiert'));
     if (r) st.setData(r);
   };
+  // Folded: a slim strip, so the conversation keeps the room (Conversations remembers the choice).
+  if (collapsed)
+    return (
+      <aside className="ai-panel collapsed" data-tour="ai-panel">
+        <button type="button" className="ai-panel-open" onClick={onToggle} title={t('KI-Assistent einblenden')} aria-label={t('KI-Assistent einblenden')}>
+          <Icon name="ai" size={18} />
+          <span>{t('KI-Assistent')}</span>
+        </button>
+      </aside>
+    );
   return (
     <aside className="ai-panel" data-tour="ai-panel">
       <h3>
-        <Icon name="ai" /> {t('KI-Assistent')}
+        <Icon name="ai" /> <span className="grow">{t('KI-Assistent')}</span>
+        {onToggle && (
+          <button type="button" className="icon-btn ai-panel-close" onClick={onToggle} title={t('KI-Assistent ausblenden')} aria-label={t('KI-Assistent ausblenden')}>
+            ×
+          </button>
+        )}
       </h3>
       {d.bot_mode !== 'off' && (
         <section>

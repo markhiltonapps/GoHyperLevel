@@ -1,5 +1,5 @@
 import type { App, Module } from '../core/app.js';
-import { activityEn } from '../i18n/activity-en.js';
+import { activityEn, sourceEn } from '../i18n/activity-en.js';
 import { contentLang } from '../i18n/content-lang.js';
 import { HttpError, bad, notFound, str, text, clampLimit, type Ctx } from '../core/http.js';
 import { textToHtml } from '../core/template.js';
@@ -15,9 +15,13 @@ import { id as newId, now } from '../core/util.js';
 
 
 /** Call entries (channel "call") are written in German; on an English sub-account they read in English, like the timeline. */
-function callLang<T extends { channel?: string; subject?: string | null; body?: string | null }>(app: App, locationId: string, rows: T[]): T[] {
+function callLang<T extends { channel?: string; subject?: string | null; body?: string | null; source?: string | null }>(app: App, locationId: string, rows: T[]): T[] {
   if (contentLang(app, locationId) !== 'en') return rows;
-  return rows.map((r) => (r.channel === 'call' ? { ...r, subject: r.subject ? activityEn(r.subject) : r.subject, body: r.body ? activityEn(r.body) : r.body } : r));
+  // call entries in English; every message's source label ("Terminbestätigung", "manuell" …) too
+  return rows.map((r) => {
+    const x = r.source ? { ...r, source: sourceEn(r.source) } : r;
+    return r.channel === 'call' ? { ...x, subject: r.subject ? activityEn(r.subject) : r.subject, body: r.body ? activityEn(r.body) : r.body } : x;
+  });
 }
 
 export const conversationsModule: Module = {

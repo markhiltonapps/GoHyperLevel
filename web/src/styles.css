@@ -532,7 +532,7 @@ h2 .ico { vertical-align: -3px; }
 .chan-instagram { color: #d62976; }
 .bubble.out .chan-ico, .btn .chan-ico, .chan-chip.on .chan-ico { color: inherit; }
 .conv-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.chan-filter { display: flex; gap: 3px; margin-top: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.chan-filter { display: flex; gap: 3px; margin-top: 8px; flex-wrap: wrap; row-gap: 4px; }
 .chan-filter::-webkit-scrollbar { display: none; }
 .chan-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .chan-chip:hover { border-color: var(--brand); }

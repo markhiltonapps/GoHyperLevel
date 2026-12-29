@@ -783,4 +783,6 @@ export default {
   '{n} Datentypen': { one: '{n} data type', other: '{n} data types' },
   'eigener: {label}': 'own: {label}',
   '<DEIN-SCHLÜSSEL>': '<YOUR-KEY>',
+  'KI-Assistent einblenden': 'Show AI assistant',
+  'KI-Assistent ausblenden': 'Hide AI assistant',
 } satisfies Catalog;

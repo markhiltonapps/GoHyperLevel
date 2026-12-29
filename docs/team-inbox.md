@@ -53,15 +53,22 @@ The rail on the left of the list shows how many conversations wait in each view:
 
 | View | Shows |
 | --- | --- |
-| Mir zugewiesen | open, not snoozed, owned by you |
-| Nicht zugewiesen | open, nobody owns it |
-| Offen | everything open and not snoozed |
+| Assigned to me | open, not snoozed, owned by you |
+| Unassigned | open, nobody owns it |
+| Open | everything open and not snoozed |
 | Team | open conversations owned by a person or a team |
-| Wartet auf Kontakt | status "waiting" |
-| Zurückgestellt | snoozed until later |
-| SLA gefährdet | answer deadline close or missed |
-| Erwähnungen | internal notes that mention you and that you have not opened yet |
-| Erledigt / Alle | closed / everything |
+| Waiting for contact | status "waiting" |
+| Snoozed | snoozed until later |
+| SLA at risk | answer deadline close or missed |
+| Mentions | internal notes that mention you and that you have not opened yet |
+| Done / All | closed / everything |
+
+**Room for the conversation.** When the window is narrower – a laptop, larger text, browser zoom or the assistant pinned
+on the right – the views rail shows icons only (point at an icon to see its name; the number badge stays), and the
+messages always keep a usable height: if the window is short, the conversation scrolls as a whole. The **AI assistant**
+panel on the right can be folded into a slim strip with its **×** and opened again with **AI assistant** on that strip; it
+starts folded on smaller screens and remembers your choice. In the conversation header, **★** stars the conversation and
+**⋯** holds **Mark as unread** and **Spam** (block the sender).
 
 Each row shows the owner, priority (high and urgent), status, snooze time and, when a deadline is close or missed, a colored chip. The checkbox on the left selects rows for **bulk actions** (assign, close, snooze). The view is remembered per browser.
 
@@ -151,7 +158,7 @@ Module `msg-drafts`.
 
 ## Spam and blocked senders
 
-**Spam** in the header of a conversation marks the contact as spam and blocks it (reason: spam, harassment or other, plus an
+**Spam** (header of a conversation → **⋯**) marks the contact as spam and blocks it (reason: spam, harassment or other, plus an
 optional note). From then on:
 
 - Its new messages – e-mail and SMS, WhatsApp, Messenger and Instagram, Telegram, Discord and Slack, mail synced from Gmail

@@ -142,4 +142,5 @@ export default {
   'Ticket erstellen': 'Create ticket',
   // accessibility: the thread as a message log
   Nachrichtenverlauf: 'Message history',
+  'Als ungelesen markieren': 'Mark as unread',
 } satisfies Catalog;

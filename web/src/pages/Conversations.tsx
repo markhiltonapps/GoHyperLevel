@@ -38,6 +38,12 @@ export function Conversations({ initial }: { initial?: string }) {
   const [channel, setChannel] = useState('');
   const [q, setQ] = useState('');
   const [mbx, setMbx] = useState({ mailbox: '', folder: '' });
+  // AI side panel: open on wide screens, folded to a strip on smaller ones (or with larger text); the choice is kept.
+  const [aiOpen, setAiOpen] = useState(() => {
+    const saved = localStorage.getItem('pghl.inbox.ai');
+    return saved ? saved === '1' : window.innerWidth >= 1700;
+  });
+  const toggleAi = () => setAiOpen((v) => (localStorage.setItem('pghl.inbox.ai', v ? '0' : '1'), !v));
   const [xf, setXf] = useState<InboxFilterValue>({ tag: '', pipeline_id: '', stage_id: '', owner: '' });
   const [sel, setSel] = useState(initial ?? '');
   const list = useLoad(() => api.get<any[]>(`/api/conversations?filter=${filter}&channel=${channel}&q=${encodeURIComponent(q)}${view !== 'all' ? `&view=${view}` : ''}${mbx.mailbox ? `&mailbox=${encodeURIComponent(mbx.mailbox)}&folder=${mbx.folder}` : ''}${inboxFilterQs(xf)}`), [filter, channel, q, mbx.mailbox, mbx.folder, view, inboxFilterQs(xf)]);
@@ -219,20 +225,30 @@ export function Conversations({ initial }: { initial?: string }) {
                 </div>
                 <CallButton contactId={thread.data.contact.id} phone={thread.data.contact.phone} onStarted={thread.reload} />
                 <TicketFromConversation key={sel} conversationId={sel} contact={thread.data.contact} />
-                <SpamButton key={`spam-${thread.data.contact.id}`} contactId={thread.data.contact.id} onChanged={() => (thread.reload(), list.reload())} />
                 <button
-                  className="btn small secondary"
+                  className="btn small secondary tx-star"
+                  title={thread.data.conversation.starred ? t('Markiert') : t('Markieren')}
+                  aria-label={thread.data.conversation.starred ? t('Markiert') : t('Markieren')}
+                  aria-pressed={!!thread.data.conversation.starred}
                   onClick={async () => {
                     await api.patch(`/api/conversations/${sel}`, { starred: !thread.data.conversation.starred });
                     thread.reload();
                     list.reload();
                   }}
                 >
-                  {thread.data.conversation.starred ? `★ ${t('Markiert')}` : `☆ ${t('Markieren')}`}
+                  {thread.data.conversation.starred ? '★' : '☆'}
                 </button>
-                <button className="btn small secondary" onClick={async () => (await api.patch(`/api/conversations/${sel}`, { unread: true }), setSel(''), list.reload())}>
-                  {t('Ungelesen')}
-                </button>
+                <details className="tx-more">
+                  <summary className="btn small secondary" title={t('Mehr')} aria-label={t('Mehr')}>
+                    ⋯
+                  </summary>
+                  <div className="tx-pop right tx-more-pop">
+                    <button className="tx-pop-item" onClick={async () => (await api.patch(`/api/conversations/${sel}`, { unread: true }), setSel(''), list.reload())}>
+                      {t('Als ungelesen markieren')}
+                    </button>
+                    <SpamButton key={`spam-${thread.data.contact.id}`} contactId={thread.data.contact.id} onChanged={() => (thread.reload(), list.reload())} />
+                  </div>
+                </details>
               </div>
               {tx && inbox.state && <ThreadBar convId={sel} st={inbox.state} meta={tx} onChanged={inbox.refresh} snoozeKey={snoozeKey} />}
               <div className="msgs" ref={box} tabIndex={0} role="log" aria-label={t('Nachrichtenverlauf')}>
@@ -265,7 +281,7 @@ export function Conversations({ initial }: { initial?: string }) {
             </>
           )}
         </div>
-        {sel && thread.data && <AiPanel conversationId={sel} refreshKey={thread.data.messages.length} />}
+        {sel && thread.data && <AiPanel conversationId={sel} refreshKey={thread.data.messages.length} collapsed={!aiOpen} onToggle={toggleAi} />}
       </div>
       {help && <ShortcutHelp onClose={() => setHelp(false)} />}
       {team && <TeamInboxModal tab={team === 'me' ? 'people' : 'assign'} onClose={() => (setTeam(''), inbox.refresh())} />}

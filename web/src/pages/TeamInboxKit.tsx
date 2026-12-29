@@ -267,7 +267,7 @@ export function ViewRail({ value, onChange, counts, meta }: { value: string; onC
   return (
     <nav className="tx-rail" aria-label={t('Ansichten')} data-tour="inbox-views">
       {VIEW_ORDER.map(([k, icon]) => (
-        <button key={k} className={`tx-view${value === k ? ' on' : ''}`} onClick={() => onChange(k)} aria-current={value === k ? 'true' : undefined} data-view={k}>
+        <button key={k} className={`tx-view${value === k ? ' on' : ''}`} onClick={() => onChange(k)} aria-current={value === k ? 'true' : undefined} data-view={k} title={label(k)} aria-label={label(k)}>
           <Icon name={icon} size={18} />
           <span className="tx-view-label">{label(k)}</span>
           {k !== 'all' && counts[k] > 0 && <span className={`tx-count${k === 'sla' ? ' hot' : ''}`}>{counts[k]}</span>}
