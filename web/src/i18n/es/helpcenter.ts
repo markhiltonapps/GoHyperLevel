@@ -49,4 +49,6 @@ export default {
   "Der KI-Assistent kennt alle Anleitungen und sieht, auf welcher Seite du bist.": "El asistente de IA conoce todas las guías y ve en qué página estás.",
   "Wie mache ich das: {q}": "¿Cómo hago esto?: {q}",
   "Assistenten fragen": "Preguntar al asistente",
+  'Seitentipps wieder anzeigen': 'Volver a mostrar los consejos',
+  'Die „Hier starten“-Tipps sind auf allen Seiten wieder sichtbar.': 'Los consejos «Empieza aquí» vuelven a verse en todas las páginas.',
 } satisfies Catalog;

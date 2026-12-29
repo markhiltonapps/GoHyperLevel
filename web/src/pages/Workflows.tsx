@@ -1171,7 +1171,7 @@ export function Workflows() {
         </div>
         </>
       ) : (
-        <Empty learn action={<button className="btn" onClick={() => setModal(true)}>{t('Ersten Workflow bauen')}</button>}>{t('Noch keine Automationen.')}</Empty>
+        <Empty learn action={<button className="btn" onClick={() => setModal(true)}>{t('Ersten Workflow bauen')}</button>}>{t('Noch keine Automationen. Ein Workflow erledigt Arbeit für dich – z. B. eine Willkommens-E-Mail, sobald jemand ein Formular ausfüllt.')}</Empty>
       )}
       {importing && <ImportModal onClose={() => setImporting(false)} onDone={list.reload} />}
       {modal && (

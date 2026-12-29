@@ -228,7 +228,7 @@ export function KnowledgeBase() {
               </table>
             </div>
           ) : (
-            <Empty action={<button className="btn" onClick={() => setModal({ kind: 'art' })}>{t('Ersten Artikel schreiben')}</button>}>{t('Noch keine Artikel')}{q || status || cat ? (' ' + t('für diese Filter')) : ''}.</Empty>
+            <Empty action={<button className="btn" onClick={() => setModal({ kind: 'art' })}>{t('Ersten Artikel schreiben')}</button>}>{q || status || cat ? `${t('Noch keine Artikel')} ${t('für diese Filter')}.` : t('Noch keine Artikel. Schreib Antworten auf die Fragen, die Kunden am häufigsten stellen – sie erscheinen im Hilfe-Center und als Vorschläge in Tickets.')}</Empty>
           )}
         </div>
       </div>

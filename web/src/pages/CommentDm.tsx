@@ -361,7 +361,7 @@ export function CommentDm() {
               ))}
             </div>
           ) : (
-            <Empty action={connected ? <button className="btn" onClick={() => setEditing({})}>{tx('Erste Regel anlegen')}</button> : undefined}>{tx('Noch keine Regel.')}</Empty>
+            <Empty action={connected ? <button className="btn" onClick={() => setEditing({})}>{tx('Erste Regel anlegen')}</button> : undefined}>{tx('Noch keine Regel. Eine Regel antwortet automatisch, wenn jemand ein Stichwort unter deinen Beitrag schreibt.')}</Empty>
           )}
         </Panel>
         <TestBox rules={rules.data?.length ?? 0} />

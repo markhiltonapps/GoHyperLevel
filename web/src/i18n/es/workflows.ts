@@ -21,7 +21,6 @@ export default {
   '{n} Schritte': { one: '{n} paso', other: '{n} pasos' },
   pausiert: 'en pausa',
   'Ersten Workflow bauen': 'Crea tu primer workflow',
-  'Noch keine Automationen.': 'Aún no hay automatizaciones.',
   'Neuer Workflow': 'Nuevo workflow',
   'Leer starten': 'Empezar desde cero',
   '…oder mit einer Vorlage:': '…o con una plantilla:',
@@ -753,4 +752,5 @@ export default {
   "Antwortet ein Kontakt per E-Mail, SMS, WhatsApp, Chat oder Direktnachricht, endet der Workflow für ihn – keine weiteren Nachfass-Nachrichten. Anrufe zählen nicht.": "Si un contacto responde por correo, SMS, WhatsApp, chat o mensaje directo, el workflow termina para él: no más seguimientos. Las llamadas no cuentan.",
   "Gestoppt": "Detenido",
   "Der Kontakt hat geantwortet ({channel}) – der Workflow endet hier.": "El contacto ha respondido ({channel}): el workflow termina aquí.",
+  'Noch keine Automationen. Ein Workflow erledigt Arbeit für dich – z. B. eine Willkommens-E-Mail, sobald jemand ein Formular ausfüllt.': 'Aún no hay automatizaciones. Un workflow trabaja por ti; p. ej., envía un correo de bienvenida en cuanto alguien rellena un formulario.',
 } satisfies Catalog;

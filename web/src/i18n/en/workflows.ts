@@ -21,7 +21,6 @@ export default {
   '{n} Schritte': { one: '{n} step', other: '{n} steps' },
   pausiert: 'paused',
   'Ersten Workflow bauen': 'Build your first workflow',
-  'Noch keine Automationen.': 'No automations yet.',
   'Neuer Workflow': 'New workflow',
   'Leer starten': 'Start from scratch',
   '…oder mit einer Vorlage:': '…or from a template:',
@@ -753,4 +752,5 @@ export default {
   "Antwortet ein Kontakt per E-Mail, SMS, WhatsApp, Chat oder Direktnachricht, endet der Workflow für ihn – keine weiteren Nachfass-Nachrichten. Anrufe zählen nicht.": "When a contact replies by email, SMS, WhatsApp, chat or direct message, the workflow ends for them – no more follow-ups. Calls don't count.",
   "Gestoppt": "Stopped",
   "Der Kontakt hat geantwortet ({channel}) – der Workflow endet hier.": "The contact replied ({channel}) – the workflow ends here.",
+  'Noch keine Automationen. Ein Workflow erledigt Arbeit für dich – z. B. eine Willkommens-E-Mail, sobald jemand ein Formular ausfüllt.': 'No automations yet. A workflow does work for you – e.g. it sends a welcome email as soon as someone fills in a form.',
 } satisfies Catalog;

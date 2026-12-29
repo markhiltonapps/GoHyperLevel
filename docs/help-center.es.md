@@ -27,6 +27,7 @@ Sin búsqueda, el Centro de ayuda muestra los temas: **Primeros pasos**, **Asist
 - **Preguntar al asistente de IA:** el punto luminoso abajo a la derecha (o **Preguntar al asistente** en el Centro de ayuda). Responde a partir de las mismas guías y ve en qué página estás.
 - **Recorridos guiados:** el **?** de cualquier página → un recorrido de esa página, o **Academia** para todos. La app resalta cada botón y te dice qué hacer.
 - **Manual:** Academia → **Manual**: todo en un documento para leer o imprimir.
+- **Línea «Empieza aquí» en cada página:** un consejo corto bajo el título dice qué hacer primero ([detalles](navigation.es.md#start-here)). ¿Ocultaste alguno con **×**? **Volver a mostrar los consejos**, arriba a la derecha del Centro de ayuda, los recupera todos.
 
 ## Para agencias: tus clientes también lo tienen
 

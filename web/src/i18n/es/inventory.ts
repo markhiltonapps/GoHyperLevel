@@ -172,4 +172,5 @@ export default {
   'Umlagerung (an)': 'Traspaso (entrada)',
   Entwurf: 'Borrador',
   'Teilweise geliefert': 'Entregado parcialmente',
+  'Noch keine Artikel. Leg an, was du auf Lager hast – NeatoOS warnt dich, wenn etwas knapp wird.': 'Aún no hay artículos. Añade lo que tienes en stock: NeatoOS te avisa cuando algo se agota.',
 } satisfies Catalog;

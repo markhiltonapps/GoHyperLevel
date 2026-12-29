@@ -27,6 +27,7 @@ Without a search, the Help Center shows the topics – **Getting started**, **AI
 - **Ask the AI assistant:** the glowing dot at the bottom right (or **Ask the assistant** in the Help Center). It answers from the same guides and sees which page you are on.
 - **Guided tours:** the **?** on any page → a tour for that page, or **Academy** for all tours. The app highlights each button and tells you what to do.
 - **Handbook:** Academy → **Handbook** – everything in one document to read or print.
+- **"Start here" line on each page:** a short tip under the page title says what to do first ([details](navigation.md#start-here)). Hid some with **×**? **Show page tips again** at the top right of the Help Center brings them all back.
 
 ## For agencies: your customers get it too
 

@@ -172,4 +172,5 @@ export default {
   'Umlagerung (an)': 'Transfer in',
   Entwurf: 'Draft',
   'Teilweise geliefert': 'Partially delivered',
+  'Noch keine Artikel. Leg an, was du auf Lager hast – NeatoOS warnt dich, wenn etwas knapp wird.': 'No items yet. Add what you keep in stock – NeatoOS warns you when something runs low.',
 } satisfies Catalog;

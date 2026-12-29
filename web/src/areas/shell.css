@@ -74,6 +74,10 @@
   .page-head > div:first-child { min-width: 0; flex: 1; }
   .page-head h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; }
   .page-head .muted { display: none; }
+  /* the "Start here" line (page-tips.tsx) takes a full row below title and buttons */
+  .page-head:has(> .page-tip-row:not(:empty)) { flex-wrap: wrap; row-gap: 8px; }
+  .page-head .page-tip { font-size: 14px; }
+  .page-tip-row { margin-top: 0; }
 }
 
 /* --- confirm dialog --------------------------------------------------------------------------------------------------- */

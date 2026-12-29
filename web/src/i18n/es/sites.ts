@@ -73,7 +73,6 @@ export default {
   '{n} Seiten': { one: '{n} página', other: '{n} páginas' },
   'Aus Vorlage starten': 'Empezar desde una plantilla',
   'Leer anfangen': 'Empezar en blanco',
-  'Noch keine Seiten.': 'Aún no hay páginas.',
   'Neuer Funnel / Website': 'Nuevo funnel / sitio web',
   'Neuer Funnel': 'Nuevo funnel',
   Art: 'Tipo',
@@ -1062,4 +1061,5 @@ export default {
   "Wähle unten eine Vorlage. Sie wird mit allen Seiten angelegt; danach änderst du Texte und Bilder im Editor (Reiter „Seiten“).": "Elige una plantilla abajo. Se crea con todas sus páginas; después cambias textos e imágenes en el editor (pestaña «Páginas»).",
   "Eine Seitenfolge mit einem Ziel: Leads sammeln, Termine buchen, Webinar-Anmeldungen oder Verkäufe. Vorlage wählen, Texte anpassen, fertig.": "Una serie de páginas con un objetivo: captar leads, reservar citas, inscripciones a webinars o ventas. Elige una plantilla, ajusta los textos y listo.",
   "Name deines Funnels": "Nombre de tu embudo",
+  'Noch keine Website. Bau eine mit KI oder einer Vorlage – oder kopiere eine Seite, die du schon hast.': 'Aún no hay sitios web. Crea uno con IA o una plantilla, o copia un sitio que ya tengas.',
 } satisfies Catalog;

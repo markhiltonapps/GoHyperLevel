@@ -49,4 +49,6 @@ export default {
   "Der KI-Assistent kennt alle Anleitungen und sieht, auf welcher Seite du bist.": "The AI assistant knows every guide and sees which page you are on.",
   "Wie mache ich das: {q}": "How do I do this: {q}",
   "Assistenten fragen": "Ask the assistant",
+  'Seitentipps wieder anzeigen': 'Show page tips again',
+  'Die „Hier starten“-Tipps sind auf allen Seiten wieder sichtbar.': 'The “Start here” tips are back on every page.',
 } satisfies Catalog;

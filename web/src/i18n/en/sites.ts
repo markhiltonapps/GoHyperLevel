@@ -73,7 +73,6 @@ export default {
   '{n} Seiten': { one: '{n} page', other: '{n} pages' },
   'Aus Vorlage starten': 'Start from a template',
   'Leer anfangen': 'Start blank',
-  'Noch keine Seiten.': 'No pages yet.',
   'Neuer Funnel / Website': 'New funnel / website',
   'Neuer Funnel': 'New funnel',
   Art: 'Type',
@@ -1062,4 +1061,5 @@ export default {
   "Wähle unten eine Vorlage. Sie wird mit allen Seiten angelegt; danach änderst du Texte und Bilder im Editor (Reiter „Seiten“).": "Pick a template below. It's created with all its pages; then you change texts and pictures in the editor (the “Pages” tab).",
   "Eine Seitenfolge mit einem Ziel: Leads sammeln, Termine buchen, Webinar-Anmeldungen oder Verkäufe. Vorlage wählen, Texte anpassen, fertig.": "A series of pages with one goal: collect leads, book appointments, webinar sign-ups or sales. Pick a template, adjust the text, done.",
   "Name deines Funnels": "Name of your funnel",
+  'Noch keine Website. Bau eine mit KI oder einer Vorlage – oder kopiere eine Seite, die du schon hast.': 'No websites yet. Build one with AI or a template – or copy a site you already have.',
 } satisfies Catalog;

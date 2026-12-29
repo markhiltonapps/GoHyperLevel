@@ -68,6 +68,23 @@ explanation together. With the keyboard, the hint shows when you Tab to an entry
 - On a phone: tap **☰** (or **More** in the bottom bar) to open the same menu.
 - On a computer the menu text is a size larger than the page (15 px, bigger icons) so entries are easy to read and click. Too wide? Drag the menu's edge or switch to the narrow icon menu ([Theming](theming.md)).
 
+<a id="start-here"></a>
+## "Start here" line on every page: what the page is for and what to do first
+
+Under the title of every main page there is a short blue line that starts with **Start here:**. It says in one sentence
+what the page is for and which button to press first, for example on Contacts: *Click "+ Contact" to add one, or bring in
+a list with "Import" (CSV).* The button names in the line are exactly the ones on the page. Search words: start here, tip,
+first step, what to do first, what is this page, page hint, help line, hide tip, empty page.
+
+- **Hide it:** click **×** at the right end of the line. It stays hidden on that page in this browser; other pages keep theirs.
+- **Bring all tips back:** **Help Center** → **Show page tips again** (top right; it only shows once you have hidden a tip).
+- **On a phone:** the line sits in its own row under the page title and buttons; tap **×** to hide it. Help Center is under bottom bar → **More** → **Help Center**.
+- Records (one contact, one invoice, one ticket) and the settings sub-pages have no tip; Team chat and Wiki explain
+  themselves on their start screens.
+- **Empty pages say what to do next.** A page with nothing in it yet explains what belongs there and offers the first
+  step, for example Websites: *No websites yet. Build one with AI or a template – or copy a site you already have.*
+  The same applies to Contracts (with a **+ Contract** button), Comment to DM, Knowledge base, Automations and Inventory.
+
 <a id="agency"></a>
 ## Agency: five groups instead of a row of tabs
 

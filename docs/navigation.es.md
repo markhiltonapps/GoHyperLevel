@@ -73,6 +73,23 @@ nombre y la explicación a la vez. Con el teclado, la pista aparece al llegar a 
 - En el móvil: toca **☰** (o **Más** en la barra inferior) para abrir el mismo menú.
 - En el ordenador el texto del menú es un tamaño más grande que la página (15 px, iconos más grandes) para leer y pulsar con facilidad. ¿Demasiado ancho? Arrastra el borde del menú o cambia al menú estrecho de iconos ([Apariencia](theming.md)).
 
+<a id="start-here"></a>
+## Línea «Empieza aquí» en cada página: para qué sirve y qué hacer primero
+
+Debajo del título de cada página principal hay una línea azul corta que empieza por **Empieza aquí:**. Dice en una frase
+para qué sirve la página y qué botón pulsar primero; por ejemplo, en Contactos: *Haz clic en «+ Contacto» o trae una lista
+con «Importar» (CSV).* Los nombres de los botones coinciden con los de la página. Palabras de búsqueda: empieza aquí,
+consejo, primer paso, qué hago primero, para qué sirve esta página, ocultar consejo, página vacía.
+
+- **Ocultarla:** haz clic en **×** al final de la línea. Queda oculta en esa página en este navegador; las demás páginas conservan la suya.
+- **Volver a mostrar todos los consejos:** **Centro de ayuda** → **Volver a mostrar los consejos** (arriba a la derecha; solo aparece si has ocultado alguno).
+- **En el móvil:** la línea ocupa su propia fila bajo el título y los botones; toca **×** para ocultarla. El Centro de ayuda está en la barra inferior → **Más** → **Centro de ayuda**.
+- Las fichas (un contacto, una factura, un ticket) y las subpáginas de ajustes no tienen consejo; el Chat de equipo y la
+  Wiki se explican en su pantalla de inicio.
+- **Las páginas vacías dicen qué hacer.** Una página que aún no tiene nada explica qué va ahí y ofrece el primer paso;
+  por ejemplo, Sitios web: *Aún no hay sitios web. Crea uno con IA o una plantilla, o copia un sitio que ya tengas.*
+  Lo mismo vale para Contratos (con un botón **+ Contrato**), Comentario a DM, Base de conocimiento, Automatizaciones e Inventario.
+
 <a id="agency"></a>
 ## Agencia: cinco grupos en lugar de una fila de pestañas
 

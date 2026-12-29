@@ -8,6 +8,7 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ### Fixed
 
+- Every main page now has a short **Start here** line under its title: what the page is for and which button to press first, with the button names exactly as on screen (English, Spanish and German). **×** hides it for that page; Help Center → **Show page tips again** brings them back. On phones it gets its own row. Empty Websites, Contracts (now with a **+ Contract** button), Comment to DM, Knowledge base, Automations and Inventory pages explain what to do instead of just "No … yet". Help: [navigation](docs/navigation.md#start-here).
 - Online store → Settings crashed on opening (the list of all countries and your chosen delivery countries came back under the same name). Country names now show in your language, and a never-saved English store starts with US shipping defaults.
 - Pop-up text boxes (new Library folder, renaming files and folders, revoking a certificate or SEPA mandate, closing a dunning case, pausing reminders, invite and login links, links and videos in course lessons) are now the app's own dialog instead of the plain browser box, with a Copy button where a link is handed over.
 - Help desk overview: the chart no longer repeats an axis value when there are only a few tickets.

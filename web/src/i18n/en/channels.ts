@@ -269,7 +269,6 @@ export default {
   '· {failed} Fehler': '· {failed} failed',
   '· zuletzt {v0}': '· last {v0}',
   'Erste Regel anlegen': 'Create the first rule',
-  'Noch keine Regel.': 'No rule yet.',
   'Verbindung zu Meta': 'Connection to Meta',
   'Kommentare kommen über den Webhook deiner Meta-App an.': 'Comments arrive through the webhook of your Meta app.',
   'nicht verbunden': 'not connected',
@@ -513,4 +512,5 @@ export default {
   "Jede Anfrage ans Postfach zählt bei Composio als Aufruf. Darum meldet Composio neue E-Mails sofort, und sonst wird nur alle 15–30 Minuten nachgesehen.": "Each request to the mailbox counts as a call at Composio. So Composio reports new mail right away, and otherwise NeatoOS only checks every 15–30 minutes.",
   "über Composio": "via Composio",
   "· Abruf alle 15 Minuten": "· checks every 15 minutes",
+  'Noch keine Regel. Eine Regel antwortet automatisch, wenn jemand ein Stichwort unter deinen Beitrag schreibt.': 'No rule yet. A rule replies automatically when someone comments a keyword under your post.',
 } satisfies Catalog;

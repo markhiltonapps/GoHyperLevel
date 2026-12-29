@@ -3,7 +3,8 @@ import { api } from '../api';
 import { useLocale, useT } from '../i18n';
 import { Icon, type IconName } from '../icons';
 import { useSession } from '../session';
-import { Empty, PageHead, Spinner, navigate, useLoad } from '../ui';
+import { Empty, PageHead, Spinner, navigate, toast, useLoad } from '../ui';
+import { hiddenTipCount, showAllTips } from '../page-tips';
 import { DocViewer } from '../tour/docs';
 import { slug } from '../tour/slug';
 import './help-center.css';
@@ -27,6 +28,7 @@ function Overview() {
   const session = useSession();
   const [q, setQ] = useState(() => new URLSearchParams(location.search).get('q') ?? '');
   const [query, setQuery] = useState(q);
+  const [tipsHidden, setTipsHidden] = useState(hiddenTipCount);
   const [openTopic, setOpenTopic] = useState<string | null>(null);
   // the topic names live here (translated), the guides come from the server in the reader's language
   const TOPICS: Record<string, [string, string]> = {
@@ -57,7 +59,20 @@ function Overview() {
 
   return (
     <div className="hc">
-      <PageHead title={t('Hilfe-Center')} sub={t('Anleitungen zu jedem Bereich der App – durchsuchen, lesen oder den KI-Assistenten fragen.')} />
+      <PageHead title={t('Hilfe-Center')} sub={t('Anleitungen zu jedem Bereich der App – durchsuchen, lesen oder den KI-Assistenten fragen.')}>
+        {tipsHidden > 0 && (
+          <button
+            className="btn secondary"
+            onClick={() => {
+              showAllTips();
+              setTipsHidden(0);
+              toast(t('Die „Hier starten“-Tipps sind auf allen Seiten wieder sichtbar.'));
+            }}
+          >
+            {t('Seitentipps wieder anzeigen')}
+          </button>
+        )}
+      </PageHead>
 
       <section className="hc-hero card" data-tour="help-center-search">
         <h2>{t('Wobei können wir helfen?')}</h2>

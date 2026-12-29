@@ -26,6 +26,8 @@ describe('app help ranking', () => {
     ['what do the buttons in the top bar do', 'navigation', 'Top bar'],
     ['where did the agency tabs go', 'navigation', 'Agency: five groups instead of a row of tabs'],
     ['what is a page in the left menu for', 'navigation', 'Left menu: headings and hover hints (what each page is for)'],
+    ['how do I bring back the start here tips', 'navigation', '"Start here" line on every page: what the page is for and what to do first'],
+    ['hide the tip under the page title', 'navigation', '"Start here" line on every page: what the page is for and what to do first'],
     ['invite a customer to a video call', 'team-chat', undefined],
     ['schedule the assistant every monday', 'agent', 'Scheduled jobs'],
     ['connect instagram messages', 'meta-channels', undefined],

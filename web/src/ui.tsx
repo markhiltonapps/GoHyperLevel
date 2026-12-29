@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { EyeOff } from 'lucide-react';
 import { serverText, useT } from './i18n';
 import { LearnLink } from './tour/learn';
+import { PageTip } from './page-tips';
 
 // --- router --------------------------------------------------------------------
 export const BASE = '/app';
@@ -556,8 +557,10 @@ const dropNewParam = () => {
  * else goes into "⋯", on wider screens what does not fit into three buttons – destructive actions (`.danger`) always
  * do, they never sit in a header (docs/ui-patterns.md).
  */
-export function PageHead({ title, children, sub, titleClass }: { title: string; children?: ReactNode; sub?: ReactNode; titleClass?: string }) {
+/** `tip={false}`: no "Start here" line (page-tips.tsx) – for a second head on the same page. */
+export function PageHead({ title, children, sub, titleClass, tip = true }: { title: string; children?: ReactNode; sub?: ReactNode; titleClass?: string; tip?: boolean }) {
   const phone = usePhone();
+  const route = useRoute();
   const ref = useRef<HTMLDivElement>(null);
   const items = flatChildren(children);
   let shown: ReactNode[];
@@ -599,6 +602,12 @@ export function PageHead({ title, children, sub, titleClass }: { title: string; 
         {shown}
         {more.length > 0 && <ActionMenu>{more}</ActionMenu>}
       </div>
+      {/* a row of its own below title and buttons, so narrow screens give it the full width */}
+      {tip && (
+        <div className="page-tip-row">
+          <PageTip route={route} />
+        </div>
+      )}
     </div>
   );
 }

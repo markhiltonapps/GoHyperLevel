@@ -85,7 +85,7 @@ export function Contracts() {
           </table>
         </div>
       ) : (
-        <Empty>{kind === 'template' ? tx('Noch keine Vorlagen – z. B. Website-Vertrag, Wartungsvertrag, AV-Vertrag.') : tx('Noch keine Verträge.')}</Empty>
+        <Empty action={kind === 'template' ? undefined : <button className="btn" onClick={() => setModal(true)}>+ {tx('Vertrag')}</button>}>{kind === 'template' ? tx('Noch keine Vorlagen – z. B. Website-Vertrag, Wartungsvertrag, AV-Vertrag.') : tx('Noch keine Verträge. Leg einen mit „+ Vertrag“ an – aus einer Vorlage oder leer – und schick ihn zum Unterschreiben.')}</Empty>
       )}
       {modal && <NewContract templates={templates.data ?? []} onClose={() => setModal(false)} />}
     </>

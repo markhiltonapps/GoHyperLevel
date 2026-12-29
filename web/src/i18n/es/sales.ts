@@ -208,7 +208,6 @@ export default {
   'Kunde': 'Cliente',
   'Geändert': 'Modificado',
   'Noch keine Vorlagen – z. B. Website-Vertrag, Wartungsvertrag, AV-Vertrag.': 'Aún no hay plantillas, por ejemplo contrato de sitio web, de mantenimiento o de encargo de tratamiento de datos.',
-  'Noch keine Verträge.': 'Aún no hay contratos.',
   'Neuer Vertrag': 'Nuevo contrato',
   'Beispiel-Vertrag': 'Contrato de ejemplo',
   'ändern': 'cambiar',
@@ -465,4 +464,5 @@ export default {
   "Angesehen": "Visto",
   "Unterschriebenes PDF": "PDF firmado",
   "Mit der gezeichneten Unterschrift und dem Unterschriftsnachweis auf der letzten Seite": "Con la firma dibujada y el certificado de firma en la última página",
+  'Noch keine Verträge. Leg einen mit „+ Vertrag“ an – aus einer Vorlage oder leer – und schick ihn zum Unterschreiben.': 'Aún no hay contratos. Crea uno con «+ Contrato» (desde una plantilla o en blanco) y envíalo a firmar.',
 } satisfies Catalog;

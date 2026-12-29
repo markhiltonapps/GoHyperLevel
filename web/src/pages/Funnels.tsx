@@ -574,7 +574,7 @@ export function Funnels() {
                 </>
               }
             >
-              {t('Noch keine Seiten.')}
+              {t('Noch keine Website. Bau eine mit KI oder einer Vorlage – oder kopiere eine Seite, die du schon hast.')}
             </Empty>
           ) : shown.length ? (
             <div className={view === 'grid' ? 'sl-cards' : 'sl-cards rows'} data-tour="funnels-list">

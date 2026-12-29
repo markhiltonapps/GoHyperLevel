@@ -785,4 +785,5 @@ export default {
   '<DEIN-SCHLÜSSEL>': '<YOUR-KEY>',
   'KI-Assistent einblenden': 'Show AI assistant',
   'KI-Assistent ausblenden': 'Hide AI assistant',
+  'Noch keine Artikel. Schreib Antworten auf die Fragen, die Kunden am häufigsten stellen – sie erscheinen im Hilfe-Center und als Vorschläge in Tickets.': 'No articles yet. Write answers to the questions customers ask most – they show in your help centre and as suggestions in tickets.',
 } satisfies Catalog;

@@ -208,7 +208,6 @@ export default {
   'Kunde': 'Customer',
   'Geändert': 'Changed',
   'Noch keine Vorlagen – z. B. Website-Vertrag, Wartungsvertrag, AV-Vertrag.': 'No templates yet – e.g. website contract, maintenance contract, data processing agreement.',
-  'Noch keine Verträge.': 'No contracts yet.',
   'Neuer Vertrag': 'New contract',
   'Beispiel-Vertrag': 'Sample contract',
   'ändern': 'change',
@@ -465,4 +464,5 @@ export default {
   "Angesehen": "Viewed",
   "Unterschriebenes PDF": "Signed PDF",
   "Mit der gezeichneten Unterschrift und dem Unterschriftsnachweis auf der letzten Seite": "With the drawn signature and the certificate of completion on the last page",
+  'Noch keine Verträge. Leg einen mit „+ Vertrag“ an – aus einer Vorlage oder leer – und schick ihn zum Unterschreiben.': 'No contracts yet. Create one with “+ Contract” – from a template or blank – and send it for signing.',
 } satisfies Catalog;

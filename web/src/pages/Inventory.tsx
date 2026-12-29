@@ -130,7 +130,7 @@ function Stock({ articles, places, loading, onChange }: { articles: any[]; place
           </table>
         </div>
       ) : (
-        <Empty action={<button className="btn" onClick={() => setEdit({})}>{tx('Ersten Artikel anlegen')}</button>}>{articles.length ? tx('Keine Artikel für diese Auswahl.') : tx('Noch keine Artikel.')}</Empty>
+        <Empty action={<button className="btn" onClick={() => setEdit({})}>{tx('Ersten Artikel anlegen')}</button>}>{articles.length ? tx('Keine Artikel für diese Auswahl.') : tx('Noch keine Artikel. Leg an, was du auf Lager hast – NeatoOS warnt dich, wenn etwas knapp wird.')}</Empty>
       )}
       {edit && <ArticleModal article={edit.id ? edit : undefined} articles={articles} places={places} onClose={() => setEdit(undefined)} onDone={() => (setEdit(undefined), onChange())} />}
       {move && <MovementModal articles={articles} places={places} initial={move} onClose={() => setMove(undefined)} onDone={() => (setMove(undefined), onChange())} />}
