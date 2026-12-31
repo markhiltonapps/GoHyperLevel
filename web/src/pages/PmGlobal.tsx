@@ -56,7 +56,7 @@ function TimerChip() {
   return (
     <span className="pm-chip" data-tour="pm-timer-chip" role="status" aria-label={t('Timer läuft: {title}', { title })}>
       <i className="pm-chip-dot" aria-hidden="true" />
-      <Link to={run.task_id && !run.other_location ? `pm/task/${run.task_id}` : 'time'} className="pm-chip-link">
+      <Link to={run.task_id && !run.other_location ? `pm/task/${run.task_id}` : 'time'} className="pm-chip-link" aria-label={t('Timer läuft: {title}', { title })}>
         <Clock since={run.started_at} />
         <span className="pm-chip-title">
           {title}

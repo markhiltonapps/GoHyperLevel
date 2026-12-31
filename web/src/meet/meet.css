@@ -60,7 +60,7 @@ html.dragging .meet-bubble-edit { cursor: grabbing; }
 .meet-caret:hover, .meet-caret.on { background: #374151; }
 .meet-split.off .meet-caret { background: #e5e7eb; color: #111827; border-left-color: rgba(0, 0, 0, 0.12); }
 .meet-split.off .meet-caret:hover, .meet-split.off .meet-caret.on { background: #d1d5db; }
-.meet .ck-menu.meet-dev-menu { left: 0; right: auto; min-width: 280px; max-height: min(70vh, 520px); overflow-y: auto; }
+.meet .ck-menu.meet-dev-menu { left: 0; right: auto; min-width: 280px; max-height: min(70vh, 520px); max-height: min(70dvh, 520px); overflow-y: auto; }
 .meet-dev-menu h5 { margin: 6px 10px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted, #6b7280); }
 .meet-dev-menu .muted { margin: 2px 12px 6px; }
 .meet-dev-check { display: inline-flex; width: 16px; flex: none; color: var(--brand, #2563eb); }
@@ -220,7 +220,7 @@ html .meet .ck-menu :is(button, a) { justify-content: flex-start; text-align: le
 .meet-rec-note { display: flex; align-items: flex-start; gap: 6px; justify-content: center; margin: 6px auto; max-width: 420px; color: #b91c1c; font-size: 13px; }
 .meet-rec-note svg { flex: none; margin-top: 4px; }
 .meet-recview { max-width: 900px; margin: 0 auto; display: grid; gap: 12px; }
-.meet-recview-video { width: 100%; max-height: 70vh; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
+.meet-recview-video { width: 100%; max-height: 70vh; max-height: 70dvh; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
 .meet-recview-wait { display: flex; align-items: center; gap: 10px; }
 .meet-recview-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .meet-recview-transcript p { margin: 0 0 10px; line-height: 1.55; }
@@ -352,7 +352,7 @@ html .meet .ck-menu :is(button, a) { justify-content: flex-start; text-align: le
 .meet-list-item:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 4%, var(--panel)); }
 .meet-list-title b { color: var(--text); }
 .meet-list-ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--muted); }
-.meet-list-ic.rec { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
+.meet-list-ic.rec { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand-text); }
 .meet-list-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .meet-list-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .meet-list-ch { display: inline-flex; align-items: center; gap: 2px; }

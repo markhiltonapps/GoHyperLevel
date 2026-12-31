@@ -38,8 +38,12 @@ let campaignStatus = 'IN_PROGRESS';
 const fakeTwilio = (async (input: any, init: any = {}) => {
   const url = String(input);
   const method = init.method ?? 'GET';
-  calls.push({ url, method, params: new URLSearchParams(String(init.body ?? '')) });
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json' } });
+  // The browser phone sets itself up once the sub-account has Twilio and a number (docs/telephony.md): its key and TwiML
+  // app are not part of the texting registration, so they are answered here and not counted as registration requests.
+  if (method === 'POST' && url.endsWith('/Keys.json')) return json({ sid: 'SK' + 'd'.repeat(32), secret: 'x'.repeat(32) }, 201);
+  if (method === 'POST' && url.endsWith('/Applications.json')) return json({ sid: 'AP' + 'd'.repeat(32) }, 201);
+  calls.push({ url, method, params: new URLSearchParams(String(init.body ?? '')) });
   const n = ++counter;
   if (method === 'POST') {
     if (url.endsWith('/v1/CustomerProfiles') || url.endsWith('/v1/TrustProducts')) return json({ sid: sid('BU', n) }, 201);

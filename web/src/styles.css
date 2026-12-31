@@ -179,7 +179,7 @@ textarea { min-height: 90px; resize: vertical; }
 .page-tip-row:empty { display: none; }
 .page-tip { display: flex; align-items: flex-start; gap: 7px; max-width: 760px; margin: 0 !important; padding: 6px 8px 6px 10px; border-radius: 8px;
   background: color-mix(in srgb, var(--brand) 7%, transparent); color: var(--text); font-size: .92em; line-height: 1.45; }
-.page-tip > svg { flex: none; margin-top: 2px; color: var(--brand); }
+.page-tip > svg { flex: none; margin-top: 2px; color: var(--brand-text); }
 .page-tip > span { flex: 1 1 auto; min-width: 0; }
 .page-tip b { font-weight: 600; }
 .page-tip-x { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -1px -2px 0 2px; padding: 0; border: 0; border-radius: 6px;
@@ -387,7 +387,7 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .call-card-wait .spinner { width: 16px; height: 16px; margin: 0; }
 .call-card-todos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .timeline .call-card-todos li { display: flex; align-items: center; gap: 10px; justify-content: space-between; border: 0; padding: 2px 0; }
-.call-card-todos .link { background: none; border: 0; padding: 0; color: var(--brand); cursor: pointer; font: inherit; }
+.call-card-todos .link { background: none; border: 0; padding: 0; color: var(--brand-text); cursor: pointer; font: inherit; }
 .call-card-todos .link:hover { text-decoration: underline; }
 .call-chat { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
 .call-line { max-width: 78%; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); white-space: pre-wrap; word-break: break-word; }
@@ -813,7 +813,8 @@ table.t.coupons { margin: 8px 0; } table.t.coupons td, table.t.coupons th { padd
 .balance-amount.empty { opacity: .8; }
 .balance-pace { font-size: 14px; opacity: .9; }
 .balance-text { font-size: 14px; opacity: .9; margin: 10px 0 12px; max-width: 560px; }
-.balance-card .btn.balance-add { background: #fff; color: var(--brand); border-color: #fff; font-weight: 700; }
+/* white button in every mode: a darker brand shade, not --brand-text (light in dark mode) */
+.balance-card .btn.balance-add { background: #fff; color: color-mix(in srgb, var(--brand) 80%, #000); border-color: #fff; font-weight: 700; }
 .balance-auto { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, .14); font-size: 14px; }
 .balance-auto .check { color: #fff; }
 .usage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }

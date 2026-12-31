@@ -854,7 +854,7 @@ export const HANDBOOK_ES: Record<string, string> = {
   'Dokumentiere, was funktioniert': 'Documenta lo que funciona',
   'Jede Routine, die gut läuft, gehört ins Wiki – dann kann sie jemand anderes übernehmen. Das Company-Playbook ist dafür der Startpunkt.': 'Cada rutina que funciona bien debe estar en la wiki, para que otra persona pueda asumirla. El manual de la empresa es el punto de partida.',
   'Speichere deinen HQ-Sub-Account als Snapshot „HQ – Stand heute“ und schreib im Wiki auf, welche Rolle du als Erstes besetzen würdest.': 'Guarda tu subcuenta HQ como snapshot “HQ – estado de hoy” y escribe en la wiki qué rol cubrirías primero.',
-  'Öffne **Agentur → Snapshots** und klicke auf **Snapshot erstellen**.': 'Abre **Agencia → Snapshots** y haz clic en **Crear snapshot**.',
+  'Öffne **Agentur → Kunden, Tarife & Vorlagen → Snapshots** und klicke auf **Snapshot erstellen**.': 'Abre **Agencia → Clientes, planes y plantillas → Snapshots** y haz clic en **Crear snapshot**.',
   'Rechte nach Rollen vergeben': 'Asignar permisos por roles',
   'Mit Snapshots und Vorlagen wiederholbar arbeiten': 'Trabajar de forma repetible con snapshots y plantillas',
   'Agentur-Partner mit eigenen Sub-Accounts betreuen': 'Atender a socios de agencia con sus propias subcuentas',

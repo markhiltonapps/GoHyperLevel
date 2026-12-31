@@ -4,7 +4,7 @@
 
 10 lessons for founders who run their own company with NeatoOS – about 3 hours in total. Every lesson ends with a **10-minute task** in the real app. In NeatoOS you will find the course under *Academy → Course: Run your company*; there the tour highlights every spot and waits until you have tried it out.
 
-> It is best to work in your own HQ sub-account using the template **“Software- & SaaS-Firma (HQ)”** (*Agency → Snapshots → Templates*). The operating manual for afterwards – routines, metrics, when to hire, when to automate – is the [Company playbook](company-playbook.md).
+> It is best to work in your own HQ sub-account using the template **“Software- & SaaS-Firma (HQ)”** (*Agency → Clients, plans & templates → Snapshots → Templates*). The operating manual for afterwards – routines, metrics, when to hire, when to automate – is the [Company playbook](company-playbook.md).
 
 > **Note:** This course does not replace professional advice. Tax questions belong with a tax advisor, legal questions with a lawyer.
 
@@ -239,11 +239,11 @@ More on this: [Company playbook](company-playbook.md#9-privacy--compliance)
 When things grow: roles instead of individual permissions, templates instead of manual work, agency mode for partners – and when to hire instead of automate. *(approx. 15 minutes, agency only)*
 
 1. **Roles instead of individual permissions** *(Settings → Team)* – Think in roles: Support (inbox, tickets, knowledge base), Sales (contacts, opportunities), Accounting (invoices, bookkeeping). Every new person gets a role, not custom one-off permissions.
-2. **NeatoOS templates** *(Agency → Snapshots)* – This is where **Software- & SaaS-Firma (HQ)** lives – loaded into a sub-account in one click. You save your own improved setup underneath as a snapshot.
-3. **Agency mode** *(Agency → Clients)* – Agency partners get their own sub-accounts – created from a snapshot, with their own login and optionally under their own brand.
+2. **NeatoOS templates** *(Agency → Clients, plans & templates → Snapshots)* – This is where **Software- & SaaS-Firma (HQ)** lives – loaded into a sub-account in one click. You save your own improved setup underneath as a snapshot.
+3. **Agency mode** *(Agency → Clients, plans & templates → Clients)* – Agency partners get their own sub-accounts – created from a snapshot, with their own login and optionally under their own brand.
 4. **Hire or automate?** – Rule of thumb: if a task costs you more than 10 hours a week and cannot be automated, it is time for a person. Usually support first, then sales.
 5. **Document what works** – Every routine that runs well belongs in the wiki – so someone else can take it over. The Company playbook is the starting point.
-6. **Your 10-minute task** *(Agency → Snapshots)* – Save your HQ sub-account as a snapshot “HQ – current state” and write down in the wiki which role you would fill first. – *How to do it:* Open **Agency → Snapshots** and click **Create snapshot**.
+6. **Your 10-minute task** *(Agency → Clients, plans & templates → Snapshots)* – Save your HQ sub-account as a snapshot “HQ – current state” and write down in the wiki which role you would fill first. – *How to do it:* Open **Agency → Clients, plans & templates → Snapshots** and click **Create snapshot**.
 
 **What you have learned:**
 

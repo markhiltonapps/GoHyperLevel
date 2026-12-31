@@ -20,7 +20,7 @@ It has three parts that belong together:
 ## Quick start (one afternoon)
 
 1. Create a sub-account for your own company (*Settings → Sub-accounts*), e.g. „NeatoOS GmbH“.
-2. *Agentur → Snapshots → Vorlagen von …* → **Software- & SaaS-Firma (HQ)** → *In Sub-Account laden*. Workflows arrive
+2. *Agency → Clients, plans & templates → Snapshots → Templates from …* → **Software- & SaaS-Firma (HQ)** → *In Sub-Account laden*. Workflows arrive
    as drafts, help articles as drafts.
 3. Work through lesson 1 of the course (*Akademie → Kurs: Deine Firma führen*): company data, tax data, team, 2FA.
 4. Connect e-mail sending, read the template's mails once, dry-run the workflows, then activate them.
@@ -89,7 +89,7 @@ procedure documentation (Verfahrensdokumentation). Lesson: [Datenschutz & Compli
 
 ### 10. Scaling
 
-*Settings → Team, Agentur → Snapshots, Agentur → Kunden.* Rights by role (support, sales, bookkeeping), your own
+*Settings → Team, Agency → Clients, plans & templates → Snapshots and → Clients.* Rights by role (support, sales, bookkeeping), your own
 improved HQ saved as a snapshot, agency partners with their own sub-accounts. Lesson: [Skalieren](kurs-firma-fuehren.md#lektion-10-skalieren-team-rollen-snapshots-agentur-modus).
 
 ## Routines
@@ -173,7 +173,7 @@ lawyer check the contract (Scheinselbstständigkeit is a real risk in Germany).
 
 ## The HQ template
 
-*Agentur → Snapshots → Vorlagen* (`POST /api/snapshot-templates/saas-hq/apply`, admins; data in
+*Agency → Clients, plans & templates → Snapshots → Templates* (`POST /api/snapshot-templates/saas-hq/apply`, admins; data in
 `server/services/hq-template.ts`, mails in `server/services/hq-template-mails.ts`). It loads once per sub-account
 (a second load needs `again: true`); a fresh sub-account's empty default pipeline is replaced.
 

@@ -80,7 +80,7 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 /* items with a second line: icon in a soft tile, title and hint stacked, never wrapping into each other */
 .ck-menu.rich { min-width: 280px; padding: 6px; }
 .ck-menu.rich button { gap: 12px; padding: 9px 10px; border-radius: 9px; white-space: nowrap; }
-.ck-menu-tile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft); color: var(--brand); }
+.ck-menu-tile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft); color: var(--brand-text); }
 .ck-menu.rich button:hover .ck-menu-tile { background: var(--brand); color: #fff; }
 .ck-menu-text { display: grid; gap: 1px; min-width: 0; }
 .ck-menu-text b { font-weight: 600; }
@@ -409,7 +409,7 @@ a.ck-embed:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(0, 0,
 .meet-mail-preview { display: grid; gap: 10px; }
 .meet-mail-head { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; overflow-wrap: anywhere; }
 .meet-mail-head .muted { display: inline-block; min-width: 64px; }
-.meet-mail-frame { width: 100%; height: min(62vh, 640px); border: 1px solid var(--line); border-radius: 12px; background: #f1f5f9; }
+.meet-mail-frame { width: 100%; height: min(62vh, 640px); height: min(62dvh, 640px); border: 1px solid var(--line); border-radius: 12px; background: #f1f5f9; }
 
 /* Files panel (ChatDialogs.tsx FilesPanel) */
 .tc-file-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }

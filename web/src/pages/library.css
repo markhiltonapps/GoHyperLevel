@@ -94,7 +94,7 @@
 .lib-tile-more { padding: 2px 6px; min-height: 0; line-height: 1; }
 .lib-file-grid .ck-menu-wrap { flex: none; }
 .lib-file-grid .ck-menu { min-width: 200px; }
-.lib-move-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.lib-move-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; max-height: 50dvh; overflow: auto; }
 .lib-move-list .btn { justify-content: flex-start; }
 .lib-move-list .btn.on { border-color: var(--brand); }
 .lib-file-grid .lib-card { overflow: visible; }

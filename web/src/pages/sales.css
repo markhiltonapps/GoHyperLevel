@@ -135,5 +135,5 @@
 .quote-preview-bar .seg button { background: transparent; color: inherit; border: 0; padding: 6px 14px; min-height: 34px; cursor: pointer; font: inherit; }
 .quote-preview-bar .seg button.on { background: var(--text, #111); color: var(--bg, #fff); }
 .quote-preview-frame { display: flex; justify-content: center; background: var(--soft, #f4f4f2); border-radius: 12px; padding: 12px; }
-.quote-preview-frame iframe { width: 100%; height: min(72vh, 900px); border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: width .2s ease; }
+.quote-preview-frame iframe { width: 100%; height: min(72vh, 900px); height: min(72dvh, 900px); border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: width .2s ease; }
 .quote-preview-frame.phone iframe { width: 390px; max-width: 100%; }

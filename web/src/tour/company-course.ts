@@ -22,7 +22,7 @@ export function companyCourseMarkdown(brand = 'NeatoOS'): string {
     '',
     `${COMPANY_TOURS.length} Lektionen für Gründerinnen und Gründer, die ihre eigene Firma mit ${brand} führen – zusammen etwa ${Math.round(minutes / 60)} Stunden. Jede Lektion endet mit einer **10-Minuten-Aufgabe** in der echten App. In ${brand} findest du den Kurs unter *Akademie → Kurs: Deine Firma führen*; dort markiert die Tour jede Stelle und wartet, bis du sie ausprobiert hast.`,
     '',
-    `> Am besten arbeitest du in deinem eigenen HQ-Sub-Account mit der Vorlage **„Software- & SaaS-Firma (HQ)“** (*Agentur → Snapshots → Vorlagen*). Das Betriebs-Handbuch für die Zeit danach – Routinen, Kennzahlen, wann einstellen, wann automatisieren – ist das [Company-Playbook](company-playbook.md).`,
+    `> Am besten arbeitest du in deinem eigenen HQ-Sub-Account mit der Vorlage **„Software- & SaaS-Firma (HQ)“** (*Agentur → Kunden, Tarife & Vorlagen → Snapshots → Vorlagen*). Das Betriebs-Handbuch für die Zeit danach – Routinen, Kennzahlen, wann einstellen, wann automatisieren – ist das [Company-Playbook](company-playbook.md).`,
     '',
     '> **Hinweis:** Dieser Kurs ersetzt keine Beratung. Steuerfragen gehören zur Steuerberaterin oder zum Steuerberater, Rechtsfragen zur Anwältin oder zum Anwalt.',
     '',

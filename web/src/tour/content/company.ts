@@ -3,7 +3,7 @@ import type { Tour, TourStep } from '../types';
 /**
  * Kurs „Deine Firma mit {brand} führen“: zehn Lektionen für Gründerinnen und Gründer, die ihre eigene Firma mit der App
  * führen – jede mit einer 10-Minuten-Aufgabe in der echten Oberfläche. Am besten im eigenen HQ-Sub-Account mit der Vorlage
- * „Software- & SaaS-Firma (HQ)“ (Agentur → Snapshots). Die gedruckte Fassung erzeugt web/src/tour/company-course.ts
+ * „Software- & SaaS-Firma (HQ)“ (Agentur → Kunden, Tarife & Vorlagen → Snapshots). Die gedruckte Fassung erzeugt web/src/tour/company-course.ts
  * (docs/kurs-firma-fuehren.md); das Betriebs-Handbuch dazu ist docs/company-playbook.md.
  */
 
@@ -209,7 +209,7 @@ const LESSONS: Omit<Tour, 'group' | 'chapter' | 'next'>[] = [
       { title: 'Agentur-Modus', route: 'agency/clients', target: 'page-title', text: 'Agentur-Partner bekommen eigene Sub-Accounts – aus einem Snapshot, mit eigenem Login und auf Wunsch unter ihrer Marke.' },
       { title: 'Einstellen oder automatisieren?', text: 'Faustregel: Kostet dich eine Aufgabe mehr als 10 Stunden pro Woche und ist sie nicht automatisierbar, ist es Zeit für eine Person. Zuerst meistens Support, dann Vertrieb.' },
       { title: 'Dokumentiere, was funktioniert', text: 'Jede Routine, die gut läuft, gehört ins Wiki – dann kann sie jemand anderes übernehmen. Das Company-Playbook ist dafür der Startpunkt.' },
-      task('Speichere deinen HQ-Sub-Account als Snapshot „HQ – Stand heute“ und schreib im Wiki auf, welche Rolle du als Erstes besetzen würdest.', 'Öffne **Agentur → Snapshots** und klicke auf **Snapshot erstellen**.', { route: 'agency/snapshots' }),
+      task('Speichere deinen HQ-Sub-Account als Snapshot „HQ – Stand heute“ und schreib im Wiki auf, welche Rolle du als Erstes besetzen würdest.', 'Öffne **Agentur → Kunden, Tarife & Vorlagen → Snapshots** und klicke auf **Snapshot erstellen**.', { route: 'agency/snapshots' }),
     ],
   },
 ];

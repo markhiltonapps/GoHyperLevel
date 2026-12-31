@@ -58,14 +58,17 @@ describe('deal drawer', () => {
 describe('new contact dialog', () => {
   it('closes itself after saving – on a wide screen the list stays mounted next to the new contact (MasterDetail), so it used to stay open on top and a second click saved a duplicate', () => {
     const src = read('pages/Contacts.tsx');
-    expect(src).toMatch(/<NewContact onClose=\{\(\) => setModal\(''\)\} onSaved=\{\(c\) => \(setModal\(''\), navigate\(`contacts\/\$\{c\.id\}`\)\)\}/);
+    expect(src).toMatch(/<NewContact\s+onClose=\{\(\) => setModal\((['"])\1\)\}\s+onSaved=\{\(c\) => \(setModal\((['"])\2\), navigate\(`contacts\/\$\{c\.id\}`\)\)\}/);
   });
 });
 
 describe('timer chip', () => {
-  it('has an accessible name when the label is hidden on a phone (icon only)', () => {
-    expect(read('pages/PmGlobal.tsx')).toMatch(/<Link to="time" className="btn secondary small pm-chip-idle"[^>]*label=(?:"Zeiterfassung"|\{t\('Zeiterfassung'\)\})/);
-    expect(read('ui.tsx')).toMatch(/aria-label=\{label\}/);
+  it('has an accessible name when the task title is hidden on a phone (only the time shows)', () => {
+    const src = read('pages/PmGlobal.tsx');
+    expect(src).toMatch(/className="pm-chip-link" aria-label=\{t\('Timer läuft: \{title\}', \{ title \}\)\}/);
+    expect(src).toMatch(/aria-label=\{t\('Timer stoppen'\)\}/);
+    // with no timer running there is no chip: time tracking is in the Tools menu
+    expect(read('pages/Feedback.tsx')).toMatch(/tour="tools-time"[^>]*label=\{t\('Zeiterfassung'\)\}/);
   });
 });
 

@@ -4,7 +4,7 @@
 
 10 Lektionen für Gründerinnen und Gründer, die ihre eigene Firma mit NeatoOS führen – zusammen etwa 3 Stunden. Jede Lektion endet mit einer **10-Minuten-Aufgabe** in der echten App. In NeatoOS findest du den Kurs unter *Akademie → Kurs: Deine Firma führen*; dort markiert die Tour jede Stelle und wartet, bis du sie ausprobiert hast.
 
-> Am besten arbeitest du in deinem eigenen HQ-Sub-Account mit der Vorlage **„Software- & SaaS-Firma (HQ)“** (*Agentur → Snapshots → Vorlagen*). Das Betriebs-Handbuch für die Zeit danach – Routinen, Kennzahlen, wann einstellen, wann automatisieren – ist das [Company-Playbook](company-playbook.md).
+> Am besten arbeitest du in deinem eigenen HQ-Sub-Account mit der Vorlage **„Software- & SaaS-Firma (HQ)“** (*Agentur → Kunden, Tarife & Vorlagen → Snapshots → Vorlagen*). Das Betriebs-Handbuch für die Zeit danach – Routinen, Kennzahlen, wann einstellen, wann automatisieren – ist das [Company-Playbook](company-playbook.md).
 
 > **Hinweis:** Dieser Kurs ersetzt keine Beratung. Steuerfragen gehören zur Steuerberaterin oder zum Steuerberater, Rechtsfragen zur Anwältin oder zum Anwalt.
 
@@ -219,11 +219,11 @@ Mehr dazu: [Company-Playbook](company-playbook.md#9-privacy--compliance)
 Wenn es mehr wird: Rollen statt Einzelrechte, Vorlagen statt Handarbeit, Agentur-Modus für Partner – und wann du einstellst statt automatisierst. *(ca. 15 Minuten, nur für die Agentur)*
 
 1. **Rollen statt Einzelrechte** *(Einstellungen → Team)* – Denk in Rollen: Support (Posteingang, Tickets, Wissensdatenbank), Vertrieb (Kontakte, Opportunities), Buchhaltung (Rechnungen, Buchhaltung). Jede neue Person bekommt eine Rolle, keine Sonder-Rechte.
-2. **Vorlagen von NeatoOS** *(Agentur → Snapshots)* – Hier liegt **Software- & SaaS-Firma (HQ)** – mit einem Klick in einen Sub-Account geladen. Deinen eigenen, verbesserten Stand speicherst du darunter als Snapshot.
-3. **Agentur-Modus** *(Agentur → Kunden)* – Agentur-Partner bekommen eigene Sub-Accounts – aus einem Snapshot, mit eigenem Login und auf Wunsch unter ihrer Marke.
+2. **Vorlagen von NeatoOS** *(Agentur → Kunden, Tarife & Vorlagen → Snapshots)* – Hier liegt **Software- & SaaS-Firma (HQ)** – mit einem Klick in einen Sub-Account geladen. Deinen eigenen, verbesserten Stand speicherst du darunter als Snapshot.
+3. **Agentur-Modus** *(Agentur → Kunden, Tarife & Vorlagen → Kunden)* – Agentur-Partner bekommen eigene Sub-Accounts – aus einem Snapshot, mit eigenem Login und auf Wunsch unter ihrer Marke.
 4. **Einstellen oder automatisieren?** – Faustregel: Kostet dich eine Aufgabe mehr als 10 Stunden pro Woche und ist sie nicht automatisierbar, ist es Zeit für eine Person. Zuerst meistens Support, dann Vertrieb.
 5. **Dokumentiere, was funktioniert** – Jede Routine, die gut läuft, gehört ins Wiki – dann kann sie jemand anderes übernehmen. Das Company-Playbook ist dafür der Startpunkt.
-6. **Deine 10-Minuten-Aufgabe** *(Agentur → Snapshots)* – Speichere deinen HQ-Sub-Account als Snapshot „HQ – Stand heute“ und schreib im Wiki auf, welche Rolle du als Erstes besetzen würdest. – *So geht's:* Öffne **Agentur → Snapshots** und klicke auf **Snapshot erstellen**.
+6. **Deine 10-Minuten-Aufgabe** *(Agentur → Kunden, Tarife & Vorlagen → Snapshots)* – Speichere deinen HQ-Sub-Account als Snapshot „HQ – Stand heute“ und schreib im Wiki auf, welche Rolle du als Erstes besetzen würdest. – *So geht's:* Öffne **Agentur → Kunden, Tarife & Vorlagen → Snapshots** und klicke auf **Snapshot erstellen**.
 
 **Das hast du gelernt:**
 
