@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useT } from '../i18n';
-import { BASE, navigate, Tabs, useFocusLayer } from '../ui';
+import { navigate, pageBeforeSettings, Tabs, useFocusLayer } from '../ui';
 import { useLook } from '../theme/store';
 import { AGENCY_GROUPS, groupTabs, searchTabs, SETTINGS_GROUPS, SETTINGS_KEYWORDS, splitSettingsTabs, type TabGroup } from './settings-nav';
 import './settings-easy.css';
@@ -109,16 +109,6 @@ export function useSideTakeover(): HTMLElement | null {
 }
 
 /** Remembers the last page outside Einstellungen, so "Einstellungen verlassen" goes back there (main.tsx calls it). */
-export function rememberOutsideSettings(path: string) {
-  if (!path.startsWith(`${BASE}/settings`)) {
-    try {
-      sessionStorage.setItem('pghl.beforeSettings', path);
-    } catch {
-      /* private mode */
-    }
-  }
-}
-
 function useGroupLabels(): Record<string, string> {
   const t = useT('simple');
   return {
@@ -153,13 +143,7 @@ function SettingsMenu({ tabs, value, onChange }: TabsProps) {
     on.current?.scrollIntoView({ block: 'nearest' });
   }, []);
   const exit = () => {
-    let back = '';
-    try {
-      back = sessionStorage.getItem('pghl.beforeSettings') ?? '';
-    } catch {
-      /* private mode */
-    }
-    navigate(back || 'dashboard');
+    navigate(pageBeforeSettings() || 'dashboard');
   };
   const item = (k: string) => (
     <button key={k} type="button" ref={k === value ? on : undefined} className={`set-side-item${k === value ? ' on' : ''}`} aria-current={k === value ? 'page' : undefined} onClick={() => onChange(k)} data-tour={`tab-${k}`}>

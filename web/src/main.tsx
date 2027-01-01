@@ -3,12 +3,12 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './theme/theme.css';
 import { api, currentLocation, name, setCurrencies, setLocation } from './api';
-import { BASE, ConfirmHost, PrivacyChip, Toasts, navigate, useFocusLayer, useRoute } from './ui';
+import { BASE, ConfirmHost, PrivacyChip, Toasts, navigate, rememberOutsideSettings, useFocusLayer, useRoute } from './ui';
 // UI language (docs/translating.md): German texts are the message ids; the English catalogs are chunks of their own.
 import { useLocale, useT, type TFn } from './i18n';
 import { startSignedIn, startSignedOut } from './i18n/session';
 // Shell, login and dashboard are in the first download; every other page is its own chunk (lazy.tsx).
-import { Deferred, Later, PageSuspense, UpdatePrompt, lazyPages, preload, whenIdle } from './lazy';
+import { Deferred, Later, PageSuspense, UpdatePrompt, lazyPages, loadPageStyles, preload, whenIdle } from './lazy';
 import { Dashboard } from './pages/Dashboard';
 const { Contacts, ContactDetail } = lazyPages(() => import('./pages/Contacts'), 'Contacts', 'ContactDetail');
 const { Opportunities } = lazyPages(() => import('./pages/Opportunities'), 'Opportunities');
@@ -39,7 +39,7 @@ const { PmTopbar } = lazyPages(() => import('./pages/PmGlobal'), 'PmTopbar');
 const { Settings } = lazyPages(() => import('./pages/Settings'), 'Settings');
 const { AiAgentsPage, AgentBuilder } = lazyPages(() => import('./pages/ChatAgents'), 'AiAgentsPage', 'AgentBuilder');
 const { Agency } = lazyPages(() => import('./pages/Agency'), 'Agency');
-import { PlanLocked, SaasBanner, loadSaasAccount } from './pages/SaasBilling';
+import { PlanLocked, SaasBanner, loadSaasAccount } from './saas-shell';
 const { Attribution } = lazyPages(() => import('./pages/Attribution'), 'Attribution');
 const { AdsManager } = lazyPages(() => import('./pages/AdsManager'), 'AdsManager');
 const { Affiliates } = lazyPages(() => import('./pages/Affiliates'), 'Affiliates');
@@ -77,7 +77,6 @@ const { Trash } = lazyPages(() => import('./pages/Trash'), 'Trash');
 const { UmzugAssistent } = lazyPages(() => import('./pages/UmzugAssistent'), 'UmzugAssistent');
 import { DEFAULT_BRANDING, SessionCtx, applyBranding, can, takeLocParam, type Branding, type Session } from './session';
 import { Menu, MoreHorizontal, Search as SearchIcon } from 'lucide-react';
-import { rememberOutsideSettings } from './areas/SettingsTabs';
 import { Icon, type IconName } from './icons';
 import { CommandPalette } from './nav';
 import { InstallHint, registerPwa } from './pwa';
@@ -490,6 +489,8 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   // A board that was made the start page opens right after signing in (only on the bare landing page).
   useEffect(() => void goHome(session, route), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = route[0] ?? (session.user.role === 'admin' ? adminHome(session.locations) : navFor(session).find((n) => n[0] !== 'group')?.[0] ?? 'dashboard');
+  // Right after the first screen: the styles only pages use (styles-pages.css), so panels and pages opened early are styled.
+  useEffect(() => whenIdle(() => void loadPageStyles().catch(() => undefined), { timeout: 800, always: true }), []);
   // Once the page is up and the browser is idle: the most used pages, so the first click needs no download.
   useEffect(() => whenIdle(() => ['dashboard', 'contacts', 'conversations', 'opportunities', 'calendars', 'tasks'].filter((r) => r !== cur && navFor(session).some((n) => n[0] === r)).forEach(preloadRoute), { delay: 6000 }), []);
   const nav = translateNav(t, navFor(session));

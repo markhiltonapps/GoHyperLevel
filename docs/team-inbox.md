@@ -64,13 +64,14 @@ The rail on the left of the list shows how many conversations wait in each view:
 | Done / All | closed / everything |
 
 **Room for the conversation.** When the window is narrower – a laptop, larger text, browser zoom or the assistant pinned
-on the right – the views rail shows icons only (point at an icon to see its name; the number badge stays), and the
+on the right – the views list on the left gets a little narrower but keeps each view's name (*Assigned to me*, *Unassigned*,
+*Open* …) with its count on the right, like mail folders, and all five list tabs (*All*, *New*, ★, *Drafts*, *Spam*) fit. The
 messages always keep a usable height: if the window is short, the conversation scrolls as a whole. The **AI assistant**
 panel on the right can be folded into a slim strip with its **×** and opened again with **AI assistant** on that strip; it
 starts folded on smaller screens and remembers your choice. In the conversation header, **★** stars the conversation and
 **⋯** holds **Mark as unread** and **Spam** (block the sender).
 The three panes – views, list and conversation – always sit side by side on a computer, also in **Spatial mode** (the
-large-type look in Settings → Appearance → *Spatial mode*): there the views show their names on wide screens and icons on smaller ones,
+large-type look in Settings → Appearance → *Spatial mode*): there too the views always show their names,
 and the list's tabs stay on one row. On a phone or a narrow window you see
 the list or the conversation, one at a time (bottom bar → Conversations).
 

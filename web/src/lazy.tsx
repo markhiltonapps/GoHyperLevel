@@ -34,13 +34,22 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/** Styles only pages use (styles-pages.css): loaded once, after the first screen; every lazy page waits for them. */
+let pageStyles: Promise<unknown> | undefined;
+export const loadPageStyles = () =>
+  // @ts-expect-error – a stylesheet has no type declaration; Vite turns this into "load the CSS and wait for it"
+  (pageStyles ??= import('./styles-pages.css').catch((e) => {
+  pageStyles = undefined;
+  throw e;
+}));
+
 type Preloadable = { preload: () => Promise<unknown> };
 export type LazyPage<C> = C & Preloadable;
 
 export function lazyPages<M extends Record<string, any>, K extends keyof M & string>(loader: () => Promise<M>, ...names: K[]): { [P in K]: LazyPage<M[P]> } {
   let pending: Promise<M> | undefined;
   const load = () =>
-    (pending ??= loader().catch((e) => {
+    (pending ??= Promise.all([loader(), loadPageStyles()]).then(([m]) => m).catch((e) => {
       pending = undefined;
       reloadForNewBuild();
       throw e;

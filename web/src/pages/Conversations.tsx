@@ -5,7 +5,7 @@ import { act, Badge, confirmDialog, Empty, Input, Link, PageHead, pressable, Spi
 import { useSession, can } from '../session';
 import { useT } from '../i18n';
 import { lazyPages } from '../lazy';
-import { Composer } from './Contacts';
+import { Composer } from './Composer';
 import { AiComposerAddon, AiPanel, isBotMessage } from './AiAssistant';
 import { ChannelFilter, ChannelIcon, MessageMedia, useMetaComposer } from './MetaInbox';
 import { CallButton, CallInfo } from './Calls';

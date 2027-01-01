@@ -1,12 +1,34 @@
-import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { Children, Fragment, Suspense, createContext, isValidElement, lazy, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { EyeOff } from 'lucide-react';
 import { serverText, useT } from './i18n';
 import { LearnLink } from './tour/learn';
-import { PageTip } from './page-tips';
+
+/** The "Start here" tip list (about 10 KB of text) loads after the page itself: not part of the first download. */
+const PageTip = lazy(() => import('./page-tips').then((m) => ({ default: m.PageTip })));
 
 // --- router --------------------------------------------------------------------
 export const BASE = '/app';
+
+/** The page before Settings was opened (this tab only): Settings' "back" button returns there (areas/SettingsTabs.tsx).
+ * Lives here, not in SettingsTabs, so the shell can call it without loading the settings navigation up front. */
+const BEFORE_SETTINGS = 'pghl.beforeSettings';
+export function rememberOutsideSettings(path: string) {
+  if (!path.startsWith(`${BASE}/settings`)) {
+    try {
+      sessionStorage.setItem(BEFORE_SETTINGS, path);
+    } catch {
+      /* private mode */
+    }
+  }
+}
+export function pageBeforeSettings(): string {
+  try {
+    return sessionStorage.getItem(BEFORE_SETTINGS) ?? '';
+  } catch {
+    return ''; // private mode
+  }
+}
 
 // Arbeitsfläche (web/src/xr/Workspace.tsx, docs/xr.md): pages shown side by side. While one is open, a link or navigate() made
 // from inside a panel opens in a panel (the hook returns true) and `RouteScope` hands each panel its own route to useRoute().
@@ -605,7 +627,9 @@ export function PageHead({ title, children, sub, titleClass, tip = true }: { tit
       {/* a row of its own below title and buttons, so narrow screens give it the full width */}
       {tip && (
         <div className="page-tip-row">
-          <PageTip route={route} />
+          <Suspense fallback={null}>
+            <PageTip route={route} />
+          </Suspense>
         </div>
       )}
     </div>
